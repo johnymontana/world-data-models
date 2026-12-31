@@ -1,0 +1,111 @@
+# wdm-fair
+
+A Rust port of the [FaIR](https://github.com/OMS-NetZero/FAIR) reduced-complexity
+climate model, laid out for running a whole calibrated ensemble in a fraction
+of a second, natively or in WebAssembly.
+
+FaIR turns emissions of greenhouse gases and short-lived forcers into
+concentrations, effective radiative forcing and global mean temperature. It is
+the simple climate model behind much of the scenario assessment in the IPCC
+Sixth Assessment Report. This crate implements the emissions-driven model with
+annual steps:
+
+* the four-box gas cycle with state-dependent lifetimes (Leach et al. 2021),
+  and the methane lifetime of Thornhill et al. (2021);
+* greenhouse gas forcing (Meinshausen et al. 2020), aerosol–radiation and
+  aerosol–cloud interactions, ozone, stratospheric water vapour, land use,
+  black carbon on snow, contrails, and prescribed solar and volcanic forcing;
+* the layered stochastic energy balance model (Cummins et al. 2020), with
+  ocean heat content, top-of-atmosphere imbalance, ECS and TCR.
+
+It has no dependencies, uses `f64` throughout and is deterministic. The code
+doubles as teaching material: the rustdoc of each step gives the equation it
+implements and where it comes from (`cargo doc -p wdm-fair --open`, start at
+the `model` module).
+
+## Agreement with the Python package
+
+Tested against Python `fair` 2.2.5 and 2.3.0 with the fair-calibrate v1.4.1
+ensemble (841 members) and eight SSP scenarios, 1750–2300. On Linux with
+glibc every deterministic output of every member, scenario and year is
+identical to the reference to the last bit, for both versions; the tests
+assert a relative error below 1e-10. `Reference::V2_3` is the default, because
+FaIR 2.2's gas cycle amplifies last-bit differences in `exp` (see
+`validation/fair/README.md`, which also has the WebAssembly numbers and
+explains how to regenerate the reference).
+
+Random numbers for internal variability come from a seeded counter-based
+generator in this crate. They are reproducible everywhere but are not NumPy's
+draws; a stochastic run matches Python only when given the same noise
+(`Noise::Provided`), which the tests do.
+
+## Use
+
+```rust
+use wdm_fair::{Ensemble, OutputSpec, RunOptions, Scenario, SpeciesTable};
+
+let read = |name: &str| std::fs::read_to_string(format!("packs/scenarios/{name}")).unwrap();
+let species = SpeciesTable::from_csv(&read("species_configs_properties.csv"))?;
+let ensemble = Ensemble::from_fair_calibrate_csv(species, &read("calibrated_constrained_parameters.csv"))?;
+let scenario = Scenario::from_csv(
+    ensemble.species(),
+    &[&read("emissions_historical.csv"), &read("emissions_ssp245.csv")],
+    &read("forcing_solar_volcanic.csv"),
+)?;
+let options = RunOptions { outputs: OutputSpec::climate(), ..RunOptions::default() };
+let out = ensemble.run(&scenario, &options)?;   // flat arrays, member by member
+```
+
+Emissions can be edited in place (`Scenario::emissions_mut`, then `refresh`)
+to explore other pathways.
+
+## In the browser
+
+The `cdylib` build exports a plain C interface (`src/ffi.rs`): opaque
+pointers, pointer-and-length arrays, explicit `alloc`/`free`. There is no
+binding generator and the module has no imports.
+
+```sh
+cargo build -p wdm-fair --release --target wasm32-unknown-unknown
+# target/wasm32-unknown-unknown/release/wdm_fair.wasm, about 250 kB
+```
+
+`js/wdm-fair.mjs` is a small ES module around it, with types in
+`js/wdm-fair.d.ts`:
+
+```js
+import { instantiate } from "./wdm-fair.mjs";
+
+const fair = await instantiate(fetch("wdm_fair.wasm"));
+const ensemble = fair.createEnsemble(speciesCsv, calibrationCsv);
+const scenario = ensemble.createScenario({ emissions: [historyCsv, ssp245Csv], forcing: forcingCsv });
+const out = ensemble.run(scenario, { concentration: true, species: ["CO2"] });
+out.temperature; // Float64Array [member][timebound][layer]
+```
+
+## Speed
+
+One scenario, 841 members × 550 years, one thread:
+
+```sh
+cargo run -p wdm-fair --release --example bench      # native
+node crates/wdm-fair/js/bench.mjs                    # WebAssembly under Node 22+
+```
+
+`bench.mjs` also checks the WebAssembly build against the golden files and
+fails if a full ensemble takes more than 0.5 s.
+
+## Not implemented
+
+Concentration-driven and forcing-driven greenhouse gases, timesteps other
+than one year, the Etminan (2016), Myhre (1998) and Leach (2021) forcing
+formulas, and the Stevens (2015) and Leach (2021) aerosol–cloud forms. The
+calibration shipped in `packs/scenarios` uses none of them.
+
+## Credits and licence
+
+Apache-2.0. The model is the work of the FaIR developers (Leach et al. 2021,
+<https://doi.org/10.5194/gmd-14-3007-2021>; Smith et al. 2024,
+<https://doi.org/10.5194/gmd-17-8569-2024>); the Python package is
+Apache-2.0. [RSCM](https://github.com/lewisjared/rscm), which includes an
+earlier Rust port of FaIR, was consulted during design. See `NOTICE`.

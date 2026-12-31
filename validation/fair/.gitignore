@@ -1,0 +1,4 @@
+# upstream downloads (fetch_sources.py) and local reference dumps
+.sources/
+full-*/
+__pycache__/

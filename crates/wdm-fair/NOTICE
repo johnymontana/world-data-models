@@ -1,0 +1,72 @@
+wdm-fair
+========
+
+This crate is an independent Rust implementation of the FaIR (Finite-amplitude
+Impulse Response) reduced-complexity climate model.
+
+FaIR
+----
+The model, its equations and its default parameters are the work of the FaIR
+developers:
+
+  Leach, N. J., Jenkins, S., Nicholls, Z., Smith, C. J., Lynch, J., Cain, M.,
+  Walsh, T., Wu, B., Tsutsui, J., and Allen, M. R. (2021). FaIRv2.0.0: a
+  generalized impulse response model for climate uncertainty and future
+  scenario exploration. Geosci. Model Dev. 14, 3007-3036.
+  https://doi.org/10.5194/gmd-14-3007-2021
+
+  Smith, C., Cummins, D. P., Fredriksen, H.-B., Nicholls, Z., Meinshausen, M.,
+  Allen, M., Jenkins, S., Leach, N., Mathison, C., and Partanen, A.-I. (2024).
+  fair-calibrate v1.4.1: calibration, constraining, and validation of the FaIR
+  simple climate model for reliable future climate projections.
+  Geosci. Model Dev. 17, 8569-8592. https://doi.org/10.5194/gmd-17-8569-2024
+
+The reference implementation is the Python package `fair`
+(https://github.com/OMS-NetZero/FAIR), Copyright the FaIR developers, licensed
+under the Apache License, Version 2.0. This crate was written from the papers
+and by reading that package, follows its order of arithmetic so that results
+can be compared to the last bit, and is tested against its output (versions
+2.2.5 and 2.3.0). The species table in packs/scenarios derives from the
+package's default configuration.
+
+Components of the model come from:
+
+  Cummins, D. P., Stephenson, D. B., and Stott, P. A. (2020). Optimal
+  estimation of stochastic energy balance model parameters. J. Climate 33,
+  7909-7926. (the layered energy balance model and its noise)
+
+  Meinshausen, M. et al. (2020). The shared socio-economic pathway (SSP)
+  greenhouse gas concentrations and their extensions to 2500. Geosci. Model
+  Dev. 13, 3571-3605. (greenhouse gas forcing)
+
+  Thornhill, G. D. et al. (2021). Effective radiative forcing from emissions
+  of reactive gases and aerosols - a multi-model comparison. Atmos. Chem.
+  Phys. 21, 853-874. (methane lifetime, ozone)
+
+  Smith, C. J. et al. (2021). Energy budget constraints on the time history
+  of aerosol forcing and climate sensitivity. J. Geophys. Res. Atmos. 126,
+  e2020JD033622. (aerosol-cloud interactions)
+
+SciPy and OpenBLAS
+------------------
+The matrix exponential in src/linalg.rs follows the algorithm of
+scipy.linalg.expm (Al-Mohy, A. H. and Higham, N. J. (2009), A new scaling and
+squaring algorithm for the matrix exponential, SIAM J. Matrix Anal. Appl. 31,
+970-989) and reproduces the order of floating-point operations of SciPy 1.18
+with OpenBLAS so that results match. SciPy and OpenBLAS are BSD-3-Clause
+licensed. No code from either is included.
+
+RSCM
+----
+RSCM (Rust Simple Climate Models, https://github.com/lewisjared/rscm,
+Apache-2.0), which
+contains an earlier Rust port of FaIR components, was consulted while this
+crate was designed. No code from it is included and this crate does not
+depend on it.
+
+Calibration data
+----------------
+The ensemble in packs/scenarios is the fair-calibrate v1.4.1 constrained
+posterior: Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set].
+Zenodo. https://doi.org/10.5281/zenodo.10566813. Creative Commons
+Attribution 4.0 International.
