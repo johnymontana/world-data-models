@@ -1,0 +1,157 @@
+{
+	"bundle": "app/static/bundles/atlas-native.rl",
+	"packages": {
+		"@relate/relate-wasm": "1.7.0",
+		"@johnymontana/spatially-relate": "0.6.0"
+	},
+	"sizes": {
+		"bytes": 430080,
+		"gzip9": 111464
+	},
+	"timings": {
+		"engineInitMs": 115.2,
+		"openBundleMs": 68.3,
+		"firstQueryMs": 58.2,
+		"pointInRegionMsPerProbe": 8.3,
+		"randomPointMs": 0.6,
+		"touchesDryRunMs": 257,
+		"copyAndImportProbesMs": 78,
+		"withinJoinMs": 46.1,
+		"warmOpenAndLookupMs": {
+			"min": 9.6,
+			"median": 11.1,
+			"max": 14.4
+		}
+	},
+	"memory": {
+		"afterEngineInitMiB": 18.13,
+		"afterOpenMiB": 20.38,
+		"afterSpatialOnBundleMiB": 20.38,
+		"atEndMiB": 21.81,
+		"processRssMiB": 339.99
+	},
+	"checks": [
+		{
+			"id": "a",
+			"title": "the bundle matches its build report",
+			"ok": true,
+			"detail": {
+				"sha256": "4cf3ed12b62835d074872f16bb915a0bed3600eee75caf8c1b7d5571348366ad"
+			}
+		},
+		{
+			"id": "b",
+			"title": "openBundle opens it read-only; counts match the report",
+			"ok": true,
+			"detail": {
+				"nodes": 72,
+				"relationships": 207,
+				"writeRefused": "semantic error: WriteOnReadOnlyAccessDatabase: No write operations are allowed o"
+			}
+		},
+		{
+			"id": "c",
+			"title": "region lookup: MED and its group",
+			"ok": true,
+			"detail": {
+				"name": "Mediterranean",
+				"grp": "Europe-Africa",
+				"surface": "Land-Ocean",
+				"geomType": "Polygon",
+				"areaMkm2": 7.339
+			}
+		},
+		{
+			"id": "d",
+			"title": "the key and point indexes travelled with the bundle",
+			"ok": true,
+			"detail": [
+				"RegionGroup_key RANGE",
+				"Region_key RANGE",
+				"Region_loc POINT"
+			]
+		},
+		{
+			"id": "e",
+			"title": "adjacency: the regions that touch MED",
+			"ok": true,
+			"detail": [
+				"SAH 4155 km",
+				"WCE 3898 km",
+				"NAO 1664 km",
+				"WCA 1664 km",
+				"ARP 685 km",
+				"EEU 0 km"
+			]
+		},
+		{
+			"id": "f",
+			"title": "Cypher on the stored point: the three regions nearest Rome by point.distance(loc)",
+			"ok": true,
+			"detail": [
+				"MED 534 km",
+				"WCE 1155 km",
+				"SAH 2225 km"
+			]
+		},
+		{
+			"id": "g",
+			"title": "which region contains a point: bbox pre-filter in Cypher, exact test on the stored WKT",
+			"ok": true,
+			"detail": [
+				"Rome (12.5, 41.9) → MED [1 candidate]",
+				"London (-0.1, 51.5) → NEU [2 candidates]",
+				"Tokyo (139.7, 35.7) → EAS [2 candidates]",
+				"Sao Paulo (-46.6, -23.5) → SES [2 candidates]",
+				"Mid North Pacific (-150, 20) → NPO [1 candidate]",
+				"West of the antimeridian (179.5, -20) → SPO [1 candidate]",
+				"Kamchatka (160, 56) → RFE [2 candidates]",
+				"Chukotka, east of the antimeridian (-175, 67) → RAR [1 candidate]",
+				"Antarctica at longitude 0 (0, -80) → EAN [1 candidate]",
+				"Antarctica at longitude 100 (100, -85) → EAN [1 candidate]",
+				"Near the North Pole (0, 88) → ARO [1 candidate]",
+				"Southern Ocean at longitude 0 (0, -50) → SOO [2 candidates]"
+			]
+		},
+		{
+			"id": "h",
+			"title": "the regions tile the globe: 5,000 random points each fall in one region",
+			"ok": true,
+			"detail": {
+				"none": 0,
+				"one": 5000,
+				"several": 0
+			}
+		},
+		{
+			"id": "i",
+			"title": "the spatial package reads the read-only bundle: geo-describe, and a touches dry run from the stored WKT",
+			"ok": true,
+			"detail": {
+				"followsConvention": true,
+				"extent": [
+					-180,
+					-90,
+					180,
+					90
+				],
+				"touchesRecomputed": 149,
+				"touchesStored": 149,
+				"search": "expanded bbox + tolerant touches"
+			}
+		},
+		{
+			"id": "j",
+			"title": "the spatial package's own `within` join on a writable in-memory copy",
+			"ok": true,
+			"detail": {
+				"answered": 8,
+				"of": 12,
+				"notAnswered": "points in EAN, ARO and SOO",
+				"overAllRegions": ":Region node 'EAN': ambiguous WGS 84 extent (at least 180° wide). Split into smaller features before joining",
+				"search": "bbox + DE-9IM"
+			}
+		}
+	],
+	"node": "v22.24.0"
+}
