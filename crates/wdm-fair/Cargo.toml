@@ -1,0 +1,12 @@
+[package]
+name = "wdm-fair"
+description = "A port of the FaIR reduced-complexity climate model (v2.2 and v2.3), laid out for fast ensembles natively and in WebAssembly"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]

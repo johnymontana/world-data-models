@@ -1,0 +1,7 @@
+{
+  "attributes": {
+    "title": "GFDL-ESM4 warming pattern per degree of global warming"
+  },
+  "zarr_format": 3,
+  "node_type": "group"
+}

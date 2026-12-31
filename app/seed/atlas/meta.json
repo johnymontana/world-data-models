@@ -1,0 +1,17 @@
+{
+  "name": "atlas",
+  "title": "Atlas graph (placeholder sample)",
+  "description": "The 58 IPCC AR6 WGI reference regions (version 4) with their names, acronyms, surface type and corner polygons, grouped by continent or ocean. A sample of the atlas store: countries, cities, basins and H3 cells are not in it yet.",
+  "placeholder": true,
+  "licence": "CC BY 4.0",
+  "sources": [
+    {
+      "name": "IPCC-WG1/Atlas repository: reference-regions/IPCC-WGI-reference-regions-v4_coordinates.csv",
+      "url": "https://github.com/IPCC-WG1/Atlas",
+      "revision": "ed29da33d38ae767d19caafd4cde06042cbe00f4",
+      "licence": "CC BY 4.0",
+      "attribution": "Iturbide, M., Fernández, J., Gutiérrez, J.M. et al. Implementation of FAIR principles in the IPCC: the WGI AR6 Atlas repository. Scientific Data 9, 629 (2022). https://doi.org/10.1038/s41597-022-01739-y. Regions defined in Iturbide et al. (2020), https://doi.org/10.5194/essd-12-2959-2020.",
+      "retrieved": "2026-12-31"
+    }
+  ]
+}

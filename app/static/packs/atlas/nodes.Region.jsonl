@@ -1,0 +1,58 @@
+{"key":"GIC","acronym":"GIC","name":"Greenland/Iceland","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-10 62, -38 62, -42 58, -50 58, -82 85, -10 85, -10 62))"}
+{"key":"NWN","acronym":"NWN","name":"N.W.North-America","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-105 50, -130 50, -143 58, -168 52.5, -168 72.6, -129 72.6, -125 77.6, -105 81, -105 50))"}
+{"key":"NEN","acronym":"NEN","name":"N.E.North-America","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-50 50, -50 58, -82 85, -105 81, -105 50, -50 50))"}
+{"key":"WNA","acronym":"WNA","name":"W.North-America","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-130 50, -122.5 33.8, -105 33.8, -105 50, -130 50))"}
+{"key":"CNA","acronym":"CNA","name":"C.North-America","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-90 50, -90 25, -105 33.8, -105 50, -90 50))"}
+{"key":"ENA","acronym":"ENA","name":"E.North-America","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-70 25, -90 25, -90 50, -50 50, -77 31, -70 25))"}
+{"key":"NCA","acronym":"NCA","name":"N.Central-America","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-90 25, -104.5 16, -122.5 33.8, -105 33.8, -90 25))"}
+{"key":"SCA","acronym":"SCA","name":"S.Central-America","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-75 12, -83.4 2.2, -104.5 16, -90 25, -75 12))"}
+{"key":"CAR","acronym":"CAR","name":"Caribbean","surface":"Land-Ocean","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-75 12, -90 25, -70 25, -55 12, -75 12))"}
+{"key":"NWS","acronym":"NWS","name":"N.W.South-America","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-75 12, -83.4 2.2, -83.4 -10, -79 -15, -72 -15, -72 12, -75 12))"}
+{"key":"NSA","acronym":"NSA","name":"N.South-America","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-72 12, -72 -8, -50 -8, -50 7.6, -55 12, -72 12))"}
+{"key":"NES","acronym":"NES","name":"N.E.South-America","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-34 -20, -50 -20, -50 0, -34 0, -34 -20))"}
+{"key":"SAM","acronym":"SAM","name":"South-American-Monsoon","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-66.4 -20, -72 -15, -72 -8, -50 -8, -50 -20, -66.4 -20))"}
+{"key":"SWS","acronym":"SWS","name":"S.W.South-America","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-72 -15, -66.4 -20, -71.5 -47, -79 -47, -74.6 -20, -79 -15, -72 -15))"}
+{"key":"SES","acronym":"SES","name":"S.E.South-America","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-34 -20, -56 -40, -70.2 -40, -66.4 -20, -34 -20))"}
+{"key":"SSA","acronym":"SSA","name":"S.South-America","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-79 -56, -79 -47, -71.5 -47, -70.2 -40, -56 -40, -56 -56, -79 -56))"}
+{"key":"NEU","acronym":"NEU","name":"N.Europe","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-10 48, -10 72.6, 40 72.6, 40 61.3, -10 48))"}
+{"key":"WCE","acronym":"WCE","name":"West&Central-Europe","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-10 45, -10 48, 40 61.3, 40 45, -10 45))"}
+{"key":"EEU","acronym":"EEU","name":"E.Europe","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((40 45, 40 65, 60 65, 60 45, 40 45))"}
+{"key":"MED","acronym":"MED","name":"Mediterranean","surface":"Land-Ocean","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-10 30, -10 45, 40 45, 40 30, -10 30))"}
+{"key":"SAH","acronym":"SAH","name":"Sahara","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-20 14.7, -20 30, 33 30, 42.1 14.7, -20 14.7))"}
+{"key":"WAF","acronym":"WAF","name":"Western-Africa","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-20 7.6, -20 14.7, 15 14.7, 8 0, -20 7.6))"}
+{"key":"CAF","acronym":"CAF","name":"Central-Africa","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((8 -10, 8 0, 15 14.7, 27 14.7, 27 -10, 8 -10))"}
+{"key":"NEAF","acronym":"NEAF","name":"N.Eastern-Africa","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((27 2.3, 27 14.7, 42.1 14.7, 43.7 12, 53 15, 53 7, 46.5 2.3, 27 2.3))"}
+{"key":"SEAF","acronym":"SEAF","name":"S.Eastern-Africa","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((27 -10, 27 2.3, 46.5 2.3, 46.5 -10, 27 -10))"}
+{"key":"WSAF","acronym":"WSAF","name":"W.Southern-Africa","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((8 -36, 8 -10, 25 -10, 25 -36, 8 -36))"}
+{"key":"ESAF","acronym":"ESAF","name":"E.Southern-Africa","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((25 -10, 25 -36, 31 -36, 46.5 -10, 25 -10))"}
+{"key":"MDG","acronym":"MDG","name":"Madagascar","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((36.2 -27, 46.5 -10, 53 -10, 53 -27, 36.2 -27))"}
+{"key":"RAR","acronym":"RAR","name":"Russian-Arctic","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"MULTIPOLYGON (((40 65, 40 72.6, 94 82, 180 73.8, 180 65, 40 65)), ((-180 73.8, -180 65, -168 65, -168 72.6, -180 73.8)))"}
+{"key":"WSB","acronym":"WSB","name":"W.Siberia","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((60 45, 60 65, 90 65, 90 45, 60 45))"}
+{"key":"ESB","acronym":"ESB","name":"E.Siberia","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((90 45, 90 65, 130 65, 130 45, 90 45))"}
+{"key":"RFE","acronym":"RFE","name":"Russian-Far-East","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((130 45, 130 65, 180 65, 180 59.9, 157 50, 152 45, 130 45))"}
+{"key":"WCA","acronym":"WCA","name":"W.C.Asia","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((40 30, 40 45, 75 45, 75 30, 60 30, 60 23.5, 47.6 30, 40 30))"}
+{"key":"ECA","acronym":"ECA","name":"E.C.Asia","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((75 37, 75 45, 117 45, 108 37, 75 37))"}
+{"key":"TIB","acronym":"TIB","name":"Tibetan-Plateau","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((75 30, 75 37, 100 37, 100 30, 88 26, 75 30))"}
+{"key":"EAS","acronym":"EAS","name":"E.Asia","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((100 19.5, 100 37, 108 37, 117 45, 152 45, 132 25, 132 19.5, 100 19.5))"}
+{"key":"ARP","acronym":"ARP","name":"Arabian-Peninsula","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((33 30, 47.6 30, 60 23.5, 60 19.5, 53 15, 43.7 12, 33 30))"}
+{"key":"SAS","acronym":"SAS","name":"S.Asia","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((60 23.5, 60 30, 75 30, 88 26, 100 30, 100 19.5, 95 19.5, 87 19.5, 79 7, 76 7, 70 19.5, 66.5 23.5, 60 23.5))"}
+{"key":"SEA","acronym":"SEA","name":"S.E.Asia","surface":"Land-Ocean","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((93 -10, 93 19.5, 132 19.5, 132 5, 155 -10, 93 -10))"}
+{"key":"NAU","acronym":"NAU","name":"N.Australia","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((110 -20, 110 -10, 155 -10, 155 -20, 110 -20))"}
+{"key":"CAU","acronym":"CAU","name":"C.Australia","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((110 -30, 110 -20, 145.5 -20, 145.5 -32.9, 140 -30, 110 -30))"}
+{"key":"EAU","acronym":"EAU","name":"E.Australia","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((145.5 -32.9, 145.5 -20, 155 -20, 155 -38, 145.5 -32.9))"}
+{"key":"SAU","acronym":"SAU","name":"S.Australia","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((110 -36, 110 -30, 140 -30, 155 -38, 155 -50, 110 -36))"}
+{"key":"NZ","acronym":"NZ","name":"New-Zealand","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((155 -50, 155 -30, 180 -30, 180 -50, 155 -50))"}
+{"key":"EAN","acronym":"EAN","name":"E.Antarctica","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-180 -90, -180 -83, -56 -83, -56 -75, -25 -75, 5 -64, 180 -64, 180 -90, -180 -90))"}
+{"key":"WAN","acronym":"WAN","name":"W.Antarctica","surface":"Land","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-180 -83, -180 -70, -80 -70, -65 -62, -56 -62, -56 -83, -180 -83))"}
+{"key":"ARO","acronym":"ARO","name":"Arctic-Ocean","surface":"Ocean","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-180 90, -180 73.8, -168 72.6, -129 72.6, -125 77.6, -82 85, -10 85, -10 72.6, 40 72.6, 94 82, 180 73.8, 180 90, -180 90))"}
+{"key":"NPO","acronym":"NPO","name":"N.Pacific-Ocean","surface":"Ocean","scheme":"IPCC-WGI-reference-regions-v4","geom":"MULTIPOLYGON (((132 7.6, 132 25, 157 50, 180 59.9, 180 7.6, 132 7.6)), ((-180 7.6, -180 65, -168 65, -168 52.5, -143 58, -130 50, -122.5 33.8, -104.5 16, -91.7 7.6, -180 7.6)))"}
+{"key":"EPO","acronym":"EPO","name":"Equatorial.Pacific-Ocean","surface":"Ocean","scheme":"IPCC-WGI-reference-regions-v4","geom":"MULTIPOLYGON (((155 -10, 132 5, 132 7.6, 180 7.6, 180 -10, 155 -10)), ((-180 -10, -180 7.6, -91.7 7.6, -83.4 2.2, -83.4 -10, -180 -10)))"}
+{"key":"SPO","acronym":"SPO","name":"S.Pacific-Ocean","surface":"Ocean","scheme":"IPCC-WGI-reference-regions-v4","geom":"MULTIPOLYGON (((180 -10, 180 -30, 155 -30, 155 -10, 180 -10)), ((-180 -56, -180 -10, -83.4 -10, -74.6 -20, -79 -47, -79 -56, -180 -56)))"}
+{"key":"NAO","acronym":"NAO","name":"N.Atlantic-Ocean","surface":"Ocean","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-50 7.6, -77 31, -50 50, -50 58, -42 58, -38 62, -10 62, -10 30, -20 30, -20 7.6, -50 7.6))"}
+{"key":"EAO","acronym":"EAO","name":"Equatorial.Atlantic-Ocean","surface":"Ocean","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-34 -10, -34 0, -50 0, -50 7.6, -20 7.6, 8 0, 8 -10, -34 -10))"}
+{"key":"SAO","acronym":"SAO","name":"S.Atlantic-Ocean","surface":"Ocean","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-56 -56, -56 -40, -34 -20, -34 -10, 8 -10, 8 -36, -56 -56))"}
+{"key":"ARS","acronym":"ARS","name":"Arabian-Sea","surface":"Ocean","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((53 7, 53 15, 60 19.5, 60 23.5, 66.5 23.5, 70 19.5, 76 7, 53 7))"}
+{"key":"BOB","acronym":"BOB","name":"Bay-of-Bengal","surface":"Ocean","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((79 7, 87 19.5, 93 19.5, 93 7, 79 7))"}
+{"key":"EIO","acronym":"EIO","name":"Equatorial.Indian-Ocean","surface":"Ocean","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((46.5 -10, 46.5 2.3, 53 7, 93 7, 93 -10, 46.5 -10))"}
+{"key":"SIO","acronym":"SIO","name":"S.Indian-Ocean","surface":"Ocean","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((36.2 -27, 53 -27, 53 -10, 110 -10, 110 -36, 31 -36, 36.2 -27))"}
+{"key":"SOO","acronym":"SOO","name":"Southern-Ocean","surface":"Ocean","scheme":"IPCC-WGI-reference-regions-v4","geom":"POLYGON ((-180 -56, -180 -70, -80 -70, -65 -62, -56 -62, -56 -75, -25 -75, 5 -64, 180 -64, 180 -50, 155 -50, 110 -36, 8 -36, -56 -56, -180 -56))"}

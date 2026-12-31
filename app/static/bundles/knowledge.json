@@ -1,0 +1,30 @@
+{
+	"bundle": "knowledge.rl",
+	"bytes": 40960,
+	"sha256": "ab387d0dfdeadc8349302f31433c3c67de89e18edcfc08c75ac2b6040183003e",
+	"nodes": 25,
+	"relationships": 23,
+	"snapshot_format": "json",
+	"engine": "1.7.0",
+	"pack": {
+		"name": "knowledge",
+		"sha256": "7149af596a8ed47ddb13907ce1345ab2fda1c4963a768caa8257249cf04a5957",
+		"built": "2026-12-31",
+		"licence": "CC-BY-4.0",
+		"sources": [
+			{
+				"name": "Project research notes: climate science briefing, section 4 (scenarios)",
+				"url": "docs/research/01-climate-science-briefing.md",
+				"licence": "CC-BY-4.0",
+				"retrieved": "2026-12-31"
+			},
+			{
+				"name": "Project research notes: browser-runnable models survey",
+				"url": "docs/research/04-browser-runnable-models.md",
+				"licence": "CC-BY-4.0",
+				"retrieved": "2026-12-31"
+			}
+		],
+		"placeholder": true
+	}
+}

@@ -1,0 +1,421 @@
+{
+  "pack": "scenarios",
+  "format": 1,
+  "description": "Inputs for the FaIR reduced-complexity climate model: the fair-calibrate v1.4.1 constrained ensemble and the eight SSP emissions scenarios it is run with.",
+  "model": {
+    "name": "FaIR",
+    "calibration": "fair-calibrate v1.4.1 (all-2022 constraint set)",
+    "members": 841,
+    "species": [
+      "CO2 FFI",
+      "CO2 AFOLU",
+      "CO2",
+      "CH4",
+      "N2O",
+      "Sulfur",
+      "BC",
+      "OC",
+      "NH3",
+      "NOx",
+      "VOC",
+      "CO",
+      "CFC-11",
+      "CFC-12",
+      "CFC-113",
+      "CFC-114",
+      "CFC-115",
+      "HCFC-22",
+      "HCFC-141b",
+      "HCFC-142b",
+      "CCl4",
+      "CHCl3",
+      "CH2Cl2",
+      "CH3Cl",
+      "CH3CCl3",
+      "CH3Br",
+      "Halon-1211",
+      "Halon-1301",
+      "Halon-2402",
+      "CF4",
+      "C2F6",
+      "C3F8",
+      "c-C4F8",
+      "C4F10",
+      "C5F12",
+      "C6F14",
+      "C7F16",
+      "C8F18",
+      "NF3",
+      "SF6",
+      "SO2F2",
+      "HFC-125",
+      "HFC-134a",
+      "HFC-143a",
+      "HFC-152a",
+      "HFC-227ea",
+      "HFC-23",
+      "HFC-236fa",
+      "HFC-245fa",
+      "HFC-32",
+      "HFC-365mfc",
+      "HFC-4310mee",
+      "Solar",
+      "Volcanic",
+      "Aerosol-radiation interactions",
+      "Aerosol-cloud interactions",
+      "Ozone",
+      "Light absorbing particles on snow and ice",
+      "Stratospheric water vapour",
+      "Land use",
+      "Equivalent effective stratospheric chlorine"
+    ],
+    "emitted_species": [
+      "CO2 FFI",
+      "CO2 AFOLU",
+      "CH4",
+      "N2O",
+      "Sulfur",
+      "BC",
+      "OC",
+      "NH3",
+      "NOx",
+      "VOC",
+      "CO",
+      "CFC-11",
+      "CFC-12",
+      "CFC-113",
+      "CFC-114",
+      "CFC-115",
+      "HCFC-22",
+      "HCFC-141b",
+      "HCFC-142b",
+      "CCl4",
+      "CHCl3",
+      "CH2Cl2",
+      "CH3Cl",
+      "CH3CCl3",
+      "CH3Br",
+      "Halon-1211",
+      "Halon-1301",
+      "Halon-2402",
+      "CF4",
+      "C2F6",
+      "C3F8",
+      "c-C4F8",
+      "C4F10",
+      "C5F12",
+      "C6F14",
+      "C7F16",
+      "C8F18",
+      "NF3",
+      "SF6",
+      "SO2F2",
+      "HFC-125",
+      "HFC-134a",
+      "HFC-143a",
+      "HFC-152a",
+      "HFC-227ea",
+      "HFC-23",
+      "HFC-236fa",
+      "HFC-245fa",
+      "HFC-32",
+      "HFC-365mfc",
+      "HFC-4310mee"
+    ],
+    "scenarios": [
+      "ssp119",
+      "ssp126",
+      "ssp245",
+      "ssp370",
+      "ssp434",
+      "ssp460",
+      "ssp534-over",
+      "ssp585"
+    ],
+    "start_year": 1750,
+    "end_year": 2300,
+    "history_end_year": 2021.5,
+    "timestep_years": 1
+  },
+  "built_by": "validation/fair/build_pack.py",
+  "files": [
+    {
+      "path": "calibrated_constrained_parameters.csv",
+      "bytes": 755097,
+      "sha256": "76e2b9156ed26aa2730aa7023f1e40025a3637fe479df18e822120eff001848c",
+      "title": "FaIR constrained posterior, fair-calibrate v1.4.1 (841 members)",
+      "description": "One row per ensemble member: energy balance, carbon cycle, aerosol, ozone and forcing-scale parameters, the 1750 CO2 concentration and the seed for internal variability. Calibrated with FaIR 2.1.3 and constrained to observations up to 2022. Unmodified copy.",
+      "source": {
+        "url": "https://zenodo.org/records/10566813/files/calibrated_constrained_parameters.csv",
+        "doi": "10.5281/zenodo.10566813",
+        "version": "1.4.1",
+        "upstream_sha256": "76e2b9156ed26aa2730aa7023f1e40025a3637fe479df18e822120eff001848c"
+      },
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813",
+      "modified": false
+    },
+    {
+      "path": "species_configs_properties.csv",
+      "bytes": 11437,
+      "sha256": "890090ebb4751eaa2ebb03150c1160545f7f98181a524b1e4da3730365490a29",
+      "title": "FaIR species definitions and default parameters for calibration v1.4.1",
+      "description": "FaIR's default species table with the calibration-wide values of fair-calibrate v1.4.1 applied (methane lifetime and chemical sensitivities, land-use and snow-albedo scale factors, 1750 baseline emissions, volcanic efficacy 0.6) and Halon-1202, NOx aviation and Contrails removed, following the upstream script 05_constrained-ssp-projections.py. Built by validation/fair/build_pack.py.",
+      "source": [
+        {
+          "url": "https://github.com/OMS-NetZero/FAIR/blob/v2.2.5/src/fair/defaults/data/ar6/species_configs_properties.csv",
+          "version": "fair 2.2.5",
+          "upstream_sha256": "1373c79bc7ee901a8c30341769c890a61022a8a3e35fbf717a4153f3fca4da3c",
+          "licence": {
+            "spdx": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        },
+        {
+          "url": "https://zenodo.org/records/10566813",
+          "doi": "10.5281/zenodo.10566813",
+          "version": "1.4.1",
+          "files": [
+            "CH4_lifetime.csv",
+            "landuse_scale_factor.csv",
+            "lapsi_scale_factor.csv",
+            "fair_calibrate.zip: input/fair-2.1.3/v1.4/all-2022/constraining/05_constrained-ssp-projections.py"
+          ],
+          "licence": {
+            "spdx": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        }
+      ],
+      "licence": {
+        "spdx": "Apache-2.0 AND CC-BY-4.0",
+        "note": "Table structure and defaults: FaIR, Apache-2.0. Calibrated values: fair-calibrate v1.4.1, CC BY 4.0."
+      },
+      "attribution": "FaIR default species configuration: Smith, C. et al., FaIR (https://github.com/OMS-NetZero/FAIR), Apache-2.0. Calibrated values: Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813",
+      "modified": true
+    },
+    {
+      "path": "emissions_historical.csv",
+      "bytes": 166787,
+      "sha256": "dd14c87f1a102e35cd0d296883320e219a07f050732d8483f94c4249673176bd",
+      "title": "Historical emissions shared by all scenarios",
+      "description": "Annual emissions for 51 species on FaIR timepoints 1750.5..2021.5 in FaIR's native units (GtCO2/yr for CO2, Mt/yr for CH4, N2O and short-lived species, kt/yr for halogenated gases). Identical in every scenario of the source file; extracted without changing any value.",
+      "source": {
+        "url": "https://zenodo.org/records/10566813/files/fair_calibrate.zip",
+        "doi": "10.5281/zenodo.10566813",
+        "version": "1.4.1",
+        "file_in_archive": "output/fair-2.1.3/v1.4/all-2022/emissions/ssps_harmonized_1750-2499.nc",
+        "upstream_sha256": "f86832d0a9ae0331312b4d3d1cee85e0278fb3146b72a3275c58cb149bb617c3"
+      },
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020), harmonised to 2022.",
+      "modified": true,
+      "modification": "Subset: one scenario's history, species with emissions only."
+    },
+    {
+      "path": "emissions_ssp119.csv",
+      "bytes": 228013,
+      "sha256": "618dc9d0768b86776c0c0dea88da3bd84f56736a034b57c05133509bb150722c",
+      "title": "SSP1-1.9 emissions, harmonised to 2022",
+      "description": "Annual emissions on FaIR timepoints 2022.5..2299.5; continues emissions_historical.csv. Same species and units.",
+      "scenario": "ssp119",
+      "source": {
+        "url": "https://zenodo.org/records/10566813/files/fair_calibrate.zip",
+        "doi": "10.5281/zenodo.10566813",
+        "version": "1.4.1",
+        "file_in_archive": "output/fair-2.1.3/v1.4/all-2022/emissions/ssps_harmonized_1750-2499.nc",
+        "upstream_sha256": "f86832d0a9ae0331312b4d3d1cee85e0278fb3146b72a3275c58cb149bb617c3"
+      },
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020), harmonised to 2022.",
+      "modified": true,
+      "modification": "Subset: scenario ssp119, 2022.5 to 2299.5, species with emissions only."
+    },
+    {
+      "path": "emissions_ssp126.csv",
+      "bytes": 228148,
+      "sha256": "f6a8d279a7704a3d1f2c1284cafd9569b1da42f86659bd40cfa7e4e9c9a9302c",
+      "title": "SSP1-2.6 emissions, harmonised to 2022",
+      "description": "Annual emissions on FaIR timepoints 2022.5..2299.5; continues emissions_historical.csv. Same species and units.",
+      "scenario": "ssp126",
+      "source": {
+        "url": "https://zenodo.org/records/10566813/files/fair_calibrate.zip",
+        "doi": "10.5281/zenodo.10566813",
+        "version": "1.4.1",
+        "file_in_archive": "output/fair-2.1.3/v1.4/all-2022/emissions/ssps_harmonized_1750-2499.nc",
+        "upstream_sha256": "f86832d0a9ae0331312b4d3d1cee85e0278fb3146b72a3275c58cb149bb617c3"
+      },
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020), harmonised to 2022.",
+      "modified": true,
+      "modification": "Subset: scenario ssp126, 2022.5 to 2299.5, species with emissions only."
+    },
+    {
+      "path": "emissions_ssp245.csv",
+      "bytes": 225250,
+      "sha256": "bbd993a884d68b1d1dc3c52a437e71739f6e1b7046962872ab9634f90556777f",
+      "title": "SSP2-4.5 emissions, harmonised to 2022",
+      "description": "Annual emissions on FaIR timepoints 2022.5..2299.5; continues emissions_historical.csv. Same species and units.",
+      "scenario": "ssp245",
+      "source": {
+        "url": "https://zenodo.org/records/10566813/files/fair_calibrate.zip",
+        "doi": "10.5281/zenodo.10566813",
+        "version": "1.4.1",
+        "file_in_archive": "output/fair-2.1.3/v1.4/all-2022/emissions/ssps_harmonized_1750-2499.nc",
+        "upstream_sha256": "f86832d0a9ae0331312b4d3d1cee85e0278fb3146b72a3275c58cb149bb617c3"
+      },
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020), harmonised to 2022.",
+      "modified": true,
+      "modification": "Subset: scenario ssp245, 2022.5 to 2299.5, species with emissions only."
+    },
+    {
+      "path": "emissions_ssp370.csv",
+      "bytes": 226392,
+      "sha256": "b455c07af6550b44d62364f289f5cc3e80732cffc243e8eddb604521771f7515",
+      "title": "SSP3-7.0 emissions, harmonised to 2022",
+      "description": "Annual emissions on FaIR timepoints 2022.5..2299.5; continues emissions_historical.csv. Same species and units.",
+      "scenario": "ssp370",
+      "source": {
+        "url": "https://zenodo.org/records/10566813/files/fair_calibrate.zip",
+        "doi": "10.5281/zenodo.10566813",
+        "version": "1.4.1",
+        "file_in_archive": "output/fair-2.1.3/v1.4/all-2022/emissions/ssps_harmonized_1750-2499.nc",
+        "upstream_sha256": "f86832d0a9ae0331312b4d3d1cee85e0278fb3146b72a3275c58cb149bb617c3"
+      },
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020), harmonised to 2022.",
+      "modified": true,
+      "modification": "Subset: scenario ssp370, 2022.5 to 2299.5, species with emissions only."
+    },
+    {
+      "path": "emissions_ssp434.csv",
+      "bytes": 225242,
+      "sha256": "3055cc1d7b2ca24ec4ee151f570873ea00039e7fc4986ca8251d9c8e22c1c5a3",
+      "title": "SSP4-3.4 emissions, harmonised to 2022",
+      "description": "Annual emissions on FaIR timepoints 2022.5..2299.5; continues emissions_historical.csv. Same species and units.",
+      "scenario": "ssp434",
+      "source": {
+        "url": "https://zenodo.org/records/10566813/files/fair_calibrate.zip",
+        "doi": "10.5281/zenodo.10566813",
+        "version": "1.4.1",
+        "file_in_archive": "output/fair-2.1.3/v1.4/all-2022/emissions/ssps_harmonized_1750-2499.nc",
+        "upstream_sha256": "f86832d0a9ae0331312b4d3d1cee85e0278fb3146b72a3275c58cb149bb617c3"
+      },
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020), harmonised to 2022.",
+      "modified": true,
+      "modification": "Subset: scenario ssp434, 2022.5 to 2299.5, species with emissions only."
+    },
+    {
+      "path": "emissions_ssp460.csv",
+      "bytes": 225319,
+      "sha256": "a1be8aecd639a18df4560edf2eadc4970c3978742527fad6bcdfeabbd722d3ca",
+      "title": "SSP4-6.0 emissions, harmonised to 2022",
+      "description": "Annual emissions on FaIR timepoints 2022.5..2299.5; continues emissions_historical.csv. Same species and units.",
+      "scenario": "ssp460",
+      "source": {
+        "url": "https://zenodo.org/records/10566813/files/fair_calibrate.zip",
+        "doi": "10.5281/zenodo.10566813",
+        "version": "1.4.1",
+        "file_in_archive": "output/fair-2.1.3/v1.4/all-2022/emissions/ssps_harmonized_1750-2499.nc",
+        "upstream_sha256": "f86832d0a9ae0331312b4d3d1cee85e0278fb3146b72a3275c58cb149bb617c3"
+      },
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020), harmonised to 2022.",
+      "modified": true,
+      "modification": "Subset: scenario ssp460, 2022.5 to 2299.5, species with emissions only."
+    },
+    {
+      "path": "emissions_ssp534-over.csv",
+      "bytes": 227277,
+      "sha256": "e8ebbba938f52254f9b8c940a23938fbce9b7b241f668b3ed5d0e4d43eb6206a",
+      "title": "SSP5-3.4-overshoot emissions, harmonised to 2022",
+      "description": "Annual emissions on FaIR timepoints 2022.5..2299.5; continues emissions_historical.csv. Same species and units.",
+      "scenario": "ssp534-over",
+      "source": {
+        "url": "https://zenodo.org/records/10566813/files/fair_calibrate.zip",
+        "doi": "10.5281/zenodo.10566813",
+        "version": "1.4.1",
+        "file_in_archive": "output/fair-2.1.3/v1.4/all-2022/emissions/ssps_harmonized_1750-2499.nc",
+        "upstream_sha256": "f86832d0a9ae0331312b4d3d1cee85e0278fb3146b72a3275c58cb149bb617c3"
+      },
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020), harmonised to 2022.",
+      "modified": true,
+      "modification": "Subset: scenario ssp534-over, 2022.5 to 2299.5, species with emissions only."
+    },
+    {
+      "path": "emissions_ssp585.csv",
+      "bytes": 225608,
+      "sha256": "0ca11a0f04bd575e15500e6b400bc2fdc748a1b194fff3b38be00027ac56923c",
+      "title": "SSP5-8.5 emissions, harmonised to 2022",
+      "description": "Annual emissions on FaIR timepoints 2022.5..2299.5; continues emissions_historical.csv. Same species and units.",
+      "scenario": "ssp585",
+      "source": {
+        "url": "https://zenodo.org/records/10566813/files/fair_calibrate.zip",
+        "doi": "10.5281/zenodo.10566813",
+        "version": "1.4.1",
+        "file_in_archive": "output/fair-2.1.3/v1.4/all-2022/emissions/ssps_harmonized_1750-2499.nc",
+        "upstream_sha256": "f86832d0a9ae0331312b4d3d1cee85e0278fb3146b72a3275c58cb149bb617c3"
+      },
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020), harmonised to 2022.",
+      "modified": true,
+      "modification": "Subset: scenario ssp585, 2022.5 to 2299.5, species with emissions only."
+    },
+    {
+      "path": "forcing_solar_volcanic.csv",
+      "bytes": 27752,
+      "sha256": "f54f61b6742546dc8e860fe19c091b2405848b7f3a5eab4acb576b08d5970029",
+      "title": "Solar and volcanic effective radiative forcing",
+      "description": "W m-2 on FaIR timebounds 1750..2300. Volcanic forcing is zero after the end of the source series (2101). solar_trend_shape is the ramp from 0 in 1750 to 1 in 2020 (1 afterwards) used by the calibration: solar forcing of a member is solar_erf * fscale_solar_amplitude + solar_trend_shape * fscale_solar_trend, and volcanic forcing is volcanic_erf * fscale_Volcanic.",
+      "source": {
+        "url": "https://zenodo.org/records/10566813/files/fair_calibrate.zip",
+        "doi": "10.5281/zenodo.10566813",
+        "version": "1.4.1",
+        "files_in_archive": {
+          "data/forcing/solar_erf_timebounds.csv": "129e6d00d505eea4559e54f16f4b3fc19ceaad715ac4308108829ac5ad1cb5b4",
+          "data/forcing/volcanic_ERF_1750-2101_timebounds.csv": "a051cea4531b1fd4a662e3dd17ef022f97a54cac8ba5d8e48599ec19b8b82f91"
+        }
+      },
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813",
+      "modified": true,
+      "modification": "Two series joined on one time axis, trimmed to 1750..2300, volcanic zero-filled after 2101, ramp added."
+    }
+  ]
+}

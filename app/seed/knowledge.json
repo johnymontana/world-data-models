@@ -1,0 +1,335 @@
+{
+  "name": "knowledge",
+  "title": "Knowledge graph (placeholder sample)",
+  "description": "A tiny, hand-written sample of the knowledge store: the SSP-RCP scenarios assessed in IPCC AR6, the seven CMIP7 ScenarioMIP marker scenarios, three models and four variables. Every fact is taken from docs/research/01-climate-science-briefing.md (section 4) and docs/research/04-browser-runnable-models.md. It exists to exercise the multi-store runtime and will be replaced by the real pack built in pipeline/.",
+  "placeholder": true,
+  "licence": "CC-BY-4.0",
+  "sources": [
+    {
+      "name": "Project research notes: climate science briefing, section 4 (scenarios)",
+      "url": "docs/research/01-climate-science-briefing.md",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "name": "Project research notes: browser-runnable models survey",
+      "url": "docs/research/04-browser-runnable-models.md",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-31"
+    }
+  ],
+  "nodes": {
+    "Source": [
+      {
+        "key": "ipcc-ar6-wg1",
+        "title": "IPCC Sixth Assessment Report, Working Group I: The Physical Science Basis (2021)",
+        "url": "https://www.ipcc.ch/report/ar6/wg1/"
+      },
+      {
+        "key": "cmip7-scenariomip-design",
+        "title": "van Vuuren et al. (April 2026): the CMIP7 ScenarioMIP design",
+        "url": "https://gmd.copernicus.org/articles/19/2627/2026/"
+      },
+      {
+        "key": "fair-gmd-2021",
+        "title": "FaIR model description paper, Geosci. Model Dev. 14, 3007 (2021)",
+        "url": "https://gmd.copernicus.org/articles/14/3007/2021/"
+      },
+      {
+        "key": "fair-gmd-2024",
+        "title": "FaIR calibration paper, Geosci. Model Dev. 17, 8569 (2024)",
+        "url": "https://gmd.copernicus.org/articles/17/8569/2024/"
+      }
+    ],
+    "ScenarioSet": [
+      {
+        "key": "ssp-rcp",
+        "name": "SSP-RCP framework (CMIP6 / AR6)",
+        "summary": "Five socioeconomic storylines combined with 2100 forcing levels.",
+        "as_of": "2021"
+      },
+      {
+        "key": "cmip7-scenariomip",
+        "name": "CMIP7 ScenarioMIP marker scenarios",
+        "summary": "Seven marker scenarios chosen from about 90 candidates. The set spans about 1.5 to nearly 3.5 °C in 2100; most runs are driven by CO2 emissions; runs extend to at least 2150.",
+        "as_of": "2026-04"
+      }
+    ],
+    "Scenario": [
+      {
+        "key": "ssp119",
+        "code": "SSP1-1.9",
+        "name": "SSP1-1.9",
+        "warming_best_c": 1.4,
+        "warming_low_c": 1.0,
+        "warming_high_c": 1.8,
+        "warming_period": "2081-2100",
+        "warming_range": "very likely"
+      },
+      {
+        "key": "ssp126",
+        "code": "SSP1-2.6",
+        "name": "SSP1-2.6",
+        "warming_best_c": 1.8,
+        "warming_low_c": 1.3,
+        "warming_high_c": 2.4,
+        "warming_period": "2081-2100",
+        "warming_range": "very likely"
+      },
+      {
+        "key": "ssp245",
+        "code": "SSP2-4.5",
+        "name": "SSP2-4.5",
+        "warming_best_c": 2.7,
+        "warming_low_c": 2.1,
+        "warming_high_c": 3.5,
+        "warming_period": "2081-2100",
+        "warming_range": "very likely"
+      },
+      {
+        "key": "ssp370",
+        "code": "SSP3-7.0",
+        "name": "SSP3-7.0",
+        "warming_best_c": 3.6,
+        "warming_low_c": 2.8,
+        "warming_high_c": 4.6,
+        "warming_period": "2081-2100",
+        "warming_range": "very likely"
+      },
+      {
+        "key": "ssp585",
+        "code": "SSP5-8.5",
+        "name": "SSP5-8.5",
+        "warming_best_c": 4.4,
+        "warming_low_c": 3.3,
+        "warming_high_c": 5.7,
+        "warming_period": "2081-2100",
+        "warming_range": "very likely",
+        "framing": "A stress test, not business as usual: its emissions are now widely judged implausible."
+      },
+      {
+        "key": "cmip7-h",
+        "code": "H",
+        "name": "High",
+        "design": "Policy rollback, SSP3-based; forcing below SSP5-8.5"
+      },
+      {
+        "key": "cmip7-hl",
+        "code": "HL",
+        "name": "High-to-Low",
+        "design": "High until mid-century, then deep cuts to net zero by 2100"
+      },
+      {
+        "key": "cmip7-m",
+        "code": "M",
+        "name": "Medium",
+        "design": "Current policies as of 2025 frozen"
+      },
+      {
+        "key": "cmip7-ml",
+        "code": "ML",
+        "name": "Medium-to-Low",
+        "design": "Delayed mitigation, net zero around 2100"
+      },
+      {
+        "key": "cmip7-l",
+        "code": "L",
+        "name": "Low",
+        "design": "Likely below 2 °C, net-zero CO2 around 2070"
+      },
+      {
+        "key": "cmip7-vl",
+        "code": "VL",
+        "name": "Very Low",
+        "design": "As low as plausible; overshoots 1.5 °C and returns by 2100"
+      },
+      {
+        "key": "cmip7-ln",
+        "code": "LN",
+        "name": "Low-to-Negative",
+        "design": "Larger overshoot, then net-negative emissions; a reversibility test"
+      }
+    ],
+    "Model": [
+      {
+        "key": "fair",
+        "name": "FaIR v2.2",
+        "family": "reduced-complexity climate model",
+        "summary": "Emissions to concentrations to effective radiative forcing to global mean surface temperature. Central AR6 WG1/WG3 emulator.",
+        "structure": "Four-pool gas cycle with state-dependent lifetime scaling; three-layer stochastic energy balance; annual step.",
+        "licence": "Apache-2.0",
+        "url": "https://github.com/OMS-NetZero/FAIR"
+      },
+      {
+        "key": "two-layer-ebm",
+        "name": "Two-layer energy balance model (Geoffroy/Held)",
+        "family": "energy balance model",
+        "summary": "Global mean surface temperature from forcing; explains transient climate response versus equilibrium climate sensitivity.",
+        "structure": "Two ordinary differential equations."
+      },
+      {
+        "key": "world3",
+        "name": "World3 / World3-03",
+        "family": "system dynamics",
+        "summary": "The Limits to Growth model.",
+        "structure": "Roughly 150-300 equations, time step 0.5 years."
+      }
+    ],
+    "Variable": [
+      {
+        "key": "emissions",
+        "name": "Greenhouse gas and aerosol emissions"
+      },
+      {
+        "key": "concentrations",
+        "name": "Atmospheric concentrations"
+      },
+      {
+        "key": "erf",
+        "name": "Effective radiative forcing",
+        "unit": "W m-2"
+      },
+      {
+        "key": "gmst",
+        "name": "Global mean surface temperature",
+        "unit": "degC"
+      }
+    ]
+  },
+  "relationships": [
+    {
+      "type": "IN_SET",
+      "from": "Scenario",
+      "to": "ScenarioSet",
+      "rows": [
+        [
+          "ssp119",
+          "ssp-rcp"
+        ],
+        [
+          "ssp126",
+          "ssp-rcp"
+        ],
+        [
+          "ssp245",
+          "ssp-rcp"
+        ],
+        [
+          "ssp370",
+          "ssp-rcp"
+        ],
+        [
+          "ssp585",
+          "ssp-rcp"
+        ],
+        [
+          "cmip7-h",
+          "cmip7-scenariomip"
+        ],
+        [
+          "cmip7-hl",
+          "cmip7-scenariomip"
+        ],
+        [
+          "cmip7-m",
+          "cmip7-scenariomip"
+        ],
+        [
+          "cmip7-ml",
+          "cmip7-scenariomip"
+        ],
+        [
+          "cmip7-l",
+          "cmip7-scenariomip"
+        ],
+        [
+          "cmip7-vl",
+          "cmip7-scenariomip"
+        ],
+        [
+          "cmip7-ln",
+          "cmip7-scenariomip"
+        ]
+      ]
+    },
+    {
+      "type": "SUCCEEDS",
+      "from": "ScenarioSet",
+      "to": "ScenarioSet",
+      "rows": [
+        [
+          "cmip7-scenariomip",
+          "ssp-rcp"
+        ]
+      ]
+    },
+    {
+      "type": "DESCRIBED_IN",
+      "from": "ScenarioSet",
+      "to": "Source",
+      "rows": [
+        [
+          "ssp-rcp",
+          "ipcc-ar6-wg1"
+        ],
+        [
+          "cmip7-scenariomip",
+          "cmip7-scenariomip-design"
+        ]
+      ]
+    },
+    {
+      "type": "DESCRIBED_IN",
+      "from": "Model",
+      "to": "Source",
+      "rows": [
+        [
+          "fair",
+          "fair-gmd-2021"
+        ],
+        [
+          "fair",
+          "fair-gmd-2024"
+        ]
+      ]
+    },
+    {
+      "type": "TAKES",
+      "from": "Model",
+      "to": "Variable",
+      "rows": [
+        [
+          "fair",
+          "emissions"
+        ],
+        [
+          "two-layer-ebm",
+          "erf"
+        ]
+      ]
+    },
+    {
+      "type": "COMPUTES",
+      "from": "Model",
+      "to": "Variable",
+      "rows": [
+        [
+          "fair",
+          "concentrations"
+        ],
+        [
+          "fair",
+          "erf"
+        ],
+        [
+          "fair",
+          "gmst"
+        ],
+        [
+          "two-layer-ebm",
+          "gmst"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{"key":"ssp119","code":"SSP1-1.9","name":"SSP1-1.9","warming_best_c":1.4,"warming_low_c":1,"warming_high_c":1.8,"warming_period":"2081-2100","warming_range":"very likely"}
+{"key":"ssp126","code":"SSP1-2.6","name":"SSP1-2.6","warming_best_c":1.8,"warming_low_c":1.3,"warming_high_c":2.4,"warming_period":"2081-2100","warming_range":"very likely"}
+{"key":"ssp245","code":"SSP2-4.5","name":"SSP2-4.5","warming_best_c":2.7,"warming_low_c":2.1,"warming_high_c":3.5,"warming_period":"2081-2100","warming_range":"very likely"}
+{"key":"ssp370","code":"SSP3-7.0","name":"SSP3-7.0","warming_best_c":3.6,"warming_low_c":2.8,"warming_high_c":4.6,"warming_period":"2081-2100","warming_range":"very likely"}
+{"key":"ssp585","code":"SSP5-8.5","name":"SSP5-8.5","warming_best_c":4.4,"warming_low_c":3.3,"warming_high_c":5.7,"warming_period":"2081-2100","warming_range":"very likely","framing":"A stress test, not business as usual: its emissions are now widely judged implausible."}
+{"key":"cmip7-h","code":"H","name":"High","design":"Policy rollback, SSP3-based; forcing below SSP5-8.5"}
+{"key":"cmip7-hl","code":"HL","name":"High-to-Low","design":"High until mid-century, then deep cuts to net zero by 2100"}
+{"key":"cmip7-m","code":"M","name":"Medium","design":"Current policies as of 2025 frozen"}
+{"key":"cmip7-ml","code":"ML","name":"Medium-to-Low","design":"Delayed mitigation, net zero around 2100"}
+{"key":"cmip7-l","code":"L","name":"Low","design":"Likely below 2 °C, net-zero CO2 around 2070"}
+{"key":"cmip7-vl","code":"VL","name":"Very Low","design":"As low as plausible; overshoots 1.5 °C and returns by 2100"}
+{"key":"cmip7-ln","code":"LN","name":"Low-to-Negative","design":"Larger overshoot, then net-negative emissions; a reversibility test"}

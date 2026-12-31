@@ -1,0 +1,145 @@
+{
+	"format": 1,
+	"name": "knowledge",
+	"title": "Knowledge graph (placeholder sample)",
+	"description": "A tiny, hand-written sample of the knowledge store: the SSP-RCP scenarios assessed in IPCC AR6, the seven CMIP7 ScenarioMIP marker scenarios, three models and four variables. Every fact is taken from docs/research/01-climate-science-briefing.md (section 4) and docs/research/04-browser-runnable-models.md. It exists to exercise the multi-store runtime and will be replaced by the real pack built in pipeline/.",
+	"placeholder": true,
+	"built": "2026-12-31",
+	"licence": "CC-BY-4.0",
+	"sources": [
+		{
+			"name": "Project research notes: climate science briefing, section 4 (scenarios)",
+			"url": "docs/research/01-climate-science-briefing.md",
+			"licence": "CC-BY-4.0",
+			"retrieved": "2026-12-31"
+		},
+		{
+			"name": "Project research notes: browser-runnable models survey",
+			"url": "docs/research/04-browser-runnable-models.md",
+			"licence": "CC-BY-4.0",
+			"retrieved": "2026-12-31"
+		}
+	],
+	"nodes": 25,
+	"relationships": 23,
+	"bytes": 4908,
+	"sha256": "7149af596a8ed47ddb13907ce1345ab2fda1c4963a768caa8257249cf04a5957",
+	"parts": [
+		{
+			"id": "n:Source",
+			"kind": "node",
+			"label": "Source",
+			"key": "key",
+			"file": "nodes.Source.jsonl",
+			"count": 4,
+			"bytes": 630,
+			"sha256": "29667bdbe727da6968e31786ef42d342380939bc0ab3cd2e8371867484df8c9a"
+		},
+		{
+			"id": "n:ScenarioSet",
+			"kind": "node",
+			"label": "ScenarioSet",
+			"key": "key",
+			"file": "nodes.ScenarioSet.jsonl",
+			"count": 2,
+			"bytes": 429,
+			"sha256": "2710b40ad76f140f9e151f4c6f2db5661d458263c750909efaa169796cb506ac"
+		},
+		{
+			"id": "n:Scenario",
+			"kind": "node",
+			"label": "Scenario",
+			"key": "key",
+			"file": "nodes.Scenario.jsonl",
+			"count": 12,
+			"bytes": 1745,
+			"sha256": "ef2f03c0fe12681ad111e976aaaa85d1d4fed68618ea4a549b0d4f5d645c3c5c"
+		},
+		{
+			"id": "n:Model",
+			"kind": "node",
+			"label": "Model",
+			"key": "key",
+			"file": "nodes.Model.jsonl",
+			"count": 3,
+			"bytes": 878,
+			"sha256": "df3ab9359b01796befad2baa03a237d9d8be63d34560e52576b8f8f11d5fea6a"
+		},
+		{
+			"id": "n:Variable",
+			"kind": "node",
+			"label": "Variable",
+			"key": "key",
+			"file": "nodes.Variable.jsonl",
+			"count": 4,
+			"bytes": 263,
+			"sha256": "c231aca2601ada9d1af35fc886c38301b0b42f3062d1744caaac5bd4bb4245a3"
+		},
+		{
+			"id": "r:Scenario-IN_SET-ScenarioSet",
+			"kind": "rel",
+			"type": "IN_SET",
+			"from": "Scenario",
+			"to": "ScenarioSet",
+			"file": "rels.Scenario.IN_SET.ScenarioSet.jsonl",
+			"count": 12,
+			"bytes": 513,
+			"sha256": "a401f05714309d95b73b64701a0501e42ae46c6ea8179c6ec197a72ccf59e27e"
+		},
+		{
+			"id": "r:ScenarioSet-SUCCEEDS-ScenarioSet",
+			"kind": "rel",
+			"type": "SUCCEEDS",
+			"from": "ScenarioSet",
+			"to": "ScenarioSet",
+			"file": "rels.ScenarioSet.SUCCEEDS.ScenarioSet.jsonl",
+			"count": 1,
+			"bytes": 47,
+			"sha256": "9d1c6767785a739b1e86719d88c3ba6bd2dc22a49897616764d6fa147352dbc8"
+		},
+		{
+			"id": "r:ScenarioSet-DESCRIBED_IN-Source",
+			"kind": "rel",
+			"type": "DESCRIBED_IN",
+			"from": "ScenarioSet",
+			"to": "Source",
+			"file": "rels.ScenarioSet.DESCRIBED_IN.Source.jsonl",
+			"count": 2,
+			"bytes": 106,
+			"sha256": "91f75e7b3e5d7a9271ee174068524fad99d7bead17b3ba191f645b6d0c18592b"
+		},
+		{
+			"id": "r:Model-DESCRIBED_IN-Source",
+			"kind": "rel",
+			"type": "DESCRIBED_IN",
+			"from": "Model",
+			"to": "Source",
+			"file": "rels.Model.DESCRIBED_IN.Source.jsonl",
+			"count": 2,
+			"bytes": 80,
+			"sha256": "ed65c202650eb934f673bd9d19d47c1f4b81bfb8c8aad0c797d3236eb07bd827"
+		},
+		{
+			"id": "r:Model-TAKES-Variable",
+			"kind": "rel",
+			"type": "TAKES",
+			"from": "Model",
+			"to": "Variable",
+			"file": "rels.Model.TAKES.Variable.jsonl",
+			"count": 2,
+			"bytes": 75,
+			"sha256": "bcd43060946aa1765aff15da224909b516bb76e54bc81b66d3df5046d8482c08"
+		},
+		{
+			"id": "r:Model-COMPUTES-Variable",
+			"kind": "rel",
+			"type": "COMPUTES",
+			"from": "Model",
+			"to": "Variable",
+			"file": "rels.Model.COMPUTES.Variable.jsonl",
+			"count": 4,
+			"bytes": 142,
+			"sha256": "6ea5a91e98e14b253a71d5a80c57018d2807331265409e8df2c644fb99406503"
+		}
+	]
+}

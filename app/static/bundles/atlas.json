@@ -1,0 +1,26 @@
+{
+	"bundle": "atlas.rl",
+	"bytes": 53248,
+	"sha256": "2e4e859765c167aa6e2b42309ac9a919533aec9cab71f978fa34ce9d4ad45025",
+	"nodes": 72,
+	"relationships": 58,
+	"snapshot_format": "json",
+	"engine": "1.7.0",
+	"pack": {
+		"name": "atlas",
+		"sha256": "60fd7b0f920a5ce2f3ab65b329b435cca274ab376d65a0ee02221781696d9d2b",
+		"built": "2026-12-31",
+		"licence": "CC BY 4.0",
+		"sources": [
+			{
+				"name": "IPCC-WG1/Atlas repository: reference-regions/IPCC-WGI-reference-regions-v4_coordinates.csv",
+				"url": "https://github.com/IPCC-WG1/Atlas",
+				"revision": "ed29da33d38ae767d19caafd4cde06042cbe00f4",
+				"licence": "CC BY 4.0",
+				"attribution": "Iturbide, M., Fernández, J., Gutiérrez, J.M. et al. Implementation of FAIR principles in the IPCC: the WGI AR6 Atlas repository. Scientific Data 9, 629 (2022). https://doi.org/10.1038/s41597-022-01739-y. Regions defined in Iturbide et al. (2020), https://doi.org/10.5194/essd-12-2959-2020.",
+				"retrieved": "2026-12-31"
+			}
+		],
+		"placeholder": true
+	}
+}

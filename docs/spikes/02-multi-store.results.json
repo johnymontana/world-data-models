@@ -1,0 +1,287 @@
+{
+	"when": "2026-12-31T22:41:47.856Z",
+	"environment": {
+		"chromium": "159.0.8154.112",
+		"headless": true,
+		"node": "v22.24.0",
+		"cpus": 4,
+		"cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+		"platform": "linux x64",
+		"base": "/",
+		"engine": "1.7.0"
+	},
+	"checks": [
+		{
+			"id": "a",
+			"description": "knowledge, atlas, workspace (OPFS) and one in-memory scenario fork are open at once across at least 3 workers",
+			"pass": true,
+			"detail": "4 stores ready in workers reference, workspace, scenarios; fork of atlas has 72 nodes, 58 relationships"
+		},
+		{
+			"id": "a2",
+			"description": "reference stores refuse writes, and the read path refuses a write on any store",
+			"pass": true,
+			"detail": "coordinator: \"page.evaluate: RuntimeError: store \"knowledge\" is read-only reference data\"; engine: \"page.evaluate: RuntimeError: semantic error: AccessMode: Writing in read access \""
+		},
+		{
+			"id": "b",
+			"description": "transfer knowledge → workspace moves rows and the counts match",
+			"pass": true,
+			"detail": "12 rows in both stores; workspace bookmark relate:1; version stamp workspace@1:- → workspace@1:relate:1"
+		},
+		{
+			"id": "b2",
+			"description": "a failed transfer rolls the target back",
+			"pass": true,
+			"detail": "engine error \"page.evaluate: RuntimeError: type error: / by zero\"; 0 partial rows; store still usable"
+		},
+		{
+			"id": "ui",
+			"description": "the Cypher console shows rows, and shows an engine error as a message",
+			"pass": true,
+			"detail": "14 rows rendered; error shown: \"syntax error: parse error: expected RightParen, got \"RETURN\" (RETURN)\"; 64-bit integer bigint:9007199254740993"
+		},
+		{
+			"id": "c",
+			"description": "workspace data survives a page reload",
+			"pass": true,
+			"detail": "12 rows before and after; warm boot 939.1 ms, OPFS reopen 74.5 ms"
+		},
+		{
+			"id": "d1",
+			"description": "an uncaught worker error is detected; the OPFS store comes back from disk; the UI reports it",
+			"pass": true,
+			"detail": "recovered in 126.6 ms; 12 rows intact; UI: \"workspaceopfsworkspaceready Recovered: reopened from disk. 12018.3 MiB–\""
+		},
+		{
+			"id": "d2",
+			"description": "a WebAssembly trap is detected (isWasmTrap); reference stores are seeded again",
+			"pass": true,
+			"detail": "recovered in 231.7 ms; failure \"unreachable\"; knowledge and atlas re-seeded (epoch 2)"
+		},
+		{
+			"id": "d3",
+			"description": "a hung worker is detected by the call watchdog; its in-memory fork is reported lost",
+			"pass": true,
+			"detail": "detected and replaced in 3352.4 ms (3000 ms of that is the watchdog); UI: \"scenario-1memoryscenarioslost In-memory fork lost with its worker. Fork again to start over. 725818.\""
+		},
+		{
+			"id": "d4",
+			"description": "the engine ends a runaway statement itself and the store stays usable",
+			"pass": true,
+			"detail": "\"page.evaluate: RuntimeError: query timed out after 500ms\" after 522.1 ms; no worker restart; no cross-origin isolation needed"
+		},
+		{
+			"id": "e",
+			"description": "a second tab sees workspace as owned by another tab, can take it over, and gives it back when closed",
+			"pass": true,
+			"detail": "second tab: \"owned by another tab\"; handover 221.8 ms; first tab reclaimed in 83 ms; 12 rows throughout"
+		},
+		{
+			"id": "x1",
+			"description": "two OPFS stores open at once in one worker, and both reopen after the worker is replaced",
+			"pass": true,
+			"detail": "10k nodes + 20k relationships in OPFS at 24426 nodes/s, 29963 rels/s; reopened in 346.5 ms after a kill, 182.3 ms after a clean close"
+		},
+		{
+			"id": "x2",
+			"description": "the ontology preview works in a browser worker: get, set, get",
+			"pass": true,
+			"detail": "get → null; set (115751 chars) → ok; get → 119485 chars"
+		},
+		{
+			"id": "x3",
+			"description": "a statement that tries to build a huge value is refused by the engine without inflating the worker",
+			"pass": true,
+			"detail": "refused at the runtime's 64 MiB limit; worker 18.3 → 147.1 MiB (531 MiB at the engine's default 256 MB limit, measured separately)"
+		},
+		{
+			"id": "load",
+			"description": "50000 nodes + 100000 relationships into an in-memory store, through the runtime",
+			"pass": true,
+			"detail": "25971 nodes/s, 28797 rels/s; 187.3 MiB loaded, 227.4 MiB after delete+free, 18.1 MiB after recycling the worker"
+		},
+		{
+			"id": "s4",
+			"description": "knowledge opens read-only from a prebuilt .rl bundle (built by pipeline/build_bundle.py) and answers a query",
+			"pass": true,
+			"detail": "bundle 40960 bytes: fetched, verified and opened in 38 ms, against 269.1 ms to open and seed from the pack; 7 CMIP7 markers returned; 5 constraints present"
+		},
+		{
+			"id": "f",
+			"description": "wasm memory per worker, open and seed timings and wasm asset sizes are recorded",
+			"pass": true,
+			"detail": "_app/immutable/assets/relate_bg.wOaSh6HY.wasm: 16.5 MiB raw, 5.5 MiB gzip, 3.7 MiB brotli; whole build 16.8 MiB"
+		}
+	],
+	"timings": {
+		"coldBoot": {
+			"navigationToReadyMs": 1397.9,
+			"engineFetchAndCompileMs": 653.8,
+			"workerInitMs": {
+				"reference": 2.4,
+				"workspace": 2.3
+			},
+			"stores": {
+				"knowledge": {
+					"openMs": 19.3,
+					"seedFetchMs": 46.3,
+					"seedLoadMs": 203.5
+				},
+				"atlas": {
+					"openMs": 0.2,
+					"seedFetchMs": 17.1,
+					"seedLoadMs": 18.6
+				},
+				"workspace": {
+					"openMs": 55.9,
+					"seedFetchMs": null,
+					"seedLoadMs": null
+				}
+			}
+		},
+		"forkAtlasMs": 161.7,
+		"warmBoot": {
+			"navigationToReadyMs": 939.1,
+			"engineFetchAndCompileMs": 127,
+			"workspaceReopenMs": 74.5
+		},
+		"recoverWorkspaceCrashMs": 126.6,
+		"recoverReferenceTrapMs": 231.7,
+		"recoverScenariosHangMs": 3352.4,
+		"handoverMs": 221.8,
+		"reclaimAfterTabCloseMs": 83
+	},
+	"memory": {
+		"afterBootAndForkMiB": {
+			"reference": 18.7,
+			"workspace": 18.3,
+			"scenarios": 18.6
+		},
+		"afterRefusedHugeValueMiB": {
+			"before": 18.3,
+			"after": 147.1
+		},
+		"atEndMiB": {
+			"reference": 18.8,
+			"workspace": 60.4,
+			"scenarios": 176.4,
+			"greedy": 147.1,
+			"load": 18.1
+		}
+	},
+	"load": {
+		"opfs": {
+			"nodes": 10000,
+			"relationships": 20000,
+			"batch": 5000,
+			"nodesPerSecond": 24426,
+			"relationshipsPerSecond": 29963,
+			"workerMemoryMiB": 44.3,
+			"reopenAfterKillMs": 346.5,
+			"restartBothStoresMs": 406.9,
+			"memoryAfterReopenMiB": 35.6,
+			"reopenAfterCleanCloseMs": 182.3
+		},
+		"memory": {
+			"nodes": 50000,
+			"relationships": 100000,
+			"batch": 10000,
+			"nodesPerSecond": 25971,
+			"relationshipsPerSecond": 28797,
+			"nodeLoadMs": 1925.2,
+			"relationshipLoadMs": 3472.6,
+			"wasmMiB": {
+				"emptyStore": 18.3,
+				"afterNodes": 123.1,
+				"afterRelationships": 187.3,
+				"afterDeletingEverything": 227.4,
+				"afterFreeingTheHandle": 227.4,
+				"afterRecyclingTheWorker": 18.1
+			},
+			"queries": {
+				"avgOverAllNodes": {
+					"roundTripMs": 14.7,
+					"engineMs": 14
+				},
+				"groupByBand": {
+					"roundTripMs": 21.3,
+					"engineMs": 20.3
+				},
+				"keyLookup": {
+					"roundTripMs": 0.2,
+					"engineMs": 0
+				},
+				"threeHopExpand": {
+					"roundTripMs": 0.6,
+					"engineMs": 0.2
+				},
+				"return10kRows": {
+					"roundTripMs": 59.1,
+					"engineMs": 27.4
+				}
+			},
+			"forkByDumpAndLoad": {
+				"ms": 9807.8,
+				"rowsPerSecond": 15294,
+				"targetWorkerMiB": 176.4
+			},
+			"deleteEverythingMs": 2233.9,
+			"recycleWorkerMs": 23.3
+		}
+	},
+	"sizes": {
+		"servedWasm": {
+			"_app/immutable/assets/relate_bg.wOaSh6HY.wasm": {
+				"raw": 17328168,
+				"gzip": 5788705,
+				"brotli": 3828687
+			}
+		},
+		"javascriptBytes": 143575,
+		"workerScriptBytes": 19970,
+		"packBytes": 24748,
+		"buildBytes": 17596669,
+		"spatiallyRelateWasmNotYetServed": {
+			"relate_geo_local_bg.wasm": {
+				"raw": 914973,
+				"gzip": 320071
+			},
+			"relate_geo_raster_bg.wasm": {
+				"raw": 571820,
+				"gzip": 215795
+			},
+			"relate_geo_web_bg.wasm": {
+				"raw": 11601776,
+				"gzip": 4097448
+			}
+		}
+	},
+	"notes": [],
+	"bundle": {
+		"bytes": 40960,
+		"gzipBytes": 2946,
+		"packBytes": 4908,
+		"bundleRoute": {
+			"fetchVerifyAndOpenMs": 38,
+			"navigationToReadyMs": 1376.2
+		},
+		"packRoute": {
+			"openMs": 19.3,
+			"fetchAndVerifyMs": 46.3,
+			"loadMs": 203.5,
+			"totalMs": 269.1
+		},
+		"atlasBundle": {
+			"bytes": 53248,
+			"fetchVerifyAndOpenMs": 5.9,
+			"regionQuery": {
+				"region": "Mediterranean",
+				"grp": "Europe-Africa",
+				"surface": "Land-Ocean"
+			}
+		},
+		"recoverFromBundleMs": 142.5,
+		"reopenAfterRecoveryMs": 3.8
+	}
+}

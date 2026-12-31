@@ -1,0 +1,37 @@
+{
+	"name": "world-data-models-app",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"license": "Apache-2.0",
+	"engines": {
+		"node": ">=22.17"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"spike:multi-store": "node spikes/multi-store.mjs",
+		"spike:globe-field": "node spikes/globe-field.mjs",
+		"packs": "node scripts/build-seed-packs.mjs"
+	},
+	"dependencies": {
+		"@johnymontana/spatially-relate": "0.6.0",
+		"@relate/relate-wasm": "1.7.0",
+		"maplibre-gl": "6.23.1",
+		"zarrita": "0.7.8"
+	},
+	"devDependencies": {
+		"@carbonplan/zarr-layer": "0.13.0",
+		"@sveltejs/adapter-static": "^4.0.3",
+		"@sveltejs/kit": "^3.7.1",
+		"@sveltejs/ts-content-mapper": "^0.2.2",
+		"@sveltejs/vite-plugin-svelte": "^7.4.0",
+		"@types/node": "^22.20.8",
+		"svelte": "^5.64.0",
+		"svelte-check": "^4.8.2",
+		"typescript": "^7.1.2",
+		"vite": "^8.4.6"
+	}
+}

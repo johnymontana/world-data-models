@@ -1,0 +1,765 @@
+{
+	"when": "2026-12-31T23:48:51.018Z",
+	"environment": {
+		"chromium": "159.0.8154.112",
+		"headless": true,
+		"node": "v22.24.0",
+		"cpus": 4,
+		"cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+		"platform": "linux x64",
+		"base": "/",
+		"viewport": {
+			"width": 1280,
+			"height": 800
+		},
+		"maplibre-gl": "6.23.1",
+		"zarrita": "0.7.8",
+		"@carbonplan/zarr-layer": "0.13.0",
+		"renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+	},
+	"checks": [
+		{
+			"id": "a",
+			"description": "the field is read from the Zarr pack and drawn on the globe, with every request going to the app's own origin",
+			"pass": true,
+			"detail": "first field frame 832.3 and 828.3 ms after navigation; pack 184130 bytes in 10 requests; renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+		},
+		{
+			"id": "b",
+			"description": "probe values equal the values in the Zarr files, decoded independently, at known cells including the seam and the poles",
+			"pass": true,
+			"detail": "44 probes and all 51840 cells equal the files exactly; area-weighted mean 1.000000"
+		},
+		{
+			"id": "c",
+			"description": "hovering the globe shows the cell value and the scaled value for the point under the pointer",
+			"pass": true,
+			"detail": "at 30.62, 22.40: cell 1.2219, drawn 1.214, at 2 °C 2.43 °C; off the globe the readout clears"
+		},
+		{
+			"id": "g",
+			"description": "two screenshots at device scale factor 2 are saved",
+			"pass": true,
+			"detail": "03-globe-field.png 1017245 bytes, 03-globe-field-antimeridian-cells.png 524071 bytes"
+		},
+		{
+			"id": "d",
+			"description": "screenshot pixels have the colours their values should have, in both renderings",
+			"pass": true,
+			"detail": "Africa and Europe: 9816 px, worst 5.1/255; Pacific: 7978 px, worst 3.8/255; Africa and Europe (raw cells): 6777 px, worst 1/255; Pacific (raw cells): 5525 px, worst 1/255"
+		},
+		{
+			"id": "e",
+			"description": "no gap and no doubled column at ±180° (the mesh seam) or at 0° (where the 0–360° grid wraps): pixels either side are the field",
+			"pass": true,
+			"detail": "antimeridian: 22662 px, worst 3.7/255; antimeridian, close: 33785 px, worst 1/255; Greenwich: 23131 px, worst 4/255; Greenwich, close: 36073 px, worst 1/255; antimeridian (raw cells): 15639 px, worst 1/255; antimeridian, close (raw cells): 33043 px, worst 1/255; Greenwich (raw cells): 16168 px, worst 1/255; Greenwich, close (raw cells): 34872 px, worst 0.9/255"
+		},
+		{
+			"id": "f",
+			"description": "both poles are filled: pixels at and around each pole are the field",
+			"pass": true,
+			"detail": "North Pole: 31784 px, worst 1/255; South Pole: 31784 px, worst 0.9/255; North Pole (raw cells): 30568 px, worst 0.9/255; South Pole (raw cells): 30541 px, worst 0.9/255"
+		},
+		{
+			"id": "h",
+			"description": "missing cells are not drawn and do not bleed: a hole shows the background, and its rim keeps the colours of the valid cells",
+			"pass": true,
+			"detail": "hole across the seam: 153684 px, worst 1.3/255, 49755 gap px; hole across the seam (raw cells): 147421 px, worst 0.9/255, 48041 gap px"
+		},
+		{
+			"id": "i",
+			"description": "frame times are recorded while animating the warming, rotating the globe and re-uploading the texture",
+			"pass": true,
+			"detail": "software-rendered. Animate warming: script p50 1.3 ms, draw p50 71.9 ms, p95 74.7 ms; frame interval p50 49.9 ms. Re-upload every frame: draw p50 73 ms, of which the upload call 0.6 ms"
+		},
+		{
+			"id": "j",
+			"description": "@carbonplan/zarr-layer draws the same pack on the same globe with a custom uniform, and is timed",
+			"pass": true,
+			"detail": "2 of 6 views match the numbers pixel for pixel (antimeridian, close: 255 of 33043 px differ, worst 38.8/255; Greenwich, close: 13 of 34872 px differ, worst 12.7/255; North Pole: 106 of 30568 px differ, worst 36.4/255; South Pole: 16 of 30541 px differ, worst 29.3/255); first field frame 986.4 ms; animate warming: draw p50 80 ms, p95 83.5 ms; scripts and styles 433938 bytes against 329480"
+		}
+	],
+	"data": {
+		"pack": {
+			"name": "patterns",
+			"synthetic": false,
+			"licence": "CC BY 4.0",
+			"grid": {
+				"nlon": 288,
+				"nlat": 180,
+				"lon0": 0.625,
+				"dlon": 1.2499999999999998,
+				"lat0": -89.5,
+				"dlat": 1
+			},
+			"chunks": [
+				90,
+				144
+			],
+			"statistics": {
+				"area_weighted_mean": 1,
+				"min": -0.2864,
+				"max": 3.365,
+				"model_global_mean_warming_between_periods_degC": 3.1093
+			}
+		},
+		"views": [
+			{
+				"name": "Africa and Europe",
+				"rawCells": false,
+				"pixelsCompared": 9816,
+				"gapPixels": 0,
+				"landmarksOnScreen": 0,
+				"worstChannelDifference": 5.1,
+				"wrong": 0
+			},
+			{
+				"name": "Pacific",
+				"rawCells": false,
+				"pixelsCompared": 7978,
+				"gapPixels": 0,
+				"landmarksOnScreen": 0,
+				"worstChannelDifference": 3.8,
+				"wrong": 0
+			},
+			{
+				"name": "Africa and Europe",
+				"rawCells": true,
+				"pixelsCompared": 6777,
+				"gapPixels": 0,
+				"landmarksOnScreen": 0,
+				"worstChannelDifference": 1,
+				"wrong": 0
+			},
+			{
+				"name": "Pacific",
+				"rawCells": true,
+				"pixelsCompared": 5525,
+				"gapPixels": 0,
+				"landmarksOnScreen": 0,
+				"worstChannelDifference": 1,
+				"wrong": 0
+			},
+			{
+				"name": "antimeridian",
+				"rawCells": false,
+				"pixelsCompared": 22662,
+				"gapPixels": 0,
+				"landmarksOnScreen": 297,
+				"worstChannelDifference": 3.7,
+				"wrong": 0
+			},
+			{
+				"name": "antimeridian, close",
+				"rawCells": false,
+				"pixelsCompared": 33785,
+				"gapPixels": 0,
+				"landmarksOnScreen": 76,
+				"worstChannelDifference": 1,
+				"wrong": 0
+			},
+			{
+				"name": "Greenwich",
+				"rawCells": false,
+				"pixelsCompared": 23131,
+				"gapPixels": 0,
+				"landmarksOnScreen": 295,
+				"worstChannelDifference": 4,
+				"wrong": 0
+			},
+			{
+				"name": "Greenwich, close",
+				"rawCells": false,
+				"pixelsCompared": 36073,
+				"gapPixels": 0,
+				"landmarksOnScreen": 131,
+				"worstChannelDifference": 1,
+				"wrong": 0
+			},
+			{
+				"name": "antimeridian",
+				"rawCells": true,
+				"pixelsCompared": 15639,
+				"gapPixels": 0,
+				"landmarksOnScreen": 297,
+				"worstChannelDifference": 1,
+				"wrong": 0
+			},
+			{
+				"name": "antimeridian, close",
+				"rawCells": true,
+				"pixelsCompared": 33043,
+				"gapPixels": 0,
+				"landmarksOnScreen": 76,
+				"worstChannelDifference": 1,
+				"wrong": 0
+			},
+			{
+				"name": "Greenwich",
+				"rawCells": true,
+				"pixelsCompared": 16168,
+				"gapPixels": 0,
+				"landmarksOnScreen": 295,
+				"worstChannelDifference": 1,
+				"wrong": 0
+			},
+			{
+				"name": "Greenwich, close",
+				"rawCells": true,
+				"pixelsCompared": 34872,
+				"gapPixels": 0,
+				"landmarksOnScreen": 131,
+				"worstChannelDifference": 0.9,
+				"wrong": 0
+			},
+			{
+				"name": "North Pole",
+				"rawCells": false,
+				"pixelsCompared": 31784,
+				"gapPixels": 0,
+				"landmarksOnScreen": 145,
+				"worstChannelDifference": 1,
+				"wrong": 0
+			},
+			{
+				"name": "South Pole",
+				"rawCells": false,
+				"pixelsCompared": 31784,
+				"gapPixels": 0,
+				"landmarksOnScreen": 145,
+				"worstChannelDifference": 0.9,
+				"wrong": 0
+			},
+			{
+				"name": "North Pole",
+				"rawCells": true,
+				"pixelsCompared": 30568,
+				"gapPixels": 0,
+				"landmarksOnScreen": 145,
+				"worstChannelDifference": 0.9,
+				"wrong": 0
+			},
+			{
+				"name": "South Pole",
+				"rawCells": true,
+				"pixelsCompared": 30541,
+				"gapPixels": 0,
+				"landmarksOnScreen": 145,
+				"worstChannelDifference": 0.9,
+				"wrong": 0
+			},
+			{
+				"name": "hole across the seam",
+				"rawCells": false,
+				"pixelsCompared": 153684,
+				"gapPixels": 49755,
+				"landmarksOnScreen": 0,
+				"worstChannelDifference": 1.3,
+				"wrong": 0
+			},
+			{
+				"name": "hole across the seam",
+				"rawCells": true,
+				"pixelsCompared": 147421,
+				"gapPixels": 48041,
+				"landmarksOnScreen": 0,
+				"worstChannelDifference": 0.9,
+				"wrong": 0
+			}
+		],
+		"zarrLayerViews": [
+			{
+				"name": "Africa and Europe",
+				"rawCells": true,
+				"pixelsCompared": 6777,
+				"gapPixels": 0,
+				"landmarksOnScreen": 0,
+				"worstChannelDifference": 0.5,
+				"wrong": 0,
+				"worst": {
+					"distance": 0.5,
+					"lon": 7.988,
+					"lat": -31.698,
+					"seen": [
+						250,
+						200,
+						174
+					]
+				}
+			},
+			{
+				"name": "antimeridian",
+				"rawCells": true,
+				"pixelsCompared": 15639,
+				"gapPixels": 0,
+				"landmarksOnScreen": 297,
+				"worstChannelDifference": 0.5,
+				"wrong": 0,
+				"worst": {
+					"distance": 0.5,
+					"lon": 179.253,
+					"lat": 61.291,
+					"seen": [
+						205,
+						78,
+						69
+					]
+				}
+			},
+			{
+				"name": "antimeridian, close",
+				"rawCells": true,
+				"pixelsCompared": 33043,
+				"gapPixels": 0,
+				"landmarksOnScreen": 76,
+				"worstChannelDifference": 38.8,
+				"wrong": 255,
+				"worst": {
+					"distance": 38.8,
+					"lon": 169.296,
+					"lat": -71.003,
+					"seen": [
+						252,
+						212,
+						190
+					]
+				}
+			},
+			{
+				"name": "Greenwich, close",
+				"rawCells": true,
+				"pixelsCompared": 34872,
+				"gapPixels": 0,
+				"landmarksOnScreen": 131,
+				"worstChannelDifference": 12.7,
+				"wrong": 13,
+				"worst": {
+					"distance": 12.7,
+					"lon": -7.904,
+					"lat": 51.008,
+					"seen": [
+						253,
+						219,
+						200
+					]
+				}
+			},
+			{
+				"name": "North Pole",
+				"rawCells": true,
+				"pixelsCompared": 30568,
+				"gapPixels": 0,
+				"landmarksOnScreen": 0,
+				"worstChannelDifference": 36.4,
+				"wrong": 106,
+				"worst": {
+					"distance": 36.4,
+					"lon": 15.036,
+					"lat": 77.447,
+					"seen": [
+						200,
+						68,
+						64
+					]
+				}
+			},
+			{
+				"name": "South Pole",
+				"rawCells": true,
+				"pixelsCompared": 30541,
+				"gapPixels": 0,
+				"landmarksOnScreen": 0,
+				"worstChannelDifference": 29.3,
+				"wrong": 16,
+				"worst": {
+					"distance": 29.3,
+					"lon": 0.561,
+					"lat": -74.004,
+					"seen": [
+						222,
+						115,
+						92
+					]
+				}
+			}
+		]
+	},
+	"timings": {
+		"navigationToFirstFieldFrameMs": [
+			832.3,
+			828.3
+		],
+		"packFetchVerifyDecodeMs": [
+			560.8,
+			550.7
+		],
+		"zarrLayerNavigationToFirstFieldFrameMs": 986.4
+	},
+	"frames": {
+		"custom layer, 1x: idle repaint (nothing changes)": {
+			"raf": {
+				"n": 120,
+				"p50": 83.3,
+				"p95": 100,
+				"max": 150,
+				"mean": 78.19
+			},
+			"script": {
+				"n": 120,
+				"p50": 1.1,
+				"p95": 1.8,
+				"max": 5.7,
+				"mean": 1.2
+			},
+			"draw": {
+				"n": 120,
+				"p50": 71.8,
+				"p95": 78.6,
+				"max": 111.7,
+				"mean": 72.01
+			}
+		},
+		"custom layer, 1x: animate warming, still camera (uniform only)": {
+			"raf": {
+				"n": 120,
+				"p50": 49.9,
+				"p95": 66.7,
+				"max": 66.8,
+				"mean": 41.11
+			},
+			"script": {
+				"n": 120,
+				"p50": 1.3,
+				"p95": 1.9,
+				"max": 2.3,
+				"mean": 1.36
+			},
+			"draw": {
+				"n": 120,
+				"p50": 71.9,
+				"p95": 74.7,
+				"max": 112.6,
+				"mean": 71.6
+			}
+		},
+		"custom layer, 1x: rotate globe, warming fixed": {
+			"raf": {
+				"n": 120,
+				"p50": 66.7,
+				"p95": 83.4,
+				"max": 116.7,
+				"mean": 74.44
+			},
+			"script": {
+				"n": 120,
+				"p50": 1,
+				"p95": 1.5,
+				"max": 2.8,
+				"mean": 1.12
+			},
+			"draw": {
+				"n": 120,
+				"p50": 47.5,
+				"p95": 54.1,
+				"max": 121.8,
+				"mean": 48.13
+			}
+		},
+		"custom layer, 1x: rotate globe and animate warming": {
+			"raf": {
+				"n": 120,
+				"p50": 66.7,
+				"p95": 83.4,
+				"max": 100.1,
+				"mean": 62.64
+			},
+			"script": {
+				"n": 120,
+				"p50": 1.5,
+				"p95": 2.3,
+				"max": 3.9,
+				"mean": 1.57
+			},
+			"draw": {
+				"n": 120,
+				"p50": 71,
+				"p95": 92.9,
+				"max": 122.4,
+				"mean": 72.61
+			}
+		},
+		"custom layer, 1x: re-upload the field texture every frame, still camera": {
+			"raf": {
+				"n": 120,
+				"p50": 83.3,
+				"p95": 100,
+				"max": 150,
+				"mean": 78.47
+			},
+			"script": {
+				"n": 120,
+				"p50": 1.7,
+				"p95": 2.6,
+				"max": 4.1,
+				"mean": 1.78
+			},
+			"draw": {
+				"n": 120,
+				"p50": 73,
+				"p95": 101.1,
+				"max": 139.8,
+				"mean": 74.78
+			},
+			"uploadCall": {
+				"n": 120,
+				"p50": 0.6,
+				"p95": 1.1,
+				"max": 2.4,
+				"mean": 0.66
+			}
+		},
+		"custom layer, 1x: animate warming, raw cells": {
+			"raf": {
+				"n": 120,
+				"p50": 49.9,
+				"p95": 66.7,
+				"max": 66.8,
+				"mean": 41.53
+			},
+			"script": {
+				"n": 120,
+				"p50": 1.1,
+				"p95": 1.7,
+				"max": 2.5,
+				"mean": 1.21
+			},
+			"draw": {
+				"n": 120,
+				"p50": 69.9,
+				"p95": 72.7,
+				"max": 96.9,
+				"mean": 69.67
+			}
+		},
+		"basemap only, 1x: idle repaint (nothing changes)": {
+			"raf": {
+				"n": 120,
+				"p50": 66.6,
+				"p95": 66.7,
+				"max": 66.8,
+				"mean": 58.19
+			},
+			"script": {
+				"n": 120,
+				"p50": 0.8,
+				"p95": 1.1,
+				"max": 2.2,
+				"mean": 0.84
+			},
+			"draw": {
+				"n": 120,
+				"p50": 54.9,
+				"p95": 57,
+				"max": 106.9,
+				"mean": 54.75
+			}
+		},
+		"basemap only, 1x: rotate globe": {
+			"raf": {
+				"n": 120,
+				"p50": 50.1,
+				"p95": 66.7,
+				"max": 66.8,
+				"mean": 57.64
+			},
+			"script": {
+				"n": 120,
+				"p50": 0.9,
+				"p95": 1.2,
+				"max": 2.7,
+				"mean": 0.98
+			},
+			"draw": {
+				"n": 120,
+				"p50": 53.7,
+				"p95": 56.1,
+				"max": 85.1,
+				"mean": 53.21
+			}
+		},
+		"custom layer, 2x: animate warming, still camera (uniform only)": {
+			"raf": {
+				"n": 120,
+				"p50": 149.9,
+				"p95": 183.4,
+				"max": 200,
+				"mean": 96.11
+			},
+			"script": {
+				"n": 120,
+				"p50": 1.4,
+				"p95": 2,
+				"max": 2.8,
+				"mean": 1.44
+			},
+			"draw": {
+				"n": 120,
+				"p50": 163.2,
+				"p95": 167.6,
+				"max": 172.2,
+				"mean": 159.45
+			}
+		},
+		"custom layer, 2x: rotate globe and animate warming": {
+			"raf": {
+				"n": 120,
+				"p50": 166.6,
+				"p95": 183.4,
+				"max": 216.6,
+				"mean": 121.66
+			},
+			"script": {
+				"n": 120,
+				"p50": 1.5,
+				"p95": 2.5,
+				"max": 3.4,
+				"mean": 1.64
+			},
+			"draw": {
+				"n": 120,
+				"p50": 120.4,
+				"p95": 138.1,
+				"max": 175.9,
+				"mean": 120.26
+			}
+		},
+		"zarr-layer, 1x: animate warming, still camera (uniform only)": {
+			"raf": {
+				"n": 120,
+				"p50": 66.6,
+				"p95": 83.4,
+				"max": 133.3,
+				"mean": 49.03
+			},
+			"script": {
+				"n": 120,
+				"p50": 1.4,
+				"p95": 1.8,
+				"max": 2.5,
+				"mean": 1.42
+			},
+			"draw": {
+				"n": 120,
+				"p50": 80,
+				"p95": 83.5,
+				"max": 99.6,
+				"mean": 79.13
+			}
+		},
+		"zarr-layer, 1x: rotate globe and animate warming": {
+			"raf": {
+				"n": 120,
+				"p50": 83.3,
+				"p95": 83.4,
+				"max": 100,
+				"mean": 67.91
+			},
+			"script": {
+				"n": 120,
+				"p50": 1.3,
+				"p95": 1.6,
+				"max": 4.2,
+				"mean": 1.37
+			},
+			"draw": {
+				"n": 120,
+				"p50": 56.6,
+				"p95": 61.4,
+				"max": 81.5,
+				"mean": 56.31
+			}
+		}
+	},
+	"sizes": {
+		"transfer": {
+			"pack": {
+				"requests": 10,
+				"bytes": 184130
+			},
+			"basemap": {
+				"requests": 2,
+				"bytes": 278067
+			},
+			"scriptsAndStyles": {
+				"requests": 15,
+				"bytes": 329480
+			},
+			"total": {
+				"requests": 29,
+				"bytes": 792371
+			}
+		},
+		"packOnDisk": {
+			"files": 11,
+			"bytes": 189223,
+			"gzipBytes": 182979,
+			"brotliBytes": 182095
+		},
+		"mapWorker": {
+			"files": 1,
+			"bytes": 506836,
+			"gzipBytes": 144986
+		},
+		"basemapOnDisk": {
+			"files": 2,
+			"bytes": 278067,
+			"gzipBytes": 102053
+		},
+		"texture": {
+			"width": 288,
+			"height": 180,
+			"format": "R32F",
+			"bytes": 207360
+		},
+		"zarrLayerTransfer": {
+			"pack": {
+				"requests": 21,
+				"bytes": 182663
+			},
+			"basemap": {
+				"requests": 2,
+				"bytes": 278067
+			},
+			"scriptsAndStyles": {
+				"requests": 16,
+				"bytes": 433938
+			},
+			"total": {
+				"requests": 41,
+				"bytes": 895362
+			}
+		}
+	},
+	"limits": {
+		"renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+		"vendor": "Google Inc. (Google)",
+		"version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+		"maxTextureSize": 8192,
+		"max3dTextureSize": 2048,
+		"maxArrayTextureLayers": 2048,
+		"maxTextureImageUnits": 32,
+		"floatTextureLinearFiltering": true,
+		"floatRenderTargets": true,
+		"webgpu": {
+			"api": true,
+			"adapter": false
+		},
+		"uploadMs": {
+			"288x180 r32f (this pack, 0.2 MB)": 0.20000000018626451,
+			"1440x721 r32f (0.25 degree, 4.2 MB)": 1.3999999994412065,
+			"288x180x12 r32f array (12 months, 2.5 MB)": 1.1000000005587935,
+			"1440x721x12 r32f array (0.25 degree, 12 months, 50 MB)": 12.600000000558794
+		}
+	},
+	"notes": []
+}
