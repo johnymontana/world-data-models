@@ -6,6 +6,9 @@ extensions 0.4.0, npm 0.6.0, Relate 1.7.0). The audit is in
 [research/02-spatially-relate-audit.md](research/02-spatially-relate-audit.md).
 Nothing was built or run, so every "today" statement is from source and docs.
 
+All 23 are filed as issues on spatially-relate, #260 to #282, linked from the
+summary table.
+
 ## The idea behind them
 
 spatially-relate's thesis is "compute a spatial relationship once, store it as a
@@ -33,29 +36,29 @@ not pure Rust).
 
 | ID | Proposal | Gap today | Natural home | Size | ADR |
 | --- | --- | --- | --- | --- | --- |
-| SR-01 | Accept global grids: 0–360° longitude, pole-touching rows, wrap-aware sampling | A WGS 84 grid past ±180° or ±90° is rejected | `relate-geo-raster/src/lib.rs` | S | no |
-| SR-02 | Rectilinear and Gaussian grids (coordinate arrays, not only an affine) | `Band` carries one six-number affine | `relate-geo-raster` | M | no |
-| SR-03 | Bands with time and level axes; reduce over time | One 2-D band, no axis selectors | `relate-geo-raster`, `browser/raster.js` | M | yes |
-| SR-04 | Zarr and cloud-optimised GeoTIFF readers over range requests | No decoder in the repo; the caller supplies pixels | JS readers in `browser/` first, then a reader crate | M–L | yes |
-| SR-05 | Area-weighted zonal statistics with fractional coverage, sum, standard deviation and a weights band | Pixel-centre test, every centre weighted equally | `relate-geo-raster/src/stats.rs` | M | no |
-| SR-06 | Typed-array results from the raster module | Results cross as one JSON string; tiles are copied to f64 | `relate-geo-raster/src/web.rs` | S–M | no |
-| SR-07 | Write grid-derived values to the graph as keyed observations with a run record | "No raster data is written to a spatial graph by default" (ADR 0042) | new command or `geo-enrich` mode; `statements.rs` | M | yes |
-| SR-08 | A temporal convention: validity, period, short series | No time on features outside transit and GPX | `docs/conventions.md`, `statements.rs` | M | yes |
-| SR-09 | Long-format attach, enabled in the browser | `--attach` is wide-table, local CSV, native only | `extensions/geo-import`, `relate-geo-web` | S–M | no |
-| SR-10 | H3 polygon fill, cell geometry and area, parent links, aggregation | Point-to-cell only; cells have no `loc` or `geom` | `relate-geo/src/grid.rs`, `geo-enrich` | M | yes |
-| SR-11 | Grid cells as nodes, for a latitude–longitude grid or an equal-area grid | No cell generator | `relate-geo/src/grid.rs`, `geo-enrich` | M | yes |
-| SR-12 | Split features that are 180° wide or wrap a pole, so joins accept them | Such features fail the join | `relate-geo/src/seam.rs` | M | no |
-| SR-13 | Shape-to-shape distance and buffers at any extent | Distance needs a box under 2° within ±85°; buffers stop at 1 km | `relate-geo/src/measure.rs`, derivatives | M | no |
-| SR-14 | Equal-area export and reprojection | Reprojection is import-only | `relate-geo/src/crs.rs` | S–M | no |
-| SR-15 | Raster to polygons: threshold bands, and flood fill from seed cells | No raster-to-vector operation | `relate-geo-raster` | M | no |
-| SR-16 | Hazard-aware routing: closures and penalties from polygons or sampled values | Closures are app-written Cypher | `extensions/geo-route` | M | no |
-| SR-17 | Multi-store helpers in the npm package: registry, copy between stores, pack loader, capacity meter | Independent handles only; the pack loader is app code; the browser has no capacity guard | `browser/index.js` | M | no |
-| SR-18 | Cross-store join that writes relationships by foreign key | "Cypher cannot join across them" (ADR 0016) | `crates/relate-geo-web` | L | yes |
-| SR-19 | Arrow output and larger feature pages | Pages hold at most 2,048 features and are not Arrow | `relate-geo-child/src/columns.rs` | M | no |
-| SR-20 | Grid to texture, and cell-value columns for hexagon layers | No raster rendering path | `browser/raster.js` | S | no |
-| SR-21 | River and basin importer with flow direction as relationships | None | new extension | M | no |
-| SR-22 | Dataset catalogue importer: collections, items and assets as nodes | The STAC code reads only Overture's index | new extension | M | yes |
-| SR-23 | A URL resolver hook for remote reads, and licence and provenance in pack manifests | Remote reads take a plain URL; `az://` and `gs://` are refused | `relate-geo-web/src/remote.rs`, `browser/` | S | no |
+| [SR-01](https://github.com/johnymontana/spatially-relate/issues/260) | Accept global grids: 0–360° longitude, pole-touching rows, wrap-aware sampling | A WGS 84 grid past ±180° or ±90° is rejected | `relate-geo-raster/src/lib.rs` | S | no |
+| [SR-02](https://github.com/johnymontana/spatially-relate/issues/261) | Rectilinear and Gaussian grids (coordinate arrays, not only an affine) | `Band` carries one six-number affine | `relate-geo-raster` | M | no |
+| [SR-03](https://github.com/johnymontana/spatially-relate/issues/262) | Bands with time and level axes; reduce over time | One 2-D band, no axis selectors | `relate-geo-raster`, `browser/raster.js` | M | yes |
+| [SR-04](https://github.com/johnymontana/spatially-relate/issues/263) | Zarr and cloud-optimised GeoTIFF readers over range requests | No decoder in the repo; the caller supplies pixels | JS readers in `browser/` first, then a reader crate | M–L | yes |
+| [SR-05](https://github.com/johnymontana/spatially-relate/issues/264) | Area-weighted zonal statistics with fractional coverage, sum, standard deviation and a weights band | Pixel-centre test, every centre weighted equally | `relate-geo-raster/src/stats.rs` | M | no |
+| [SR-06](https://github.com/johnymontana/spatially-relate/issues/265) | Typed-array results from the raster module | Results cross as one JSON string; tiles are copied to f64 | `relate-geo-raster/src/web.rs` | S–M | no |
+| [SR-07](https://github.com/johnymontana/spatially-relate/issues/266) | Write grid-derived values to the graph as keyed observations with a run record | "No raster data is written to a spatial graph by default" (ADR 0042) | new command or `geo-enrich` mode; `statements.rs` | M | yes |
+| [SR-08](https://github.com/johnymontana/spatially-relate/issues/267) | A temporal convention: validity, period, short series | No time on features outside transit and GPX | `docs/conventions.md`, `statements.rs` | M | yes |
+| [SR-09](https://github.com/johnymontana/spatially-relate/issues/268) | Long-format attach, enabled in the browser | `--attach` is wide-table, local CSV, native only | `extensions/geo-import`, `relate-geo-web` | S–M | no |
+| [SR-10](https://github.com/johnymontana/spatially-relate/issues/269) | H3 polygon fill, cell geometry and area, parent links, aggregation | Point-to-cell only; cells have no `loc` or `geom` | `relate-geo/src/grid.rs`, `geo-enrich` | M | yes |
+| [SR-11](https://github.com/johnymontana/spatially-relate/issues/270) | Grid cells as nodes, for a latitude–longitude grid or an equal-area grid | No cell generator | `relate-geo/src/grid.rs`, `geo-enrich` | M | yes |
+| [SR-12](https://github.com/johnymontana/spatially-relate/issues/271) | Split features that are 180° wide or wrap a pole, so joins accept them | Such features fail the join | `relate-geo/src/seam.rs` | M | no |
+| [SR-13](https://github.com/johnymontana/spatially-relate/issues/272) | Shape-to-shape distance and buffers at any extent | Distance needs a box under 2° within ±85°; buffers stop at 1 km | `relate-geo/src/measure.rs`, derivatives | M | no |
+| [SR-14](https://github.com/johnymontana/spatially-relate/issues/273) | Equal-area export and reprojection | Reprojection is import-only | `relate-geo/src/crs.rs` | S–M | no |
+| [SR-15](https://github.com/johnymontana/spatially-relate/issues/274) | Raster to polygons: threshold bands, and flood fill from seed cells | No raster-to-vector operation | `relate-geo-raster` | M | no |
+| [SR-16](https://github.com/johnymontana/spatially-relate/issues/275) | Hazard-aware routing: closures and penalties from polygons or sampled values | Closures are app-written Cypher | `extensions/geo-route` | M | no |
+| [SR-17](https://github.com/johnymontana/spatially-relate/issues/276) | Multi-store helpers in the npm package: registry, copy between stores, pack loader, capacity meter | Independent handles only; the pack loader is app code; the browser has no capacity guard | `browser/index.js` | M | no |
+| [SR-18](https://github.com/johnymontana/spatially-relate/issues/277) | Cross-store join that writes relationships by foreign key | "Cypher cannot join across them" (ADR 0016) | `crates/relate-geo-web` | L | yes |
+| [SR-19](https://github.com/johnymontana/spatially-relate/issues/278) | Arrow output and larger feature pages | Pages hold at most 2,048 features and are not Arrow | `relate-geo-child/src/columns.rs` | M | no |
+| [SR-20](https://github.com/johnymontana/spatially-relate/issues/279) | Grid to texture, and cell-value columns for hexagon layers | No raster rendering path | `browser/raster.js` | S | no |
+| [SR-21](https://github.com/johnymontana/spatially-relate/issues/280) | River and basin importer with flow direction as relationships | None | new extension | M | no |
+| [SR-22](https://github.com/johnymontana/spatially-relate/issues/281) | Dataset catalogue importer: collections, items and assets as nodes | The STAC code reads only Overture's index | new extension | M | yes |
+| [SR-23](https://github.com/johnymontana/spatially-relate/issues/282) | A URL resolver hook for remote reads, and licence and provenance in pack manifests | Remote reads take a plain URL; `az://` and `gs://` are refused | `relate-geo-web/src/remote.rs`, `browser/` | S | no |
 
 ## A. Getting gridded data in
 
