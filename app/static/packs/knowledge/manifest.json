@@ -5,18 +5,18 @@
 	"description": "A tiny, hand-written sample of the knowledge store: the SSP-RCP scenarios assessed in IPCC AR6, the seven CMIP7 ScenarioMIP marker scenarios, three models and four variables. Every fact is taken from docs/research/01-climate-science-briefing.md (section 4) and docs/research/04-browser-runnable-models.md. It exists to exercise the multi-store runtime and will be replaced by the real pack built in pipeline/.",
 	"placeholder": true,
 	"built": "2026-12-31",
-	"licence": "Apache-2.0",
+	"licence": "CC-BY-4.0",
 	"sources": [
 		{
 			"name": "Project research notes: climate science briefing, section 4 (scenarios)",
 			"url": "docs/research/01-climate-science-briefing.md",
-			"licence": "Apache-2.0",
+			"licence": "CC-BY-4.0",
 			"retrieved": "2026-12-31"
 		},
 		{
 			"name": "Project research notes: browser-runnable models survey",
 			"url": "docs/research/04-browser-runnable-models.md",
-			"licence": "Apache-2.0",
+			"licence": "CC-BY-4.0",
 			"retrieved": "2026-12-31"
 		}
 	],
