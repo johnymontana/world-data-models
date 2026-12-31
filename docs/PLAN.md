@@ -439,7 +439,7 @@ level, who is exposed and which facilities lose road access, with ranges.
 
 ## 11. Decisions
 
-Made on 2026-12-31, in two rounds.
+Made on 2026-12-31, in three rounds.
 
 | Decision | Choice |
 | --- | --- |
@@ -452,14 +452,18 @@ Made on 2026-12-31, in two rounds.
 | Proposals | All 23 filed as issues on spatially-relate |
 | Hosting | GitHub Pages first; move packs to an object store when they outgrow it |
 | Relate version | Pin 1.7.0 and adopt store export when it is released |
-| Pull requests | Opened for the working branch here (#1) and for global grids on spatially-relate (#283). Later features are pushed as branches until a pull request is asked for. |
+| Pull requests | Opened for the working branch here (#1) and on spatially-relate for global grids (#283), area-weighted zones (#286) and typed results (#287), stacked. Later features are pushed as branches until a pull request is asked for. |
 | Relate CLI | Built from source in the build container, since release downloads are refused there |
 | spatially-relate order | Global grids (SR-01), then area-weighted zonal statistics (SR-05), then typed results (SR-06), stacked |
 | Licences | Code Apache-2.0. Data and text written for the project CC BY 4.0. Third-party data keeps its own licence. |
 | After Phase 0 | Continue into Phase 1 without a check-in, FaIR explorer first |
 | Deployment | A workflow publishes to GitHub Pages on every push to main |
 | Browsers | Chromium first. Firefox and Safari testing and fallbacks in Phase 2. |
-| FaIR calibration | Use the real configuration that can be obtained, flag any gap, and script the full download |
+| FaIR calibration | fair-calibrate v1.4.1, the full 841 members. The explorer draws the AR6 assessed ranges beside each scenario and explains why they differ. |
+| FaIR explorer, first version | Editable emissions, forcing breakdown, sensitivity view and scenario comparison |
+| FaIR test bar | Strict on Linux and in CI. A documented allowance on platforms whose math library rounds differently. |
+| Area-weighted coverage | With area weights, coverage is the share of area with valid data |
+| Decision records | Keep ADR 0077 and ADR 0078 as proposed, for review in their pull requests |
 
 ## 12. Repository layout
 
