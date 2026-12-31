@@ -1,0 +1,56 @@
+{
+	"format": 1,
+	"name": "atlas",
+	"title": "Atlas graph (placeholder sample)",
+	"description": "The 58 IPCC AR6 WGI reference regions (version 4) with their names, acronyms, surface type and corner polygons, grouped by continent or ocean. A sample of the atlas store: countries, cities, basins and H3 cells are not in it yet.",
+	"placeholder": true,
+	"built": "2026-12-31",
+	"licence": "CC BY 4.0",
+	"sources": [
+		{
+			"name": "IPCC-WG1/Atlas repository: reference-regions/IPCC-WGI-reference-regions-v4_coordinates.csv",
+			"url": "https://github.com/IPCC-WG1/Atlas",
+			"revision": "ed29da33d38ae767d19caafd4cde06042cbe00f4",
+			"licence": "CC BY 4.0",
+			"attribution": "Iturbide, M., Fernández, J., Gutiérrez, J.M. et al. Implementation of FAIR principles in the IPCC: the WGI AR6 Atlas repository. Scientific Data 9, 629 (2022). https://doi.org/10.1038/s41597-022-01739-y. Regions defined in Iturbide et al. (2020), https://doi.org/10.5194/essd-12-2959-2020.",
+			"retrieved": "2026-12-31"
+		}
+	],
+	"nodes": 72,
+	"relationships": 58,
+	"bytes": 13753,
+	"sha256": "60fd7b0f920a5ce2f3ab65b329b435cca274ab376d65a0ee02221781696d9d2b",
+	"parts": [
+		{
+			"id": "n:RegionGroup",
+			"kind": "node",
+			"label": "RegionGroup",
+			"key": "key",
+			"file": "nodes.RegionGroup.jsonl",
+			"count": 14,
+			"bytes": 528,
+			"sha256": "cb302d1a69ebfa2feecb965a46d2a15ff957f4716ddccad2f719a9c32b1da0f5"
+		},
+		{
+			"id": "n:Region",
+			"kind": "node",
+			"label": "Region",
+			"key": "key",
+			"file": "nodes.Region.jsonl",
+			"count": 58,
+			"bytes": 11257,
+			"sha256": "7070047431b30af558f961c3f4022786fcd4cda313640d71a0bb9666135ba6b6"
+		},
+		{
+			"id": "r:Region-IN_GROUP-RegionGroup",
+			"kind": "rel",
+			"type": "IN_GROUP",
+			"from": "Region",
+			"to": "RegionGroup",
+			"file": "rels.Region.IN_GROUP.RegionGroup.jsonl",
+			"count": 58,
+			"bytes": 1968,
+			"sha256": "a215991095373246e59ebfc164eea0f25e0a727c0609d6e543e7027ce381a75f"
+		}
+	]
+}

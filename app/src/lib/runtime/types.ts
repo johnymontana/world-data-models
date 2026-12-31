@@ -1,0 +1,102 @@
+// The coordinator's public vocabulary: what a store is, what state it can be
+// in, and what the page is told about it.
+
+import type { EngineOptions, Params, SeedReport, StoreKind } from './protocol';
+
+/** Where a store's contents come from when it is opened empty. */
+export type StoreSource =
+	| { type: 'pack'; url: string }
+	| { type: 'bundle'; url: string; sha256?: string }
+	| { type: 'fork'; from: string };
+
+export interface StoreSpec {
+	name: string;
+	kind: StoreKind;
+	/** The id of the worker that hosts it. Stores that share an id share memory and fate. */
+	worker: string;
+	source?: StoreSource;
+	/** Engine preview features, comma separated (for example `ontology`). */
+	preview?: string;
+}
+
+export type StoreStatus = 'opening' | 'seeding' | 'ready' | 'owned-elsewhere' | 'failed' | 'lost' | 'closed';
+
+export interface StoreInfo extends StoreSpec {
+	status: StoreStatus;
+	/** Why the store is in this state, in words for the UI. */
+	detail: string;
+	nodes: number | null;
+	relationships: number | null;
+	/** The last commit's bookmark this session. */
+	bookmark: string | null;
+	/** Bumped each time the store is reopened; an in-memory store restarts its bookmarks. */
+	epoch: number;
+	openMs: number | null;
+	seed: SeedReport | null;
+}
+
+export type WorkerStatus = 'starting' | 'ready' | 'restarting' | 'failed';
+
+export interface WorkerInfo {
+	id: string;
+	status: WorkerStatus;
+	/** Size of the wasm linear memory: one figure for every store in the worker. */
+	wasmBytes: number;
+	restarts: number;
+	initMs: number | null;
+	lastFailure: string | null;
+}
+
+export interface LogEntry {
+	at: number;
+	level: 'info' | 'warn' | 'error';
+	message: string;
+}
+
+export interface ConstellationState {
+	stores: StoreInfo[];
+	workers: WorkerInfo[];
+	log: LogEntry[];
+	/** Time to fetch and compile the engine once for all workers; null until done. */
+	engineCompileMs: number | null;
+}
+
+export interface TransferRequest {
+	from: string;
+	/** A read returning the rows to move. With `pageSize` it must use `$skip` and `$limit`. */
+	read: string;
+	params?: Params;
+	to: string;
+	/** A write that binds `$rows`, for example `UNWIND $rows AS row MERGE …`. */
+	write: string;
+	/** Rows per write statement. */
+	chunkSize?: number;
+	/** Read in pages of this many rows instead of one result. */
+	pageSize?: number;
+}
+
+export interface TransferReport {
+	rows: number;
+	chunks: number;
+	readMs: number;
+	writeMs: number;
+	bookmark: string | null;
+}
+
+export interface ConstellationOptions {
+	/** Start a store-host worker. The only bundler-specific piece, so it is injected. */
+	spawn: (workerId: string) => Worker;
+	/** URL of the engine's `.wasm`, served from the app's own origin. */
+	wasmUrl: string;
+	stores: StoreSpec[];
+	/** Workers that scenario forks are spread over. */
+	scenarioWorkers?: string[];
+	/** How long a worker may take over one call before it is declared dead. */
+	callTimeoutMs?: number;
+	/** How long the engine lets one statement run. Kept below `callTimeoutMs`. */
+	statementTimeoutMs?: number;
+	/** Soft per-worker memory budget; crossing it is logged and shown, not enforced. */
+	memoryBudgetBytes?: number;
+	/** Engine knobs applied to every store. Defaults to a 64 MiB single-value limit. */
+	engineOptions?: EngineOptions;
+}
