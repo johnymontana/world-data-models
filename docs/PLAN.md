@@ -452,7 +452,7 @@ Made on 2026-12-31, in two rounds.
 | Proposals | All 23 filed as issues on spatially-relate |
 | Hosting | GitHub Pages first; move packs to an object store when they outgrow it |
 | Relate version | Pin 1.7.0 and adopt store export when it is released |
-| Pull requests | Open for the working branch here and for each spatially-relate feature |
+| Pull requests | Opened for the working branch here (#1) and for global grids on spatially-relate (#283). Later features are pushed as branches until a pull request is asked for. |
 | Relate CLI | Built from source in the build container, since release downloads are refused there |
 | spatially-relate order | Global grids (SR-01), then area-weighted zonal statistics (SR-05), then typed results (SR-06), stacked |
 | Licences | Code Apache-2.0. Data and text written for the project CC BY 4.0. Third-party data keeps its own licence. |
