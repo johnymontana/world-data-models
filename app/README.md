@@ -1,7 +1,8 @@
 # App
 
-The web application: a static SvelteKit site with no backend. Today it is one
-page, **Stores**, which boots the multi-database runtime and shows its state.
+The web application: a static SvelteKit site with no backend. Today it has two
+pages: **Stores**, which boots the multi-database runtime and shows its state,
+and **Globe**, which draws a gridded field on a globe and scales it live.
 
 ## Run
 
@@ -38,8 +39,11 @@ src/lib/runtime/     the runtime: framework-independent TypeScript
   locks.ts           one owner per durable store across tabs (Web Locks)
   pack.ts            pack format 1: manifest types and load statements
   spawn.ts           the two bundler-specific lines (worker and .wasm URLs)
-src/routes/          the Stores page
+src/lib/globe/       the field on the globe: Zarr pack reader, grid lookup, colour ramp, map layer
+src/routes/          the Stores page, and globe/ for the Globe page
 static/packs/        seed packs (placeholder samples), built from seed/
+static/packs/patterns/  one real gridded field as Zarr, built by ../pipeline/build_pattern_pack.py
+static/basemap/      Natural Earth land and coastline, served from this origin
 static/bundles/      a prebuilt read-only .rl bundle of the knowledge pack
 seed/                sources of the seed packs
 scripts/             build-seed-packs.mjs
@@ -87,3 +91,25 @@ npm run spike:multi-store -- --no-build    # reuse build/
 It needs Playwright with Chromium installed globally (it is deliberately not a
 dependency here). Results go to `docs/spikes/02-multi-store.results.json`; the
 write-ups are `docs/spikes/02-multi-store.md` and `docs/spikes/04-bundle.md`.
+
+## Spike: a field on the globe
+
+```sh
+npm run spike:globe-field                  # builds, serves, drives Chromium, asserts, times frames
+npm run spike:globe-field -- --no-build    # reuse build/
+npm run spike:globe-field -- --headed      # in a window, to time frames on a real graphics card
+```
+
+The Globe page reads `static/packs/patterns/` (a warming pattern from one CMIP6
+model, CC BY 4.0; source, citation and checksums are in its manifest), verifies
+each file against the manifest, and draws `warming × pattern` in a shader.
+`/globe?impl=zarr-layer` draws the same pack with `@carbonplan/zarr-layer`, kept
+as a dev dependency for comparison only. Rebuild the pack with:
+
+```sh
+uv venv .venv && uv pip install --python .venv/bin/python xarray zarr numpy fsspec aiohttp cftime
+.venv/bin/python ../pipeline/build_pattern_pack.py static/packs/patterns
+```
+
+Results go to `docs/spikes/03-globe-field.results.json` and two screenshots to
+`docs/spikes/img/`; the write-up is `docs/spikes/03-globe-field.md`.

@@ -1,0 +1,80 @@
+# Working in this repository
+
+An in-browser climate lab with no backend. Read [docs/PLAN.md](docs/PLAN.md)
+before any substantial change: it is the specification, and section 11 records
+decisions that are already made.
+
+## Layout
+
+```
+app/            SvelteKit static app (Svelte 5, TypeScript, Vite)
+  src/lib/runtime/   multi-store coordinator and worker hosts (Relate in WASM)
+  src/lib/globe/     map layer and array-pack reader
+  src/routes/        one directory per page
+  static/packs/      small data packs served with the app, each with a manifest
+  spikes/            browser harnesses that measure and assert
+crates/         Rust models compiled to WebAssembly, one crate per family
+packs/          model input packs with manifests
+pipeline/       offline builders for packs and bundles
+validation/     reference implementations, golden files and how to rebuild them
+docs/           plan, research, spike write-ups
+```
+
+## Checks
+
+Run what applies to the files you touched, and say which you ran.
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo test --locked --workspace
+cargo build --locked --workspace --release --target wasm32-unknown-unknown
+
+cd app
+npm ci
+npm run check
+npm run build
+npm run spike:multi-store     # headless Chromium
+npm run spike:globe-field
+```
+
+## Rules
+
+1. **Nothing is invented.** Every number shown to a user comes from a model
+   run in the tab or from a pack with a manifest. A placeholder is labelled as
+   one in the data, in the interface and in the docs.
+2. **Every pack has a manifest**: source URL, version or DOI, licence,
+   attribution and a SHA-256 per file. The app verifies checksums before use.
+   Only data whose licence allows redistribution is committed. No
+   non-commercial or paid data.
+3. **Models are validated against a reference** before they are shown: golden
+   files from the reference implementation, or published numbers, with the
+   tolerance stated in the test. Never loosen a tolerance to make a test pass.
+4. **The app loads everything from its own origin** at run time, except data
+   sources listed as live-readable in [docs/spikes/05-live-data.md](docs/spikes/05-live-data.md).
+   No analytics, no font or script CDNs.
+5. **All Relate work runs in workers** through the runtime in
+   `app/src/lib/runtime/`. Stores cooperate through shared keys and the
+   coordinator's `transfer`, never through shared handles.
+6. **Rust model crates have no runtime dependencies** unless a decision in the
+   plan says otherwise, and expose a C ABI without wasm-bindgen, as
+   `crates/wdm-fair` does.
+7. **Explain the science where it is used.** Public Rust items carry the
+   equation and its source. Pages say what a model leaves out.
+8. **Licences.** Code is Apache-2.0. Data and text written for the project are
+   CC BY 4.0. Third-party data keeps its own licence.
+9. **Browsers.** Chromium is the tested target for now.
+
+## Changes
+
+- One topic per branch and pull request. Keep a page's code in its own route
+  directory and its own directory under `app/src/lib/`, so parallel work does
+  not collide.
+- A page is discovered from its route directory; do not edit a shared list to
+  add one.
+- Tests come with the change: Rust tests for models, a browser check for
+  pages that asserts numbers against the model or the pack.
+- Update the docs a change makes stale, including the README of the directory
+  you touched.
+- Write measured numbers with what they were measured on, and keep measured
+  apart from quoted.

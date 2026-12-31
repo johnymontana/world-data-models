@@ -1,0 +1,51 @@
+{
+  "shape": [
+    180,
+    288
+  ],
+  "data_type": "float32",
+  "chunk_grid": {
+    "name": "regular",
+    "configuration": {
+      "chunk_shape": [
+        90,
+        144
+      ]
+    }
+  },
+  "chunk_key_encoding": {
+    "name": "default",
+    "configuration": {
+      "separator": "/"
+    }
+  },
+  "fill_value": 0.0,
+  "codecs": [
+    {
+      "name": "bytes",
+      "configuration": {
+        "endian": "little"
+      }
+    },
+    {
+      "name": "gzip",
+      "configuration": {
+        "level": 9
+      }
+    }
+  ],
+  "attributes": {
+    "long_name": "Near-surface air temperature change per degree of global-mean warming",
+    "units": "degC degC-1",
+    "cell_methods": "time: mean",
+    "source_id": "GFDL-ESM4",
+    "variant_label": "r1i1p1f1"
+  },
+  "dimension_names": [
+    "lat",
+    "lon"
+  ],
+  "zarr_format": 3,
+  "node_type": "array",
+  "storage_transformers": []
+}

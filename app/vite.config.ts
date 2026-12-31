@@ -29,6 +29,9 @@ export default defineConfig({
 	],
 	// Store hosts are module workers: they import the engine's ES module.
 	worker: { format: 'es', plugins: () => [dropWorkerWasm()] },
+	// MapLibre GL JS is one 1 MB module and cannot be split; the Zarr reader's optional
+	// blosc and zstd decoders are 0.6 and 0.75 MB chunks that load only if a pack uses them.
+	build: { chunkSizeWarningLimit: 1100 },
 	// Pre-bundling would relocate the engine's .wasm away from its glue code.
 	optimizeDeps: { exclude: ['@relate/relate-wasm', '@johnymontana/spatially-relate'] },
 	preview: { port: 4173, strictPort: true }

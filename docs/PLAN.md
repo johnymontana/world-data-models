@@ -439,7 +439,7 @@ level, who is exposed and which facilities lose road access, with ranges.
 
 ## 11. Decisions
 
-Made on 2026-12-31, in three rounds.
+Made on 2026-12-31, in four rounds.
 
 | Decision | Choice |
 | --- | --- |
@@ -464,6 +464,11 @@ Made on 2026-12-31, in three rounds.
 | FaIR test bar | Strict on Linux and in CI. A documented allowance on platforms whose math library rounds differently. |
 | Area-weighted coverage | With area weights, coverage is the share of area with valid data |
 | Decision records | Keep ADR 0077 and ADR 0078 as proposed, for review in their pull requests |
+| How the next phases are built | Parallel workflows: one branch and pull request per topic, each with an implement agent, an independent review agent on a different model, and a fix agent |
+| Merge gate | CI green, a clean independent review after fixes, and a spot-check of the diff. Then squash-merge, in both repositories. |
+| macOS CI on spatially-relate | Queued macOS jobs do not block a merge when the Linux, browser and end-to-end jobs pass |
+| First app batch | FaIR explorer, warming map with regions, energy balance and carbon budget, observations dashboard, knowledge store and experiments |
+| First spatially-relate batch | Bounding-box and validation fixes (#284, #285), splitting wide and polar features (#271), a Zarr reader in the browser (#263), time and level axes (#262) |
 
 ## 12. Repository layout
 

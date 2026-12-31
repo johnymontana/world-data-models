@@ -1,0 +1,29 @@
+{
+	"name": "basemap",
+	"title": "Spike basemap: Natural Earth 1:110m land and coastline",
+	"description": "The two layers the globe page draws under and over a field. Unmodified copies of the upstream GeoJSON files; a PMTiles basemap replaces them later.",
+	"placeholder": true,
+	"licence": "Public domain",
+	"attribution": "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.",
+	"sources": [
+		{
+			"name": "Natural Earth vector, 1:110m physical: land and coastline, version 5.1.2",
+			"url": "https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2/geojson",
+			"revision": "v5.1.2",
+			"licence": "Public domain (https://www.naturalearthdata.com/about/terms-of-use/)",
+			"retrieved": "2026-12-31"
+		}
+	],
+	"files": [
+		{
+			"file": "ne_110m_land.geojson",
+			"bytes": 138160,
+			"sha256": "9e0729ee253ca7d7a5c4ae9395fb1902264c5377c52e224d13dd85010e2835d9"
+		},
+		{
+			"file": "ne_110m_coastline.geojson",
+			"bytes": 139907,
+			"sha256": "851f581ff5ffb844deed8ae1a9ce22e3c4bb3d74fa342cadb5d8e39b41ae7c3c"
+		}
+	]
+}
