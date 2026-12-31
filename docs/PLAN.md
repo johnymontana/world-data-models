@@ -325,6 +325,15 @@ Every source, its licence, its test result and the toolchain are in
 Each phase ends with something usable. Sizes assume one developer and are
 estimates, not commitments.
 
+Because all four threads matter, Phase 1 also carries one thin slice of each of
+the other three, so every thread is exercised end to end early:
+
+- **Local:** one coastal study area with sea-level inundation and road access.
+- **Systems:** World3 run from a graph, with a loop explorer.
+- **Physics:** a latitude-band energy balance model with ice-albedo hysteresis.
+
+Phases 2 to 4 then deepen each thread as written below.
+
 ### Phase 0: foundations and five spikes (2–3 weeks)
 
 The spikes retire the main risks before any feature work.
@@ -428,23 +437,21 @@ level, who is exposed and which facilities lose road access, with ranges.
 | Scope: 18 models is a lot | Phases end usable; Phase 1 alone meets the core goal |
 | Scientific content goes stale | Dated, versioned packs with a rebuild pipeline |
 
-## 11. Decisions to make
+## 11. Decisions
 
-Each has a recommendation, and work can start on the recommendation.
+Made on 2026-12-31.
 
-1. **FaIR route:** clean port, as in section 4.2.
-2. **Audience:** build for public, open-source use even if the first user is
-   one person. It costs little now and rules out non-commercial data early.
-3. **Front-end framework:** SvelteKit with its static adapter, Vite and
-   TypeScript. The map, workers and models are framework-independent
-   TypeScript and Rust, so this choice is cheap to change. spatially-relate's
-   own web app is plain TypeScript on Vite.
-4. **Where spatially-relate features are built:** work around each gap in this
-   app first, then move the proven design upstream. The first three to move
-   are global grids, area-weighted zonal statistics and typed results.
-5. **Hosting:** Cloudflare Pages for the app and an R2 bucket for packs, as
-   the data research recommends. Start on GitHub Pages while packs are small.
-6. **Relate version:** pin 1.7.0 and adopt store export when it is released.
+| Decision | Choice |
+| --- | --- |
+| Next step | Start Phase 0 |
+| Audience | Public and open source. No non-commercial or paid data. |
+| Emphasis | All four threads matter: global science, local impacts, systems and economics, spatial physics. See the note under section 8. |
+| Front end | SvelteKit with its static adapter, Vite and TypeScript |
+| FaIR route | Clean port in our own Rust crate, validated against Python FaIR |
+| spatially-relate gaps | Built in parallel: features land in spatially-relate on a branch while this app uses them |
+| Proposals | All 23 filed as issues on spatially-relate |
+| Hosting | GitHub Pages first; move packs to an object store when they outgrow it |
+| Relate version | Pin 1.7.0 and adopt store export when it is released |
 
 ## 12. Repository layout
 
