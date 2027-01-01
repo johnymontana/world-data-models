@@ -3,6 +3,7 @@
 | File | What it is |
 | --- | --- |
 | `make_golden.py` | Runs the references and writes `golden/` |
+| `validation.json` | The comparisons below as data, checked by `node validation/check.mjs` ([format](../README.md)) |
 | `requirements.txt` | The exact package versions the committed files were made with |
 | `golden/made-up.bin` | 11 grids drawn by hand for this test; none is a real place |
 | `golden/random.bin` | 240 random grids of up to 24 × 24 cells, half of them with few heights and so many ties |

@@ -76,6 +76,7 @@ test('levels equal the reference, and the arrays are handed over, not copied', a
 	for (const neighbours of [4, 8] as const) {
 		const args = request(real, neighbours);
 		const window = await service.connect(args);
+		// tolerance inundation/levels: 0
 		expect(sameBytes(window.levels, real.levels[neighbours])).toBe(true);
 		expect([args.elevation.length, args.noData.length, args.sea.length]).toEqual([0, 0, 0]);
 	}
@@ -85,6 +86,7 @@ test('levels equal the reference, and the arrays are handed over, not copied', a
 	elevation.set(gap.elevation);
 	const window = await service.connect({ ...request(gap), elevation });
 	expect(elevation).toHaveLength(gap.elevation.length);
+	// tolerance inundation/levels: 0
 	expect(sameBytes(window.levels, gap.levels[8])).toBe(true);
 });
 

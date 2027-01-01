@@ -49,14 +49,19 @@ fn a_basin_behind_a_wall_floods_when_the_wall_is_overtopped() {
             .connect(neighbours)
             .unwrap();
         // The wall is 5 high at its lowest; the basin's floor is below the sea.
+        // tolerance inundation/by-hand: 0
         assert_eq!(
             at(&c, 5, &[(0, 1), (1, 2), (1, 3), (2, 2), (2, 4)]),
             [1.0, 5.0, 5.0, 6.0, 5.0]
         );
+        // tolerance inundation/by-hand: 0
         assert_eq!(flooded(&c, 0.5), 0);
+        // tolerance inundation/by-hand: 0
         assert_eq!(flooded(&c, 4.9), 3);
         // Equal heights flood: the wall's two low cells and the basin of six.
+        // tolerance inundation/by-hand: 0
         assert_eq!(flooded(&c, 5.0), 11);
+        // tolerance inundation/by-hand: 0
         assert_eq!(flooded(&c, 6.0), 12);
     }
 }
@@ -67,10 +72,12 @@ fn a_one_cell_gap_lets_the_water_in() {
         let c = draw(&["~1511", "~12a1", "~1611"])
             .connect(neighbours)
             .unwrap();
+        // tolerance inundation/by-hand: 0
         assert_eq!(
             at(&c, 5, &[(1, 2), (1, 3), (0, 4), (0, 2)]),
             [2.0, 2.0, 2.0, 5.0]
         );
+        // tolerance inundation/by-hand: 0
         assert_eq!((flooded(&c, 1.9), flooded(&c, 2.0)), (3, 10));
     }
 }
@@ -87,7 +94,9 @@ fn a_diagonal_gap_opens_with_eight_neighbours_only() {
             &[(1, 2), (2, 1), (2, 2)],
         )
     };
+    // tolerance inundation/by-hand: 0
     assert_eq!(behind(Four), [9.0, 9.0, 9.0]);
+    // tolerance inundation/by-hand: 0
     assert_eq!(behind(Eight), [1.0, 1.0, 1.0]);
 }
 
@@ -98,6 +107,7 @@ fn an_island_floods_from_its_shore_to_its_top() {
             .connect(neighbours)
             .unwrap();
         let counts = [0.0, 1.0, 2.0, 3.0].map(|s| flooded(&c, s));
+        // tolerance inundation/by-hand: 0
         assert_eq!(counts, [0, 4, 8, 9]);
     }
 }
@@ -107,7 +117,9 @@ fn missing_data_blocks_the_water_and_is_counted() {
     for neighbours in BOTH {
         // Three missing cells close off the last column; a fourth is at sea.
         let c = draw(&["~1?2", "s1?2", "~1?2"]).connect(neighbours).unwrap();
+        // tolerance inundation/by-hand: 0
         assert_eq!(c.missing_land_cells(), 3);
+        // tolerance inundation/by-hand: 0
         assert_eq!(
             at(&c, 4, &[(0, 1), (0, 3), (1, 3), (2, 3)]),
             [1.0, DRY, DRY, DRY]
@@ -115,6 +127,7 @@ fn missing_data_blocks_the_water_and_is_counted() {
         assert!(at(&c, 4, &[(0, 2), (1, 2), (2, 2)])
             .iter()
             .all(|l| l.is_nan()));
+        // tolerance inundation/by-hand: 0
         assert_eq!(flooded(&c, 1e30), 3);
     }
 }
@@ -123,10 +136,13 @@ fn missing_data_blocks_the_water_and_is_counted() {
 fn a_sea_cell_without_elevation_is_a_source_that_adds_no_height() {
     for neighbours in BOTH {
         let c = draw(&["sa2"]).connect(neighbours).unwrap();
+        // tolerance inundation/by-hand: 0
         assert_eq!(c.levels(), [f32::NEG_INFINITY, -1.0, 2.0]);
+        // tolerance inundation/by-hand: 0
         assert_eq!(c.missing_land_cells(), 0);
         // A known height of the sea cell, 0, is part of the path.
         let c = draw(&["~a2"]).connect(neighbours).unwrap();
+        // tolerance inundation/by-hand: 0
         assert_eq!(c.levels(), [0.0, 0.0, 2.0]);
     }
 }
@@ -136,8 +152,10 @@ fn all_sea_has_its_own_heights_and_no_flooded_land() {
     for neighbours in BOTH {
         let c = draw(&["~s", "s~"]).connect(neighbours).unwrap();
         let none = f32::NEG_INFINITY;
+        // tolerance inundation/by-hand: 0
         assert_eq!(c.levels(), [0.0, none, none, 0.0]);
         let answer = c.flooded(10.0, &BOUNDS).unwrap();
+        // tolerance inundation/by-hand: 0
         assert_eq!((answer.land_cells, answer.area), (0, 0.0));
     }
 }
@@ -147,10 +165,12 @@ fn depth_is_sea_level_minus_ground_where_flooded() {
     let c = draw(&["~1a5s?"]).connect(Four).unwrap();
     let mut depth = Vec::new();
     c.depth(1.5, &mut depth).unwrap();
+    // tolerance inundation/by-hand: 0
     assert_eq!(depth[..3], [1.5, 0.5, 2.5]);
     // Dry; sea of unknown depth; no data.
     assert!(depth[3..].iter().all(|d| d.is_nan()));
     c.depth(1.0, &mut depth).unwrap();
+    // tolerance inundation/by-hand: 0
     assert_eq!(depth[1], 0.0);
 }
 
@@ -164,12 +184,15 @@ fn sea_levels_are_compared_in_double_precision() {
         .connect(Four)
         .unwrap();
     let mut depth = Vec::new();
+    // tolerance inundation/by-hand: 0
     assert_eq!(flooded(&c, 1.1), 0);
     c.depth(1.1, &mut depth).unwrap();
     assert!(depth[1].is_nan());
     // At the height as it is stored the cell floods, to a depth of zero.
+    // tolerance inundation/by-hand: 0
     assert_eq!(flooded(&c, f64::from(height)), 1);
     c.depth(f64::from(height), &mut depth).unwrap();
+    // tolerance inundation/by-hand: 0
     assert_eq!(depth[1], 0.0);
 }
 

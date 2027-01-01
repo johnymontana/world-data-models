@@ -36,6 +36,11 @@ test("levels equal the reference, and every answer the native build, byte for by
       const model = inundation.connect({ ...grid, neighbours });
       const levels = model.levels();
       assert.ok(sameBytes(levels, grid.levels[neighbours]), `${grid.name}, ${neighbours}`);
+      // The same once more, as a count: validation/check.mjs cannot read the line above.
+      const different = levels.filter((level, i) => !Object.is(level, grid.levels[neighbours][i])).length;
+      // tolerance inundation/levels: 0
+      assert.equal(different, 0, `${grid.name}, ${neighbours}`);
+      // tolerance inundation/missing-land-cells: 0
       assert.equal(model.missingLandCells, grid.missingLandCells);
       const at = [...grid.seaLevels];
       const wrong = at.filter((s, bit) => levels.some((level, i) => level <= s !== Boolean((grid.sets[neighbours][i] >> bit) & 1)));

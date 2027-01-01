@@ -133,6 +133,7 @@ mod tests {
             let got: f64 = (0..rows)
                 .map(|row| cell_area(&hemisphere, rows, 1, row))
                 .sum();
+            // tolerance inundation/area-closed-form: 1e-14
             assert!((got / want - 1.0).abs() < 1e-14, "{rows} rows: {got}");
         }
     }

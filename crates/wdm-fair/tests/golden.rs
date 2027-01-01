@@ -99,6 +99,7 @@ fn deterministic(series: &str, reference: Reference) -> Errors {
     errors
 }
 
+// tolerance fair/fair-2.3: 1e-10 x6
 const DETERMINISTIC_LIMITS: [(&str, f64); 6] = [
     ("temperature", TOLERANCE),
     ("forcing_sum", TOLERANCE),
@@ -165,12 +166,16 @@ const V2_2_FOREIGN_EXP_TOLERANCE: f64 = 5e-5;
 
 fn v2_2_tolerance() -> f64 {
     if exp_matches_reference(&golden("2.2")) {
+        // tolerance fair/fair-2.2: 1e-10
+        // tolerance fair/stochastic-2.2: 1e-10
         TOLERANCE
     } else {
         println!(
             "note: exp() on this platform differs from the one the fair 2.2 reference \
              was made with; fair 2.2 results are compared to {V2_2_FOREIGN_EXP_TOLERANCE:e}"
         );
+        // tolerance fair/fair-2.2: 5e-5
+        // tolerance fair/stochastic-2.2: 5e-5
         V2_2_FOREIGN_EXP_TOLERANCE
     }
 }
@@ -235,6 +240,7 @@ fn every_species_matches_fair_2_3() {
             }
         }
     }
+    // tolerance fair/every-species: 1e-10 x2
     errors.assert_within(
         "fair 2.3.0, all 61 species",
         &[
@@ -289,6 +295,8 @@ fn energy_balance(series: &str) {
             errors.compare("noise_covariance", &context, &scaled(&got), &scaled(want));
         }
     }
+    // tolerance fair/energy-balance-2.2: 1e-10 x4
+    // tolerance fair/energy-balance-2.3: 1e-10 x4
     let mut limits = vec![
         ("eb_matrix_d", TOLERANCE),
         ("forcing_vector_d", TOLERANCE),
@@ -296,6 +304,7 @@ fn energy_balance(series: &str) {
         ("tcr", TOLERANCE),
     ];
     if golden.find("", "noise_covariance").is_some() {
+        // tolerance fair/energy-balance-2.3: 1e-10
         limits.push(("noise_covariance", TOLERANCE));
     }
     errors.assert_within(&format!("fair {series}, energy balance model"), &limits);
@@ -361,6 +370,7 @@ fn stochastic(series: &str, reference: Reference, limit: f64) {
 
 #[test]
 fn stochastic_run_with_reference_noise_matches_fair_2_3() {
+    // tolerance fair/stochastic-2.3: 1e-10
     stochastic("2.3", Reference::V2_3, TOLERANCE);
 }
 

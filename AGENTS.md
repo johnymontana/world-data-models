@@ -24,6 +24,7 @@ knowledge/      entries of the knowledge graph, their schema and the shared core
 pipeline/       offline builders for packs and bundles, and the scripts workflows run
 validation/     reference implementations, golden files and how to rebuild them
 docs/           plan, research, spike write-ups
+  audits/       audit method, records and open items: docs/audits/README.md
   architecture/app-foundation.md   read before building a page or a model
   architecture/automation.md       read before adding a workflow
 ```
@@ -38,12 +39,18 @@ cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
 cargo build --locked --workspace --release --target wasm32-unknown-unknown
 
+node validation/check.mjs     # every model's validation record, every pack's files
+
 # knowledge/ (.venv: Python with the relate-db wheel, see knowledge/README.md)
 node pipeline/knowledge/validate.mjs
 node --test knowledge/test/*.test.mjs pipeline/knowledge/test/*.test.mjs
 node pipeline/knowledge/build.mjs --check --python .venv/bin/python
 node pipeline/knowledge/check-browser.mjs
 node pipeline/knowledge/check-bundle.mjs     # after npm ci in app/
+
+# docs/audits/
+node docs/audits/check.mjs
+node --test docs/audits/*.test.mjs
 
 # .github/workflows/ and pipeline/github/
 node --test pipeline/github/test/*.test.mjs
@@ -80,6 +87,9 @@ npm run spike:inundation      # time and memory, 16 million cells
 3. **Models are validated against a reference** before they are shown: golden
    files from the reference implementation, or published numbers, with the
    tolerance stated in the test. Never loosen a tolerance to make a test pass.
+   Each model has a record of this that CI checks
+   ([validation/README.md](validation/README.md)); the steps for a new one are in
+   [docs/features/adding-a-model.md](docs/features/adding-a-model.md).
 4. **The app loads everything from its own origin** at run time, except data
    sources listed as live-readable in [docs/spikes/05-live-data.md](docs/spikes/05-live-data.md),
    within each service's terms.
@@ -105,6 +115,8 @@ npm run spike:inundation      # time and memory, 16 million cells
   edit a shared list to add one.
 - Tests come with the change: Rust tests for models, a browser check for
   pages that asserts numbers against the model or the pack.
+- What a change leaves undone goes into the list of open items, as
+  [docs/audits/README.md](docs/audits/README.md) describes, with an issue or a reason.
 - Update the docs a change makes stale, including the README of the directory
   you touched.
 - Write measured numbers with what they were measured on, and keep measured

@@ -19,6 +19,13 @@ fn levels_equal_the_morphological_reconstruction_bit_for_bit() {
                 let got = connected.levels().iter().map(|l| l.to_bits());
                 let want = grid.levels[i].iter().map(|l| l.to_bits());
                 assert!(got.eq(want), "{}, {neighbours:?}", grid.name);
+                // The same once more, as a count: validation/check.mjs cannot read the line above.
+                let wrong = (connected.levels().iter().zip(&grid.levels[i]))
+                    .filter(|(got, want)| got.to_bits() != want.to_bits())
+                    .count();
+                // tolerance inundation/levels: 0
+                assert_eq!(wrong, 0, "{}, {neighbours:?}", grid.name);
+                // tolerance inundation/missing-land-cells: 0
                 assert_eq!(connected.missing_land_cells(), grid.missing_land_cells);
             }
         }
@@ -38,6 +45,7 @@ fn flooded_cells_equal_the_labelled_component_of_the_sea() {
                     let wrong = (connected.levels().iter().zip(&grid.sets[i]))
                         .filter(|(&l, &set)| (f64::from(l) <= sea_level) != (set >> bit & 1 == 1))
                         .count();
+                    // tolerance inundation/flooded-cells: 0
                     assert_eq!(wrong, 0, "{}, {neighbours:?}, {sea_level}", grid.name);
                 }
             }
@@ -52,6 +60,7 @@ fn the_diagonal_gap_floods_with_eight_neighbours_and_not_with_four() {
     // The dike is 5 high, the land on both sides 0.5; the sea is in the first corner.
     let inside = 80;
     let levels = BOTH.map(|n| grid.connect(n).levels()[inside]);
+    // tolerance inundation/by-hand: 0
     assert_eq!(levels, [5.0, 0.5]);
 }
 
@@ -82,6 +91,8 @@ fn areas_agree_with_two_ellipsoidal_calculations() {
     }
     println!("largest relative difference in area: {worst:e}");
     assert_eq!(lines.count(), 6);
+    // tolerance inundation/area-proj: 1e-6
+    // tolerance inundation/area-geographiclib: 1e-6
     assert!(worst < 1e-6);
 }
 

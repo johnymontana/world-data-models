@@ -88,6 +88,7 @@ fn runs_out_of_domain_match_python_and_are_flagged() {
     assert_eq!(out.nonphysical_from, [2031.0]);
     assert!(first_negative(&out, 0, 0) > 2031.0 && first_negative(&out, 0, 1) > 2031.0);
 
+    // tolerance fair/out-of-domain: 1e-10
     errors.assert_within("out of domain, fair 2.3.0", &[("temperature", 1e-10)]);
 }
 

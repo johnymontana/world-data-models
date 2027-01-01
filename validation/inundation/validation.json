@@ -1,0 +1,285 @@
+{
+  "format": 1,
+  "family": "inundation",
+  "golden": {
+    "validation/inundation/golden/areas.txt": "800556b03aeb2470cc48af4b98fd6e3a01085da234469948f86558e239b44a7c",
+    "validation/inundation/golden/index.json": "97fcbfaaa9b5a7b3bb9534d1569706f747bdbc1f812951f7f0b1a92bd3378982",
+    "validation/inundation/golden/made-up.bin": "d36214f3ce09d422caf791a5b0fbaff6fad0b9550f50546ac2e7411ad5fc0bb8",
+    "validation/inundation/golden/native.txt": "ffa4322ccbe21b7deeb0a8206bc1deca89087810d7d5f4c548c8232e12e8d6e1",
+    "validation/inundation/golden/random.bin": "72147c1919bfef38900d4f471a2fbfc8aa86e4b9ccee7bd575e03ad201124a06",
+    "validation/inundation/golden/real.bin": "95610d3d41f31880a3b5add0eda374b55f22f90c0ddf80fba62755bfd83903cc"
+  },
+  "rebuild": {
+    "commands": [
+      "python3.13 -m venv .venv-inundation",
+      ".venv-inundation/bin/pip install -r validation/inundation/requirements.txt",
+      ".venv-inundation/bin/python validation/inundation/make_golden.py",
+      "UPDATE_NATIVE=1 cargo test -p wdm-inundation --test golden"
+    ],
+    "script": "validation/inundation/make_golden.py"
+  },
+  "wasm_check": {
+    "commands": [
+      "cargo build -p wdm-inundation --release --locked --target wasm32-unknown-unknown",
+      "node --test crates/wdm-inundation/js/wdm-inundation.test.mjs"
+    ],
+    "script": "crates/wdm-inundation/js/wdm-inundation.test.mjs"
+  },
+  "models": [
+    {
+      "id": "connected-inundation",
+      "name": "Connected inundation by a still sea",
+      "code": [
+        "crates/wdm-inundation",
+        "app/src/lib/models/inundation"
+      ],
+      "knowledge": {
+        "model": "connected-inundation"
+      },
+      "outputs": [
+        {
+          "what": "The lowest still sea level at which the sea reaches each cell of an elevation grid, and the flooded land, its area and the depth at a given sea level",
+          "kind": "illustrative"
+        }
+      ],
+      "comparisons": [
+        {
+          "id": "levels",
+          "compares": "The connection level of every cell of 252 grids (11 made up, 240 random, one window of real elevation), with 4 and with 8 neighbours. The script under Node compares the WebAssembly module on all of them, and its levels, depths, cell counts and areas with the hashes of the native build in native.txt, which is no reference. The app's test compares its service on the real window, and on one made-up grid with 8 neighbours",
+          "reference": {
+            "kind": "software",
+            "name": "scikit-image",
+            "version": "0.26.0",
+            "url": "https://scikit-image.org",
+            "licence": "BSD-3-Clause"
+          },
+          "tolerances": [
+            {
+              "value": 0,
+              "measure": "cells whose level differs in any bit",
+              "why": "A level is a height of the grid, copied and never computed with, so nothing is rounded. Reconstruction by erosion gives the same quantity by another method."
+            }
+          ],
+          "golden": [
+            "validation/inundation/golden/made-up.bin",
+            "validation/inundation/golden/random.bin",
+            "validation/inundation/golden/real.bin",
+            "validation/inundation/golden/index.json",
+            "validation/inundation/golden/native.txt"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-inundation/tests/golden.rs",
+              "name": "levels_equal_the_morphological_reconstruction_bit_for_bit"
+            },
+            {
+              "file": "crates/wdm-inundation/js/wdm-inundation.test.mjs",
+              "name": "levels equal the reference, and every answer the native build, byte for byte"
+            },
+            {
+              "file": "app/src/lib/models/inundation/service.test.ts",
+              "name": "levels equal the reference, and the arrays are handed over, not copied"
+            }
+          ]
+        },
+        {
+          "id": "flooded-cells",
+          "compares": "The cells under water at 10 sea levels for each of the 252 grids, half of the levels equal to a height of the grid, with 4 and with 8 neighbours, against the components of scipy.ndimage.label that hold a sea cell",
+          "reference": {
+            "kind": "software",
+            "name": "SciPy",
+            "version": "1.18.1",
+            "url": "https://scipy.org",
+            "licence": "BSD-3-Clause"
+          },
+          "tolerances": [
+            {
+              "value": 0,
+              "measure": "cells that are wet in one and dry in the other",
+              "why": "Both compare the same heights with the same sea level in double precision, so a cell is wet in both or in neither."
+            }
+          ],
+          "golden": [
+            "validation/inundation/golden/made-up.bin",
+            "validation/inundation/golden/random.bin",
+            "validation/inundation/golden/real.bin"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-inundation/tests/golden.rs",
+              "name": "flooded_cells_equal_the_labelled_component_of_the_sea"
+            }
+          ]
+        },
+        {
+          "id": "missing-land-cells",
+          "compares": "The number of land cells without data in each of the 252 grids, counted with NumPy, natively and in the WebAssembly module",
+          "reference": {
+            "kind": "software",
+            "name": "numpy",
+            "version": "2.6.0",
+            "url": "https://numpy.org",
+            "licence": "BSD-3-Clause"
+          },
+          "tolerances": [
+            {
+              "value": 0,
+              "measure": "difference in the number of cells",
+              "why": "It is a count."
+            }
+          ],
+          "golden": [
+            "validation/inundation/golden/made-up.bin",
+            "validation/inundation/golden/random.bin",
+            "validation/inundation/golden/real.bin"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-inundation/tests/golden.rs",
+              "name": "levels_equal_the_morphological_reconstruction_bit_for_bit"
+            },
+            {
+              "file": "crates/wdm-inundation/js/wdm-inundation.test.mjs",
+              "name": "levels equal the reference, and every answer the native build, byte for byte"
+            }
+          ]
+        },
+        {
+          "id": "area-proj",
+          "compares": "Areas of 6 latitude-longitude rectangles, as one cell and as 1800 x 2700 cells, with rows from north to south and from south to north, against PROJ's equal-area projection (cea)",
+          "reference": {
+            "kind": "software",
+            "name": "pyproj",
+            "version": "3.8.0",
+            "url": "https://pypi.org/project/pyproj/",
+            "licence": "MIT"
+          },
+          "tolerances": [
+            {
+              "value": 1e-06,
+              "measure": "relative difference in area",
+              "why": "The limit asked for in issue #35. The largest difference from either reference, measured on x86-64 Linux, is 5.2e-11, which is as far as the two references are apart."
+            }
+          ],
+          "golden": [
+            "validation/inundation/golden/areas.txt"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-inundation/tests/golden.rs",
+              "name": "areas_agree_with_two_ellipsoidal_calculations"
+            }
+          ]
+        },
+        {
+          "id": "area-geographiclib",
+          "compares": "Areas of 6 latitude-longitude rectangles, as one cell and as 1800 x 2700 cells, with rows from north to south and from south to north, against GeographicLib's geodesic polygons of 20,000 points a side",
+          "reference": {
+            "kind": "software",
+            "name": "geographiclib",
+            "version": "2.2.1",
+            "url": "https://pypi.org/project/geographiclib/",
+            "licence": "MIT"
+          },
+          "tolerances": [
+            {
+              "value": 1e-06,
+              "measure": "relative difference in area",
+              "why": "The limit asked for in issue #35. The largest difference from either reference, measured on x86-64 Linux, is 5.2e-11, which is as far as the two references are apart."
+            }
+          ],
+          "golden": [
+            "validation/inundation/golden/areas.txt"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-inundation/tests/golden.rs",
+              "name": "areas_agree_with_two_ellipsoidal_calculations"
+            }
+          ]
+        },
+        {
+          "id": "area-closed-form",
+          "compares": "The area of a hemisphere on the WGS 84 ellipsoid, as 1, 7 and 180 rows, against the closed form that the crate's power series stands for",
+          "reference": {
+            "kind": "solution",
+            "title": "The area between two parallels of an ellipsoid of revolution in closed form, written out in crates/wdm-inundation/src/area.rs and evaluated from equator to pole"
+          },
+          "tolerances": [
+            {
+              "value": 1e-14,
+              "measure": "relative difference in area",
+              "why": "Rounding: the nine terms of the series reach it, and from equator to pole the closed form loses no digits."
+            }
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-inundation/src/area.rs",
+              "name": "a_hemisphere_has_the_closed_form_area"
+            }
+          ]
+        },
+        {
+          "id": "by-hand",
+          "compares": "Levels, flooded cells, depths and cells without data on small grids: a basin behind a wall, a one-cell gap, a diagonal gap, an island, land and sea without data, all sea, and a height that single precision cannot hold",
+          "reference": {
+            "kind": "solution",
+            "title": "Grids of a few cells drawn in the tests, worked by hand from the definition: the smallest highest elevation over all paths from the sea"
+          },
+          "tolerances": [
+            {
+              "value": 0,
+              "measure": "difference in level, number of cells or depth",
+              "why": "The heights are small numbers that single precision holds exactly, or the same single-precision number on both sides."
+            }
+          ],
+          "golden": [
+            "validation/inundation/golden/made-up.bin"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-inundation/tests/cases.rs",
+              "name": "a_basin_behind_a_wall_floods_when_the_wall_is_overtopped"
+            },
+            {
+              "file": "crates/wdm-inundation/tests/cases.rs",
+              "name": "a_one_cell_gap_lets_the_water_in"
+            },
+            {
+              "file": "crates/wdm-inundation/tests/cases.rs",
+              "name": "a_diagonal_gap_opens_with_eight_neighbours_only"
+            },
+            {
+              "file": "crates/wdm-inundation/tests/cases.rs",
+              "name": "an_island_floods_from_its_shore_to_its_top"
+            },
+            {
+              "file": "crates/wdm-inundation/tests/cases.rs",
+              "name": "missing_data_blocks_the_water_and_is_counted"
+            },
+            {
+              "file": "crates/wdm-inundation/tests/cases.rs",
+              "name": "a_sea_cell_without_elevation_is_a_source_that_adds_no_height"
+            },
+            {
+              "file": "crates/wdm-inundation/tests/cases.rs",
+              "name": "all_sea_has_its_own_heights_and_no_flooded_land"
+            },
+            {
+              "file": "crates/wdm-inundation/tests/cases.rs",
+              "name": "depth_is_sea_level_minus_ground_where_flooded"
+            },
+            {
+              "file": "crates/wdm-inundation/tests/cases.rs",
+              "name": "sea_levels_are_compared_in_double_precision"
+            },
+            {
+              "file": "crates/wdm-inundation/tests/golden.rs",
+              "name": "the_diagonal_gap_floods_with_eight_neighbours_and_not_with_four"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
