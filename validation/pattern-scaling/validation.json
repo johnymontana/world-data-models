@@ -1,0 +1,124 @@
+{
+  "format": 1,
+  "family": "pattern-scaling",
+  "models": [
+    {
+      "id": "pattern-scaling",
+      "name": "Pattern scaling on the warming map",
+      "code": [
+        "app/src/lib/globe/warming.ts"
+      ],
+      "knowledge": {
+        "model": "linear-pattern-scaling"
+      },
+      "outputs": [
+        {
+          "what": "Local change of temperature and precipitation for a given global warming, over the year and by season, and its spread over ten climate models",
+          "kind": "emulated"
+        }
+      ],
+      "comparisons": [
+        {
+          "id": "crossing-years",
+          "compares": "The year in which each climate model passes 1.5, 2, 3 and 4 degrees under SSP5-8.5, for the eight of the ten models that the table covers. It fixes the window of the comparison below",
+          "reference": {
+            "kind": "publication",
+            "title": "IPCC AR6 WGI Atlas repository, commit ed29da33d38ae767d19caafd4cde06042cbe00f4",
+            "url": "https://github.com/IPCC-WG1/Atlas",
+            "accessed": "2027-01-01",
+            "table": "warming-levels/CMIP6_Atlas_WarmingLevels.csv"
+          },
+          "tolerances": [
+            {
+              "value": 1,
+              "measure": "years",
+              "why": "Fixed before the comparison was run: a window of 20 years has no middle year. 31 of 32 entries are equal, and one differs by 1."
+            }
+          ],
+          "values": [
+            2011,
+            2022,
+            2023,
+            2026,
+            2030,
+            2031,
+            2034,
+            2038,
+            2039,
+            2040,
+            2042,
+            2045,
+            2046,
+            2048,
+            2052,
+            2053,
+            2054,
+            2056,
+            2060,
+            2064,
+            2071,
+            2074,
+            2075,
+            2076,
+            2077,
+            2083
+          ],
+          "values_from": "app/static/packs/patterns/manifest.json",
+          "tests": [
+            {
+              "file": "app/src/lib/globe/pattern-pack.test.ts",
+              "name": "crossing years agree with the IPCC Atlas table within the stated tolerance, and every model is accounted for"
+            }
+          ]
+        },
+        {
+          "id": "scaling-error",
+          "compares": "Pattern times global warming against the change that the same ten climate models simulate at 2 degrees, per variable and season over the reference regions. The test recomputes the error that the page states. It is not an independent test: the patterns come from the same runs, later in the century",
+          "reference": {
+            "kind": "publication",
+            "title": "CMIP6 output of the ten models, historical and SSP5-8.5",
+            "url": "https://storage.googleapis.com/cmip6/CMIP6",
+            "accessed": "2027-01-01",
+            "table": "Monthly tas and pr. Each dataset, with its DOI, is in the manifest of the pack; the changes at 2 degrees are in its scaling-check.json"
+          },
+          "tolerances": [
+            {
+              "value": 5e-4,
+              "measure": "degC or %, between the error in the pack and the error recomputed",
+              "why": "Half a unit of the third decimal. It does not limit the scaling error itself, which is stated on the page and not judged: over the year 0.17 degC of a change of 2.53 degC, and 2.6% of a change of 8.2%."
+            }
+          ],
+          "values": [
+            2.5327,
+            2.5596,
+            2.9126,
+            2.9645,
+            2.3299,
+            2.3655,
+            2.2679,
+            2.3018,
+            2.8023,
+            2.8368,
+            8.2438,
+            9.5211,
+            10.6459,
+            13.1091,
+            9.0096,
+            11.2565,
+            9.2898,
+            11.5922,
+            12.4809,
+            15.0076
+          ],
+          "values_from": "app/static/packs/patterns/manifest.json",
+          "tests": [
+            {
+              "file": "app/src/lib/globe/pattern-pack.test.ts",
+              "name": "the scaling error is that of the regional patterns times each model’s warming, against the simulated changes in the pack"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

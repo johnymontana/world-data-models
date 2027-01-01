@@ -248,6 +248,7 @@ fn tipping_points_match_norths_solution() {
         ("ice-free to ice caps", exact(90.0, modes)),
         ("ice caps to ice-free", most(scan(74.0, 86.0, modes))),
     ];
+    // tolerance ebm/tipping-points: 0.05, 0.0125
     for (bands, tolerance) in [(180, 0.05), (360, 0.0125)] {
         let m = LatitudeModel::new(p, bands).unwrap();
         // North's sunlight, averaged over each band: ∫P₂ = (x³ − x)/2.
@@ -335,9 +336,11 @@ fn hysteresis_loop_matches_published_numbers() {
     };
     assert_eq!(at(1830.0).climate(), Climate::Snowball);
     assert_eq!(at(1845.0).climate(), Climate::IceFree);
+    // tolerance ebm/published-loop: 0.06
     assert!((at(1845.0).global_mean - 58.17).abs() < 0.06);
     let equator = at(1365.2).temperature[90];
     println!("snowball at today's sunlight: {equator:.1} °C at the equator");
+    // tolerance ebm/published-loop: 2
     assert!((equator + 33.0).abs() < 2.0);
 
     // Between the tipping points the two legs differ, outside they agree.

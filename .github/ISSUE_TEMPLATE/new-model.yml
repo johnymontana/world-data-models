@@ -1,0 +1,58 @@
+name: New model
+description: Propose a climate, impact or economic model or calculator for the lab
+title: 'Add a model: '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        What happens next, step by step: [Adding a model](https://github.com/johnymontana/world-data-models/blob/main/docs/features/adding-a-model.md).
+        If you do not know an answer yet, write that, and what you have looked at.
+  - type: textarea
+    id: learns
+    attributes:
+      label: What does a user learn?
+      description: The question the model answers, and what somebody can change to see it.
+    validations:
+      required: true
+  - type: textarea
+    id: equations
+    attributes:
+      label: Equations and their source
+      description: The equations or the published description, with a DOI or an address and a version.
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: Reference to compare with
+      description: An implementation that can be run (name, version, address), or published numbers (DOI and table). Say how closely the two should agree, and why.
+    validations:
+      required: true
+  - type: textarea
+    id: licences
+    attributes:
+      label: Licences
+      description: Of the reference and of every input, and where each is stated. "No licence statement found" is an answer.
+    validations:
+      required: true
+  - type: textarea
+    id: inputs
+    attributes:
+      label: Inputs and their packs
+      description: The data the model reads, the packs that hold them or would have to be built, and their size. Or "none".
+    validations:
+      required: true
+  - type: textarea
+    id: cost
+    attributes:
+      label: Expected cost in the browser
+      description: Time for one run, memory and download. Say whether each number was measured, and on what, or estimated.
+    validations:
+      required: true
+  - type: textarea
+    id: leaves-out
+    attributes:
+      label: What does the model leave out?
+      description: Processes, places and time scales it does not cover, and what nobody should conclude from it. The page will say this.
+    validations:
+      required: true

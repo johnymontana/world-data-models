@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { openPatterns, type PatternManifest, type PatternPack } from './pattern-pack';
 import type { Season, Variable } from './quantity';
+import { scale } from './warming';
 
 const dir = join(import.meta.dirname, '../../../static/packs/patterns');
 const URL_ = 'https://x.test/patterns/manifest.json';
@@ -162,14 +163,18 @@ test('the scaling error is that of the regional patterns times each model’s wa
 		expect(regions.map((r) => r.key)).toEqual(check.regions);
 		// [region][model], without the regions too dry for a percentage.
 		const pairs = regions.flatMap((r, k) =>
-			r.means.some(Number.isNaN) ? [] : [pack.models.map((m, n) => ({ estimated: r.means[n]! * pack.manifest.models[n]!.at_2_degrees.global_warming_degC, simulated: simulated[m]![k]! }))]
+			r.means.some(Number.isNaN) ? [] : [pack.models.map((m, n) => ({ estimated: scale(r.means[n]!, pack.manifest.models[n]!.at_2_degrees.global_warming_degC), simulated: simulated[m]![k]! }))]
 		);
 		const error = entry.scaling_error;
 		expect(error.regions).toBe(pairs.length);
 		if (variable === 'tas') expect(pairs).toHaveLength(58);
+		// tolerance pattern-scaling/scaling-error: 5e-4
 		expect(rms(pairs.flat().map((p) => p.estimated - p.simulated))).toBeCloseTo(error.one_model.error, 3);
+		// tolerance pattern-scaling/scaling-error: 5e-4
 		expect(rms(pairs.flat().map((p) => p.simulated))).toBeCloseTo(error.one_model.change, 3);
+		// tolerance pattern-scaling/scaling-error: 5e-4
 		expect(rms(pairs.map((row) => average(row.map((p) => p.estimated - p.simulated))))).toBeCloseTo(error.mean_of_models.error, 3);
+		// tolerance pattern-scaling/scaling-error: 5e-4
 		expect(rms(pairs.map((row) => average(row.map((p) => p.simulated))))).toBeCloseTo(error.mean_of_models.change, 3);
 	}
 });
@@ -184,6 +189,7 @@ test('crossing years agree with the IPCC Atlas table within the stated tolerance
 	for (const { ours, atlas } of c.models) {
 		for (const [level, year] of Object.entries(atlas ?? {})) {
 			if (year === null) expect(ours[level]).toBeNull();
+			// tolerance pattern-scaling/crossing-years: 1
 			else expect(Math.abs(ours[level]! - year)).toBeLessThanOrEqual(1);
 		}
 	}

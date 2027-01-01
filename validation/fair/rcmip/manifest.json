@@ -1,0 +1,199 @@
+{
+ "id": "rcmip-validation-inputs",
+ "title": "RCMIP v5.1.0 emissions, as inputs of the FaIR reference comparison",
+ "description": "Test inputs only: the calibration was not made for these emissions, so the results are not shown to users. Built by validation/fair/rcmip_inputs.py.",
+ "licence": {
+  "spdx": "CC-BY-SA-4.0",
+  "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+ },
+ "files": [
+  {
+   "path": "emissions_esm-bell-1000PgC.csv",
+   "bytes": 53591,
+   "sha256": "60f7844034e27abd0fc1482b2cf9430fd86cf79b118f796766e7d0e5d8b083b1",
+   "title": "RCMIP experiment esm-bell-1000PgC, emissions 1850-2049",
+   "experiment": "esm-bell-1000PgC",
+   "rcmip_scenario": "esm-bell-1000PgC",
+   "natural_forcing": false,
+   "source": {
+    "url": "https://zenodo.org/records/4589756/files/rcmip-emissions-annual-means-v5-1-0.csv",
+    "doi": "10.5281/zenodo.4589756",
+    "version": "5.1.0",
+    "upstream_sha256": "2af9f90c42f9baa813199a902cdd83513fff157a0f96e1d1e6c48b58ffb8b0c1"
+   },
+   "licence": {
+    "spdx": "CC-BY-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   "attribution": "Adapted from the Reduced Complexity Model Intercomparison Project (RCMIP) protocol v5.1.0, Nicholls, Z. and Lewis, J. (2021), https://doi.org/10.5281/zenodo.4589756, CC BY-SA 4.0, described in Nicholls, Z. et al. (2020), https://doi.org/10.5194/gmd-13-5175-2020. Species that RCMIP does not give: adapted from emissions_historical.csv of packs/scenarios, CC BY-SA 4.0. Credits of those files: Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol v5.1.0 (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020, data https://doi.org/10.5281/zenodo.4589756), harmonised to 2022. Biomass burning before 1997: van Marle et al. (2017), https://doi.org/10.5194/gmd-10-3329-2017, data https://doi.org/10.22033/ESGF/input4MIPs.1117. Early concentrations of halogenated gases: Meinshausen et al. (2017), https://doi.org/10.5194/gmd-10-2057-2017, data https://doi.org/10.22033/ESGF/input4MIPs.1118.",
+   "modified": true,
+   "modification": "World totals of the 51 species of the scenario pack, in its names and units; years that RCMIP leaves out interpolated linearly, the last value kept to the end of the experiment. Species that RCMIP does not give (CHCl3, CH2Cl2, C3F8, c-C4F8, C4F10, C5F12, C7F16, C8F18, NF3, SO2F2, HFC-152a, HFC-236fa, HFC-365mfc): the 1750 value of packs/scenarios, kept constant.",
+   "filled_from_pack": [
+    "CHCl3",
+    "CH2Cl2",
+    "C3F8",
+    "c-C4F8",
+    "C4F10",
+    "C5F12",
+    "C7F16",
+    "C8F18",
+    "NF3",
+    "SO2F2",
+    "HFC-152a",
+    "HFC-236fa",
+    "HFC-365mfc"
+   ],
+   "pack_files": [
+    "emissions_historical.csv"
+   ],
+   "protocol_note": "RCMIP's emissions for this experiment, not the experiment as the protocol specifies it: the other greenhouse gases are at zero emissions here, where the protocol keeps them at pre-industrial concentrations."
+  },
+  {
+   "path": "emissions_esm-pi-CO2pulse.csv",
+   "bytes": 65386,
+   "sha256": "9e2a1ee136263820dd7f8d5efd062a98d7054d474c838811f7ce0898d90e098f",
+   "title": "RCMIP experiment esm-pi-CO2pulse, emissions 1850-2100",
+   "experiment": "esm-pi-CO2pulse",
+   "rcmip_scenario": "esm-pi-CO2pulse",
+   "natural_forcing": false,
+   "source": {
+    "url": "https://zenodo.org/records/4589756/files/rcmip-emissions-annual-means-v5-1-0.csv",
+    "doi": "10.5281/zenodo.4589756",
+    "version": "5.1.0",
+    "upstream_sha256": "2af9f90c42f9baa813199a902cdd83513fff157a0f96e1d1e6c48b58ffb8b0c1"
+   },
+   "licence": {
+    "spdx": "CC-BY-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   "attribution": "Adapted from the Reduced Complexity Model Intercomparison Project (RCMIP) protocol v5.1.0, Nicholls, Z. and Lewis, J. (2021), https://doi.org/10.5281/zenodo.4589756, CC BY-SA 4.0, described in Nicholls, Z. et al. (2020), https://doi.org/10.5194/gmd-13-5175-2020. Species that RCMIP does not give: adapted from emissions_historical.csv of packs/scenarios, CC BY-SA 4.0. Credits of those files: Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol v5.1.0 (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020, data https://doi.org/10.5281/zenodo.4589756), harmonised to 2022. Biomass burning before 1997: van Marle et al. (2017), https://doi.org/10.5194/gmd-10-3329-2017, data https://doi.org/10.22033/ESGF/input4MIPs.1117. Early concentrations of halogenated gases: Meinshausen et al. (2017), https://doi.org/10.5194/gmd-10-2057-2017, data https://doi.org/10.22033/ESGF/input4MIPs.1118.",
+   "modified": true,
+   "modification": "World totals of the 51 species of the scenario pack, in its names and units; years that RCMIP leaves out interpolated linearly, the last value kept to the end of the experiment. Species that RCMIP does not give (CHCl3, CH2Cl2, C3F8, c-C4F8, C4F10, C5F12, C7F16, C8F18, NF3, SO2F2, HFC-152a, HFC-236fa, HFC-365mfc): the 1750 value of packs/scenarios, kept constant.",
+   "filled_from_pack": [
+    "CHCl3",
+    "CH2Cl2",
+    "C3F8",
+    "c-C4F8",
+    "C4F10",
+    "C5F12",
+    "C7F16",
+    "C8F18",
+    "NF3",
+    "SO2F2",
+    "HFC-152a",
+    "HFC-236fa",
+    "HFC-365mfc"
+   ],
+   "pack_files": [
+    "emissions_historical.csv"
+   ],
+   "protocol_note": "RCMIP's emissions for this experiment, not the experiment as the protocol specifies it: the other greenhouse gases are at zero emissions here, where the protocol keeps them at pre-industrial concentrations."
+  },
+  {
+   "path": "emissions_esm-pi-cdr-pulse.csv",
+   "bytes": 65387,
+   "sha256": "f9aa08b74b2f586ac01b4c79cd992171c8e51aed93ef992ebdb14c81ab800e28",
+   "title": "RCMIP experiment esm-pi-cdr-pulse, emissions 1850-2100",
+   "experiment": "esm-pi-cdr-pulse",
+   "rcmip_scenario": "esm-pi-cdr-pulse",
+   "natural_forcing": false,
+   "source": {
+    "url": "https://zenodo.org/records/4589756/files/rcmip-emissions-annual-means-v5-1-0.csv",
+    "doi": "10.5281/zenodo.4589756",
+    "version": "5.1.0",
+    "upstream_sha256": "2af9f90c42f9baa813199a902cdd83513fff157a0f96e1d1e6c48b58ffb8b0c1"
+   },
+   "licence": {
+    "spdx": "CC-BY-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   "attribution": "Adapted from the Reduced Complexity Model Intercomparison Project (RCMIP) protocol v5.1.0, Nicholls, Z. and Lewis, J. (2021), https://doi.org/10.5281/zenodo.4589756, CC BY-SA 4.0, described in Nicholls, Z. et al. (2020), https://doi.org/10.5194/gmd-13-5175-2020. Species that RCMIP does not give: adapted from emissions_historical.csv of packs/scenarios, CC BY-SA 4.0. Credits of those files: Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol v5.1.0 (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020, data https://doi.org/10.5281/zenodo.4589756), harmonised to 2022. Biomass burning before 1997: van Marle et al. (2017), https://doi.org/10.5194/gmd-10-3329-2017, data https://doi.org/10.22033/ESGF/input4MIPs.1117. Early concentrations of halogenated gases: Meinshausen et al. (2017), https://doi.org/10.5194/gmd-10-2057-2017, data https://doi.org/10.22033/ESGF/input4MIPs.1118.",
+   "modified": true,
+   "modification": "World totals of the 51 species of the scenario pack, in its names and units; years that RCMIP leaves out interpolated linearly, the last value kept to the end of the experiment. Species that RCMIP does not give (CHCl3, CH2Cl2, C3F8, c-C4F8, C4F10, C5F12, C7F16, C8F18, NF3, SO2F2, HFC-152a, HFC-236fa, HFC-365mfc): the 1750 value of packs/scenarios, kept constant.",
+   "filled_from_pack": [
+    "CHCl3",
+    "CH2Cl2",
+    "C3F8",
+    "c-C4F8",
+    "C4F10",
+    "C5F12",
+    "C7F16",
+    "C8F18",
+    "NF3",
+    "SO2F2",
+    "HFC-152a",
+    "HFC-236fa",
+    "HFC-365mfc"
+   ],
+   "pack_files": [
+    "emissions_historical.csv"
+   ],
+   "protocol_note": "RCMIP's emissions for this experiment, not the experiment as the protocol specifies it: the other greenhouse gases are at zero emissions here, where the protocol keeps them at pre-industrial concentrations."
+  },
+  {
+   "path": "emissions_esm-rcp85-allGHG.csv",
+   "bytes": 269256,
+   "sha256": "9b08d9ed3d7ea3eb9f7e4e612a1f9bae9cf0f8fa5db738825eca3e6c3d537320",
+   "title": "RCMIP experiment esm-rcp85-allGHG, emissions 1765-2299",
+   "experiment": "esm-rcp85-allGHG",
+   "rcmip_scenario": "rcp85",
+   "natural_forcing": true,
+   "source": {
+    "url": "https://zenodo.org/records/4589756/files/rcmip-emissions-annual-means-v5-1-0.csv",
+    "doi": "10.5281/zenodo.4589756",
+    "version": "5.1.0",
+    "upstream_sha256": "2af9f90c42f9baa813199a902cdd83513fff157a0f96e1d1e6c48b58ffb8b0c1"
+   },
+   "licence": {
+    "spdx": "CC-BY-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   "attribution": "Adapted from the Reduced Complexity Model Intercomparison Project (RCMIP) protocol v5.1.0, Nicholls, Z. and Lewis, J. (2021), https://doi.org/10.5281/zenodo.4589756, CC BY-SA 4.0, described in Nicholls, Z. et al. (2020), https://doi.org/10.5194/gmd-13-5175-2020. Species that RCMIP does not give: adapted from emissions_historical.csv and emissions_ssp585.csv of packs/scenarios, CC BY-SA 4.0. Credits of those files: Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol v5.1.0 (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020, data https://doi.org/10.5281/zenodo.4589756), harmonised to 2022. Biomass burning before 1997: van Marle et al. (2017), https://doi.org/10.5194/gmd-10-3329-2017, data https://doi.org/10.22033/ESGF/input4MIPs.1117. Early concentrations of halogenated gases: Meinshausen et al. (2017), https://doi.org/10.5194/gmd-10-2057-2017, data https://doi.org/10.22033/ESGF/input4MIPs.1118.",
+   "modified": true,
+   "modification": "World totals of the 51 species of the scenario pack, in its names and units; years that RCMIP leaves out interpolated linearly, the last value kept to the end of the experiment. Species that RCMIP does not give (CHCl3, CH2Cl2, C3F8, c-C4F8, C4F10, C5F12, C7F16, C8F18, NF3, SO2F2, HFC-152a, HFC-236fa, HFC-365mfc): the history and ssp585 of packs/scenarios.",
+   "filled_from_pack": [
+    "CHCl3",
+    "CH2Cl2",
+    "C3F8",
+    "c-C4F8",
+    "C4F10",
+    "C5F12",
+    "C7F16",
+    "C8F18",
+    "NF3",
+    "SO2F2",
+    "HFC-152a",
+    "HFC-236fa",
+    "HFC-365mfc"
+   ],
+   "pack_files": [
+    "emissions_historical.csv",
+    "emissions_ssp585.csv"
+   ]
+  },
+  {
+   "path": "emissions_esm-ssp370-lowNTCF-gidden-allGHG.csv",
+   "bytes": 334557,
+   "sha256": "7fe2fb51d5d7cc7b0ab9ea71803b28d79723101016cdd013ce4b0ed54f792984",
+   "title": "RCMIP experiment esm-ssp370-lowNTCF-gidden-allGHG, emissions 1750-2299",
+   "experiment": "esm-ssp370-lowNTCF-gidden-allGHG",
+   "rcmip_scenario": "ssp370-lowNTCF-gidden",
+   "natural_forcing": true,
+   "source": {
+    "url": "https://zenodo.org/records/4589756/files/rcmip-emissions-annual-means-v5-1-0.csv",
+    "doi": "10.5281/zenodo.4589756",
+    "version": "5.1.0",
+    "upstream_sha256": "2af9f90c42f9baa813199a902cdd83513fff157a0f96e1d1e6c48b58ffb8b0c1"
+   },
+   "licence": {
+    "spdx": "CC-BY-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   "attribution": "Adapted from the Reduced Complexity Model Intercomparison Project (RCMIP) protocol v5.1.0, Nicholls, Z. and Lewis, J. (2021), https://doi.org/10.5281/zenodo.4589756, CC BY-SA 4.0, described in Nicholls, Z. et al. (2020), https://doi.org/10.5194/gmd-13-5175-2020.",
+   "modified": true,
+   "modification": "World totals of the 51 species of the scenario pack, in its names and units; years that RCMIP leaves out interpolated linearly, the last value kept to the end of the experiment.",
+   "filled_from_pack": [],
+   "pack_files": []
+  }
+ ]
+}

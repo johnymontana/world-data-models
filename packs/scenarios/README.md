@@ -21,7 +21,8 @@ forcers, kt/yr for the halogenated gases. Forcing is on year boundaries.
 * The calibration is constrained to observations up to 2022 and was made with
   the emissions in this pack, which are the SSPs re-harmonised to a history
   of observed emissions that runs to 2021. Running it with other emissions histories (the
-  original RCMIP SSPs, say) is outside what it was calibrated for.
+  original RCMIP SSPs, say) is outside what it was calibrated for. The model port
+  is tested on such runs (`validation/fair/README.md`), but no page shows them.
 * It is not the calibration behind the IPCC AR6 figures, though it follows
   the same method with later data. Its median warming for 2081–2100 lies
   inside the AR6 very likely range for every scenario, and below the AR6 best

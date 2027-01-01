@@ -6,13 +6,16 @@ holds what is needed to check it against the Python package
 
 | File | What it does |
 | --- | --- |
-| `fetch_sources.py` | Downloads the upstream inputs (fair-calibrate v1.4.1, Zenodo) into `.sources/`, checking pinned SHA-256 hashes |
+| `fetch_sources.py` | Downloads the upstream inputs (fair-calibrate v1.4.1 and the RCMIP v5.1.0 emissions, both on Zenodo) into `.sources/`, checking pinned SHA-256 hashes |
 | `build_pack.py` | Builds `packs/scenarios/` from them: the inputs both implementations read |
 | `upstreams.py` | The datasets behind fair-calibrate, their licences and which pack file holds their values; `build_pack.py` writes them into the manifest |
 | `test_provenance.py` | Checks the pack's checksums and licence labels, the sources the docs call usable, and the spike write-ups against their results files |
-| `make_golden.py` | Runs Python FaIR on the pack and writes reference outputs |
-| `verify_checksums.py` | Checks every file of the pack and of the golden sets against its recorded SHA-256; `test_verify_checksums.py` tests it |
+| `rcmip_inputs.py` | Builds `rcmip/`: the emissions of five RCMIP experiments as published, in the pack's names and units. `test_rcmip_inputs.py` tests it and its table of names and units |
+| `validation.json` | The comparisons below as data, checked by `node validation/check.mjs` ([format](../README.md)) |
+| `make_golden.py` | Runs Python FaIR on the pack, or with `--rcmip` on those experiments, and writes reference outputs |
+| `verify_checksums.py` | Checks every file of the pack, of `rcmip/` and of the golden sets against its recorded SHA-256, and that what was made from RCMIP names its licence and source; `test_verify_checksums.py` tests it |
 | `golden/fair-2.2/`, `golden/fair-2.3/` | Committed reference outputs for a subset of the ensemble (1.9 MB) |
+| `golden/rcmip-fair-2.2/`, `golden/rcmip-fair-2.3/` | The same for the RCMIP experiments (1.1 MB; their inputs in `rcmip/` are 0.8 MB) |
 | `requirements-fair-*.txt` | The exact package versions the committed outputs were made with |
 
 The Rust tests read the pack and the golden files and need no Python:
@@ -23,13 +26,15 @@ cargo test -p wdm-fair --release
 
 They check values for a few members and scenarios only, so a damaged value elsewhere in
 the pack would pass them. This checks every byte, and that the golden files
-were made from the pack that is here (Python standard library only):
+were made from the pack and the RCMIP inputs that are here. The second command
+tests those inputs (both need the Python standard library only):
 
 ```sh
 python3 validation/fair/verify_checksums.py
+python3 validation/fair/test_rcmip_inputs.py
 ```
 
-CI runs both, and the WebAssembly check below.
+CI runs all of this, and the WebAssembly check below.
 
 The provenance checks need only the Python standard library. CI runs them in its
 "Rust models" job. Run them yourself after touching the pack, its licences or the
@@ -52,9 +57,11 @@ where the other side has a number counts as an infinite error.
 | `golden.rs` all species, FaIR 2.3.0 | 6 members × 3 scenarios × 12 years | forcing and concentration of all 61 species |
 | `golden.rs` stochastic, both versions | 2 members, ssp245, fed the noise NumPy drew | the same outputs plus stochastic forcing |
 | `golden.rs` energy balance, both versions | every 4th member (211) | one-year propagator matrix, forcing vector, ECS, TCR, and for 2.3.0 the noise covariance |
+| `rcmip.rs`, FaIR 2.3.0 and 2.2.5 | 3 members × the emissions of 5 RCMIP experiments, every year of each | the same outputs as the deterministic runs above |
+| `rcmip.rs` all species, FaIR 2.3.0 | 3 members × 5 RCMIP experiments × 6 to 10 years | forcing and concentration of all 61 species |
 | `nonphysical.rs`, FaIR 2.3.0 | member 420, ssp245 with CO2, CH4, SF6, CFC-12, HFC-134a or sulfur emissions edited far below zero | temperature in 2100, against numbers in the test |
 | `ensemble.rs` AR6 check | all 841 members × 5 scenarios | warming in 2081–2100 against the IPCC AR6 assessed ranges (a loose sanity check, not a tolerance) |
-| `ensemble.rs` full ensemble (ignored by default) | all 841 members × 8 scenarios × 551 timebounds | the deterministic outputs and the warming percentiles |
+| `ensemble.rs` full ensemble (ignored by default) | all 841 members × 8 scenarios × 551 timebounds, or × 5 RCMIP experiments | the deterministic outputs and, for the scenarios, the warming percentiles |
 
 On Linux with glibc the port reproduces both versions of the reference **bit
 for bit** on all of the above (maximum error 0), apart from ECS and TCR
@@ -80,9 +87,144 @@ cargo build -p wdm-fair --release --target wasm32-unknown-unknown
 node crates/wdm-fair/js/bench.mjs --full validation/fair/full-2.3.0
 ```
 
+With `--rcmip` before `--full`, `make_golden.py` runs the RCMIP experiments
+instead: 120 MB and two to five minutes per version. The two commands that
+compare are the same.
+
 `make_golden.py --full` also writes `warming_summary.json`: the 5th, 50th and
 95th percentiles of warming in several periods, for deterministic and (seeded)
 stochastic runs.
+
+## The RCMIP experiments
+
+The eight scenarios of the pack are the SSPs re-harmonised to a history of
+observed emissions. As a second set of inputs, the emissions that RCMIP published for
+five experiments of its protocol v5.1.0 (Nicholls et al. 2020,
+<https://doi.org/10.5194/gmd-13-5175-2020>) are run. Two of them follow the
+protocol's setup, apart from the inputs listed under
+[What is done to the numbers](#what-is-done-to-the-numbers); for the three idealised ones it is **not the experiment as the protocol
+specifies it**, as the [table](#which-experiments) says. They reach states that the scenarios
+do not: runs that start in 1765 or 1850 and not in 1750, a year that removes 100 Gt
+of carbon, gases and aerosols that stop altogether, and a CMIP5 history.
+
+**This tests the port, not the climate.** The calibration was made for the emissions
+in the pack, and [the pack's README](../../packs/scenarios/README.md) says that
+others are outside what it is for. Some of these runs are plainly unphysical: with
+every aerosol at zero, member 92 warms by 27 K in `esm-bell-1000PgC`. Nothing here is
+shown to users, and the inputs are kept out of `packs/` for that reason.
+
+### Result
+
+Full run of 2027-01-01: all 841 members × 5 experiments, 15,070,720 values for each
+of Python FaIR 2.3.0 and 2.2.5 (package versions in the requirements files, Python
+3.13; Rust 1.100.1, x86-64 Linux with glibc 2.39, Intel Xeon). At the tolerance of
+1e-10 on every value, both pass, and the largest error is **0**: the port is identical
+to the reference to the last bit. So are the committed members, and the forcing and
+concentration of all 61 species at the snapshot years.
+
+A few of those values are NaN on both sides. In three experiments one or two members
+pass 21.6 K, where the methane lifetime of Thornhill et al. (2021), linear in
+temperature, falls below zero; methane has no value from then on. The crate returns the same NaN
+and reports the year in `nonphysical_from`, which `rcmip.rs` checks.
+
+The WebAssembly build, compared with the same full dumps under Node 22:
+
+| Output | FaIR 2.3 mode, max relative error | relative to series range | FaIR 2.2 mode, max relative error | relative to series range |
+| --- | --- | --- | --- | --- |
+| temperature | 8.6e-11 | 7.7e-16 | 7.0e-5 | 1.9e-9 |
+| total forcing | 2.5e-11 | 8.1e-16 | 7.6e-5 | 2.1e-9 |
+| CO2, CH4, N2O concentration | 2.2e-15 | 9.4e-16 | 1.0e-8 | 2.2e-9 |
+| ocean heat content change | 5.0e-11 | 8.2e-16 | 2.1e-5 | 1.5e-9 |
+| top-of-atmosphere imbalance | 4.4e-10 | 5.0e-14 | 5.1e-5 | 9.9e-10 |
+| CO2 airborne fraction | 3.1e-15 | 9.1e-16 | 3.0e-8 | 8.0e-9 |
+
+FaIR 2.3 mode, the default, is within the allowance described under
+[Other platforms](#other-platforms-and-webassembly). FaIR 2.2 mode is not, for
+temperature taken value by value over all members: 7.0e-5 where the allowance is 5e-5,
+at a temperature below 0.001 K (the pulse runs pass through zero). The allowance is
+unchanged. The committed members, which CI checks, are far inside it (1.4e-9).
+
+### Which experiments
+
+`wdm-fair` takes emissions of every gas, in yearly steps. It has no mode that
+prescribes a concentration, so most of the protocol is out of reach. It is listed
+here. Names are those of the protocol's
+[submission template](https://zenodo.org/records/4589756); its emissions file has
+one set of rows for each group, under the name without `esm-` and `-allGHG`.
+
+"Emissions only" marks the idealised experiments in which CO2 is given as emissions and
+every other greenhouse gas is meant to stay at its pre-industrial concentration. The
+template says so for `esm-piControl`, and that the two pulse runs are identical to it
+apart from CO2. It does not say so for the bell curves, but
+[CMIP6](https://github.com/WCRP-CMIP/CMIP6_CVs) starts them from `esm-piControl`, and
+RCMIP's file has the same zeros for them. The model cannot hold those concentrations. What is run is the
+rows of the emissions file, zeros included, in Python FaIR and here alike. That is a
+valid comparison of the two implementations, but its results are not those of the
+protocol's experiment: in `esm-pi-CO2pulse`, member 420, methane falls from 729 ppb in
+1850 to 514 ppb in 1900, and the temperature has changed by 0.037 K in 1859, before the
+pulse. The experiments with the same mix and real histories (`esm-hist`, `esm-ssp585` and
+so on) are listed as not possible, because running their emission rows alone is the
+`-allGHG` experiment.
+
+Of the template's 92 experiments, 2 are run, 3 are run as emissions only, 16 are possible
+but not run, 3 are possible as emissions only but not run, and 68 are not possible.
+
+| Experiment | Here | Why |
+| --- | --- | --- |
+| `esm-bell-1000PgC` | **run, emissions only** | Idealised: 1000 Gt of carbon as a bell curve. Other gases at zero emissions, not at fixed concentrations. 1850–2050 |
+| `esm-pi-CO2pulse` | **run, emissions only** | Idealised: 100 Gt of carbon added in 1860. Other gases as above. 1850–2101 |
+| `esm-pi-cdr-pulse` | **run, emissions only** | Idealised: 100 Gt of carbon removed in 1860. Other gases as above. 1850–2101 |
+| `esm-rcp85-allGHG` | **run** | History and future of CMIP5. 1765–2300 |
+| `esm-ssp370-lowNTCF-gidden-allGHG` | **run** | History and future of CMIP6, with low methane and aerosols. The only one for which RCMIP gives all 51 species. 1750–2300 |
+| `esm-bell-750PgC`, `esm-bell-2000PgC` | emissions only, not run | The same curve in another size |
+| `esm-piControl` | emissions only, not run | The pulse runs without the pulse |
+| `esm-piControl-allGHG` | possible, not run | Every gas at constant pre-industrial emissions, which each group diagnoses for its own model; RCMIP's file gives only the zero perturbation |
+| `esm-hist-allGHG`, `esm-hist-cmip5-allGHG` | possible, not run | The histories of the two runs above (for CMIP5, apart from four years of two HCFCs) |
+| `esm-rcp26-allGHG`, `esm-rcp45-allGHG`, `esm-rcp60-allGHG` | possible, not run | The same species as `esm-rcp85-allGHG` |
+| `esm-ssp370-lowNTCF-aerchemmip-allGHG`, and its old name `esm-ssp370-lowNTCF-allGHG` | possible, not run | The same species as the Gidden version |
+| `esm-ssp119-allGHG`, `esm-ssp126-allGHG`, `esm-ssp245-allGHG`, `esm-ssp370-allGHG`, `esm-ssp434-allGHG`, `esm-ssp460-allGHG`, `esm-ssp534-over-allGHG`, `esm-ssp585-allGHG` | possible, not run | The eight scenarios of the pack, before they were re-harmonised |
+| `piControl`, `1pctCO2`, `1pctCO2-4xext`, `1pctCO2-cdr`, `abrupt-4xCO2`, `abrupt-2xCO2`, `abrupt-0p5xCO2`, `hist-CO2`, `hist-GHG`, `ssp245-GHG` | not possible | CO2, or all greenhouse gases, are prescribed as concentrations |
+| `historical`, `historical-cmip5`, `ssp119`, `ssp126`, `ssp245`, `ssp370`, `ssp370-lowNTCF-aerchemmip`, `ssp370-lowNTCF`, `ssp370-lowNTCF-gidden`, `ssp434`, `ssp460`, `ssp534-over`, `ssp585`, `rcp26`, `rcp45`, `rcp60`, `rcp85` | not possible | All greenhouse gases are prescribed as concentrations |
+| `esm-hist`, `esm-hist-cmip5`, `esm-ssp119`, `esm-ssp126`, `esm-ssp245`, `esm-ssp370`, `esm-ssp370-lowNTCF-aerchemmip`, `esm-ssp370-lowNTCF`, `esm-ssp370-lowNTCF-gidden`, `esm-ssp434`, `esm-ssp460`, `esm-ssp534-over`, `esm-ssp585`, `esm-rcp26`, `esm-rcp45`, `esm-rcp60`, `esm-rcp85` | not possible | CO2 is given as emissions, the other greenhouse gases as concentrations that change with time |
+| `hist-aer`, `ssp245-aer`, `hist-nat`, `hist-sol`, `hist-volc`, `ssp245-nat` | not possible | Greenhouse gases are held at pre-industrial concentrations; the emissions file has no rows for them |
+| `hist-stratO3`, `ssp245-stratO3` | not possible | Ozone is prescribed; the model computes it |
+| `1pctCO2-bgc`, `1pctCO2-rad`, `hist-bgc`, `ssp534-over-bgc`, `ssp585-bgc` | not possible | Concentrations are prescribed, and the carbon cycle or the climate is cut off from CO2, for which the model has no switch |
+| `esm-1pctCO2`, `esm-1pct-brch-750PgC`, `esm-1pct-brch-1000PgC`, `esm-1pct-brch-2000PgC` | not possible | Each model has to derive the emissions from its own concentration-driven `1pctCO2` run |
+| `esm-yr2010CO2-noemit`, `esm-yr2010CO2-cdr-pulse`, `esm-yr2010CO2-CO2pulse`, `CDR-yr2010-pulse` | not possible | They branch from a run whose emissions are diagnosed at the CO2 concentration of 2010 |
+| `hist-all-aer2`, `hist-all-nat2`, `esm-ssp585-ssp126Lu` | not possible | The protocol file gives no emissions for them |
+
+### What is done to the numbers
+
+`rcmip_inputs.py` holds one table with the RCMIP name, the RCMIP unit and the pack's
+unit of each of the 51 species. The factors follow from the units: 1/1000 for CO2
+(Mt to Gt) and N2O (kt to Mt), 1 for the rest. `rcmip_inputs.py --cross-check`
+compares the files with `fill_from_rcmip`, the reader of Python FaIR, which has a
+table of its own; they agree to 2e-16 of each series' largest value. Beyond names
+and units:
+
+* **Years.** RCMIP gives future emissions every ten years or so, and zeros in the
+  idealised runs for some years only. Years between are interpolated linearly, and a
+  series that stops early keeps its last value, as in `fill_from_rcmip`. Runs stop in
+  2300, where the pack's solar and volcanic forcing ends.
+* **Gases that RCMIP does not give.** The idealised runs and the RCPs lack 13 species:
+  CHCl3, CH2Cl2, C3F8, c-C4F8, C4F10, C5F12, C7F16, C8F18, NF3, SO2F2, HFC-152a,
+  HFC-236fa and HFC-365mfc. They take the pack's values, which are CC BY-SA 4.0 like
+  RCMIP's and come with the pack's own credits (among them the CMIP6 greenhouse gas
+  concentrations of Meinshausen et al. 2017, behind the early emissions of CH2Cl2 and
+  others): in the idealised runs that of
+  1750, kept constant; in `esm-rcp85-allGHG` the history and ssp585. RCMIP's
+  Halon-1202 is left out, because the calibration has no such species.
+* **Zeros mean zeros.** In the idealised runs RCMIP gives zero for everything but
+  CO2, as a perturbation of a pre-industrial state in which the other greenhouse gases keep
+  their concentrations. FaIR reads zero as no emissions at all, natural ones included, so methane,
+  nitrous oxide, CH3Cl and others fall below their 1750 level. The RCPs have the
+  same in 1765. The values are passed on as published, which is why the three idealised
+  runs are not the protocol's experiments.
+* **NOx from burning.** RCMIP v5.1.0 gives it as NO and not as NO2, according to the
+  documentation of `fill_from_rcmip`; fair-calibrate corrects that. It is left as published.
+* **Natural forcing.** Solar and volcanic forcing are the pack's for the years of the
+  run in the two historical ones, and zero in the idealised ones. RCMIP's own
+  forcing file is not used.
 
 ## Recreating everything from scratch
 
@@ -96,22 +238,29 @@ uv pip install --python .venv-2.2.5/bin/python -r validation/fair/requirements-f
 uv venv --python 3.13 .venv-2.3.0
 uv pip install --python .venv-2.3.0/bin/python -r validation/fair/requirements-fair-2.3.0.txt
 
-# 2. upstream inputs: about 3.7 MB in a dozen requests to zenodo.org
+# 2. upstream inputs: about 52 MB in a dozen requests to zenodo.org, 48 MB of it
+#    the RCMIP emissions
 .venv-2.2.5/bin/python validation/fair/fetch_sources.py
 
 # 3. the scenario pack (use the 2.2.5 environment: see below)
 .venv-2.2.5/bin/python validation/fair/build_pack.py
 
-# 4. reference outputs, one set per FaIR version
+#    the RCMIP inputs, and a check of them against FaIR's own RCMIP reader
+.venv-2.3.0/bin/python validation/fair/rcmip_inputs.py
+.venv-2.3.0/bin/python validation/fair/rcmip_inputs.py --cross-check
+
+# 4. reference outputs, two sets per FaIR version
 .venv-2.2.5/bin/python validation/fair/make_golden.py
+.venv-2.2.5/bin/python validation/fair/make_golden.py --rcmip
 .venv-2.3.0/bin/python validation/fair/make_golden.py
+.venv-2.3.0/bin/python validation/fair/make_golden.py --rcmip
 
 # 5. compare
 cargo test -p wdm-fair --release
 ```
 
-Steps 2 and 3 reproduce `packs/scenarios/` byte for byte (the hashes are in
-its `manifest.json`); steps 4 reproduce `golden/` byte for byte on the
+Steps 2 and 3 reproduce `packs/scenarios/` and `rcmip/` byte for byte (the hashes
+are in their `manifest.json`); steps 4 reproduce `golden/` byte for byte on the
 machine class described below.
 
 `fetch_sources.py` does not download the 3.8 GB `fair_calibrate.zip`: it reads
@@ -185,7 +334,7 @@ build under Node 22, all 841 members × 8 scenarios × 551 timebounds:
 | CO2, CH4, N2O concentration | 1.8e-15 | 8.7e-16 | 8.4e-9 | 3.3e-9 |
 | ocean heat content change | 9.6e-12 | 1.3e-15 | 2.9e-6 | 1.8e-9 |
 | top-of-atmosphere imbalance | 2.2e-7 | 6.9e-14 | 5.9e-4 | 2.7e-9 |
-| CO2 airborne fraction | 3.1e-15 | 6.9e-16 | 1.2e-8 | 7.3e-9 |
+| CO2 airborne fraction | 3.1e-15 | 7.6e-16 | 1.2e-8 | 8.0e-9 |
 
 The larger relative errors are at values next to zero (forcing in years with
 a large eruption, the energy imbalance when it changes sign), where a
@@ -201,7 +350,7 @@ forcing are held to 1e-10 relative to the series range instead of element by
 element, and FaIR 2.2 mode is held to 5e-5.
 
 `crates/wdm-fair/js/bench.mjs --check` compares the WebAssembly build with
-the deterministic golden runs. FaIR 2.3 mode is held to 1e-10 value by value,
+the deterministic golden runs, those of the RCMIP experiments included. FaIR 2.3 mode is held to 1e-10 value by value,
 the energy imbalance included, and so are the forcing and concentration of
 all 61 species at the snapshot years, with one exception: the concentration of
 CH2Cl2, which ends at −1.6e-5 ppt, what is left of a cancellation, is held to
@@ -220,6 +369,10 @@ Each `golden/fair-X.Y/` has an `index.json` and raw files of little-endian
 with, the SHA-256 of the scenario pack it read (`pack_sha256`) and that of the
 raw files (`files_sha256`).
 
+In `golden/rcmip-fair-X.Y/` every experiment has arrays of its own, because the
+years differ; each gives its `start_year`. The index adds the SHA-256 of the inputs
+in `rcmip/` (`inputs_sha256`), the licence, the attribution and the source.
+
 ## Sources and licences
 
 * Python FaIR: Leach et al. (2021), <https://doi.org/10.5194/gmd-14-3007-2021>;
@@ -231,4 +384,10 @@ raw files (`files_sha256`).
   values from datasets under CC BY-SA 4.0 (RCMIP v5.1.0,
   <https://doi.org/10.5281/zenodo.4589756>, and three CMIP6 forcing datasets) and
   carry that label. Per-file details are in `packs/scenarios/manifest.json`.
-* The golden files are outputs of FaIR run on those inputs.
+* RCMIP inputs (`rcmip/`) and the golden files made from them
+  (`golden/rcmip-fair-*`): CC BY-SA 4.0, adapted from Nicholls, Z. and Lewis, J.
+  (2021), *RCMIP protocol* v5.1.0, <https://doi.org/10.5281/zenodo.4589756>. Cite
+  Nicholls et al. (2020), <https://doi.org/10.5194/gmd-13-5175-2020>. Source address,
+  version and SHA-256 of each file are in `rcmip/manifest.json` and in the
+  `index.json` of each golden set.
+* The other golden files are outputs of FaIR run on the scenario pack.
