@@ -10,6 +10,7 @@
 	import SensitivityView from '../../lib/fair-explorer/SensitivityView.svelte';
 	import { memberDifference, periodPercentiles } from '../../lib/fair-explorer/statistics';
 	import WarmingView from '../../lib/fair-explorer/WarmingView.svelte';
+	import { LineagePanel } from '../../lib/lineage';
 	import { fairService, periodSummary, type FairRun } from '../../lib/models/fair';
 	import { runRegistry, session } from '../../lib/session';
 
@@ -41,13 +42,15 @@
 		return own && base ? (periodPercentiles(memberDifference(own, base), 2081, 2100, [5, 50, 95]) as [number, number, number]) : null;
 	});
 
-	// A run waiting for another tab to let go of the workspace: say so once it is stored.
+	// The record can change after it was made: one waiting for another tab to let go of the workspace is stored at last, or the visitor removes one on /runs.
 	$effect(() => {
-		const waiting = $revision > 0 ? lab.recorded : null;
-		if (!waiting || waiting.record.stored) return;
-		void registry.get(waiting.record.id).then(
+		const known = $revision > 0 ? lab.recorded : null;
+		if (!known) return;
+		void registry.get(known.record.id).then(
 			(record) => {
-				if (record?.stored && lab.recorded === waiting) lab.recorded = { ...waiting, record };
+				if (lab.recorded !== known) return;
+				if (!record) lab.recorded = null;
+				else if (record.stored !== known.record.stored) lab.recorded = { ...known, record };
 			},
 			() => {}
 		);
@@ -182,6 +185,7 @@
 				: 'Not recorded yet: the workspace store is in use by another tab or still starting. It will be recorded when the store is free.'}
 		</p>
 	{/if}
+	{#if run}<LineagePanel of="this run" recording={{ record: lab.recorded?.run === run ? lab.recorded.record : null, error: lab.recordError }} />{/if}
 </main>
 
 <style>

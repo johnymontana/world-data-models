@@ -14,10 +14,10 @@
 	import RegionTable, { type RegionRow } from '../../lib/globe/RegionTable.svelte';
 	import { csv, latitude, longitude, mean, signed, size, spreadAt, step } from '../../lib/globe/warming';
 	import { valueAt, type FairRun } from '../../lib/models/fair';
+	import { LineagePanel } from '../../lib/lineage';
 	import LicenceLabel from '../../lib/packs/LicenceLabel.svelte';
 	import { sharedConstellation } from '../../lib/runtime/shared';
 	import { describeFairRun, runRegistry, session, type RecordedRun } from '../../lib/session';
-	import { inputsHash } from '../../lib/session/run-registry';
 
 	const FIRST_YEAR = 1850;
 	const LAST_YEAR = 2100;
@@ -212,10 +212,8 @@
 		void (async () => {
 			try {
 				// The same inputs give the same numbers, so a run recorded before is the same run.
-				const description = describeFairRun(shown);
-				const known = await registry.list({ inputsHash: await inputsHash(description), limit: 1 });
-				if (session().current.get().run !== shown) return;
-				recorded = { run: shown, record: known.runs[0] ?? (await registry.record(description)) };
+				const record = await registry.recordOnce(describeFairRun(shown), () => session().current.get().run === shown);
+				if (record) recorded = { run: shown, record };
 			} catch (err) {
 				recordError = message(err);
 			}
@@ -441,37 +439,23 @@
 				{:else}
 					<p class="hint">Move over the globe to read a value and click to keep it, or type a position.</p>
 				{/if}
-				<details data-testid="provenance">
-					<summary>Where does this come from?</summary>
-					{#if pack}
-						<p>
-							Pattern and spread: {model >= 0 ? show : 'mean of all models'}, from the data pack
-							<code>{pack.identity.name}</code>, manifest SHA-256 <code data-testid="pack-hash">{pack.identity.sha256}</code>. Every file is checked against it.
-						</p>
-						<ul>
-							{#each modelSources as source (source.doi)}
-								<li>{source.model}, {source.experiment}: <a href="https://doi.org/{source.doi}">{source.doi}</a>, {source.version} <LicenceLabel licence={source} source="{source.model} {source.experiment}" /></li>
-							{/each}
-						</ul>
+				<LineagePanel
+				of="the map and its global warming"
+				testid="provenance"
+				recording={mode === 'run' && run ? { record: runRecord, error: recordError } : undefined}
+				packs={pack ? [{ url: asset('packs/patterns/manifest.json'), opened: { manifest: pack.manifest, sha256: pack.identity.sha256 }, files: [], dois: modelSources.map((s) => s.doi ?? '') }] : []}
+			>
+				<p>
+					Local warming is a pattern times the global warming. Pattern and spread: {model >= 0 ? show : 'mean of all models'}, from a data pack. Global warming:
+					{#if mode === 'level'}
+						a fixed level you set, not a model run.
+					{:else if run}
+						{runLabel}, {percentileName.toLowerCase()} of {run.inputs.members.count} FaIR members at the start of {year}.
+					{:else}
+						no run yet.
 					{/if}
-					<p data-testid="run-provenance">
-						{#if mode === 'level'}
-							Global warming: a fixed level you set, not a model run.
-						{:else if run}
-							Global warming: {runLabel}, {percentileName.toLowerCase()} of {run.inputs.members.count} FaIR members
-							(<code>{run.model.crate}</code> {run.model.version}) at the start of {year}.
-							{#if runRecord}
-								Run <code data-testid="run-id">{runRecord.id}</code>{runRecord.stored ? ' in this browser’s run registry.' : ', waiting to be stored in the run registry.'}
-							{:else if recordError}
-								<span class="error">The run could not be recorded: {recordError}</span>
-							{:else}
-								Recording the run…
-							{/if}
-						{:else}
-							Global warming: no run yet.
-						{/if}
-					</p>
-				</details>
+				</p>
+			</LineagePanel>
 			</section>
 
 			{#if region && patternsOf.has(region.key)}
@@ -611,9 +595,6 @@
 	}
 	dd {
 		margin: 0;
-	}
-	details code {
-		overflow-wrap: anywhere;
 	}
 	details {
 		margin: var(--space-2) 0;

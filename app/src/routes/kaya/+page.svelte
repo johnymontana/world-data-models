@@ -7,6 +7,7 @@
 	import { beyondCoal, combinedGrowth, FACTOR_INFO, FACTORS, factorsOf, growthBetween, isComplete, isRate, lmdi, MAX_RATE, periodsWithin, project, recentSpan, type Factor, type Factors } from '../../lib/budget/kaya';
 	import { loadBudgetData, loadCountries, type BudgetData, type Country } from '../../lib/budget/packs';
 	import { fixed, REFERENCE, SeriesChart, seriesColour } from '../../lib/charts';
+	import { LineagePanel } from '../../lib/lineage';
 
 	/** The projection is drawn to here, and searched for the year the budget is passed up to LATEST. */
 	const HORIZON = 2050;
@@ -291,6 +292,13 @@
 				<li><strong>It averages.</strong> GDP per person says nothing about how income or emissions are shared out within a country.</li>
 			</ul>
 		</section>
+
+		<LineagePanel
+			of="the factors, the projection and the budget"
+			packs={[{ url: asset('model-packs/emissions-history/manifest.json') }, { url: asset('model-packs/ar6-budgets/manifest.json') }]}
+		>
+			<p>Arithmetic on two data packs, without a model.</p>
+		</LineagePanel>
 
 		<h2>Sources</h2>
 		<ul class="hint">

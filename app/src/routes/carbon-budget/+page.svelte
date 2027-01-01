@@ -7,8 +7,10 @@
 	import { latest } from '../../lib/budget/latest';
 	import { LIMITS, loadBudgetData, type BudgetData } from '../../lib/budget/packs';
 	import { fixed, PlumeChart, REFERENCE, SeriesChart, seriesColour } from '../../lib/charts';
+	import { LineagePanel, recorder } from '../../lib/lineage';
 	import { bandAt, fairService, periodSummary, valueAt, type FairInfo, type FairRun, type SeriesId } from '../../lib/models/fair';
 	import { percentilesOf } from '../../lib/models/percentiles';
+	import { describeFairRun, runRegistry } from '../../lib/session';
 
 	/** The sketch and the peak are looked at up to here. */
 	const HORIZON = 2100;
@@ -31,8 +33,13 @@
 		fairService()
 			.info()
 			.then((i) => (info = i), (err: unknown) => (runError = err instanceof Error ? err.message : String(err)));
+		// A handle for the browser console and for the end-to-end checks.
+		const handle = ((globalThis as { __wdm?: Record<string, unknown> }).__wdm ??= {});
+		handle.carbonBudget = { runs: runRegistry(), recorded: () => $recording.record };
 		return () => {
 			runs.stop();
+			recorded.hold();
+			delete handle.carbonBudget;
 		};
 	});
 
@@ -90,6 +97,8 @@
 
 	// ---- the cross-check ----
 	const PERCENTILES = [5, 17, 50, 83, 95];
+	const recorded = recorder();
+	const { recording } = recorded;
 	let run = $state.raw<FairRun | null>(null);
 	let status = $state<'idle' | 'running' | 'ready' | 'failed'>('idle');
 	let runError = $state('');
@@ -99,7 +108,9 @@
 	const runs = latest<{ result: FairRun; netZero: number }>(200, {
 		done: ({ result, netZero }) => {
 			const peaks = memberPeaks(result.series.warming!.members!, result.years, from, HORIZON);
-			ran = { netZero, peaks, peak: percentilesOf(peaks, PERCENTILES) };
+			const peak = percentilesOf(peaks, PERCENTILES);
+			ran = { netZero, peaks, peak };
+			recorded.settle(describeFairRun(result, { also: peak.map((value, i) => ({ name: `peak warming ${from}-${HORIZON} p${PERCENTILES[i]}`, value, unit: '°C' })) }));
 			run = result;
 			runError = '';
 			status = 'ready';
@@ -123,6 +134,7 @@
 			memberSeries: ['warming'] as SeriesId[]
 		};
 		const sketched = netZero;
+		recorded.hold();
 		status = 'running';
 		runs.start(async (signal) => ({ result: await fairService().run(request, { supersede: 'carbon-budget', signal }), netZero: sketched }));
 	});
@@ -231,6 +243,16 @@
 				The 2025 update’s likelihood covers the TCRE alone. Its authors leave out warming after net zero and the uncertain response to other emissions, and count
 				feedbacks at their middle estimate only.
 			</p>
+			<LineagePanel
+				of="the budget and the emissions"
+				testid="lineage-budget"
+				packs={[
+					{ url: asset('model-packs/ar6-budgets/manifest.json') },
+					{ url: asset('model-packs/emissions-history/manifest.json'), files: ['global.csv', 'warming.csv'] }
+				]}
+			>
+				<p>Arithmetic on two data packs, without a model: the assessed budget less the emissions since. The sketch and the rule of thumb below use the same two.</p>
+			</LineagePanel>
 		</section>
 
 		<section aria-labelledby="sketch">
@@ -430,6 +452,7 @@
 						{run.model.description}. Its CO₂ is the record from 2022 to {last.year} and your path after that, split between fossil and land use as in {last.year}. Left
 						out: natural variability from year to year, tipping elements, regions, and any link between CO₂ and the other emissions, which in reality often share a source.
 					</p>
+					<LineagePanel of="the FaIR run" recording={$recording} testid="lineage-fair" />
 				</div>
 			{/if}
 		</section>
