@@ -17,6 +17,7 @@ pattern drawn on a globe.
 - [The FaIR model crate](crates/wdm-fair/README.md) and [how it is validated](validation/fair/README.md)
 - Spikes: [multi-store runtime](docs/spikes/02-multi-store.md), [a field on the globe](docs/spikes/03-globe-field.md), [prebuilt bundles](docs/spikes/04-bundle.md), [live data](docs/spikes/05-live-data.md)
 - [The knowledge graph](knowledge/README.md): entries, their schema and the shared core, and [what it holds](docs/features/knowledge-content.md)
+- [The knowledge page](docs/features/knowledge-page.md), at `/knowledge`: search and read that graph, with the source of every claim
 - [Experiments](docs/features/experiments.md): open questions to try in the app, on the page `/experiments`
 - [Degree days](docs/features/degree-days.md): the page `/degree-days` and the reader for the Open-Meteo climate API
 - [Working in this repository](AGENTS.md)

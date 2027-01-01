@@ -96,7 +96,8 @@ request.
 This is the contract of the store. `app/src/lib/library/` implements it, and a
 page uses it through `library()`
 ([app-foundation.md](../architecture/app-foundation.md#library-srcliblibrary)).
-No page imports anything yet.
+No page imports anything yet. [The knowledge page](knowledge-page.md) shows what
+is in the store.
 
 A user's import in the browser goes into a store of its own:
 
