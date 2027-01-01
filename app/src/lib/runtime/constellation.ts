@@ -735,10 +735,14 @@ export class Constellation {
 	private hold<T>(shared: string[], alone: string[], task: () => Promise<T>): Promise<T> {
 		const before = [...shared.map((store) => this.chains.get(store)?.alone), ...alone.map((store) => this.chains.get(store)?.all)];
 		const next = Promise.all(before).then(task);
-		const settled = next.catch(() => {});
+		// Without the result: a chain lives as long as its store, and would keep it.
+		const settled = next.then(
+			() => {},
+			() => {}
+		);
 		for (const store of shared) {
 			const chain = this.chains.get(store);
-			this.chains.set(store, { alone: chain?.alone ?? Promise.resolve(), all: Promise.all([chain?.all, settled]) });
+			this.chains.set(store, { alone: chain?.alone ?? Promise.resolve(), all: Promise.all([chain?.all, settled]).then(() => {}) });
 		}
 		for (const store of alone) this.chains.set(store, { alone: settled, all: settled });
 		return next;

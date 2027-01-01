@@ -26,9 +26,9 @@ interface Suspect {
 /**
  * Text that could be another type's: NaN, an infinity, or anything with a digit
  * and no space, as every temporal and UUID has. Most of it is ordinary text; a
- * false alarm only costs a query.
+ * false alarm only costs a query. Values can be long, so each test is a single pass.
  */
-const TYPED_TEXT = /^(NaN|-?Infinity|\S*\d\S*)$/;
+const couldBeTyped = (text: string) => /^(NaN|-?Infinity)$/.test(text) || (/\d/.test(text) && !/\s/.test(text));
 const SAFE = new Set(['STRING', 'INTEGER', 'FLOAT', 'BOOLEAN', 'MAP', 'NODE', 'RELATIONSHIP', 'PATH', 'LIST', 'NOTHING', 'NULL', 'NOT']);
 
 /** Places in the rows that hold a string or map which may stand for another type, each once. */
@@ -42,7 +42,7 @@ function findSuspects(rows: Record<string, unknown>[]): Suspect[] {
 	};
 	const walk = (value: unknown, path: Step[]): void => {
 		if (typeof value === 'string') {
-			if (TYPED_TEXT.test(value)) add(path, false);
+			if (couldBeTyped(value)) add(path, false);
 		} else if (Array.isArray(value)) {
 			const inside: Step[] = [...path, 'each'];
 			for (const item of value) walk(item, inside);

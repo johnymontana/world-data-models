@@ -1,6 +1,8 @@
 // The coordinator against the real engine, with the browser around it faked:
 // see testing/rig.ts. Each test names the audit finding it guards.
 
+import { setFlagsFromString } from 'node:v8';
+import { runInNewContext } from 'node:vm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Constellation } from './constellation';
 import type { StoreSpec } from './types';
@@ -312,6 +314,23 @@ describe('calls', () => {
 		const options = { readOnly: false, store: 'ref' } as { bigint?: boolean };
 		await expect(c.query('ref', 'CREATE (:X)', undefined, options)).rejects.toThrow(/read access mode/);
 		expect(await count(c, 'ref')).toBe(3);
+	});
+
+	it('does not keep the results of earlier calls', async () => {
+		setFlagsFromString('--expose-gc');
+		const gc = runInNewContext('gc') as () => void;
+		const c = await two();
+		const results: WeakRef<object>[] = [];
+		const read = async () => void results.push(new WeakRef((await c.query('a', 'UNWIND range(1, 100) AS i RETURN i')).rows));
+		const write = async () => void results.push(new WeakRef((await c.execute('b', 'UNWIND range(1, 100) AS i RETURN i')).rows));
+		for (let i = 0; i < 20; i += 1) await read();
+		await Promise.all(Array.from({ length: 20 }, read));
+		await write();
+		await vi.waitFor(() => {
+			gc();
+			expect(results.filter((r) => r.deref()).length).toBe(0);
+		}, 5000);
+		expect(results).toHaveLength(41);
 	});
 });
 
