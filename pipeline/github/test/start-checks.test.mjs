@@ -139,6 +139,149 @@ test('a workflow that does not start fails the call and does not stop the others
   assert.deepEqual(started(), ['ci.yml', 'knowledge.yml', 'intake-checks.yml']);
 });
 
+test('invalid repository names never reach gh', async () => {
+  for (const repository of ['owner', 'owner/bad name', 'owner/name\n', ['owner/name'], null]) {
+    const { exec, calls } = fakeGh([]);
+    await assert.rejects(start(exec, { repository }), /GITHUB_REPOSITORY/);
+    assert.deepEqual(calls, []);
+  }
+});
+
+test('a failed or unreadable comparison starts every check and still reports the failure', async () => {
+  for (const output of [undefined, 'not JSON', '{}', '[[]]', '[["a", null]]', '["not a pair"]']) {
+    const gh = fakeGh([], { refuse: 'api' });
+    const messages = [];
+    const exec = (args) => args[0] === 'api' && output !== undefined ? output : gh.exec(args);
+    await assert.rejects(start(exec, { log: (message) => messages.push(message) }), (error) => {
+      assert.match(error.message, output === undefined ? /Comparison failed: refused/ : /Comparison failed:/);
+      assert.equal(messages[0], error.message);
+      return true;
+    });
+    assert.deepEqual(gh.started(), [ALWAYS, ...Object.keys(PATHS)]);
+  }
+});
+
+test('a comparison failure and a failed start are reported together after trying every check', async () => {
+  const gh = fakeGh([], { refuse: 'ci.yml' });
+  const exec = async (args) => {
+    if (args[0] === 'api') throw new Error('comparison timed out');
+    return gh.exec(args);
+  };
+  await assert.rejects(start(exec), /comparison timed out.*Not started on automation\/observations-refresh: ci\.yml/);
+  assert.deepEqual(gh.started(), [ALWAYS, ...Object.keys(PATHS)]);
+});
+
+// Read only the forms used here. If an unfamiliar form arrives, stop rather
+// than silently exclude that workflow. Nested event filters are not triggers.
+const workflowFiles = readdirSync(workflows).filter((name) => /\.ya?ml$/.test(name));
+const linesOf = (text) => text.split(/\r?\n/).map((line) => line.replace(/(?:^|\s)#.*$/, '').trimEnd()).filter(Boolean);
+const indent = (line) => line.search(/\S/);
+const word = (raw) => {
+  const match = /^(?:(\w[\w-]*)|'([\w-]+)'|"([\w-]+)")$/.exec(raw.trim());
+  assert.ok(match, `cannot read workflow name or event: ${raw}`);
+  return match[1] ?? match[2] ?? match[3];
+};
+
+function checksPullRequests(text) {
+  const lines = linesOf(text);
+  const headers = lines.filter((line) => /^(?:on|'on'|"on")\s*:/.test(line));
+  assert.equal(headers.length, 1, 'expected one readable on: trigger');
+  const header = headers[0];
+  const value = header.slice(header.indexOf(':') + 1).trim();
+  const tail = lines.slice(lines.indexOf(header) + 1);
+  const end = tail.findIndex((line) => indent(line) === 0 && !/^-(?:\s|$)/.test(line));
+  const children = tail.slice(0, end < 0 ? tail.length : end);
+  let events;
+  if (value) {
+    assert.equal(children.length, 0, 'cannot read multiline trigger');
+    const list = /^\[(.*)\]$/.exec(value);
+    events = (list ? list[1].replace(/,\s*$/, '').split(',') : [value]).map(word);
+  } else {
+    assert.ok(children.length, 'empty trigger');
+    const depth = Math.min(...children.map(indent));
+    const sequence = children[0].trimStart().startsWith('- ');
+    events = children.filter((line) => indent(line) === depth).map((line) => {
+      const event = sequence ? /^-\s+(.+)$/.exec(line.trim()) : /^([^:]+):/.exec(line.trim());
+      assert.ok(event, `cannot read workflow trigger: ${line}`);
+      return word(event[1]);
+    });
+  }
+  return events.includes('pull_request');
+}
+
+test('pull request triggers are distinguished from comments, target events and nested keys', () => {
+  for (const text of [
+    'on: pull_request', 'on: [push, pull_request]', 'on:\n  - push\n  - pull_request',
+    'on:\n  pull_request:', 'on:\n    push:\n    pull_request:\n      branches: [main]',
+    '"on":\n- "pull_request" # comment', "on: [ 'pull_request', push ]"
+  ]) assert.ok(checksPullRequests(text), text);
+  for (const text of [
+    'on: pull_request_target', 'on: push # pull_request', 'on:\n  push:\n  # pull_request:',
+    'on:\n  workflow_dispatch:\n    inputs:\n      pull_request:'
+  ]) assert.equal(checksPullRequests(text), false, text);
+  for (const text of ['on: [push,', 'on: *events', 'on:\n  !unsupported', 'on: {pull_request: {}}', 'name: a', 'on:\n- push\n-\n  pull_request\njobs:']) {
+    assert.throws(() => checksPullRequests(text));
+  }
+});
+
+// Only these jobs may dispatch workflows. The refresh hands off to a job
+// running reviewed code. The watch can request a paper intake.
+const writers = new Map([
+  ['observations.yml/start-checks', 'start checks on a pushed branch'],
+  ['watch.yml/watch', 'start paper intake']
+]);
+
+function actionWriters(name, text) {
+  const result = [];
+  const stack = [];
+  for (const line of linesOf(text)) {
+    while (stack.length && indent(line) <= stack.at(-1).depth) stack.pop();
+    // An unindented sequence belongs to the trigger list checked above.
+    if (!stack.length && /^(?:-\s|---$|\.\.\.$)/.test(line)) continue;
+    const parent = stack.at(-1)?.field;
+    const job = stack.length === 2 && stack[0].field === 'jobs';
+    const scope = !stack.length || parent === 'jobs' || parent === 'permissions' || job;
+    const key = /^\s*([^:]+):(?:\s+(.*))?$/.exec(line);
+    if (!scope) continue;
+    assert.ok(key, `${name}: expected a block mapping, found ${line}`);
+    const field = word(key[1]);
+    const value = key[2] ?? '';
+    if (parent === 'jobs' || (!stack.length && field === 'jobs')) {
+      assert.equal(value, '', `${name}: use block jobs so permissions can be checked`);
+    } else if (field === 'permissions') {
+      assert.ok(['', '{}', 'read-all'].includes(value), `${name}: use explicit block permissions, never write-all`);
+    } else if (parent === 'permissions') {
+      const access = word(value);
+      assert.ok(['read', 'write', 'none'].includes(access), `${name}: cannot read permission ${line}`);
+      if (field === 'actions' && access === 'write') {
+        assert.equal(stack.length, 3, `${name}: actions: write must belong to a job`);
+        assert.equal(stack[0].field, 'jobs');
+        const job = `${name}/${stack[1].field}`;
+        assert.ok(writers.has(job), `${job}: unexpected actions: write`);
+        result.push(job);
+      }
+    }
+    stack.push({ field, depth: indent(line) });
+  }
+  return result;
+}
+
+test('actions write permission is refused outside the named jobs', () => {
+  for (const permissions of [
+    'permissions: write-all', 'permissions: {actions: write}', 'permissions:\n  actions: write', "'permissions':\n  'actions': 'write'",
+    'permissions:\n  write-all', 'permissions:\n  {"actions":"write"}', '? permissions\n: write-all', '"permis\\u0073ions": write-all'
+  ]) {
+    assert.throws(() => actionWriters('ci.yml', permissions));
+    assert.throws(() => actionWriters('watch.yml', 'jobs:\n  other:\n    ' + permissions.replaceAll('\n', '\n    ')));
+  }
+  assert.throws(() => actionWriters('watch.yml', 'jobs:\n  watch:\n    permissions: write-all'));
+});
+
+test('all workflow files restrict actions writes to the jobs that dispatch workflows', () => {
+  const found = workflowFiles.flatMap((name) => actionWriters(name, read(name)));
+  assert.deepEqual(found.sort(), [...writers.keys()].sort());
+});
+
 for (const [name, paths] of Object.entries(PATHS)) {
   test(`the copied paths of ${name} equal those in the workflow file`, () => assert.deepEqual(paths, pullRequestPaths(name)));
 }
@@ -146,7 +289,7 @@ for (const [name, paths] of Object.entries(PATHS)) {
 test('every workflow that checks pull requests is started here, or is a known exception', () => {
   // The refresh job of observations.yml runs that workflow's checks on the new pack before it pushes: tested below.
   const exceptions = ['observations.yml'];
-  const checking = readdirSync(workflows).filter((name) => /\.ya?ml$/.test(name) && /^ {2}pull_request:/m.test(read(name)));
+  const checking = workflowFiles.filter((name) => checksPullRequests(read(name)));
   assert.deepEqual(checking.sort(), [ALWAYS, ...Object.keys(PATHS), ...exceptions].sort(), 'add the new workflow to PATHS in start-checks.mjs and to docs/architecture/automation.md');
 });
 
