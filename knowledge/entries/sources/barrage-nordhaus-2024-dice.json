@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "barrage-nordhaus-2024-dice",
+  "kind": "journal-article",
+  "title": "Policies, projections, and the social cost of carbon: Results from the DICE-2023 model",
+  "authors": [
+    "Lint Barrage",
+    "William Nordhaus"
+  ],
+  "year": 2024,
+  "container": "Proceedings of the National Academy of Sciences",
+  "doi": "10.1073/pnas.2312030121",
+  "peer_reviewed": "yes",
+  "peer_review_basis": "The article names its two reviewers and its dates of receipt and acceptance.",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "open_access": "open",
+  "as_of": "2027-01-01"
+}

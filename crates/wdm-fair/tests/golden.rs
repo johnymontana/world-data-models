@@ -41,6 +41,27 @@ fn spec(ensemble: &wdm_fair::Ensemble) -> OutputSpec {
     }
 }
 
+/// An output that is infinite or NaN where the reference has a number must
+/// not pass as having no error.
+#[test]
+fn the_comparison_catches_non_finite_values() {
+    for bad in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
+        for (got, want) in [(bad, 2.0), (2.0, bad), (bad, 0.0), (-bad, bad)] {
+            if got.is_nan() && want.is_nan() {
+                continue;
+            }
+            let mut errors = Errors::default();
+            errors.compare("x", "", &[1.0, got], &[1.0, want]);
+            let worst = &errors.worst["x"];
+            assert_eq!(worst.relative, f64::INFINITY, "{got} against {want}");
+            assert_eq!(worst.scaled, f64::INFINITY, "{got} against {want}");
+        }
+        let mut errors = Errors::default();
+        errors.compare("x", "", &[bad], &[bad]);
+        assert_eq!(errors.worst["x"].relative, 0.0);
+    }
+}
+
 /// Deterministic runs: every member, scenario and year in the golden set.
 fn deterministic(series: &str, reference: Reference) -> Errors {
     let golden = golden(series);

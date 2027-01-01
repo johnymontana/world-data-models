@@ -59,6 +59,46 @@ let out = ensemble.run(&scenario, &options)?;   // flat arrays, member by member
 Emissions can be edited in place (`Scenario::emissions_mut`, then `refresh`)
 to explore other pathways.
 
+## Input it refuses, and runs that leave the model's domain
+
+These are errors that name what is wrong. The right-hand column is what Python
+FaIR 2.3.0 does with the same files, set up as in
+`validation/fair/make_golden.py`:
+
+| Input | Python FaIR |
+| --- | --- |
+| a missing calibration column (unless the species table lacks the species it is for) | stops |
+| a repeated emissions column | stops |
+| a repeated or unknown calibration column | ignores it |
+| an empty calibration cell | stops for 11 of the 46 columns (`clim_c`, `clim_kappa`, `clim_epsilon`, `clim_gamma`, solar and volcanic); runs the others, mostly with a term dropped |
+| a species without a value for a property the model reads | runs most, with a term dropped |
+| a seed that is not a whole number from 0 to 2^53 | runs |
+| a NaN in a forcing series | stops |
+| forcing years out of order | runs: it takes them by position |
+
+Where the two differ this crate is deliberately stricter: an empty
+`fscale_CO2` cell, or no `forcing_efficacy` for CO2 in the species table,
+silently removes the forcing of CO2 and gives 0.76 K instead of 3.10 K in
+2100 (ssp245, member 420). Running a scenario with an ensemble whose species
+are in another order is an error too.
+
+In the species table, `nan` or an empty cell marks a property that does not
+apply to a species. It is refused only where the model reads the property and
+the calibration does not supply it.
+
+Emissions edited far below zero are different. Python FaIR runs them: when
+CO2, CH4 or N2O has fallen below zero its forcing is undefined, is counted as
+zero, and the temperatures that follow look plausible. This crate returns the
+same numbers and reports, for each member, the year from which they mean
+nothing: `Outputs::nonphysical_from`, or `nonphysicalFrom` in JavaScript
+(infinity for a run that stays within the domain). Check it after editing
+emissions. For scale: with fossil CO2 at −30 Gt/yr from 2030 in ssp245, 10 of
+the 841 members get there by 2300; at −40 Gt/yr, 175 do. The
+forcing of a halogenated gas is linear and stays defined, so the year its
+concentration falls below −0.001 ppt is reported instead. Traces closer to zero
+than that are left alone: they occur in the published scenarios (CH2Cl2 reaches
+−1.6e-5 ppt).
+
 ## In the browser
 
 The `cdylib` build exports a plain C interface (`src/ffi.rs`): opaque
@@ -67,7 +107,7 @@ binding generator and the module has no imports.
 
 ```sh
 cargo build -p wdm-fair --release --target wasm32-unknown-unknown
-# target/wasm32-unknown-unknown/release/wdm_fair.wasm, about 250 kB
+# target/wasm32-unknown-unknown/release/wdm_fair.wasm, about 260 kB
 ```
 
 `js/wdm-fair.mjs` is a small ES module around it, with types in
@@ -83,6 +123,20 @@ const out = ensemble.run(scenario, { concentration: true, species: ["CO2"] });
 out.temperature; // Float64Array [member][timebound][layer]
 ```
 
+`free()` may be called more than once, and anything else on a freed object
+throws. With `copy: false` the arrays of a result are views into the module's
+memory: read them from the result (`out.temperature`) each time rather than
+keeping one in a variable, because any call that grows the memory empties the
+views made before it.
+
+To change emissions, use `scenario.editEmissions((table) => { ... })`. A view
+kept from `scenario.emissions()` is emptied in the same way, and JavaScript
+ignores writes to it without an error.
+
+```sh
+node --test crates/wdm-fair/js/wdm-fair.test.mjs     # tests of the wrapper
+```
+
 ## Speed
 
 One scenario, 841 members × 550 years, one thread:
@@ -92,8 +146,10 @@ cargo run -p wdm-fair --release --example bench      # native
 node crates/wdm-fair/js/bench.mjs                    # WebAssembly under Node 22+
 ```
 
-`bench.mjs` also checks the WebAssembly build against the golden files and
-fails if a full ensemble takes more than 0.5 s.
+`bench.mjs` also checks the WebAssembly build against the golden files (FaIR
+2.3 to 1e-10, FaIR 2.2 to the 5e-5 explained in `validation/fair/README.md`)
+and fails if a full ensemble takes more than 0.5 s. `bench.mjs --check` does
+the first without the second; CI runs that.
 
 ## Not implemented
 

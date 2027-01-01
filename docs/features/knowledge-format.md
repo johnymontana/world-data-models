@@ -40,21 +40,44 @@ From `knowledge/core/index.mjs`:
 | --- | --- |
 | A DOI in any spelling to its normal form, or null | `normaliseDoi` |
 | Is it known; search terms | `knownItems` |
-| Check new entries against the graph they join | `validateEntries(items, { reference })` |
+| Check new entries against the graph they join | `validateEntries(items, { reference, today })`; without `today` dates in the future pass |
 | One entry as a file | `entryPath`, `formatEntry` |
 | What an addition changes | `compareEntries`, `impactMarkdown` |
 | Is a change to entries additive | `classifyChange` (entries only; `validate.mjs --against` also looks at every other file) |
 | Labels | `sourceLabel`, `basisLabel`, `quantityText`, `quantityInContext` |
 
 The intake in GitHub Actions should require exit code 0 from
-`validate.mjs --against origin/main`. That means only new entry files and the
-pack and bundle built from them, and no link that would change how a value from
-an assessment report is shown: a new file can do that with `updates`, so the
-command looks at links as well as at files. Any other changed or new file, a
-workflow or a script included, gives exit code 10. With `--json` those files are
-listed as `change.format_files` and `change.other_files`. An intake that also
-adds a data pack will get 10 and has to compare that list with exactly the files
-it meant to write. `impact.mjs` names the same files in the owner's report.
+`validate.mjs --against origin/main`. **Exit code 0 guarantees**, for the
+working tree (uncommitted and untracked files included) compared with the commit
+where the branch left `origin/main`:
+
+- every entry is valid, those that were there before included, and nothing is
+  dated in the future;
+- no existing entry is changed or removed and no id is retired;
+- no new or existing link changes how a value from an assessment report is shown;
+- no new claim is `assessed` or rests on assessment reports alone, and no new
+  source is of kind `assessment-report`. So a rival to an assessed value gets 11
+  even if it cites the real report and links to nothing;
+- no other file of the repository differs, except the pack and the bundle under
+  `app/static/`.
+
+**It does not guarantee** that
+
+- the pack and the bundle match the entries: their paths are allowed, their
+  content is not looked at. `build.mjs --check --python ...` does that;
+- there is anything new at all: 0 is also the code for no change;
+- a statement is true, a quotation is in the source, or a source is what its
+  `kind` says. A paper's kind is decided by the intake from registry records
+  ([paper-intake.md](paper-intake.md)), and by whoever reviews it;
+- files that git ignores are harmless: they are not listed.
+
+Any other changed or new file, a workflow or a script included, gives exit code
+10. Protected claims or sources that are touched or added give 11. An assessment
+report therefore always needs a person, also when the intake read it. With
+`--json` the other files are listed as `change.format_files` and
+`change.other_files`. An intake that also adds a data pack will get 10 and has
+to compare that list with exactly the files it meant to write. `impact.mjs`
+names the same files in the owner's report.
 
 The impact report counts a value as changed when its baseline, period or
 conditions change, since the same number then says something else.

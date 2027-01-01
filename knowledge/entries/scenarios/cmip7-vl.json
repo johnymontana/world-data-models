@@ -5,6 +5,7 @@
   "code": "VL",
   "name": "Very Low",
   "design": "Warming as low as is plausible: peak warming as close to 1.5 °C as is plausible, and 1.5 °C by the end of the century.",
+  "framing": "For the low end of the Paris range: how far an overshoot of 1.5 °C can be limited, and how fast warming can fall after its peak.",
   "in_set": "cmip7-scenariomip",
   "described_in": [
     "cmip7-scenariomip-design"

@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "social-cost-of-carbon",
+  "name": "Social cost of carbon",
+  "aliases": [
+    "SCC"
+  ],
+  "definition": "The present value of the damage done by emitting one more tonne of CO2. It depends strongly on the discount rate and the damage function.",
+  "described_in": [
+    "barrage-nordhaus-2024-dice"
+  ]
+}

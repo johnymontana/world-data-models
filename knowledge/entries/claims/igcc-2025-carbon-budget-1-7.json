@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "igcc-2025-carbon-budget-1-7",
+  "statement": "From the start of 2026, 500 GtCO2 could still be emitted for an even chance of holding warming to 1.7 °C.",
+  "basis": "synthesis",
+  "quantity": {
+    "value": 500,
+    "ranges": [
+      {
+        "low": 390,
+        "high": 650,
+        "meaning": "67% chance to 33% chance of staying below"
+      },
+      {
+        "low": 300,
+        "high": 930,
+        "meaning": "83% chance to 17% chance of staying below"
+      }
+    ],
+    "unit": "GtCO2",
+    "period": "from the start of 2026",
+    "conditions": "50% chance of holding human-caused warming to 1.7 °C; the ranges are other chances and count only the uncertainty of TCRE"
+  },
+  "status": "current",
+  "as_of": "2026-06",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "igcc-2025-indicators",
+      "locator": {
+        "section": "Section 9",
+        "table": "Table 8",
+        "page": "3910"
+      },
+      "evidence_basis": "full-text"
+    }
+  ],
+  "about": [
+    "remaining-carbon-budget"
+  ]
+}

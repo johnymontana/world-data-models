@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "message": {
+  "DOI": "10.3386/w33450",
+  "type": "report",
+  "title": [
+   "Moral Hazard among the Employed: Evidence from Regression Discontinuity"
+  ],
+  "subtitle": [],
+  "published": {
+   "date-parts": [
+    [
+     2025,
+     2
+    ]
+   ]
+  },
+  "issued": {
+   "date-parts": [
+    [
+     2025,
+     2
+    ]
+   ]
+  },
+  "container-title": [],
+  "publisher": "National Bureau of Economic Research",
+  "institution": [
+   {
+    "name": "National Bureau of Economic Research",
+    "acronym": [
+     "NBER"
+    ],
+    "place": [
+     "Cambridge, MA"
+    ]
+   }
+  ],
+  "relation": {},
+  "resource": {
+   "primary": {
+    "URL": "http://www.nber.org/papers/w33450.pdf"
+   }
+  },
+  "author": [
+   {
+    "given": "Given",
+    "family": "FamilyA",
+    "sequence": "first"
+   },
+   {
+    "given": "Given",
+    "family": "FamilyB",
+    "sequence": "additional"
+   },
+   {
+    "given": "Given",
+    "family": "FamilyC",
+    "sequence": "additional"
+   }
+  ]
+ }
+}

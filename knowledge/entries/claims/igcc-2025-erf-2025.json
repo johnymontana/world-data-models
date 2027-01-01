@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "igcc-2025-erf-2025",
+  "statement": "Human-caused effective radiative forcing reached 3.10 W m-2 in 2025 relative to 1750.",
+  "basis": "synthesis",
+  "quantity": {
+    "value": 3.1,
+    "ranges": [
+      {
+        "low": 2.35,
+        "high": 3.83,
+        "meaning": "5-95% range"
+      }
+    ],
+    "unit": "W m-2",
+    "baseline": "1750",
+    "period": "2025"
+  },
+  "status": "current",
+  "as_of": "2026-06",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "igcc-2025-indicators",
+      "locator": {
+        "section": "Section 5",
+        "table": "Table 3",
+        "page": "3899"
+      },
+      "evidence_basis": "full-text",
+      "quote": "Total anthropogenic ERF has increased to 3.10 [2.35 to 3.83] W m−2 in 2025 relative to 1750"
+    }
+  ],
+  "about": [
+    "erf"
+  ]
+}

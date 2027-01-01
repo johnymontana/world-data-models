@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "attribution",
+  "name": "Attribution",
+  "aliases": [
+    "detection and attribution"
+  ],
+  "definition": "Working out how much each possible cause contributed to an observed change or event, and how confident that answer is.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

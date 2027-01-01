@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "deep-uncertainty",
+  "name": "Deep uncertainty",
+  "definition": "A situation in which experts do not know, or cannot agree on, which models describe a system, how likely the outcomes are, or how to weigh them.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

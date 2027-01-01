@@ -7,5 +7,9 @@
     "GMST",
     "global warming"
   ],
-  "unit": "degC"
+  "unit": "degC",
+  "definition": "The global average of air temperature near the surface over land and sea ice and of sea surface temperature over open water, usually given as a change from a reference period.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
 }

@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "time-of-emergence",
+  "name": "Time of emergence",
+  "aliases": [
+    "ToE",
+    "emergence"
+  ],
+  "definition": "The time at which a change caused by people can be told apart statistically from natural variability in a given region.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

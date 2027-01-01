@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "heat-stress",
+  "name": "Heat stress",
+  "definition": "The strain on a body that takes in or produces more heat than it can shed. High humidity and little wind make it worse for people.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

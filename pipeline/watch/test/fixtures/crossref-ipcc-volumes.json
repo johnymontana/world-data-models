@@ -1,0 +1,276 @@
+{
+ "message": {
+  "items": [
+   {
+    "DOI": "10.1017/9781009325844",
+    "title": [
+     "Climate Change 2022 – Impacts, Adaptation and Vulnerability"
+    ],
+    "published": {
+     "date-parts": [
+      [
+       2023,
+       6,
+       22
+      ]
+     ]
+    },
+    "created": {
+     "date-parts": [
+      [
+       2023,
+       6,
+       28
+      ]
+     ],
+     "date-time": "2023-06-28T20:07:10Z",
+     "timestamp": 1687982830000
+    },
+    "type": "monograph",
+    "license": [
+     {
+      "start": {
+       "date-parts": [
+        [
+         2023,
+         6,
+         29
+        ]
+       ],
+       "date-time": "2023-06-29T00:00:00Z",
+       "timestamp": 1687996800000
+      },
+      "content-version": "unspecified",
+      "delay-in-days": 7,
+      "URL": "https://www.cambridge.org/core/terms"
+     }
+    ]
+   },
+   {
+    "DOI": "10.1017/9781009157896",
+    "title": [
+     "Climate Change 2021 – The Physical Science Basis"
+    ],
+    "published": {
+     "date-parts": [
+      [
+       2023,
+       6,
+       29
+      ]
+     ]
+    },
+    "created": {
+     "date-parts": [
+      [
+       2023,
+       6,
+       28
+      ]
+     ],
+     "date-time": "2023-06-28T20:07:08Z",
+     "timestamp": 1687982828000
+    },
+    "type": "monograph",
+    "license": [
+     {
+      "start": {
+       "date-parts": [
+        [
+         2023,
+         6,
+         29
+        ]
+       ],
+       "date-time": "2023-06-29T00:00:00Z",
+       "timestamp": 1687996800000
+      },
+      "content-version": "unspecified",
+      "delay-in-days": 0,
+      "URL": "https://www.cambridge.org/core/terms"
+     }
+    ]
+   },
+   {
+    "DOI": "10.1017/9781009157926",
+    "title": [
+     "Climate Change 2022 - Mitigation of Climate Change"
+    ],
+    "published": {
+     "date-parts": [
+      [
+       2023,
+       7,
+       21
+      ]
+     ]
+    },
+    "created": {
+     "date-parts": [
+      [
+       2023,
+       7,
+       20
+      ]
+     ],
+     "date-time": "2023-07-20T20:05:41Z",
+     "timestamp": 1689883541000
+    },
+    "type": "edited-book",
+    "license": [
+     {
+      "start": {
+       "date-parts": [
+        [
+         2023,
+         7,
+         21
+        ]
+       ],
+       "date-time": "2023-07-21T00:00:00Z",
+       "timestamp": 1689897600000
+      },
+      "content-version": "unspecified",
+      "delay-in-days": 0,
+      "URL": "https://www.cambridge.org/core/terms"
+     }
+    ]
+   },
+   {
+    "DOI": "10.1017/9781009691147",
+    "title": [
+     "Climate Change Science"
+    ],
+    "published": {
+     "date-parts": [
+      [
+       2025,
+       11,
+       13
+      ]
+     ]
+    },
+    "created": {
+     "date-parts": [
+      [
+       2025,
+       11,
+       13
+      ]
+     ],
+     "date-time": "2025-11-13T00:06:55Z",
+     "timestamp": 1762992415000
+    },
+    "type": "monograph",
+    "license": [
+     {
+      "start": {
+       "date-parts": [
+        [
+         2025,
+         11,
+         13
+        ]
+       ],
+       "date-time": "2025-11-13T00:00:00Z",
+       "timestamp": 1762992000000
+      },
+      "content-version": "unspecified",
+      "delay-in-days": 0,
+      "URL": "https://www.cambridge.org/core/terms"
+     }
+    ]
+   },
+   {
+    "DOI": "10.1017/9781009157988",
+    "title": [
+     "Climate Change and Land"
+    ],
+    "published": {
+     "date-parts": [
+      [
+       2022,
+       11,
+       18
+      ]
+     ]
+    },
+    "created": {
+     "date-parts": [
+      [
+       2022,
+       11,
+       17
+      ]
+     ],
+     "date-time": "2022-11-17T19:05:25Z",
+     "timestamp": 1668711925000
+    },
+    "type": "monograph",
+    "license": [
+     {
+      "start": {
+       "date-parts": [
+        [
+         2022,
+         11,
+         18
+        ]
+       ],
+       "date-time": "2022-11-18T00:00:00Z",
+       "timestamp": 1668729600000
+      },
+      "content-version": "unspecified",
+      "delay-in-days": 0,
+      "URL": "https://www.cambridge.org/core/terms"
+     }
+    ]
+   },
+   {
+    "DOI": "10.1017/9781839704567",
+    "title": [
+     "Climate Change Litigation in Europe"
+    ],
+    "published": {
+     "date-parts": [
+      [
+       2024,
+       1,
+       16
+      ]
+     ]
+    },
+    "created": {
+     "date-parts": [
+      [
+       2025,
+       9,
+       5
+      ]
+     ],
+     "date-time": "2025-09-05T00:07:04Z",
+     "timestamp": 1757030824000
+    },
+    "type": "edited-book",
+    "license": [
+     {
+      "start": {
+       "date-parts": [
+        [
+         2025,
+         9,
+         5
+        ]
+       ],
+       "date-time": "2025-09-05T00:00:00Z",
+       "timestamp": 1757030400000
+      },
+      "content-version": "unspecified",
+      "delay-in-days": 598,
+      "URL": "https://www.cambridge.org/core/terms"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "igcc-2025-sea-level-1901-2025",
+  "statement": "Global mean sea level rose by 229.6 mm from 1901 to 2025.",
+  "basis": "observation",
+  "quantity": {
+    "value": 229.6,
+    "ranges": [
+      {
+        "low": 178.6,
+        "high": 280.6,
+        "meaning": "range given by the source"
+      }
+    ],
+    "unit": "mm",
+    "period": "1901-2025"
+  },
+  "status": "current",
+  "as_of": "2026-06",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "igcc-2025-indicators",
+      "locator": {
+        "section": "Section 10",
+        "table": "Table 11",
+        "page": "3913"
+      },
+      "evidence_basis": "full-text",
+      "quote": "Over the period 1901 to 2025, we find that GMSL has increased by 229.6 [178.6 to 280.6] mm"
+    }
+  ],
+  "about": [
+    "sea-level"
+  ]
+}

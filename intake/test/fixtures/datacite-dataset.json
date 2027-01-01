@@ -1,0 +1,63 @@
+{
+ "data": {
+  "id": "10.5281/zenodo.23208444",
+  "type": "dois",
+  "attributes": {
+   "doi": "10.5281/zenodo.23208444",
+   "creators": [
+    {
+     "name": "FamilyA, Given",
+     "nameType": "Personal",
+     "givenName": "Given",
+     "familyName": "FamilyA"
+    }
+   ],
+   "titles": [
+    {
+     "title": "fair calibration data"
+    }
+   ],
+   "publisher": "Zenodo",
+   "container": {},
+   "publicationYear": 2026,
+   "dates": [
+    {
+     "date": "2026-10-07",
+     "dateType": "Issued"
+    }
+   ],
+   "types": {
+    "ris": "DATA",
+    "bibtex": "misc",
+    "citeproc": "dataset",
+    "schemaOrg": "Dataset",
+    "resourceType": "",
+    "resourceTypeGeneral": "Dataset"
+   },
+   "relatedIdentifiers": [
+    {
+     "relationType": "IsVersionOf",
+     "relatedIdentifier": "10.5281/zenodo.7112539",
+     "relatedIdentifierType": "DOI"
+    }
+   ],
+   "rightsList": [
+    {
+     "rights": "Creative Commons Attribution 4.0 International",
+     "rightsUri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+     "schemeUri": "https://spdx.org/licenses/",
+     "rightsIdentifier": "cc-by-4.0",
+     "rightsIdentifierScheme": "SPDX"
+    }
+   ],
+   "descriptions": [
+    {
+     "description": "Note: please be careful selecting calibrations in your own work; the newest isn't always the \"best\", or the right one for your needs.\n\nIf you're unsure, please contact me.\n\nIf you use fair calibrations in your own work, please cite:\n\nSmith, C., Cummins, D. P., Fredriksen, H.-B., Nicholls, Z., Meinshausen, M., Allen, M., Jenkins, S., Leach, N., Mathison, C., and Partanen, A.-I.: fair-calibrate v1.4.1: calibration, constraining, and validation of the FaIR simple climate model for reliable future climate projections, Geosci. Model Dev., 17, 8569–8592, https://doi.org/10.5194/gmd-17-8569-2024, 2024.\n\n \n\nThis dataset contains the full data, input scripts and produced output data for the RCMIP3 calibration of fair v2.2.4.\n\nThe zipfile contains everything, allowing you perform your own analysis. The GitHub version contains enough for \"bare bones\" reproducibility. In addition, I have tried to provide all of the individual files that would be needed to run a historical run of fair.\n\nfair v2.2.4\n\nObtainable from https://pypi.org/project/fair/\n\nFrom the command line:\n\npip install fair==2.2.4\n\nor\n\nconda install -c conda-forge fair==2.2.4\n\nCalibration v1.6\n\nA 1.6 million member prior and 500 member posterior are implemented.\n\n\n\n1.6 million prior ensemble\n\nClimate response calibrated on 49 abrupt-4xCO2 experiments from CMIP6 and sampled using correlated kernel density estimates\n\nMethane lifetime calibrated on 4 AerChemMIP experiments for 1850 and 2014 (Thornhill et al. 2021a, 2021b). Unlike other variables which are sampled around some prior uncertainty, only the best estimate historical calibration is used. The base (1750) lifetime has been fixed and consistently used across projections\n\nCarbon cycle uses the parameters from Leach et al. 2021 calibrated for FaIR 2.0.0 using 11 C4MIP models.\n\nAerosol cloud interactions depend on SO2, BC and OC, using new calibrations from 13 RFMIP and AerChemMIP models, with the APRP code fixed by Mark Zelinka (Zelinka et al. 2023). Prior is a trapezoidal distribution with vertices at (-2.2, -1.6, -0.4, +0.2) W/m2.\n\nAerosol radiation interactions use prior values from AR6 Ch6, with best estimates and uncertainties scaled to create a prior in the range of -0.6 to 0.0 W/m2.\n\nOzone uses the same methodology as AR6 (Smith et al. 2021).\n\nEffective radiative forcing uncertainty follows the distributions in AR6, with asymmetric distributions switched to skew-normal.\n\nContrails are excluded from the calibration\n\nmany more individual files included in the calibration output which should make plugging and playing easier\n\nnew: irrigation and land use split out; both are from IGCC 2024 for historical. Irrigation in the future uses a dataset based on ISIMIP with a population scaling prepared by Chris Wells. Land use forcing in the future follows cumulative land use CO2 emissions.\n\n\nConstraint sets\n\nRCMIP (v1.6.1)\n\nThis uses the CMIP7 historical forcings as far as possible.\n\n\n\n500-member posterior (deliberately chosen).\n\nEmissions and concentrations from CMIP7 historical for 1750-2023\n\nVolcanic forcing time series from CMIP7 for 1750-2021, rebased and with a 10 year ramp down\n\nSolar forcing time series from CMIP7\n\nTemperature from Romero-Prieto et al. (2026).\n\nWarming 2004-2023 relative to 1850-1900 range from Romero-Prieto et al. (2026).\n\nCO2 concentrations constrained to Romero-Prieto et al. for 2014-2023.\n\nOcean heat content from IGCC (1971-2020), linear, from Romero-Prieto et al. (2026).\n\ntwo step constraining procedure used: first RMSE of less than 0.19K, then 6-variable distribution fitting (no ECS/TCR used here).\n\nAerosol ERF, ERFari and ERFaci as in Romero-Prieto et al. (2026).\n\nNo future warming constraints\n\n\nReferences\n\n\n\nRomero-Prieto et al. 2026: https://doi.org/10.5194/gmd-19-7111-2026\n\nLeach et al. 2021: https://doi.org/10.5194/gmd-14-3007-2021\n\nSmith et al. 2021: https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_FGD_Chapter07_SM.pdf\n\nThornhill et al. 2021a: https://doi.org/10.5194/acp-21-853-2021\n\nThornhill et al. 2021b: https://doi.org/10.5194/acp-21-1105-2021\n\nZelinka et al. 2023: https://doi.org/10.5194/acp-23-8879-2023",
+     "descriptionType": "Abstract"
+    }
+   ],
+   "version": "1.6.1",
+   "url": "https://zenodo.org/doi/10.5281/zenodo.23208444"
+  }
+ }
+}

@@ -1,3 +1,13 @@
+{"a":"budyko-ebm","b":"energy-balance-models","p":{}}
+{"a":"dice","b":"integrated-assessment-models","p":{}}
+{"a":"earth4all","b":"system-dynamics-models","p":{}}
 {"a":"fair","b":"reduced-complexity-models","p":{}}
+{"a":"greb","b":"energy-balance-models","p":{}}
+{"a":"linear-pattern-scaling","b":"spatial-emulators","p":{}}
+{"a":"magicc6","b":"reduced-complexity-models","p":{}}
+{"a":"mesmer","b":"spatial-emulators","p":{}}
+{"a":"stommel-two-box","b":"box-and-network-models","p":{}}
+{"a":"tipping-network","b":"box-and-network-models","p":{}}
 {"a":"two-layer-ebm","b":"energy-balance-models","p":{}}
 {"a":"world3","b":"system-dynamics-models","p":{}}
+{"a":"zero-dimensional-ebm","b":"energy-balance-models","p":{}}

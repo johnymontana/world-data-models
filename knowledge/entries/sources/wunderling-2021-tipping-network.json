@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "wunderling-2021-tipping-network",
+  "kind": "journal-article",
+  "title": "Interacting tipping elements increase risk of climate domino effects under global warming",
+  "authors": [
+    "Nico Wunderling",
+    "Jonathan F. Donges",
+    "Jürgen Kurths",
+    "Ricarda Winkelmann"
+  ],
+  "year": 2021,
+  "container": "Earth System Dynamics",
+  "doi": "10.5194/esd-12-601-2021",
+  "url": "https://esd.copernicus.org/articles/12/601/2021/",
+  "peer_reviewed": "yes",
+  "peer_review_basis": "The journal describes a full peer review of every paper on its review process page.",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "open_access": "open",
+  "as_of": "2027-01-01"
+}

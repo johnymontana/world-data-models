@@ -5,6 +5,7 @@
   "code": "H",
   "name": "High",
   "design": "Emissions as high as judged plausible, with current mitigation policies rolled back; forcing is expected to stay below SSP5-8.5.",
+  "framing": "For exploring the upper end of emissions: the impacts if climate policy largely fails, the risk of tipping points and the limits of adaptation. Its designers say that it is not business as usual and may not be the most likely path.",
   "in_set": "cmip7-scenariomip",
   "described_in": [
     "cmip7-scenariomip-design"

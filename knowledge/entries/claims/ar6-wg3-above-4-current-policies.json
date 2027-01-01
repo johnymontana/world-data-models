@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-wg3-above-4-current-policies",
+  "statement": "Warming above 4 °C could still follow from the policies in place at the end of 2020, if climate sensitivity is higher than central estimates.",
+  "basis": "assessed",
+  "confidence": [
+    "high confidence"
+  ],
+  "status": "current",
+  "as_of": "2022-04",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg3",
+      "locator": {
+        "section": "Summary for Policymakers, C.1.3"
+      },
+      "evidence_basis": "full-text",
+      "quote": "Such warming could occur in emission pathways consistent with policies implemented by the end of 2020 if climate sensitivity is higher than central estimates (high confidence)"
+    }
+  ],
+  "about": [
+    "equilibrium-climate-sensitivity",
+    "ssp585"
+  ]
+}

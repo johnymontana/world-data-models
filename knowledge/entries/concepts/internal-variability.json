@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "internal-variability",
+  "name": "Internal variability",
+  "aliases": [
+    "climate noise",
+    "natural variability"
+  ],
+  "definition": "Ups and downs that the climate system makes by itself, without any change in outside drivers.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

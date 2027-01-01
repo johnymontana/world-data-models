@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "type": "Variable",
+  "id": "sea-level",
+  "name": "Global mean sea level",
+  "aliases": [
+    "GMSL",
+    "sea level rise"
+  ],
+  "unit": "m",
+  "definition": "The height of the sea averaged over the globe. It rises as sea water warms and expands and as ice on land melts.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

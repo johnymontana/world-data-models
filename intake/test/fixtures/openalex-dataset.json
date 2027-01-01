@@ -1,0 +1,107 @@
+{
+ "id": "https://openalex.org/W4393594231",
+ "doi": "https://doi.org/10.5281/zenodo.7112539",
+ "title": "fair calibration data",
+ "type": "dataset",
+ "publication_year": 2022,
+ "publication_date": "2022-09-26",
+ "is_retracted": false,
+ "open_access": {
+  "is_oa": true,
+  "oa_status": "green",
+  "oa_url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_FGD_Chapter07_SM.pdf",
+  "any_repository_has_fulltext": true
+ },
+ "locations": [
+  {
+   "is_oa": true,
+   "landing_page_url": "https://zenodo.org/record/7740606",
+   "pdf_url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_FGD_Chapter07_SM.pdf",
+   "license": "cc-by",
+   "version": "submittedVersion",
+   "source": {
+    "display_name": "Zenodo (CERN European Organization for Nuclear Research)"
+   }
+  },
+  {
+   "is_oa": true,
+   "landing_page_url": "https://zenodo.org/record/7112540",
+   "pdf_url": null,
+   "license": "other-oa",
+   "version": "submittedVersion",
+   "source": {
+    "display_name": "Zenodo (CERN European Organization for Nuclear Research)"
+   }
+  },
+  {
+   "is_oa": true,
+   "landing_page_url": "https://zenodo.org/record/7545157",
+   "pdf_url": null,
+   "license": "other-oa",
+   "version": "submittedVersion",
+   "source": {
+    "display_name": "Zenodo (CERN European Organization for Nuclear Research)"
+   }
+  },
+  {
+   "is_oa": true,
+   "landing_page_url": "https://zenodo.org/record/7549889",
+   "pdf_url": null,
+   "license": "cc-by",
+   "version": "submittedVersion",
+   "source": {
+    "display_name": "Zenodo (CERN European Organization for Nuclear Research)"
+   }
+  },
+  {
+   "is_oa": true,
+   "landing_page_url": "https://zenodo.org/record/7556734",
+   "pdf_url": null,
+   "license": "cc-by",
+   "version": "submittedVersion",
+   "source": {
+    "display_name": "Zenodo (CERN European Organization for Nuclear Research)"
+   }
+  },
+  {
+   "is_oa": true,
+   "landing_page_url": "https://zenodo.org/record/7694879",
+   "pdf_url": null,
+   "license": "cc-by",
+   "version": "submittedVersion",
+   "source": {
+    "display_name": "Zenodo (CERN European Organization for Nuclear Research)"
+   }
+  },
+  {
+   "is_oa": true,
+   "landing_page_url": "https://zenodo.org/record/8399112",
+   "pdf_url": null,
+   "license": "other-oa",
+   "version": "submittedVersion",
+   "source": {
+    "display_name": "Zenodo (CERN European Organization for Nuclear Research)"
+   }
+  },
+  {
+   "is_oa": true,
+   "landing_page_url": "https://doi.org/10.5281/zenodo.10204164",
+   "pdf_url": null,
+   "license": "cc-by",
+   "version": null,
+   "source": {
+    "display_name": "Zenodo (CERN European Organization for Nuclear Research)"
+   }
+  }
+ ],
+ "primary_location": {
+  "is_oa": true,
+  "landing_page_url": "https://zenodo.org/record/7740606",
+  "pdf_url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_FGD_Chapter07_SM.pdf",
+  "license": "cc-by",
+  "version": "submittedVersion",
+  "source": {
+   "display_name": "Zenodo (CERN European Organization for Nuclear Research)"
+  }
+ }
+}

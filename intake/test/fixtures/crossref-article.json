@@ -1,0 +1,167 @@
+{
+ "status": "ok",
+ "message": {
+  "DOI": "10.5194/essd-18-3889-2026",
+  "type": "journal-article",
+  "title": [
+   "Indicators of Global Climate Change 2025:  annual update of key indicators of the state   of the climate system and human influence"
+  ],
+  "subtitle": [],
+  "published": {
+   "date-parts": [
+    [
+     2026,
+     6,
+     11
+    ]
+   ]
+  },
+  "issued": {
+   "date-parts": [
+    [
+     2026,
+     6,
+     11
+    ]
+   ]
+  },
+  "container-title": [
+   "Earth System Science Data"
+  ],
+  "publisher": "Copernicus GmbH",
+  "license": [
+   {
+    "start": {
+     "date-parts": [
+      [
+       2026,
+       6,
+       11
+      ]
+     ],
+     "date-time": "2026-06-11T00:00:00Z",
+     "timestamp": 1781136000000
+    },
+    "content-version": "vor",
+    "delay-in-days": 0,
+    "URL": "https://creativecommons.org/licenses/by/4.0/"
+   }
+  ],
+  "relation": {
+   "has-preprint": [
+    {
+     "id-type": "doi",
+     "id": "10.5194/essd-2026-287",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "10.5194/essd-2026-287",
+     "asserted-by": "object"
+    }
+   ],
+   "has-review": [
+    {
+     "id-type": "doi",
+     "id": "10.5194/essd-2026-287-RC1",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "10.5194/essd-2026-287-RC2",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "10.5194/essd-2026-287-RC3",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "10.5194/essd-2026-287-AC1",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "10.5194/essd-2026-287-AC2",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "10.5194/essd-2026-287-AC2",
+     "asserted-by": "object"
+    },
+    {
+     "id-type": "doi",
+     "id": "10.5194/essd-2026-287-AC1",
+     "asserted-by": "object"
+    },
+    {
+     "id-type": "doi",
+     "id": "10.5194/essd-2026-287-RC3",
+     "asserted-by": "object"
+    },
+    {
+     "id-type": "doi",
+     "id": "10.5194/essd-2026-287-RC1",
+     "asserted-by": "object"
+    },
+    {
+     "id-type": "doi",
+     "id": "10.5194/essd-2026-287-RC2",
+     "asserted-by": "object"
+    }
+   ],
+   "is-part-of": [
+    {
+     "id-type": "doi",
+     "id": "10.5281/zenodo.20499280",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "10.5285/115d5e4ebf7148ec941423ec86fa9f26",
+     "asserted-by": "subject"
+    }
+   ],
+   "has-part": [
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.5194/essd-18-3889-2026-supplement",
+     "asserted-by": "subject"
+    }
+   ]
+  },
+  "link": [
+   {
+    "URL": "https://essd.copernicus.org/articles/18/3889/2026/essd-18-3889-2026.pdf",
+    "content-type": "unspecified",
+    "content-version": "vor",
+    "intended-application": "similarity-checking"
+   }
+  ],
+  "resource": {
+   "primary": {
+    "URL": "https://essd.copernicus.org/articles/18/3889/2026/"
+   }
+  },
+  "author": [
+   {
+    "given": "Given",
+    "family": "FamilyA",
+    "sequence": "first"
+   },
+   {
+    "given": "Given",
+    "family": "FamilyB",
+    "sequence": "additional"
+   },
+   {
+    "given": "Given",
+    "family": "FamilyC",
+    "sequence": "additional"
+   }
+  ],
+  "abstract": "<jats:p>\n                    In a rapidly changing climate, evidence-based decision-making benefits from up-to-date and timely information. We track twelve key sets of indicators of the state of the climate system, closely following Intergovernmental Panel on Climate Change (IPCC) Sixth Assessment report (AR6) methods, to produce our fourth annual publication. One of the indicators, the Earth's energy imbalance (EEI) provides a crucial integrative measure of the overall heating of the planet and the pace of climate change – this has more than doubled since the 1976–1995 period. A newly added indicator of temperature extremes, the number of days experiencing marine heatwaves, has more than tripled between 1991 and 2025. For the 2016–2025 decade average, observed warming relative to 1850–1900 was 1.26 [1.13 to 1.36] °C, of which 1.24 [1.0 to 1.5] °C was human-induced. Human-induced warming reached 1.37 °C relative to 1850–1900 in the year 2025, increasing at a rate of 0.27 [0.2–0.4] °C per decade over 2016–2025. This high rate of warming, which matches the all-time high seen last year in the instrumental record, was caused by a combination of greenhouse gas emissions being at an all-time high of 54.6 ± 5.5 GtCO\n                    <jats:sub>2</jats:sub>\n                    e yr\n                    <jats:sup>−1</jats:sup>\n                    over the last decade (2015–2024), as well as reductions in the strength of aerosol cooling. Despite this, there is evidence that CO\n                    <jats:sub>2</jats:sub>\n                    emission growth is slowing. The continuation of these annual updates could track decreases or increases in the rate of human influence and climatic changes presented here, reflecting the outcomes of societal choices during the critical 2020s decade. The data presented herein can provide a useful reference point for the drafting of the IPCC seventh assessment report. In total, we employ analysis from over 40 global datasets (https://doi.org/10.5281/zenodo.20499280, Smith et al., 2026a). Future monitoring of these indicators, such as ocean and satellite measurements of the Earth's energy imbalance, are threatened by geopolitical and public funding decisions. Our ability to consistently track many of the indicators requires the continuity of observation programs and coordination mechanisms, including the Global Climate Observing System (GCOS) program, that enable their effective integration and use.\n                  </jats:p>"
+ }
+}

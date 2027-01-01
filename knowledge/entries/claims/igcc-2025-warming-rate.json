@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "igcc-2025-warming-rate",
+  "statement": "Human-caused warming rose at 0.27 °C per decade over 2016-2025.",
+  "basis": "synthesis",
+  "quantity": {
+    "value": 0.27,
+    "ranges": [
+      {
+        "low": 0.2,
+        "high": 0.4,
+        "meaning": "likely range"
+      }
+    ],
+    "unit": "°C per decade",
+    "period": "2016-2025",
+    "conditions": "human-caused warming"
+  },
+  "status": "current",
+  "as_of": "2026-06",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "igcc-2025-indicators",
+      "locator": {
+        "section": "Abstract",
+        "page": "3890"
+      },
+      "evidence_basis": "full-text",
+      "quote": "increasing at a rate of 0.27 [0.2–0.4] °C per decade over 2016–2025"
+    }
+  ],
+  "about": [
+    "warming-rate"
+  ]
+}

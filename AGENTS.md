@@ -20,6 +20,7 @@ app/            SvelteKit static app (Svelte 5, TypeScript, Vite)
   spikes/            browser harnesses that measure and assert
 crates/         Rust models compiled to WebAssembly, one crate per family
 packs/          model input packs with manifests
+knowledge/      entries of the knowledge graph, their schema and the shared core
 pipeline/       offline builders for packs and bundles
 validation/     reference implementations, golden files and how to rebuild them
 docs/           plan, research, spike write-ups
@@ -35,6 +36,13 @@ cargo fmt --all -- --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
 cargo build --locked --workspace --release --target wasm32-unknown-unknown
+
+# knowledge/ (.venv: Python with the relate-db wheel, see knowledge/README.md)
+node pipeline/knowledge/validate.mjs
+node --test knowledge/test/*.test.mjs pipeline/knowledge/test/*.test.mjs
+node pipeline/knowledge/build.mjs --check --python .venv/bin/python
+node pipeline/knowledge/check-browser.mjs
+node pipeline/knowledge/check-bundle.mjs     # after npm ci in app/
 
 cd app
 npm ci

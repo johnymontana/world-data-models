@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "type": "OpenQuestion",
+  "id": "what-would-solar-geoengineering-do",
+  "question": "What would reflecting sunlight do, and what if it stopped?",
+  "summary": "It could offset some warming, but it would leave regional and seasonal changes that differ from those of less CO2. Stopping it suddenly under high emissions would bring rapid climate change. How large these effects are depends on the method and the scenario.",
+  "about": [
+    "aerosol-forcing",
+    "erf",
+    "greb",
+    "solar-radiation-modification"
+  ],
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "baker-2025-amoc-resilient",
+  "statement": "In 34 climate models under extreme greenhouse gas and freshwater forcing, Southern Ocean upwelling keeps a weakened Atlantic overturning going. The authors call a collapse this century unlikely.",
+  "basis": "single-study",
+  "quantity": {
+    "value": 34,
+    "unit": "climate models"
+  },
+  "status": "current",
+  "as_of": "2025-02",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "baker-2025-amoc",
+      "locator": {
+        "section": "Abstract",
+        "page": "987"
+      },
+      "evidence_basis": "full-text",
+      "quote": "suggesting that an AMOC collapse is unlikely this century"
+    }
+  ],
+  "about": [
+    "amoc"
+  ]
+}

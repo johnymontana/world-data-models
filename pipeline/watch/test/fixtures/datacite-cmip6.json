@@ -1,0 +1,41 @@
+{
+  "data": {
+    "id": "10.22033/esgf/cmip6.8597",
+    "attributes": {
+      "doi": "10.22033/esgf/cmip6.8597",
+      "titles": [
+        {
+          "title": "NOAA-GFDL GFDL-ESM4 model output prepared for CMIP6 CMIP historical"
+        }
+      ],
+      "version": "20250528",
+      "relatedIdentifiers": [
+        {
+          "relationType": "IsCitedBy",
+          "relatedIdentifier": "10.1007/s00704-023-04565-3",
+          "relatedIdentifierType": "DOI"
+        },
+        {
+          "relationType": "IsCitedBy",
+          "relatedIdentifier": "10.1017/9781009157896",
+          "relatedIdentifierType": "DOI"
+        },
+        {
+          "relationType": "IsCitedBy",
+          "relatedIdentifier": "10.1017/9781009157896.005",
+          "relatedIdentifierType": "DOI"
+        },
+        {
+          "relationType": "IsCitedBy",
+          "relatedIdentifier": "10.1017/9781009157896.006",
+          "relatedIdentifierType": "DOI"
+        },
+        {
+          "relationType": "IsCitedBy",
+          "relatedIdentifier": "10.1017/9781009157896.007",
+          "relatedIdentifierType": "DOI"
+        }
+      ]
+    }
+  }
+}
