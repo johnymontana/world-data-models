@@ -80,7 +80,8 @@ scripts/             asset builds and the e2e runner
 static/packs/        atlas (a placeholder sample, built from seed/) and knowledge (built from ../knowledge/entries/)
 static/packs/patterns/  one real gridded field as Zarr, built by ../pipeline/build_pattern_pack.py
 static/basemap/      Natural Earth land and coastline, served from this origin
-static/bundles/      a prebuilt read-only .rl bundle of the knowledge pack
+static/bundles/      prebuilt read-only .rl bundles: the knowledge pack, and the streets of the coastal
+                     study area (../packs/coast-charleston/README.md; no page opens it yet)
 seed/                sources of the seed packs
 scripts/             build-seed-packs.mjs
 spikes/              measured experiments

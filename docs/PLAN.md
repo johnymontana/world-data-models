@@ -359,6 +359,7 @@ Because all four threads matter, Phase 1 also carries one thin slice of each of
 the other three, so every thread is exercised end to end early:
 
 - **Local:** one coastal study area with sea-level inundation and road access.
+  Its data is built, for [Charleston, South Carolina](../packs/coast-charleston/README.md).
 - **Systems:** World3 run from a graph, with a loop explorer.
 - **Physics:** a latitude-band energy balance model with ice-albedo hysteresis.
 

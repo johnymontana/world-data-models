@@ -34,7 +34,8 @@ project, including the docs and the knowledge pack, are licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 **Third-party data keeps its own licence, and not all of it is open.** Some is
-share-alike (most of `packs/scenarios`), some is under its publisher's own terms
+share-alike (most of `packs/scenarios`, and the streets in
+`app/static/bundles/coast-charleston.rl`), some is under its publisher's own terms
 with no open licence (the IPCC numbers in `packs/ar6-budgets`), some has no licence
 statement, and the project also accepts data and live services limited to **non-commercial use**.
 Each pack's `manifest.json` records the licence of its files, and
