@@ -1,0 +1,128 @@
+{
+  "pack": "stock-turnover",
+  "format": 1,
+  "description": "How long cars and coal power plants last, how many are in use and what they emit: the starting numbers of the stock-turnover page.",
+  "built_by": "pipeline/build_turnover_pack.py",
+  "files": [
+    {
+      "path": "cases.json",
+      "bytes": 2284,
+      "sha256": "e73a16d4d2d69d5e775a528e1a463b72ca30b2c5dd9c11caf5dd75f564568616",
+      "title": "Lifetimes, numbers in use and emissions of cars and coal power plants",
+      "description": "Each number names the `sources` entry it comes from and says how. `starting_choices` are positions of the page's controls, not data.",
+      "sources": {
+        "held-2021": {
+          "url": "https://link.springer.com/content/pdf/10.1186/s12544-020-00464-0.pdf",
+          "retrieved": "2027-01-01",
+          "upstream_sha256": "79891101b916e63d1cfcceb56dcfac7ae89a20f86f9b2b9e7f064beb12035aa7",
+          "title": "Held et al. (2021)",
+          "doi": "10.1186/s12544-020-00464-0",
+          "where": "section 3.1 and Table 1",
+          "licence": {
+            "spdx": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "attribution": "Held, M., Rosat, N., Georges, G., Pengg, H., Boulouchos, K. (2021): Lifespans of passenger cars in Europe: empirical modelling of fleet turnover dynamics. European Transport Research Review 13, 9, https://doi.org/10.1186/s12544-020-00464-0"
+        },
+        "yan-2024": {
+          "url": "https://essd.copernicus.org/articles/16/4497/2024/essd-16-4497-2024.pdf",
+          "retrieved": "2027-01-01",
+          "upstream_sha256": "9d2205b39f1a6e997e6ddb186cc0dabc89293139c6b72eff0ac7cf11f93f6813",
+          "title": "Yan et al. (2024)",
+          "doi": "10.5194/essd-16-4497-2024",
+          "where": "sections 3.1 and 3.2",
+          "licence": {
+            "spdx": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "attribution": "Yan, L., et al. (2024): Modeling fuel-, vehicle-type-, and age-specific CO2 emissions from global on-road vehicles in 1970-2020. Earth System Science Data 16, 4497-4509, https://doi.org/10.5194/essd-16-4497-2024"
+        },
+        "cui-2019": {
+          "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-019-12618-3/MediaObjects/41467_2019_12618_MOESM2_ESM.xlsx",
+          "retrieved": "2027-01-01",
+          "upstream_sha256": "932e6a6f5986b80c8b8e25b291b6252c3c7821ebabeac84a3ed0cf72737b11ed",
+          "title": "Cui et al. (2019)",
+          "doi": "10.1038/s41467-019-12618-3",
+          "where": "section 'Lifetime limits for coal power plants', and the source data of Figures 2a and S2",
+          "paper_sha256": "2d4358d0d7d0fefb0e2174544860b9b87b073fdc57129071a8a20e1535442415",
+          "licence": {
+            "spdx": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "attribution": "Cui, R. Y., et al. (2019): Quantifying operational lifetimes for coal power plants under the Paris goals. Nature Communications 10, 4759, https://doi.org/10.1038/s41467-019-12618-3"
+        },
+        "pudl-eia860m": {
+          "url": "https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/v2026.12.0/core_eia860m__changelog_generators.parquet",
+          "retrieved": "2027-01-01",
+          "upstream_sha256": "138677b571df32873cf5d76e571199dc71047bc6ef40390d31487a8d915dfa77",
+          "title": "PUDL, from Form EIA-860M",
+          "doi": "10.5281/zenodo.25027267",
+          "version": "v2026.12.0",
+          "where": "coal-retirements.csv in this pack",
+          "licence": {
+            "spdx": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "attribution": "Catalyst Cooperative (2026): The Public Utility Data Liberation (PUDL) Project, version 2026.12.0, https://doi.org/10.5281/zenodo.25027267, from U.S. Energy Information Administration, Form EIA-860M"
+        }
+      },
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "attribution": "Held, M., Rosat, N., Georges, G., Pengg, H., Boulouchos, K. (2021): Lifespans of passenger cars in Europe: empirical modelling of fleet turnover dynamics. European Transport Research Review 13, 9, https://doi.org/10.1186/s12544-020-00464-0; Yan, L., et al. (2024): Modeling fuel-, vehicle-type-, and age-specific CO2 emissions from global on-road vehicles in 1970-2020. Earth System Science Data 16, 4497-4509, https://doi.org/10.5194/essd-16-4497-2024; Cui, R. Y., et al. (2019): Quantifying operational lifetimes for coal power plants under the Paris goals. Nature Communications 10, 4759, https://doi.org/10.1038/s41467-019-12618-3; Catalyst Cooperative (2026): The Public Utility Data Liberation (PUDL) Project, version 2026.12.0, https://doi.org/10.5281/zenodo.25027267, from U.S. Energy Information Administration, Form EIA-860M",
+      "modified": true
+    },
+    {
+      "path": "car-lifetimes.csv",
+      "bytes": 427,
+      "sha256": "7d583ae60528209493e58f840207cb06fb160ac0304c21a8ed3b9fa056fd2676",
+      "title": "Weibull fits of car lifetimes in 31 European countries, 2016",
+      "description": "Held et al. (2021), Table 1, as printed: ISO 3166-1 alpha-3 code, average lifetime (years) and shape of the Weibull curve. The fits limited the shape to 2-6. The second, Gaussian part that the paper fits for countries importing used cars is left out.",
+      "source": {
+        "url": "https://link.springer.com/content/pdf/10.1186/s12544-020-00464-0.pdf",
+        "retrieved": "2027-01-01",
+        "upstream_sha256": "79891101b916e63d1cfcceb56dcfac7ae89a20f86f9b2b9e7f064beb12035aa7",
+        "doi": "10.1186/s12544-020-00464-0",
+        "where": "Table 1"
+      },
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "attribution": "Held, M., Rosat, N., Georges, G., Pengg, H., Boulouchos, K. (2021): Lifespans of passenger cars in Europe: empirical modelling of fleet turnover dynamics. European Transport Research Review 13, 9, https://doi.org/10.1186/s12544-020-00464-0",
+      "modified": true
+    },
+    {
+      "path": "coal-retirements.csv",
+      "bytes": 19437,
+      "sha256": "b6f49ffe0a2abf77942bd8203c363c5f94e9e77279dcc8372422df4140fb60bb",
+      "title": "Coal units retired in the United States, 2002-2025",
+      "description": "Month a generating unit opened, month it retired, and its nameplate capacity in MW. Each unit's latest record with status 'retired' and a coal technology.",
+      "source": {
+        "url": "https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/v2026.12.0/core_eia860m__changelog_generators.parquet",
+        "retrieved": "2027-01-01",
+        "upstream_sha256": "138677b571df32873cf5d76e571199dc71047bc6ef40390d31487a8d915dfa77",
+        "doi": "10.5281/zenodo.25027267",
+        "version": "v2026.12.0"
+      },
+      "sources": {
+        "eia": {
+          "title": "Form EIA-860M, the survey behind the table",
+          "url": "https://www.eia.gov/electricity/data/eia860m/",
+          "licence": {
+            "spdx": "LicenseRef-US-public-domain",
+            "url": "https://www.eia.gov/about/copyrights_reuse.php"
+          },
+          "attribution": "Source: U.S. Energy Information Administration"
+        }
+      },
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "attribution": "Catalyst Cooperative (2026): The Public Utility Data Liberation (PUDL) Project, version 2026.12.0, https://doi.org/10.5281/zenodo.25027267, from U.S. Energy Information Administration, Form EIA-860M",
+      "modified": true
+    }
+  ]
+}
