@@ -7,9 +7,9 @@ import { beforeAll, expect, test, vi } from 'vitest';
 import { RuntimeError, type ConstellationState, type Params } from '../runtime';
 import { canonicalJson, inputsHash, RunRegistry, type NewRun, type RegistryRuntime } from './run-registry';
 
-// Whichever test asks the engine first also waits for it to start: 0.2 s on an idle machine of 4 cores, 1.6 to 3.7 s at a
-// load average of 27 to 42, and once more than the default limit of 5 s.
-vi.setConfig({ testTimeout: 30_000 });
+// Whichever test asks the engine first also waits for it to start: 0.2 s on an idle machine of 4 cores, and 1 to
+// 13 s at a load average of 27 to 55.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 /** For `vi.waitFor`, which gives up after 1 s unless told otherwise. */
 const WAIT = { timeout: 10_000 };
 beforeAll(() => {

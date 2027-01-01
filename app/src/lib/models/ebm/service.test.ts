@@ -151,7 +151,8 @@ test('the run in time lasts until the climate is the equilibrium, however long a
 		expect(run.settledAfter, name).toBeGreaterThanOrEqual(least);
 		expect(run.settledAfter, name).toBeLessThanOrEqual(most);
 	}
-});
+	// 0.1 to 0.2 s on an idle machine of 4 cores, 2 to 10 s at a load average of 27 to 55.
+}, 30_000);
 
 test('a run in time that is not there at the longest length says so', () => {
 	const state = (globalMean: number) => ({ globalMean, temperature: [globalMean] });

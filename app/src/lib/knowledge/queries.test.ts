@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { initSync, RelateDb } from '@relate/relate-wasm';
-import { beforeAll, expect, test } from 'vitest';
+import { beforeAll, expect, test, vi } from 'vitest';
 import { GONE, LIBRARY_COUNTS, SHARED_SOURCE, libraryStatements, sharedEntries } from '../../../e2e/fixtures/visitor-library.mjs';
 import { CONFIDENCE_TERMS, TYPES, entryTitle, type Claim, type Entry, type Experiment, type OpenQuestion } from '../../../../knowledge/core/index.mjs';
 import { readAddress, writeAddress } from './address';
@@ -13,6 +13,9 @@ import { ENTRY_TYPES, KnowledgeQueries, isAssessed, searchWords, type EntryDetai
 
 const entries = sharedEntries() as Entry[];
 let reader: Reader;
+
+// The slowest but one takes 9 to 20 s at a load average of 17 to 33 on 4 cores, and 7 to 51 s at 27 to 55.
+vi.setConfig({ testTimeout: 180_000, hookTimeout: 180_000 });
 
 beforeAll(() => {
 	initSync({ module: readFileSync(createRequire(import.meta.url).resolve('@relate/relate-wasm/relate_bg.wasm')) });
@@ -67,7 +70,7 @@ test('every entry opens with the links its file states, and each of them is foun
 	);
 	expect(out.sort()).toEqual(stated.sort());
 	expect(back.sort()).toEqual(out);
-}, 60_000);
+});
 
 test('every relationship of the format has a heading', () => {
 	const rels = new Set(ENTRY_TYPES.flatMap((type) => Object.values(TYPES[type].fields).flatMap((f) => f.rel ?? [])));
@@ -87,16 +90,18 @@ test('search finds every word, a DOI in any spelling, and respects the type', as
 	expect((await both().search('invented')).length).toBe(8);
 });
 
-test('search finds an entry by what a list shows of it', async () => {
+// A test for each type, because each searches once for every entry of it.
+test.each(ENTRY_TYPES)('search finds every %s by what a list shows of it', async (type) => {
 	const lost: string[] = [];
-	for (const type of ENTRY_TYPES) {
-		for (const item of await both().list(type)) {
-			const shown = [item.title, ...summary(item).map((part) => part.replace(/^as of /, '').replaceAll(' · ', ' '))];
-			if (!(await both().search(shown.join(' '), type)).some((hit) => hit.id === item.id)) lost.push(item.id);
-		}
+	for (const item of await both().list(type)) {
+		const shown = [item.title, ...summary(item).map((part) => part.replace(/^as of /, '').replaceAll(' · ', ' '))];
+		if (!(await both().search(shown.join(' '), type)).some((hit) => hit.id === item.id)) lost.push(item.id);
 	}
 	expect(lost).toEqual([]);
+	// For the claims, the most of any type: 11 to 19 s at a load average of 17 to 33, and 37 to 125 s at 27 to 55.
+}, 400_000);
 
+test('search finds an entry by the labels a list shows', async () => {
 	const labelled = (label: string) => entries.filter((e) => e.type === 'Source' && e.kind === label);
 	expect(ids(await shared().search('preprint', 'Source'))).toEqual(expect.arrayContaining(ids(labelled('preprint'))));
 	const single = entries.filter((e) => e.type === 'Claim' && e.basis === 'single-study');
@@ -105,7 +110,7 @@ test('search finds an entry by what a list shows of it', async () => {
 	expect(ids(await shared().search('gfdl 2018', 'Source')).length).toBeGreaterThan(0);
 	// The usual state of a claim is not a word of it.
 	expect((await shared().search('current', 'Claim')).length).toBeLessThan(5);
-}, 60_000);
+});
 
 test('search takes compatibility characters for what they stand for, in the entry as in the words', async () => {
 	const found = async (words: string) => ids(await both().search(words, 'Claim')).includes('fixture-from-shared-source');
@@ -136,7 +141,7 @@ test('a claim says what is recorded of its confidence, and never that there is n
 	}
 	expect(await said('ar6-amoc-decline')).toBe('No separate term recorded: see the wording of the statement');
 	expect(await said('ar6-tcre')).toBe('No separate term recorded: see the wording of the range');
-}, 60_000);
+});
 
 test('a claim says whether its sources were peer reviewed', async () => {
 	const words = { yes: 'Yes', no: 'No', unknown: 'Unknown' };
@@ -155,7 +160,7 @@ test('a claim says whether its sources were peer reviewed', async () => {
 	expect(said({ ...item, sources: [] })).toBe('Unknown');
 	const reviewed = item.sources.map((source) => ({ ...source, p: { ...source.p, peer_reviewed: 'yes' } }));
 	expect(said({ ...item, sources: reviewed, p: { ...item.p, ref_supported_by: [SHARED_SOURCE, GONE] } })).toBe(`Yes: ${reviewed[0]!.title}; Unknown: ${GONE}`);
-}, 60_000);
+});
 
 test('an assessed value comes first and every other result is a claim of its own', async () => {
 	const concept = await open('remaining-carbon-budget');
@@ -215,7 +220,7 @@ test('an experiment says what it leaves out, leads to its page and is found from
 	const { item } = await open(experiments[0]!.id);
 	expect(experimentSlug({ ...item, origin: 'library' })).toBeUndefined();
 	expect(experimentSlug((await open(experiments[0]!.addresses)).item)).toBeUndefined();
-}, 60_000);
+});
 
 test('without the library nothing of it is read', async () => {
 	const queries = shared();

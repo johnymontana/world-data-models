@@ -11,6 +11,8 @@ const cars: Equipment = { meanLifetime: 21.8, spread: 5.3, stock: 1150, intensit
 const clean: Change = { clean: { by: 2035, shape: 's-curve' }, retireAt: null };
 const members = { start: 0, count: 64 };
 
+// These run 64 members. The slowest takes 3 to 6 s at a load average of 17 to 33 on 4 cores, and 5 to 22 s at 27 to 55.
+vi.setConfig({ testTimeout: 90_000, hookTimeout: 90_000 });
 let engine: FairEngine;
 beforeAll(async () => {
 	vi.stubGlobal('fetch', staticFetch);

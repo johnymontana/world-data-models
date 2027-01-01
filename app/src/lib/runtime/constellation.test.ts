@@ -9,8 +9,9 @@ import type { StoreSpec } from './types';
 import { files, hold, kept, onDisk, ORIGIN, requests, reset, soon, status, tab, until, worker, workers } from './testing/rig';
 import { addPack } from './testing/packs';
 
-// The engine is slow to start on a busy machine; no test depends on being quick.
-vi.setConfig({ testTimeout: 30_000 });
+// The engine is slow to start on a busy machine; no test depends on being quick. The first test takes 0.4 s on an idle
+// machine of 4 cores, and 5 to 24 s at a load average of 27 to 55.
+vi.setConfig({ testTimeout: 90_000, hookTimeout: 90_000 });
 beforeEach(reset);
 
 const memory = (name: string, id = name): StoreSpec => ({ name, kind: 'memory', worker: id });

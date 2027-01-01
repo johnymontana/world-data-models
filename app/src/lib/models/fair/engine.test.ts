@@ -7,9 +7,9 @@ import { sha256Hex, VerifiedPack } from '../../packs/verified';
 import { FairEngine, type ScenarioManifest } from './engine';
 import { bandAt, periodSummary, valueAt } from './read';
 
-// For the tests that run all 841 members. The slowest took 0.5 to 0.9 s on an idle machine of 4 cores, and 4 to 18 s at a
-// load average of 27 to 42.
-const FULL_ENSEMBLE = 60_000;
+// All of these run the model. The slowest, which run all 841 members, take 0.5 to 0.9 s on an idle machine of 4 cores,
+// and 5 to 67 s at a load average of 27 to 55.
+vi.setConfig({ testTimeout: 210_000, hookTimeout: 210_000 });
 
 const app = process.cwd();
 const golden = join(app, '../validation/fair/golden/fair-2.3');
@@ -79,7 +79,7 @@ test.each([
 ])('end-of-century warming for %s is the number the crate prints', async (scenario, ...want) => {
 	const warming = periodSummary(await engine.run({ scenario }), 'warming', 2081, 2100);
 	expect([50, 5, 95].map((p) => warming(p).toFixed(2))).toEqual(want);
-}, FULL_ENSEMBLE);
+});
 
 test('a run is on 551 yearly points, relative to each member\'s own baseline', async () => {
 	const run = await engine.run({ scenario: 'ssp245' });
@@ -91,14 +91,14 @@ test('a run is on 551 yearly points, relative to each member\'s own baseline', a
 	expect(Math.abs(median.slice(100, 151).reduce((a, b) => a + b) / 51)).toBeLessThan(0.02);
 	expect(valueAt(run, 'warming', 2100)).toBe(median[350]);
 	expect(valueAt(run, 'warming', 2400)).toBeNaN();
-}, FULL_ENSEMBLE);
+});
 
 test('chunks and subsets join up: members 60–69 are the same alone and in the whole', async () => {
 	const all = await engine.run({ scenario: 'ssp126', memberSeries: ['warming'] });
 	const some = await engine.run({ scenario: 'ssp126', memberSeries: ['warming'], members: { start: 60, count: 10 } });
 	expect(some.series.warming!.members).toEqual(all.series.warming!.members!.slice(60 * 551, 70 * 551));
 	expect(some.ecs).toEqual(all.ecs.slice(60, 70));
-}, FULL_ENSEMBLE);
+});
 
 test('a sum of species is added up member by member', async () => {
 	const ids = ['speciesForcing:CH4', 'speciesForcing:N2O', 'speciesForcing:CH4+N2O'] as const;

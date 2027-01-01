@@ -266,15 +266,16 @@ several stores, or waits on a real timer. The first test of a file that asks the
 Relate engine something also waits for the engine to start, so a file that loads
 it sets a limit whatever its tests do. Vitest's default of 5 s stays for every
 other test, so that a hang shows soon. Give the limit to the test (`test(name,
-fn, 30_000)`), or to the file if all of it is heavy (`vi.setConfig`). If a test
-loops over cases that are each slow, make each case a test (`test.each`), so
-that the limit covers one. Time the test idle and at a load average of 25 or
-more, write both figures beside the limit, and choose at least three times the
-loaded one. Start the busy loops in the same session as the tests: Linux may
-share the processor out by session first, and loops in sessions of their own
-then press less at the same load average. A longer limit is for a slow machine,
-never for a wrong answer: do not raise the global limit, loosen a comparison or
-add retries.
+fn, 30_000)`), or to the file if all of it is heavy (`vi.setConfig`, with
+`hookTimeout` too if a `beforeAll` loads a model or an engine: hooks have a
+limit of 10 s). If a test loops over cases that are each slow, make each case a
+test (`test.each`), so that the limit covers one. Time the test idle and at a
+load average of 25 or more, write both figures beside the limit, and choose at
+least three times the loaded one. Start the busy loops in the same session as
+the tests: Linux may share the processor out by session first, and loops in
+sessions of their own then press less at the same load average. A longer limit
+is for a slow machine, never for a wrong answer: do not raise the global limit,
+loosen a comparison or add retries.
 
 **How a browser check waits.** For a state the page shows, never for a length of
 time: `locator.waitFor`, or `page.waitForFunction` on a title, a text or an

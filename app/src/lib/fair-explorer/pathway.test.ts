@@ -137,7 +137,7 @@ test('decade values outside the limits are refused; those at the limits are not'
 });
 
 /** These use the model and its scenarios, which takes seconds on a busy machine. */
-const SLOW = 60_000;
+const SLOW = 180_000;
 let engine: FairEngine;
 beforeAll(async () => {
 	vi.stubGlobal('fetch', staticFetch);
@@ -167,7 +167,7 @@ test('every scenario of the pack is within the limits', async () => {
 /** The same fossil value in every decade from `first`, over a scenario. */
 const from = (base: Emissions, scenario: string, first: number, value: number) => DECADES.filter((d) => d >= first).reduce<Pathway>((p, d) => setDecade(base, p, 'fossil', d, value), preset(scenario));
 
-// A test each, because each runs the whole ensemble: 0.5 s on an idle machine of 4 cores, 4 to 16 s at a load average of 27 to 42.
+// A test each, because each runs the whole ensemble: 0.5 s on an idle machine of 4 cores, 9 to 39 s at a load average of 27 to 55.
 test.each([
 	['ssp119', 2030],
 	['ssp119', 2060],
