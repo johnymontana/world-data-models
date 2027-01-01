@@ -26,16 +26,23 @@ python3.13 -m venv .venv-degree-days
 
 ## The recorded answers
 
-Fetched with curl on 2027-01-01 between 09:46 and 09:48 UTC from
+Fetched with curl on 2027-01-01 from
 `https://climate-api.open-meteo.com/v1/climate`, all with `longitude=-0.1` unless noted and
-`daily=temperature_2m_mean`.
+`daily=temperature_2m_mean`. The Charleston request ran at 21:00 UTC and the other four
+between 09:46 and 09:48 UTC.
 
 | File | Asked for | HTTP | SHA-256 |
 | --- | --- | --- | --- |
+| `charleston-1995-2049.json` | latitude 32.79, longitude −79.99, 1995-01-01 through 2049-12-31, `MRI_AGCM3_2_S,HiRAM_SIT_HR,FGOALS_f3_H,EC_Earth3P_HR` | 200 | `8054de9ec271bca69df95fad16e21739ef36cbed0f70a3393fd16c92747cb481` |
 | `london-2040.json` | latitude 51.5, 2040, `MRI_AGCM3_2_S` | 200 | `888e698cb6fe2758ccd75ac0364cf250bbc2f85696ae8e4dd3e3de925262739e` |
 | `london-two-models.json` | latitude 51.5, 1 to 3 January 2040, `MRI_AGCM3_2_S,CMCC_CM2_VHR4` | 200 | `47ece71a8b7c73837bf884abc943648eea7537a27c51d5440f4b65e040f7a8c9` |
 | `rate-limit-429.json` | latitude 51.5, 2040, seven models | 429 | `acb92391e285420a55507ea9b4ea61bb2beb2c6976c4e0938e5c90efaa188a27` |
 | `out-of-range-400.json` | latitude 99, longitude 0, 2040, `MRI_AGCM3_2_S` | 400 | `a2f020e4544f4d89031006e052333801da4e5ae32f331d57f97cd4312ce5d185` |
+
+The reader test compares every day of the four Charleston series with the recording.
+The browser check `degree-days-recorded` replays it and sums differences from 18 °C in
+integer tenths. It checks all 42 numbers in the summary and 440 in the two chart tables
+with the same rounding allowance as the synthetic cases.
 
 The temperatures are CMIP6 model output provided by [Open-Meteo](https://open-meteo.com/),
 CC BY 4.0. The free service they came from is for non-commercial use only.

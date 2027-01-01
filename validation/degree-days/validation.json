@@ -4,6 +4,7 @@
   "golden": {
     "validation/degree-days/golden/xclim.json": "ae114c1c2f0d7e8a4c413875fc3bcfe4891461ba864ec1d43e657f8236b464de",
     "validation/degree-days/made/four-years.json": "739626eee09de47d11a3b4a6db9673564bd99543901b1d0ba32f2e8700d8fa2c",
+    "validation/degree-days/recorded/charleston-1995-2049.json": "8054de9ec271bca69df95fad16e21739ef36cbed0f70a3393fd16c92747cb481",
     "validation/degree-days/recorded/london-2040.json": "888e698cb6fe2758ccd75ac0364cf250bbc2f85696ae8e4dd3e3de925262739e",
     "validation/degree-days/recorded/london-two-models.json": "47ece71a8b7c73837bf884abc943648eea7537a27c51d5440f4b65e040f7a8c9",
     "validation/degree-days/recorded/out-of-range-400.json": "a2f020e4544f4d89031006e052333801da4e5ae32f331d57f97cd4312ce5d185",
@@ -121,13 +122,13 @@
         },
         {
           "id": "recorded-answers",
-          "compares": "What the reader takes from recorded answers of the service: grid cell, height, days and the temperatures of two models, and the kind of problem for two refusals",
+          "compares": "What the reader takes from recorded answers of the service: grid cell, height, days and the temperatures of two models in London and four in Charleston, and the kind of problem for two refusals",
           "reference": {
             "kind": "publication",
             "title": "Open-Meteo Climate API, answers recorded byte for byte",
             "url": "https://climate-api.open-meteo.com/v1/climate",
             "accessed": "2027-01-01",
-            "table": "The requests are in validation/degree-days/README.md. The numbers are the latitude, longitude, elevation and daily.temperature_2m_mean of london-two-models.json"
+            "table": "The requests are in validation/degree-days/README.md. The numbers are the latitude, longitude, elevation and daily.temperature_2m_mean of london-two-models.json and the dates and daily means of all four models in charleston-1995-2049.json."
           },
           "tolerances": [
             {
@@ -137,6 +138,7 @@
             }
           ],
           "golden": [
+            "validation/degree-days/recorded/charleston-1995-2049.json",
             "validation/degree-days/recorded/london-two-models.json",
             "validation/degree-days/recorded/out-of-range-400.json",
             "validation/degree-days/recorded/rate-limit-429.json"
@@ -153,6 +155,10 @@
             11.4
           ],
           "tests": [
+            {
+              "file": "app/src/lib/live/open-meteo.test.ts",
+              "name": "Charleston: all daily values of the four models from 1995 through 2049"
+            },
             {
               "file": "app/src/lib/live/open-meteo.test.ts",
               "name": "several models: values, grid cell and days"
