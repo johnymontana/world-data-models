@@ -393,6 +393,29 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		return `fossil CO2 in 2050: ${shown} Gt, then 0`;
 	});
 
+	await check('explorer-base-read-once', 'emissions that cannot be read are asked for once per choice, so an error on show is final until someone tries again', async () => {
+		const context = await newContext();
+		const other = await open('fair', { context });
+		await settled(other);
+		let asked = 0;
+		await context.route('**/emissions_ssp585.csv*', (route) => {
+			asked += 1;
+			return route.abort();
+		});
+		const times = [];
+		for (const attempt of [() => other.getByTestId('scenario').selectOption('ssp585'), () => other.getByTestId('retry-base').click()]) {
+			asked = 0;
+			await attempt();
+			await other.getByTestId('base-error').waitFor({ timeout: 60_000 });
+			// The run starts a moment after the choice and needs the emissions too.
+			await other.waitForTimeout(500);
+			times.push(asked);
+		}
+		expect(times.join() === '1,1', `read ${times.join(' and ')} times`);
+		await context.close();
+		return 'one read for the choice, one for the retry';
+	});
+
 	await check('explorer-net-zero', 'peak 2030 and net zero 2060 gives the run of that straight line, and the page names the year', async () => {
 		await undo();
 		await page.getByTestId('shape').check();

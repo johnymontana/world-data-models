@@ -6,7 +6,8 @@ import type { EngineOptions, Params, SeedReport, StoreKind } from './protocol';
 /** Where a store's contents come from when it is opened empty. */
 export type StoreSource =
 	| { type: 'pack'; url: string }
-	| { type: 'bundle'; url: string; sha256?: string }
+	/** Refused without `sha256`. `placeholder` is what the bundle's build report says of its pack. */
+	| { type: 'bundle'; url: string; sha256?: string; placeholder?: boolean }
 	| { type: 'fork'; from: string };
 
 export interface StoreSpec {
@@ -33,6 +34,12 @@ export interface StoreInfo extends StoreSpec {
 	epoch: number;
 	openMs: number | null;
 	seed: SeedReport | null;
+	/**
+	 * True if the manifest behind the contents says they are placeholder content:
+	 * the interface must say so. `'unknown'` if a durable store was filled from a
+	 * pack and no record of its mark is left: treat it as a placeholder too.
+	 */
+	placeholder?: boolean | 'unknown';
 }
 
 export type WorkerStatus = 'starting' | 'ready' | 'restarting' | 'failed';
@@ -69,7 +76,7 @@ export interface TransferRequest {
 	to: string;
 	/** A write that binds `$rows`, for example `UNWIND $rows AS row MERGE …`. */
 	write: string;
-	/** Rows per write statement. */
+	/** Rows per write statement; 5,000 by default. */
 	chunkSize?: number;
 	/** Read in pages of this many rows instead of one result. */
 	pageSize?: number;
@@ -93,8 +100,10 @@ export interface ConstellationOptions {
 	scenarioWorkers?: string[];
 	/** How long a worker may take over one call before it is declared dead. */
 	callTimeoutMs?: number;
-	/** How long the engine lets one statement run. Kept below `callTimeoutMs`. */
+	/** How long the engine lets one statement run. Must be below `callTimeoutMs`. */
 	statementTimeoutMs?: number;
+	/** How long one file of a pack or a bundle may take to download. */
+	fetchTimeoutMs?: number;
 	/** Soft per-worker memory budget; crossing it is logged and shown, not enforced. */
 	memoryBudgetBytes?: number;
 	/** Engine knobs applied to every store. Defaults to a 64 MiB single-value limit. */
