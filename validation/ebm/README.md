@@ -70,10 +70,12 @@ Solar constant, W m⁻², with climlab's default parameters
 The first three columns use North's sunlight, `1 − 0.48 P₂`. His solution in
 Legendre polynomials (North 1975, <https://doi.org/10.1175/1520-0469(1975)032%3C1301:ASTASC%3E2.0.CO;2>;
 North, Cahalan and Coakley 1981, <https://doi.org/10.1029/RG019i001p00091>)
-gives the solar constant for any ice edge directly. It is evaluated in the
-test for these parameters; the papers themselves could not be opened from the
-build machine, so no number printed in them is quoted. Keeping two modes, as
-the papers also do, puts the fall into the snowball at 1238.2.
+gives the solar constant for any ice edge directly. The test evaluates the
+series for these parameters. Keeping just modes 0 and 2 puts the fall into
+the snowball at 1238.2. Both publishers returned HTTP 403 on 2027-01-01.
+The papers could not be opened from the build machine, so the series in
+`physics.rs` remains unchecked against the printed equations. All four
+thresholds above are calculated here.
 
 The published numbers are from climlab's documentation, which runs the same
 parameters with the real orbit
@@ -85,17 +87,24 @@ of the snowball at today's sunlight, where climlab 0.9.2 and this model have
 
 ### Two-layer parameters
 
-The defaults are the multi-model mean of Geoffroy et al. (2013a),
-<https://doi.org/10.1175/JCLI-D-12-00195.1>, read from Table 2 of
-<https://arxiv.org/abs/2411.10768>, which reproduces them: C = 7.3 and
-C₀ = 106 W yr m⁻² K⁻¹, γ = 0.73 and λ = 1.13 W m⁻² K⁻¹. The paper itself could not
-be opened from the build machine. Its closed-form solution in `two_layer.rs` is
-written out from memory of the standard form, which is why the independent
-integrator checks the same runs.
+The defaults match the multi-model mean in [Table 2, p. 15 of
+arXiv:2411.10768v2](https://arxiv.org/pdf/2411.10768v2#page=15), checked
+on 2027-01-01. The heat capacities C and C₀ are 7.3 and 106 W yr m⁻² K⁻¹,
+and the exchange γ and feedback λ are 0.73 and 1.13 W m⁻² K⁻¹. The matrix and
+forcing vector in equation (16) give the same rates of change as the crate
+with efficacy set to one. That paper uses a forward time step.
 
-The same row has a forcing of 6.9 W m⁻² for four times the CO₂, 3.45 for a
-doubling. ECS and TCR are proportional to that forcing, so they depend on which
-value is used with these parameters (`the_forcing_of_a_doubling_sets_ecs_and_tcr`):
+The crate calls [Part I of Geoffroy et al.](https://doi.org/10.1175/JCLI-D-12-00195.1)
+2013a. The arXiv paper assigns that suffix to Part II. Its Table 2 gives no
+original table number. Part I could not be opened from the build machine
+(HTTP 403 on 2027-01-01). The step solution in `tests/two_layer.rs` was
+written from the standard form and remains unchecked against the printed
+solution. An independent integrator checks the model separately.
+
+Table 2 gives a forcing of 6.9 W m⁻² for four times the CO₂ and assumes
+half that for a doubling. ECS and TCR are proportional to that forcing,
+so they depend on which value is used with these parameters
+(`the_forcing_of_a_doubling_sets_ecs_and_tcr`):
 
 | Forcing of a doubling, W m⁻² | ECS, K | TCR, K |
 | --- | --- | --- |

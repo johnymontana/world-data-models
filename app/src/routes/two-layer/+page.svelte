@@ -79,7 +79,10 @@
 		return { ...forcingOf(given), fair: null, given };
 	});
 
+	let left = false;
+	let latest = 0;
 	$effect(() => {
+		const id = ++latest;
 		runs.hold();
 		if (!forcing) return;
 		const { given, ...rest } = forcing;
@@ -87,12 +90,14 @@
 		const params = { feedback, exchange, surfaceCapacity, deepCapacity, efficacy };
 		ebm.run('twoLayer', { params, forcing: forcing.forcing, doublingForcing: DOUBLING }, 'two-layer').then(
 			(run) => {
+				if (left) return;
 				shown = { ...asked, run };
+				if (id !== latest) return;
 				runs.settle(describeTwoLayerRun(ebmModule(), { params, doublingForcing: DOUBLING, forcing: given }, run));
 				error = '';
 			},
 			(err: unknown) => {
-				if (!isAbort(err)) error = err instanceof Error ? err.message : String(err);
+				if (!left && id === latest && !isAbort(err)) error = err instanceof Error ? err.message : String(err);
 			}
 		);
 	});
@@ -147,6 +152,7 @@
 		const handle = ((globalThis as { __wdm?: Record<string, unknown> }).__wdm ??= {});
 		handle.twoLayer = { shown: () => shown, comparison: () => comparison, runs: runRegistry(), recorded: () => $recording.record };
 		return () => {
+			left = true;
 			runs.hold();
 			delete handle.twoLayer;
 		};
@@ -265,7 +271,12 @@
 						<Slider label="Year" bind:value={() => inspect, setInspect} min={domain[0]} max={domain[1]} step={1} show={(v) => `${v}`} testid="inspect" />
 					{/key}
 					<div class="scroll">
-						<table data-testid="detail">
+						<p id="detail-baseline" data-testid="detail-baseline">
+							Temperatures here are changes since year {shown.years[0]}, when this run began.
+							{#if shown.fair}The headline and comparison chart use the 1850–1900 mean instead.{/if}
+							“Still to come” is the extra warming from year {at.year} if the forcing stays fixed.
+						</p>
+						<table data-testid="detail" aria-describedby="detail-baseline">
 							<caption class="visually-hidden">The model in year {at.year}</caption>
 							<tbody>
 								{#each [['forcing', 'Forcing', 'W m⁻²', 'The push.'], ['surface', 'Surface warming', '°C', 'So far.'], ['fast', 'of which fast', '°C', 'Keeps up with the forcing within years.'], ['slow', 'of which slow', '°C', 'Grows as the deep ocean warms.'], ['deep', 'Deep-ocean warming', '°C', 'So far.'], ['imbalance', 'Imbalance', 'W m⁻²', 'Heat still going in.'], ['equilibrium', 'Warming this forcing ends in', '°C', 'Forcing divided by λ.'], ['committed', 'Still to come at this forcing', '°C', 'The difference: committed warming if the forcing stayed as it is.']] as const as [key, label, unit, text] (key)}

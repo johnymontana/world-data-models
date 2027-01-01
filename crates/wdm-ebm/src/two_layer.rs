@@ -41,9 +41,9 @@ pub struct TwoLayer {
 }
 
 impl Default for TwoLayer {
-    /// The mean of 16 CMIP5 models fitted by Geoffroy et al. (2013a, Table 3),
-    /// without efficacy. Read from the copy in Table 2 of
-    /// <https://arxiv.org/abs/2411.10768>.
+    /// The multi-model mean for the two-layer model of Geoffroy et al. (2013),
+    /// without efficacy. Values from Table 2, p. 15 of
+    /// <https://arxiv.org/abs/2411.10768v2>.
     ///
     /// The same row has 6.9 W m⁻² for four times the CO₂, so 3.45 for a
     /// doubling. With that, [`ecs`](Self::ecs) is 3.05 K and
@@ -217,12 +217,13 @@ impl TwoLayer {
             }
             let surface = y[0] + y[1];
             let deep = modes[0].2 * y[0] + modes[1].2 * y[1];
+            let imbalance = f
+                - self.feedback * surface
+                - (self.efficacy - 1.0) * self.exchange * (surface - deep);
+            crate::check_finite(&[surface, deep, imbalance, y[0], y[1]])?;
             run.surface.push(surface);
             run.deep.push(deep);
-            run.imbalance.push(
-                f - self.feedback * surface
-                    - (self.efficacy - 1.0) * self.exchange * (surface - deep),
-            );
+            run.imbalance.push(imbalance);
             run.fast.push(y[0]);
             run.slow.push(y[1]);
         }

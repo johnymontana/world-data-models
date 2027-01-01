@@ -284,6 +284,26 @@ pub struct State {
 }
 
 impl State {
+    // The budget can overflow even when the temperatures are all finite.
+    fn checked(self) -> Result<Self, String> {
+        crate::check_finite(&[
+            self.global_mean,
+            self.ice_line_north,
+            self.ice_line_south,
+            self.ice_area,
+        ])?;
+        for field in [
+            &self.temperature,
+            &self.albedo,
+            &self.absorbed,
+            &self.emitted,
+            &self.transport,
+        ] {
+            crate::check_finite(field)?;
+        }
+        Ok(self)
+    }
+
     /// Which of the three climates this is.
     pub fn climate(&self) -> Climate {
         if self.ice_area <= 0.0 {
@@ -680,10 +700,10 @@ impl LatitudeModel {
     fn relax(&self, mut t: Vec<f64>) -> Result<State, String> {
         let mut stepper = self.stepper(f64::INFINITY);
         for iteration in 1..=MAX_ITERATIONS {
-            if stepper.step(&mut t) < CONVERGED {
+            if stepper.step(&mut t)? < CONVERGED {
                 let mut state = self.diagnose(t);
                 state.iterations = iteration;
-                return Ok(state);
+                return state.checked();
             }
         }
         Err(format!(
@@ -701,7 +721,7 @@ impl LatitudeModel {
         if matches!(start, Start::Today | Start::Given(_)) {
             let mut stepper = self.stepper(SETTLING_STEP);
             for _ in 0..SETTLING_STEPS {
-                stepper.step(&mut t);
+                stepper.step(&mut t)?;
             }
         }
         self.relax(t)
@@ -724,26 +744,29 @@ impl LatitudeModel {
         let mut t = self.initial(start)?;
         let mut stepper = self.stepper(step_years);
         let mut history = History::default();
-        let mut note = |step: usize, t: &[f64]| {
+        let mut note = |step: usize, t: &[f64]| -> Result<(), String> {
             let absorbed: f64 = (0..t.len())
                 .map(|i| self.area[i] * self.sunlight[i] * (1.0 - self.albedo(t, i)))
                 .sum();
             let mean = self.mean(t);
             let p = &self.params;
             let emitted = p.emission_at_zero + p.emission_slope * mean - p.co2_forcing();
-            history.years.push(step as f64 * step_years);
+            let years = step as f64 * step_years;
+            let ice_line = self.ice_line(t, true);
+            let imbalance = absorbed * self.mean_sunlight() - emitted;
+            crate::check_finite(&[years, mean, ice_line, imbalance])?;
+            history.years.push(years);
             history.global_mean.push(mean);
-            history.ice_line.push(self.ice_line(t, true));
-            history
-                .imbalance
-                .push(absorbed * self.mean_sunlight() - emitted);
+            history.ice_line.push(ice_line);
+            history.imbalance.push(imbalance);
+            Ok(())
         };
-        note(0, &t);
+        note(0, &t)?;
         for step in 1..=steps {
-            stepper.step(&mut t);
-            note(step, &t);
+            stepper.step(&mut t)?;
+            note(step, &t)?;
         }
-        Ok((self.diagnose(t), history))
+        Ok((self.diagnose(t).checked()?, history))
     }
 
     /// Change one parameter slowly from `first` to `last` and back, letting
@@ -841,7 +864,7 @@ struct Stepper<'a> {
 
 impl Stepper<'_> {
     /// Advance `t` by one step; returns the largest change, K.
-    fn step(&mut self, t: &mut [f64]) -> f64 {
+    fn step(&mut self, t: &mut [f64]) -> Result<f64, String> {
         let m = self.model;
         let n = t.len();
         let mut carried = 0.0;
@@ -855,9 +878,12 @@ impl Stepper<'_> {
         let mut beyond = 0.0;
         for i in (0..n).rev() {
             beyond = self.next[i] + self.upper[i] * beyond;
-            change = change.max((beyond - t[i]).abs());
+            // max ignores a NaN and could report zero change at every latitude.
+            let delta = (beyond - t[i]).abs();
+            crate::check_finite(&[delta])?;
+            change = change.max(delta);
             t[i] = beyond;
         }
-        change
+        Ok(change)
     }
 }

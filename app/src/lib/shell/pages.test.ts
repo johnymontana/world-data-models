@@ -17,3 +17,10 @@ test('a route below a listed page belongs to it, and the start page owns only it
 	const at = (route: string | null) => pageAt(pages, route)?.title;
 	expect([at('/'), at('/globe'), at('/globe/[id]'), at('/globe/a/[id]'), at('/globes'), at(null)]).toEqual(['Stores', 'Globe', 'Globe', 'A', undefined, undefined]);
 });
+
+test('the pages in the navigation each have their own order', () => {
+	const modules = import.meta.glob<{ meta: import('./pages').PageMeta }>('../../routes/**/page.meta.ts', { eager: true });
+	const pages = Object.values(modules).map(({ meta }) => meta);
+	expect(pages.length).toBeGreaterThan(0);
+	expect(new Set(pages.map((p) => p.order)).size).toBe(pages.length);
+});
