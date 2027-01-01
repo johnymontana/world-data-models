@@ -5,6 +5,8 @@ export default async ({ check, expect, open }) => {
 	const links = page.getByRole('navigation', { name: 'Pages' }).getByRole('link');
 
 	await check('shell-pages', 'every page in the navigation opens by client-side navigation, with a title and one main heading', async () => {
+		// There is no server rendering: the navigation appears once the app has started.
+		await links.first().waitFor();
 		const names = await links.allTextContents();
 		expect(names.length > 0, 'the navigation is empty');
 		for (const name of names) {
