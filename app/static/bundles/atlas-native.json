@@ -1,10 +1,10 @@
 {
 	"bundle": "atlas-native.rl",
 	"bytes": 430080,
-	"gzip_bytes": 112464,
-	"sha256": "4cf3ed12b62835d074872f16bb915a0bed3600eee75caf8c1b7d5571348366ad",
+	"gzip_bytes": 112984,
+	"sha256": "0e6e487a273ab28f43cdc21859d4d68a04310d4684d82cb779216d79bc32b7dd",
 	"nodes": 72,
-	"relationships": 207,
+	"relationships": 232,
 	"snapshot_format": "json",
 	"engine": "1.7.0",
 	"labels": {
@@ -13,20 +13,20 @@
 	},
 	"relationship_types": {
 		"IN_GROUP": 58,
-		"TOUCHES": 149
+		"TOUCHES": 174
 	},
 	"build": {
 		"name": "atlas-native",
 		"builder": "pipeline/build_atlas.sh",
-		"built": "2026-12-31",
-		"licence": "CC BY 4.0",
+		"built": "2027-01-01",
+		"licence": "CC-BY-4.0",
 		"sources": [
 			{
 				"name": "IPCC-WG1/Atlas repository: reference-regions/IPCC-WGI-reference-regions-v4.geojson",
 				"url": "https://github.com/IPCC-WG1/Atlas",
 				"revision": "ed29da33d38ae767d19caafd4cde06042cbe00f4",
 				"sha256": "fa12b8134bd9f125cbc596821ab195194b114b93c1d171077a6689ed5c8a7e03",
-				"licence": "CC BY 4.0",
+				"licence": "CC-BY-4.0",
 				"retrieved": "2026-12-31",
 				"attribution": "Iturbide, M., Fernández, J., Gutiérrez, J.M. et al. Implementation of FAIR principles in the IPCC: the WGI AR6 Atlas repository. Scientific Data 9, 629 (2022). https://doi.org/10.1038/s41597-022-01739-y. Regions defined in Iturbide et al. (2020), https://doi.org/10.5194/essd-12-2959-2020."
 			}
@@ -34,6 +34,7 @@
 		"tools": {
 			"relate": "1.7.0",
 			"spatially-relate": {
+				"commit": "f7724adb51c2c902649534872e20012bec6984ff",
 				"geo-import": "0.4.0",
 				"geo-enrich": "0.4.0"
 			}
@@ -52,10 +53,20 @@
 			{
 				"tool": "geo-enrich",
 				"status": "complete",
-				"message": "merged 149 :TOUCHES relationships (149 created) from 55 :Region nodes (:Region — :Region)",
+				"message": "merged 165 :TOUCHES relationships (165 created) from 58 :Region nodes (:Region — :Region)",
 				"nodesCreated": 0,
-				"relationshipsCreated": 149,
-				"propertiesSet": 149,
+				"relationshipsCreated": 165,
+				"propertiesSet": 165,
+				"skipped": 0,
+				"warnings": []
+			},
+			{
+				"tool": "geo-enrich",
+				"status": "complete",
+				"message": "merged 25 :OVERLAPS relationships (25 created) from 58 :Region nodes (:Region — :Region)",
+				"nodesCreated": 0,
+				"relationshipsCreated": 25,
+				"propertiesSet": 50,
 				"skipped": 0,
 				"warnings": []
 			}
@@ -73,22 +84,12 @@
 				"areaM2",
 				"perimeterM"
 			],
+			"touches": "Regions that share a border or a corner; overlapAreaM2 is set where the published outlines overlap instead of meeting",
 			"indexes": [
 				"Region_key (RANGE)",
 				"Region_loc (POINT)"
-			],
-			"left_out_of_touches_join": [
-				"ARO",
-				"EAN",
-				"SOO"
-			],
-			"regions_without_touches": [
-				"ARO",
-				"EAN",
-				"SOO",
-				"WAN"
 			]
 		},
-		"placeholder": true
+		"placeholder": false
 	}
 }
