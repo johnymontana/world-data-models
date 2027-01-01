@@ -1,0 +1,24 @@
+{
+  "message": {
+    "DOI": "10.5194/gmd-17-8569-2024",
+    "type": "journal-article",
+    "title": [
+      "fair-calibrate v1.4.1: calibration, constraining, and validation of the FaIR simple climate model for reliable future climate projections"
+    ],
+    "updated-by": null,
+    "relation": {
+      "has-preprint": [
+        {
+          "id-type": "doi",
+          "id": "10.5194/egusphere-2024-708",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "10.5194/egusphere-2024-708",
+          "asserted-by": "object"
+        }
+      ]
+    }
+  }
+}

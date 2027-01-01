@@ -1,0 +1,73 @@
+{
+  "message": {
+    "DOI": "10.5194/essd-2025-659",
+    "type": "posted-content",
+    "title": [
+      "Global Carbon Budget 2025"
+    ],
+    "updated-by": null,
+    "relation": {
+      "has-comment": [
+        {
+          "id-type": "doi",
+          "id": "10.5194/essd-2025-659-AC1",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "10.5194/essd-2025-659-CC1",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "10.5194/essd-2025-659-CC2",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "10.5194/essd-2025-659-CC4",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "10.5194/essd-2025-659-CC5",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "10.5194/essd-2025-659-CC3",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "10.5194/essd-2025-659-AC2",
+          "asserted-by": "subject"
+        }
+      ],
+      "is-supplemented-by": [
+        {
+          "id-type": "doi",
+          "id": "10.5194/essd-2025-659-supplement",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "10.5194/essd-2025-659-supplement",
+          "asserted-by": "object"
+        }
+      ],
+      "is-preprint-of": [
+        {
+          "id-type": "doi",
+          "id": "10.5194/essd-18-3211-2026",
+          "asserted-by": "subject"
+        },
+        {
+          "id-type": "doi",
+          "id": "10.5194/essd-18-3211-2026",
+          "asserted-by": "object"
+        }
+      ]
+    }
+  }
+}

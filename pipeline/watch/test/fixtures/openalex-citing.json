@@ -1,0 +1,362 @@
+{
+ "meta": {
+  "count": 117
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W4404789261",
+   "doi": "https://doi.org/10.1002/spe.70129",
+   "display_name": "Fine‐Grained Methodology to Assess Environmental Impact of a Set of Digital Services",
+   "type": "article",
+   "publication_date": "2026-12-09",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Software: Practice and Experience",
+     "issn": [
+      "0038-0644",
+      "1097-024X"
+     ],
+     "type": "journal",
+     "is_core": true
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Adrien Berthelot"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Eddy Caron"
+     }
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W4382358731"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7154296847",
+   "doi": "https://doi.org/10.5194/gmd-19-11697-2026",
+   "display_name": "UKCM2-LL: a new low-resolution GC5 configuration with constrained climate sensitivity – methodology and development",
+   "type": "article",
+   "publication_date": "2026-12-09",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Geoscientific model development",
+     "issn": [
+      "1991-959X",
+      "1991-9603"
+     ],
+     "type": "journal",
+     "is_core": true
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "John W. Rostron"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Alejandro Bodas‐Salcedo"
+     }
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W4382358731"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4408136043",
+   "doi": "https://doi.org/10.1029/2026ef008083",
+   "display_name": "Worldwide Benefits of Fair Climate Finance and Mitigation",
+   "type": "article",
+   "publication_date": "2026-12-20",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Earth's Future",
+     "issn": [
+      "2328-4277"
+     ],
+     "type": "journal",
+     "is_core": true
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Adriano Vinca"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Marina Andrijevic"
+     }
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W4382358731"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7203760271",
+   "doi": "https://doi.org/10.1029/2026rg000944",
+   "display_name": "Anthropogenic Heat in Urban Climate Systems: Forcing, Sensitivity, and Feedback",
+   "type": "article",
+   "publication_date": "2026-12-06",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Reviews of Geophysics",
+     "issn": [
+      "0096-1043",
+      "1944-9208",
+      "8755-1209"
+     ],
+     "type": "journal",
+     "is_core": true
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Dan Li"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Alvin C. G. VARQUEZ"
+     }
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W3044698812"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4406627347",
+   "doi": "https://doi.org/10.1038/s43016-026-01475-1",
+   "display_name": "Soil degradation leads to agricultural and economic costs in a major global breadbasket",
+   "type": "article",
+   "publication_date": "2026-12-04",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Nature Food",
+     "issn": [
+      "2662-1355"
+     ],
+     "type": "journal",
+     "is_core": true
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Juan Pablo Monzón"
+     }
+    },
+    {
+     "author": {
+      "display_name": "José F. Andrade"
+     }
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W4382358731"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7170693501",
+   "doi": "https://doi.org/10.5194/amt-19-7951-2026",
+   "display_name": "Towards quantifying contrails of fuel cell powered aircraft: first in-flight measurements of a fuel cell exhaust emulator",
+   "type": "article",
+   "publication_date": "2026-12-02",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Atmospheric measurement techniques",
+     "issn": [
+      "1867-1381",
+      "1867-8548"
+     ],
+     "type": "journal",
+     "is_core": true
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "S. A. Braun"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Magdalena Pühl"
+     }
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W4382358731"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7240215219",
+   "doi": "https://doi.org/10.1038/s41558-026-02800-z",
+   "display_name": "Tyre wear particles as important contributors to cryosphere darkening",
+   "type": "article",
+   "publication_date": "2026-11-27",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": false
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Nature Climate Change",
+     "issn": [
+      "1758-678X",
+      "1758-6798"
+     ],
+     "type": "journal",
+     "is_core": true
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Yu Liu"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Xinyuan Wu"
+     }
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W4382358731"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7255098531",
+   "doi": "https://doi.org/10.5281/zenodo.25768076",
+   "display_name": "Vers une civilisation de type 1 : indice de 190 pays, scénarios énergétiques, limite de chaleur et feuille de route",
+   "type": "preprint",
+   "publication_date": "2026-12-29",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+     "issn": null,
+     "type": "repository",
+     "is_core": false
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Karim Adamini El Ghouili"
+     }
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W4382358731"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7254831393",
+   "doi": "https://doi.org/10.65294/txhx7448",
+   "display_name": "Sci. Proc. SRI GPOGC. Volume 26, Number 2, 2026",
+   "type": "article",
+   "publication_date": "2026-12-26",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Journal of SRI “Geotechnological Problems of Oil Gas and Chemistry” of ASOIU",
+     "issn": [
+      "2218-5054"
+     ],
+     "type": "journal",
+     "is_core": false
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "H. Kh. Malikov"
+     }
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W4382358731"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7165187114",
+   "doi": "https://doi.org/10.5194/acp-26-18195-2026",
+   "display_name": "Technical note: Evaluation of conceptual predator-prey models for the quantitative modeling of precipitating open-cell stratocumulus via feature-based Bayesian inversion of a suite of large eddy simulations",
+   "type": "article",
+   "publication_date": "2026-12-22",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Atmospheric chemistry and physics",
+     "issn": [
+      "1680-7316",
+      "1680-7324"
+     ],
+     "type": "journal",
+     "is_core": true
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Rebecca Gjini"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Matthias Morzfeld"
+     }
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W3044698812"
+   ]
+  }
+ ]
+}
