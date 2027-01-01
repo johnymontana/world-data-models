@@ -30,7 +30,8 @@ knowledge/entries/**.json
 - **Relationships.** Named after the fields: `SUPPORTED_BY` (with `locator` and
   `evidence_basis`), `ABOUT`, `UPDATES`, `CONTRASTS_WITH`, `SUPPORTS`,
   `DESCRIBED_IN`, `IN_FAMILY`, `TAKES`, `COMPUTES`, `IN_SET`, `SUCCEEDS`,
-  `PROVIDES`, `IS_VERSION_OF`, `IS_PREPRINT_OF`, `SUPERSEDES`.
+  `PROVIDES`, `IS_VERSION_OF`, `IS_PREPRINT_OF`, `SUPERSEDES`, and from an
+  experiment `ADDRESSES`, `USES` (models, scenarios and datasets alike) and `SHOWS`.
 
 ## For the importers
 

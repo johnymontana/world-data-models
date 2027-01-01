@@ -32,6 +32,9 @@
 		},
 		{
 			"$ref": "#/$defs/OpenQuestion"
+		},
+		{
+			"$ref": "#/$defs/Experiment"
 		}
 	],
 	"$defs": {
@@ -978,6 +981,100 @@
 				},
 				"placeholder": {
 					"const": true
+				}
+			}
+		},
+		"Experiment": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"format",
+				"type",
+				"id",
+				"name",
+				"summary",
+				"addresses",
+				"uses_models",
+				"shows",
+				"leaves_out"
+			],
+			"properties": {
+				"format": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 1
+				},
+				"type": {
+					"const": "Experiment"
+				},
+				"id": {
+					"type": "string",
+					"pattern": "^(?=.{2,80}$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+				},
+				"name": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 200
+				},
+				"summary": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 800
+				},
+				"addresses": {
+					"type": "string",
+					"pattern": "^(?=.{2,80}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+					"description": "id of: OpenQuestion"
+				},
+				"uses_models": {
+					"type": "array",
+					"minItems": 1,
+					"uniqueItems": true,
+					"items": {
+						"type": "string",
+						"pattern": "^(?=.{2,80}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+						"description": "id of: Model"
+					}
+				},
+				"uses_scenarios": {
+					"type": "array",
+					"minItems": 1,
+					"uniqueItems": true,
+					"items": {
+						"type": "string",
+						"pattern": "^(?=.{2,80}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+						"description": "id of: Scenario"
+					}
+				},
+				"uses_datasets": {
+					"type": "array",
+					"minItems": 1,
+					"uniqueItems": true,
+					"items": {
+						"type": "string",
+						"pattern": "^(?=.{2,80}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+						"description": "id of: Dataset"
+					}
+				},
+				"shows": {
+					"type": "array",
+					"minItems": 1,
+					"uniqueItems": true,
+					"items": {
+						"type": "string",
+						"pattern": "^(?=.{2,80}$)[a-z0-9]+(?:-[a-z0-9]+)*$",
+						"description": "id of: Claim"
+					}
+				},
+				"leaves_out": {
+					"type": "array",
+					"minItems": 1,
+					"maxItems": 20,
+					"items": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 300
+					}
 				}
 			}
 		}

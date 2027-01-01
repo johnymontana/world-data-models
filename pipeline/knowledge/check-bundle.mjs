@@ -78,5 +78,11 @@ check('an assessed value comes with the evidence beside it', () => {
 	expect(beside.length > 0 && found.map((row) => row.claim).join() === beside.sort().join() && found[0].value.startsWith('3 °C'), JSON.stringify(found));
 	return found.map((row) => `${row.claim} ${row.rel}`).join(', ');
 });
+check('every experiment reaches its question, a model and the sources of its claims', () => {
+	const found = rows('MATCH (e:Experiment)-[:ADDRESSES]->(:OpenQuestion) MATCH (e)-[:USES]->(:Model) MATCH (e)-[:SHOWS]->(c:Claim)-[:SUPPORTED_BY]->(:Source) RETURN e.key AS key, count(DISTINCT c) AS claims ORDER BY key');
+	const experiments = entries.filter((entry) => entry.type === 'Experiment');
+	expect(experiments.length > 0 && found.map((row) => `${row.key} ${row.claims}`).join() === experiments.map((entry) => `${entry.id} ${entry.shows.length}`).sort().join(), JSON.stringify(found));
+	return `${found.length} experiments`;
+});
 db.free();
 process.exitCode = failed ? 1 : 0;
