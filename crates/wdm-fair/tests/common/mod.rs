@@ -169,6 +169,11 @@ fn read(path: &Path) -> String {
     std::fs::read_to_string(path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()))
 }
 
+/// The text of a file of the scenario pack.
+pub fn pack_text(name: &str) -> String {
+    read(&repo().join("packs/scenarios").join(name))
+}
+
 /// The calibrated ensemble from the scenario pack.
 pub fn load_ensemble() -> Ensemble {
     let pack = repo().join("packs/scenarios");
@@ -294,8 +299,9 @@ pub struct Worst {
 }
 
 impl Errors {
-    /// Compare two slices element by element. Two NaNs agree; a NaN and a
-    /// number do not.
+    /// Compare two slices element by element. Two NaNs agree, and so do equal
+    /// infinities; otherwise a NaN or an infinity on either side is an
+    /// infinite error.
     pub fn compare(&mut self, variable: &str, context: &str, got: &[f64], want: &[f64]) {
         assert_eq!(got.len(), want.len(), "{variable}: length");
         let entry = self.worst.entry(variable.to_string()).or_default();
@@ -307,7 +313,7 @@ impl Errors {
             if a == b || (a.is_nan() && b.is_nan()) {
                 continue;
             }
-            let (relative, scaled) = if a.is_nan() || b.is_nan() {
+            let (relative, scaled) = if !a.is_finite() || !b.is_finite() {
                 (f64::INFINITY, f64::INFINITY)
             } else {
                 let difference = (a - b).abs();
