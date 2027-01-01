@@ -1,0 +1,202 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readFileSync, readdirSync } from 'node:fs';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { ALWAYS, PATHS, checkBranch, chooseWorkflows, pathPattern, startChecks } from '../start-checks.mjs';
+
+const workflows = new URL('../../../.github/workflows/', import.meta.url);
+const read = (name) => readFileSync(new URL(name, workflows), 'utf8');
+const script = fileURLToPath(new URL('../start-checks.mjs', import.meta.url));
+
+/** The lines under `key:` at this indentation, without comments and blank lines; null if the key is not there. */
+function block(text, key, indent = 0) {
+  const lines = text.split('\n').filter((line) => line.trim() && !line.trim().startsWith('#'));
+  const start = lines.findIndex((line) => new RegExp(`^ {${indent}}${key}:`).test(line));
+  if (start < 0) return null;
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((line) => line.search(/\S/) <= indent);
+  return (end < 0 ? rest : rest.slice(0, end)).join('\n');
+}
+
+/** The `pull_request` paths of a workflow file; null if it has none. */
+function pullRequestPaths(name) {
+  const paths = block(block(block(read(name), 'on') ?? '', 'pull_request', 2) ?? '', 'paths', 4);
+  return paths?.split('\n').map((line) => {
+    const item = /^ +- (?:'([^']+)'|([^\s'"#]+))$/.exec(line);
+    assert.ok(item, `${name}: cannot read the path ${line}`);
+    return item[1] ?? item[2];
+  }) ?? null;
+}
+
+/** The steps of a job, each as its text from the dash on. */
+const steps = (job) => block(job, 'steps', 4).split(/^ {6}- /m).slice(1);
+
+/** `gh` stand-in: answers the comparison and records the workflows started. */
+function fakeGh(changed, { refuse } = {}) {
+  const calls = [];
+  const exec = async (args) => {
+    calls.push(args);
+    if (refuse && args.includes(refuse)) throw new Error('refused');
+    return args[0] === 'api' ? JSON.stringify(changed) : '';
+  };
+  return { calls, exec, started: () => calls.filter(([command]) => command === 'workflow').map((args) => args[2]) };
+}
+
+const start = (exec, extra) => startChecks({ branch: 'automation/observations-refresh', repository: 'owner/repo', exec, log() {}, ...extra });
+
+test('the branch names automation uses are accepted', () => {
+  for (const branch of ['automation/observations-refresh', 'automation/rebuild-ar6-budgets', 'intake/forster-2025']) assert.equal(checkBranch(branch), branch);
+});
+
+test('any other branch name is refused, before gh is called', async () => {
+  const refused = [
+    'main', 'refs/heads/main', '', undefined, 'claude/topic', 'automation', 'automation/', 'intake/', 'xintake/a', 'Automation/a',
+    'automation/a b', 'automation/a\n', 'automation/a\nmain', '\nintake/a', "intake/a'b", 'intake/a"b', 'intake/`id`', 'intake/$(id)', 'intake/a;b',
+    '-automation/a', '--ref', 'automation/-a', 'intake/a-', 'intake/a/b', 'intake/../main', 'intake/a..b', 'intake/a?x=1', `intake/${'a'.repeat(101)}`
+  ];
+  for (const branch of refused) {
+    const { calls, exec } = fakeGh([]);
+    await assert.rejects(start(exec, { branch }), /Not a branch that automation uses/, JSON.stringify(branch));
+    assert.equal(calls.length, 0);
+  }
+});
+
+test('the command refuses a wrong name and a missing one with exit code 1', () => {
+  for (const args of [['main'], [''], ['--help'], [], ['intake/a', 'intake/b']]) {
+    // No PATH, so gh could not be reached even if the name were let through.
+    const { status, stderr } = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', env: { PATH: '', GITHUB_REPOSITORY: 'owner/repo' } });
+    assert.equal(status, 1);
+    assert.match(stderr, /Not a branch that automation uses|Usage:/);
+  }
+});
+
+test('the workflows follow from the files', () => {
+  const entry = 'knowledge/entries/sources/forster-2025.json';
+  const data = 'packs/observations/data/co2.csv';
+  assert.deepEqual(chooseWorkflows([entry, 'app/static/packs/knowledge/manifest.json', 'app/static/bundles/knowledge.rl']), ['ci.yml', 'knowledge.yml', 'intake-checks.yml']);
+  assert.deepEqual(chooseWorkflows([data]), ['ci.yml']);
+  // What the weekly refresh commits: the manifest changes with the data, and knowledge entries are checked against manifests.
+  assert.deepEqual(chooseWorkflows([data, 'packs/observations/manifest.json']), ['ci.yml', 'knowledge.yml']);
+  assert.deepEqual(chooseWorkflows([data, entry, 'pipeline/watch/watchlist.json']), ['ci.yml', 'knowledge.yml', 'intake-checks.yml', 'watch-tests.yml']);
+  assert.deepEqual(chooseWorkflows(['docs/PLAN.md']), ['ci.yml']);
+  assert.deepEqual(chooseWorkflows([]), ['ci.yml']);
+});
+
+test('path filters match as in a workflow file', () => {
+  const matches = (filter, file) => pathPattern(filter).test(file);
+  assert.ok(matches('knowledge/**', 'knowledge/a/b.json'));
+  assert.ok(!matches('knowledge/**', 'pipeline/knowledge/a.mjs'));
+  assert.ok(matches('packs/*/manifest.json', 'packs/a/manifest.json'));
+  assert.ok(!matches('packs/*/manifest.json', 'packs/a/b/manifest.json'));
+  assert.ok(!matches('packs/*/manifest.json', 'app/static/packs/a/manifest.json'));
+  assert.ok(matches('app/static/bundles/knowledge.*', 'app/static/bundles/knowledge.rl'));
+  assert.ok(!matches('app/static/bundles/knowledge.*', 'app/static/bundles/knowledge-rl'));
+  // Examples from GitHub's filter pattern cheat sheet: a `**` directory also stands for none.
+  for (const [filter, ...files] of [
+    ['**/README.md', 'README.md', 'js/README.md'],
+    ['**/docs/**', 'docs/hello.md', 'dir/docs/my-file.txt', 'space/docs/plan/space.doc'],
+    ['docs/**/*.md', 'docs/README.md', 'docs/mona/hello-world.md', 'docs/a/markdown/file.md'],
+    ['**.js', 'index.js', 'src/js/app.js']
+  ]) for (const file of files) assert.ok(matches(filter, file), `${filter} matches ${file}`);
+  assert.ok(!matches('**/README.md', 'OLD-README.md'));
+  assert.ok(!matches('**/docs/**', 'mydocs/a.md'));
+  assert.ok(!matches('docs/**/*.md', 'docs.md'));
+  for (const filter of ['!docs/**', 'a?.md', '[ab].md', 'a+']) assert.throws(() => pathPattern(filter), /not supported/);
+});
+
+test('gh gets one comparison and one start per workflow, as argument lists', async () => {
+  const { calls, exec } = fakeGh([['packs/observations/data/co2.csv'], ['packs/observations/manifest.json']]);
+  assert.deepEqual(await start(exec), ['ci.yml', 'knowledge.yml']);
+  // The filter as a whole: without `previous_filename` a renamed file would lose its old name unnoticed.
+  assert.deepEqual(calls[0], [
+    'api', '--method', 'GET', 'repos/owner/repo/compare/main...automation/observations-refresh?per_page=1',
+    '--jq', '[.files[] | [.filename, .previous_filename // empty]]'
+  ]);
+  assert.deepEqual(calls.slice(1), ['ci.yml', 'knowledge.yml'].map((name) => ['workflow', 'run', name, '--repo', 'owner/repo', '--ref', 'automation/observations-refresh']));
+  await assert.rejects(start(exec, { repository: 'owner' }), /GITHUB_REPOSITORY/);
+});
+
+test('a renamed file counts under its old name too', async () => {
+  const { exec, started } = fakeGh([['docs/old-entry.json', 'knowledge/entries/old-entry.json']]);
+  await start(exec);
+  assert.deepEqual(started(), ['ci.yml', 'knowledge.yml', 'intake-checks.yml']);
+});
+
+test('a comparison at the limit of GitHub starts every workflow', async () => {
+  const files = (count) => Array.from({ length: count }, (_, i) => [`docs/${i}.md`]);
+  const full = fakeGh(files(300));
+  await start(full.exec);
+  assert.deepEqual(full.started(), [ALWAYS, ...Object.keys(PATHS)]);
+  const below = fakeGh(files(299));
+  await start(below.exec);
+  assert.deepEqual(below.started(), [ALWAYS]);
+});
+
+test('a workflow that does not start fails the call and does not stop the others', async () => {
+  const { exec, started } = fakeGh([['knowledge/README.md']], { refuse: 'ci.yml' });
+  await assert.rejects(start(exec), /Not started on automation\/observations-refresh: ci\.yml$/);
+  assert.deepEqual(started(), ['ci.yml', 'knowledge.yml', 'intake-checks.yml']);
+});
+
+for (const [name, paths] of Object.entries(PATHS)) {
+  test(`the copied paths of ${name} equal those in the workflow file`, () => assert.deepEqual(paths, pullRequestPaths(name)));
+}
+
+test('every workflow that checks pull requests is started here, or is a known exception', () => {
+  // The refresh job of observations.yml runs that workflow's checks on the new pack before it pushes: tested below.
+  const exceptions = ['observations.yml'];
+  const checking = readdirSync(workflows).filter((name) => /\.ya?ml$/.test(name) && /^ {2}pull_request:/m.test(read(name)));
+  assert.deepEqual(checking.sort(), [ALWAYS, ...Object.keys(PATHS), ...exceptions].sort(), 'add the new workflow to PATHS in start-checks.mjs and to docs/architecture/automation.md');
+});
+
+test('every workflow started here can be started, and ci.yml still runs on each pull request and push to main', () => {
+  for (const name of [ALWAYS, ...Object.keys(PATHS)]) assert.notEqual(block(block(read(name), 'on'), 'workflow_dispatch', 2), null, name);
+  const triggers = block(read(ALWAYS), 'on');
+  assert.equal(block(triggers, 'pull_request', 2), '', 'no filter');
+  assert.equal(block(triggers, 'push', 2), '    branches: [main]');
+});
+
+test('only the job that starts the checks may write to actions', () => {
+  const text = read('observations.yml');
+  const jobs = block(text, 'jobs');
+  assert.equal(block(text, 'permissions'), '  contents: read');
+  assert.equal(block(block(jobs, 'start-checks', 2), 'permissions', 4), '      contents: read\n      actions: write');
+  assert.equal(text.match(/actions: write/g).length, 1);
+});
+
+test('observations.yml starts the checks of the branch it pushed', () => {
+  const jobs = block(read('observations.yml'), 'jobs');
+  const refresh = block(jobs, 'refresh', 2);
+  assert.match(block(refresh, 'outputs', 4), /^ {6}pushed: \$\{\{ steps\.propose\.outputs\.pushed \}\}(?: #.*)?$/);
+  const proposing = steps(refresh).filter((step) => /^ {8}id: propose$/m.test(step));
+  assert.equal(proposing.length, 1);
+  // Right after the push, so that the output is set even if the pull request then fails.
+  assert.match(proposing[0], /^ {10}git push .*"\$BRANCH"\n {10}echo "pushed=\$BRANCH" >> "\$GITHUB_OUTPUT"$/m);
+
+  const starting = block(jobs, 'start-checks', 2);
+  assert.match(starting, /^ {4}needs: refresh$/m);
+  assert.deepEqual(starting.match(/^ {4}if: .*$/gm), ["    if: ${{ !cancelled() && needs.refresh.outputs.pushed != '' }}"]);
+  assert.match(starting, /^ {10}ref: main$/m);
+  assert.equal(steps(starting).at(-1), [
+    'run: node pipeline/github/start-checks.mjs "$BRANCH"',
+    '        env:',
+    '          GH_TOKEN: ${{ github.token }}',
+    '          BRANCH: ${{ needs.refresh.outputs.pushed }}'
+  ].join('\n'));
+});
+
+test('observations.yml runs every command of its self-test on the new pack before it proposes it', () => {
+  const jobs = block(read('observations.yml'), 'jobs');
+  const refresh = steps(block(jobs, 'refresh', 2));
+  const mirrored = refresh.findIndex((step) => /^ {8}id: mirror$/m.test(step));
+  const proposed = refresh.findIndex((step) => /^ {8}id: propose$/m.test(step));
+  assert.ok(mirrored >= 0 && proposed > mirrored);
+  const between = refresh.slice(mirrored + 1, proposed);
+  const checks = steps(block(jobs, 'self-test', 2)).flatMap((step) => /^run: (.*)$/m.exec(step)?.[1] ?? []);
+  assert.equal(checks.length, 2);
+  for (const check of checks) {
+    // A name and the command, and nothing that could skip it or let it fail.
+    assert.ok(between.some((step) => /^name: .*\n {8}run: (.*)\n?$/.exec(step)?.[1] === check), `not run before proposing: ${check}`);
+  }
+});

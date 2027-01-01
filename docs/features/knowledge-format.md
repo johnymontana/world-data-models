@@ -82,9 +82,9 @@ names the same files in the owner's report.
 The impact report counts a value as changed when its baseline, period or
 conditions change, since the same number then says something else.
 
-Automation that pushes a branch starts the checks itself, with
-`gh workflow run knowledge.yml --ref <branch>`, because a pull request opened
-with a workflow's own token does not trigger them.
+Automation that pushes a branch starts the checks itself, with one shared script,
+because a pull request opened with a workflow's own token does not trigger them:
+[architecture/automation.md](../architecture/automation.md).
 
 Text in entries is refused if it holds markup, and `impactMarkdown` escapes
 what is left, so text from a paper cannot become a link or a mention in a pull

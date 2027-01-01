@@ -1,8 +1,8 @@
 name: Knowledge
 
 # Checks the knowledge entries, their rules and the files built from them.
-# `workflow_dispatch` lets other workflows start it on their own branch: a pull
-# request opened with a workflow's own token does not trigger `pull_request`.
+# `workflow_dispatch` lets other workflows start it on their own branch:
+# docs/architecture/automation.md.
 on:
   pull_request:
     paths: &paths
