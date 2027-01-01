@@ -2,7 +2,8 @@
 
 An in-browser climate lab with no backend. Read [docs/PLAN.md](docs/PLAN.md)
 before any substantial change: it is the specification, and section 11 records
-decisions that are already made.
+decisions that are already made. [docs/HANDOFF.md](docs/HANDOFF.md) says where
+the work stands and how it is organised.
 
 ## Layout
 
@@ -108,3 +109,12 @@ npm run spike:globe-field
   you touched.
 - Write measured numbers with what they were measured on, and keep measured
   apart from quoted.
+- An issue is the brief for its change. Write "Closes #N" only if every success
+  criterion is met that does not need the owner, and name those that do.
+- A question for the owner goes into the index, issue #164, with the assumption
+  used until it is answered.
+- Bring a pushed branch up to date by merging main, never by rebasing. Rebuild
+  generated files with their builder; never merge them by hand.
+- Pull requests on `intake/...` and `automation/...` branches are the owner's to
+  review and merge.
+- What a review leaves open becomes a follow-up issue.

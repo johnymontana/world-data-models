@@ -12,6 +12,7 @@ validated against the Python reference and running in the app, and a warming
 pattern drawn on a globe.
 
 - [Build plan](docs/PLAN.md)
+- [Handoff](docs/HANDOFF.md): where the work stands, how it is organised and what comes next
 - [The app](app/README.md): how to run, build and test it
 - [App foundation](docs/architecture/app-foundation.md): the contracts feature branches follow
 - [The FaIR model crate](crates/wdm-fair/README.md) and [how it is validated](validation/fair/README.md)
