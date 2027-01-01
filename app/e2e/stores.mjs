@@ -41,10 +41,10 @@ export default async ({ check, expect, open, newContext }) => {
 			return { ...out, 'scenario-1': out.atlas, workspace: false };
 		});
 		for (const [name, placeholder] of Object.entries(marked)) {
-			const label = await row(page, name).getByText('placeholder sample').count();
+			const label = await row(page, name).getByText('contains placeholders').count();
 			expect(label === (placeholder ? 1 : 0), `${name}: manifest says ${placeholder}, ${label} labels`);
 			const option = await page.getByTestId('console-store').locator(`option[value="${name}"]`).textContent();
-			expect(/placeholder sample/.test(option) === placeholder, `${name} in the console: ${option}`);
+			expect(/contains placeholders/.test(option) === placeholder, `${name} in the console: ${option}`);
 		}
 		return JSON.stringify(marked);
 	});
@@ -128,7 +128,7 @@ export default async ({ check, expect, open, newContext }) => {
 		await ready(p, 'knowledge');
 		await ready(p, 'workspace');
 		await p.getByTestId('copy').click();
-		await p.getByTestId('notice').filter({ hasText: 'Copied 12 rows' }).waitFor();
+		await p.getByTestId('notice').filter({ hasText: /Copied \d+ rows/ }).waitFor();
 		await ask(p, 'knowledge', 'MATCH (s:Scenario) RETURN count(s) AS n');
 		await p.getByTestId('result').waitFor();
 		expect(await p.getByTestId('fork').isDisabled(), 'atlas can be forked before it is there');

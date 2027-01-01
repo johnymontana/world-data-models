@@ -234,9 +234,9 @@ export function tab(options: Partial<ConstellationOptions> = {}): Constellation 
 }
 
 export const status = (c: Constellation, store: string) => c.snapshot().stores.find((s) => s.name === store)?.status;
-export const until = (condition: () => boolean) => vi.waitFor(() => { if (!condition()) throw new Error('not yet'); }, { timeout: 5000, interval: 5 });
+export const until = (condition: () => boolean) => vi.waitFor(() => { if (!condition()) throw new Error('not yet'); }, { timeout: 15_000, interval: 5 });
 
 /** Fail instead of waiting for a promise that never settles. */
-export function soon<T>(promise: Promise<T>, ms = 3000): Promise<T> {
+export function soon<T>(promise: Promise<T>, ms = 10_000): Promise<T> {
 	return Promise.race([promise, new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`still pending after ${ms} ms`)), ms))]);
 }

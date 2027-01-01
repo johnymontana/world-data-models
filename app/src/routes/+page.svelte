@@ -155,8 +155,8 @@
 		<h1>Stores</h1>
 		<p>
 			Every graph database this tab runs, each inside a worker. Nothing leaves the browser: the engine, the data packs
-			and the queries are all served from this site and run here. A store marked as a placeholder sample holds
-			small hand-made or partial content, not the finished reference data.
+			and the queries are all served from this site and run here. Where a store is said to contain
+			placeholders, the manifest of its data pack marks some or all of its content as provisional.
 		</p>
 		<p class="status" role="status" data-testid="boot-status">
 			{booted ? 'Runtime ready.' : 'Starting the runtime…'}
@@ -184,7 +184,7 @@
 						<tr data-store={store.name} data-status={store.status}>
 							<th scope="row">
 								{store.name}
-								{#if store.placeholder}<span class="badge placeholder">placeholder sample</span>{/if}
+								{#if store.placeholder}<span class="badge placeholder">contains placeholders</span>{/if}
 							</th>
 							<td>{store.kind}</td>
 							<td>{store.worker}</td>
@@ -292,7 +292,7 @@
 				Store
 				<select bind:value={consoleStore} data-testid="console-store">
 					{#each view.stores as store (store.name)}
-						<option value={store.name}>{store.name}{store.placeholder ? ' (placeholder sample)' : ''}</option>
+						<option value={store.name}>{store.name}{store.placeholder ? ' (contains placeholders)' : ''}</option>
 					{/each}
 				</select>
 			</label>

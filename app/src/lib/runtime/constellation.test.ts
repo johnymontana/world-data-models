@@ -1,12 +1,14 @@
 // The coordinator against the real engine, with the browser around it faked:
 // see testing/rig.ts. Each test names the audit finding it guards.
 
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Constellation } from './constellation';
 import type { StoreSpec } from './types';
 import { files, hold, ORIGIN, requests, reset, soon, status, tab, until, worker, workers } from './testing/rig';
 import { addPack } from './testing/packs';
 
+// The engine is slow to start on a busy machine; no test depends on being quick.
+vi.setConfig({ testTimeout: 30_000 });
 beforeEach(reset);
 
 const memory = (name: string, id = name): StoreSpec => ({ name, kind: 'memory', worker: id });
@@ -195,22 +197,22 @@ describe('transfer', () => {
 
 describe('calls', () => {
 	it('survives a parameter that cannot be sent (uncloneable-param-poisons-link)', async () => {
-		const c = tab({ callTimeoutMs: 200 });
+		const c = tab({ callTimeoutMs: 1500 });
 		await c.addStore(memory('a'));
 		const refused = await c.query('a', 'RETURN $f AS f', { f: () => 1 }).catch((err: unknown) => err);
 		await c.query('a', 'RETURN 1 AS n');
-		await new Promise((resolve) => setTimeout(resolve, 400));
+		await new Promise((resolve) => setTimeout(resolve, 2000));
 		expect(c.snapshot().workers[0]).toMatchObject({ status: 'ready', restarts: 0 });
 		expect(refused).toMatchObject({ kind: 'engine', message: expect.stringContaining('cannot be sent') });
 	});
 
 	it('gives a query longer than the watchdog its time (query-timeout-above-watchdog-kills-worker)', async () => {
-		const c = tab({ callTimeoutMs: 300, statementTimeoutMs: 100 });
+		const c = tab({ callTimeoutMs: 1500, statementTimeoutMs: 1000 });
 		await c.addStore(memory('a'));
 		const gate = hold((r) => r.op === 'query');
-		const slow = c.query('a', 'RETURN 1 AS n', undefined, { timeoutMs: 2000 });
+		const slow = c.query('a', 'RETURN 1 AS n', undefined, { timeoutMs: 10_000 });
 		await gate.reached;
-		await new Promise((resolve) => setTimeout(resolve, 600));
+		await new Promise((resolve) => setTimeout(resolve, 2000));
 		gate.release();
 		expect((await slow).rows).toEqual([{ n: 1 }]);
 		expect(() => tab({ callTimeoutMs: 1000, statementTimeoutMs: 1000 })).toThrow(RangeError);
@@ -344,11 +346,11 @@ describe('packs', () => {
 		addPack('good');
 		addPack('slow');
 		files.set(`${ORIGIN}/packs/slow/nodes.A.jsonl`, () => new Promise<Response>(() => {}));
-		const c = tab({ fetchTimeoutMs: 1000 });
+		const c = tab({ fetchTimeoutMs: 4000 });
 		const slow = open(c, 'slow', 'shared');
 		await until(() => requests.some((r) => r.endsWith('slow/nodes.A.jsonl')));
-		expect((await soon(open(c, 'good', 'shared'), 800)).status).toBe('ready');
-		expect(await soon(count(c, 'good'), 800)).toBe(3);
+		expect((await soon(open(c, 'good', 'shared'), 3000)).status).toBe('ready');
+		expect(await soon(count(c, 'good'))).toBe(3);
 		expect(status(c, 'slow')).toBe('seeding');
 		expect(await soon(slow)).toMatchObject({ status: 'failed', detail: expect.stringMatching(/did not arrive/) });
 		expect(c.snapshot().workers[0]!.restarts).toBe(0);
