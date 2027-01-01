@@ -1,0 +1,123 @@
+import { readFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+import { cumulative, emittedBetween, exceededIn, fairEdits, memberPeaks, nonCo2Species, pathway, remainingBudget, RESIDUAL, runsOutAt, sum, tcrePeak, warmingFrom } from './budget';
+import { parseBudgets, parseCsv, parseGlobal, parseWarming, type GlobalYear } from './packs';
+
+const pack = (path: string) => readFileSync(new URL(`../../../../packs/${path}`, import.meta.url), 'utf8');
+const budgets = parseBudgets(pack('ar6-budgets/budgets.json'));
+const history = parseGlobal(pack('emissions-history/global.csv'));
+const warming = parseWarming(pack('emissions-history/warming.csv'));
+
+/** 10 Gt a year, 8 fossil and 2 land use, except 4 + 1 in 2026. */
+const made: GlobalYear[] = [2020, 2021, 2022, 2023, 2024, 2025, 2026].map((year) => ({
+	year,
+	fossil: year === 2026 ? 4 : 8,
+	landUse: year === 2026 ? 1 : 2,
+	total: year === 2026 ? 5 : 10,
+	projected: year === 2026
+}));
+
+test('the pack holds AR6 Table SPM.2, written out here from the report', () => {
+	expect(budgets.likelihoods).toEqual([17, 33, 50, 67, 83]);
+	expect(budgets.ar6.from).toBe(2020);
+	expect(budgets.ar6.budgets).toEqual({ '1.5': [900, 650, 500, 400, 300], '1.7': [1450, 1050, 850, 700, 550], '2.0': [2300, 1700, 1350, 1150, 900] });
+	expect(budgets.tcre).toEqual({ best: 0.45, low: 0.27, high: 0.63 });
+});
+
+test('what is left is the assessed budget minus the emissions of the years since', () => {
+	expect(emittedBetween(made, 2020, 2022)).toBe(30);
+	expect(remainingBudget(budgets.ar6, '1.5', 50, made, 2020)).toBe(500);
+	expect(remainingBudget(budgets.ar6, '1.5', 50, made, 2027)).toBe(500 - 65);
+	expect(remainingBudget(budgets.update, '1.5', 83, made, 2027)).toBe(30 - 5);
+	expect(() => remainingBudget(budgets.ar6, '1.5', 60, made, 2027)).toThrow(/60 %/);
+	expect(() => remainingBudget(budgets.ar6, '1.5', 50, made, 2029)).toThrow(/2020–2028/);
+});
+
+test('the AR6 budget carried to 2027 is within 7 GtCO2 of the Global Carbon Budget’s own, rounded, figure', () => {
+	// Theirs takes off the CO2 absorbed by cement, about 0.7 GtCO2 in each of six years, and is rounded to 5 GtC.
+	for (const limit of ['1.5', '1.7', '2.0'] as const) {
+		expect(Math.abs(remainingBudget(budgets.ar6, limit, 50, history, 2027) - budgets.gcb.ar6[limit])).toBeLessThan(7);
+	}
+});
+
+test('the historical total is inside the AR6 likely range for 1850–2019', () => {
+	expect(Math.abs(emittedBetween(history, 1850, 2019) - 2390)).toBeLessThan(240);
+});
+
+test('the year a budget runs out', () => {
+	expect(runsOutAt(100, 40, 2027)).toBe(2029.5);
+	expect(runsOutAt(0, 40, 2027)).toBeNull();
+	expect(runsOutAt(-5, 40, 2027)).toBeNull();
+	expect(runsOutAt(5, 0, 2027)).toBe(Infinity);
+});
+
+test('a linear pathway falls by equal steps to zero', () => {
+	const { years, values } = pathway(40, { shape: 'linear', cutsFrom: 2027, netZero: 2030 }, 2027, 2032);
+	expect(years).toEqual([2027, 2028, 2029, 2030, 2031, 2032]);
+	// Four steps of 10 from 40 in 2026.
+	values.forEach((v, i) => expect(v).toBeCloseTo([30, 20, 10, 0, 0, 0][i]!, 12));
+});
+
+test('a delay holds emissions until the cuts start', () => {
+	const { values } = pathway(40, { shape: 'linear', cutsFrom: 2029, netZero: 2030 }, 2027, 2031);
+	expect(values).toEqual([40, 40, 20, 0, 0]);
+	expect(() => pathway(40, { shape: 'linear', cutsFrom: 2030, netZero: 2030 }, 2027, 2031)).toThrow(/before net zero/);
+});
+
+test('an exponential pathway falls by the same share each year, to the residual', () => {
+	const { values } = pathway(40, { shape: 'exponential', cutsFrom: 2027, netZero: 2050 }, 2027, 2050);
+	const ratio = RESIDUAL ** (1 / 24);
+	expect(values[0]! / 40).toBeCloseTo(ratio, 12);
+	expect(values[22]! / values[21]!).toBeCloseTo(ratio, 12);
+	expect(values[22]! * ratio).toBeCloseTo(40 * RESIDUAL, 12);
+	expect(values[23]).toBe(0);
+});
+
+test('cumulative totals, and the year they pass the budget', () => {
+	expect(cumulative([3, 2, 1])).toEqual([3, 5, 6]);
+	expect(exceededIn([2027, 2028, 2029], [3, 2, 1], 4)).toBe(2028);
+	expect(exceededIn([2027, 2028, 2029], [3, 2, 1], 5)).toBe(2029);
+	expect(exceededIn([2027, 2028, 2029], [3, 2, 1], 6)).toBeNull();
+	expect(exceededIn([2027], [3], -1)).toBe(2027);
+});
+
+test('TCRE turns CO2 into warming', () => {
+	expect(warmingFrom(2000, { best: 0.45, low: 0.27, high: 0.63 })).toEqual({ best: 0.9, low: 0.54, high: 1.26 });
+	// 10/2 for the rest of 2025, 5 for 2026, 90 to come: 100 Gt.
+	const peak = tcrePeak({ year: 2025, mean: 1.4 }, made, [60, 30], budgets.tcre);
+	expect(peak.co2).toBe(100);
+	expect(peak.best).toBeCloseTo(1.445, 12);
+	expect(peak.low).toBeCloseTo(1.427, 12);
+	expect(peak.high).toBeCloseTo(1.463, 12);
+});
+
+test('the record used for warming so far matches the assessment’s rounded headline for 2025', () => {
+	expect(warming.at(-1)).toEqual({ year: 2025, mean: 1.38 });
+});
+
+test('FaIR gets the record from 2022, then the pathway split like the last year', () => {
+	const future = { years: [2027, 2028], values: [4, 2] };
+	const [fossil, land] = fairEdits(made, future, 2030);
+	expect(fossil).toMatchObject({ kind: 'replace', species: 'CO2 FFI', from: 2022 });
+	expect(land).toMatchObject({ kind: 'replace', species: 'CO2 AFOLU', from: 2022 });
+	if (fossil!.kind !== 'replace' || land!.kind !== 'replace') throw new Error('not a replacement');
+	expect(fossil!.values).toEqual([8, 8, 8, 8, 4, 3.2, 1.6, 0, 0]);
+	expect(sum(land!.values)).toBeCloseTo(4 * 2 + 1 + 6 * 0.2, 12);
+	expect(() => fairEdits(made, { years: [2028], values: [1] }, 2030)).toThrow(/follow on/);
+});
+
+test('each member’s own peak', () => {
+	const members = Float64Array.from([0, 1, 3, 2, 0, 4, 1, 9]);
+	expect([...memberPeaks(members, [2025, 2026, 2027, 2028], 2026, 2027)]).toEqual([3, 4]);
+	expect(() => memberPeaks(members, [2025, 2026, 2027, 2028], 2026, 2029)).toThrow(/not within/);
+});
+
+test('non-CO2 species leave out CO2, natural forcing and precursors without a forcing of their own', () => {
+	expect(nonCo2Species(['CO2 FFI', 'CO2', 'CH4', 'CO', 'Solar', 'Volcanic', 'Ozone', 'Equivalent effective stratospheric chlorine'])).toEqual(['CH4', 'Ozone']);
+});
+
+test('CSV rows are read by column name, and a broken row is refused', () => {
+	expect(parseCsv('a,b\n1,\n2,x\n')).toEqual([{ a: '1', b: '' }, { a: '2', b: 'x' }]);
+	expect(() => parseCsv('a,b\n1\n')).toThrow(/row 2/);
+	expect(() => parseCsv('a\n"1"\n')).toThrow(/quoted/);
+});
