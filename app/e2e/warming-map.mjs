@@ -625,7 +625,16 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		const both = await page.getByTestId('provenance').textContent();
 		expect(disk.manifest.sources.every((s) => !s.model || both.includes(`${s.model}, ${s.experiment}, ${s.variable}`)), 'a source of the percentages is not named');
 		await choose(page, 'tas', 'annual');
-		const id = await page.getByTestId('run-id').textContent();
+		// A temporary id can be visible while this tab waits for the workspace.
+		const savedId = async () => {
+			const saved = await page.waitForFunction(async () => {
+				const { available, runs } = await globalThis.__wdm.globe.runs.list();
+				const id = document.querySelector('[data-testid=run-id]')?.textContent;
+				return available && runs.some((r) => r.id === id && r.stored) && id;
+			});
+			return saved.jsonValue();
+		};
+		const id = await savedId();
 		const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('csv').click()]);
 		const { rows } = parseCsv(readFileSync(await download.path(), 'utf8'));
 		expect(rows.every((r) => r.fair_run === id && r.basis.includes('SSP2-4.5')), JSON.stringify(rows[0]));
@@ -634,7 +643,9 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		// The same inputs are the same run: a reload finds it instead of recording another.
 		await page.reload();
 		await settled(page);
-		expect((await page.getByTestId('run-id').textContent()) === id, 'a second record was made');
+		expect((await savedId()) === id, 'the stored id changed');
+		const { available, runs } = await page.evaluate((inputsHash) => globalThis.__wdm.globe.runs.list({ inputsHash }), record.inputsHash);
+		expect(available && runs.length === 1 && runs[0].id === id && runs[0].stored, JSON.stringify(runs.map((r) => [r.id, r.stored])));
 		return `run ${id.slice(0, 8)}, 20 DOIs`;
 	});
 

@@ -26,8 +26,10 @@ export function provenanceProblems(provenance) {
 	need(ID_PATTERN.test(p.source_id ?? ''), 'source_id must be the id of the source whose text was read');
 	need(PROVIDERS.includes(p.provider), `provider must be one of: ${PROVIDERS.join(', ')}`);
 	need(isText(p.model, 100), 'model must be the id of the model that was called');
-	// Both are left out if one provider did both steps.
+	// Both are absent when no claim passed another provider's check. One provider
+	// did both steps, nothing was checked, or the other provider rejected every claim.
 	need(p.check_provider === undefined || PROVIDERS.includes(p.check_provider), `check_provider must be left out or one of: ${PROVIDERS.join(', ')}`);
+	need(p.check_provider === undefined || p.check_provider !== p.provider, 'check_provider must differ from provider');
 	need(p.check_model === undefined || isText(p.check_model, 100), 'check_model must be left out or the id of the model that checked');
 	need((p.check_provider === undefined) === (p.check_model === undefined), 'check_provider and check_model must be given together');
 	need(isText(p.tool_version, 60), 'tool_version must be the version of the import tool');

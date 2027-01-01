@@ -263,9 +263,12 @@ await library().delete();                       // the store and its files
 
 ## Packs: `src/lib/packs/verified`
 
-`VerifiedPack.open(manifestUrl)` then `.text(path)` or `.bytes(path)`. Every
-read is checked against the manifest's SHA-256; do not fetch pack files any
-other way. Packs the app alone uses live in `static/packs/`. Packs a Rust crate
+`VerifiedPack.open(manifestUrl)` then `.text(path)` or `.bytes(path)`. Graph,
+array and model packs list files by plain relative path inside the manifest's
+directory. Use the file names as stored, without URL encoding or dot segments.
+Opening a pack checks every path before requesting any listed file.
+Every read is checked against the manifest's SHA-256. Use this loader for all
+pack files. Packs the app alone uses live in `static/packs/`. Packs a Rust crate
 also reads live in `../packs/` and are served at `asset('model-packs/<pack>/…')`.
 
 ## Live sources: `src/lib/live`
