@@ -180,8 +180,9 @@ Not all data is under an open licence, and the free Open-Meteo service is for no
   open and names the issues that hold the rest.
 - **Workflows** (`.github/workflows/`). None refers to a repository secret. `ci.yml` runs on every pull
   request and push to main. `knowledge.yml` and `intake-checks.yml` run on pull requests and on pushes to
-  main that touch their paths. `watch-tests.yml` and the offline self-test of `observations.yml` run
-  only on pull requests that touch theirs. `pages.yml` publishes the site on every push to main.
+  main that touch their paths. `watch-tests.yml` and `observations.yml` do not run on pushes to main.
+  They run their offline tests on pull requests that touch their paths. The observations self-test also
+  runs before every refresh. `pages.yml` publishes the site on every push to main.
   `observations.yml` refreshes its pack on Mondays at 05:23 UTC and opens a pull request. `watch.yml`
   looks for new sources on Tuesdays at 04:41 UTC and opens issues:
   [source-watch.md](features/source-watch.md). All can be started by hand.
