@@ -59,6 +59,25 @@ let out = ensemble.run(&scenario, &options)?;   // flat arrays, member by member
 Emissions can be edited in place (`Scenario::emissions_mut`, then `refresh`)
 to explore other pathways.
 
+## Input it refuses, and runs that leave the model's domain
+
+A missing, repeated or unknown column, an empty or non-finite calibration
+value, a seed that is not a whole number, forcing years out of order and a
+NaN in a forcing series are errors that name what is wrong. So is running a
+scenario with an ensemble whose species are in another order. Python FaIR
+stops at most of these too; where it does not (an empty `fscale_CO2` cell
+silently removes the forcing of CO2) this crate is stricter.
+
+Emissions edited far below zero are different. Python FaIR runs them: when
+CO2, CH4 or N2O has fallen below zero its forcing is undefined, is counted as
+zero, and the temperatures that follow look plausible. This crate returns the
+same numbers and reports, for each member, the year from which they mean
+nothing: `Outputs::nonphysical_from`, or `nonphysicalFrom` in JavaScript
+(infinity for a run that is sound throughout). Check it after editing
+emissions. For scale: with fossil CO2 at −30 Gt/yr from 2030 in ssp245, 10 of
+the 841 members get there by 2300; at −40 Gt/yr, 175 do. The halogenated
+gases are not checked, because their forcing is linear.
+
 ## In the browser
 
 The `cdylib` build exports a plain C interface (`src/ffi.rs`): opaque
@@ -67,7 +86,7 @@ binding generator and the module has no imports.
 
 ```sh
 cargo build -p wdm-fair --release --target wasm32-unknown-unknown
-# target/wasm32-unknown-unknown/release/wdm_fair.wasm, about 250 kB
+# target/wasm32-unknown-unknown/release/wdm_fair.wasm, about 260 kB
 ```
 
 `js/wdm-fair.mjs` is a small ES module around it, with types in
@@ -83,6 +102,16 @@ const out = ensemble.run(scenario, { concentration: true, species: ["CO2"] });
 out.temperature; // Float64Array [member][timebound][layer]
 ```
 
+`free()` may be called more than once, and anything else on a freed object
+throws. With `copy: false` the arrays of a result are views into the module's
+memory: read them from the result (`out.temperature`) each time rather than
+keeping one in a variable, because any call that grows the memory empties the
+views made before it.
+
+```sh
+node --test crates/wdm-fair/js/wdm-fair.test.mjs     # tests of the wrapper
+```
+
 ## Speed
 
 One scenario, 841 members × 550 years, one thread:
@@ -92,8 +121,10 @@ cargo run -p wdm-fair --release --example bench      # native
 node crates/wdm-fair/js/bench.mjs                    # WebAssembly under Node 22+
 ```
 
-`bench.mjs` also checks the WebAssembly build against the golden files and
-fails if a full ensemble takes more than 0.5 s.
+`bench.mjs` also checks the WebAssembly build against the golden files (FaIR
+2.3 to 1e-10, FaIR 2.2 to the 5e-5 explained in `validation/fair/README.md`)
+and fails if a full ensemble takes more than 0.5 s. `bench.mjs --check` does
+the first without the second; CI runs that.
 
 ## Not implemented
 

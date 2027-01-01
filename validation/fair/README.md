@@ -9,6 +9,7 @@ holds what is needed to check it against the Python package
 | `fetch_sources.py` | Downloads the upstream inputs (fair-calibrate v1.4.1, Zenodo) into `.sources/`, checking pinned SHA-256 hashes |
 | `build_pack.py` | Builds `packs/scenarios/` from them: the inputs both implementations read |
 | `make_golden.py` | Runs Python FaIR on the pack and writes reference outputs |
+| `verify_checksums.py` | Checks every file of the pack and of the golden sets against its recorded SHA-256; `test_verify_checksums.py` tests it |
 | `golden/fair-2.2/`, `golden/fair-2.3/` | Committed reference outputs for a subset of the ensemble (1.9 MB) |
 | `requirements-fair-*.txt` | The exact package versions the committed outputs were made with |
 
@@ -18,10 +19,21 @@ The Rust tests read the pack and the golden files and need no Python:
 cargo test -p wdm-fair --release
 ```
 
+They check values for a few members and scenarios only, so a damaged value elsewhere in
+the pack would pass them. This checks every byte, and that the golden files
+were made from the pack that is here (Python standard library only):
+
+```sh
+python3 validation/fair/verify_checksums.py
+```
+
+CI runs both, and the WebAssembly check below.
+
 ## What is compared, and how closely
 
 Tolerance: **relative error below 1e-10** for every value compared, where the
-relative error of a pair is `|a − b| / max(|a|, |b|)`.
+relative error of a pair is `|a − b| / max(|a|, |b|)`. A NaN or an infinity
+where the other side has a number counts as an infinite error.
 
 | Test (`crates/wdm-fair/tests/`) | Reference | Compared |
 | --- | --- | --- |
@@ -30,6 +42,7 @@ relative error of a pair is `|a − b| / max(|a|, |b|)`.
 | `golden.rs` all species, FaIR 2.3.0 | 6 members × 3 scenarios × 12 years | forcing and concentration of all 61 species |
 | `golden.rs` stochastic, both versions | 2 members, ssp245, fed the noise NumPy drew | the same outputs plus stochastic forcing |
 | `golden.rs` energy balance, both versions | every 4th member (211) | one-year propagator matrix, forcing vector, ECS, TCR, and for 2.3.0 the noise covariance |
+| `nonphysical.rs`, FaIR 2.3.0 | member 420, ssp245 with CO2, CH4, SF6 or sulfur emissions edited far below zero | temperature in 2100, against numbers in the test |
 | `ensemble.rs` AR6 check | all 841 members × 5 scenarios | warming in 2081–2100 against the IPCC AR6 assessed ranges (a loose sanity check, not a tolerance) |
 | `ensemble.rs` full ensemble (ignored by default) | all 841 members × 8 scenarios × 551 timebounds | the deterministic outputs and the warming percentiles |
 
@@ -175,8 +188,17 @@ FaIR 2.3 by default.
 For that reason the tests make one allowance, and only on a platform whose
 `exp` fails the probe: total forcing, the energy imbalance and the stochastic
 forcing are held to 1e-10 relative to the series range instead of element by
-element, and FaIR 2.2 mode is held to 5e-5. `crates/wdm-fair/js/bench.mjs`
-checks the WebAssembly build against the golden subset at 1e-10.
+element, and FaIR 2.2 mode is held to 5e-5.
+
+`crates/wdm-fair/js/bench.mjs --check` compares the WebAssembly build with
+the deterministic golden runs. FaIR 2.3 mode is held to 1e-10 value by value,
+the energy imbalance included, and so are the forcing and concentration of
+all 61 species at the snapshot years, with one exception: a species whose
+concentration passes through zero (CH2Cl2, at −1.6e-5 ppt in 2300) is held to
+1e-10 of its own range. FaIR 2.2 mode gets the allowance above: 5e-5, with
+total forcing and the energy imbalance relative to the series range. The
+stochastic golden runs are not compared, because the module's interface does
+not take noise from outside.
 
 ## Golden file format
 
@@ -185,7 +207,8 @@ Each `golden/fair-X.Y/` has an `index.json` and raw files of little-endian
 `file`, `offset` (in values, not bytes), `shape`, `dims`, and the `members`,
 `scenarios`, `species` and `years` along its axes. Arrays are in C order.
 `index.json` also records the versions of everything the reference was made
-with and the SHA-256 of the scenario pack it read.
+with, the SHA-256 of the scenario pack it read (`pack_sha256`) and that of the
+raw files (`files_sha256`).
 
 ## Sources and licences
 
