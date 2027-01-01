@@ -1,12 +1,19 @@
 # App
 
-The web application: a static SvelteKit site with no backend. Today it has two
-pages: **Stores**, which boots the multi-database runtime and shows its state,
-and **Globe**, which draws a gridded field on a globe and scales it live.
+The web application: a static SvelteKit site with no backend. Today it has three
+pages: **FaIR**, which runs the climate model ensemble for a scenario (a minimal
+page that the explorer will replace); **Globe**, which draws a gridded field on
+a globe and scales it live; and **Stores**, which boots the multi-database
+runtime and shows its state.
+
+Building a feature? Read
+[the contracts](../docs/architecture/app-foundation.md) first: what to import
+and what to leave alone.
 
 ## Run
 
-Needs Node 22.17 or newer.
+Needs Node 22.17 or newer, and Rust with the WebAssembly target
+(`rustup target add wasm32-unknown-unknown`) to build the models.
 
 ```sh
 npm install
@@ -14,7 +21,15 @@ npm run dev        # http://localhost:5173
 npm run build      # static site in build/
 npm run preview    # serve build/ at http://localhost:4173
 npm run check      # type check
+npm test           # unit tests (Vitest, under Node)
+npm run e2e        # browser checks in Chromium: builds, serves, asserts
 ```
+
+`dev`, `build` and `test` first run `npm run assets`, which builds the model
+crates (`npm run wasm`, into `src/lib/models/wasm/`) and copies the model input
+packs from `../packs/` (`npm run model-packs`, into `static/model-packs/`).
+Neither output is committed. Without Rust, modules built earlier are reused; if
+there are none, the command says what to install.
 
 OPFS needs a secure context; `http://localhost` counts as one.
 
@@ -39,8 +54,18 @@ src/lib/runtime/     the runtime: framework-independent TypeScript
   locks.ts           one owner per durable store across tabs (Web Locks)
   pack.ts            pack format 1: manifest types and load statements
   spawn.ts           the two bundler-specific lines (worker and .wasm URLs)
+  shared.ts          the app's one coordinator; pages open stores through it
+src/lib/packs/       fetching pack files with their checksums verified
+src/lib/models/      climate models: module lookup, ensemble percentiles
+  fair/              the FaIR service: typed page API, worker, engine
+src/lib/session/     the current scenario and its run; the registry of runs
+src/lib/charts/      PlumeChart and SeriesChart, over Observable Plot
+src/lib/shell/       page metadata for the navigation
+src/lib/styles/      the one global stylesheet, with the design tokens
 src/lib/globe/       the field on the globe: Zarr pack reader, grid lookup, colour ramp, map layer
-src/routes/          the Stores page, and globe/ for the Globe page
+src/routes/          one directory per page, each with a page.meta.ts; Stores is at the root
+e2e/                 browser checks, one file per feature; lib/ has the shared harness
+scripts/             asset builds and the e2e runner
 static/packs/        seed packs (placeholder samples), built from seed/
 static/packs/patterns/  one real gridded field as Zarr, built by ../pipeline/build_pattern_pack.py
 static/basemap/      Natural Earth land and coastline, served from this origin
@@ -49,6 +74,26 @@ seed/                sources of the seed packs
 scripts/             build-seed-packs.mjs
 spikes/              measured experiments
 ```
+
+## How the pieces fit
+
+A page asks `session()` or `fairService()` for a run. The service posts the
+request to a worker, which holds the FaIR module and the scenario pack, runs the
+members in slices and returns percentile bands. `session()` publishes the run to
+every page; `runRegistry()` writes it, with checksums of the model and the data,
+to the `workspace` store through the runtime below. Charts take plain arrays.
+
+- **Add a page:** create `src/routes/<page>/+page.svelte` and, beside it,
+  `page.meta.ts` exporting `meta` (title, order, description). Nothing else.
+- **Add a model crate:** create `../crates/wdm-<model>/` with a `cdylib`
+  target, add it to the Cargo workspace, and look it up with
+  `modelModule('wdm-<model>')`. The build script finds it by itself.
+- **Add a browser check:** create `e2e/<feature>.mjs` with a default export
+  `async ({ check, expect, open }) => {}`, and run `npm run e2e -- <feature>`.
+  `scripts/e2e.mjs` documents the rest.
+
+Browser checks and spikes need Playwright and Chromium installed globally; they
+are deliberately not dependencies here.
 
 ## The runtime in one paragraph
 
@@ -88,8 +133,7 @@ npm run spike:multi-store                  # builds, serves, drives Chromium, as
 npm run spike:multi-store -- --no-build    # reuse build/
 ```
 
-It needs Playwright with Chromium installed globally (it is deliberately not a
-dependency here). Results go to `docs/spikes/02-multi-store.results.json`; the
+Results go to `docs/spikes/02-multi-store.results.json`; the
 write-ups are `docs/spikes/02-multi-store.md` and `docs/spikes/04-bundle.md`.
 
 ## Spike: a field on the globe
