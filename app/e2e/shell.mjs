@@ -28,7 +28,7 @@ export default async ({ check, expect, open }) => {
 	});
 
 	await check('shell-stores-stay', 'the stores opened by one page are the same ones on the next: nothing is owned elsewhere', async () => {
-		await goTo('Globe');
+		await goTo('Warming map');
 		await goTo('Stores');
 		await page.getByTestId('boot-status').filter({ hasText: 'Runtime ready.' }).waitFor({ timeout: 60_000 });
 		const stores = await page.evaluate(() => globalThis.__wdm.constellation.snapshot().stores.map((s) => `${s.name} ${s.status}`));

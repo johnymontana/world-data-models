@@ -44,6 +44,11 @@ export function gridFromCoordinates(lon: ArrayLike<number>, lat: ArrayLike<numbe
 	if (Math.abs(span - 180) > TOLERANCE && Math.abs(span - 180 - Math.abs(grid.dlat)) > TOLERANCE) {
 		throw new Error('lat does not reach both poles');
 	}
+	// The span alone would accept a grid shifted off the sphere, such as 0.5..179.5.
+	const last = grid.lat0 + (grid.nlat - 1) * grid.dlat;
+	if (Math.abs(grid.lat0) > 90 + TOLERANCE || Math.abs(last) > 90 + TOLERANCE || Math.abs(grid.lat0 + last) > TOLERANCE) {
+		throw new Error('lat is not centred on the equator');
+	}
 	return grid;
 }
 

@@ -2,7 +2,7 @@
 # Build the `atlas` reference store natively with spatially-relate and
 # republish it as a browser-openable bundle (.rl with a JSON checkpoint).
 #
-#     RELATE_BIN=/path/to/relate SPATIAL_CONFIG_HOME=/path/to/config \
+#     RELATE_BIN=/path/to/relate SPATIAL_CONFIG_HOME=/path/to/config SPATIAL_REPO=/path/to/spatially-relate \
 #       pipeline/build_atlas.sh [app/static/bundles/atlas-native.rl]
 #
 # What it does
@@ -10,9 +10,11 @@
 #                   as :Region nodes in the geometry-as-properties convention
 #                   (key, loc, geom as WKT, geomType, bbox, areaM2, perimeterM).
 #   2. geo-enrich   a `touches` self-join: (:Region)-[:TOUCHES {sharedBoundaryM}]-(:Region).
-#                   Regions at least 180 degrees wide (the circumpolar ones)
-#                   are left out, because spatially-relate refuses them in a
-#                   pair join.
+#                   All 58 take part, the three that circle the globe too,
+#                   which needs spatially-relate f7724ad or later. Some of the
+#                   published outlines overlap their neighbour by a sliver, and
+#                   `touches` is false for shapes that overlap. An `overlaps`
+#                   join adds those pairs, with overlapAreaM2 to tell them by.
 #   3. Cypher       the property names and the grouping the seed pack uses
 #                   (name, acronym, surface, scheme; :RegionGroup, IN_GROUP),
 #                   so queries written against app/static/packs/atlas still work.
@@ -24,7 +26,8 @@
 #   - The Relate CLI, the same version as the engine the app pins (1.7.0).
 #     RELATE_BIN names it; otherwise `relate` on PATH is used.
 #   - spatially-relate's geo-import and geo-enrich installed as Relate
-#     extensions. The CLI finds extensions under
+#     extensions, built from the checkout SPATIAL_REPO; the report records its
+#     commit. The CLI finds extensions under
 #     $XDG_CONFIG_HOME/relate/extensions (default ~/.config). To use a private
 #     location, install them with XDG_CONFIG_HOME set and pass the same
 #     directory here as SPATIAL_CONFIG_HOME. From a spatially-relate checkout:
@@ -72,6 +75,17 @@ for name in geo-import geo-enrich; do
 	grep -q "^$name " <<<"$installed" || { echo "build_atlas: the $name extension is not installed (see the prerequisites in this script)" >&2; exit 2; }
 done
 
+
+# A version number does not name the code: record the commit, once it is sure
+# that the installed extensions are the ones built there.
+spatial="${SPATIAL_REPO:?build_atlas: set SPATIAL_REPO to the spatially-relate checkout the extensions were built from}"
+for name in geo-import geo-enrich; do
+	cmp -s "$spatial/target/release/$name" "${XDG_CONFIG_HOME:-$HOME/.config}/relate/extensions/$name/$name" ||
+		{ echo "build_atlas: the installed $name is not the one built in $spatial" >&2; exit 2; }
+done
+[ -z "$(git -C "$spatial" status --porcelain --untracked-files=no)" ] || { echo "build_atlas: $spatial has uncommitted changes" >&2; exit 2; }
+spatial_commit="$(git -C "$spatial" rev-parse HEAD)"
+
 if [ -n "${WORK:-}" ]; then work="$WORK"; mkdir -p "$work"; else work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT; fi
 work="$(cd "$work" && pwd)"
 
@@ -93,13 +107,16 @@ q() { "$relate" query --database "$store" --mode jsonl "$@"; }
 #    2D topology check as written, and the convention stores them as they are.
 (cd "$atlas" && "$relate" run geo-import "$source_file" --label Region --key Acronym --strict --json -d "$store") >"$work/import.json"
 
-# 2. Adjacency. A feature at least 180 degrees wide has an ambiguous extent
-#    and stops the join, so both sides are limited to narrower ones. bbox is
-#    [west, south, east, north], and west is greater than east when the
-#    feature crosses the antimeridian.
-narrow='(CASE WHEN n.bbox[0] > n.bbox[2] THEN 360.0 + n.bbox[2] - n.bbox[0] ELSE n.bbox[2] - n.bbox[0] END) < 180.0'
-"$relate" run geo-enrich --from Region --predicate touches --props sharedBoundaryM \
-	--from-where "$narrow" --to-where "$narrow" --json -d "$store" >"$work/touches.json"
+# 2. Adjacency. Cuts along the antimeridian and at a pole are not boundaries.
+"$relate" run geo-enrich --from Region --predicate touches --props sharedBoundaryM --json -d "$store" >"$work/touches.json"
+"$relate" run geo-enrich --from Region --predicate overlaps --type OVERLAPS \
+	--props sharedBoundaryM --props overlapAreaM2 --json -d "$store" >"$work/overlaps.json"
+# The regions are a partition of the globe, so a real overlap would be an error in the source.
+large="$(q --read-only 'MATCH (a:Region)-[o:OVERLAPS]->(b:Region) WHERE o.overlapAreaM2 > 0.01 * a.areaM2 OR o.overlapAreaM2 > 0.01 * b.areaM2 RETURN a.key AS key, b.key AS other')"
+! grep -q '"key"' <<<"$large" || { echo "build_atlas: regions overlap by more than 1%: $large" >&2; exit 1; }
+q 'MATCH (a:Region)-[o:OVERLAPS]->(b:Region) WHERE NOT (a)-[:TOUCHES]-(b)
+	CREATE (a)-[:TOUCHES {sharedBoundaryM: o.sharedBoundaryM, overlapAreaM2: o.overlapAreaM2}]->(b)' >/dev/null
+q 'MATCH (:Region)-[o:OVERLAPS]->(:Region) DELETE o' >/dev/null
 
 # 3. The seed pack's property names and grouping.
 q 'CREATE CONSTRAINT RegionGroup_key IF NOT EXISTS FOR (g:RegionGroup) REQUIRE g.key IS UNIQUE' >/dev/null
@@ -118,8 +135,8 @@ fi
 
 q --read-only 'MATCH (n) UNWIND labels(n) AS label RETURN "label" AS kind, label AS name, count(*) AS n ORDER BY name' >"$work/counts.jsonl"
 q --read-only 'MATCH ()-[r]->() RETURN "type" AS kind, type(r) AS name, count(*) AS n ORDER BY name' >>"$work/counts.jsonl"
-q --read-only "MATCH (n:Region) WHERE NOT ($narrow) RETURN \"too_wide\" AS kind, n.key AS name, 0 AS n ORDER BY name" >>"$work/counts.jsonl"
-q --read-only 'MATCH (r:Region) WHERE NOT (r)-[:TOUCHES]-() RETURN "no_touches" AS kind, r.key AS name, 0 AS n ORDER BY name' >>"$work/counts.jsonl"
+lonely="$(q --read-only 'MATCH (r:Region) WHERE NOT (r)-[:TOUCHES]-() RETURN r.key AS key')"
+! grep -q '"key"' <<<"$lonely" || { echo "build_atlas: regions without a neighbour: $lonely" >&2; exit 1; }
 
 # 4. Republish with a JSON checkpoint, as one file.
 "$relate" clone --to-snapshot-format json "$store" "$work/atlas-native.rl"
@@ -129,7 +146,7 @@ q --read-only 'MATCH (r:Region) WHERE NOT (r)-[:TOUCHES]-() RETURN "no_touches" 
 	'MATCH (n) UNWIND labels(n) AS label RETURN "label" AS kind, label AS name, count(*) AS n ORDER BY name' >"$work/bundle-counts.jsonl"
 "$relate" query --database "$work/atlas-native.rl" --read-only --mode jsonl \
 	'MATCH ()-[r]->() RETURN "type" AS kind, type(r) AS name, count(*) AS n ORDER BY name' >>"$work/bundle-counts.jsonl"
-grep -E '"kind":"(label|type)"' "$work/counts.jsonl" | cmp -s - "$work/bundle-counts.jsonl" ||
+cmp -s "$work/counts.jsonl" "$work/bundle-counts.jsonl" ||
 	{ echo "build_atlas: the bundle's counts differ from the store's" >&2; exit 1; }
 
 mkdir -p "$(dirname "$out")"
@@ -137,17 +154,17 @@ cp "$work/atlas-native.rl" "$out"
 chmod 644 "$out"
 
 # 5. The report.
-python3 - "$out" "$work" "$engine" "$revision" "$atlas/$source_file" "$source_file" "${KEEP_RUN_RECORDS:-0}" <<'PY'
+python3 - "$out" "$work" "$engine" "$revision" "$atlas/$source_file" "$source_file" "${KEEP_RUN_RECORDS:-0}" "$spatial_commit" <<'PY'
 import datetime, gzip, hashlib, json, sys
 from pathlib import Path
 
-out, work, engine, revision, source_path, source_file, keep_runs = sys.argv[1:8]
+out, work, engine, revision, source_path, source_file, keep_runs, spatial_commit = sys.argv[1:9]
 out, work = Path(out), Path(work)
 data = out.read_bytes()
 counts = [json.loads(line) for line in (work / "counts.jsonl").read_text().splitlines() if line]
 labels = {c["name"]: c["n"] for c in counts if c["kind"] == "label"}
 types = {c["name"]: c["n"] for c in counts if c["kind"] == "type"}
-runs = [json.loads((work / name).read_text()) for name in ("import.json", "touches.json")]
+runs = [json.loads((work / name).read_text()) for name in ("import.json", "touches.json", "overlaps.json")]
 source = Path(source_path).read_bytes()
 today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
 report = {
@@ -165,21 +182,21 @@ report = {
         "name": "atlas-native",
         "builder": "pipeline/build_atlas.sh",
         "built": today,
-        "licence": "CC BY 4.0",
+        "licence": "CC-BY-4.0",
         "sources": [
             {
                 "name": f"IPCC-WG1/Atlas repository: {source_file}",
                 "url": "https://github.com/IPCC-WG1/Atlas",
                 "revision": revision,
                 "sha256": hashlib.sha256(source).hexdigest(),
-                "licence": "CC BY 4.0",
+                "licence": "CC-BY-4.0",
                 "retrieved": datetime.date.fromtimestamp(Path(source_path).stat().st_mtime).isoformat(),
                 "attribution": "Iturbide, M., Fernández, J., Gutiérrez, J.M. et al. Implementation of FAIR principles in the IPCC: the WGI AR6 Atlas repository. Scientific Data 9, 629 (2022). https://doi.org/10.1038/s41597-022-01739-y. Regions defined in Iturbide et al. (2020), https://doi.org/10.5194/essd-12-2959-2020.",
             }
         ],
         "tools": {
             "relate": engine,
-            "spatially-relate": {run["tool"]: run["toolVersion"] for run in runs},
+            "spatially-relate": {"commit": spatial_commit, **{run["tool"]: run["toolVersion"] for run in runs}},
         },
         "runs": [
             {
@@ -198,11 +215,11 @@ report = {
         "spatial": {
             "convention": "spatially-relate geometry-as-properties (docs/conventions.md)",
             "properties": ["key", "loc", "geom", "geomType", "bbox", "srid", "areaM2", "perimeterM"],
+            "touches": "Regions that share a border or a corner; overlapAreaM2 is set where the published outlines overlap instead of meeting",
             "indexes": ["Region_key (RANGE)", "Region_loc (POINT)"],
-            "left_out_of_touches_join": [c["name"] for c in counts if c["kind"] == "too_wide"],
-            "regions_without_touches": [c["name"] for c in counts if c["kind"] == "no_touches"],
         },
-        "placeholder": True,
+        # The published regions with their own names and outlines: nothing stands in for other data.
+        "placeholder": False,
     },
 }
 out.with_suffix(".json").write_text(json.dumps(report, indent="\t", ensure_ascii=False) + "\n", "utf-8")
