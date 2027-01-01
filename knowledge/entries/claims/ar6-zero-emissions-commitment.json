@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-zero-emissions-commitment",
+  "statement": "The warming still to come after CO2 emissions stop is likely smaller than 0.3 °C in either direction 50 years later. Its sign is assessed with low confidence.",
+  "basis": "assessed",
+  "quantity": {
+    "ranges": [
+      {
+        "low": -0.3,
+        "high": 0.3,
+        "meaning": "likely range"
+      }
+    ],
+    "unit": "°C",
+    "conditions": "50 years after CO2 emissions stop"
+  },
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Chapter 4, 4.7.1.1",
+        "page": "631"
+      },
+      "evidence_basis": "full-text",
+      "quote": "It is therefore likely that the absolute magnitude of ZEC50 is less than 0.3°C, but we assess low confidence in the sign of ZEC on 50-year time scales"
+    }
+  ],
+  "about": [
+    "zero-emissions-commitment"
+  ]
+}

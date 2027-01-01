@@ -72,7 +72,8 @@ cooling aerosols reads correctly.
 				marks: [
 					Plot.gridY({ stroke: 'var(--chart-grid)', strokeOpacity: 1 }),
 					...(mode === 'line' ? [Plot.lineY(rows, { x: 'x', y: 'value', stroke: 'series', strokeWidth: 2 })] : []),
-					...(mode === 'stacked-area' ? [Plot.areaY(rows, part)] : []),
+					// Above and below zero as two areas: as one, a part that changes sign would be joined across the stack.
+					...(mode === 'stacked-area' ? [Math.max, Math.min].map((side) => Plot.areaY(rows.map((r) => ({ ...r, value: side(r.value, 0) })), part)) : []),
 					...(mode === 'stacked-bar' ? [Plot.barY(rows, part)] : []),
 					Plot.ruleY([0], { stroke: 'var(--border-control)' }),
 					Plot.ruleX(tips, Plot.pointerX({ x: 'x', stroke: 'var(--border-control)' })),

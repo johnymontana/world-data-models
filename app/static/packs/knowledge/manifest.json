@@ -2,14 +2,47 @@
 	"format": 1,
 	"name": "knowledge",
 	"title": "Knowledge graph",
-	"description": "Claims, sources, concepts, models, scenarios, datasets and open questions, built from knowledge/entries/ by pipeline/knowledge/build.mjs. Statements are in the project's own words; each claim names its source and the place in it. The graph is a first set of entries and not yet a full account of the field. Entries still waiting for a source are marked as placeholders: world3.",
-	"placeholder": true,
-	"placeholder_entries": [
-		"world3"
-	],
+	"description": "Claims, sources, concepts, models, scenarios, datasets and open questions, built from knowledge/entries/ by pipeline/knowledge/build.mjs. Statements are in the project's own words; each claim names its source and the place in it. The graph is a first set of entries and not yet a full account of the field.",
+	"placeholder": false,
+	"placeholder_entries": [],
 	"built": "2027-01-01",
 	"licence": "CC-BY-4.0",
 	"sources": [
+		{
+			"name": "Exceeding 1.5°C global warming could trigger multiple climate tipping points",
+			"url": "https://doi.org/10.1126/science.abn7950",
+			"doi": "10.1126/science.abn7950",
+			"licence": "publisher terms",
+			"attribution": "David I. Armstrong McKay, Arie Staal, Jesse F. Abrams, Ricarda Winkelmann, Boris Sakschewski, Sina Loriani, Ingo Fetzer, Sarah E. Cornell, Johan Rockström, Timothy M. Lenton (2022). Exceeding 1.5°C global warming could trigger multiple climate tipping points. Science. https://doi.org/10.1126/science.abn7950",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "Continued Atlantic overturning circulation even under climate extremes",
+			"url": "https://doi.org/10.1038/s41586-024-08544-0",
+			"doi": "10.1038/s41586-024-08544-0",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "J. A. Baker, M. J. Bell, L. C. Jackson, G. K. Vallis, A. J. Watson, R. A. Wood (2025). Continued Atlantic overturning circulation even under climate extremes. Nature. https://doi.org/10.1038/s41586-024-08544-0",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "Policies, projections, and the social cost of carbon: Results from the DICE-2023 model",
+			"url": "https://doi.org/10.1073/pnas.2312030121",
+			"doi": "10.1073/pnas.2312030121",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "Lint Barrage, William Nordhaus (2024). Policies, projections, and the social cost of carbon: Results from the DICE-2023 model. Proceedings of the National Academy of Sciences. https://doi.org/10.1073/pnas.2312030121",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "Emulating Earth system model temperatures with MESMER: from global mean temperature trajectories to grid-point-level realizations on land",
+			"url": "https://esd.copernicus.org/articles/11/139/2020/",
+			"doi": "10.5194/esd-11-139-2020",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "Lea Beusch, Lukas Gudmundsson, Sonia I. Seneviratne (2020). Emulating Earth system model temperatures with MESMER: from global mean temperature trajectories to grid-point-level realizations on land. Earth System Dynamics. https://doi.org/10.5194/esd-11-139-2020",
+			"retrieved": "2027-01-01"
+		},
 		{
 			"name": "Climate models with moderate climate sensitivity best simulate the magnitude of Earth's energy imbalance",
 			"url": "https://doi.org/10.5194/esd-17-877-2026",
@@ -29,12 +62,38 @@
 			"retrieved": "2027-01-01"
 		},
 		{
+			"name": "Observational constraints imply limited future Atlantic meridional overturning circulation weakening",
+			"url": "https://doi.org/10.1038/s41561-025-01709-0",
+			"doi": "10.1038/s41561-025-01709-0",
+			"licence": "publisher terms",
+			"attribution": "David B. Bonan, Andrew F. Thompson, Tapio Schneider, Laure Zanna, Kyle C. Armour, Shantong Sun (2025). Observational constraints imply limited future Atlantic meridional overturning circulation weakening. Nature Geoscience. https://doi.org/10.1038/s41561-025-01709-0",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "The effect of solar radiation variations on the climate of the Earth",
+			"url": "https://tellusjournal.org/articles/10.3402/tellusa.v21i5.10109",
+			"doi": "10.1111/j.2153-3490.1969.tb00466.x",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "M. I. BUDYKO (1969). The effect of solar radiation variations on the climate of the Earth. Tellus. https://doi.org/10.1111/j.2153-3490.1969.tb00466.x",
+			"retrieved": "2027-01-01"
+		},
+		{
 			"name": "The Scenario Model Intercomparison Project for CMIP7 (ScenarioMIP-CMIP7)",
 			"url": "https://gmd.copernicus.org/articles/19/2627/2026/",
 			"doi": "10.5194/gmd-19-2627-2026",
 			"licence": "CC-BY-4.0",
 			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 			"attribution": "Detlef P. Van Vuuren, Brian C. O'Neill, Claudia Tebaldi, Benjamin M. Sanderson, Louise P. Chini, Pierre Friedlingstein, Tomoko Hasegawa, Keywan Riahi, Bala Govindasamy, Nico Bauer, et al. (2026). The Scenario Model Intercomparison Project for CMIP7 (ScenarioMIP-CMIP7). Geoscientific Model Development. https://doi.org/10.5194/gmd-19-2627-2026",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "The Earth4All scenarios: human wellbeing on a finite planet towards 2100",
+			"url": "https://doi.org/10.1017/sus.2025.10013",
+			"doi": "10.1017/sus.2025.10013",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "Per Espen Stoknes, David Collste, Sarah E. Cornell, Ben Callegari, Nathalie Spittler, Owen Gaffney, Jorgen Randers (2025). The Earth4All scenarios: human wellbeing on a finite planet towards 2100. Global Sustainability. https://doi.org/10.1017/sus.2025.10013",
 			"retrieved": "2027-01-01"
 		},
 		{
@@ -75,11 +134,102 @@
 			"retrieved": "2027-01-01"
 		},
 		{
+			"name": "Global Warming Has Accelerated Significantly",
+			"url": "https://doi.org/10.1029/2025gl118804",
+			"doi": "10.1029/2025gl118804",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "G. Foster, S. Rahmstorf (2026). Global Warming Has Accelerated Significantly. Geophysical Research Letters. https://doi.org/10.1029/2025gl118804",
+			"retrieved": "2027-01-01"
+		},
+		{
 			"name": "Transient Climate Response in a Two-Layer Energy-Balance Model. Part I: Analytical Solution and Parameter Calibration Using CMIP5 AOGCM Experiments",
 			"url": "https://doi.org/10.1175/jcli-d-12-00195.1",
 			"doi": "10.1175/jcli-d-12-00195.1",
 			"licence": "unknown",
 			"attribution": "O. Geoffroy, D. Saint-Martin, D. J. L. Olivié, A. Voldoire, G. Bellon, S. Tytéca (2013). Transient Climate Response in a Two-Layer Energy-Balance Model. Part I: Analytical Solution and Parameter Calibration Using CMIP5 AOGCM Experiments. Journal of Climate. https://doi.org/10.1175/jcli-d-12-00195.1",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "NOAA-GFDL GFDL-ESM4 model output prepared for CMIP6 CMIP historical",
+			"url": "https://doi.org/10.22033/esgf/cmip6.8597",
+			"doi": "10.22033/esgf/cmip6.8597",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "John P. Krasting, Jasmin G John, Chris Blanton, Colleen McHugh, Serguei Nikonov, Aparna Radhakrishnan, Kristopher Rand, Niki T. Zadeh, V Balaji, Jeff Durachta, et al. (2018). NOAA-GFDL GFDL-ESM4 model output prepared for CMIP6 CMIP historical. Earth System Grid Federation. Version v20190726. https://doi.org/10.22033/esgf/cmip6.8597",
+			"revision": "v20190726",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "NOAA-GFDL GFDL-ESM4 model output prepared for CMIP6 ScenarioMIP ssp585",
+			"url": "https://doi.org/10.22033/esgf/cmip6.8706",
+			"doi": "10.22033/esgf/cmip6.8706",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "Jasmin G John, Chris Blanton, Colleen McHugh, Aparna Radhakrishnan, Kristopher Rand, Hans Vahlenkamp, Chandin Wilson, Niki T. Zadeh, John P. Dunne, Raphael Dussin, et al. (2018). NOAA-GFDL GFDL-ESM4 model output prepared for CMIP6 ScenarioMIP ssp585. Earth System Grid Federation. Version v20180701. https://doi.org/10.22033/esgf/cmip6.8706",
+			"revision": "v20180701",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "Global Carbon Budget 2026",
+			"url": "https://doi.org/10.5194/essd-2026-895",
+			"doi": "10.5194/essd-2026-895",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "Pierre Friedlingstein, Michael O'Sullivan, Robbie M. Andrew, Judith Hauck, Matthew W. Jones, Peter Landschützer, Corinne Le Quéré, Hongmei Li, Ingrid T. Luijkx, Are Olsen, et al. (2026). Global Carbon Budget 2026. Earth System Science Data Discussions. https://doi.org/10.5194/essd-2026-895",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "Recent global temperature surge intensified by record-low planetary albedo",
+			"url": "https://doi.org/10.1126/science.adq7280",
+			"doi": "10.1126/science.adq7280",
+			"licence": "publisher terms",
+			"attribution": "Helge F. Goessling, Thomas Rackow, Thomas Jung (2025). Recent global temperature surge intensified by record-low planetary albedo. Science. https://doi.org/10.1126/science.adq7280",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "The Monash Simple Climate Model experiments (MSCM-DB v1.0): an interactive database of mean climate, climate change, and scenario simulations",
+			"url": "https://gmd.copernicus.org/articles/12/2155/2019/",
+			"doi": "10.5194/gmd-12-2155-2019",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "Dietmar Dommenget, Kerry Nice, Tobias Bayr, Dieter Kasang, Christian Stassen, Michael Rezny (2019). The Monash Simple Climate Model experiments (MSCM-DB v1.0): an interactive database of mean climate, climate change, and scenario simulations. Geoscientific Model Development. https://doi.org/10.5194/gmd-12-2155-2019",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "A hydrological cycle model for the Globally Resolved Energy Balance (GREB) model v1.0",
+			"url": "https://gmd.copernicus.org/articles/12/425/2019/",
+			"doi": "10.5194/gmd-12-425-2019",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "Christian Stassen, Dietmar Dommenget, Nicholas Loveday (2019). A hydrological cycle model for the Globally Resolved Energy Balance (GREB) model v1.0. Geoscientific Model Development. https://doi.org/10.5194/gmd-12-425-2019",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "Global Warming Has Accelerated: Are the United Nations and the Public Well-Informed?",
+			"url": "https://doi.org/10.1080/00139157.2025.2434494",
+			"doi": "10.1080/00139157.2025.2434494",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "James E. Hansen, Pushker Kharecha, Makiko Sato, George Tselioudis, Joseph Kelly, Susanne E. Bauer, Reto Ruedy, Eunbi Jeong, Qinjian Jin, Eric Rignot, et al. (2025). Global Warming Has Accelerated: Are the United Nations and the Public Well-Informed?. Environment: Science and Policy for Sustainable Development. https://doi.org/10.1080/00139157.2025.2434494",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "Update to limits to growth: Comparing the World3 model with empirical data",
+			"url": "https://doi.org/10.1111/jiec.13084",
+			"doi": "10.1111/jiec.13084",
+			"licence": "publisher terms",
+			"licence_url": "https://onlinelibrary.wiley.com/termsAndConditions",
+			"attribution": "Gaya Herrington (2020). Update to limits to growth: Comparing the World3 model with empirical data. Journal of Industrial Ecology. https://doi.org/10.1111/jiec.13084",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "Indicators of Global Climate Change 2025: annual update of key indicators of the state of the climate system and human influence",
+			"url": "https://essd.copernicus.org/articles/18/3889/2026/",
+			"doi": "10.5194/essd-18-3889-2026",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "Piers M. Forster, Tristram Walsh, Chris Smith, William F. Lamb, Robin Lamboll, Christophe Cassou, Mathias Hauser, Zeke Hausfather, June-Yi Lee, Matthew D. Palmer, et al. (2026). Indicators of Global Climate Change 2025: annual update of key indicators of the state of the climate system and human influence. Earth System Science Data. https://doi.org/10.5194/essd-18-3889-2026",
 			"retrieved": "2027-01-01"
 		},
 		{
@@ -92,12 +242,137 @@
 			"retrieved": "2027-01-01"
 		},
 		{
+			"name": "Climate Change 2022 - Mitigation of Climate Change: Working Group III Contribution to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change",
+			"url": "https://www.ipcc.ch/report/ar6/wg3/",
+			"doi": "10.1017/9781009157926",
+			"licence": "publisher terms",
+			"licence_url": "https://www.cambridge.org/core/terms",
+			"attribution": "Intergovernmental Panel on Climate Change (IPCC) (2022). Climate Change 2022 - Mitigation of Climate Change: Working Group III Contribution to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change. Cambridge University Press. https://doi.org/10.1017/9781009157926",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "IPCC WGI AR6 Atlas repository",
+			"url": "https://github.com/IPCC-WG1/Atlas",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "IPCC Working Group I Atlas team (2022). IPCC WGI AR6 Atlas repository. Version ed29da33d38ae767d19caafd4cde06042cbe00f4. https://github.com/IPCC-WG1/Atlas",
+			"revision": "ed29da33d38ae767d19caafd4cde06042cbe00f4",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "Implementation of FAIR principles in the IPCC: the WGI AR6 Atlas repository",
+			"url": "https://doi.org/10.1038/s41597-022-01739-y",
+			"doi": "10.1038/s41597-022-01739-y",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "Maialen Iturbide, Jesús Fernández, José M. Gutiérrez, Anna Pirani, David Huard, Alaa Al Khourdajie, Jorge Baño-Medina, Joaquin Bedia, Ana Casanueva, Ezequiel Cimadevilla, et al. (2022). Implementation of FAIR principles in the IPCC: the WGI AR6 Atlas repository. Scientific Data. https://doi.org/10.1038/s41597-022-01739-y",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "The IPCC Sixth Assessment Report WGIII climate assessment of mitigation pathways: from emissions to global temperatures",
+			"url": "https://gmd.copernicus.org/articles/15/9075/2022/",
+			"doi": "10.5194/gmd-15-9075-2022",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "Jarmo S. Kikstra, Zebedee R. J. Nicholls, Christopher J. Smith, Jared Lewis, Robin D. Lamboll, Edward Byers, Marit Sandstad, Malte Meinshausen, Matthew J. Gidden, Joeri Rogelj, et al. (2022). The IPCC Sixth Assessment Report WGIII climate assessment of mitigation pathways: from emissions to global temperatures. Geoscientific Model Development. https://doi.org/10.5194/gmd-15-9075-2022",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "The impact of internal variability on benchmarking deep learning climate emulators",
+			"url": "https://arxiv.org/abs/2408.05288",
+			"doi": "10.48550/arxiv.2408.05288",
+			"licence": "arXiv non-exclusive distribution licence",
+			"licence_url": "https://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+			"attribution": "Björn Lütjens, Raffaele Ferrari, Duncan Watson-Parris, Noelle Selin (2024). The impact of internal variability on benchmarking deep learning climate emulators. arXiv. Version 2. https://doi.org/10.48550/arxiv.2408.05288",
+			"revision": "2",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "The Impact of Internal Variability on Benchmarking Deep Learning Climate Emulators",
+			"url": "https://doi.org/10.1029/2024ms004619",
+			"doi": "10.1029/2024ms004619",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "Björn Lütjens, Raffaele Ferrari, Duncan Watson-Parris, Noelle E. Selin (2025). The Impact of Internal Variability on Benchmarking Deep Learning Climate Emulators. Journal of Advances in Modeling Earth Systems. https://doi.org/10.1029/2024ms004619",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "Emulating coupled atmosphere-ocean and carbon cycle models with a simpler model, MAGICC6 – Part 1: Model description and calibration",
+			"url": "https://acp.copernicus.org/articles/11/1417/2011/",
+			"doi": "10.5194/acp-11-1417-2011",
+			"licence": "CC-BY-3.0",
+			"licence_url": "https://creativecommons.org/licenses/by/3.0/",
+			"attribution": "M. Meinshausen, S. C. B. Raper, T. M. L. Wigley (2011). Emulating coupled atmosphere-ocean and carbon cycle models with a simpler model, MAGICC6 – Part 1: Model description and calibration. Atmospheric Chemistry and Physics. https://doi.org/10.5194/acp-11-1417-2011",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "Observed trend in Earth energy imbalance may provide a constraint for low climate sensitivity models",
+			"url": "https://eprints.whiterose.ac.uk/id/eprint/228333/",
+			"doi": "10.1126/science.adt0647",
+			"licence": "publisher terms (accepted manuscript: CC-BY)",
+			"attribution": "Gunnar Myhre, Øivind Hodnebrog, Norman Loeb, Piers M. Forster (2025). Observed trend in Earth energy imbalance may provide a constraint for low climate sensitivity models. Science. https://doi.org/10.1126/science.adt0647",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "Reduced Complexity Model Intercomparison Project Phase 1: introduction and evaluation of global-mean temperature response",
+			"url": "https://gmd.copernicus.org/articles/13/5175/2020/",
+			"doi": "10.5194/gmd-13-5175-2020",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "Zebedee R. J. Nicholls, Malte Meinshausen, Jared Lewis, Robert Gieseke, Dietmar Dommenget, Kalyn Dorheim, Chen-Shuo Fan, Jan S. Fuglestvedt, Thomas Gasser, Ulrich Golüke, et al. (2020). Reduced Complexity Model Intercomparison Project Phase 1: introduction and evaluation of global-mean temperature response. Geoscientific Model Development. https://doi.org/10.5194/gmd-13-5175-2020",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "Observational constraints project a ~50% AMOC weakening by the end of this century",
+			"url": "https://doi.org/10.1126/sciadv.adx4298",
+			"doi": "10.1126/sciadv.adx4298",
+			"licence": "CC-BY-NC-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+			"attribution": "Valentin Portmann, Didier Swingedouw, Omar Khattab, Marie Chavent (2026). Observational constraints project a ~50% AMOC weakening by the end of this century. Science Advances. https://doi.org/10.1126/sciadv.adx4298",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "The Scenario Model Intercomparison Project (ScenarioMIP) for CMIP6",
+			"url": "https://gmd.copernicus.org/articles/9/3461/2016/",
+			"doi": "10.5194/gmd-9-3461-2016",
+			"licence": "CC-BY-3.0",
+			"licence_url": "https://creativecommons.org/licenses/by/3.0/",
+			"attribution": "Brian C. O'Neill, Claudia Tebaldi, Detlef P. van Vuuren, Veronika Eyring, Pierre Friedlingstein, George Hurtt, Reto Knutti, Elmar Kriegler, Jean-Francois Lamarque, Jason Lowe, et al. (2016). The Scenario Model Intercomparison Project (ScenarioMIP) for CMIP6. Geoscientific Model Development. https://doi.org/10.5194/gmd-9-3461-2016",
+			"retrieved": "2027-01-01"
+		},
+		{
 			"name": "An Assessment of Earth's Climate Sensitivity Using Multiple Lines of Evidence",
 			"url": "https://doi.org/10.1029/2019rg000678",
 			"doi": "10.1029/2019rg000678",
 			"licence": "publisher terms",
 			"licence_url": "https://onlinelibrary.wiley.com/termsAndConditions",
 			"attribution": "S. C. Sherwood, M. J. Webb, J. D. Annan, K. C. Armour, P. M. Forster, J. C. Hargreaves, G. Hegerl, S. A. Klein, K. D. Marvel, E. J. Rohling, et al. (2020). An Assessment of Earth's Climate Sensitivity Using Multiple Lines of Evidence. Reviews of Geophysics. https://doi.org/10.1029/2019rg000678",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "An adaptability limit to climate change due to heat stress",
+			"url": "https://doi.org/10.1073/pnas.0913352107",
+			"doi": "10.1073/pnas.0913352107",
+			"licence": "publisher terms",
+			"attribution": "Steven C. Sherwood, Matthew Huber (2010). An adaptability limit to climate change due to heat stress. Proceedings of the National Academy of Sciences. https://doi.org/10.1073/pnas.0913352107",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "The shared socio-economic pathway (SSP) greenhouse gas concentrations and their extensions to 2500",
+			"url": "https://gmd.copernicus.org/articles/13/3571/2020/",
+			"doi": "10.5194/gmd-13-3571-2020",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "Malte Meinshausen, Zebedee R. J. Nicholls, Jared Lewis, Matthew J. Gidden, Elisabeth Vogel, Mandy Freund, Urs Beyerle, Claudia Gessner, Alexander Nauels, Nico Bauer, et al. (2020). The shared socio-economic pathway (SSP) greenhouse gas concentrations and their extensions to 2500. Geoscientific Model Development. https://doi.org/10.5194/gmd-13-3571-2020",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "Thermohaline Convection with Two Stable Regimes of Flow",
+			"url": "https://tellusjournal.org/articles/10.3402/tellusa.v13i2.9491",
+			"doi": "10.1111/j.2153-3490.1961.tb00079.x",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "HENRY STOMMEL (1961). Thermohaline Convection with Two Stable Regimes of Flow. Tellus. https://doi.org/10.1111/j.2153-3490.1961.tb00079.x",
 			"retrieved": "2027-01-01"
 		},
 		{
@@ -117,12 +392,38 @@
 			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 			"attribution": "René M. van Westen, Reyk Börner, Henk A. Dijkstra (2026). Failure to track a stable AMOC state under rapid climate change. arXiv. https://doi.org/10.48550/arxiv.2602.09964",
 			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "Evaluating the 35°C wet-bulb temperature adaptability threshold for young, healthy subjects (PSU HEAT Project)",
+			"url": "https://doi.org/10.1152/japplphysiol.00738.2021",
+			"doi": "10.1152/japplphysiol.00738.2021",
+			"licence": "publisher terms",
+			"attribution": "Daniel J. Vecellio, S. Tony Wolf, Rachel M. Cottle, W. Larry Kenney (2022). Evaluating the 35°C wet-bulb temperature adaptability threshold for young, healthy subjects (PSU HEAT Project). Journal of Applied Physiology. https://doi.org/10.1152/japplphysiol.00738.2021",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "Interacting tipping elements increase risk of climate domino effects under global warming",
+			"url": "https://esd.copernicus.org/articles/12/601/2021/",
+			"doi": "10.5194/esd-12-601-2021",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "Nico Wunderling, Jonathan F. Donges, Jürgen Kurths, Ricarda Winkelmann (2021). Interacting tipping elements increase risk of climate domino effects under global warming. Earth System Dynamics. https://doi.org/10.5194/esd-12-601-2021",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "Recent cloud trends and extremes reaffirm established bounds on cloud feedback and aerosol-cloud interactions",
+			"url": "https://doi.org/10.1038/s43247-026-03461-8",
+			"doi": "10.1038/s43247-026-03461-8",
+			"licence": "CC-BY-NC-ND-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+			"attribution": "Mark D. Zelinka, Timothy A. Myers, Yi Qin, Li-Wei Chao, Stephen A. Klein, Stephen Po-Chedley, Po-Lun Ma, Casey J. Wall, Paulo Ceppi, Andrew Gettelman (2026). Recent cloud trends and extremes reaffirm established bounds on cloud feedback and aerosol-cloud interactions. Communications Earth & Environment. https://doi.org/10.1038/s43247-026-03461-8",
+			"retrieved": "2027-01-01"
 		}
 	],
-	"nodes": 53,
-	"relationships": 81,
-	"bytes": 27727,
-	"sha256": "99f95803beb84be7634d15b36fcfa3b4585224ae41278e03f19d5a1b410177e6",
+	"nodes": 270,
+	"relationships": 617,
+	"bytes": 209093,
+	"sha256": "28cc3144bf9de20ffdfe1afd1bd98871907dcbd059cc7083b121458c3efd8bfd",
 	"parts": [
 		{
 			"id": "n:Source",
@@ -130,9 +431,9 @@
 			"label": "Source",
 			"key": "key",
 			"file": "nodes.Source.jsonl",
-			"count": 12,
-			"bytes": 8533,
-			"sha256": "ac237d0b7065297ff720d5317a91ef4d0142fc1b25b0fff47e20c2e76ffc2454"
+			"count": 46,
+			"bytes": 36683,
+			"sha256": "1b2f5fa5a8422fd4c722c0b977333b7c0eb49cca2da41156319a47bb94880a43"
 		},
 		{
 			"id": "n:Claim",
@@ -140,9 +441,9 @@
 			"label": "Claim",
 			"key": "key",
 			"file": "nodes.Claim.jsonl",
-			"count": 12,
-			"bytes": 9411,
-			"sha256": "07811a6c786ad58d5793a1c6745e60fef5c06036b8b95aebb90a7b6839211539"
+			"count": 121,
+			"bytes": 90005,
+			"sha256": "bd613b41f60ca03f3856d1654d6deaabee8aaf59c74aefcaf9ee405971d8b469"
 		},
 		{
 			"id": "n:Concept",
@@ -150,9 +451,9 @@
 			"label": "Concept",
 			"key": "key",
 			"file": "nodes.Concept.jsonl",
-			"count": 3,
-			"bytes": 676,
-			"sha256": "69c34cab69707182bdfeac963cb6c1fa9a069eff7b682464960d70ef16a97df8"
+			"count": 41,
+			"bytes": 9959,
+			"sha256": "c27a4559ae61c474e43f32cdfbb1ba4ad69b88d8cd21800ce766c2d08b80f8b2"
 		},
 		{
 			"id": "n:Variable",
@@ -160,9 +461,9 @@
 			"label": "Variable",
 			"key": "key",
 			"file": "nodes.Variable.jsonl",
-			"count": 4,
-			"bytes": 317,
-			"sha256": "f7cfe6c689968dcd07404476eed938cc6ba427c17eb3f785fbc29b9d34eade10"
+			"count": 8,
+			"bytes": 2128,
+			"sha256": "4dc2a3a705c6d857ef526d16524b437a0bfd7f24959c07342cd2326534777dc9"
 		},
 		{
 			"id": "n:ModelFamily",
@@ -170,9 +471,9 @@
 			"label": "ModelFamily",
 			"key": "key",
 			"file": "nodes.ModelFamily.jsonl",
-			"count": 3,
-			"bytes": 198,
-			"sha256": "58558f4ef30fde32fb5dfd51a38edb97b59219201c31b8aa9d9a337db2fec474"
+			"count": 6,
+			"bytes": 1458,
+			"sha256": "4914d762866256638f9a507263ec5eecfb712326113d43b6757973eba868e7fd"
 		},
 		{
 			"id": "n:Model",
@@ -180,9 +481,9 @@
 			"label": "Model",
 			"key": "key",
 			"file": "nodes.Model.jsonl",
-			"count": 3,
-			"bytes": 922,
-			"sha256": "f27fd4c84f2b24c3295e6698776570cb6d54b15b1a1ae5fe9206530c25163d80"
+			"count": 13,
+			"bytes": 9068,
+			"sha256": "5baa3b03561c2eed25030c08cf0fa1f5136d7033a1e4bd1efd57f98e009d67c5"
 		},
 		{
 			"id": "n:ScenarioSet",
@@ -191,8 +492,8 @@
 			"key": "key",
 			"file": "nodes.ScenarioSet.jsonl",
 			"count": 2,
-			"bytes": 444,
-			"sha256": "ccc4702cac77e9bee85d8d783437ad136d21890cc86f33b690e757b3f45ee5a0"
+			"bytes": 670,
+			"sha256": "05eecc3f5bfabfb4f5b9797cbd0be6b71fb8d231399e21558362eaa0854201f7"
 		},
 		{
 			"id": "n:Scenario",
@@ -200,9 +501,9 @@
 			"label": "Scenario",
 			"key": "key",
 			"file": "nodes.Scenario.jsonl",
-			"count": 12,
-			"bytes": 1574,
-			"sha256": "d5d7800c5f4dc589d564d81c5226053ba8fdcc08954efbe873f65dc599889bc0"
+			"count": 15,
+			"bytes": 4667,
+			"sha256": "780de8e3326596fcfcbace270fcc5bd27f355a43c32bc0982359cf9d5a063482"
 		},
 		{
 			"id": "n:Dataset",
@@ -210,9 +511,9 @@
 			"label": "Dataset",
 			"key": "key",
 			"file": "nodes.Dataset.jsonl",
-			"count": 1,
-			"bytes": 357,
-			"sha256": "0aa1953d8d34dda0b98521ef74f2bcd60d6ef6db0b7149f744f137cdfb028ff7"
+			"count": 3,
+			"bytes": 1269,
+			"sha256": "526f88a5c3d2e590d321ef1c7a848e7b5a4cd84131005be936f84b8e15405cfe"
 		},
 		{
 			"id": "n:OpenQuestion",
@@ -220,9 +521,9 @@
 			"label": "OpenQuestion",
 			"key": "key",
 			"file": "nodes.OpenQuestion.jsonl",
-			"count": 1,
-			"bytes": 103,
-			"sha256": "973ac8bd08769bbda04b5410878ec74b0b8575146f2e1a2709ed8c33aaff90b4"
+			"count": 15,
+			"bytes": 6160,
+			"sha256": "35d56e241ce44e6bec64406f41d9a379c5303f2aa60b5132397f43d18930158f"
 		},
 		{
 			"id": "r:Claim-ABOUT-Concept",
@@ -231,9 +532,20 @@
 			"from": "Claim",
 			"to": "Concept",
 			"file": "rels.Claim.ABOUT.Concept.jsonl",
+			"count": 109,
+			"bytes": 7264,
+			"sha256": "ee1d8d99bd74c01c4f33a58ff5d4c47b1bce0adb15ed01327af65f2c194c4b03"
+		},
+		{
+			"id": "r:Claim-ABOUT-Model",
+			"kind": "rel",
+			"type": "ABOUT",
+			"from": "Claim",
+			"to": "Model",
+			"file": "rels.Claim.ABOUT.Model.jsonl",
 			"count": 6,
-			"bytes": 383,
-			"sha256": "b1eec88e3de3486287503e090d0d0816ec98689e5839ae0e246aa2faca728ce2"
+			"bytes": 354,
+			"sha256": "e8eb567c651558834f11347bff7bd642bd01f1174fa51536149250c19276aec8"
 		},
 		{
 			"id": "r:Claim-ABOUT-Scenario",
@@ -242,9 +554,9 @@
 			"from": "Claim",
 			"to": "Scenario",
 			"file": "rels.Claim.ABOUT.Scenario.jsonl",
-			"count": 5,
-			"bytes": 285,
-			"sha256": "744bc7bc90507959a3b5b2927be5f2a2e7b5c183871bd101df909b69e54f142e"
+			"count": 33,
+			"bytes": 1783,
+			"sha256": "73a081ea0d2cb43bbd602667d57e08a9a6f98cab942948493dcbc85beb26f354"
 		},
 		{
 			"id": "r:Claim-ABOUT-ScenarioSet",
@@ -253,9 +565,9 @@
 			"from": "Claim",
 			"to": "ScenarioSet",
 			"file": "rels.Claim.ABOUT.ScenarioSet.jsonl",
-			"count": 1,
-			"bytes": 63,
-			"sha256": "3822e23beb1144f6d63f1f7861a2134ea971f06ab585589f94496d1b2153d859"
+			"count": 3,
+			"bytes": 183,
+			"sha256": "2337ad9edfc9fde014174b1a0bf9e81ea0ecc4bb1116b3a4e21f164c53ae9fb0"
 		},
 		{
 			"id": "r:Claim-ABOUT-Variable",
@@ -264,9 +576,20 @@
 			"from": "Claim",
 			"to": "Variable",
 			"file": "rels.Claim.ABOUT.Variable.jsonl",
-			"count": 6,
-			"bytes": 325,
-			"sha256": "f144394d4d97a71fdb220e3d6f90ec37af923208970168eedf1e20f3f2cc514e"
+			"count": 55,
+			"bytes": 3138,
+			"sha256": "e3256fb9a0d51cd18ba3ac04b8a38b83532b67432532cdd18d21ba338faeb8f6"
+		},
+		{
+			"id": "r:Claim-CONTRASTS_WITH-Claim",
+			"kind": "rel",
+			"type": "CONTRASTS_WITH",
+			"from": "Claim",
+			"to": "Claim",
+			"file": "rels.Claim.CONTRASTS_WITH.Claim.jsonl",
+			"count": 1,
+			"bytes": 45,
+			"sha256": "c4734374c7b5c91a5d4471e244fb39ff3bf36c3794d095a7200c915802a54a31"
 		},
 		{
 			"id": "r:Claim-SUPPORTED_BY-Source",
@@ -275,9 +598,9 @@
 			"from": "Claim",
 			"to": "Source",
 			"file": "rels.Claim.SUPPORTED_BY.Source.jsonl",
-			"count": 12,
-			"bytes": 1600,
-			"sha256": "ca75f179c17896c28c64bdbd2cc2584339048a1a8519c691589ecc4760d7b668"
+			"count": 122,
+			"bytes": 17207,
+			"sha256": "96b26dc728811629e3d578bc4ca36647b2e05c154f9f77df4918e6ded212d5f8"
 		},
 		{
 			"id": "r:Claim-SUPPORTS-Claim",
@@ -286,9 +609,9 @@
 			"from": "Claim",
 			"to": "Claim",
 			"file": "rels.Claim.SUPPORTS.Claim.jsonl",
-			"count": 2,
-			"bytes": 94,
-			"sha256": "c3716da4cc68e06d72994615768f3474d06e3045ad3e677f6a4cef15a5d28e41"
+			"count": 4,
+			"bytes": 229,
+			"sha256": "c14c1bf1405bf69b81572c8573578d0249792094aa87b3f6c3c1e72f1d631cd9"
 		},
 		{
 			"id": "r:Concept-DESCRIBED_IN-Source",
@@ -297,9 +620,9 @@
 			"from": "Concept",
 			"to": "Source",
 			"file": "rels.Concept.DESCRIBED_IN.Source.jsonl",
-			"count": 2,
-			"bytes": 127,
-			"sha256": "f9986e569fe3c076fb79bb964a5d94932d01d882efdc8b5cba5e071fff89b10f"
+			"count": 45,
+			"bytes": 2476,
+			"sha256": "ca9dd04390b0b159b60114138bcdeae791a33b64c41a8c0e704a97a4ba8cf1fe"
 		},
 		{
 			"id": "r:Dataset-DESCRIBED_IN-Source",
@@ -308,9 +631,9 @@
 			"from": "Dataset",
 			"to": "Source",
 			"file": "rels.Dataset.DESCRIBED_IN.Source.jsonl",
-			"count": 2,
-			"bytes": 130,
-			"sha256": "56560eb7a2e121d1562d137dad77b22e39bcaed93ff527634c6b727a37d332a6"
+			"count": 6,
+			"bytes": 389,
+			"sha256": "996078b587ab4efb8a679353cb6376cb03e679be6835f548c7e61db569b8e56b"
 		},
 		{
 			"id": "r:Dataset-PROVIDES-Scenario",
@@ -319,9 +642,9 @@
 			"from": "Dataset",
 			"to": "Scenario",
 			"file": "rels.Dataset.PROVIDES.Scenario.jsonl",
-			"count": 5,
-			"bytes": 240,
-			"sha256": "9f3d5e6c181596b432d462f781c00fd7dd83337fec289cc2c7aa800d05189878"
+			"count": 9,
+			"bytes": 438,
+			"sha256": "56383e7b57f112f280ed07519317a803c41c19a863d199121746157d04f6b5e8"
 		},
 		{
 			"id": "r:Dataset-PROVIDES-Variable",
@@ -330,9 +653,9 @@
 			"from": "Dataset",
 			"to": "Variable",
 			"file": "rels.Dataset.PROVIDES.Variable.jsonl",
-			"count": 1,
-			"bytes": 51,
-			"sha256": "993f39d57c5876cd19f7f47a5ab5b1c7769622866fc1d9c420aad1a5bf0ec2b9"
+			"count": 2,
+			"bytes": 118,
+			"sha256": "a0059ef00d63971ef96d73e7381df3b130a01efaf1e9cfc9adf5a5d247bdefdb"
 		},
 		{
 			"id": "r:Model-COMPUTES-Variable",
@@ -341,9 +664,9 @@
 			"from": "Model",
 			"to": "Variable",
 			"file": "rels.Model.COMPUTES.Variable.jsonl",
-			"count": 4,
-			"bytes": 142,
-			"sha256": "6ea5a91e98e14b253a71d5a80c57018d2807331265409e8df2c644fb99406503"
+			"count": 6,
+			"bytes": 264,
+			"sha256": "0ccc43cc190b5b80a73c3551adbb6ab302025a1da30016533d2e83223276326f"
 		},
 		{
 			"id": "r:Model-DESCRIBED_IN-Source",
@@ -352,9 +675,9 @@
 			"from": "Model",
 			"to": "Source",
 			"file": "rels.Model.DESCRIBED_IN.Source.jsonl",
-			"count": 4,
-			"bytes": 185,
-			"sha256": "b3d1dcb4e8675279f2cf2f855ee8bb846631c3f6a29f6bd9bc0a4e09c36dc3bc"
+			"count": 19,
+			"bytes": 1053,
+			"sha256": "d2c4d3429c4edbd7d1a5b796a296a7fd03bd9a0e154b150b1ff9bd72e88b7542"
 		},
 		{
 			"id": "r:Model-IN_FAMILY-ModelFamily",
@@ -363,9 +686,9 @@
 			"from": "Model",
 			"to": "ModelFamily",
 			"file": "rels.Model.IN_FAMILY.ModelFamily.jsonl",
-			"count": 3,
-			"bytes": 160,
-			"sha256": "016ef8d3e6d10314b703b7d4d01a2a62bedbb9cb236e4a79eb8a23a38b038d18"
+			"count": 13,
+			"bytes": 718,
+			"sha256": "feefe533a465ec9e424d0007f619a0171f79b802212c72918fdf81793282f180"
 		},
 		{
 			"id": "r:Model-TAKES-Variable",
@@ -374,9 +697,20 @@
 			"from": "Model",
 			"to": "Variable",
 			"file": "rels.Model.TAKES.Variable.jsonl",
-			"count": 2,
-			"bytes": 75,
-			"sha256": "bcd43060946aa1765aff15da224909b516bb76e54bc81b66d3df5046d8482c08"
+			"count": 4,
+			"bytes": 157,
+			"sha256": "dc30b9611bc6ea905dac389843dac6f7f088ca069b326011f0d814c83012968d"
+		},
+		{
+			"id": "r:ModelFamily-DESCRIBED_IN-Source",
+			"kind": "rel",
+			"type": "DESCRIBED_IN",
+			"from": "ModelFamily",
+			"to": "Source",
+			"file": "rels.ModelFamily.DESCRIBED_IN.Source.jsonl",
+			"count": 8,
+			"bytes": 538,
+			"sha256": "8885995ec5a82089ae651e3939f2dd7fbb20e64c70ac9c45b7068b7b1f75bf4e"
 		},
 		{
 			"id": "r:OpenQuestion-ABOUT-Concept",
@@ -385,9 +719,64 @@
 			"from": "OpenQuestion",
 			"to": "Concept",
 			"file": "rels.OpenQuestion.ABOUT.Concept.jsonl",
+			"count": 50,
+			"bytes": 3389,
+			"sha256": "07d087e4435c93bc8490905c3bd3483bdc501911726efa71fba9577068f58fde"
+		},
+		{
+			"id": "r:OpenQuestion-ABOUT-Model",
+			"kind": "rel",
+			"type": "ABOUT",
+			"from": "OpenQuestion",
+			"to": "Model",
+			"file": "rels.OpenQuestion.ABOUT.Model.jsonl",
+			"count": 11,
+			"bytes": 656,
+			"sha256": "a8f44cf0cbb617ebf4a22deade01112ca702e000f750e963681ab3d9f413bdca"
+		},
+		{
+			"id": "r:OpenQuestion-ABOUT-Scenario",
+			"kind": "rel",
+			"type": "ABOUT",
+			"from": "OpenQuestion",
+			"to": "Scenario",
+			"file": "rels.OpenQuestion.ABOUT.Scenario.jsonl",
+			"count": 6,
+			"bytes": 361,
+			"sha256": "e4311056345430032e52db12f2e601ed964fda26e6dc980067a28b2c94171e07"
+		},
+		{
+			"id": "r:OpenQuestion-ABOUT-ScenarioSet",
+			"kind": "rel",
+			"type": "ABOUT",
+			"from": "OpenQuestion",
+			"to": "ScenarioSet",
+			"file": "rels.OpenQuestion.ABOUT.ScenarioSet.jsonl",
 			"count": 2,
-			"bytes": 159,
-			"sha256": "ca369405d828b03560289ee235681513589bb41a268c9a009fdd294b887f55d6"
+			"bytes": 134,
+			"sha256": "6157f3e74153993bbdeed4b8e622a9bdee43bdec84e3feeb263159ca20bc6858"
+		},
+		{
+			"id": "r:OpenQuestion-ABOUT-Variable",
+			"kind": "rel",
+			"type": "ABOUT",
+			"from": "OpenQuestion",
+			"to": "Variable",
+			"file": "rels.OpenQuestion.ABOUT.Variable.jsonl",
+			"count": 12,
+			"bytes": 767,
+			"sha256": "e1e7c14dcc9e19b2c2167397e13d2881984645c4d3a2c29991ee61e310e0ab4c"
+		},
+		{
+			"id": "r:OpenQuestion-DESCRIBED_IN-Source",
+			"kind": "rel",
+			"type": "DESCRIBED_IN",
+			"from": "OpenQuestion",
+			"to": "Source",
+			"file": "rels.OpenQuestion.DESCRIBED_IN.Source.jsonl",
+			"count": 37,
+			"bytes": 2600,
+			"sha256": "c3cd5b1317a9ebf4716919f4375dbee57c5df29aea1d03b55eced634f68b7bc9"
 		},
 		{
 			"id": "r:Scenario-DESCRIBED_IN-Source",
@@ -396,9 +785,9 @@
 			"from": "Scenario",
 			"to": "Source",
 			"file": "rels.Scenario.DESCRIBED_IN.Source.jsonl",
-			"count": 8,
-			"bytes": 435,
-			"sha256": "a5238fa9635478660c08f3b0cd0aa0c3fee01068fdd28b5b4a794ffba1123dd0"
+			"count": 22,
+			"bytes": 1167,
+			"sha256": "246d3f90fed14efd82939edbd664c279a8b9075969d08aad879ac225e7f75e48"
 		},
 		{
 			"id": "r:Scenario-IN_SET-ScenarioSet",
@@ -407,9 +796,9 @@
 			"from": "Scenario",
 			"to": "ScenarioSet",
 			"file": "rels.Scenario.IN_SET.ScenarioSet.jsonl",
-			"count": 12,
-			"bytes": 513,
-			"sha256": "9ee9d64acdebd84cbc6547561a6c826f175e157ed1a8b1cc82bd47530102d940"
+			"count": 15,
+			"bytes": 626,
+			"sha256": "893c6aba87129c69ce64945f0296c3f00fc4c5e65864c5ce06f0e2d079a3707a"
 		},
 		{
 			"id": "r:ScenarioSet-DESCRIBED_IN-Source",
@@ -418,9 +807,9 @@
 			"from": "ScenarioSet",
 			"to": "Source",
 			"file": "rels.ScenarioSet.DESCRIBED_IN.Source.jsonl",
-			"count": 2,
-			"bytes": 106,
-			"sha256": "466a8d154123b44153e93bdd07e49225dde9fb7e729a251d84d99bf47d92eef4"
+			"count": 4,
+			"bytes": 223,
+			"sha256": "badae8fdebe31201ef76de3d98f48210147586c619f1329102f1eb42b276c2c0"
 		},
 		{
 			"id": "r:ScenarioSet-SUCCEEDS-ScenarioSet",
@@ -440,9 +829,20 @@
 			"from": "Source",
 			"to": "Source",
 			"file": "rels.Source.IS_PREPRINT_OF.Source.jsonl",
-			"count": 1,
-			"bytes": 72,
-			"sha256": "d45bcd15fe8443c42ca81c7aa4bb330b85072301e587507ac940ec61800d780c"
+			"count": 2,
+			"bytes": 148,
+			"sha256": "3c57d14601246ab51226a49097921d53b844aae5537b08c1721eb8a243db19d8"
+		},
+		{
+			"id": "r:Variable-DESCRIBED_IN-Source",
+			"kind": "rel",
+			"type": "DESCRIBED_IN",
+			"from": "Variable",
+			"to": "Source",
+			"file": "rels.Variable.DESCRIBED_IN.Source.jsonl",
+			"count": 10,
+			"bytes": 554,
+			"sha256": "b00424ec1ef8e33612dc2c40a76181da106050bb4399f8fc85690291799be1ba"
 		}
 	]
 }

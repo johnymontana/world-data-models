@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "myhre-2025-energy-imbalance",
+  "kind": "journal-article",
+  "title": "Observed trend in Earth energy imbalance may provide a constraint for low climate sensitivity models",
+  "authors": [
+    "Gunnar Myhre",
+    "Øivind Hodnebrog",
+    "Norman Loeb",
+    "Piers M. Forster"
+  ],
+  "year": 2025,
+  "container": "Science",
+  "doi": "10.1126/science.adt0647",
+  "url": "https://eprints.whiterose.ac.uk/id/eprint/228333/",
+  "peer_reviewed": "unknown",
+  "licence": "publisher terms (accepted manuscript: CC-BY)",
+  "open_access": "free-to-read",
+  "as_of": "2027-01-01"
+}

@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-amoc-no-collapse-before-2100",
+  "statement": "There is medium confidence that the Atlantic overturning circulation will not collapse abruptly before 2100.",
+  "basis": "assessed",
+  "confidence": [
+    "medium confidence"
+  ],
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Summary for Policymakers, C.3.4",
+        "page": "27"
+      },
+      "evidence_basis": "full-text",
+      "quote": "There is medium confidence that there will not be an abrupt collapse before 2100"
+    }
+  ],
+  "about": [
+    "amoc"
+  ]
+}

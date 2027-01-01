@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-sinks-less-effective",
+  "statement": "Land and ocean take up a smaller share of CO2 emissions the more CO2 is emitted in total, so more of each tonne stays in the air.",
+  "basis": "assessed",
+  "confidence": [
+    "high confidence"
+  ],
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Summary for Policymakers, B.4.1",
+        "page": "20"
+      },
+      "evidence_basis": "full-text",
+      "quote": "the proportion of emissions taken up by land and ocean decrease with increasing cumulative CO2 emissions"
+    }
+  ],
+  "about": [
+    "airborne-fraction",
+    "carbon-sinks"
+  ]
+}

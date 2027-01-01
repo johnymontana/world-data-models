@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "type": "ModelFamily",
+  "id": "integrated-assessment-models",
+  "name": "integrated assessment model",
+  "definition": "Models that join knowledge from two or more fields in one framework, for example the economy, emissions and climate.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

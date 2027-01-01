@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "aerosol-forcing",
+  "name": "Aerosol forcing",
+  "aliases": [
+    "aerosol cooling",
+    "aerosol effective radiative forcing"
+  ],
+  "definition": "The change in the energy balance of the planet caused by particles that people put into the air. They act directly on radiation and also by changing clouds.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

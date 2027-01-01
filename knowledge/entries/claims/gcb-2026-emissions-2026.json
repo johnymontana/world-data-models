@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "gcb-2026-emissions-2026",
+  "statement": "A preliminary estimate puts CO2 emissions at 43.3 GtCO2 in 2026.",
+  "basis": "synthesis",
+  "quantity": {
+    "value": 43.3,
+    "unit": "GtCO2 per year",
+    "period": "2026"
+  },
+  "status": "current",
+  "as_of": "2026-11",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "global-carbon-budget-2026",
+      "locator": {
+        "section": "Executive Summary",
+        "page": "8"
+      },
+      "evidence_basis": "full-text",
+      "quote": "with a preliminary estimate of 11.8 GtC yr-1 (43.3 GtCO2 yr-1) for 2026"
+    }
+  ],
+  "about": [
+    "emissions"
+  ]
+}

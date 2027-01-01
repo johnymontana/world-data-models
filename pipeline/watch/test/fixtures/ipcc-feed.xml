@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>IPCC</title>
+	<atom:link href="https://www.ipcc.ch/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www.ipcc.ch</link>
+	<lastBuildDate>Tue, 22 Dec 2026 17:59:55 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=5.3.15</generator>
+	<item>
+		<title>IPCC’s 65th Plenary Session agrees on 2027 activities and budget</title>
+		<link>https://www.ipcc.ch/2026/12/04/ipcc-65-agrees-on-2027-activities-and-budget/</link>
+				<pubDate>Fri, 04 Dec 2026 00:27:34 +0000</pubDate>
+
+		<guid isPermaLink="false">http://www.ipcc.ch/?p=52445</guid>
+										</item>
+		<item>
+		<title>IPCC invites experts to review first draft of report on mitigation of climate change</title>
+		<link>https://www.ipcc.ch/2026/11/13/ipcc-invites-experts-to-review-first-draft-of-report-on-mitigation-of-climate-change/</link>
+				<pubDate>Fri, 13 Nov 2026 16:09:03 +0000</pubDate>
+
+		<guid isPermaLink="false">http://www.ipcc.ch/?p=52399</guid>
+							</item>
+		<item>
+		<title>IPCC Chair keynote address at COP31 Presidency Event: Science, Solutions and Keeping 1.5°C Within Reach</title>
+		<link>https://www.ipcc.ch/2026/11/13/ipcc-chair-jim-skea-keynote-cop31-presidency-event-science-solutions/</link>
+				<pubDate>Fri, 13 Nov 2026 15:06:51 +0000</pubDate>
+
+		<guid isPermaLink="false">http://www.ipcc.ch/?p=52389</guid>
+										</item>
+		<item>
+		<title>Remarks by the IPCC Chair Jim Skea during the opening of COP31 of the UNFCCC</title>
+		<link>https://www.ipcc.ch/2026/11/09/remarks-ipcc-chair-jim-skea-unfccc-cop31/</link>
+				<pubDate>Mon, 09 Nov 2026 08:50:10 +0000</pubDate>
+
+		<guid isPermaLink="false">http://www.ipcc.ch/?p=52353</guid>
+							</item>
+		<item>
+		<title>IPCC at COP31</title>
+		<link>https://www.ipcc.ch/2026/11/06/ipcc-at-cop31/</link>
+				<pubDate>Fri, 06 Nov 2026 14:42:04 +0000</pubDate>
+
+		<guid isPermaLink="false">http://www.ipcc.ch/?p=52341</guid>
+										</item>
+		<item>
+		<title>IPCC authors meet in Tanzania to advance report on physical science of climate change</title>
+		<link>https://www.ipcc.ch/2026/11/02/ipcc-ar7-wgi-lam3-arusha-tanzania/</link>
+				<pubDate>Mon, 02 Nov 2026 15:35:32 +0000</pubDate>
+
+		<guid isPermaLink="false">http://www.ipcc.ch/?p=52333</guid>
+										</item>
+		<item>
+		<title>IPCC Invites Experts to Review Draft Methodology Report on Carbon Dioxide Removal Technologies, Carbon Capture, Utilization and Storage</title>
+		<link>https://www.ipcc.ch/2026/10/30/ipcc-methodology-report-cdrtccus-expert-review/</link>
+				<pubDate>Fri, 30 Oct 2026 12:20:49 +0000</pubDate>
+
+		<guid isPermaLink="false">http://www.ipcc.ch/?p=52309</guid>
+										</item>
+		<item>
+		<title>IPCC’s Sixty-Fifth Session</title>
+		<link>https://www.ipcc.ch/2026/10/29/ipcc-65/</link>
+				<pubDate>Thu, 29 Oct 2026 16:14:32 +0000</pubDate>
+
+		<guid isPermaLink="false">http://www.ipcc.ch/?p=52285</guid>
+										</item>
+		<item>
+		<title>Communication Officer in the IPCC WGI Technical Support Unit [Closed]</title>
+		<link>https://www.ipcc.ch/2026/10/19/comm-officer-ipcc-wg1-tsu/</link>
+				<pubDate>Mon, 19 Oct 2026 10:03:34 +0000</pubDate>
+
+		<guid isPermaLink="false">http://www.ipcc.ch/?p=52221</guid>
+										</item>
+		<item>
+		<title>Statement by the IPCC Chair Jim Skea on suspension of the 65th Plenary Session of the IPCC</title>
+		<link>https://www.ipcc.ch/2026/10/19/statement-by-the-ipcc-chair-jim-skea-on-suspension-of-the-65th-plenary-session-of-the-ipcc/</link>
+				<pubDate>Mon, 19 Oct 2026 08:38:12 +0000</pubDate>
+
+		<guid isPermaLink="false">http://www.ipcc.ch/?p=52207</guid>
+										</item>
+	</channel>
+</rss>
+

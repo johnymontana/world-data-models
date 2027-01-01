@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "wunderling-2021-cascades",
+  "statement": "In a network model, interactions between tipping elements make the whole less stable. The Greenland and West Antarctic ice sheets often start a cascade and the Atlantic overturning passes it on.",
+  "basis": "single-study",
+  "status": "current",
+  "as_of": "2021-06",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "wunderling-2021-tipping-network",
+      "locator": {
+        "section": "Abstract",
+        "page": "601"
+      },
+      "evidence_basis": "full-text",
+      "quote": "we find that the interactions tend to destabilise the network of tipping elements"
+    }
+  ],
+  "about": [
+    "amazon-rainforest",
+    "amoc",
+    "greenland-ice-sheet",
+    "tipping-element",
+    "west-antarctic-ice-sheet"
+  ]
+}

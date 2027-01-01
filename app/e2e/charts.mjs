@@ -58,6 +58,20 @@ export default async ({ appDir, check, expect, open }) => {
 		return drawn.join(', ');
 	});
 
+	await check('charts-sign-change', 'in a stacked area, a part that changes sign is drawn on both sides of zero and never joined across it', async () => {
+		await show('SeriesChart', { title: 'Areas', unit: 'W', mode: 'stacked-area', x: [1, 2, 3, 4], series: [{ label: 'a', values: [2, 2, 2, 2] }, { label: 'b', values: [1, -1, 1, -1] }] });
+		const { zero, areas } = await page.getByRole('img').evaluate((svg) => {
+			const box = (e) => e.getBoundingClientRect();
+			return {
+				zero: box(svg.querySelector('[aria-label=rule] line')).y,
+				areas: [...svg.querySelectorAll('[aria-label=area] path')].map((p) => [box(p).top, box(p).bottom]).filter(([top, bottom]) => bottom - top > 1)
+			};
+		});
+		// a above zero, b above and b below. Pixels; the outline is 1 wide.
+		expect(areas.length === 3, `${areas.length} areas: ${JSON.stringify(areas)}`);
+		for (const [top, bottom] of areas) expect(bottom <= zero + 1 || top >= zero - 1, `an area from ${top} to ${bottom} crosses zero at ${zero}`);
+	});
+
 	await check('charts-plume-references', 'a plume’s reference series is in its table, its description and the readout under the pointer', async () => {
 		await show('PlumeChart', {
 			title: 'Plume',

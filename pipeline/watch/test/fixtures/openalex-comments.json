@@ -1,0 +1,120 @@
+{
+ "results": [
+  {
+   "doi": "https://doi.org/10.1038/s41558-026-02810-x",
+   "display_name": "Unpacking the social cost of carbon",
+   "type": "article",
+   "publication_date": "2026-11-30",
+   "primary_location": {
+    "source": {
+     "display_name": "Nature Climate Change",
+     "issn": [
+      "1758-678X",
+      "1758-6798"
+     ],
+     "is_core": true,
+     "type": "journal"
+    }
+   },
+   "open_access": {
+    "is_oa": false
+   },
+   "is_retracted": false,
+   "authorships": [
+    {
+     "author": {
+      "display_name": "James A. Rising"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Frances C. Moore"
+     }
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W1960131580",
+    "https://openalex.org/W1966770423",
+    "https://openalex.org/W2015193805"
+   ],
+   "referenced_works_count": 74
+  },
+  {
+   "doi": "https://doi.org/10.1038/s41558-026-02827-2",
+   "display_name": "Probabilistic assessment should complement scenarios for IPCC projections",
+   "type": "article",
+   "publication_date": "2026-12-11",
+   "primary_location": {
+    "source": {
+     "display_name": "Nature Climate Change",
+     "issn": [
+      "1758-678X",
+      "1758-6798"
+     ],
+     "is_core": true,
+     "type": "journal"
+    }
+   },
+   "open_access": {
+    "is_oa": false
+   },
+   "is_retracted": false,
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Kevin J. Rennert"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Adrian E. Raftery"
+     }
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W1992193293",
+    "https://openalex.org/W2033018841",
+    "https://openalex.org/W2087895844"
+   ],
+   "referenced_works_count": 14
+  },
+  {
+   "doi": "https://doi.org/10.1038/s44168-026-00470-3",
+   "display_name": "Breaching 1.5 °C demands action and support, not surrender",
+   "type": "article",
+   "publication_date": "2026-12-21",
+   "primary_location": {
+    "source": {
+     "display_name": "npj Climate Action",
+     "issn": [
+      "2731-9814"
+     ],
+     "is_core": true,
+     "type": "journal"
+    }
+   },
+   "open_access": {
+    "is_oa": true
+   },
+   "is_retracted": false,
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Harald Winkler"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Johan Rockström"
+     }
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W3216798413",
+    "https://openalex.org/W4382363623",
+    "https://openalex.org/W4385118605"
+   ],
+   "referenced_works_count": 10
+  }
+ ]
+}

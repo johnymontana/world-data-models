@@ -2,5 +2,10 @@
   "format": 1,
   "type": "Variable",
   "id": "concentrations",
-  "name": "Atmospheric concentrations"
+  "name": "Atmospheric concentrations",
+  "unit": "ppm (CO2), ppb (CH4, N2O)",
+  "definition": "How much of a greenhouse gas the air holds, as a share of its molecules: parts per million for CO2, parts per billion for methane and nitrous oxide.",
+  "described_in": [
+    "igcc-2025-indicators"
+  ]
 }

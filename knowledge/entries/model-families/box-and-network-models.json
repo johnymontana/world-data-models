@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "type": "ModelFamily",
+  "id": "box-and-network-models",
+  "name": "conceptual box or network model",
+  "definition": "Small sets of equations for one mechanism, such as an overturning ocean or interacting tipping elements. They show what can happen and do not predict when.",
+  "described_in": [
+    "stommel-1961-thermohaline",
+    "wunderling-2021-tipping-network"
+  ]
+}

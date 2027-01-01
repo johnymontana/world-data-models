@@ -6,5 +6,9 @@
   "aliases": [
     "AMOC",
     "Atlantic overturning"
+  ],
+  "definition": "The main current system of the Atlantic Ocean. It carries warm upper-ocean water northwards and cold, deep water southwards, and changes in its strength can affect other parts of the climate system.",
+  "described_in": [
+    "ipcc-ar6-wg1"
   ]
 }

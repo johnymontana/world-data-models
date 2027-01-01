@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "type": "ModelFamily",
+  "id": "spatial-emulators",
+  "name": "spatial climate emulator",
+  "definition": "Models that turn global mean temperature into maps, trained on the output of Earth system models. They cannot be better than the models they learn from.",
+  "described_in": [
+    "beusch-2020-mesmer",
+    "lutjens-2024-emulators-preprint"
+  ]
+}

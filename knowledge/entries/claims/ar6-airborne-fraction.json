@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-airborne-fraction",
+  "statement": "About 44% of human CO2 emissions stayed in the atmosphere over the past six decades, a share that has hardly changed.",
+  "basis": "assessed",
+  "quantity": {
+    "value": 44,
+    "unit": "% of CO2 emissions",
+    "period": "the six decades before 2020"
+  },
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Chapter 5, Executive Summary",
+        "page": "676"
+      },
+      "evidence_basis": "full-text",
+      "quote": "has remained nearly constant at approximately 44%"
+    }
+  ],
+  "about": [
+    "airborne-fraction",
+    "carbon-sinks"
+  ]
+}

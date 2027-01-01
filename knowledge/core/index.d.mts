@@ -199,7 +199,7 @@ export const RULES: Record<string, string>;
 export function readFiles(files: { path: string; text: string }[]): Item[];
 export function isAssessmentBacked(claim: Claim, lookup: (id: string) => Entry | undefined): boolean;
 export function isProtectedClaim(claim: Claim, lookup: (id: string) => Entry | undefined): boolean;
-export function validateEntries(items: Item[], options?: { reference?: Entry[]; retired?: Item[]; manifests?: Map<string, unknown>; local?: { source: string; library: Entry[]; replaces?: string[] } }): Problem[];
+export function validateEntries(items: Item[], options?: { reference?: Entry[]; retired?: Item[]; manifests?: Map<string, unknown>; today?: string; local?: { source: string; library: Entry[]; replaces?: string[] } }): Problem[];
 export function manifestFacts(manifest: object): { version?: string; licences: string[]; sources: { doi?: string; url?: string; version?: string }[] };
 
 export type Properties = Record<string, string | number | boolean | string[]>;

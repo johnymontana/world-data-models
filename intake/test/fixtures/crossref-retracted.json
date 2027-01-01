@@ -1,0 +1,201 @@
+{
+ "status": "ok",
+ "message": {
+  "DOI": "10.1016/j.crm.2025.100703",
+  "type": "journal-article",
+  "title": [
+   "RETRACTED: A comprehensive review of disruptive technologies in disaster risk management of smart cities"
+  ],
+  "subtitle": [],
+  "published": {
+   "date-parts": [
+    [
+     2025
+    ]
+   ]
+  },
+  "issued": {
+   "date-parts": [
+    [
+     2025
+    ]
+   ]
+  },
+  "container-title": [
+   "Climate Risk Management"
+  ],
+  "publisher": "Elsevier BV",
+  "license": [
+   {
+    "start": {
+     "date-parts": [
+      [
+       2025,
+       1,
+       1
+      ]
+     ],
+     "date-time": "2025-01-01T00:00:00Z",
+     "timestamp": 1735689600000
+    },
+    "content-version": "tdm",
+    "delay-in-days": 0,
+    "URL": "https://www.elsevier.com/tdm/userlicense/1.0/"
+   },
+   {
+    "start": {
+     "date-parts": [
+      [
+       2025,
+       1,
+       1
+      ]
+     ],
+     "date-time": "2025-01-01T00:00:00Z",
+     "timestamp": 1735689600000
+    },
+    "content-version": "tdm",
+    "delay-in-days": 0,
+    "URL": "https://www.elsevier.com/legal/tdmrep-license"
+   },
+   {
+    "start": {
+     "date-parts": [
+      [
+       2025,
+       4,
+       3
+      ]
+     ],
+     "date-time": "2025-04-03T00:00:00Z",
+     "timestamp": 1743638400000
+    },
+    "content-version": "vor",
+    "delay-in-days": 92,
+    "URL": "http://creativecommons.org/licenses/by-nc-nd/4.0/"
+   }
+  ],
+  "updated-by": [
+   {
+    "DOI": "10.1016/j.crm.2025.100757",
+    "type": "retraction",
+    "label": "Retraction",
+    "source": "retraction-watch",
+    "updated": {
+     "date-parts": [
+      [
+       2025,
+       10,
+       13
+      ]
+     ],
+     "date-time": "2025-10-13T00:00:00Z",
+     "timestamp": 1760313600000
+    },
+    "record-id": "67534"
+   },
+   {
+    "DOI": "10.1016/j.crm.2025.100757",
+    "type": "erratum",
+    "label": "Erratum",
+    "source": "publisher",
+    "updated": {
+     "date-parts": [
+      [
+       2025,
+       10,
+       13
+      ]
+     ],
+     "date-time": "2025-10-13T00:00:00Z",
+     "timestamp": 1760313600000
+    }
+   },
+   {
+    "DOI": "10.1016/j.crm.2025.100703",
+    "type": "retraction",
+    "label": "Retraction",
+    "source": "publisher",
+    "updated": {
+     "date-parts": [
+      [
+       2025,
+       1,
+       1
+      ]
+     ],
+     "date-time": "2025-01-01T00:00:00Z",
+     "timestamp": 1735689600000
+    }
+   },
+   {
+    "DOI": "10.1016/j.crm.2025.100757",
+    "type": "erratum",
+    "label": "Erratum",
+    "source": "publisher",
+    "updated": {
+     "date-parts": [
+      [
+       2025,
+       1,
+       1
+      ]
+     ],
+     "date-time": "2025-01-01T00:00:00Z",
+     "timestamp": 1735689600000
+    }
+   }
+  ],
+  "update-to": [
+   {
+    "DOI": "10.1016/j.crm.2025.100703",
+    "type": "retraction",
+    "label": "Retraction",
+    "source": "publisher",
+    "updated": {
+     "date-parts": [
+      [
+       2025,
+       1,
+       1
+      ]
+     ],
+     "date-time": "2025-01-01T00:00:00Z",
+     "timestamp": 1735689600000
+    }
+   }
+  ],
+  "relation": {},
+  "link": [
+   {
+    "URL": "https://api.elsevier.com/content/article/PII:S2212096325000178?httpAccept=text/xml",
+    "content-type": "text/xml",
+    "content-version": "vor",
+    "intended-application": "text-mining"
+   },
+   {
+    "URL": "https://api.elsevier.com/content/article/PII:S2212096325000178?httpAccept=text/plain",
+    "content-type": "text/plain",
+    "content-version": "vor",
+    "intended-application": "text-mining"
+   }
+  ],
+  "resource": {
+   "primary": {
+    "URL": "https://linkinghub.elsevier.com/retrieve/pii/S2212096325000178"
+   }
+  },
+  "author": [
+   {
+    "given": "Given",
+    "family": "FamilyA",
+    "sequence": "first"
+   },
+   {
+    "given": "Given",
+    "family": "FamilyB",
+    "sequence": "additional"
+   }
+  ]
+ }
+}

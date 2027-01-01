@@ -1,0 +1,85 @@
+{
+ "data": {
+  "id": "10.48550/arxiv.2608.07356",
+  "type": "dois",
+  "attributes": {
+   "doi": "10.48550/arxiv.2608.07356",
+   "creators": [
+    {
+     "name": "FamilyA, Given",
+     "nameType": "Personal",
+     "givenName": "Given",
+     "familyName": "FamilyA"
+    },
+    {
+     "name": "FamilyB, Given",
+     "nameType": "Personal",
+     "givenName": "Given",
+     "familyName": "FamilyB"
+    }
+   ],
+   "titles": [
+    {
+     "title": "Finite-Response Complementarity in Fluctuation Constraints on Climate Sensitivity"
+    }
+   ],
+   "publisher": "arXiv",
+   "container": {},
+   "publicationYear": 2026,
+   "dates": [
+    {
+     "date": "2026-08-07T15:56:07Z",
+     "dateType": "Submitted",
+     "dateInformation": "v1"
+    },
+    {
+     "date": "2026-08-10T00:53:05Z",
+     "dateType": "Updated",
+     "dateInformation": "v1"
+    },
+    {
+     "date": "2026-12-06T08:10:10Z",
+     "dateType": "Submitted",
+     "dateInformation": "v2"
+    },
+    {
+     "date": "2026-12-08T03:26:36Z",
+     "dateType": "Updated",
+     "dateInformation": "v2"
+    },
+    {
+     "date": "2026-08",
+     "dateType": "Available",
+     "dateInformation": "v1"
+    }
+   ],
+   "types": {
+    "ris": "GEN",
+    "bibtex": "misc",
+    "citeproc": "article",
+    "schemaOrg": "CreativeWork",
+    "resourceType": "Article",
+    "resourceTypeGeneral": "Preprint"
+   },
+   "relatedIdentifiers": [],
+   "rightsList": [
+    {
+     "rights": "arXiv.org perpetual, non-exclusive license",
+     "rightsUri": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+    }
+   ],
+   "descriptions": [
+    {
+     "description": "Equilibrium climate sensitivity (ECS) is proportional to a zero-frequency temperature susceptibility, whereas historical temperature variability is measured over a finite, externally forced record. We test whether an estimated finite CO$_2$ response contains ECS information beyond the variability metric $Ψ$. After subtracting separate $Ψ$-based linear predictions of ECS and the finite response, residuals are weakly correlated in our CMIP5 sample ($C_5=0.152$) and positively correlated in CMIP6 ($C_6=0.594$, two-sided permutation $p_{\\rm perm}=0.00364$). A two-mode stochastic model illustrates a possible mechanism: variation in a hidden response pathway affects both finite-time warming and long-time sensitivity but is poorly represented by $Ψ$. The CMIP6 residual relationship defines a linear correction and yields a HadCRUT5 ECS estimate near $3.00\\,\\mathrm K$, conditional on this calibration. The finite response thus complements the weakened $Ψ$-based ECS constraint in CMIP6.",
+     "descriptionType": "Abstract"
+    },
+    {
+     "description": "8 pages, 4 figures. Revised the abstract and updated the figures",
+     "descriptionType": "Other"
+    }
+   ],
+   "version": "2",
+   "url": "https://arxiv.org/abs/2608.07356"
+  }
+ }
+}

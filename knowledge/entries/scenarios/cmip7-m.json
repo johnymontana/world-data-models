@@ -5,6 +5,7 @@
   "code": "M",
   "name": "Medium",
   "design": "Current policies and trends extended into the future.",
+  "framing": "A benchmark for the risks that the climate policies of 2025 imply, against which further mitigation can be compared. It is not meant as the most likely future.",
   "in_set": "cmip7-scenariomip",
   "described_in": [
     "cmip7-scenariomip-design"

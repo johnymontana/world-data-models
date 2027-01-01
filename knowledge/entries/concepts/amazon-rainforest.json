@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "amazon-rainforest",
+  "name": "Amazon rainforest",
+  "aliases": [
+    "Amazon dieback"
+  ],
+  "definition": "The rainforest of the Amazon basin. It is studied as a tipping element because warming could turn large parts of it from rainforest to savannah.",
+  "described_in": [
+    "armstrong-mckay-2022-tipping",
+    "wunderling-2021-tipping-network"
+  ]
+}

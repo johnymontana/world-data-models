@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-zec-model-range",
+  "statement": "In 20 models whose CO2 emissions are stopped, temperature 50 years later has changed by -0.079 °C on average.",
+  "basis": "model-result",
+  "quantity": {
+    "value": -0.079,
+    "ranges": [
+      {
+        "low": -0.34,
+        "high": 0.28,
+        "meaning": "5-95% range of the models"
+      }
+    ],
+    "unit": "°C",
+    "conditions": "50 years after CO2 emissions stop"
+  },
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Chapter 4, 4.7.1.1",
+        "table": "Table 4.8",
+        "page": "631"
+      },
+      "evidence_basis": "full-text",
+      "quote": "The mean value of ZEC50 is –0.079°C, with 5–95% range –0.34°C–0.28°C"
+    }
+  ],
+  "about": [
+    "zero-emissions-commitment"
+  ]
+}

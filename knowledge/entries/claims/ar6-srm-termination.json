@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-srm-termination",
+  "statement": "Stopping solar radiation modification suddenly and for good in a high-emissions scenario would cause rapid climate change.",
+  "basis": "assessed",
+  "confidence": [
+    "high confidence"
+  ],
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Chapter 4, Executive Summary",
+        "page": "557"
+      },
+      "evidence_basis": "full-text",
+      "quote": "would cause a rapid climate change (high confidence)"
+    }
+  ],
+  "about": [
+    "solar-radiation-modification",
+    "ssp585"
+  ]
+}

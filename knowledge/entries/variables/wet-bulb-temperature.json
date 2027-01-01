@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "type": "Variable",
+  "id": "wet-bulb-temperature",
+  "name": "Wet-bulb temperature",
+  "aliases": [
+    "TW"
+  ],
+  "unit": "degC",
+  "definition": "A measure of heat stress that reflects both temperature and humidity. A theoretical limit for people is 35 °C; measured limits in young, healthy adults are lower.",
+  "described_in": [
+    "sherwood-huber-2010-heat-limit",
+    "vecellio-2022-wet-bulb"
+  ]
+}
