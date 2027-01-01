@@ -40,6 +40,8 @@ jobs:
     concurrency:
       group: observations-refresh
       cancel-in-progress: false
+    outputs:
+      pushed: ${{ steps.propose.outputs.pushed }} # the branch, or empty if nothing was pushed
     env:
       # This workflow's own branch: every run rebuilds it from main, so do not commit to it by hand.
       BRANCH: automation/observations-refresh
@@ -54,7 +56,11 @@ jobs:
         run: python3 pipeline/observations/mirror.py --check
       - name: Show the result
         run: cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+      # The self-test job read the old pack. This workflow is not started again for the pull request.
+      - name: Test the refreshed pack
+        run: python3 -m unittest discover -s pipeline/observations
       - name: Open or update the pull request
+        id: propose
         if: steps.mirror.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -76,13 +82,34 @@ jobs:
           git commit -m 'Refresh the observations pack' -m 'From the scheduled mirror, pipeline/observations/mirror.py.'
           # An empty lease means: only if the branch does not exist.
           git push --force-with-lease="refs/heads/$BRANCH:$lease" origin "$BRANCH"
-          {
-            cat "$RUNNER_TEMP/summary.md"
-            echo
-            echo 'Pull requests opened with the built-in token do not start the other checks. Close and reopen this one to run them.'
-          } > "$RUNNER_TEMP/body.md"
+          echo "pushed=$BRANCH" >> "$GITHUB_OUTPUT"
           if [ -n "$open" ]; then
-            gh pr edit "$open" --body-file "$RUNNER_TEMP/body.md"
+            gh pr edit "$open" --body-file "$RUNNER_TEMP/summary.md"
           else
-            gh pr create --head "$BRANCH" --base main --title 'Refresh the observations pack' --body-file "$RUNNER_TEMP/body.md"
+            gh pr create --head "$BRANCH" --base main --title 'Refresh the observations pack' --body-file "$RUNNER_TEMP/summary.md"
           fi
+
+  # A pull request opened with the built-in token does not start the other
+  # checks: docs/architecture/automation.md.
+  start-checks:
+    name: Start the checks
+    needs: refresh
+    # Also after a failed refresh: a pushed branch may already have a pull request.
+    if: ${{ !cancelled() && needs.refresh.outputs.pushed != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node pipeline/github/start-checks.mjs "$BRANCH"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ needs.refresh.outputs.pushed }}

@@ -39,7 +39,9 @@ ten-year means use the same datasets and end in the same year.
 period, then the mean and range. This needs no common baseline.
 
 **Human-induced warming** is quoted from Indicators of Global Climate Change. It
-is an assessment, and the page calls it one.
+is an assessment, and the page calls it one. Its range is the paper's likely range: the
+smallest range, to 0.1 °C, that holds the 5–95% range of each of three attribution
+methods (section 8.1). `/carbon-budget` quotes the same range under the same name.
 
 ## The model beside the observations
 

@@ -51,9 +51,10 @@ does it.
 and on demand. If a data file changed, it opens one pull request, or updates the
 one that is open, from `automation/observations-refresh`. It never pushes to
 main. If nothing but the `check` state changed, no pull request is made; the run
-summary shows the failure.
+summary shows the failure. The self-test runs on the new pack first; if it
+fails, nothing is pushed.
 
 - The repository must allow GitHub Actions to create pull requests.
-- Pull requests opened with the built-in token do not start other workflows:
-  close and reopen one to run its checks.
+- The workflow starts the checks of its pull request itself:
+  [automation.md](../../docs/architecture/automation.md).
 - The branch is rebuilt from main by each run, so a commit added by hand is lost.

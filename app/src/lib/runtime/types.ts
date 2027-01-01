@@ -18,9 +18,17 @@ export interface StoreSpec {
 	source?: StoreSource;
 	/** Engine preview features, comma separated (for example `ontology`). */
 	preview?: string;
+	/**
+	 * Whether opening a durable store may create its files. By default it does.
+	 * - `never`: a store without files becomes `absent` and is forgotten, its name free.
+	 * - `now`: created if this tab can have the name at once. A store that had to
+	 *   be waited for is not: whoever had it may have deleted it since.
+	 */
+	create?: 'now' | 'never';
 }
 
-export type StoreStatus = 'opening' | 'seeding' | 'ready' | 'owned-elsewhere' | 'failed' | 'lost' | 'closed';
+/** `absent`: a durable store that has no files and was not to be created (`StoreSpec.create`). */
+export type StoreStatus = 'absent' | 'opening' | 'seeding' | 'ready' | 'owned-elsewhere' | 'failed' | 'lost' | 'closed';
 
 export interface StoreInfo extends StoreSpec {
 	status: StoreStatus;

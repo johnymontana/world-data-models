@@ -12,6 +12,6 @@ export { ASSESSMENT_REPORTS, classify, isOpenLicence, mayStoreQuote, readLicence
 export { findText, isPublicAddress, robotsAllow, versionOfText } from './locate.mjs';
 export { runIntake, TOOL_VERSION } from './pipeline.mjs';
 export { CHECK_SYSTEM, EXTRACT_SYSTEM, PROMPT_VERSION } from './prompts.mjs';
-export { MODELS, createProvider } from './providers.mjs';
+export { MODELS, createProvider, crossProvider } from './providers.mjs';
 export { reportMarkdown } from './report.mjs';
 export { REGISTRIES, describe, readDoi, resolve } from './resolve.mjs';

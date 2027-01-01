@@ -2,13 +2,15 @@
 // Read a source by its DOI and propose entries for the knowledge graph.
 //
 //   node pipeline/intake/intake.mjs <doi> --out <dir>
-//        [--provider anthropic|openai|file] [--text <file>] [--dry-run]
+//        [--provider anthropic|openai|file] [--check-provider anthropic|openai]
+//        [--text <file>] [--dry-run]
 //        [--extract-model <id>] [--check-model <id>] [--no-check]
 //
 // Without --provider only the source itself is described. The key is read from
 // ANTHROPIC_API_KEY or OPENAI_API_KEY and is never an argument. The `file`
 // provider needs none: it writes each prompt to <dir>/model/ and reads the
-// answer from there. --dry-run stops before the first call to a model.
+// answer from there. With --check-provider, --provider extracts and that one
+// checks, each with its own key. --dry-run stops before the first call to a model.
 //
 // Writes into <dir>, and nowhere else:
 //   report.md        for the person who decides
@@ -26,7 +28,7 @@
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { entryPath, formatEntry, parseEntry } from '../../knowledge/core/index.mjs';
-import { createProvider, reportMarkdown, runIntake } from '../../intake/core/index.mjs';
+import { createProvider, crossProvider, reportMarkdown, runIntake } from '../../intake/core/index.mjs';
 import { UsageError, entriesOf, parseOptions, readTree, repoRoot, runMain } from '../knowledge/tree.mjs';
 import { fileProvider, havePdfToText, nodeHost, pdfToText, userAgent } from './lib/host.mjs';
 
@@ -59,18 +61,28 @@ async function suppliedText(path) {
 
 /** Everything the command does, with what reaches outside replaceable for tests. */
 export async function main(argv, { env = process.env, host, print = console.log, root = repoRoot } = {}) {
-	const options = parseOptions(argv, { out: 'value', provider: 'value', text: 'value', 'dry-run': 'flag', 'extract-model': 'value', 'check-model': 'value', 'no-check': 'flag' });
-	if (options._.length !== 1 || !options.out) throw new UsageError('usage: intake.mjs <doi> --out <dir> [--provider anthropic|openai|file] [--text <file>] [--dry-run]');
+	const options = parseOptions(argv, { out: 'value', provider: 'value', 'check-provider': 'value', text: 'value', 'dry-run': 'flag', 'extract-model': 'value', 'check-model': 'value', 'no-check': 'flag' });
+	if (options._.length !== 1 || !options.out) throw new UsageError('usage: intake.mjs <doi> --out <dir> [--provider anthropic|openai|file] [--check-provider anthropic|openai] [--text <file>] [--dry-run]');
 	const out = prepareOut(options.out);
 	const name = options.provider;
 	if (name !== undefined && name !== 'file' && !Object.hasOwn(KEYS, name)) throw new UsageError('--provider must be anthropic, openai or file');
+	const checkName = options['check-provider'];
+	if (checkName !== undefined) {
+		if (!Object.hasOwn(KEYS, checkName)) throw new UsageError('--check-provider must be anthropic or openai');
+		if (!Object.hasOwn(KEYS, name ?? '')) throw new UsageError('--check-provider needs --provider anthropic or openai for the extraction');
+		if (options['no-check']) throw new UsageError('--check-provider and --no-check exclude each other');
+	}
 	for (const model of [options['extract-model'], options['check-model']]) if (model !== undefined && !/^[\w.:-]{1,100}$/.test(model)) throw new UsageError('a model id has letters, digits, dots, colons and hyphens');
 	const machine = host ?? nodeHost({ agent: userAgent(env.INTAKE_CONTACT) });
 	let provider;
 	if (name === 'file') provider = fileProvider(join(out, 'model'));
 	else if (name && !options['dry-run']) {
-		if (!env[KEYS[name]]) throw new UsageError(`--provider ${name} needs the key in ${KEYS[name]}`);
-		provider = createProvider({ provider: name, key: env[KEYS[name]], fetch: machine.providerFetch ?? globalThis.fetch, onWait: ({ seconds, reason }) => print(`waiting ${seconds} s: ${reason}`) });
+		const client = (option, which) => {
+			if (!env[KEYS[which]]) throw new UsageError(`${option} ${which} needs the key in ${KEYS[which]}`);
+			return createProvider({ provider: which, key: env[KEYS[which]], fetch: machine.providerFetch ?? globalThis.fetch, onWait: ({ seconds, reason }) => print(`waiting ${seconds} s: ${reason}`) });
+		};
+		provider = client('--provider', name);
+		if (checkName) provider = crossProvider(provider, client('--check-provider', checkName));
 	}
 	const tree = readTree(root);
 	const result = await runIntake(options._[0], {
