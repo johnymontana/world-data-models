@@ -68,7 +68,10 @@ npm run spike:globe-field
    licence as an SPDX identifier, and a missing licence statement as what it
    is, never as an open licence:
    [docs/features/data-licences.md](docs/features/data-licences.md) has the
-   markers and the list of what is in the repository.
+   markers and the list of what is in the repository. Small tables of numbers
+   transcribed from an assessment report that has no open licence may be
+   committed: the numbers only, each cited to its report and table, and marked
+   in the manifest as cited numbers.
 3. **Models are validated against a reference** before they are shown: golden
    files from the reference implementation, or published numbers, with the
    tolerance stated in the test. Never loosen a tolerance to make a test pass.
