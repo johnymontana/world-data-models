@@ -21,6 +21,10 @@ function readPack(appDir) {
 	return { dir, manifest, series };
 }
 const over = (s, from, to) => mean(Array.from({ length: to - from + 1 }, (_, i) => s.get(from + i)));
+/** The newest year that two of the series have. */
+const newestShared = (all) => all.map((s) => Math.max(...s.keys())).sort((a, b) => b - a)[1];
+/** The means over ten years of the series that have all ten. */
+const decades = (all, to) => all.map((s) => over(s, to - 9, to)).filter(Number.isFinite);
 const shifted = (s, by) => new Map([...s].map(([y, v]) => [y, v + by]));
 
 /** The three headline datasets on 1850–1900: HadCRUT5 by its own mean, two through the IGCC mean of 1981–2010. */
@@ -40,18 +44,17 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 
 	await check('observations-temperature', 'warming in the newest year, over ten years and since 1961–1990 equals a separate calculation from the pack', async () => {
 		const all = temperature(series);
-		const year = Math.max(...all.map((s) => Math.max(...s.keys())));
-		const now = all.map((s) => s.get(year));
-		expect(now.every(Number.isFinite), `not every dataset has ${year}`);
+		const year = newestShared(all);
+		const now = all.map((s) => s.get(year)).filter(Number.isFinite);
 		same(await section('temperature').getByTestId('headline').getAttribute('data-year'), String(year), 'year');
 		same(await text('temperature', 'latest'), fixed(mean(now), 2), 'mean');
 		same(await text('temperature', 'low'), fixed(Math.min(...now), 2), 'low');
 		same(await text('temperature', 'high'), fixed(Math.max(...now), 2), 'high');
-		const decade = all.map((s) => over(s, year - 9, year));
+		const decade = decades(all, year);
 		same(await text('temperature', 'decade'), fixed(mean(decade), 2), 'decade');
 		same(await text('temperature', 'decade-low'), fixed(Math.min(...decade), 2), 'decade low');
 		same(await text('temperature', 'decade-high'), fixed(Math.max(...decade), 2), 'decade high');
-		same(await text('temperature', 'change'), `+${fixed(mean(all.map((s) => s.get(year) - over(s, 1961, 1990))), 2)}`, 'change');
+		same(await text('temperature', 'change'), `+${fixed(mean(all.map((s) => s.get(year) - over(s, 1961, 1990)).filter(Number.isFinite)), 2)}`, 'change');
 		return `${year}: ${fixed(mean(now), 2)} °C (${fixed(Math.min(...now), 2)} to ${fixed(Math.max(...now), 2)}); ten years ${fixed(mean(decade), 2)} °C`;
 	});
 
@@ -72,7 +75,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		// The newest year that two of the datasets have, each on its own mean over the common baseline.
 		const several = async (id, names, from, to) => {
 			const all = names.map((n) => shifted(series[n], -over(series[n], from, to)));
-			const year = all.map((s) => Math.max(...s.keys())).sort((a, b) => b - a)[1];
+			const year = newestShared(all);
 			const now = all.map((s) => s.get(year)).filter(Number.isFinite);
 			same(await section(id).getByTestId('headline').getAttribute('data-year'), String(year), `${id} year`);
 			same(await text(id, 'latest'), fixed(mean(now), 0), id);
@@ -159,7 +162,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const out = ensemble.run(ensemble.createScenario({ emissions: [pack('emissions_historical.csv'), pack('emissions_ssp245.csv')], forcing: pack('forcing_solar_volcanic.csv') }), {});
 		const at = (m, year) => out.temperature[(m * out.timebounds + year - 1750) * out.layers];
 		const period = (m, from, to) => mean(Array.from({ length: to - from + 1 }, (_, i) => (at(m, from + i) + at(m, from + i + 1)) / 2));
-		const to = Math.max(...series['temperature-hadcrut5'].keys());
+		const to = newestShared(temperature(series));
 		const warming = Array.from({ length: out.members }, (_, m) => period(m, to - 9, to) - period(m, 1850, 1900)).sort((a, b) => a - b);
 		const percentile = (p) => {
 			const h = ((warming.length - 1) * p) / 100;
@@ -168,7 +171,8 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		};
 		for (const p of [5, 50, 95]) same(await page.getByTestId(`model-p${p}`).textContent(), fixed(percentile(p), 2), `p${p}`);
 		same(await page.getByTestId('observed-decade').textContent(), await text('temperature', 'decade'), 'observed decade');
-		const co2 = mean(['co2-noaa-global', 'co2-igcc'].map((n) => over(series[n], to - 9, to)));
+		const gases = ['co2-noaa-global', 'co2-igcc'].map((n) => series[n]);
+		const co2 = mean(decades(gases, newestShared(gases)));
 		same(await page.getByTestId('observed-co2').textContent(), fixed(co2, 1), 'observed CO2');
 		const model = Number(await page.getByTestId('model-co2-p50').textContent());
 		expect(Math.abs(model - co2) < 10, `model CO2 ${model}, observed ${co2}`);

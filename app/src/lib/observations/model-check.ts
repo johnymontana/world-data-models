@@ -10,9 +10,9 @@ export const SCENARIO = 'ssp245';
  * values are for the start of a year, while an observed annual mean is over
  * the whole of it. Each member's year is averaged before percentiles are taken.
  */
-export function historicalRun(years: Period, decade: Period): Promise<FairRun> {
+export function historicalRun(years: Period, decades: Period[]): Promise<FairRun> {
 	const periods = Array.from({ length: years.to - years.from + 1 }, (_, i) => ({ from: years.from + i, to: years.from + i }));
-	return fairService().run({ scenario: SCENARIO, outputs: ['warming', 'concentration:CO2'], periods: [...periods, decade] }, { supersede: 'observations' });
+	return fairService().run({ scenario: SCENARIO, outputs: ['warming', 'concentration:CO2'], periods: [...periods, ...decades] }, { supersede: 'observations' });
 }
 
 export interface AnnualPlume {

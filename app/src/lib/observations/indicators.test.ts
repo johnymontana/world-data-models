@@ -2,7 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { INDICATORS } from './indicators';
+import { headlineDatasets, INDICATORS } from './indicators';
 import { parseObservations, type Dataset, type ObservationsManifest } from './pack';
 import { align, changeSince, latestYear, onSharedYears } from './series';
 
@@ -13,7 +13,7 @@ const datasets = (id: string): Dataset[] =>
 
 describe.each(INDICATORS)('$id', (indicator) => {
 	const aligned = align(datasets(indicator.id), indicator.alignment);
-	const headline = aligned.filter((d) => !indicator.headline || indicator.headline.includes(d.info.id));
+	const headline = headlineDatasets(indicator, aligned);
 
 	it('has its datasets, one unit, and at most seven lines', () => {
 		expect(aligned.length).toBeGreaterThan(0);

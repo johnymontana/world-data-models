@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Dataset, DatasetInfo, Observation } from './pack';
 import { parseCsv, parseObservations } from './pack';
-import { align, changeSince, lastComplete, latestYear, onSharedYears, periodMean, running, spread, toCsv, valueIn } from './series';
+import { align, changeSince, lastComplete, latestDecade, latestYear, onSharedYears, periodMean, running, spread, toCsv, valueIn } from './series';
 
 const row = (year: number, value: number, more: Partial<Observation> = {}): Observation => ({ year, value, lower: null, upper: null, complete: true, months: 12, ...more });
 const dataset = (id: string, from: number, values: number[], more: Partial<DatasetInfo> = {}): Dataset => ({
@@ -86,6 +86,7 @@ describe('summaries', () => {
 	it('takes the newest year that two datasets share', () => {
 		expect(latestYear([a, b])).toBe(2001);
 		expect(latestYear([a])).toBe(2002);
+		expect(latestDecade([a, b])).toEqual({ from: 1992, to: 2001 });
 	});
 	it('gives the mean, the range and who is in it', () => {
 		expect(spread([a, b], (d) => valueIn(d, 2001))).toMatchObject({ mean: 3, low: 2, high: 4 });

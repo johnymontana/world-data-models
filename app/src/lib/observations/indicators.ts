@@ -1,7 +1,7 @@
 // What the page shows for each indicator and how its datasets are combined.
 // The numbers are in the pack; only choices of period and wording are here.
 
-import type { Alignment, Years } from './series';
+import type { Aligned, Alignment, Years } from './series';
 
 export interface Indicator {
 	/** As in the pack's manifest. */
@@ -27,6 +27,10 @@ export interface Indicator {
 	/** What the series leave out. */
 	leavesOut: string;
 }
+
+/** The datasets that count in an indicator's means and ranges, wherever the page states one. */
+export const headlineDatasets = (indicator: Indicator, datasets: readonly Aligned[]): Aligned[] =>
+	datasets.filter((d) => !indicator.headline || indicator.headline.includes(d.info.id));
 
 const gas = (id: string, title: string, unit: string, reference: Years, digits: number, about: string): Indicator => ({
 	id,

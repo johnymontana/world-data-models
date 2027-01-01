@@ -3,10 +3,10 @@
 	import { onMount } from 'svelte';
 	import { fixed } from '../../lib/charts';
 	import IndicatorSection from '../../lib/observations/IndicatorSection.svelte';
-	import { INDICATORS, type Indicator } from '../../lib/observations/indicators';
+	import { headlineDatasets, INDICATORS, type Indicator } from '../../lib/observations/indicators';
 	import ModelCheck from '../../lib/observations/ModelCheck.svelte';
 	import { loadObservations, type Observations } from '../../lib/observations/pack';
-	import { align, lastComplete, periodMean, span, spread, valueIn, type Aligned } from '../../lib/observations/series';
+	import { align, lastComplete, latestDecade, periodMean, span, spread, valueIn, type Aligned } from '../../lib/observations/series';
 
 	let data = $state.raw<Observations | null>(null);
 	let error = $state('');
@@ -28,13 +28,12 @@
 	const absent = $derived(data ? INDICATORS.filter((i) => !shown.some((s) => s.indicator === i)) : []);
 
 	const two = fixed(2);
-	const DECADE = 10;
-	/** The newest ten years that the temperature datasets have in full. */
+	/** The mean of the newest ten years, over the datasets in the headline. */
 	const decade = $derived.by(() => {
-		const datasets = of('temperature');
+		const temperature = shown.find((s) => s.indicator.id === 'temperature');
+		const datasets = temperature ? headlineDatasets(temperature.indicator, temperature.datasets) : [];
 		if (datasets.length === 0) return null;
-		const to = Math.max(...datasets.map((d) => lastComplete(d).year));
-		const years = { from: to - DECADE + 1, to };
+		const years = latestDecade(datasets);
 		return { years, mean: spread(datasets, (d) => periodMean(d.rows, years)) };
 	});
 

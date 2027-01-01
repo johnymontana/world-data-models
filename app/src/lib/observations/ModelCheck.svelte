@@ -7,7 +7,7 @@ The FaIR ensemble's history beside the observations it can be judged against.
 	import { PlumeChart, fixed, seriesColour } from '../charts';
 	import { isAbort, periodSummary, type FairRun } from '../models/fair';
 	import { annualPlume, historicalRun } from './model-check';
-	import { onSharedYears, periodMean, span, spread, type Aligned } from './series';
+	import { latestDecade, onSharedYears, periodMean, span, spread, type Aligned } from './series';
 
 	interface Props {
 		temperature: Aligned[];
@@ -16,12 +16,11 @@ The FaIR ensemble's history beside the observations it can be judged against.
 	let { temperature, co2 }: Props = $props();
 
 	const YEARS = $derived({ from: 1850, to: onSharedYears(temperature).years.at(-1)! });
-	const DECADE = $derived({ from: YEARS.to - 9, to: YEARS.to });
 	let run = $state.raw<FairRun | null>(null);
 	let error = $state('');
 
 	onMount(() => {
-		historicalRun(YEARS, DECADE).then(
+		historicalRun(YEARS, [latestDecade(separate), latestDecade(globalCo2)]).then(
 			(result) => (run = result),
 			(err: unknown) => {
 				if (!isAbort(err)) error = err instanceof Error ? err.message : String(err);
@@ -42,13 +41,14 @@ The FaIR ensemble's history beside the observations it can be judged against.
 			return { label: d.info.title, x: rows.map((r) => r.year), y: rows.map((r) => r.value), colour: seriesColour(all.indexOf(d) + 2) };
 		});
 	const compare = (datasets: Aligned[], id: 'warming' | 'concentration:CO2') => {
-		const model = periodSummary(run!, id, DECADE.from, DECADE.to);
-		const observed = spread(datasets, (d) => periodMean(d.rows, DECADE));
+		const decade = latestDecade(datasets);
+		const model = periodSummary(run!, id, decade.from, decade.to);
+		const observed = spread(datasets, (d) => periodMean(d.rows, decade));
 		const inside = observed?.datasets.filter((d) => {
-			const mean = periodMean(d.rows, DECADE)!;
+			const mean = periodMean(d.rows, decade)!;
 			return mean >= model(5) && mean <= model(95);
 		}).length;
-		return { model, observed, inside };
+		return { decade, model, observed, inside };
 	};
 	const bands = (p: ReturnType<typeof annualPlume>) => [
 		{ label: '5–95% of members', low: p.p5, high: p.p95 },
@@ -78,7 +78,7 @@ The FaIR ensemble's history beside the observations it can be judged against.
 		{const carbon = $derived(annualPlume(run, 'concentration:CO2', YEARS))}
 		{const c = $derived(compare(globalCo2, 'concentration:CO2'))}
 		<p data-testid="model-temperature">
-			Warming in {span(DECADE)}: model median <strong><span data-testid="model-p50">{show(t.model(50))}</span> °C</strong>, 5–95% of members
+			Warming in {span(t.decade)}: model median <strong><span data-testid="model-p50">{show(t.model(50))}</span> °C</strong>, 5–95% of members
 			<span data-testid="model-p5">{show(t.model(5))}</span> to <span data-testid="model-p95">{show(t.model(95))}</span> °C.
 			{#if t.observed}
 				Observed: <strong><span data-testid="observed-decade">{show(t.observed.mean)}</span> °C</strong>, datasets {show(t.observed.low)} to {show(t.observed.high)} °C.
@@ -100,7 +100,7 @@ The FaIR ensemble's history beside the observations it can be judged against.
 		</p>
 
 		<p data-testid="model-co2">
-			CO₂ in {span(DECADE)}: model median <strong><span data-testid="model-co2-p50">{ppm(c.model(50))}</span> ppm</strong>, 5–95% of members
+			CO₂ in {span(c.decade)}: model median <strong><span data-testid="model-co2-p50">{ppm(c.model(50))}</span> ppm</strong>, 5–95% of members
 			{ppm(c.model(5))} to {ppm(c.model(95))} ppm.
 			{#if c.observed}Observed: <strong><span data-testid="observed-co2">{ppm(c.observed.mean)}</span> ppm</strong>, global means only.{/if}
 		</p>

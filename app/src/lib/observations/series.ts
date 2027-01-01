@@ -113,6 +113,12 @@ export function latestYear(datasets: readonly Aligned[]): number {
 	return year;
 }
 
+/** The ten years that end in the newest year two of the datasets have, so that a ten-year mean never rests on whichever finished first. */
+export const latestDecade = (datasets: readonly Aligned[]): Years => {
+	const to = latestYear(datasets);
+	return { from: to - 9, to };
+};
+
 /** Each dataset's change from its own mean over `reference` to `year`. Needs no common baseline. */
 export const changeSince = (d: Aligned, reference: Years, year: number): number | null => {
 	const before = periodMean(d.rows, reference);

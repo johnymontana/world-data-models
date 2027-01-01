@@ -6,7 +6,7 @@ a table saying how each was put on the common baseline, and where it came from.
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { SeriesChart, fixed, seriesColour } from '../charts';
-	import type { Indicator } from './indicators';
+	import { headlineDatasets, type Indicator } from './indicators';
 	import { changeSince, lastComplete, latestYear, onSharedYears, running, span, spread, toCsv, valueIn, type Aligned } from './series';
 	import { download } from './download';
 
@@ -22,7 +22,7 @@ a table saying how each was put on the common baseline, and where it came from.
 	const signed = (value: number) => (value > 0 ? '+' : '') + show(value);
 	const unit = $derived(datasets[0]!.info.unit);
 
-	const headline = $derived(datasets.filter((d) => !indicator.headline || indicator.headline.includes(d.info.id)));
+	const headline = $derived(headlineDatasets(indicator, datasets));
 	const year = $derived(latestYear(headline));
 	const latest = $derived(spread(headline, (d) => valueIn(d, year))!);
 	const change = $derived(spread(headline, (d) => changeSince(d, indicator.reference, year)));

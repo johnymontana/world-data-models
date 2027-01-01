@@ -32,7 +32,8 @@ that at least two of them have in full. This range is disagreement between
 datasets, not a confidence interval. For gases the headline is NOAA's global
 mean; for sea level it is the two satellite series; for temperature the IGCC mean
 is drawn but not counted, because it averages datasets like the others. An unfinished year is listed
-in the dataset table and the download, and is in no mean, range or chart.
+in the dataset table and the download, and is in no mean, range or chart. The
+ten-year means use the same datasets and end in the same year.
 
 **Change.** Each dataset's newest value minus its own mean over the reference
 period, then the mean and range. This needs no common baseline.
