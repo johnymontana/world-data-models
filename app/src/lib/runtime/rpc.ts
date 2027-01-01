@@ -48,10 +48,18 @@ export class WorkerLink {
 			const why = err instanceof Error ? err.message : String(err);
 			return Promise.reject(new RuntimeError('engine', `the parameters cannot be sent to a worker; pass plain objects ($state.snapshot for Svelte state): ${why}`));
 		}
-		return new Promise<Ops[K]['result']>((resolve, reject) => {
+		const reply = new Promise<Ops[K]['result']>((resolve, reject) => {
 			const idle = this.head() === undefined;
 			this.pending.set(id, { resolve: resolve as (value: unknown) => void, reject, timeoutMs: op === 'fetch' ? null : timeoutMs });
 			if (idle) this.arm();
+		});
+		// Only a commit that was actually posted can have an unknown outcome.
+		if (op !== 'commit') return reply;
+		return reply.catch((error: RuntimeError) => {
+			if (error.kind === 'worker-died' || error.kind === 'trap' || error.kind === 'timeout') {
+				throw new RuntimeError('outcome-unknown', `Commit outcome unknown. The rows may or may not be in the target store. ${error.message}`);
+			}
+			throw error;
 		});
 	}
 

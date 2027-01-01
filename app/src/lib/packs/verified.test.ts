@@ -1,3 +1,4 @@
+import { globSync, readFileSync } from 'node:fs';
 import { afterEach, expect, test, vi } from 'vitest';
 import { fetchVerified, listFiles, sha256Hex, VerifiedPack } from './verified';
 
@@ -27,6 +28,30 @@ test('returns listed files that match, and counts them', async () => {
 	expect(await pack.text('a.csv')).toBe('abc');
 	expect(pack.read).toEqual({ files: 1, bytes: 3 });
 	await expect(pack.text('b.csv')).rejects.toThrow('not listed');
+});
+
+test.each(['https://elsewhere.test/x', '//elsewhere.test/x', '../other/x', '%2e%2e/x', '/x'])(
+	'refuses %s when opening the manifest, before requesting any file',
+	async (path) => {
+		const url = 'https://x.test/p/manifest.json';
+		const requests: string[] = [];
+		vi.stubGlobal('fetch', async (input: string | URL) => {
+			requests.push(String(input));
+			return Response.json({ files: [{ path: 'inside', sha256: ABC }, { path, sha256: ABC }] });
+		});
+		await expect(VerifiedPack.open(url)).rejects.toThrow('outside the pack');
+		expect(requests).toEqual([url]);
+	}
+);
+
+test('opens every committed pack manifest', async () => {
+	const paths = globSync(['../packs/**/manifest.json', 'static/packs/**/manifest.json', 'static/basemap/manifest.json']);
+	expect(paths.length).toBeGreaterThan(0);
+	for (const path of paths) {
+		const url = new URL(path, 'https://x.test/app/').href;
+		serve({ [url]: readFileSync(path, 'utf8') });
+		await expect(VerifiedPack.open(url)).resolves.toHaveProperty('url', url);
+	}
 });
 
 test('refuses a file whose bytes are not the manifest\'s', async () => {

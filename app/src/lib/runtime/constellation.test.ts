@@ -177,6 +177,26 @@ describe('fork', () => {
 		expect(await rows(c, 'copy', edges)).toEqual(await rows(c, 'a', edges));
 	});
 
+	it('keeps the label order and properties of both endpoints when their labels differ only in order', async () => {
+		const c = await two();
+		await c.execute('a', 'CREATE (:A:B {key: "1", v: 10})-[:R {weight: 3}]->(:B:A {key: "2", v: 20})');
+		const fork = await c.fork('a', 'copy');
+		expect([fork.nodes, fork.relationships]).toEqual([2, 1]);
+		const edge = 'MATCH (a)-[r:R]->(b) RETURN labels(a) AS la, properties(a) AS a, properties(r) AS r, labels(b) AS lb, properties(b) AS b';
+		expect(await rows(c, 'copy', edge)).toEqual([
+			{ la: ['A', 'B'], a: { key: '1', v: 10 }, r: { weight: 3 }, lb: ['B', 'A'], b: { key: '2', v: 20 } }
+		]);
+	});
+
+	it('copies isolated nodes without keys once in each label order', async () => {
+		const c = await two();
+		await c.execute('a', 'CREATE (:A:B {v: 1}), (:B:A {v: 2})');
+		const fork = await c.fork('a', 'copy');
+		expect([fork.nodes, fork.relationships]).toEqual([2, 0]);
+		const nodes = 'MATCH (n) RETURN labels(n) AS labels, n.v AS v ORDER BY v';
+		expect(await rows(c, 'copy', nodes)).toEqual(await rows(c, 'a', nodes));
+	});
+
 	it('fails when a relationship cannot be copied because a node has no key', async () => {
 		const c = await two();
 		await c.execute('a', 'CREATE (:V {key: "v"})-[:R]->(:V)');
@@ -259,6 +279,29 @@ describe('transfer', () => {
 		await soon(Promise.all([c.transfer(COPY), c.transfer({ ...COPY, from: 'b', to: 'a' })]));
 		expect(await soon(count(c, 'a'))).toBe(3);
 		expect(await soon(count(c, 'b'))).toBe(2);
+	});
+
+	it.each(['write', 'commit'])('reports the outcome when the worker crashes just before its %s reply', async (op) => {
+		const c = tab();
+		await c.addStore(memory('a'));
+		await c.addStore(durable('b'));
+		await c.execute('a', 'CREATE (:V {key: "v"})');
+		const target = worker('b');
+		const receive = target.onmessage!;
+		// This worker serves one request at a time. Lose the successful reply on its way back.
+		target.onmessage = (event) => {
+			if (target.served.at(-1) === op && event.data.ok) target.crash();
+			else receive(event);
+		};
+		const transfer = soon(c.transfer(COPY));
+		if (op === 'commit') {
+			await expect(transfer).rejects.toMatchObject({ kind: 'outcome-unknown', message: expect.stringContaining('may or may not') });
+		} else {
+			await expect(transfer).rejects.toMatchObject({ kind: 'worker-died' });
+			expect(target.served).not.toContain('commit');
+		}
+		await until(() => status(c, 'b') === 'ready');
+		expect(await rows(c, 'b', 'MATCH (v) RETURN v.key AS key')).toEqual(op === 'commit' ? [{ key: 'v' }] : []);
 	});
 
 	it('resolves once the rows are in, even if they cannot be counted (transfer-rejects-after-commit)', async () => {

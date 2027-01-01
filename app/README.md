@@ -133,9 +133,14 @@ in one store and writes them into another. From the browser console,
 What to rely on, and what to watch for:
 
 - `transfer` writes every row or none, and reads one state of its source: both
-  stores are held until it ends. `fork` does the same for a whole store. The
-  source can be read meanwhile. A write to it waits for the copy, and a read
-  asked for after that write waits for the write.
+  stores are held until it ends. `fork` does the same for a whole store and
+  preserves each node's label order. The source can be read meanwhile. A write
+  to it waits for the copy, and a read asked for after that write waits for the write.
+- If the target worker dies before `transfer` sends the commit, no rows land.
+  If it dies, traps or times out after the commit is sent and before it replies,
+  `transfer` rejects with a `RuntimeError` whose `kind` is `'outcome-unknown'`.
+  The target may already hold all the rows. Check it after recovery before
+  trying again, or use a repeatable write such as `MERGE` on a unique key.
 - Numbers, strings, booleans, and lists and maps of them cross unchanged, and a
   node or relationship crosses as the map a query returns for it. NaN,
   infinities, dates, times, durations, UUIDs, points and vectors are refused:

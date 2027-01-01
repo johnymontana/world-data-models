@@ -7,7 +7,9 @@ pushes a branch of its own and opens a pull request, which the owner reviews.
 | --- | --- | --- |
 | [`observations.yml`](../../.github/workflows/observations.yml), weekly and by hand | `automation/observations-refresh` | New values in `packs/observations` ([the mirror](../../pipeline/observations/README.md)) |
 
-Names under `intake/` are kept for the paper intake, which does not exist yet.
+Names under `intake/` are reserved for [paper intake](../features/paper-intake.md).
+The core and command-line tool are available. The unattended workflow and
+browser import page are still to come.
 The [source watch](../features/source-watch.md) opens issues and pushes nothing.
 
 ## How the checks start
@@ -33,6 +35,8 @@ starts on the branch:
 - A refresh of the observations also starts `knowledge.yml`, because that
   workflow covers the manifest of every pack.
 - GitHub names at most 300 changed files. At that number every workflow starts.
+- If the comparison fails or returns unreadable data, the job reports why,
+  attempts every check in the table, then fails even if all checks started.
 - If one workflow cannot be started, the others still are, and the job fails.
   Re-run the failed job, or start the checks by hand with
   `gh workflow run ci.yml --ref <branch>`.
@@ -57,7 +61,9 @@ fails, nothing is pushed and the run fails.
 - Hand over the branch name through an environment variable.
 - Run the job whenever a branch was pushed, also if a later step failed: the
   branch may already have an open pull request. `observations.yml` passes the
-  name of the pushed branch as a job output for this.
+  name of the pushed branch as a job output for this. Whether GitHub passes
+  that output along when the producing step subsequently fails still needs
+  the separate live check in [#178](https://github.com/johnymontana/world-data-models/issues/178).
 - Add the workflow and its branch to the first table.
 
 A new workflow that checks pull requests needs a `workflow_dispatch` trigger and
