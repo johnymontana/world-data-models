@@ -344,7 +344,8 @@ export function createProvider({ provider, key, fetch, browser = false, signal, 
  * Each keeps its own key and its own address; a request is only handed on.
  *
  * Two clients of the same provider are not two providers, and the first is returned.
- * @returns {name, checkName, chooseModels(wanted), call(request)}. `name` is that
+ * With `check: false`, runIntake requests only extraction and never contacts the checker.
+ * @returns {name, checkName, chooseModels(wanted, steps), call(request)}. `name` is that
  *          of the extracting provider, `checkName` that of the checking one
  */
 export function crossProvider(extracting, checking) {
@@ -362,16 +363,21 @@ export function crossProvider(extracting, checking) {
 		name: extracting.name,
 		checkName: checking.name,
 		/**
-		 * Asks the checking provider before anything is paid for, also if its model is named,
+		 * If a check is requested, ask its provider before anything is paid for, even for a named model,
 		 * so a bad key for the check is noticed first. A bad key for the extraction costs
 		 * nothing: the first request for an answer is turned away.
 		 */
-		async chooseModels(wanted = {}) {
-			const extract = await choose('extract', wanted.extract);
-			const check = await choose('check', wanted.check);
+		async chooseModels(wanted = {}, steps = ['extract', 'check']) {
+			const chosen = { notes: [] };
+			for (const step of ['extract', 'check']) {
+				if (!steps.includes(step)) continue;
+				const { model, notes } = await choose(step, wanted[step]);
+				chosen[step] = model;
+				chosen.notes.push(...notes);
+			}
 			// A named model is not looked up, which would leave the key untried until the check.
-			if (wanted.check) await choose('check');
-			return { extract: extract.model, check: check.model, notes: [...extract.notes, ...check.notes] };
+			if (steps.includes('check') && wanted.check) await choose('check');
+			return chosen;
 		},
 		async call(request) {
 			if (!Object.hasOwn(answering, request.step)) throw new IntakeError('bad-request', 'A request to two providers must say which step it belongs to');

@@ -75,6 +75,57 @@ test('the result, the report and a local import say which provider did which ste
 	assert.match(none.report, /Independent check: \*\*not run\*\*/);
 });
 
+function noCheck({ result, report }) {
+	assert.ok(!('check_provider' in result.models));
+	assert.doesNotMatch(report, /Provider of the check/);
+	assert.match(report, /Independent check: \*\*not run\*\*/);
+}
+
+test('check: false makes no request to the checking provider, even to list its models', async () => {
+	for (const way of WAYS) {
+		for (const models of [{}, { check: 'named' }]) {
+			const ended = await run(way, {
+				check: false, models,
+				list: (name) => name === way[1] ? failure(401, { type: 'authentication_error' }) : undefined
+			});
+			assert.equal(ended.result.status, 'entries', ended.result.error?.message);
+			assert.equal(ended.result.claims.length, 1);
+			assert.deepEqual(ended.sent.map(({ host, step }) => [host, step]), [[HOSTS[way[0]], 'list'], [HOSTS[way[0]], 'extract']]);
+			noCheck(ended);
+			keepsKeys(ended);
+		}
+	}
+});
+
+test('an empty or failed extraction names no checking provider', async () => {
+	for (const way of WAYS) {
+		const empty = await run(way, { answer: ({ name }) => stream(WRITE[name]('{"claims":[],"outputs":[],"follow_up":[]}')) });
+		assert.equal(empty.result.status, 'entries');
+		assert.deepEqual(empty.result.claims, []);
+		const failed = await run(way, { answer: () => failure(401, { type: 'authentication_error' }) });
+		assert.deepEqual([failed.result.status, failed.result.error.code], ['failed', 'bad-key']);
+		for (const ended of [empty, failed]) {
+			assert.deepEqual(posts(ended.sent), [['extract', HOSTS[way[0]]]]);
+			noCheck(ended);
+		}
+	}
+});
+
+test('when the other provider rejects the only claim, the report names it and the provenance omits it', async () => {
+	for (const way of WAYS) {
+		const { result, report } = await run(way, {
+			answer: ({ step, name }) => step === 'check' ? stream(WRITE[name]('{"verdicts":[{"claim":1,"difference":null,"verdict":"no"}]}')) : undefined
+		});
+		assert.equal(result.status, 'entries');
+		assert.deepEqual(result.claims, []);
+		assert.deepEqual(result.removed.map(({ step }) => step), ['check']);
+		assert.match(report, new RegExp(`Provider of the check: ${way[1]}`));
+		assert.match(report, /Independent check: \*\*run\*\*/);
+		assert.equal(result.provenance.check_result, 'not-run');
+		assert.ok(!('check_provider' in result.provenance) && !('check_model' in result.provenance));
+	}
+});
+
 test('with one provider nothing is different', async () => {
 	for (const name of Object.keys(KEYS)) {
 		const { result, report, sent } = await run([name, name]);

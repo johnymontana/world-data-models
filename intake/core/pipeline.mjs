@@ -134,8 +134,9 @@ async function run(input, { known, retired = [], host, today, provider, models =
 	result.removed = [];
 	const reading = Boolean(document && provider);
 	if (reading) {
-		const chosen = provider.chooseModels ? await provider.chooseModels(models) : { extract: models.extract ?? provider.name, check: models.check ?? provider.name, notes: [] };
-		result.models = { provider: provider.name, ...(provider.checkName && { check_provider: provider.checkName }), extract: chosen.extract, check: null, calls: [], notes: chosen.notes ?? [] };
+		const steps = provider.checkName && !wantCheck ? ['extract'] : undefined;
+		const chosen = provider.chooseModels ? await provider.chooseModels(models, steps) : { extract: models.extract ?? provider.name, check: models.check ?? provider.name, notes: [] };
+		result.models = { provider: provider.name, extract: chosen.extract, check: null, calls: [], notes: chosen.notes ?? [] };
 		const read = await extract({ record: from, text, offered, provider, model: chosen.extract, limits, calls: result.models.calls, onProgress });
 		result.models.extract = read.calls[0]?.model ?? chosen.extract;
 		result.removed = read.removed;
@@ -150,6 +151,7 @@ async function run(input, { known, retired = [], host, today, provider, models =
 		});
 		claims = read.claims;
 		if (wantCheck && claims.length > 0) {
+			if (provider.checkName) result.models.check_provider = provider.checkName;
 			const checked = await check({ claims, provider, model: chosen.check, calls: result.models.calls, onProgress });
 			result.models.check = checked.calls.at(-1)?.model ?? null;
 			result.removed = [...result.removed, ...checked.removed];
@@ -196,7 +198,8 @@ async function run(input, { known, retired = [], host, today, provider, models =
 		// The source whose text was read.
 		source_id: made.text_source_id,
 		...used,
-		// Left out if one provider did both steps.
+		// No claim passed another provider's check if one provider did both steps,
+		// nothing was checked, or the other provider rejected every claim. Omit both fields then.
 		...(wasChecked && provider.checkName && { check_provider: provider.checkName, check_model: result.models.check }),
 		tool_version: TOOL_VERSION,
 		evidence_basis: text.evidence_basis ?? 'abstract',
