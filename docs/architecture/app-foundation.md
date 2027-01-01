@@ -32,7 +32,7 @@ export const meta: PageMeta = { title: 'Budget', order: 30, description: 'One se
 
 Order in use: Observations 5, FaIR 10, Warming map 20, Experiments 30, Carbon budget
 and Energy balance 40, Kaya 41, Stock turnover 42, Two-layer 50, Degree days 60,
-Knowledge 70, Stores 90. Each page has one `<main>` and one
+Knowledge 70, Runs 80, Stores 90. Each page has one `<main>` and one
 `<h1>`. Pages are never rendered on a server (`ssr = false`), and stay within
 one document, so module state outlives a page: undo what you subscribe to.
 
@@ -114,26 +114,93 @@ as `$current`. It is the one place that says which scenario is on screen.
 
 ### Run registry
 
-`await runRegistry().record(describeFairRun(run))` writes a run into the
-`workspace` store; for another model, pass a `NewRun` yourself. Record when the
-user has settled, not on each step of a slider. `list(filter)` and `get(id)`
-read back.
+`await runRegistry().recordOnce(describeFairRun(run))` writes a run into the
+`workspace` store, or uses the record of the same run if there is one: equal inputs and
+all of its results. `record` writes in any case; no page uses it.
+A page does not call them itself but uses a recorder, see [Lineage](#lineage-srcliblineage).
+The one exception is the FaIR explorer, whose state outlives its page: it calls `recordOnce`.
+`list(filter)`, `get(id)` and `kinds()` (what there is to filter by) read back, and
+`remove(id)` deletes a run with its results. Model versions, packs and scenarios stay:
+other runs use them. `/runs` shows all of it.
 
 - If another tab owns the workspace, `record` resolves with `stored: false` and
   the run is written when this tab gets the store; it is lost if the tab closes
   first. If the store is there but the write fails, it is retried after 1 s,
   then at doubling intervals up to a minute. While another tab owns the store,
   `list` has `available: false` and a `reason`. `revision` is a store that
-  changes when it is worth listing again.
+  changes when it is worth listing again, also when this tab gets the store or loses it.
+- A run from `recordOnce` that had to wait is dropped if the store turns out to have the
+  same run, unless it was pinned. Its id then leads to that run: `get(id)` returns a
+  record with another `id`, and a page that shows ids takes over the new one, as a
+  recorder does.
 - `setPin(id, { label, state })` keeps a recorded run at hand and `setPin(id, null)`
   lets go of it; `list({ pinned: true })` finds them. `state` is the page's own JSON,
   such as what its editor needs to open the run again. `RecordedRun.pin` holds both.
 - `inputsHash` covers model, scenario, inputs and packs: equal hashes mean
-  equal numbers.
+  equal numbers. `model.name`, the key of the model in `knowledge`, is not covered,
+  so a crate with several models says in `inputs` which one ran.
 - Graph: `(:Run)-[:USED_MODEL]->(:ModelVersion)`, `-[:USED_PACK]->(:PackVersion)`,
   `-[:OF_SCENARIO]->(:ScenarioRef)`, `-[:PRODUCED]->(:RunResult)`. Every node
   has a unique `key`; `ScenarioRef.key` equals `Scenario.key` in `knowledge`.
+  `files` on `USED_PACK` lists the files the run read, if it is not the whole pack.
   All Cypher for these labels stays in `session/run-registry.ts`.
+
+## Lineage: `src/lib/lineage`
+
+"Where does this come from?" beside the numbers a page shows, on every page with a model
+or a calculator except `/experiments` and `/degree-days`, which neither record their runs
+nor have the panel yet. Two rules:
+
+1. **A number from a model run is recorded, once the visitor has settled**: 1.5 s
+   after the last change, or at once for a button or a run that nothing on the page
+   changes. Never for each step of a slider. What a page shows on first view counts
+   too. A page that repeats its run on every visit records it once, because the
+   registry looks for the same run first. Runs that only serve a comparison or a
+   sensitivity view beside the page's run are not recorded.
+2. **A number worked out from packs without a model shows the packs**, not a run.
+
+```svelte
+<script lang="ts">
+	import { LineagePanel, recorder } from '../../lib/lineage';
+	import { describeTwoLayerRun, ebmModule } from '../../lib/models/ebm';
+
+	const runs = recorder();           // one for each result on the page
+	const { recording } = runs;
+	// an input has changed:           runs.hold();
+	// its result is on screen:        runs.settle(describeTwoLayerRun(ebmModule(), asked, run));
+	// asked for with a button:        runs.settle(described, 0);
+	// the page goes (onMount return): runs.hold();
+</script>
+
+<LineagePanel of="this run" recording={$recording} />
+<LineagePanel of="the budget" packs={[{ url: asset('model-packs/ar6-budgets/manifest.json') }]} />
+```
+
+`of` tells two panels on a page apart, also to a screen reader. `files`, `scenario`,
+`dois` and `variables` in an entry of `packs` narrow it to what was used. The panel is a `details`
+element that reads nothing until it is opened. For a run it shows scenario, inputs,
+crate version, module checksum, the model's entry in `knowledge`, and for each pack the
+files that the run read with source, version, DOI, licence and checksum. It says so if
+the module or a pack has changed since.
+
+A new model:
+
+- adds one `describe…Run` in `src/lib/models/<model>/describe.ts`. `inputs` must be
+  enough to run it again and get the same numbers bit for bit. `summary` holds the main
+  results, never a time series. `scenario` is null for a model that takes none. Inputs that
+  a page made from another pack name that pack in `packs`, with the `files` it read, as
+  `describeSketchRun` in `src/lib/budget/describe.ts` does.
+- adds its crate and its key in `knowledge` to `RUN_MODELS` in `src/lib/lineage/models.ts`.
+  If the entry describes a published model that the module departs from, `differs` says
+  how, with sources; the panel and the export show it first.
+- is run again from its record in `src/lib/lineage/recorded-runs.test.ts`, which fails
+  for a `describe…Run` that is missing there or names a model without a `Model` entry.
+- may put its parameters into words in `src/lib/lineage/inputs.ts`; without that the panel
+  shows its field names.
+
+`trace.ts` is the trace itself, a pure function over the run from `workspace` and the
+entries from `knowledge`; `load.ts` does the reading. Recording opens `workspace`, so a page
+that records loads the 17 MB engine, after its result is on screen.
 
 ## Stores: `src/lib/runtime/shared`
 

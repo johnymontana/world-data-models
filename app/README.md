@@ -75,6 +75,7 @@ src/lib/models/      climate models: module lookup, ensemble percentiles
 src/lib/live/        readers of live sources; one so far, the Open-Meteo climate API
 src/lib/degree-days/ yearly heating and cooling degree days, and the list of cities
 src/lib/session/     the current scenario and its run; the registry of runs
+src/lib/lineage/     where a number comes from: recorder, trace and the panel beside each result
 src/lib/library/     what the user imported in this browser: the `library` store
 src/lib/charts/      PlumeChart and SeriesChart, over Observable Plot
 src/lib/experiments/ one directory per experiment, found by its entry in ../knowledge/; their shared parts

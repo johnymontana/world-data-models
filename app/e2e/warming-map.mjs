@@ -620,6 +620,7 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		const text = await page.getByTestId('provenance').textContent();
 		const missing = disk.manifest.sources.filter((s) => s.model && s.variable === 'tas' && !(text.includes(s.doi) && text.includes(s.version)));
 		expect(missing.length === 0, `not named: ${missing.map((s) => s.doi)}`);
+		expect(!/(historical|ssp585), pr\b/.test(text), 'the temperature map names precipitation as a source');
 		await choose(page, 'pr', 'annual');
 		const both = await page.getByTestId('provenance').textContent();
 		expect(disk.manifest.sources.every((s) => !s.model || both.includes(`${s.model}, ${s.experiment}, ${s.variable}`)), 'a source of the percentages is not named');

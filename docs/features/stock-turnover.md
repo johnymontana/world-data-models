@@ -56,7 +56,7 @@ emissions return, outside what is shown. With the defaults and SSP2-4.5, warming
 for coal power (−0.173 to −0.092). If the change takes more than all the fossil CO₂ a
 scenario has left, the page says so.
 
-**Registry.** Each finished comparison is recorded, with the settings under
+**Registry.** Each finished comparison is recorded, unless the same one is already, with the settings under
 `inputs.turnover`, the pack, and the difference in `summary`. Moving a control records nothing.
 
 **Defaults** come from the pack; the page lists each with its source and licence, and

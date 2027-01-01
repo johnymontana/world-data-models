@@ -23,18 +23,22 @@ function setup(initial: Status = 'ready') {
 	const db = new RelateDb(false, undefined, {});
 	let status = initial;
 	/** Set to make every write of a run fail as a full disk would, with the store still `ready`. */
-	const writes = { fail: false, attempts: 0 };
+	const writes = { fail: false, attempts: 0, during: null as ((id: string) => void) | null };
 	const listeners = new Set<(state: ConstellationState) => void>();
 	const state = () => ({ stores: [{ name: 'workspace', status }] }) as ConstellationState;
+	const execute = async (_store: string, cypher: string, params?: Params) => {
+		const envelope = JSON.parse(db.execute(cypher, params ? JSON.stringify(params) : null));
+		if (envelope.error) throw new RuntimeError('engine', envelope.error);
+		return { columns: envelope.columns, rows: envelope.rows, elapsedMs: 0 };
+	};
 	const run = async (store: string, cypher: string, params?: Params) => {
 		if (store !== 'workspace' || status !== 'ready') throw new RuntimeError('unavailable', `store "${store}" is ${status}`);
 		if (cypher.includes('MERGE (r:Run ')) {
 			writes.attempts += 1;
+			writes.during?.((params!.run as { key: string }).key);
 			if (writes.fail) throw new RuntimeError('host', 'the write failed');
 		}
-		const envelope = JSON.parse(db.execute(cypher, params ? JSON.stringify(params) : null));
-		if (envelope.error) throw new RuntimeError('engine', envelope.error);
-		return { columns: envelope.columns, rows: envelope.rows, elapsedMs: 0 };
+		return execute(store, cypher, params);
 	};
 	const runtime: RegistryRuntime = {
 		query: run,
@@ -47,6 +51,8 @@ function setup(initial: Status = 'ready') {
 	};
 	return {
 		registry: new RunRegistry(runtime, async () => {}),
+		/** Of another tab, which has the same store open all along. */
+		owner: new RunRegistry({ query: execute, execute, subscribe: () => () => {} }, async () => {}),
 		writes,
 		run: (cypher: string) => run('workspace', cypher),
 		become(next: Status) {
@@ -217,4 +223,129 @@ test('a run pinned while it waits for the store is stored with its pin', async (
 	become('ready');
 	await vi.waitFor(async () => expect((await registry.get(record.id))!.stored).toBe(true), WAIT);
 	expect((await registry.get(record.id))!.pin).toMatchObject({ label: 'Later', state: null });
+});
+
+test('deleting a run removes its results, and leaves the other runs and every node they use', async () => {
+	const { registry, run } = setup();
+	const kept = await registry.record(example());
+	const gone = await registry.record(example({ summary: [{ name: 'a', value: 1, unit: 'K' }] }));
+	const other = await registry.record(example({ scenario: null, packs: [], summary: [], model: { crate: 'wdm-ebm', version: '1', sha256: 'c', name: 'budyko-ebm' } }));
+	await registry.setPin(gone.id, { label: 'Pinned' });
+	const before = registry.revision.get();
+	await registry.remove(gone.id);
+	expect(registry.revision.get()).toBeGreaterThan(before);
+	expect(await registry.get(gone.id)).toBeNull();
+	expect(await registry.get(kept.id)).toEqual(kept);
+	expect(await registry.get(other.id)).toEqual(other);
+	const count = async (label: string) => (await run(`MATCH (n:${label}) RETURN count(n) AS n`)).rows[0]!.n;
+	expect(await count('RunResult')).toBe(2);
+	expect([await count('ModelVersion'), await count('PackVersion'), await count('ScenarioRef')]).toEqual([2, 1, 1]);
+	// A run without results goes too, and an unknown one is not an error.
+	await registry.remove(other.id);
+	await registry.remove('no-such-run');
+	expect((await registry.list()).runs).toEqual([kept]);
+});
+
+test('a run removed while it waits is never stored', async () => {
+	const { registry, run, become } = setup('owned-elsewhere');
+	const gone = await registry.record(example());
+	const kept = await registry.record(example());
+	await registry.remove(gone.id);
+	expect((await registry.list()).runs.map((r) => r.id)).toEqual([kept.id]);
+	await expect(registry.remove('stored elsewhere')).rejects.toThrow('owned-elsewhere');
+	become('ready');
+	await vi.waitFor(async () => expect((await registry.list()).runs.map((r) => r.stored)).toEqual([true]), WAIT);
+	expect((await run('MATCH (r:Run) RETURN collect(r.key) AS ids')).rows).toEqual([{ ids: [kept.id] }]);
+});
+
+test('a run removed while it is being written does not come back', async () => {
+	const { registry, run, writes } = setup();
+	const kept = await registry.record(example());
+	let removing: Promise<void> | undefined;
+	writes.during = (id) => (removing = registry.remove(id));
+	await registry.record(example());
+	expect(removing).toBeDefined();
+	await removing;
+	expect((await run('MATCH (v:RunResult) RETURN count(v) AS n')).rows).toEqual([{ n: 2 }]);
+	expect((await registry.list()).runs.map((r) => r.id)).toEqual([kept.id]);
+});
+
+test('the same run is recorded once, unless it lacks a result that is asked for', async () => {
+	const { registry } = setup();
+	const first = await registry.recordOnce(example());
+	expect(await registry.recordOnce(example())).toEqual(first);
+	const more = await registry.recordOnce(example({ summary: [...example().summary, { name: 'concentration:CO2 2081-2100 p50', value: 500, unit: 'ppm' }] }));
+	expect(more!.id).not.toBe(first!.id);
+	expect(more!.inputsHash).toBe(first!.inputsHash);
+	expect(await registry.recordOnce(example({ inputs: {} }), () => false)).toBeNull();
+	expect((await registry.list()).runs).toHaveLength(2);
+});
+
+test('runs of two models in one crate are told apart, and a run from before models were named is FaIR’s', async () => {
+	const { registry, run, become } = setup();
+	const ebm = (name: string) => example({ scenario: null, packs: [], model: { crate: 'wdm-ebm', version: '1', sha256: 'c', name }, inputs: { run: name } });
+	const latitude = await registry.record(ebm('budyko-ebm'));
+	await registry.record(ebm('two-layer-ebm'));
+	const old = await registry.record(example());
+	await run('MATCH (r:Run)-[:USED_MODEL]->(:ModelVersion {crate: "wdm-fair"}) SET r.model = null');
+	expect((await registry.list({ model: 'budyko-ebm' })).runs).toEqual([latitude]);
+	expect((await registry.list({ model: 'fair' })).runs).toEqual([old]);
+	expect(await registry.kinds()).toEqual({
+		total: 3,
+		scenarios: [{ id: 'ssp245', label: 'SSP2-4.5' }],
+		models: [{ crate: 'wdm-ebm', name: 'budyko-ebm' }, { crate: 'wdm-ebm', name: 'two-layer-ebm' }, { crate: 'wdm-fair', name: 'fair' }]
+	});
+	become('owned-elsewhere');
+	expect(await registry.kinds()).toEqual({ total: 0, scenarios: [], models: [] });
+});
+
+test('a run that waited to be recorded once is dropped for the same run from another tab, and its id leads there', async () => {
+	const { registry, owner, become } = setup('owned-elsewhere');
+	const waiting = (await registry.recordOnce(example()))!;
+	const pinned = (await registry.recordOnce(example({ inputs: { pinned: true } })))!;
+	const fresh = (await registry.recordOnce(example({ inputs: { fresh: true } })))!;
+	const asked = await registry.record(example());
+	await registry.setPin(pinned.id, { label: 'Mine' });
+	expect([waiting, pinned, fresh, asked].map((r) => r.stored)).toEqual([false, false, false, false]);
+	const known = (await owner.recordOnce(example()))!;
+	const knownToo = (await owner.recordOnce(example({ inputs: { pinned: true } })))!;
+
+	become('ready');
+	await vi.waitFor(async () => expect((await registry.list()).runs.every((r) => r.stored)).toBe(true), WAIT);
+	// `record` always writes, and a pin is never lost.
+	expect((await registry.list()).runs.map((r) => r.id).sort()).toEqual([known.id, knownToo.id, pinned.id, fresh.id, asked.id].sort());
+	expect(await registry.get(waiting.id)).toEqual(known);
+	// A page that still has the old id pins and removes the record that there is.
+	await registry.setPin(waiting.id, { label: 'Kept' });
+	expect((await owner.get(known.id))!.pin!.label).toBe('Kept');
+	await registry.remove(waiting.id);
+	expect(await owner.get(known.id)).toBeNull();
+});
+
+test('a run asked to be recorded once twice at the same moment is recorded once', async () => {
+	const { registry } = setup();
+	const [first, second] = await Promise.all([registry.recordOnce(example()), registry.recordOnce(example())]);
+	expect(second!.id).toBe(first!.id);
+	expect((await registry.list()).runs).toHaveLength(1);
+});
+
+test('the revision goes up when the store is lost or comes back, also for a tab that has recorded nothing', () => {
+	const { registry, become } = setup('owned-elsewhere');
+	const at = registry.revision.get();
+	become('owned-elsewhere');
+	expect(registry.revision.get()).toBe(at);
+	become('ready');
+	expect(registry.revision.get()).toBe(at + 1);
+	become('owned-elsewhere');
+	expect(registry.revision.get()).toBe(at + 2);
+});
+
+test('the files that a run read of a pack belong to that run, not to the pack', async () => {
+	const { registry } = setup();
+	const pack = { name: 'emissions-history', sha256: 'cc' };
+	const some = await registry.record(example({ packs: [{ ...pack, files: ['global.csv'] }] }));
+	const all = await registry.record(example({ packs: [pack] }));
+	expect((await registry.get(some.id))!.packs).toEqual([{ ...pack, files: ['global.csv'] }]);
+	expect((await registry.get(all.id))!.packs).toEqual([pack]);
+	expect(all.inputsHash).toBe(some.inputsHash);
 });

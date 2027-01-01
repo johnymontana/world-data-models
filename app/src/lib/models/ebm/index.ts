@@ -1,6 +1,7 @@
 // The energy balance models for pages. One worker serves the whole app.
 
 import { modelModule } from '../wasm';
+import type { EbmModule } from './describe';
 import { EbmService } from './service';
 
 let shared: EbmService | undefined;
@@ -16,6 +17,10 @@ export function ebmService(): EbmService {
 	));
 }
 
+/** What ran, for the run registry. */
+export const ebmModule = (): EbmModule => modelModule('wdm-ebm');
+
+export * from './describe';
 export { SETTLED_WITHIN, type Passage } from './passage';
 export type { EbmService } from './service';
 export type {
