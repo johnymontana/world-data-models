@@ -8,8 +8,8 @@
     "name": "regular",
     "configuration": {
       "chunk_shape": [
-        90,
-        144
+        180,
+        288
       ]
     }
   },
@@ -21,6 +21,18 @@
   },
   "fill_value": 0.0,
   "codecs": [
+    {
+      "name": "scale_offset",
+      "configuration": {
+        "scale": 1000.0
+      }
+    },
+    {
+      "name": "cast_value",
+      "configuration": {
+        "data_type": "int16"
+      }
+    },
     {
       "name": "bytes",
       "configuration": {
@@ -35,11 +47,8 @@
     }
   ],
   "attributes": {
-    "long_name": "Near-surface air temperature change per degree of global-mean warming",
-    "units": "degC degC-1",
-    "cell_methods": "time: mean",
-    "source_id": "GFDL-ESM4",
-    "variant_label": "r1i1p1f1"
+    "long_name": "Mean of the models' patterns",
+    "units": "degC degC-1"
   },
   "dimension_names": [
     "lat",
