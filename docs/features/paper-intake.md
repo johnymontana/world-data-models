@@ -123,8 +123,9 @@ Tried on 2027-01-01, with Node 22 and headless Chromium 159 on Linux:
   answered 401 with the documented error, and the page could read it. Both allow
   a page to send the headers of a real call. The page could also read one record
   at each registry.
-- Whole runs of three real DOIs, with the answers written by hand from the
-  prompts through the `file` provider. What they showed wrong was changed.
+- Whole runs of three real DOIs, through the `file` provider. One author wrote
+  both the answers and the verdicts from the prompts, so the check was not
+  independent. What the runs showed wrong was changed.
 
 **Not tried: any call with a real key.** Not shown by these tests are therefore
 how good a model's claims are, how often the checks turn them away, what a run
