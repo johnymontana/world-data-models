@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "fair-gmd-2021",
+  "kind": "journal-article",
+  "title": "FaIRv2.0.0: a generalized impulse response model for climate uncertainty and future scenario exploration",
+  "authors": [
+    "Nicholas J. Leach",
+    "Stuart Jenkins",
+    "Zebedee Nicholls",
+    "Christopher J. Smith",
+    "John Lynch",
+    "Michelle Cain",
+    "Tristram Walsh",
+    "Bill Wu",
+    "Junichi Tsutsui",
+    "Myles R. Allen"
+  ],
+  "year": 2021,
+  "container": "Geoscientific Model Development",
+  "doi": "10.5194/gmd-14-3007-2021",
+  "url": "https://gmd.copernicus.org/articles/14/3007/2021/",
+  "peer_reviewed": "yes",
+  "peer_review_basis": "The journal describes a full peer review of every paper on its review process page.",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "open_access": "open",
+  "as_of": "2027-01-01"
+}

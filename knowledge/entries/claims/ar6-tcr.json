@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-tcr",
+  "statement": "Transient climate response is assessed at 1.8 °C.",
+  "basis": "assessed",
+  "quantity": {
+    "value": 1.8,
+    "ranges": [
+      {
+        "low": 1.4,
+        "high": 2.2,
+        "meaning": "likely range"
+      },
+      {
+        "low": 1.2,
+        "high": 2.4,
+        "meaning": "very likely range"
+      }
+    ],
+    "unit": "°C",
+    "conditions": "at the time CO2 doubles, rising 1% a year"
+  },
+  "confidence": [
+    "high confidence"
+  ],
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Chapter 7, Executive Summary",
+        "page": "927"
+      },
+      "evidence_basis": "full-text",
+      "quote": "the best estimate of TCR is 1.8°C, the likely range is 1.4°C to 2.2°C and the very likely range is 1.2°C to 2.4°C (high confidence)"
+    }
+  ],
+  "about": [
+    "transient-climate-response"
+  ]
+}

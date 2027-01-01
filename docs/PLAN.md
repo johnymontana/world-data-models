@@ -79,6 +79,7 @@ studies have different owners, sizes and failure modes.
 | --- | --- | --- | --- |
 | `knowledge` | read-only bundle | Concepts, claims with their confidence language, sources, models and their structure, variables, units, scenarios, datasets, open questions, tipping elements and their interactions | Native build, shipped as a `.rl` file |
 | `atlas` | read-only bundle | Countries, IPCC reference regions, cities, river basins, coarse H3 cells, and the relationships between them; baseline observations per region | Native build with spatially-relate, shipped as `.rl` |
+| `library` | writable, OPFS | What a user imports in their own browser: sources and claims with full provenance, kept apart from `knowledge` and labelled as not reviewed by the project | Created on first import |
 | `workspace` | writable, OPFS | The user's scenarios, parameter sets, runs, result summaries, lineage, notes and saved views | Created on first visit |
 | `scenario-<id>` | writable, in memory | One fork of world state for graph-native simulation: regions, sectors, assets, policy levers, a model-structure instance | Forked per experiment |
 | `place-<id>` | writable, OPFS | One local study: buildings, roads and places, hazard polygons, exposure links, routes | Imported on demand in the tab |
@@ -239,6 +240,33 @@ figures due in early 2027.
 spatially-relate's web app has a declarative tour system, shareable URL state
 and a time scrubber that fit this layer and are worth reusing.
 
+### 5.1 How new knowledge gets in
+
+There are two routes, and one pipeline behind both: dependency-free ES modules
+that run unchanged in Node and in a browser. In either host a model reads the
+paper and returns JSON. It has no tools, and ordinary code checks each statement
+against the source text before anything is kept.
+
+- **Into the project.** A weekly watch looks for new versions of the sources the
+  app uses, for annual flagship updates, and for new literature, and opens
+  issues. Paper intake runs unattended in GitHub Actions for a DOI and opens a
+  pull request with new entries under `knowledge/entries/` and a report of what
+  they change. The owner reviews every one. Merging it brings in the rebuilt
+  pack, and the site redeploys. Automation merges nothing.
+- **Into one browser.** A user enters their own key for a model provider and
+  runs the same import in the tab. The result goes into the `library` store in
+  that browser, and never into the repository or the shared `knowledge` store.
+
+Anything with a DOI may enter, labelled by kind and peer-review status. A
+single study is recorded beside an assessed value and never replaces it.
+
+Built so far: the entry format, its rules, the shared core, the pack and bundle
+builder, the impact report and the contract of the `library` store
+([knowledge/README.md](../knowledge/README.md),
+[features/knowledge-format.md](features/knowledge-format.md)). Being built next:
+the watch, the intake workflow, the import page and the `library` store itself,
+and the full set of entries.
+
 ## 6. Maps and visualisation
 
 - **Globe and map:** MapLibre GL JS 6 with its globe projection, and deck.gl
@@ -282,7 +310,7 @@ or badly chunked for maps:
 
 | Pack | Holds | Estimated size |
 | --- | --- | --- |
-| `indicators` | Observed temperature from five datasets, greenhouse gases, ocean heat, sea level, sea ice; refreshed nightly | under 3 MB |
+| `indicators` | Observed temperature from five datasets, greenhouse gases, ocean heat, sea level, sea ice; refreshed weekly | under 3 MB |
 | `scenarios` | Scenario emissions and forcing, the FaIR calibration, a subset of assessed scenarios | 20–40 MB |
 | `emissions-energy` | National emissions and energy series | 10–25 MB |
 | `warming-levels` | Model-ensemble median, range and sign agreement by warming level and season, about six variables at 1° | 30–60 MB |
@@ -297,10 +325,10 @@ The sizes are estimates. Packs load lazily. The first screen needs only the
 indicators, the coarsest basemap and the coarsest warming-level tiles, under
 about 5 MB.
 
-The only server-like piece is a scheduled GitHub Action: nightly for
-indicators, quarterly for gridded packs. It builds each pack from primary
-sources and uploads it. The pipeline should not assume CMIP6, because CMIP7
-output has started to appear.
+The only server-like piece is a scheduled GitHub Action: weekly for
+indicators, arriving as a pull request, and quarterly for gridded packs, which
+it uploads. It builds each pack from primary sources. The pipeline should not
+assume CMIP6, because CMIP7 output has started to appear.
 
 **Hosting.** The recommendation is a static host that allows custom headers
 for the app and an object store with free egress for the packs, with
@@ -470,6 +498,18 @@ Made on 2026-12-31, in four rounds.
 | First app batch | FaIR explorer, warming map with regions, energy balance and carbon budget, observations dashboard, knowledge store and experiments |
 | First spatially-relate batch | Bounding-box and validation fixes (#284, #285), splitting wide and polar features (#271), a Zarr reader in the browser (#263), time and level axes (#262) |
 
+Made on 2027-01-01, about how new knowledge gets in (section 5.1).
+
+| Decision | Choice |
+| --- | --- |
+| Route into the project (2027-01-01) | Only through a reviewed pull request: a weekly watch opens issues, paper intake runs unattended in GitHub Actions for a DOI and opens a pull request, the owner reviews it, and merging rebuilds the knowledge pack and redeploys the site. Automation changes nothing on main and merges nothing. |
+| Sign-off (2027-01-01) | The owner personally reviews every intake pull request |
+| Evidence (2027-01-01) | Anything with a DOI, labelled by kind and peer-review status. A single study never replaces an assessed value; it is recorded beside it. Datasets and software the app is built from may have an address and a version where there is no DOI. |
+| Watch scope (2027-01-01) | New versions of sources the app uses, annual flagship updates, and a literature radar as one weekly digest issue |
+| Import in the browser (2027-01-01) | A user can run the same import with their own OpenAI or Anthropic API key. It updates only the `library` store in that browser. It ships alongside the intake in GitHub Actions. |
+| One pipeline, two hosts (2027-01-01) | Intake logic is written once, as dependency-free ES modules for Node and the browser, calling either provider's HTTP API with fetch. The model gets no tools; code checks every statement against the source text. |
+| Observations refresh (2027-01-01) | Weekly, arriving as a pull request (the plan said nightly) |
+
 ## 12. Repository layout
 
 ```
@@ -477,6 +517,7 @@ app/            the web app: UI, map, charts, experiments
 runtime/        coordinator, store registry, worker hosts
 crates/         Rust models compiled to WebAssembly, one crate per family
 gpu/            WebGPU kernels
+knowledge/      entries of the knowledge graph, their schema and the shared core
 packs/          pack manifests and small packs; large packs live in a bucket
 pipeline/       offline builders for packs and the two Relate bundles
 validation/     golden files and reference comparisons

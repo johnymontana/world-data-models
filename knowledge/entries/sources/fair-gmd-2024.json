@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "fair-gmd-2024",
+  "kind": "journal-article",
+  "title": "fair-calibrate v1.4.1: calibration, constraining, and validation of the FaIR simple climate model for reliable future climate projections",
+  "authors": [
+    "Chris Smith",
+    "Donald P. Cummins",
+    "Hege-Beate Fredriksen",
+    "Zebedee Nicholls",
+    "Malte Meinshausen",
+    "Myles Allen",
+    "Stuart Jenkins",
+    "Nicholas Leach",
+    "Camilla Mathison",
+    "Antti-Ilari Partanen"
+  ],
+  "year": 2024,
+  "container": "Geoscientific Model Development",
+  "doi": "10.5194/gmd-17-8569-2024",
+  "url": "https://gmd.copernicus.org/articles/17/8569/2024/",
+  "peer_reviewed": "yes",
+  "peer_review_basis": "The journal describes a full peer review of every paper on its review process page.",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "open_access": "open",
+  "as_of": "2027-01-01"
+}

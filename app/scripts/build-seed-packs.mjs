@@ -1,6 +1,7 @@
-// Builds the two placeholder seed packs under static/packs/ from the sources in
-// seed/. Run with `npm run packs`. The output is committed, so the app builds
-// without this step; rerun it after editing a seed source.
+// Builds the two reference packs under static/packs/: `atlas` (a placeholder)
+// from the sources in seed/, and `knowledge` from knowledge/entries/ with the
+// builder in pipeline/knowledge/. Run with `npm run packs`. The output is
+// committed, so the app builds without this step; rerun it after editing a source.
 //
 // Pack format 1 (see src/lib/runtime/pack.ts for the reader):
 //   manifest.json            name, sources, licence, build date, parts, sha256
@@ -10,6 +11,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeKnowledgePack } from '../../pipeline/knowledge/build.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outRoot = join(root, 'static', 'packs');
@@ -69,14 +71,6 @@ function writePack(meta, graph) {
 	console.log(`${meta.name}: ${manifest.nodes} nodes, ${manifest.relationships} relationships, ${manifest.bytes} bytes`);
 }
 
-function knowledge() {
-	const src = JSON.parse(readFileSync(join(root, 'seed', 'knowledge.json'), 'utf8'));
-	writePack(src, {
-		nodes: src.nodes,
-		relationships: src.relationships.map((rel) => ({ ...rel, rows: rel.rows.map(([a, b]) => ({ a, b, p: {} })) }))
-	});
-}
-
 function atlas() {
 	const meta = JSON.parse(readFileSync(join(root, 'seed', 'atlas', 'meta.json'), 'utf8'));
 	const csv = readFileSync(join(root, 'seed', 'atlas', 'IPCC-WGI-reference-regions-v4_coordinates.csv'), 'utf8');
@@ -122,5 +116,5 @@ function atlas() {
 	});
 }
 
-knowledge();
+await writeKnowledgePack();
 atlas();
