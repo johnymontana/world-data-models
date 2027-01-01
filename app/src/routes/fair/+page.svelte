@@ -169,7 +169,7 @@
 	{#if run}
 		<p class="hint">
 			Emulated by {run.model.description}, with the scenarios' emissions adjusted to observations up to 2022. Emissions and calibration: Smith (2024),
-			<a href="https://doi.org/10.5281/zenodo.10566813">doi:10.5281/zenodo.10566813</a>, CC BY 4.0. The model knows only global means: no regions, no weather, no
+			<a href="https://doi.org/10.5281/zenodo.10566813">doi:10.5281/zenodo.10566813</a>; the calibration is CC BY 4.0, the emissions CC BY-SA 4.0. The model knows only global means: no regions, no weather, no
 			tipping elements.
 		</p>
 	{/if}

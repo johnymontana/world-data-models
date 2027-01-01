@@ -173,6 +173,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		expect(/The median goes from/.test(label), label);
 		const figure = page.locator('figure').filter({ hasText: 'Global surface warming' });
 		await figure.getByText('Data table').click();
+		await figure.getByRole('table').waitFor();
 		const row = figure.getByRole('row').filter({ has: page.getByRole('rowheader', { name: '2100', exact: true }) });
 		const cells = await row.getByRole('cell').allTextContents();
 		const want = await page.evaluate(() => {

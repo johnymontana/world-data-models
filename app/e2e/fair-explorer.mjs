@@ -61,6 +61,11 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 	};
 	const tab = (id) => page.getByTestId(`tab-${id}`).click();
 	const cell = (table, row, name) => text(page.getByTestId(table).locator(`tr${row} [data-cell="${name}"]`));
+	/** A chart builds its table when the details open, a moment after the click. */
+	const openFigure = async (figure) => {
+		await figure.locator('summary').click();
+		await figure.locator('tbody tr').first().waitFor();
+	};
 	const openTable = async (p = page) => {
 		const details = p.locator('details', { has: p.getByTestId('decades') });
 		if (!(await details.evaluate((d) => d.open))) await details.locator('summary').click();
@@ -154,7 +159,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		await page.getByTestId('run-all').click();
 		await page.getByTestId('all-status').filter({ hasText: '8 scenarios run' }).waitFor({ timeout: 120_000 });
 		const figure = page.locator('figure').filter({ hasText: 'Warming in 2081–2100 by scenario' });
-		await figure.locator('summary').click();
+		await openFigure(figure);
 		const rows = Object.fromEntries(await figure.locator('tbody tr').evaluateAll((trs) => trs.map((tr) => [tr.cells[0].textContent.trim(), tr.cells[1].textContent.trim()])));
 		expect(Object.keys(rows).length === 13, Object.keys(rows).join());
 		const want = show(percentile(warming(run('ssp370'), 2081, 2100), 50));
@@ -316,7 +321,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		await tab('concentrations');
 		await page.locator('[data-testid=concentrations][data-stale=false]').waitFor({ timeout: 60_000 });
 		const figure = page.locator('figure').filter({ hasText: 'CO₂ concentration' });
-		await figure.locator('summary').click();
+		await openFigure(figure);
 		const cells = await figure.getByRole('row').filter({ has: page.getByRole('rowheader', { name: '2100', exact: true }) }).getByRole('cell').allTextContents();
 		const out = run('ssp245', { concentration: true, species: ['CO2'] });
 		const members = Array.from({ length: 841 }, (_, m) => out.concentration[m * STEPS + 350]);
@@ -331,7 +336,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const residual = Number(await page.getByTestId('residual').getAttribute('data-value'));
 		expect(residual < 1e-9, `the page's parts miss its total by ${residual}`);
 		const figure = page.locator('figure').filter({ hasText: 'Forcing by cause at the start of' });
-		await figure.locator('summary').click();
+		await openFigure(figure);
 		const rows = Object.fromEntries(
 			await figure.locator('tbody tr').evaluateAll((trs) => trs.map((tr) => [tr.cells[0].textContent.trim(), [tr.cells[1].textContent, tr.cells[2].textContent].map((t) => t.replaceAll('−', '-').trim())]))
 		);
