@@ -61,15 +61,27 @@ export function chooseWorkflows(files, { complete = true } = {}) {
 /**
  * Compares the branch with main and starts its checks. `exec(args)` runs gh with
  * an argument list and resolves to its standard output. One workflow that does
- * not start does not stop the others, but the call fails.
+ * not start does not stop the others. A failed comparison means we try
+ * every check. In either case the call fails after the last attempt.
  */
 export async function startChecks({ branch, repository, exec, log = console.log }) {
   checkBranch(branch);
-  if (!/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/.test(repository ?? '')) throw new Error('GITHUB_REPOSITORY is not an owner/name');
+  if (typeof repository !== 'string' || !/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/.test(repository)) throw new Error('GITHUB_REPOSITORY is not an owner/name');
   // Three dots: since the branch left main, as a pull request counts it. A renamed file counts under both names.
-  const output = await exec(['api', '--method', 'GET', `repos/${repository}/compare/main...${branch}?per_page=1`, '--jq', '[.files[] | [.filename, .previous_filename // empty]]']);
-  const changed = JSON.parse(output);
-  const workflows = chooseWorkflows(changed.flat(), { complete: changed.length < MOST_FILES });
+  let changed;
+  let comparisonError;
+  try {
+    const output = await exec(['api', '--method', 'GET', `repos/${repository}/compare/main...${branch}?per_page=1`, '--jq', '[.files[] | [.filename, .previous_filename // empty]]']);
+    const files = JSON.parse(output);
+    if (!Array.isArray(files) || !files.every((row) => Array.isArray(row) && row.length >= 1 && row.length <= 2 && row.every((path) => typeof path === 'string' && path.length))) {
+      throw new Error('expected a list of file names and optional previous names');
+    }
+    changed = files;
+  } catch (error) {
+    comparisonError = `Comparison failed: ${error.message}. Starting all checks.`;
+    log(comparisonError);
+  }
+  const workflows = chooseWorkflows(changed?.flat() ?? [], { complete: !!changed && changed.length < MOST_FILES });
   const failed = [];
   for (const workflow of workflows) {
     try {
@@ -80,7 +92,8 @@ export async function startChecks({ branch, repository, exec, log = console.log 
       log(`Did not start ${workflow}: ${error.message}`);
     }
   }
-  if (failed.length) throw new Error(`Not started on ${branch}: ${failed.join(', ')}`);
+  const startError = failed.length ? `Not started on ${branch}: ${failed.join(', ')}` : null;
+  if (comparisonError || startError) throw new Error([comparisonError, startError].filter(Boolean).join(' '));
   return workflows;
 }
 

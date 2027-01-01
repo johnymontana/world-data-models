@@ -7,7 +7,7 @@ nowhere else. Nothing is fixed here.
 
 **This is not the whole list of known faults.** What the reviews of merged pull
 requests left open is in issues of their own, and is repeated here only where a
-description names it too: [#165](https://github.com/johnymontana/world-data-models/issues/165) (store runtime), [#166](https://github.com/johnymontana/world-data-models/issues/166) (energy balance and
+description names it too: [#166](https://github.com/johnymontana/world-data-models/issues/166) (energy balance and
 two-layer), [#167](https://github.com/johnymontana/world-data-models/issues/167) (observations), [#177](https://github.com/johnymontana/world-data-models/issues/177) (warming map), [#178](https://github.com/johnymontana/world-data-models/issues/178) (checks on
 automated branches), [#179](https://github.com/johnymontana/world-data-models/issues/179) (paper intake), [#180](https://github.com/johnymontana/world-data-models/issues/180) and [#181](https://github.com/johnymontana/world-data-models/issues/181) (calculators),
 [#182](https://github.com/johnymontana/world-data-models/issues/182) (local library), [#183](https://github.com/johnymontana/world-data-models/issues/183) (experiments), [#192](https://github.com/johnymontana/world-data-models/issues/192) (knowledge page),
@@ -31,9 +31,6 @@ open items of its areas. How to change the list is in the
 | Item | Stated in | State |
 | --- | --- | --- |
 | A durable store left half-filled by the runtime as it was before #9 is accepted as complete | [#9](https://github.com/johnymontana/world-data-models/pull/9) | Accepted: no store the app defines is both durable and filled from a pack, so no visitor can have one |
-| `VerifiedPack` in `app/src/lib/packs/verified.ts` follows a path outside the pack's directory. The checksum still pins the bytes | [#9](https://github.com/johnymontana/world-data-models/pull/9) | Open: [#165](https://github.com/johnymontana/world-data-models/issues/165) |
-| A transfer whose worker dies during the commit cannot say whether the rows landed | [#9](https://github.com/johnymontana/world-data-models/pull/9) | Open: [#165](https://github.com/johnymontana/world-data-models/issues/165) |
-| A store whose nodes carry the same labels in a different order cannot be forked: the fork fails with a misleading message | Later review | Open: [#165](https://github.com/johnymontana/world-data-models/issues/165) |
 | In `write()` in `app/src/lib/runtime/host.worker.ts` the commit stands outside the `try` block, so a failing commit is not rolled back (the record's `not_covered` names it) | Record of the first audit | Open: [#153](https://github.com/johnymontana/world-data-models/issues/153), [#159](https://github.com/johnymontana/world-data-models/issues/159) |
 | The retry of a failed run record is tested with a simulated failure, not with a full disk in a browser | [#2](https://github.com/johnymontana/world-data-models/pull/2) | Open: [#153](https://github.com/johnymontana/world-data-models/issues/153), [#159](https://github.com/johnymontana/world-data-models/issues/159) |
 | NaN, infinities, dates, times, durations, UUIDs, points and vectors cannot cross between stores, so the atlas cannot be forked | [#9](https://github.com/johnymontana/world-data-models/pull/9), [#15](https://github.com/johnymontana/world-data-models/pull/15) | Accepted: refused on purpose, with the property's name; before #9 some of them were changed without a word |
@@ -187,6 +184,9 @@ Named in the same descriptions, and settled since.
 
 | Item | Stated in | How |
 | --- | --- | --- |
+| Pack file paths | [#9](https://github.com/johnymontana/world-data-models/pull/9) | Graph, array and model packs check every path against the same directory rule at open time ([#165](https://github.com/johnymontana/world-data-models/issues/165)) |
+| A transfer could lose the reply to a commit | [#9](https://github.com/johnymontana/world-data-models/pull/9) | `transfer` reports `outcome-unknown` when the worker stops with the commit pending ([#165](https://github.com/johnymontana/world-data-models/issues/165)) |
+| Forking failed when two nodes had the same labels in a different order | Later review | `fork` reads each ordered list of labels separately ([#165](https://github.com/johnymontana/world-data-models/issues/165)) |
 | `SeriesChart` was used by no page, and its lines and areas were checked by eye | [#2](https://github.com/johnymontana/world-data-models/pull/2) | Used by the explorer, the calculators and `/observations`, whose browser checks read it |
 | The change to the Pages workflow was untested | [#2](https://github.com/johnymontana/world-data-models/pull/2) | It has deployed main since; the run for 85c5b21 passed |
 | The Knowledge and intake workflows had run on a pull request only | [#3](https://github.com/johnymontana/world-data-models/pull/3), [#11](https://github.com/johnymontana/world-data-models/pull/11) | Both have run on main since. Knowledge has still not been started by hand |
