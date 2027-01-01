@@ -1,0 +1,1620 @@
+[
+ {
+  "area": "sr-global-grids",
+  "findings": [
+   {
+    "id": "chart-edge-centres-outside-grid-not-counted",
+    "severity": "medium",
+    "file": "crates/relate-geo-raster/src/stats.rs",
+    "line": 311,
+    "summary": "Zone centres on a pole or on the \u00b1180\u00b0 meridian are left out of `included`/`outside` when the grid has no row or column there, so coverage is overstated and minCoverage passes when it should not. The column on \u00b1180\u00b0 is counted at the pole while the other 359 are not.",
+    "failure_scenario": "A 1\u00b0 centre-registered global grid with rows 89..-89 (pole rows dropped) and a polar cap zone 85..90. The zone runs along the pole, so the 360 missing pole centres should count as `included` and `outside`. The same field stored with the pole row as no-data gives coverage 0.8. Without the row, coverage is 1.0 or 0.9993 depending on where the grid starts. With a cap 88.5..90 and minCoverage 0.9, values are returned where the no-data version correctly gives null. The same happens with a split Pacific zone on a regional grid that stops at 179\u00b0. terrain.md says a centre on a pole or on the meridian counts under the chart-edge rule and 'No-data and out-of-bounds centres remain in `included`'.",
+    "reproduction": "Scratch Rust harness calling Raster::zones:\n- Cap 85..90, affine [1,0,0,0,-1,89], 360x179 center: included 1441, valid 1440, outside 1, coverage 0.99930.\n- Same with west edge -179.5: included 1440, outside 0, coverage 1.0.\n- Same field as 360x181 with the pole row NaN: included 1800, valid 1440, coverage 0.8.\n- Cap 88.5..90 with minCoverage 0.9, rows 89..-89: coverage 0.9972, values mean 5. With the pole row as no-data: coverage 0.5, values null. With weights 'area': 0.99965 with values, against 0.8889 with null.\n- Split zone 177..180 | -180..-179.5, lat 0.5..4.5, grid lon 160..179: included 8, outside 0, coverage 1.0. Grid lon 160..180 with the 180 column NaN: included 12, coverage 0.667.\n- A seeded oracle over about 20,000 random grids and zones found 2,400 cases with a wrong outside count. Real cells were always right.\nCause: `edge` requires `turned` (a real column) and, at the pole, `row` (a real row). The `p.x.abs() == 180.` branch lacks the `row` test, which gives the lone extra centre.",
+    "suggested_fix": "Apply on_chart_edge to out-of-grid lattice centres too, when period() is Some: centres at exactly \u00b190 or \u00b1180, counting 180 and -180 once. If regional counts must stay as they were, document that such centres are not counted, and add the `row` test to the meridian branch so the result does not depend on the column.",
+    "verification": {
+     "id": "chart-edge-centres-outside-grid-not-counted",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "My own harness (zz_audit.rs) on 402bd9a, Raster::zones. Cap 85..90 on a 1-degree centre grid, rows 89..-89: west 0, -179 or -180 gives included 1441, outside 1, coverage 0.99931. West -179.5 gives 1440, 0, 1.0. With pole rows stored as NaN: 1800, valid 1440, 0.8. Cap 88.5..90 with minCoverage 0.9: 0.9972 with values, against 0.5 and null (area weights: 0.99965 against 0.88888 and null). Split Pacific zone on grid 160..179: included 8, outside 0, coverage 1.0. With a NaN 180 column: 12 and 0.667. Code: `edge` requires `turned` (a real column). The pole branch also requires `row`, but the |x|==180 branch does not. This contradicts terrain.md (centres on the meridian or pole count; out-of-bounds centres remain in included). Widening the Pacific zone to -175 counts the other off-grid columns as outside, so only the 180 column is lost.",
+     "note": "Reach is narrow. It needs a lattice that lands exactly on a pole or on 180 where the grid stores no such row or column. A fix must not count lattice rows beyond a pole: p.y is clamped only for real columns, so test the unclamped latitude. It must count 180 and -180 once. It must leave regional_grids_do_not_wrap counts (16, 12, 4) and pole_rows_are_accepted_and_clamped unchanged."
+    }
+   },
+   {
+    "id": "single-column-global-grid-zero-area",
+    "severity": "medium",
+    "file": "crates/relate-geo-raster/src/lib.rs",
+    "line": 237,
+    "summary": "On a grid with one full-circle column (a zonal-mean field, width 1, step 360\u00b0) every cell has area 0. validAreaM2 is 0, and weights:\"area\" returns coverage 0 with a null (NaN) mean and std and a wrong median.",
+    "failure_scenario": "Band affine [360,0,-180,0,-10,90], width 1, height 18 passes validate() and is treated as a full circle. Any zone returns validAreaM2 = 0. With weights:\"area\" the result is mean null, std null, and median equal to the maximum. Cells with 120\u00b0 and 90\u00b0 steps are also far off per row, because each cell edge is a geodesic and not a parallel. terrain.md only gives errors for 1\u00b0 and 5\u00b0 cells.",
+    "reproduction": "zones() over the whole globe with row values 0..17:\n- Default weights: validAreaM2 0.0, and the same at 8745318.\n- weights area: {included:18, valid:18, includedAreaM2:0.0, coverage:0.0, validAreaM2:0.0, values:{integralM2:0.0, max:17.0, mean:null, median:17.0, min:0.0, std:null}}.\n- Row area divided by the analytic ellipsoid band, for rows 80..90 / 50..60 / 0..10: width 1 = 0/0/0, width 3 = 0.418/0.552/1.614, width 4 = 0.642/0.765/1.263, width 8 = 0.902/0.947/1.053.\nThe zero area predates #283. #286 turns it into NaN statistics.",
+    "suggested_fix": "For an axis-aligned WGS 84 cell, use the closed-form area between two parallels times the longitude span. Otherwise densify the cell's parallel edges, or refuse cells of 180\u00b0 or more. Guard the area-weighted branch against a total area of 0.",
+    "verification": {
+     "id": "single-column-global-grid-zero-area",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "Band [360,0,-180,0,-10,90], 1x18, corner: validate Ok and full_circle true. A whole-globe zone gives validAreaM2 0.0 with default weights. With weights area: includedAreaM2 0, coverage 0, mean null, std null, median 17 and p10 = p90 = 17 (rows are 0..17, the equal-weight median is 8.5). Row area over the analytic WGS84 band for bands 80..90, 50..60 and 0..10: widths 1 and 2 give 0, 0, 0; width 3 gives 0.418, 0.552, 1.613; width 4 gives 0.641, 0.764, 1.263; width 8 gives 0.902, 0.947, 1.053; width 360 gives about 1.0000.",
+     "note": "Wider than reported: width 2 (180-degree cells) also has zero area. For widths 1 and 2, this contradicts terrain.md 'all cells still add up to the ellipsoid'. The zero validAreaM2 predates #283, since these corners were already within +/-180. The NaN/null statistics and wrong median come from #286. The trigger (zonal-mean-shaped rasters) is niche. The per-row error at widths 3 to 8 follows from the documented geodesic-edge choice, although the docs quote only 1 and 5 degrees. A fix should at least guard total area 0."
+    }
+   },
+   {
+    "id": "planwindows-existing-grid-change-undocumented",
+    "severity": "low",
+    "file": "docs/adr/ADR/0077.md",
+    "line": 62,
+    "summary": "ADR 0077 says three results change on grids that were already accepted and 'Other regional results are unchanged'. planWindows also changed on such grids: a polygon that ends at 180\u00b0 now also selects the first block column of any grid starting at -180\u00b0, and the atlas grows to the full grid width.",
+    "failure_scenario": "On a -180..180 global grid of 360x180 cells with 90-cell blocks, a polygon over 170..180 needs only the last block. The plan now adds block 0,0, whose cells lie at -180..-90 and contain none of the polygon's interior. The atlas grows from 90 to 360 columns, so the documented atlas and byte estimate is four times larger, and more on wider grids. A regional grid covering -180..-90, which the polygon only touches at the antimeridian, used to return no windows and now returns one.",
+    "reproduction": "Node, comparing browser/grid.js at 8745318 and at origin/main, polygon [170,180]x[10,20]:\n- global old: ['0,3'], atlas {x:270,y:0,width:90,height:90}\n- global new: ['0,0','0,3'], atlas {x:0,y:0,width:360,height:90}\n- regional -180..-90 old: [], atlas null\n- regional -180..-90 new: ['0,0'], atlas {x:0,y:0,width:90,height:90}",
+    "suggested_fix": "Skip a turned copy whose overlap with the grid is only the edge at the antimeridian, or list this fourth change in ADR 0077 and the browser changelog.",
+    "verification": {
+     "id": "planwindows-existing-grid-change-undocumented",
+     "verdict": "refuted",
+     "evidence": "Node comparison of grid.js at 8745318 and main reproduces the outputs: global old ['0,3'], new ['0,0','0,3'] with atlas width 360; regional -180..-90 old [], new ['0,0']. But the change is documented and intended. browser/README.md says planWindows repeats a -180..180 polygon a turn either way, finds blocks beyond the seam, and 'The atlas then spans the columns between them'. ADR 0077 Consequences and browser/CHANGELOG say planWindows follows the same turns. planWindows uses closed-contact semantics (a polygon ending at x=90 already selects both blocks, old and new), and 180 is the same meridian as -180. ADR 0077 says a position at 180 reads the -180 column, so that block is needed to sample the polygon's boundary. The test in grid.test.js asserts the full-width atlas for a seam-straddling polygon.",
+     "note": "At most, ADR 0077's 'Other regional results are unchanged' could mention that planWindows now selects contact-only blocks across the antimeridian. The suggested fix (skip edge-only turned copies) would break the closed-contact rule. On centre-registered grids (-180..179), column 0's cell really does overlap 179.5..180, so the new selection is a correction there."
+    }
+   },
+   {
+    "id": "zone-budget-charged-twice-on-0-360-regional-grid",
+    "severity": "low",
+    "file": "crates/relate-geo-raster/src/stats.rs",
+    "line": 249,
+    "summary": "On a regional grid written in 0\u2013360\u00b0 longitudes, each western-hemisphere zone is walked twice: once over off-grid columns that are always skipped, and once over the real columns a turn away. Both walks are charged to maxCells, so zones well under the budget are refused.",
+    "failure_scenario": "A 0.1\u00b0 grid of 1000x600 cells at 200..300\u00b0E and a zone covering it. The zone has 600,000 candidate centres against a default maxCells of 1,000,000, which terrain.md describes as 'zone candidate centres'. The call fails. The same grid written at -160..-60 succeeds. geo-analyze does not allow maxCells above 1,000,000, so a native user can only split the zone.",
+    "reproduction": "zones() with POLYGON((-160 -30,-60 -30,-60 30,-160 30,-160 -30)) and default limits:\n- affine c=200: ERR 'raster cell budget exceeded'\n- affine c=-160: included 600000, usage.cells 600000",
+    "suggested_fix": "Before walking a box, drop or clip the column range that a whole turn maps onto the grid, or call tick() only after the 'another box visits' skip.",
+    "verification": {
+     "id": "zone-budget-charged-twice-on-0-360-regional-grid",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "1000x600 grid at 0.1 degrees, zone -160..-60 x -30..30, default limits. c=200 fails with 'raster cell budget exceeded' (usage.cells 1000000). c=-160 succeeds with included 600000 and usage.cells 600000. In stats.rs the unturned box covers columns -360..-261; each is ticked and then skipped by the wrap() test, and the turned box 0..999 is ticked again. terrain.md defines maxCells for zones as 'zone candidate centres'.",
+     "note": "The failure is explicit, not a wrong number. JS callers can raise maxCells; geo-analyze caps it at 1,000,000 (extensions/geo-analyze/src/raster.rs:129). A fix must keep the off-grid centres that count in `outside` (columns no turn maps onto the grid)."
+    }
+   },
+   {
+    "id": "seam-180-reads-last-column-for-some-widths",
+    "severity": "low",
+    "file": "crates/relate-geo-raster/src/lib.rs",
+    "line": 101,
+    "summary": "On some cell-registered -180..180 full-circle grids, nearest sampling at 180\u00b0 reads the last column while -180\u00b0 reads the first. ADR 0077 states that 'A position on 180\u00b0 reads the column that starts at \u2212180\u00b0'.",
+    "failure_scenario": "The step 360/n is not exact in binary for some n. (180+180)/step - 0.5 then lands one ulp below n-0.5, stays on the grid, and reads column n-1. The same meridian gives two different values depending on the sign the caller wrote. Common sizes such as 720, 1440, 3600, 4320 and 7200 are not affected.",
+    "reproduction": "points [[180,1.7],[-180,1.7]] nearest on affine [360/n,0,-180,0,-0.5,2], corner, with data equal to the column index:\n- n=2040: [2039,0]\n- n=4080: [4079,0]\n- n=7080: [7079,0]\nA scan of the same expression over n=2..50000 finds 1,993 affected widths.",
+    "suggested_fix": "On a full circle, snap a column within about 1e-9 of width-0.5 to -0.5, as wrap() already does on the western side.",
+    "verification": {
+     "id": "seam-180-reads-last-column-for-some-widths",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Nearest points [180,1.7] and [-180,1.7] on a [360/n,0,-180,0,-0.5,2] corner grid with data equal to the column index: n=2040 gives [2039,0], n=4080 [4079,0], n=7080 [7079,0]. n=360, 720, 1440, 3600, 4320 and 7200 give [0,0]. This contradicts ADR 0077 'A position on 180 reads the column that starts at -180'.",
+     "note": "Float rounding on a cell boundary: the returned neighbour is equally near the point, and common widths are unaffected. I did not rerun the 1,993-width scan."
+    }
+   },
+   {
+    "id": "single-column-nearest-ulp-wrong-row-or-panic",
+    "severity": "low",
+    "file": "crates/relate-geo-raster/src/sample.rs",
+    "line": 151,
+    "summary": "Nearest sampling on a grid with one column (or one row) can compute column 1 of 1. Cell lookup then silently returns the value of the next row, or panics on the last row.",
+    "failure_scenario": "If the fractional index is 0.49999999999999994 it passes the `< w - 0.5` check, but x + 0.5 rounds to 1.0. The index becomes row*1+1. Transects with a single column or row can hit this with plain decimal coordinates. Native builds panic on the last row.",
+    "reproduction": "Band affine [0.1,0,-0.09,0,-1,3], center, width 1, height 3, data [10,20,30], nearest:\n- point [-0.04, 3] returns 20.0, the value of row 1. Row 0 holds 10.\n- point [-0.04, 1] panics: 'index out of bounds: the len is 3 but the index is 3' at lib.rs:383.\nAlso seen on WGS84 single-row grids, for example affine [-0.3,0,-121.21262999720544,0,-0.3,0.44999999999999996], 21x1, point [-122.11262999720543,0.3]. The same happens at 8745318, so it predates #283.",
+    "suggested_fix": "Clamp the rounded index to width-1 and height-1 before calling cell().",
+    "verification": {
+     "id": "single-column-nearest-ulp-wrong-row-or-panic",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Band [0.1,0,-0.09,0,-1,3], centre, 1x3, data [10,20,30]. The x index for lon -0.04 is 0.49999999999999994. Point [-0.04,3] returns 20 (row 0 holds 10; lon -0.041 returns 10). Point [-0.04,1] panics: 'index out of bounds: the len is 3 but the index is 3' at lib.rs:383. The nearest code at 8745318 is the same expression, so it predates #283.",
+     "note": "Only width 1 (or height 1) can round this way, because x+0.5 crosses a binade there. It needs an exact one-ulp coordinate. A panic in WASM would trap. Clamping the rounded index fixes it."
+    }
+   },
+   {
+    "id": "stacked-members-chart-edge-end-counted",
+    "severity": "low",
+    "file": "crates/relate-geo-raster/src/stats.rs",
+    "line": 107,
+    "summary": "When members of one zone meet end to end on the \u00b1180\u00b0 meridian or along a pole, the centre at their common end is counted as inside the zone. The docs say the ends of such edges remain boundary, and the neighbouring centres on the same shared edge are excluded.",
+    "failure_scenario": "A zone is given as four polygons: east and west of 180\u00b0, each split at latitude 0. Centres at (178,0), (179,0), (-179,0) and (-178,0) lie on the members' shared boundary and are dropped. Centre (180,0) is included. covered() takes 'before' from one member's edge and 'after' from another's, across the whole zone. The same applies to `exclude` lists, where only the 180\u00b0 centre is cut out of a ring.",
+    "reproduction": "1\u00b0 0\u2013360 centre grid:\n- Members 177.5..180 and -180..-177.5, each split into -1.5..0 and 0..1.5: included 11. Lower pair alone is 5 and upper pair alone is 5, so row 0 contributes only column 180.\n- Two polar members 9.5..12 and 12..14.5, lat 88.5..90: included 9. That is 4 in row 89 (lon 12 dropped) and 5 on the pole (lon 12 counted).\nterrain.md: 'strictly inside any member' and 'The ends of such an edge remain boundary.'",
+    "suggested_fix": "Evaluate covered() per member on each side: one polygon must cover both directions on the 180 side, and one must on the -180 side. For a pole, use one polygon.",
+    "verification": {
+     "id": "stacked-members-chart-edge-end-counted",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "1-degree 0..360 centre grid. Four members (east and west of 180, split at lat 0): included 11. The lower pair and upper pair give 5 each, so (180,0) is counted while (178,0), (179,0), (-179,0) and (-178,0) on the same member boundary are excluded. Two polar members split at lon 12: included 9, with (12,90) counted and (12,89) not. terrain.md: 'strictly inside any member' and 'The ends of such an edge remain boundary.'",
+     "note": "Defensible reading: the covered() doc comment says 'excluding the ends of that cover', meaning the union of edges, and one point differs. A fix must still count a centre at an intermediate vertex of a single ring on the meridian (my control case, included 15, is correct today). It must also keep the exclude-list behaviour consistent."
+    }
+   },
+   {
+    "id": "position-near-south-pole-outside",
+    "severity": "low",
+    "file": "crates/relate-geo-raster/src/sample.rs",
+    "line": 141,
+    "summary": "The footprint is closed only for a latitude of exactly \u00b190. Positions a rounding error from the south pole, or in the sliver left by a single-precision step that the tolerance accepts, are reported outside while -90 itself is inside.",
+    "failure_scenario": "On a 1\u00b0 (also 0.25\u00b0 and 0.5\u00b0) cell-registered global grid, latitude -89.99999999999999 returns quality 1, but -90 and -89.99999999999997 return 0. With a float32 0.45\u00b0 step the last edge is at -89.9999952, so latitudes between that and -90 are outside although the grid is accepted as reaching the pole.",
+    "reproduction": "points quality:\n- affine [1,0,-180,0,-1,90], 360x180 corner, lat [-90,-89.99999999999999,-89.99999999999997] gives [0,1,0]. Same for 0.25\u00b0 and 0.5\u00b0.\n- affine [f32 0.45,0,0,0,-f32 0.45,90], 800x400 corner, lat [-90,-89.999997,-89.99999] gives [0,1,0].",
+    "suggested_fix": "When an edge of the grid lies within EDGE_TOLERANCE of a pole, clamp any row position within that tolerance of the edge, not only positions at exactly \u00b190.",
+    "verification": {
+     "id": "position-near-south-pole-outside",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Corner grids at 1, 0.5 and 0.25 degrees: latitudes [-90, -89.99999999999999, -89.99999999999997] give quality [0,1,0]. f32 0.45 step, 800x400: last edge -89.99999523; [-90, -89.999997, -89.99999] give [0,1,0], and -89.999995 is inside.",
+     "note": "Negligible in practice. The one-ulp case is ordinary rounding onto the excluded upper index edge, which happens at any grid edge. Only the f32 sliver (about 0.5 m) is a distinct gap: ADR 0077 says the footprint is closed at the pole, but only exactly +/-90 is clamped. Those latitudes are technically beyond the declared affine edge."
+    }
+   },
+   {
+    "id": "float32-3-arcsecond-global-grid-refused",
+    "severity": "low",
+    "file": "crates/relate-geo-raster/src/lib.rs",
+    "line": 175,
+    "summary": "The 0.01-cell tolerance does not absorb single-precision metadata on very wide global grids, although terrain.md and ADR 0077 say it does. Some are refused with advice to drop repeated columns that do not exist.",
+    "failure_scenario": "A 3 arc-second global grid (432,000 columns, usable through readWindow) with its step read from float32 metadata spans 360\u00b0 plus 0.01046 cells. validate() refuses it. A 1 arc-second grid exceeds by 0.031 cells and is refused too. Grids of 5 arc-seconds and coarser were accepted for the steps tried.",
+    "reproduction": "Band::validate with affine [(1/1200) as f32,0,-180,0,-that,90], 432000x216000 corner: Err 'WGS84 grid spans more than 360\u00b0 of longitude, drop the repeated columns'. Same for 1/3600 with 1296000 columns. Steps 1/240, 1/360, 1/480 and 1/720 validate and are full circles.\nterrain.md line 218: 'to within a hundredth of a cell, which allows for single-precision source metadata'. ADR 0077 line 53: 'The tolerance absorbs single-precision metadata'.",
+    "suggested_fix": "Use max(0.01, width * 2^-23) cells as the tolerance, or qualify the documentation and the error message.",
+    "verification": {
+     "id": "float32-3-arcsecond-global-grid-refused",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "validate() with step (1/n) as f32, corner, full globe: 1/1200 exceeds by 0.01046 cells and 1/3600 by 0.03138, both Err 'WGS84 grid spans more than 360 of longitude, drop the repeated columns'. Steps 1/60, 1/120, 1/240, 1/360, 1/480 and 1/720 are accepted as full circles. terrain.md says the hundredth-of-a-cell tolerance 'allows for single-precision source metadata'; ADR 0077 says it 'absorbs single-precision metadata'.",
+     "note": "Only very wide grids (432,000 columns and more) with f32 steps, so rare. Not a regression: before #283 such an overshoot past 180 was also refused. Also seen: 1/12000 as f32 falls 0.046 cells short, so it is accepted but silently not treated as a full circle."
+    }
+   }
+  ],
+  "tried": [
+   "Differential harness against 8745318 on 60,000 seeded grids (538,202 comparisons), old-accepted bands only: regional and full circle, positive and negative steps, both pixel conventions, skewed, float32 and non-dyadic steps, anchored at \u00b1180, poles and 0, with positions \u00b11 ulp. Every zones result and usage report was identical. Every point or profile difference fell in the three categories ADR 0077 lists.",
+   "Independent oracle on 20,000 random dyadic grids starting anywhere in \u00b1540 (about 221,000 checks): nearest and bilinear values and quality at centres, cell edges, the seam, 0/360, \u00b1180 and poles, with no-data cells and tile sizes 3/16/128. No mismatch.",
+   "The same oracle for zones: split MultiPolygons, separate members, excludes, whole-width zones, pole caps and zones touching \u00b1180 on one side. Valid count, real included cells and mean were always right. Only the count of centres outside the grid differed (reported).",
+   "Two single-ring zones sharing the antimeridian: no double counting in the oracle run. A centre on the meridian with only one side covered is dropped, as documented.",
+   "Equivalence across conventions: 1,500 fields stored at up to four starting longitudes (-540 to 180), including float32 steps and 1/169, compared for points, profiles with \u00b1100 km offsets near 180\u00b0, and zones with equal and area weights. The only zone differences were zones ending exactly at 180\u00b0 where the centre's longitude rounds to 179.99999999999997 or, with float32 steps, truly lies just off 180. Common steps on a grid starting at 0 put that centre on exactly 180.",
+   "Three differences in that run came from a centre grid whose corner lies beyond -540\u00b0, which the kernel refuses as documented.",
+   "Whole-globe area sums match the ellipsoid to about 1e-14 for widths 2 to 36. Pole-row sums are covered by the existing test, which passes.",
+   "Position 180 against -180 on regional grids starting at -180 for steps 0.001 to 4.000: no disagreement.",
+   "browser/grid.js planWindows: 35,767 random grids and polygons. No block containing an included centre was missed and no window left the grid. Apart from polygons touching \u00b1180\u00b0, results equal the old version.",
+   "registration: 20,000 random controls on grids in any convention and either column direction, all residuals correct.",
+   "Tile cache key read by inspection: it holds x, y, width and height, so it cannot alias two tiles. The seam oracle with small tiles and a small cache agreed.",
+   "cargo test --locked -p relate-geo-raster: 17 tests pass."
+  ],
+  "not_covered": [
+   "The WASM module and raster.js were not built or run. Kernel findings come from the native crate, and the grid.js findings from Node directly.",
+   "The npm browser test suite was not run.",
+   "The geo-analyze command was not run end to end. Its maxCells ceiling was read from extensions/geo-analyze/src/raster.rs.",
+   "cropGrid was only read, not fuzzed.",
+   "Area-weighted statistics (#286) and typed arrays (#287) were exercised only where they meet global grids.",
+   "Profiles whose line passes over a pole were not tested."
+  ]
+ },
+ {
+  "area": "sr-weights-typed",
+  "findings": [
+   {
+    "id": "wide-columns-area-weights-wrong",
+    "severity": "high",
+    "file": "crates/relate-geo-raster/src/lib.rs",
+    "line": 234,
+    "summary": "On WGS 84 grids with very wide columns, Band::area_m2 measures a 4-corner geodesic polygon that no longer resembles the cell. With 180\u00b0 columns, weights:\"area\" puts the whole area of the ellipsoid on one latitude row, while coverage is 1 and validAreaM2 is exactly the ellipsoid, so nothing signals the error.",
+    "failure_scenario": "A 2 x 180 global grid (180\u00b0 columns, 1\u00b0 rows) holds T = 288 - 40 sin\u00b2(lat). validate() accepts it. Zone \"world\" with weights:\"area\" returns mean 287.997 K. The exact area mean is 274.619 K. Column widths of 120\u00b0 and 90\u00b0 also pass and give means 4.6 K and 2.4 K too high. At 30\u00b0 x 1\u00b0 the worst cell is 4.5% off and the mean is 0.25 K high. The docs state errors only for square cells, 0.005% at 1\u00b0 and 0.13% at 5\u00b0. Class grids return the same wrong areaM2 per code. 180\u00b0 columns are unusual in practice, so reach is limited. The area code predates #286, but #286 turned it into a statistical weight.",
+    "reproduction": "Scripts t2.mjs and t8.mjs against the release WASM of 402bd9a, zone = whole globe, 1\u00b0 rows. Exact mean from the closed-form WGS 84 band area = 274.61852795.\n180\u00b0 columns: mean 287.9969539, cov 1, A/total 1, worst row +114x\n120\u00b0: mean 279.2592868, worst row +66%\n90\u00b0: 277.0356656, -36%\n60\u00b0: 275.6382995, -17%\n45\u00b0: 275.1820873, -10%\n30\u00b0: 274.8658925, -4.5%\n10\u00b0: 274.6457723, -0.51%\n5\u00b0: 274.6253334, -0.13%\nFor a 2 x 18 class grid (10\u00b0 rows), areaM2 in 1e12 m\u00b2 was 0.00 for every row except one, which was 255.03 where the true value is 22.05. On the 2 x 18 continuous grid, values 0..17 by row gave mean 9 and std 0.",
+    "suggested_fix": "For period grids (columns along parallels) use the closed-form parallel-bounded ellipsoidal band area, b\u00b2/2\u00b7\u0394\u03bb\u00b7[q(\u03c62)-q(\u03c61)]. It is exact at every width and also removes the small bias at 1\u00b0 to 10\u00b0. Alternatively, refuse or densify cells wider than a few degrees.",
+    "verification": {
+     "id": "wide-columns-area-weights-wrong",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "Built release WASM from 402bd9a (wasm-bindgen 0.2.130) and ran my own script (not committed): 1 deg rows, T=288-40 sin^2(lat), world zone, weights area, compared with my own closed-form WGS 84 band areas (exact mean 274.61853). Mean by column width: 180 deg 287.99695, 120 deg 279.2593, 90 deg 277.0357, 60 deg 275.6383, 45 deg 275.1821, 30 deg 274.8659, 10 deg 274.6458, 5 deg 274.6253, 1 deg 274.6188. In every case with columns of 180 deg or less, coverage was 1 and validAreaM2/ellipsoid was 1. Worst per-row area error: +11411% (180), +66% (120), -36% (90), -4.5% (30), -0.51% (10), -0.127% (5), -0.005% (1). The 2 x 18 class grid put all 510.07e12 m2 on code 9 (true 44.09e12 for the two cells) and 0 on every other code. validate() accepts these grids.",
+     "note": "The cause is as stated: geodesic edges spanning 180 deg of longitude go over the pole. The 4-corner geodesic approximation is itself documented and intended (docs/terrain.md and ADR 0078: 0.005% at 1 deg, 0.13% at 5 deg, cells add up to the ellipsoid), and those figures match what I measured. The error depends on column width, not on squareness, so calling it undocumented only applies above 5 deg. At 10 deg and below it is at most 0.5% per cell. The gross errors need columns of about 30 deg or wider, which real gridded data rarely has, so medium rather than high. The area_m2 code predates #286; #283 added only the pole clamp. A fix that switches to parallel-bounded band areas changes default validAreaM2 (up to 0.005% at 1 deg) and the documented wording in terrain.md, raster.d.ts and ADR 0078. Rotated or skewed grids must keep the polygon path."
+    }
+   },
+   {
+    "id": "single-column-global-grid-null-mean",
+    "severity": "medium",
+    "file": "crates/relate-geo-raster/src/stats.rs",
+    "line": 376,
+    "summary": "A one-column global grid (a zonal-mean field, width 1, a = 360) has zero cell area. With weights:\"area\" and the default minCoverage, mean and std are NaN and serialise as null, although raster.d.ts types mean as number. Coverage is 0 with every cell valid. The unweighted path reports validAreaM2: 0 for the whole globe.",
+    "failure_scenario": "Zonal-mean fields (latitude x 1) are a common climate product and the kind of data that needs area weights. validate() accepts the band. The caller gets values that are not null but have mean null, median equal to the last sorted value, integralM2 0 and coverage 0. With any minCoverage > 0 the zone silently becomes values: null.",
+    "reproduction": "t2.mjs, band affine [360,0,-180,0,-1,90], width 1, height 180, all valid, world zone, weights area:\n{\"id\":\"w\",\"included\":180,\"valid\":180,\"outside\":0,\"coverage\":0,\"validAreaM2\":0,\"includedAreaM2\":0,\"values\":{\"min\":248.003,\"max\":287.997,\"mean\":null,\"median\":287.9969539031278,\"percentiles\":[],\"std\":null,\"integralM2\":0},...}\nt8.mjs, weights equal on 1 x 18: \"coverage\":1,\"validAreaM2\":0. Same grid with weights area and minCoverage 0.5: \"coverage\":0,\"values\":null. docs/terrain.md says validAreaM2 \"sums whole valid cell areas\" and raster.d.ts says `mean: number`.",
+    "suggested_fix": "Compute the cell as a parallel-bounded band (see the first finding). Also return values: null, or an error, when the total weight is not positive, so a NaN mean never leaves the kernel.",
+    "verification": {
+     "id": "single-column-global-grid-null-mean",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "Same WASM, through raster.js: width 1, height 180, affine [360,0,-180,0,-1,90] is accepted. With weights area, world zone: included 180, valid 180, coverage 0, validAreaM2 0, includedAreaM2 0, mean null, std null, integralM2 0, median 287.997 (equal to max), percentiles 10 and 90 both 287.997. With minCoverage 0.5 values is null. With weights equal coverage is 1, mean 268, and validAreaM2 is 0 for the whole globe.",
+     "note": "The two corners at -180 and 180 are the same meridian, so the 4-corner polygon has zero area. This contradicts the documented validAreaM2 ('sums whole valid cell areas') and the type mean: number. The failure is visible (null or 0) for mean, but median and percentiles are plausible-looking wrong numbers. The zero validAreaM2 predates #286 (pre-#283 validation allowed corners exactly at +-180 and +-90, judging from the old code; I did not run it). The NaN mean came with #286 weights. A fix should use a parallel-bounded area and also never emit values when the total weight is not positive."
+    }
+   },
+   {
+    "id": "zones-global-025deg-default-budget-thrash",
+    "severity": "low",
+    "file": "crates/relate-geo-raster/src/stats.rs",
+    "line": 282,
+    "summary": "Zones are scanned row by row across all tiles, so a wide zone on a 0.25\u00b0 global grid cycles 12 tiles through the default 8-tile LRU cache and rereads each tile on every row. The default 64 MiB budget then rejects a request that needs 4.4 MB. The docs' own weights:\"area\" example works only because its grid starts at 0\u00b0, which splits the zone into two narrower boxes.",
+    "failure_scenario": "Take the docs/terrain.md \"Weight cells by area\" example (1440 x 721, zone 0-80\u00b0N) and change the grid origin from 0 to -180, the other documented longitude convention. The in-memory request fails with \"decoded raster byte budget exceeded before window read\". A remote readWindow reader would refetch the same tiles on each row until the budget ends. docs/terrain.md says maxBytes counts rereads but does not say a full-width zone needs cacheTiles above the number of tile columns.",
+    "reproduction": "t8.mjs, Float32Array(1440*721), pixel center:\n-180 area north {} ERR decoded raster byte budget exceeded before window read\n-180 area north {cacheTiles:13} ok decodedBytes 4423680 reads 36 cells 462561\n0 area north {} ok decodedBytes 4816896 reads 39\nweights equal gives the same results. The whole globe at 0.25\u00b0 also exceeds the default maxCells (1,038,961 centres against 1,000,000).",
+    "suggested_fix": "Visit each zone box tile by tile. Weighted statistics already sort their samples, so only the summation order of areas and the equal-weight error order need checking. Otherwise raise the effective cache to one row of tiles, or document the cacheTiles and maxCells a global zone needs.",
+    "verification": {
+     "id": "zones-global-025deg-default-budget-thrash",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Same WASM, 1440x721 Float32Array, pixel center, zone 0-80N spanning -180..180. Origin -180 with default limits fails with 'decoded raster byte budget exceeded before window read' for both area and equal weights. With cacheTiles 12 it succeeds: 36 reads, 4,423,680 decoded bytes, 462,561 cells. Origin 0 succeeds with defaults: 39 reads, 4,816,896 bytes. stats.rs scans each box row by row, so 12 tile columns cycle through an 8-tile LRU.",
+     "note": "cacheTiles 12 is enough (13 is not needed). The result is an explicit error, not a wrong number, and docs say maxBytes counts rereads and cacheTiles is adjustable, so low. The row-major scan and the limits predate the three merges (same loop at ab56682^), and #283 only made full-width global grids more common. A tile-ordered visit must keep the same summation order for unweighted validAreaM2, or accept rounding-level changes in default results. The finding's '1,038,961 centres' is the candidate count with the extra wrapped column; the grid has 1,038,240 centres, still above maxCells."
+    }
+   }
+  ],
+  "tried": [
+   "Independent recomputation of area-weighted zones: my own JS script with compensated sums, and per-cell weights read back through a class grid. 2,513 seeded zones over 3 seeds had no mismatches at 1e-12 relative for mean and integral and 1e-9 of scale for std, median and 14 percentiles. Covered: global 1/2.5/5/10\u00b0 grids in -180 and 0-360, pole rows, regional 0.1/0.25/0.33\u00b0, local and rotated frames, tiny zones, excludes, and masks of 0-100% missing.",
+   "Cell areas against the closed-form WGS 84 parallel band: within the documented bound on square cells. Worst cell error was 0.00032% at 0.25\u00b0, 0.0051% at 1\u00b0, 0.032% at 2.5\u00b0, 0.126% at 5\u00b0 and 0.495% at 10\u00b0. Totals matched the ellipsoid to 2e-12 or better. The docs' 0.005% at 1\u00b0 and 0.13% at 5\u00b0 are correct.",
+   "Global mean bias on square cells, T = 288 - 40 sin\u00b2(lat): +0.00027 K at 1\u00b0, +0.0017 K at 2.5\u00b0, +0.0068 K at 5\u00b0, +0.027 K at 10\u00b0. For cos\u00b2(lat): +6.8e-6, +4.3e-5, +1.7e-4, +6.8e-4. The docs give the per-cell error and say cells add up to the ellipsoid, but do not mention this small one-sided bias. Not counted as a false statement.",
+   "Very small WGS 84 cells (1e-3\u00b0 to 1e-7\u00b0, down to about 1 cm): geodesic area stayed within 0.1% of true, with no zero areas. Weighted mean and median matched the unweighted ones within 3e-6 index units.",
+   "Percentile rule: matches the docs, including order by value then weight for ties. Monotone in p on all seeded zones, p=0 and p=100 return min and max exactly, and local frames agree with the unweighted rule to rounding. A single valid sample returns itself with std 0. By the documented rule, two samples always have their midpoint as median whatever their weights.",
+   "std is the population form and stable: for 288.15 \u00b1 0.01 on 80,000 cells at 0.25\u00b0 it matched a weighted Welford reference to about 1e-12. Constant fields give std up to about 1e-10 and a mean up to a few ulps outside [min, max], which is rounding only.",
+   "minCoverage at 0, exactly at the returned coverage (values kept) and just above it (values null). Full coverage was exactly 1 on the seeded grids. Class areaM2 summed to validAreaM2 within 2e-13. includedAreaM2 and coverage match the docs. bufferBytes is twice the unweighted figure.",
+   "Default zones against ab56682: 952 seeded requests (457 successful, 495 errors) gave identical JSON text, key order and error messages.",
+   "points and profile against 91abc09: 1,868 seeded requests were identical by Object.is, key order, array class, byteOffset and buffer length, including -0, masks, noData, scale/offset, cusps, tangents and error messages. All four quality codes occurred (15,934 / 13,184 / 4,018 / 40).",
+   "Returned arrays are copies, not views: a 1e5-point result was unchanged after three 1e6-point calls that grew WASM memory. Memory levelled off at 99.6 MiB, against 139.6 MiB before #287. Empty requests return zero-length typed arrays with the documented fields.",
+   "Error paths: 100 over-budget requests and 100 throwing readers did not grow memory, and the module kept working. 20 concurrent requests returned correct values.",
+   "Option validation: \"Area\" and null, the misspelt key weight, and weights on a points request are all rejected. undefined and an empty zone list are accepted.",
+   "TypeScript declarations compared by eye with runtime objects for Samples, Metadata and Summary. The only mismatch is the null mean in the single-column finding.",
+   "Existing tests at 402bd9a: cargo test -p relate-geo-raster passed (17 tests) and browser/test/raster.test.js passed (11 tests) with glue built from that commit.",
+   "Extreme values: around 1e160 the std, and around 1e300 the mean and integral, overflow and serialise as null. Not reported, because no realistic band holds such values."
+  ],
+  "not_covered": [
+   "No tsc run of raster.d.ts against a consumer; the comparison was by reading.",
+   "Visibility replies: checked only through the repository's own tests and by reading web.rs, with no seeded differential.",
+   "The documented timings (65 ms and 135 ms on Node 22.24.0) were not reproduced under the stated conditions, because the machine was shared. New was faster than old at every size I ran.",
+   "The published wasm-pack build (with wasm-opt) was not used; the WASM came from cargo release plus wasm-bindgen 0.2.130. Everything ran in Node, not in Chromium.",
+   "The native geo-analyze command was not run with weights; its code path was only read.",
+   "Zones with multipolygons, overlapping groups and polygons with holes were not part of the independent weight recomputation, which used rectangles with rectangular excludes."
+  ]
+ },
+ {
+  "area": "wdm-fair-crate",
+  "findings": [
+   {
+    "id": "js-result-double-free",
+    "severity": "high",
+    "file": "crates/wdm-fair/js/wdm-fair.mjs",
+    "line": 200,
+    "summary": "With copy:false, calling result.free() twice is an unguarded double free in linear memory. A later live result is silently replaced by another run's numbers.",
+    "failure_scenario": "Ensemble.free() and Scenario.free() zero their handle and can be called twice. The closure `result.free = () => x.wdm_fair_output_free(handle)` has no such guard, and neither the wrapper nor the .d.ts warns about it. If a component frees an old result twice (for example in an effect cleanup plus a dispose), the allocator hands a live result's buffers to the next run. The ssp245 view then shows ssp585 warming with no error. No caller on main uses this yet. The open app-foundation branch keeps the same line.",
+    "reproduction": "Ran under Node 22 against the release wasm: old=e.run(ssp245,{copy:false}); old.free(); a=e.run(ssp245,{copy:false}); old.free(); b=e.run(ssp585,{copy:false}).\nOutput:\ntruth ssp245 median T2100 2.669 ssp585 4.374\na (ssp245) before 2.669\na (ssp245) after old.free() twice and an ssp585 run 4.374 b 4.374 same address true\nIn a variant with no run between the two free() calls, the second free() trapped with 'RuntimeError: unreachable'.",
+    "suggested_fix": "Keep the handle in a local `let` and zero it on the first free(), as the other classes do. Add a test that calls free() twice and checks a live result is unchanged.",
+    "verification": {
+     "id": "js-result-double-free",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "My own Node 22 script against a release wasm built from origin/main 9b31cb3. Sequence: old=run(ssp245,copy:false); old.free(); a=run(ssp245); old.free(); b=run(ssp585). Median T2100 of a went from 2.669 to 4.374 (equal to b, same address). Calling free() twice back to back gave 'RuntimeError unreachable'. wdm-fair.mjs sets result.free with no handle guard, unlike Ensemble and Scenario.",
+     "note": "Lowered from high: it needs both copy:false and a caller calling free() twice, and no app code on main imports the wrapper (bench.mjs frees once). With the default copy:true, free() is a no-op and safe. Fix: zero a local handle on first free."
+    }
+   },
+   {
+    "id": "nonphysical-concentration-silently-zero-forcing",
+    "severity": "medium",
+    "file": "crates/wdm-fair/src/model.rs",
+    "line": 1215,
+    "summary": "When edited emissions drive CO2, CH4 or N2O below zero, that gas's forcing becomes NaN and is counted as zero. The run succeeds and returns plausible-looking but meaningless temperatures, with no error or flag.",
+    "failure_scenario": "Editing emissions is the documented use (Scenario.emissions() then refresh(), and 'editable emissions' in the plan). Nothing floors or checks concentrations: ln or sqrt of a negative gives NaN, and the total sums NaN as 0. Fossil CO2 at -40 Gt/yr from 2030 (roughly today's emissions with the sign reversed) gives negative CO2 in 175 of 841 members by 2300, and -30 Gt/yr does so in 10. In an affected member the climate jumps back towards normal once CO2 goes negative. Python FaIR does exactly the same, so this is inherited rather than a porting error, but the port neither documents nor detects it.",
+    "reproduction": "Ran JS edits on ssp245, member 420.\nCO2 FFI = -100 from 2030:\n2150 T -11.83 Ftot -22.59 CO2 2\n2200 T -0.60 Ftot 0.77 CO2 -225, per-gas forcing CO2/CH4/N2O NaN/0.46/NaN\nCH4 = -400 from 2030: 2100 T 1.89 CH4 -588 ppb, forcing 3.32/NaN/NaN\nMembers with negative CO2: -20: 0; -30: 10; -40: 175; -60: 841.\nMembers with negative CH4: -100: 0; -150: 827.\nAll ssp245 emissions x1000 after 2030 gives CH4 concentration NaN and T = -261 K in 2100, and the run still returns normally. Python fair 2.3.0 on the same edited files is bit-identical.",
+    "suggested_fix": "Have run_members report members whose CO2, CH4 or N2O concentration is negative or not finite (an error, or a per-member validity flag in Outputs and the JS result). Document the limit next to emissions() and refresh().",
+    "verification": {
+     "id": "nonphysical-concentration-silently-zero-forcing",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "ssp245 member 420. CO2 FFI=-100 from 2030: at 2200 CO2 = -225 ppm, CO2 and N2O forcing NaN, total 0.77, T -0.60. CH4=-400: CH4 -588 ppb, CH4 and N2O forcing NaN. Members with negative CO2: 0 at -20, 10 at -30, 175 at -40, 841 at -60. CH4: 0 at -100, 827 at -150. All emissions x1000: T2100 = -261 K with CH4 NaN. No error in any case.",
+     "note": "Lowered: it takes extreme edits (sustained fossil CO2 at -30 Gt/yr or below, or negative CH4 emissions), and no page exposes editing yet. It is consistent with the nansum behaviour the port reproduces on purpose (I did not run Python FaIR to check bit identity). A fix should add a flag or error and must not change numbers for physical inputs."
+    }
+   },
+   {
+    "id": "calibration-missing-values-accepted",
+    "severity": "medium",
+    "file": "crates/wdm-fair/src/ensemble.rs",
+    "line": 395,
+    "summary": "from_fair_calibrate_csv accepts empty or 'nan' cells and absent required columns without an error. The model then runs with that term silently zeroed or set to a default.",
+    "failure_scenario": "An empty fscale_CO2 cell removes CO2 forcing entirely. An empty cc_rU or cc_r0 makes alpha NaN, which alpha_scaling turns into 1. A missing clim_epsilon, clim_gamma, seed, cc_r0 or clim_F_4xCO2 column falls back to hard-coded or species defaults. The rustdoc promises only that unrecognised columns are errors and does not mention the fallbacks. Reach is limited because the shipped pack is complete (0 empty cells).",
+    "reproduction": "Edited the calibration text in JS and ran member 420, ssp245. Baseline T(2100) = 3.105.\nfscale_CO2=\"\" -> 0.761\ncc_rU=\"\" -> 3.508\naci_beta=\"\" -> 3.292\no3_CH4=\"\" -> 2.698\ncc_co2_concentration_1750=\"\" -> 0.554\nclim_F_4xCO2=\"\" -> ecs NaN\nColumn fscale_CO2 removed -> 3.274; cc_r0 removed -> 2.916; clim_F_4xCO2 removed -> ecs 3.948 instead of 3.508.\nNone of these raised an error.",
+    "suggested_fix": "Require every column in the documented table and reject non-finite cells, naming the row and column. Also reject negative or fractional seeds, which `value as u64` currently saturates or truncates.",
+    "verification": {
+     "id": "calibration-missing-values-accepted",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Baseline T2100 3.105. Empty cells: fscale_CO2 gives 0.761, cc_rU or cc_r0 3.508, aci_beta 3.292, o3_CH4 2.698, CO2 1750 concentration 0.554, clim_F_4xCO2 gives ecs NaN. Removed columns: fscale_CO2 3.274, cc_r0 2.916, clim_F_4xCO2 ecs 3.948, clim_epsilon 3.195, clim_gamma 3.102. None raised an error. Seed values -5, 1.7 and nan were accepted.",
+     "note": "Lowered: it only affects a hand-altered or custom calibration, since the shipped pack is complete. Empty-to-NaN is documented for table::number (as pandas), but the silent fallbacks for absent columns are not documented. Some omissions (empty clim_c1, removed clim_c3 or kappa3) do error."
+    }
+   },
+   {
+    "id": "emissions-duplicate-column",
+    "severity": "medium",
+    "file": "crates/wdm-fair/src/scenario.rs",
+    "line": 98,
+    "summary": "Scenario::from_csv silently accepts duplicate emission columns and the last one wins.",
+    "failure_scenario": "A scenario CSV with two 'CO2 FFI' columns (a common merge or spreadsheet mistake) discards the first without warning, because `map[s] = Some(c)` overwrites. Unknown and missing columns are rejected, so a user would expect this to be rejected too.",
+    "reproduction": "Appended a second 'CO2 FFI' column of zeros to the historical and ssp245 tables and ran member 420: T(2100) = 1.159 instead of 3.105, with no error.",
+    "suggested_fix": "Return an error when map[s] is already Some. Table::parse could reject duplicate header names for every table.",
+    "verification": {
+     "id": "emissions-duplicate-column",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Appended a second 'CO2 FFI' column of zeros to both the historical and ssp245 tables: member 420 T2100 = 1.159 instead of 3.105, no error. scenario.rs does map[s]=Some(c) with no check for an existing entry.",
+     "note": "Lowered: nothing on main lets a user supply scenario CSV, and the pack has no duplicates. The fix is a one-line rejection."
+    }
+   },
+   {
+    "id": "scenario-species-order-not-checked",
+    "severity": "medium",
+    "file": "crates/wdm-fair/src/scenario.rs",
+    "line": 241,
+    "summary": "Running a scenario with an ensemble whose species table has a different order is accepted, because Scenario::check compares only the number of species.",
+    "failure_scenario": "Two ensembles loaded from tables with the same 61 species in a different order: passing a scenario built for one to the other applies each species' emissions to the wrong species. The JS wrapper keeps scenario.ensemble but never compares it in run().",
+    "reproduction": "Built ensemble E from the species table with the Sulfur and BC rows swapped, then ran E.run(scenario built from the original ensemble) for member 420: T(2100) = 1.442 instead of 3.105, with no error.",
+    "suggested_fix": "Store the species names (or a hash of them) in Scenario and compare them in check(). In JS, throw when scenario.ensemble !== this unless the species lists match.",
+    "verification": {
+     "id": "scenario-species-order-not-checked",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Swapped species rows 6 and 7 (Sulfur, BC) and ran that ensemble with a scenario built by the original one: T2100 1.442 instead of 3.105, no error. The reordered ensemble with its own scenario gave 3.105. Scenario::check compares only species.len().",
+     "note": "Lowered: it needs two ensembles with differently ordered species tables in one program. Only one table ships."
+    }
+   },
+   {
+    "id": "golden-compare-lets-infinity-through",
+    "severity": "medium",
+    "file": "crates/wdm-fair/tests/common/mod.rs",
+    "line": 283,
+    "summary": "The golden-file comparison passes when the model outputs infinity, so the 1e-10 assertion is not really applied to every value.",
+    "failure_scenario": "For got = inf and want = finite, the relative error is inf/inf = NaN, and `relative > entry.relative` is false, so nothing is recorded. The scaled error does become inf, but assert_within checks only the relative one. NaN against a number is handled correctly. The JS harness (bench.mjs) is also safe, because it uses `!(error <= worst)`.",
+    "reproduction": "Calling errors.compare with got [1, inf, -inf] and want [1, 2, 3], then assert_within at 1e-10, passed; the report showed 'max rel err 0.00e0 scaled inf'.\nMutation check: changed model.rs so forcing_sum is INFINITY at timebound 300 and ran `cargo test -p wdm-fair --release`. All 18 unit, 2 ensemble and 8 golden tests passed.",
+    "suggested_fix": "Treat a non-finite relative error as INFINITY, for example record when `!(relative <= entry.relative)` and map NaN to infinity.",
+    "verification": {
+     "id": "golden-compare-lets-infinity-through",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "compare([1,inf,-inf],[1,2,3]) then assert_within at 1e-10 passed, reporting rel 0 and scaled inf. Mutating model.rs so forcing_sum output is INFINITY at timebound 300, cargo test -p wdm-fair --release passed (18 unit, 2 ensemble with 1 ignored, 8 golden). Mutation reverted.",
+     "note": "Lowered: an inf in the model state would normally turn into NaN within a step, and NaN is caught. The hole mainly covers output-only infinities or one at the last step. Treat a NaN relative error as infinity."
+    }
+   },
+   {
+    "id": "pack-and-golden-checksums-never-verified",
+    "severity": "medium",
+    "file": "crates/wdm-fair/tests/common/mod.rs",
+    "line": 180,
+    "summary": "No test or CI step checks packs/scenarios against its manifest, or against the pack hashes recorded in the golden index. Corrupted pack data passes the whole test suite.",
+    "failure_scenario": "The tests use 9 distinct members and 3 scenarios for golden values, plus a loose percentile check on 5 scenarios. ssp434, ssp460 and ssp534-over are never read, and most calibration rows have no value-level check. An accidental edit to any of these merges green. golden/*/index.json records pack_sha256 but the tests ignore it, and the golden .bin files have no checksum at all. The open app-foundation branch adds app-side checksum verification of packs, but the Rust tests still do not check.",
+    "reproduction": "In a worktree, set CO2 FFI to 0 in 195 rows of emissions_ssp434.csv and multiplied cc_rU of calibration row 2 by 10. `cargo test -p wdm-fair --release` then gave 18, 2, 8 and 1 passed, 0 failed. Grepping crates/ and .github/ for sha256 or pack_sha finds nothing. The manifest hashes do all match today.",
+    "suggested_fix": "Add a CI step that checks every manifest sha256 and byte count, compares the golden index's pack_sha256 with the pack, and records and checks hashes of the golden .bin files.",
+    "verification": {
+     "id": "pack-and-golden-checksums-never-verified",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "grep for sha256, pack_sha or checksum in crates/ and .github/ finds only an unrelated bench variable. All 12 manifest hashes match today. After zeroing CO2 FFI in 195 rows of emissions_ssp434.csv and multiplying cc_rU of one calibration row by 10, cargo test -p wdm-fair --release still passed everything. golden index.json records pack_sha256 and nothing reads it.",
+     "note": "AGENTS rule 2 requires the app to verify checksums, not the tests, so this is a missing CI safeguard rather than a direct rule breach. The app-foundation branch's runtime verification would catch a pack/manifest mismatch in the browser; I did not audit that branch."
+    }
+   },
+   {
+    "id": "ci-never-runs-wasm-validation",
+    "severity": "medium",
+    "file": ".github/workflows/ci.yml",
+    "line": 40,
+    "summary": "CI builds the WebAssembly module but never runs it, so the artefact users will run is not validated against the reference in CI.",
+    "failure_scenario": "AGENTS.md rule 3 requires models to be validated against a reference before they are shown. Only the native build is tested in CI. js/bench.mjs, which checks the wasm build and the JS wrapper, is run by hand only. A wrapper bug or a wasm-only miscompile would merge green. bench.mjs also never compares stochastic runs or all-species outputs. The open app-foundation branch adds `npm test` and browser checks, but its ci.yml has no bench.mjs step.",
+    "reproduction": "The Rust job ends with `cargo build --locked --workspace --release --target wasm32-unknown-unknown`, and grepping .github and app/package.json for 'bench.mjs' or 'wdm' finds nothing. Run by hand, the wasm build does meet the limit for 2.3 mode (worst value toa_imbalance 4.46e-11).",
+    "suggested_fix": "Split the correctness part of bench.mjs from the timing part and run the former in CI after the wasm build.",
+    "verification": {
+     "id": "ci-never-runs-wasm-validation",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "ci.yml's Rust job only builds for wasm32; no step in .github or app/package.json runs bench.mjs or loads the module. Run by hand, bench.mjs 2.3 mode was within 1e-10 (worst toa_imbalance 4.46e-11); its only FAIL was timing, at load average about 31.",
+     "note": "Lowered: no page on main shows FaIR output and the artefact currently passes. If added to CI, keep the 0.5 s timing budget out of the gating part, since it failed on a loaded machine (median about 880-910 ms)."
+    }
+   },
+   {
+    "id": "exp-fallback-silent-on-linux",
+    "severity": "low",
+    "file": "crates/wdm-fair/tests/golden.rs",
+    "line": 133,
+    "summary": "The relaxed 'foreign exp' tolerance can activate on Linux, and nothing fails or is visible when it does. The plan says the FaIR test bar is 'Strict on Linux and in CI'.",
+    "failure_scenario": "On an x86-64 Linux runner where glibc selects its non-FMA exp, the probe fails. FaIR 2.2 comparisons are then held to 5e-5 instead of 1e-10, and forcing, imbalance and stochastic forcing switch to the scaled measure. The only sign is a println that cargo test hides for passing tests. On this FMA machine the fallback does not activate.",
+    "reproduction": "`GLIBC_TUNABLES=glibc.cpu.hwcaps=-FMA,-FMA4,-AVX2 cargo test -p wdm-fair --release --test golden -- --nocapture` printed 'note: exp() on this platform differs ... fair 2.2 results are compared to 5e-5' and 8 tests passed. Without --nocapture the same run shows no note and 8 passed. Without the tunable no note is printed and every model output has error 0.",
+    "suggested_fix": "On target_os linux with target_env gnu, assert that the probe matches, or require an explicit environment variable to allow the fallback.",
+    "verification": {
+     "id": "exp-fallback-silent-on-linux",
+     "verdict": "refuted",
+     "evidence": "With GLIBC_TUNABLES=-FMA,-FMA4,-AVX2 the note appears only under --nocapture and 8 tests pass; without the tunable all model outputs have zero error and no note. The fallback triggers only when the exp probe differs from the reference.",
+     "note": "That is the documented design: the validation README says the allowance applies only on a platform whose exp fails the probe, and the plan allows it where the math library rounds differently. The activation was forced with a tunable; an FMA-capable CI runner does not hit it. In the forced run the 2.3 errors stayed around 1e-14 or better, except OHC at 7e-13. Printing the note more visibly would be optional hardening."
+    }
+   },
+   {
+    "id": "forcing-table-years-and-nan-unchecked",
+    "severity": "low",
+    "file": "crates/wdm-fair/src/scenario.rs",
+    "line": 144,
+    "summary": "Only the first year and the row count of the forcing table are checked. Later years can be in any order, and NaN values are accepted and silently counted as zero forcing.",
+    "failure_scenario": "A forcing table that is mis-sorted, or has a gap plus a duplicate, is applied row by row as if it were annual. An empty volcanic cell, or setForcingSeries with NaN values, silently removes that forcing. Emission years and emission NaNs, in contrast, are checked.",
+    "reproduction": "Member 420, ssp245. All rows after the first reversed: T(2100) 3.173 instead of 3.105, no error. An empty volcanic_erf cell in 1992: volcanic forcing NaN instead of -0.488, and total forcing 1.362 instead of 0.874. setForcingSeries('volcanic_erf', all NaN) was accepted and gave 3.103.",
+    "suggested_fix": "Check every year against start_year + row, and reject non-finite values both here and in set_forcing_series.",
+    "verification": {
+     "id": "forcing-table-years-and-nan-unchecked",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Member 420 ssp245. Rows after the first reversed: T2100 3.173 instead of 3.105, no error. Empty volcanic cell for 1992: volcanic forcing NaN instead of -0.488, total 1.362 instead of 0.874. setForcingSeries('volcanic_erf', all NaN) accepted, T2100 3.103.",
+     "note": "The shipped forcing pack is sorted and complete. NaN counting as zero follows the nansum convention, but emission years and needed emission NaNs are checked while forcing ones are not."
+    }
+   },
+   {
+    "id": "js-views-fail-above-2gib",
+    "severity": "low",
+    "file": "crates/wdm-fair/js/wdm-fair.mjs",
+    "line": 193,
+    "summary": "Pointers above 2 GiB reach JavaScript as negative numbers, so run() throws a RangeError and leaks the result.",
+    "failure_scenario": "wasm32 i32 return values are signed in JS and the wrapper never applies `>>> 0`. Holding two copy:false results with all four per-species outputs for all species (0.87 GiB each) and running a third fails, although wasm memory can grow to 4 GiB. The throw happens after wdm_fair_run succeeded, so the new result's handle is lost and its memory cannot be freed.",
+    "reproduction": "Looped e.run(s,{copy:false, species: all 61, speciesForcing, concentration, airborneEmissions, airborneFraction: true}):\nrun 0 0.87 GiB\nrun 1 1.73 GiB\nRangeError: Start offset -1960804416 is outside the bounds of the buffer",
+    "suggested_fix": "Apply `>>> 0` to every pointer and length returned by the module, and free the handle in a catch block if building the result throws.",
+    "verification": {
+     "id": "js-views-fail-above-2gib",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "copy:false runs with all four per-species outputs for all species: run 0 reached 0.87 GiB, run 1 1.73 GiB, run 2 threw RangeError 'Start offset -1960804416 is outside the bounds' at 2.60 GiB. The throw comes after wdm_fair_run succeeded and before any free, so the handle is lost.",
+     "note": "It needs more than 2 GiB of held results. The fix is >>>0 on all pointers, including alloc and names pointers, plus freeing the handle if result construction throws."
+    }
+   },
+   {
+    "id": "js-run-leak-on-bad-reference",
+    "severity": "low",
+    "file": "crates/wdm-fair/js/wdm-fair.mjs",
+    "line": 175,
+    "summary": "run() allocates the species buffer before validating `reference`, so an invalid reference throws and leaks that buffer.",
+    "failure_scenario": "Each call with an unsupported reference string leaks 4 bytes per listed species. It is small per call but unbounded, and wasm memory never shrinks.",
+    "reproduction": "200 calls of e.run(s,{reference:'2.1', species: array of 200000}) in try/catch grew fair.memoryBytes from 8650752 to 165412864.",
+    "suggested_fix": "Validate options before allocating, or free in try/finally. Also check the allocation for null here, as _text does.",
+    "verification": {
+     "id": "js-run-leak-on-bad-reference",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "200 calls with reference:'2.1' and a 200000-entry species array all threw; memoryBytes grew from 28442624 to 164757504. Control: 200 valid calls then grew only about 1.7 MB.",
+     "note": "Very minor: the TypeScript type only allows '2.2' or '2.3', and a normal species list leaks a few bytes per bad call. run() also does not check the alloc result for null."
+    }
+   },
+   {
+    "id": "js-header-example-returns-nothing",
+    "severity": "low",
+    "file": "crates/wdm-fair/js/wdm-fair.mjs",
+    "line": 9,
+    "summary": "The usage example at the top of the wrapper requests concentrations in a way that silently returns none.",
+    "failure_scenario": "The header says `ensemble.run(scenario, { concentration: [\"CO2\"] })`, but concentration is a boolean and species are listed in `species`. The array is truthy, the species list is empty, and out.concentration is undefined. The crate README has the correct form.",
+    "reproduction": "Running the header example returned keys members,timebounds,layers,startYear,species,temperature,forcingSum,toaImbalance,oceanHeatContentChange,ecs,tcr,free and concentration=undefined.",
+    "suggested_fix": "Change the example to `{ concentration: true, species: [\"CO2\"] }`, and throw when a per-species output is requested with an empty species list.",
+    "verification": {
+     "id": "js-header-example-returns-nothing",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Ran the header's call run(s,{concentration:['CO2']}): result keys have no concentration array, so out.concentration is undefined, with no error. The README and d.ts use concentration:true plus species."
+    }
+   },
+   {
+    "id": "wasm-oom-and-panics-trap-not-null",
+    "severity": "low",
+    "file": "crates/wdm-fair/src/ffi.rs",
+    "line": 17,
+    "summary": "The documented convention that constructors return null on failure does not hold for out-of-memory or capacity panics. The module traps with a bare 'unreachable' and no message.",
+    "failure_scenario": "wdm_fair_run and wdm_fair_scenario_clone use infallible allocation, so at the memory limit the host gets RuntimeError: unreachable instead of null plus last_error. A calibration header such as clim_c400000000 does the same, because the layer number in the header is used as an unchecked allocation size.",
+    "reproduction": "Filled linear memory through wdm_fair_alloc, then called the wrapper: run -> 'RuntimeError unreachable'; clone -> 'RuntimeError unreachable'; createScenario and setForcingSeries -> 'Error wdm-fair: out of memory' (caught in _text). createEnsemble(species, 'clim_c400000000\\n1\\n') -> 'RuntimeError unreachable'. In that last case the module still gave correct results afterwards.",
+    "suggested_fix": "Document that memory exhaustion traps, or size outputs with try_reserve and return an error. Require clim_c columns to be contiguous from 1.",
+    "verification": {
+     "id": "wasm-oom-and-panics-trap-not-null",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "After exhausting linear memory via wdm_fair_alloc: run, clone and setForcingSeries gave RuntimeError unreachable; createScenario gave 'wdm-fair: out of memory'. createEnsemble with header clim_c400000000 trapped, and the instance still gave 3.105 afterwards. ffi.rs says constructors return null on failure.",
+     "note": "Aborting on OOM is ordinary Rust behaviour, so the substantive part is the unchecked layer number from the header and the undocumented trap. Difference from the finding: setForcingSeries trapped in my run. It and run() use wdm_fair_alloc without a null check, so on failure they write at address 0."
+    }
+   },
+   {
+    "id": "reference-doc-2-2-vs-2-3-agreement",
+    "severity": "low",
+    "file": "crates/wdm-fair/src/model.rs",
+    "line": 46,
+    "summary": "The Reference rustdoc understates how much the two FaIR modes differ.",
+    "failure_scenario": "It says the two 'agree to better than one part in 10^7 in temperature, forcing and concentrations' and that the two heat contents 'differ by up to a few percent'. By relative error, the measure the crate uses elsewhere, temperature differs by up to 3.2e-5 and forcing by 3.8e-6. Ocean heat content differs by 9.9% in member 537 in 2020. A reader choosing a mode is misled, most clearly for heat content.",
+    "reproduction": "Ran V2_2 and V2_3 natively for 841 members x 8 scenarios. Max relative difference: temperature 3.15e-5, forcing 3.76e-6, concentration 8.8e-8. Relative to series range: 3.2e-8, 3.1e-8, 6.9e-8. From year 2000 on, temperature and forcing agree to 4.0e-8 in the three scenarios checked, so the 1e-7 figure holds only for recent years or relative to the range. OHC in 2020: median difference 3.7%, 95th percentile 6.4%, maximum 9.9%.",
+    "suggested_fix": "State the measure used ('relative to the range of each series') and give the heat content difference as about 4% typical and up to 10%.",
+    "verification": {
+     "id": "reference-doc-2-2-vs-2-3-agreement",
+     "verdict": "refuted",
+     "evidence": "Native V2_2 vs V2_3, 841 members x 8 scenarios: relative to series range temperature 3.2e-8, forcing 3.1e-8, concentration 6.9e-8, all under 1e-7; OHC scaled 3.7%. Element-wise: temperature 3.15e-5, forcing 3.8e-6; OHC in 2020 median 3.7%, p95 6.3%, max 9.9%.",
+     "note": "The numbers reproduce, but the doc's statement holds under the range-relative measure that the same doc comment uses ('of each series' range'), and 'a few percent' matches the typical and p95 heat content difference. This is imprecise wording, not a false claim. Naming the measure and saying 'up to about 10% for some members' would be an optional clarification."
+    }
+   },
+   {
+    "id": "bench-header-overstates-check",
+    "severity": "low",
+    "file": "crates/wdm-fair/js/bench.mjs",
+    "line": 6,
+    "summary": "bench.mjs and the validation README say the wasm build is held to 1e-10 against the golden files, but the FaIR 2.2 comparison exceeds that and is never asserted.",
+    "failure_scenario": "The header says it 'Exits non-zero if the results differ from the golden files by more than 1e-10 (relative)'. validation/fair/README.md says it 'checks the WebAssembly build against the golden subset at 1e-10', and the crate README says it 'checks the WebAssembly build against the golden files'. A regression in V2_2 under wasm, of any size, would be printed as informational.",
+    "reproduction": "`node bench.mjs` printed for 2.2.5: temperature 8.81e-10, forcing_sum 9.73e-10, concentration 1.65e-9, toa_imbalance 5.02e-7 '(informational)'. The only FAIL line in that run was the timing budget, on a shared and loaded machine.",
+    "suggested_fix": "Assert the 2.2 comparison at the documented 5e-5 allowance, with the imbalance on the scaled measure, and correct the three sentences.",
+    "verification": {
+     "id": "bench-header-overstates-check",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "The bench.mjs header says it exits non-zero if results differ from the golden files by more than 1e-10. My run printed 2.2.5 errors of temperature 8.81e-10, concentration 1.65e-9 and toa_imbalance 5.02e-7 as '(informational)' with no accuracy FAIL. validation/fair/README.md also says it checks the golden subset at 1e-10.",
+     "note": "The non-assertion of 2.2 is intentional, as an inline comment says, so fix the header and README wording (2.3 only). Asserting 2.2 is optional. The crate README sentence states no tolerance and is not false."
+    }
+   },
+   {
+    "id": "rustdoc-leach-equation-numbers-and-units",
+    "severity": "low",
+    "file": "crates/wdm-fair/src/model.rs",
+    "line": 91,
+    "summary": "Equation numbers cited from Leach et al. (2021) do not match the published paper, and the unit given for sigma_xi is wrong.",
+    "failure_scenario": "AGENTS.md rule 7 asks for the equation and its source, and readers following these citations land on different equations. alpha_scaling cites eqs. 5-7, but the published alpha is eqs. 4-5, and eqs. 6 and 7 are the forcing sum and ERFari. step_gas_boxes cites eq. 4, but the box equation is eq. 2. EnergyBalance::sensitivity cites 'eqs. 4-6 of the thermal model', but ECS and TCR are eqs. 13 and 14. ClimateConfig.sigma_xi is documented in W m^-2 yr^-1/2, but it is noise on a heat flux divided by C (W yr m^-2 K^-1), so its unit is W m^-2 yr^+1/2. The equations and the code are right.",
+    "reproduction": "Text of gmd.copernicus.org/articles/14/3007/2021: '(2) dR_i/dt = a_i E - R_i/(alpha tau_i), (3) C = C0 + sum R_i, and (4) alpha = g0 exp(...)'; '(5) G_u = ...; and g1 = ..., g0 = ...'; '(6) F(t) = ...'; '(7) ERFari = ...'; '(13) ECS = ..., (14) TCR = ...'. Unit check from the code's own Q: the variance added to T1 in a step is (sigma_xi/C1)^2 dt, in K^2, so sigma_xi^2 is in (W m^-2)^2 yr.",
+    "suggested_fix": "Correct the citations to eqs. 4-5, eq. 2 and eqs. 13-14, and the sigma_xi unit in energy_balance.rs.",
+    "verification": {
+     "id": "rustdoc-leach-equation-numbers-and-units",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Text of the published GMD 14, 3007 paper: eq 2 is the gas box, eq 4 alpha, eq 5 Ga/Gu, eq 6 forcing, eq 7 ERFari, eqs 13 and 14 ECS and TCR. The code cites alpha as eqs 5-7, boxes as eq 4, ECS/TCR as 'eqs 4-6'. The preprint numbering (alpha 3, box 1, ECS/TCR 10-11) does not match either. Units: the Lyapunov Q uses (sigma_xi/C1)^2 as variance per year, so sigma_xi is in W m^-2 yr^+1/2, while sigma_eta's yr^-1/2 is correct.",
+     "note": "Documentation only; the equations and code are unaffected. alpha should cite eqs 4-5."
+    }
+   }
+  ],
+  "tried": [
+   "Full-ensemble comparison against existing reference dumps (Python fair 2.2.5 and 2.3.0, 841 members x 8 scenarios, 37,071,280 values per version): maximum error 0 for every variable, as the README claims.",
+   "Wasm build under Node 22 against the same dumps: every number in the README's WebAssembly table reproduced (for example temperature 1.36e-11 in 2.3 mode and 4.02e-6 in 2.2 mode).",
+   "Numerical edge cases against Python fair 2.3.0 (zero emissions, CO2 at -40 and +1e5 Gt/yr, negative CH4, all emissions negated, all x1000; 3 members each): temperature, forcing and concentrations bit-identical.",
+   "Determinism and batch independence: [0,841) equals [0,400) + [400,841) bit for bit on all 11 outputs with all 61 species, in both reference modes, with noise off and seeded. The same held for members 300-420 with per-member overrides that force different shared gas trajectories. Reruns were identical.",
+   "RNG: the 841 calibration seeds are all distinct, and by reading, the seed mix is bijective so distinct seeds give distinct streams. Draws depend only on (seed, year, component). Seeded runs in wasm and native differ only in the last bits (maximum 5.3e-15 W m-2 in the stochastic forcing).",
+   "Memory over cycles: 5000 clone/edit/refresh/run/setForcingSeries/free cycles, 60 ensemble create/free cycles and 2000 failed createScenario calls. Memory settled at 8.65 MB and did not keep growing.",
+   "Use of freed scenarios and ensembles through the JS wrapper: run and setForcingSeries throw (with misleading messages), while refresh, clone and emissions() do nothing useful. Writing through a freed scenario's emissions() view did not change later results, though it returns a view at address 0 instead of throwing.",
+   "CSV robustness: CRLF gives identical results. A BOM, empty text, header-only emissions, an unknown column, a missing BC, HFC-32 or CO2 AFOLU column, empty or inf emission cells, and history without a future table all give clear errors.",
+   "Member ranges out of bounds or negative, and species index -1, give errors.",
+   "Exported C functions read for null and dangling pointers, length mismatch and size overflow. Beyond what is reported, misuse needs violating the documented safety contracts. member_start + member_count overflow is handled.",
+   "Pack manifest: sha256 and byte counts match for all 12 files. The Zenodo API confirms title, version 1.4.1, CC BY 4.0 and DOI. Pack size (2.8 MB), species count (61) and row counts match the README.",
+   "Golden index pack_sha256 values, compared by hand, equal the current pack's hashes. NaNs appear only in airborne fraction and in the species snapshot arrays, and no golden array contains infinities.",
+   "Meinshausen 2020 coefficients, methane lifetime, EESC, gas-box and ECS/TCR formulas read against the Python source or the paper: no wrong equation found beyond the citation and unit errors reported.",
+   "The module has no imports and is 249,666 bytes, as documented."
+  ],
+  "not_covered": [
+   "Did not rebuild the pack from Zenodo or regenerate the golden files, so 'rebuilt byte for byte' is unverified. The reference dumps used were already on this machine and I did not regenerate them.",
+   "Licences of the datasets underlying the Zenodo record (PRIMAP-hist, GFED, CEDS, RCMIP, volcanic and solar series) were not checked separately. Only the record's own CC BY 4.0 licence was confirmed.",
+   "Did not run Miri or AddressSanitizer over the FFI. Memory-safety conclusions come from reading the code and from wasm behaviour.",
+   "Chromium was not used: all JS and wasm runs were under Node 22.",
+   "The 0.5 s speed budget could not be judged. bench.mjs failed it here (median 689 ms, best 505 ms with per-species outputs), but other agents were loading the 4 shared cores.",
+   "Papers other than Leach et al. (2021) were not opened. Citations to Cummins, Thornhill, Newman, Smith 2021 and Geoffroy were not checked against their sources.",
+   "Energy balance models with a layer count other than three were not compared with Python."
+  ]
+ },
+ {
+  "area": "wdm-runtime",
+  "findings": [
+   {
+    "id": "json-roundtrip-changes-types",
+    "severity": "high",
+    "file": "app/src/lib/runtime/constellation.ts",
+    "line": 523,
+    "summary": "fork() and transfer() silently change numeric values and types: whole-number floats become integers, 64-bit integers are rounded, and NaN/Infinity become strings.",
+    "failure_scenario": "copyPart and transfer read through query() without `bigint`, so the worker uses JSON.parse, then the values are re-encoded with JSON.stringify. A property `warming: 1.0` arrives in the fork as INTEGER 1, and the same query then uses integer division. Integers over 2^53 lose precision. NaN and Infinity come out of the engine as the strings \"NaN\" and \"Infinity\" and are stored as STRING, so `v.i > 5` becomes null. No error is raised. The fork() comment and the 'Not covered' section of docs/spikes/02-multi-store.md warn only about points and temporals.",
+    "reproduction": "In the built app, through __wdm.constellation: fork('atlas','src'); execute('src','CREATE (:V {key:\"v\", warming: 1.0, big: 9007199254740993})'); fork('src','cp'); then run `MATCH (v:V) RETURN v.warming/2 AS half, toString(v.warming) AS w, toString(v.big) AS big` in both.\nSource: {half:0.5, w:\"1.0\", big:\"9007199254740993\"}\nFork: {half:0, w:\"1\", big:\"9007199254740992\"}\ntransfer() to workspace gives the same wrong values as the fork.\nSecond run with n: 0.0/0.0 and i: 1.0/0.0. valueType in source: FLOAT, FLOAT, and i>5 is true. In fork: STRING, STRING, and i>5 is null.",
+    "suggested_fix": "Carry values in a typed or lossless form. Keep the engine's raw JSON row text and splice it into the next parameter document, as seed() already does, and give non-finite floats, 64-bit integers, points and temporals an explicit encoding. Until then, refuse values that cannot round-trip. Add a round-trip test that uses valueType().",
+    "verification": {
+     "id": "json-roundtrip-changes-types",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "Built origin/main 9b31cb3 and drove it in headless Chromium (t1.mjs). In the source store: half=0.5, w='1.0', big='9007199254740993', n and i are FLOAT, i>5 is true. After fork: half=0, w='1', INTEGER, big='9007199254740992', n and i are STRING, i>5 is null. transfer() into workspace gave the same. No error.",
+     "note": "Severity lowered from high only because it is latent: the shipped UI forks atlas (no whole-valued floats in any pack .jsonl) and COPY moves only strings. Treat it as high once any page puts model numbers through fork or transfer. The documented caveat covers only points and temporals."
+    }
+   },
+   {
+    "id": "fork-duplicates-multilabel-rels",
+    "severity": "medium",
+    "file": "app/src/lib/runtime/constellation.ts",
+    "line": 507,
+    "summary": "fork() duplicates relationships when any endpoint has more than one label.",
+    "failure_scenario": "Relationship patterns are enumerated by labels(x)[0], but each is then read with `MATCH (a:First)-[r]->(b:First)`, which matches a node carrying that label in any position. A :Place:City node's relationships are copied once for the Place pattern and again for the City pattern. Counts, sums and path results in the scenario store are wrong, with no error.",
+    "reproduction": "In workspace: (:Place:City {key:'p1'})-[:LINK]->(:City {key:'c2'})-[:LINK]->(:City {key:'c3'}). Then fork('workspace','ml') and count relationships per pair.\nworkspace: c2->c3 n=1, p1->c2 n=1 (2 relationships)\nfork: c2->c3 n=1, p1->c2 n=2 (3 relationships)\nThe fork was reported as `ready`.",
+    "suggested_fix": "Filter on the same key used to enumerate (`WHERE labels(a)[0] = $la AND labels(b)[0] = $lb`), or enumerate and match full label sets. After a fork, compare node and relationship counts with the source and fail on a mismatch.",
+    "verification": {
+     "id": "fork-duplicates-multilabel-rels",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "(:Place:City p1)-LINK->(:City c2)-LINK->(:City c3) in workspace: 2 relationships. fork('workspace','ml') is 'ready' with 3; p1->c2 count is 2.",
+     "note": "The current packs are single-label, so no shipped data triggers it."
+    }
+   },
+   {
+    "id": "transfer-not-atomic-across-restart",
+    "severity": "medium",
+    "file": "app/src/lib/runtime/constellation.ts",
+    "line": 239,
+    "summary": "If the target's worker is replaced while transfer() is reading the source, the remaining chunks auto-commit to the reopened store and the transfer then reports failure. This breaks the documented 'every row or none'.",
+    "failure_scenario": "transfer() begins a transaction on the target, then awaits the source read. If the target worker is restarted or crashes and recovers in that time, the store is `ready` again with no open transaction. Each `write` with tx:false is then committed on its own. `commit` fails with 'no transaction', but the rows are already durable in OPFS. The comment 'If the worker died the transaction died with it' misses this case. A retry with CREATE duplicates the rows, and the bookmark and version() do not change.",
+    "reproduction": "Start transfer(atlas -> workspace) with a read lasting a few hundred ms that returns 12 rows, chunkSize 5, write `UNWIND $rows AS row CREATE (:D {key: row.key})`. After 150 ms call restartWorker('workspace').\nTransfer result: 'RuntimeError host: semantic error: no transaction'\nMATCH (d:D) RETURN count(d): 0 before, 12 after the 'failed' transfer.",
+    "suggested_fix": "Tie the transaction to the store's epoch or its WorkerLink. Capture it at `begin`, and refuse any write, commit or rollback whose link has changed. Also have the host reject tx:false writes when no transaction is open.",
+    "verification": {
+     "id": "transfer-not-atomic-across-restart",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "Slow source read (about 8 s), restartWorker('workspace') during it. transfer rejected with 'semantic error: no transaction', yet MATCH (d:D) count went from 0 to 12 and stayed there. version() showed 'workspace@2:-'.",
+     "note": "Reach is narrow: the target worker has to be replaced mid-transfer, and the UI disables 'Kill worker' while Copy runs. A fix should also stop later chunks, not only the commit."
+    }
+   },
+   {
+    "id": "transfer-rejects-after-commit",
+    "severity": "medium",
+    "file": "app/src/lib/runtime/constellation.ts",
+    "line": 246,
+    "summary": "transfer() rejects after the data has been committed if the follow-up count refresh fails, for example when another tab takes the store over.",
+    "failure_scenario": "After the commit, transfer() awaits refreshStats(to). If the store is closed or its worker replaced between the two, that call rejects and the caller is told the transfer failed although every row is durable. Retrying a CREATE-style write duplicates the data.",
+    "reproduction": "Two tabs. Tab A runs a transfer of 3,364 rows (chunkSize 50) into workspace. Tab B calls takeOver('workspace') during it.\nTab A: 'RuntimeError unavailable: store \"workspace\" is closed'\nTab B, now the owner: MATCH (d:D) RETURN count(d) -> 3364.",
+    "suggested_fix": "Do not let a statistics refresh decide the outcome: `await this.refreshStats(to).catch(() => {})`, or take the counts inside the same serial section.",
+    "verification": {
+     "id": "transfer-rejects-after-commit",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Two tabs, 3,364 rows with chunkSize 50, tab B calls takeOver during the transfer. Tab A gets 'unavailable: store \"workspace\" is closed'. Tab B then counts 3364 rows.",
+     "note": "The window is the whole transfer, because close is queued ahead of refreshStats. Lowered: it needs a second tab taking over mid-transfer, nothing is lost, and the only shipped transfer uses MERGE, so a retry does not duplicate."
+    }
+   },
+   {
+    "id": "mutual-transfer-deadlock",
+    "severity": "medium",
+    "file": "app/src/lib/runtime/constellation.ts",
+    "line": 222,
+    "summary": "Two transfers in opposite directions deadlock for good, and every later call on both stores hangs, even after a worker restart.",
+    "failure_scenario": "transfer(A->B) holds B's queue and waits for A's. transfer(B->A) holds A's queue and waits for B's. No worker call is pending, so the watchdog never fires. All later query(), execute(), stats() and refresh() calls on either store, and any handover of the store, wait forever behind the stuck chains. Only a page reload clears it.",
+    "reproduction": "Promise.allSettled([transfer({from:'workspace',to:'src',...}), transfer({from:'src',to:'workspace',...})]), each moving one row.\n'STILL PENDING after 20 s'\nquery('workspace','RETURN 1 AS a'): still pending after 5 s\nAfter restartWorker('workspace') the store shows 'ready / Recovered: reopened from disk', but the same query is still pending after another 5 s.",
+    "suggested_fix": "Acquire both stores' queues in a fixed order, or read the source before taking the target's queue. Also fail queued tasks when a store's worker is replaced.",
+    "verification": {
+     "id": "mutual-transfer-deadlock",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "Opposite transfers between workspace and a fork: still pending after 20 s, queries on both stores pending. After restartWorker('workspace') the store shows 'ready, Recovered: reopened from disk' but a query is still pending after 5 s. atlas still answers.",
+     "note": "Programmatic only; the shipped UI has one transfer direction."
+    }
+   },
+   {
+    "id": "uncloneable-param-poisons-link",
+    "severity": "medium",
+    "file": "app/src/lib/runtime/rpc.ts",
+    "line": 43,
+    "summary": "A parameter that postMessage cannot clone leaves a phantom pending entry, so a healthy worker is later declared hung and killed.",
+    "failure_scenario": "call() registers the request in `pending` before worker.postMessage(). If that throws DataCloneError (a Svelte 5 $state object is a Proxy, or a function in the params), the entry is never removed. The next reply arms the watchdog on the phantom head. 60 s later the worker is terminated, and in-memory forks with their edits are lost along with any in-flight transaction.",
+    "reproduction": "Constellation with callTimeoutMs 3000 and one memory store holding one node. query(..., {p: new Proxy({a:1},{})}) rejects with DataCloneError. The next query succeeds and the store is ready. About 3 s later the log reads 'worker \"w\" failed (timeout): worker did not answer within 3000 ms. Replacing it.' and the node count goes from 1 to 0.",
+    "suggested_fix": "Call postMessage first and register the pending entry only if it did not throw, or delete the entry in a catch.",
+    "verification": {
+     "id": "uncloneable-param-poisons-link",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "callTimeoutMs 3000. A Proxy parameter rejects with DataCloneError; the next query succeeds. About 3 s later the log reads 'worker \"w\" failed (timeout)... Replacing it' and the node count goes from 1 to 0.",
+     "note": "A Svelte 5 $state object passed as params would trigger this; no current caller passes params from the UI."
+    }
+   },
+   {
+    "id": "handover-while-opening-breaks-ownership",
+    "severity": "medium",
+    "file": "app/src/lib/runtime/constellation.ts",
+    "line": 474,
+    "summary": "A tab asked for the store while it is still opening releases the Web Lock but carries on opening. Two tabs then both act as owner.",
+    "failure_scenario": "closeHandle() returns at once unless the status is 'ready' or 'seeding', so onHandover during 'opening' (the whole 17 MB engine download on a cold start) closes nothing, and the lock is released. The in-flight openStore then finishes and sets 'ready' without the lock. The tab that holds the lock fails with 'storage locked', and neither tab offers 'Take over here'. This contradicts PLAN 3.1 ('exactly one owner, held by a Web Lock') and docs/spikes/02-multi-store.md ('The runtime never lets a second open happen, so the engine's `storage locked` error was not seen').",
+    "reproduction": "Tab 1 loads with the .wasm delayed 2.5 s. Tab 2 (delayed 4.5 s) clicks 'Take over here' while tab 1 is opening.\ntab1 ['ready',''], tab2 ['failed','storage locked: opfs://wdm-workspace']\nClaim.owned: tab1 false, tab2 true. Tab 1 still writes: execute returned 'relate:1'.\nWith only tab 1 delayed, tab 2 becomes ready and tab 1 goes from 'owned-elsewhere' to 'failed: storage locked'.",
+    "suggested_fix": "Make handover and close wait for the in-flight open, then close the handle. Alternatively, cancel the open with an epoch token that openStore checks after each await, closing the handle if it lost ownership.",
+    "verification": {
+     "id": "handover-while-opening-breaks-ownership",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "Delayed the .wasm and clicked 'Take over here' while tab 1 was opening. With delays 2.5 s and 4.5 s: tab1 ready and writes (relate:1), tab2 'failed: storage locked' although it holds the lock. With only tab 1 delayed (4 s): tab1 'failed: storage locked', tab2 ready. The failed tab shows no button.",
+     "note": "Reachable from the UI on a slow first load. Contradicts PLAN 3.1 ('exactly one owner, held by a Web Lock') and the spike doc's 'The runtime never lets a second open happen'."
+    }
+   },
+   {
+    "id": "double-takeover-queues-twice",
+    "severity": "low",
+    "file": "app/src/lib/runtime/locks.ts",
+    "line": 58,
+    "summary": "Two handover requests make the old owner join the lock queue twice, and a later takeover by the other tab then does nothing.",
+    "failure_scenario": "'Take over here' stays enabled until the handover completes, which the docs measure at up to 1.1 s, so a double click is easy. Each message runs onHandover().then(queue), leaving two pending requests from the old owner. When that tab later owns the store again and is asked to give it up, its own second request is ahead of the asker's, so it takes the store straight back.",
+    "reproduction": "Double click 'Take over here' in tab 2.\nnavigator.locks.query(): 1 held, 2 pending (expected 1 pending)\nTab 1 takes the store back. Tab 2 then clicks once and waits 3 s: tab1 ['ready'], tab2 ['owned-elsewhere'], so the takeover had no effect.",
+    "suggested_fix": "Ignore handover messages while one is in progress, and allow at most one queued request per claim.",
+    "verification": {
+     "id": "double-takeover-queues-twice",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "After a double click: 1 held, 2 pending locks. After tab1 took the store back, one click in tab2 plus a 3 s wait left tab1 ready and tab2 owned-elsewhere. A second click worked."
+    }
+   },
+   {
+    "id": "takeover-three-tabs-wrong-tab",
+    "severity": "low",
+    "file": "app/src/lib/runtime/locks.ts",
+    "line": 73,
+    "summary": "With three tabs, 'Take over here' gives the store to whichever tab queued first, not to the tab that was clicked.",
+    "failure_scenario": "requestHandover() is documented as 'Ask the owning tab to hand the store over to this one', but the message does not say who asked and the lock queue is first-in, first-out. The clicked tab stays 'owned by another tab', while a tab the user did not touch becomes the owner.",
+    "reproduction": "Open tabs 1 (owner), 2 and 3, and click 'Take over here' in tab 3. After 3 s: tab1 owned-elsewhere, tab2 ready, tab3 owned-elsewhere.",
+    "suggested_fix": "Put a requester id in the handover message and have other waiting tabs step back: abort their queued request and rejoin after the requester holds the lock.",
+    "verification": {
+     "id": "takeover-three-tabs-wrong-tab",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Three tabs, clicked 'Take over here' in tab 3: tab1 owned-elsewhere, tab2 ready, tab3 owned-elsewhere. types/locks comments say the request hands the store 'to this one'."
+    }
+   },
+   {
+    "id": "concurrent-restart-orphans-worker",
+    "severity": "medium",
+    "file": "app/src/lib/runtime/constellation.ts",
+    "line": 310,
+    "summary": "A second restartWorker() during a restart leaves the replacement worker running without a reference to it. The orphan can keep the OPFS store locked until the page is reloaded.",
+    "failure_scenario": "recover() treats any call while the status is 'restarting' as the replacement having died. It sets slot.link = null without disposing the link, so the live worker leaks with its memory and OPFS handles. The stores fail, and the log falsely says the worker 'failed again while recovering'. If the orphan had already opened the store, later restarts also fail.",
+    "reproduction": "Workspace with 30,000 nodes. Call restartWorker('workspace'), then call it again 150 ms after the store enters 'opening'.\n['failed','worker \"workspace\" is not running']\nThird restartWorker: ['failed','storage locked: opfs://wdm-workspace']\nFourth: still 'storage locked'. page.workers() shows 3 live workers where 2 are expected.\nTwo immediate restartWorker('reference') calls leave both reference stores failed.",
+    "suggested_fix": "Return the in-flight recovery promise for a concurrent restart. In the branch that handles a real second death, call slot.link?.dispose() before clearing it.",
+    "verification": {
+     "id": "concurrent-restart-orphans-worker",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "30,000-node workspace, second restartWorker 150 ms after status 'opening': store 'failed: worker \"workspace\" is not running'. Later restarts give 'storage locked: opfs://wdm-workspace', and page.workers() shows 3 where 2 are expected. Two immediate restarts of 'reference' leave knowledge and atlas failed.",
+     "note": "Only programmatic callers reach it; no UI control calls restartWorker. A fix should still dispose the link on a genuine second death."
+    }
+   },
+   {
+    "id": "deliberate-restarts-hit-crash-limit",
+    "severity": "medium",
+    "file": "app/src/lib/runtime/constellation.ts",
+    "line": 331,
+    "summary": "Deliberate restarts count towards the three-per-minute crash limit. A fourth one terminates the worker for good but resolves as success, and the page says the worker 'was killed and replaced'.",
+    "failure_scenario": "restartWorker() is documented as 'also the way to give its memory back', and the budget warning tells the user to restart. The fourth restart in a minute disposes a healthy worker, marks all its stores failed, and returns with no error. killWorker() shows a false success message. The UI then has no way back, because injectFailure throws 'no worker'. Only the log line says to reload.",
+    "reproduction": "Four restartWorker('reference') calls: all resolve, and after the fourth, knowledge is ['failed','Worker \"reference\" failed: restarted on request'].\nFrom the UI, a fourth click on 'Kill worker' shows the notice 'Worker \"reference\" was killed (crash) and replaced.' while knowledge has data-status=failed. A fifth click shows 'Kill failed: no worker \"reference\"'.",
+    "suggested_fix": "Do not count requested restarts. Reject restartWorker when the worker did not come back, have killWorker check the worker's status, and offer a 'Try again' action on a failed worker.",
+    "verification": {
+     "id": "deliberate-restarts-hit-crash-limit",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "Four restartWorker('reference') calls all resolve; after the fourth the stores and worker are 'failed'. Through the UI, the 4th 'Kill worker' click says 'was killed (crash) and replaced' while knowledge is data-status=failed, and the 5th says 'Kill failed: no worker \"reference\"'.",
+     "note": "The 3-per-minute limit on crashes is intentional, and the UI button injects real crashes. The defects are counting requested restartWorker calls, resolving them as success, and the false UI notice."
+    }
+   },
+   {
+    "id": "engine-fetch-failure-cached-forever",
+    "severity": "medium",
+    "file": "app/src/lib/runtime/constellation.ts",
+    "line": 380,
+    "summary": "One failed engine download is cached for the life of the page, so no worker can start again even after the network returns.",
+    "failure_scenario": "`this.engine` holds the rejected compile promise and is never cleared. After a short network failure during the first load, every restartWorker(), addStore() and fork() fails at once with 'Failed to fetch' without making a request.",
+    "reproduction": "Abort **/*.wasm during boot, so all stores are failed: 'Failed to fetch'. Stop aborting and call restartWorker('reference').\nStill failed: 'worker \"reference\" could not be replaced: Failed to fetch'\nIn the same page, fetch(wasmUrl) returns 200. addStore on a new worker also fails with 'Failed to fetch'.",
+    "suggested_fix": "Clear `this.engine` when it rejects, so the next start retries.",
+    "verification": {
+     "id": "engine-fetch-failure-cached-forever",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "Aborted *.wasm at boot, then unblocked. restartWorker('reference') and addStore on a new worker still fail with 'Failed to fetch'. The only .wasm request after unblocking was my manual fetch (200).",
+     "note": "A page reload recovers."
+    }
+   },
+   {
+    "id": "failed-store-handle-leaks",
+    "severity": "medium",
+    "file": "app/src/lib/runtime/constellation.ts",
+    "line": 474,
+    "summary": "A store that fails after its handle opened (bad seed, failed fork) is never closed. removeStore() leaves the engine handle open, so the name cannot be reused and an OPFS store stays locked after its claim is released.",
+    "failure_scenario": "openStore's catch block only sets 'failed', and closeHandle() returns early for 'failed'. The handle and its data stay in the worker, and for OPFS the files stay locked while the Web Lock is given to someone else. Retrying a failed fork or import under the same name cannot work until the whole worker is restarted.",
+    "reproduction": "fork('nope','f1') fails. removeStore('f1'). fork('atlas','f1') -> 'f1: store \"f1\" is already open'.\nOPFS: addStore({name:'o1',kind:'opfs',worker:'ow',source: pack with a 404 manifest}) fails. removeStore('o1'). Adding 'o1' in another worker -> 'storage locked: opfs://wdm-o1'.",
+    "suggested_fix": "Close the handle in openStore's catch block once `open` has succeeded, and make removeStore always send `close`, tolerating 'not open'.",
+    "verification": {
+     "id": "failed-store-handle-leaks",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "fork('nope','f1') fails, removeStore, fork('atlas','f1') gives 'store \"f1\" is already open'. OPFS store with a 404 manifest, removeStore, re-add in another worker gives 'storage locked: opfs://wdm-o1'.",
+     "note": "Lowered: nothing in the app calls removeStore, fork names auto-increment, and no shipped OPFS store has a source."
+    }
+   },
+   {
+    "id": "partial-seed-accepted-on-reopen",
+    "severity": "medium",
+    "file": "app/src/lib/runtime/constellation.ts",
+    "line": 432,
+    "summary": "A durable store whose pack load was interrupted is accepted as 'ready' with partial data on the next open.",
+    "failure_scenario": "Parts commit one at a time, and an OPFS store is seeded only if isEmpty() is true. If a part fails, or the tab closes part-way, the next open finds some nodes, skips seeding and reports 'ready' or 'Recovered: reopened from disk'. The store is permanently incomplete with no warning. Today's default `workspace` has no pack source, so this affects any opfs store given one, a combination the code supports explicitly.",
+    "reproduction": "addStore({name:'pl',kind:'opfs',source:{type:'pack',url:'packs/atlas/manifest.json'}}) with nodes.Region.jsonl aborted -> failed 'Failed to fetch'. Network restored, then restartWorker('pw') -> ['ready','Recovered: reopened from disk.', 14 nodes, 0 relationships]. After a page reload it is still ready with 14/0. The pack has 72/58.",
+    "suggested_fix": "Write a completion marker holding the pack's sha256 in the final commit and use that instead of isEmpty(), clearing and reseeding when it is absent. Or load all parts in one transaction.",
+    "verification": {
+     "id": "partial-seed-accepted-on-reopen",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "OPFS store with the atlas pack and nodes.Region aborted: failed. After restartWorker it is 'ready, Recovered: reopened from disk' with 14 nodes, 0 relationships. Still 14/0 and 'ready' after a page reload (pack has 72/58).",
+     "note": "Latent: the shipped 'workspace' has no pack source. The code supports the combination explicitly (the opfs isEmpty branch)."
+    }
+   },
+   {
+    "id": "pack-totals-and-identity-unchecked",
+    "severity": "medium",
+    "file": "app/src/lib/runtime/host.worker.ts",
+    "line": 113,
+    "summary": "The pack loader never checks the manifest's node and relationship totals or its identity hash, so relationships with a missing endpoint are dropped silently and the store is reported ready.",
+    "failure_scenario": "A relationship row whose endpoint key does not exist matches nothing and creates nothing. SeedReport counts are not compared with manifest.nodes or manifest.relationships, and manifest.sha256 ('the pack's identity') is copied into the report unverified. Also, NodePart.key may name any property, but loadStatement() always matches endpoints on `key`, so a pack keyed on another property loads with no relationships. Duplicate keys collapse. The app-foundation branch replaces the file-hash path but, as of 4941d45, still does none of these checks.",
+    "reproduction": "Packs with correct per-file checksums and manifest.sha256 set to 64 zeros:\n- one relationship to a missing key, manifest says 7 nodes and 2 relationships -> ready, 2 nodes, 1 relationship, reported sha 00000000\n- node key property 'code', manifest says 1 relationship -> ready, 2 nodes, 0 relationships\n- two rows with the same key -> ready, 1 node",
+    "suggested_fix": "Compare each part's created nodes or relationships with part.count, compare the totals with the manifest, and recompute the identity hash. Fail the seed on any mismatch. Use the node part's declared key in the relationship MATCH.",
+    "verification": {
+     "id": "pack-totals-and-identity-unchecked",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Served packs with correct per-file hashes and a manifest sha256 of all zeros. Missing endpoint with totals 7/2: ready 2/1. Node key 'code': ready 2/0. Duplicate keys: ready 1 node.",
+     "note": "Lowered: the only builder (app/scripts/build-seed-packs.mjs) rejects duplicate or missing keys and dangling endpoints and always uses key 'key', so committed packs are protected. It is a missing runtime check for other or mixed packs."
+    }
+   },
+   {
+    "id": "bundle-opens-without-checksum",
+    "severity": "low",
+    "file": "app/src/lib/runtime/host.worker.ts",
+    "line": 100,
+    "summary": "A bundle is opened without verification when no sha256 is supplied, although AGENTS.md rule 2 says checksums are verified before use.",
+    "failure_scenario": "`spec.sha256` is optional and skipped when absent. knowledgeBundle() passes report.sha256 through unchecked, so a build report without the field disables verification with no warning. The app-foundation branch keeps this behaviour (`spec.sha256 ? fetchVerified : fetchBytes`).",
+    "reproduction": "Serve bundles/knowledge.json as `{}` and open ?knowledge=bundle: knowledge is ready with 25/23, and the log has no warning. addStore with source {type:'bundle',url:'bundles/atlas.rl'} and no sha256 is also ready, with 72 nodes.",
+    "suggested_fix": "Make sha256 required for bundle sources and refuse to open without it.",
+    "verification": {
+     "id": "bundle-opens-without-checksum",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "addStore of bundles/atlas.rl without sha256: ready 72/58. With knowledge.json served as {} and ?knowledge=bundle: knowledge ready, no warning in the log."
+    }
+   },
+   {
+    "id": "manifest-may-name-other-origin",
+    "severity": "low",
+    "file": "app/src/lib/runtime/host.worker.ts",
+    "line": 121,
+    "summary": "A pack manifest can point a part at another origin or outside its own directory, and the loader fetches it. AGENTS.md rule 4 requires everything to load from the app's own origin.",
+    "failure_scenario": "`new URL(part.file, manifestUrl)` accepts absolute URLs and '../' paths, and checkManifest() does not validate part.file. A mistaken or modified manifest makes visitors' browsers contact a third party. The checksum still pins the bytes, so this is an origin and privacy problem, not a data one. VerifiedPack on the app-foundation branch has the same gap.",
+    "reproduction": "Manifest part with file 'http://localhost:4392/x.jsonl' while the app is on :4391. The store is ready with 2 nodes, and the second server logged a request for /x.jsonl.",
+    "suggested_fix": "Reject part.file values that resolve to a different origin or outside the manifest's directory.",
+    "verification": {
+     "id": "manifest-may-name-other-origin",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Manifest part with file 'http://localhost:4732/x.jsonl' while the app was on :4731: store ready with 2 nodes, and the second server logged GET /x.jsonl.",
+     "note": "Defence in depth: the manifest is served from the app's own origin, so this needs a bad committed manifest."
+    }
+   },
+   {
+    "id": "reads-across-pages-not-a-snapshot",
+    "severity": "medium",
+    "file": "app/src/lib/runtime/constellation.ts",
+    "line": 489,
+    "summary": "fork() and paged transfer() read the source in separate statements that other writes can interleave with, so they skip rows or copy an inconsistent graph without an error.",
+    "failure_scenario": "Only the target's queue is held. With SKIP/LIMIT paging, a delete near the start of the source moves later rows back, and a whole page of rows that existed throughout is missed. fork() reads nodes label by label and then relationships, so writes made during a fork give nodes without their relationships. fork() is described as 'Copy a store'.",
+    "reproduction": "Paged transfer (pageSize 100) of 1,000 keyed rows, with keys 1-100 deleted from the source during it: moved 900, and keys 101-200, which were never deleted, are missing from the target.\nfork('workspace') while `CREATE (:A)-[:R]->(:B)` runs in a loop: the fork has 3 of the new A nodes, 96 B nodes and 3 R relationships. 93 B nodes lack the relationship that every one has in the source.",
+    "suggested_fix": "Hold the source store's queue for the whole fork or paged read, taken in a fixed order with the target's to avoid deadlock, or compare the source's bookmark before and after and restart on change.",
+    "verification": {
+     "id": "reads-across-pages-not-a-snapshot",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "Paged transfer of 1,000 rows, keys 1-100 deleted after page 1: 900 rows reported, 0 of keys 101-200 in the target. fork('workspace') with a concurrent writer: status ready, fork has 3006 B and 3002 R while the source always has equal counts.",
+     "note": "Programmatic only: the shipped UI forks the read-only atlas and cannot write during a copy. When reproducing, the delete must land after the first page; a delete queued before it gives a consistent 900."
+    }
+   },
+   {
+    "id": "version-stamp-reused",
+    "severity": "medium",
+    "file": "app/src/lib/runtime/constellation.ts",
+    "line": 96,
+    "summary": "version() returns the same stamp for different contents after a store is removed and recreated under the same name.",
+    "failure_scenario": "The comment says the stamp 'changes whenever any of them commits or is reopened. Compare for equality'. removeStore() forgets the epoch, and a recreated in-memory store restarts its bookmarks, so results cached for the old store are taken as valid for the new one.",
+    "reproduction": "fork('atlas','x'), create T with v:1 -> version 'x@1:relate:6'. removeStore('x'), fork('atlas','x'), create T with v:2 -> version 'x@1:relate:6'. Query results are v=1 and v=2.",
+    "suggested_fix": "Take the epoch from a counter on the Constellation that never resets, not from a per-store one.",
+    "verification": {
+     "id": "version-stamp-reused",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "fork/removeStore/fork under name 'x' gave 'x@1:relate:6' both times with T.v=1 and then T.v=2.",
+     "note": "Lowered: grep shows no consumer of version() and no caller of removeStore in app/src."
+    }
+   },
+   {
+    "id": "query-timeout-above-watchdog-kills-worker",
+    "severity": "medium",
+    "file": "app/src/lib/runtime/constellation.ts",
+    "line": 180,
+    "summary": "query()'s timeoutMs does not extend the watchdog. A value above callTimeoutMs (60 s) gets a healthy worker killed part-way through a statement.",
+    "failure_scenario": "options.timeoutMs is passed to the engine only, and the RPC call still uses callTimeoutMs. A caller that allows a heavy query 120 s has the worker terminated at 60 s. Every store in that worker goes down and in-memory forks are lost. types.ts says only that the standing statementTimeoutMs is 'kept below callTimeoutMs', and nothing enforces it.",
+    "reproduction": "callTimeoutMs 3000, in-memory store with 400 nodes, query(4-way cross join, {timeoutMs: 20000}) -> 'worker did not answer within 3000 ms'. Afterwards the store is at epoch 2 with 0 nodes.",
+    "suggested_fix": "Use max(callTimeoutMs, options.timeoutMs + margin) for the call, and check in the constructor that statementTimeoutMs is below callTimeoutMs.",
+    "verification": {
+     "id": "query-timeout-above-watchdog-kills-worker",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "callTimeoutMs 3000, query with timeoutMs 20000: 'worker did not answer within 3000 ms' at 3.0 s; the store is then at epoch 2 with 0 nodes.",
+     "note": "Lowered: the only caller passes 10 s against a 60 s watchdog."
+    }
+   },
+   {
+    "id": "stalled-pack-blocks-page",
+    "severity": "low",
+    "file": "app/src/lib/runtime/host.worker.ts",
+    "line": 274,
+    "summary": "One slow pack download blocks every other store in the same worker and the whole page for as long as it stalls.",
+    "failure_scenario": "The seed fetch runs inside the worker's one-at-a-time queue, with no fetch timeout and a 10 minute watchdog. A stalled atlas file keeps the fully loaded knowledge store in 'seeding'. Because the buttons wait for boot(), Run, Copy and Fork stay disabled even for `workspace`, which is ready.",
+    "reproduction": "Delay packs/atlas/nodes.Region.jsonl by 25 s. From 6 s to 26 s the page shows 'knowledge:seeding atlas:seeding workspace:ready run disabled=true'. All become ready at 31 s.",
+    "suggested_fix": "Fetch and verify pack files before entering the serial engine queue, with an abort timeout. Enable the console per store status instead of on full boot.",
+    "verification": {
+     "id": "stalled-pack-blocks-page",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Delayed atlas nodes.Region by 25 s: at 6 s and 20 s knowledge:seeding, atlas:seeding, workspace:ready, Run and Copy disabled; all ready by 32 s.",
+     "note": "'Whole page' means the Stores page controls, and stores in the same worker."
+    }
+   },
+   {
+    "id": "console-rounds-integers",
+    "severity": "medium",
+    "file": "app/src/routes/+page.svelte",
+    "line": 113,
+    "summary": "The Cypher console shows wrong values for integers above 2^53, while the spike document reports this as working. execute() rounds them too.",
+    "failure_scenario": "runQuery() does not pass `bigint: true`, so 64-bit values are rounded by JSON.parse and displayed as if exact. In docs/spikes/02-multi-store.md the 'ui' check says 'The Cypher console renders rows ... a 64-bit integer survives | pass', but the harness tests this by calling query(..., {bigint: true}) directly, not through the console. execute() has no bigint option, so its returned rows are rounded as well. The console code is unchanged on the app-foundation branch.",
+    "reproduction": "Typed `RETURN 9007199254740993 AS big` in the console and pressed Run: the cell shows 9007199254740992.\nexecute('workspace','CREATE (m:M {id:$v}) RETURN m.id AS id, toString(m.id) AS s',{v:9007199254740993n}) -> id 9007199254740992, s '9007199254740993'.",
+    "suggested_fix": "Pass bigint: true in the console (cell() already formats bigints), add the option to execute(), and make the harness assert the rendered cell.",
+    "verification": {
+     "id": "console-rounds-integers",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "The console cell for RETURN 9007199254740993 shows 9007199254740992. execute() returns id 9007199254740992 with toString '...993'. spikes/multi-store.mjs lines 250-254 test bigint through query(..., {bigint:true}), not through the console, yet the doc says the console check passes with a 64-bit integer surviving."
+    }
+   },
+   {
+    "id": "nonfinite-params-become-null",
+    "severity": "low",
+    "file": "app/src/lib/runtime/host.worker.ts",
+    "line": 55,
+    "summary": "A NaN or Infinity parameter is silently sent as null, and writing it deletes the property.",
+    "failure_scenario": "encodeParams() uses JSON.stringify, which writes null for non-finite numbers. `SET m.v = $v` with a model result of Infinity removes the existing value without an error.",
+    "reproduction": "CREATE (:M {key:'m', v:3.5}); execute('MATCH (m:M) SET m.v = $v',{v:Infinity}); properties(m) -> {key:'m'}, so v is gone. query('RETURN $x IS NULL AS isnull',{x:NaN}) -> true.",
+    "suggested_fix": "Throw on non-finite numbers in encodeParams, naming the parameter.",
+    "verification": {
+     "id": "nonfinite-params-become-null",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "SET m.v = $v with Infinity: properties(m) is {key:'m'}, v deleted. RETURN $x IS NULL with NaN is true."
+    }
+   },
+   {
+    "id": "bundle-mode-nav-leaks-runtime",
+    "severity": "low",
+    "file": "app/src/routes/+page.svelte",
+    "line": 42,
+    "summary": "Leaving the Stores page before bundles/knowledge.json arrives leaks a whole runtime. Coming back shows the workspace as 'Open in another tab' when this tab holds it.",
+    "failure_scenario": "The Constellation is created after an await, but the cleanup function may already have run with `runtime` undefined. It then boots with nobody to dispose it, holding the `workspace` lock and two workers for the life of the tab. The app-foundation branch replaces this code with a shared constellation.",
+    "reproduction": "Delay bundles/knowledge.json by 2 s, open ?knowledge=bundle and click Globe after 0.5 s. On /globe there are 2 host workers and the lock wdm:store:workspace is held. Going back: ['owned-elsewhere','Open in another tab. Close it there, or take it over here.'] with only one tab open.",
+    "suggested_fix": "Check a `disposed` flag after the await and do not construct or boot if the component has gone.",
+    "verification": {
+     "id": "bundle-mode-nav-leaks-runtime",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Delayed knowledge.json 2 s, clicked Globe at 0.5 s: /globe has 2 host workers and holds wdm:store:workspace. Going back, workspace is 'owned by another tab' with a single tab open."
+    }
+   },
+   {
+    "id": "bundle-report-failure-hangs-boot",
+    "severity": "low",
+    "file": "app/src/routes/+page.svelte",
+    "line": 64,
+    "summary": "If bundles/knowledge.json is missing or unreadable, the page stays on 'Starting the runtime\u2026' with no stores and no error.",
+    "failure_scenario": "knowledgeBundle() checks neither the HTTP status nor parse errors, and the async block that awaits it has no catch. atlas and workspace never open either. The app-foundation branch keeps this pattern.",
+    "reproduction": "Serve 404 for bundles/knowledge.json and open ?knowledge=bundle. Page error: 'Unexpected token 'o', \"not found\" is not valid JSON'. After 5 s the page shows 'Starting the runtime\u2026', 'No stores yet.' and log 'Nothing yet.'",
+    "suggested_fix": "Catch the failure, show it, and boot the other stores, with knowledge marked failed or opened from its pack.",
+    "verification": {
+     "id": "bundle-report-failure-hangs-boot",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "404 on bundles/knowledge.json with ?knowledge=bundle: page error 'Unexpected token...', still 'Starting the runtime\u2026', 'No stores yet.', log 'Nothing yet.' after 6 s."
+    }
+   },
+   {
+    "id": "console-stale-result-overwrites",
+    "severity": "low",
+    "file": "app/src/routes/+page.svelte",
+    "line": 113,
+    "summary": "Console results from different stores can arrive out of order, so an older query's rows replace the newer one's.",
+    "failure_scenario": "Run stays enabled during a query and runQuery() does not check that its reply is the latest. A slow query on workspace followed by a quick one on atlas ends with workspace's rows displayed under the atlas selection and query text.",
+    "reproduction": "Run a 3,000,000-row UNWIND on workspace, then `RETURN \"ATLAS\" AS who` on atlas. The table first shows ATLAS, then changes to WORKSPACE 3000000 while the console still shows the atlas query.",
+    "suggested_fix": "Number each run and ignore replies that are not the latest, or disable Run while a query is in flight.",
+    "verification": {
+     "id": "console-stale-result-overwrites",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Run stayed enabled during a 3,000,000-row query on workspace. The table showed ATLAS, then WORKSPACE 3000000, while the selector was atlas and the textarea held the atlas query."
+    }
+   },
+   {
+    "id": "query-options-can-override-readonly",
+    "severity": "low",
+    "file": "app/src/lib/runtime/constellation.ts",
+    "line": 180,
+    "summary": "query() spreads the caller's options after `readOnly: true`, so an options object containing readOnly: false writes to reference stores.",
+    "failure_scenario": "TypeScript rejects the extra property only on an object literal. From the browser console (README documents __wdm.constellation), from plain JavaScript, or with an options variable carrying extra fields, a 'read' can modify `knowledge` or `atlas`. No user-typed Cypher reaches this. It also bypasses the bookmark, so version() does not change.",
+    "reproduction": "query('knowledge','CREATE (:X {key:\"evil\"}) RETURN 1 AS a',undefined,{readOnly:false}) succeeds, and stats('knowledge') goes from 25 to 26 nodes.",
+    "suggested_fix": "Pick `bigint` and `timeoutMs` explicitly, or put `store` and `readOnly: true` after the spread. Also have the host refuse `write` and `begin` on stores opened as reference data.",
+    "verification": {
+     "id": "query-options-can-override-readonly",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "query('knowledge','CREATE (:X ...) RETURN 1',undefined,{readOnly:false}) succeeds; nodes go 25 to 26; version() unchanged. Without the option the engine refuses.",
+     "note": "Needs an untyped or non-literal caller; no shipped UI path."
+    }
+   },
+   {
+    "id": "memory-store-falsely-seeded-again",
+    "severity": "low",
+    "file": "app/src/lib/runtime/constellation.ts",
+    "line": 441,
+    "summary": "An in-memory store with no source that loses its data in a worker failure is reported as 'ready', 'Recovered: seeded again.'",
+    "failure_scenario": "Only forks are marked 'lost'. A kind 'memory' store without a source comes back empty, and the message says it was seeded again, so the caller is not told that its data is gone. None of the default stores is of this kind.",
+    "reproduction": "Memory store 'm' with one node. Its worker was replaced by the watchdog. State: ['ready','Recovered: seeded again.'], and MATCH (n) RETURN count(n) -> 0.",
+    "suggested_fix": "Treat any in-memory store without a pack or bundle source as 'lost' on recovery, as forks are.",
+    "verification": {
+     "id": "memory-store-falsely-seeded-again",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Source-less memory store with one node, injected crash: ['ready','Recovered: seeded again.'], count 0.",
+     "note": "No default store is of this kind."
+    }
+   },
+   {
+    "id": "readd-reports-another-tab",
+    "severity": "low",
+    "file": "app/src/lib/runtime/constellation.ts",
+    "line": 131,
+    "summary": "Re-adding a durable store right after removeStore() returns 'Open in another tab' although no other tab exists.",
+    "failure_scenario": "removeStore() does not wait for the Web Lock to be released, so the next `ifAvailable` request is refused. addStore(), documented to resolve when the store is 'ready, failed or owned elsewhere', resolves as owned-elsewhere. The store becomes ready shortly afterwards, so code that checks the returned status fails.",
+    "reproduction": "Single tab: addStore(o1, opfs); removeStore('o1'); addStore(o1) returns ['owned-elsewhere','Open in another tab. Close it there, or take it over here.']. 1.5 s later the store is 'ready'.",
+    "suggested_fix": "Have Claim.release() return a promise that settles when the lock request ends, and await it in removeStore().",
+    "verification": {
+     "id": "readd-reports-another-tab",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Single tab, add/remove/add of an OPFS store, 3 of 3 runs returned 'owned-elsewhere: Open in another tab'; 1.5 s later 'ready'."
+    }
+   },
+   {
+    "id": "spike-doc-ranges-exclude-last-run",
+    "severity": "low",
+    "file": "docs/spikes/02-multi-store.md",
+    "line": 45,
+    "summary": "The document says its ranges are the minimum and maximum over five runs and that the JSON file holds the last of them, but several JSON values fall outside the ranges.",
+    "failure_scenario": "A reader checking the measured numbers against the committed raw file finds they disagree, so the ranges do not cover the run they cite. AGENTS.md requires measured numbers to be stated with what they were measured on.",
+    "reproduction": "Values in docs/spikes/02-multi-store.results.json against the document:\n- coldBoot.navigationToReadyMs 1397.9 vs '1.41-1.62 s'\n- knowledge.seedLoadMs 203.5 vs '208-299 ms'\n- warmBoot.workspaceReopenMs 74.5 vs '80-204 ms'\n- handoverMs 221.8 vs '223-1,123 ms'\n- threeHopExpand.roundTripMs 0.6 vs '0.3-0.5 ms'",
+    "suggested_fix": "Regenerate the table to include the committed run, or state that the JSON is from a later, separate run.",
+    "verification": {
+     "id": "spike-doc-ranges-exclude-last-run",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Read the doc and JSON: 1397.9 ms vs '1.41-1.62 s', 203.5 vs '208-299', 74.5 vs '80-204', 221.8 vs '223-1,123', 0.6 vs '0.3-0.5'. The doc says ranges are min and max over five runs and the JSON holds the last.",
+     "note": "Also docs/spikes/04-bundle.md line 75, and the recommendation in 02, say '39-120 ms' while the committed JSON has fetchVerifyAndOpenMs 38."
+    }
+   },
+   {
+    "id": "chunksize-zero-infinite-loop",
+    "severity": "low",
+    "file": "app/src/lib/runtime/constellation.ts",
+    "line": 231,
+    "summary": "transfer() with chunkSize 0 loops forever with the target's transaction open.",
+    "failure_scenario": "`i += chunkSize` never advances, so the worker receives empty writes without end, the promise never settles, and every other call on the target store waits behind it.",
+    "reproduction": "transfer({from:'atlas', read:'RETURN 1 AS key', to:'workspace', write:'UNWIND $rows AS row MERGE (:D {key: row.key})', chunkSize:0}) was still pending after 6 s.",
+    "suggested_fix": "Reject chunkSize and pageSize values that are not positive integers.",
+    "verification": {
+     "id": "chunksize-zero-infinite-loop",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "transfer with chunkSize 0 still pending after 6 s, and a query on the target store stays pending.",
+     "note": "Programmatic only."
+    }
+   }
+  ],
+  "tried": [
+   "Read-only guarantee through Cypher: 24 crafted statements via query() on knowledge (CREATE, MERGE, SET, REMOVE, DELETE, FOREACH, CALL subquery, PROFILE and EXPLAIN writes, constraint and index DDL, db.createLabel, db.checkpoint, ontology.set, LOAD CSV, BEGIN/COMMIT/ROLLBACK, ALTER DATABASE, two statements separated by a semicolon). The engine refused all of them and counts stayed 25/23. execute() on a reference store is refused; transfer() into one uses the same guard.",
+   "Watchdog head-of-line: three consecutive 2 s statement timeouts with a healthy query behind them and a 3 s watchdog. No false kill, the healthy query was answered, and no stray timer fired in the next 3.5 s.",
+   "Page thread blocked for longer than the watchdog time: the reply was processed first and the worker was not killed.",
+   "Late replies after a timeout: a timed-out worker is terminated, its handlers are removed and request ids are unique per link, so I saw no way for a reply to match a later request. By reading, plus the timeout runs above.",
+   "Pending promises after a worker death: every in-flight call rejected in the crash, timeout and restart runs. Promises hang only in the mutual-transfer deadlock reported above.",
+   "Pack checksum mismatch: a truncated JSONL part and a bundle with one byte changed were both refused, and the stores were marked failed.",
+   "Malformed JSONL: the seed fails with a parse error and the store is marked failed.",
+   "Owner tab crashing during a loop of writes (chrome://crash): the second tab was granted the store and found 10 complete pairs, with no half-written pair.",
+   "Full navigation away and back: the page was not restored from the back/forward cache, it reloaded, and ownership between two tabs was correct.",
+   "Four client-side navigations between Stores and Globe in pack mode: no leaked host workers, one lock held, workspace ready.",
+   "No Web Locks API: the first tab works and the second fails with the engine's 'storage locked' error, as the comment in locks.ts says.",
+   "Bundle mode parity: nodes, relationships, properties, constraints and write refusal are identical to pack mode. Forking from the bundle and recovering after a restart work.",
+   "Memory budget: the warning fires once when the budget is crossed, and restarting the worker returned it to 18.1 MiB.",
+   "BigInt parameters reach the engine exactly in Chromium (9223372036854775807 round-trips through toString)."
+  ],
+  "not_covered": [
+   "A store near the 4 GiB limit and a genuine engine trap: too costly on a shared machine, and the spike document already lists both as not covered.",
+   "Firefox, Safari and real private windows. Only headless Chromium was available, so OPFS being unavailable was not tested.",
+   "A frozen or sleeping owner tab. The document already lists an owner that cannot answer a handover request as not covered.",
+   "Full rerun of app/spikes/multi-store.mjs. I drove the same build with my own scripts and read the harness instead.",
+   "Storage quota exhaustion during a commit. In write(), commit() is outside the try block, so a failing commit is not rolled back, but I could not provoke one and do not report it as a finding.",
+   "Very large strings through transfer(), beyond what the existing x3 check covers.",
+   "The unmerged claude/app-foundation branch was only read, at commit 4941d45. It does not change constellation.ts, rpc.ts or locks.ts, so the findings in those files still apply there. Findings in host.worker.ts and +page.svelte note where that branch matters."
+  ]
+ },
+ {
+  "area": "wdm-globe",
+  "findings": [
+   {
+    "id": "context-loss-drops-field",
+    "severity": "medium",
+    "file": "app/src/routes/globe/+page.svelte",
+    "line": 124,
+    "summary": "After a WebGL context loss and restore the warming field is gone until reload, while the page still says \"Field ready.\". The legend, slider and probe keep working. MapLibre drops custom layers on restore and the app never re-adds the layer.",
+    "failure_scenario": "A GPU reset, driver update or a mobile browser reclaiming the context. The user sees a bare green basemap; the probe still reports \"Local warming here +1.95 \u00b0C\"; moving the slider does nothing. The app-foundation branch does not change this.",
+    "reproduction": "Playwright on the built app: WEBGL_lose_context.loseContext(), then restoreContext(). Before, three sampled pixels were [241,157,124],[252,226,210],[245,167,133]; after, [90,122,92],[47,74,60],[90,122,92] (basemap LAND/OCEAN). map.getLayer('field') is false, status 'Field ready.'. Console: \"Custom layer with id 'field' cannot be restored after WebGL context loss. You will need to re-add it manually after context restoration.\" A screenshot shows the basemap only, with the probe still showing values.",
+    "suggested_fix": "On map 'webglcontextrestored', once the style has loaded, re-add a fresh FieldLayer below the coastline with the current delta and raw-cell flag (or remove and re-add the same object after resetting its GL handles and program cache).",
+    "verification": {
+     "id": "context-loss-drops-field",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "Own Playwright script on a fresh build of origin/main (9b31cb3). Four sampled points before: [253,218,197],[251,229,216],[252,224,208],[251,208,185]. After WEBGL_lose_context loseContext() then restoreContext() and a 3 s wait: [90,122,92],[47,74,60],[90,122,92],[90,122,92] (basemap LAND/OCEAN). Pixels did not change after setDelta(4). map.getLayer('field') is gone, status is 'Field ready.', and the probe still shows '+4.97 \u00b0C'. Console: \"Custom layer with id 'field' cannot be restored after WebGL context loss. You will need to re-add it manually\". The screenshot shows only the basemap.",
+     "note": "docs/spikes/03-globe-field.md lists context loss under 'Not covered' ('restoring after a context loss was not tried'), so the gap is disclosed in the docs. The page still says 'Field ready.' with a working slider, so it remains a defect. Re-adding the same object needs its GL handles, program cache and dataDirty reset first. No webglcontextrestored handling exists on claude/app-foundation."
+    }
+   },
+   {
+    "id": "legend-ticks-misplaced",
+    "severity": "medium",
+    "file": "app/src/routes/globe/+page.svelte",
+    "line": 350,
+    "summary": "The legend's -5 and +5 labels are not at -5 and +5 on the ramp; they sit where the ramp and shader mean about -4 and +4. The flex row uses space-between on labels of unequal width.",
+    "failure_scenario": "A user matches a map colour against the colour above \"+5\" and reads +5 \u00b0C, but that colour is +4 \u00b0C. The error is 1 \u00b0C, or 20% of the labelled value. The app-foundation branch keeps this layout.",
+    "reproduction": "At 1280x800, measured label centres as a fraction of the .ramp width: '-5' at 0.301 (ramp value -3.98, should be 0.25); '+5' at 0.699 (+3.98, should be 0.75); '0' at 0.500. The end labels are 36.6 px wide against 16.6 px and 8.3 px for the inner ones.",
+    "suggested_fix": "Position each tick absolutely at left: (v - DOMAIN[0]) / (DOMAIN[1] - DOMAIN[0]) * 100% with translateX(-50%), pinning the two end labels to the edges. Add a harness assertion on the positions.",
+    "verification": {
+     "id": "legend-ticks-misplaced",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "Measured tick centres against the .ramp box at 1280x800. '-5' sits at 0.301 (ramp value -3.98), '0' at 0.500, '+5' at 0.699 (+3.98). Label widths are 36.6, 16.6, 8.3, 16.6 and 36.6 px. The values are the same at viewport widths 400 and 1600. ramp.ts uses evenly spaced stops for both the CSS gradient and the shader texture over the fixed domain -10..10, so -5 and +5 belong at 0.25 and 0.75.",
+     "note": "The probe's numbers are correct; only reading colours against the legend is wrong, by about 1 \u00b0C at the \u00b15 labels. The same space-between layout is on claude/app-foundation."
+    }
+   },
+   {
+    "id": "slider-no-accessible-name",
+    "severity": "medium",
+    "file": "app/src/routes/globe/+page.svelte",
+    "line": 219,
+    "summary": "The global-warming slider has no accessible name. The wrapping <label> contains an <output>, which is labelable and comes first, so the label binds to the output instead of the range input.",
+    "failure_scenario": "A screen-reader user tabbing to the main control hears an unnamed slider with value 1.5. Clicking the label text does not focus it. The output also takes the label as its name and, being an implicit live region, announces on every change, including every frame during Play.",
+    "reproduction": "In Chromium: getByRole('slider',{name:/Global-mean warming/}).count() = 0 while there is 1 slider; label.slider.control.tagName = 'OUTPUT'; input.labels.length = 0; clicking the label text leaves focus on BODY. CDP accessibility tree: slider: \"\"; status: \"Global-mean warming 1.5\".",
+    "suggested_fix": "Use <label for=\"delta\"> for the text only, give the input id=\"delta\" and aria-valuetext with the unit, and move <output> outside the label (aria-live=\"off\" while playing).",
+    "verification": {
+     "id": "slider-no-accessible-name",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "getByRole('slider',{name:/Global-mean/}) matches 0 while there is 1 slider. label.slider.control.tagName is 'OUTPUT' and input.labels.length is 0. Clicking the label text leaves focus on BODY. The aria snapshot shows 'status \"Global-mean warming\": 1.5 \u00b0C' and an unnamed 'slider: \"1.5\"'.",
+     "note": "The label markup is still present on claude/app-foundation. The harness uses data-testid 'delta' and 'delta-value', so keep those in a fix. I did not test real screen-reader announcements during Play."
+    }
+   },
+   {
+    "id": "baseline-and-output-kind-not-stated",
+    "severity": "medium",
+    "file": "app/src/routes/globe/+page.svelte",
+    "line": 208,
+    "summary": "The page never says what \"global-mean warming\" or the local change is relative to, never labels the field as emulated, and names SSP5-8.5 without the stress-test framing. docs/PLAN.md section 9 requires the kind label and the framing.",
+    "failure_scenario": "A user reads the slider's 1.5 \u00b0C as the Paris 1.5 \u00b0C above pre-industrial and the local numbers as change since pre-industrial. The pattern was built from change since 1995-2014, and neither the panel nor the legend states any reference period for the slider or the readout.",
+    "reproduction": "Rendered text of <main> with 'About this field' open contains none of: 'preindustrial', 'pre-industrial', '1850', 'relative to', 'since', 'baseline', 'emulat'. The only periods appear in the collapsed construction description. PLAN.md section 9 says: \"Every output says what kind of thing it is: observed, assessed, emulated or illustrative\" and SSP5-8.5 \"is presented as a stress test\".",
+    "suggested_fix": "State the reference next to the slider and legend (what the warming is measured from, and that the pattern comes from change since 1995-2014), tag the output \"Emulated (pattern scaling, one model)\", and say what pattern scaling leaves out.",
+    "verification": {
+     "id": "baseline-and-output-kind-not-stated",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "Dumped <main>.innerText with 'About this field' open. It contains none of: preindustrial, pre-industrial, 1850, relative to, since, baseline, emulat, stress, pattern scal. PLAN.md section 9 says 'Every output says what kind of thing it is: observed, assessed, emulated or illustrative' and that SSP5-8.5 'is presented as a stress test'. AGENTS.md rule 7 says 'Pages say what a model leaves out'.",
+     "note": "Scope: the numbers are not wrong. Local = delta x pattern holds for any reference period, as long as the slider and the readout share it. What is missing is the stated reference, the emulated label and the stress-test framing. The collapsed details do give the two periods, SSP5-8.5, the single model and member, and the internal-variability caveat. The finding's 'never says' is right for the slider, legend and readout."
+    }
+   },
+   {
+    "id": "high-zoom-field-displaced",
+    "severity": "medium",
+    "file": "app/src/lib/globe/field-layer.ts",
+    "line": 63,
+    "summary": "Above about zoom 10 the field is drawn away from where the map and the probe put it, and the error doubles with each zoom level. At zoom 18 about half the view has no field. Positions and directions are computed with float32 trigonometry in the vertex shader, and the map has no maxZoom.",
+    "failure_scenario": "A user scroll-zooms onto a city. In raw-cell mode the cell edge is tens to hundreds of pixels from where the probe switches cells. At zoom 18 half the screen shows bare basemap, which looks like missing data. The cells are about 100 km, so this only shows near edges or at very high zoom. Measured on SwiftShader only.",
+    "reproduction": "Checkerboard field, edge at lat 51: MapLibre's own GeoJSON line at lat 51 draws at y 419 (projected 420), while the field's edge is at y 429 (z11), 452 (z12), 485 (z13), 549 (z14). At z18, 49.3% and 45.3% of sampled map pixels at two centres show basemap colour. A transform-feedback test of the vertex formula gives 65.6 px of mercator y error at z14, lat 51; other lon/lat centres also showed x offsets up to 19 px at z14. Zoom 2-10.5 and pitch up to 85 at zoom 2-6 matched the probe.",
+    "suggested_fix": "Set maxZoom to about 8 for this 1\u00b0 field (it also hides the problem), or compute the lattice relative to the map centre in float64 on the CPU and pass tile-relative coordinates. Add a high-zoom view to the harness.",
+    "verification": {
+     "id": "high-zoom-field-displaced",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Own test: checkerboard set through layer.setData, raw cells on, drawn edge compared with the y where map.unproject crosses that latitude. Error in px at lon 0.3 lat 51: z8 1.3, z10 4.3, z11 9, z12 23, z13 44, z14 88. At 13.4/52: z12 65, z14 262. At -74.3/41: z12 40, z14 160. At 139.4/36: z12 -10, z14 -38. At z6 the error is 0.3 px or less. getMaxZoom() is 22. With the real pattern and default smooth drawing, the share of the sampled view showing bare basemap was: 0% up to z16; 7-10% at z17 and 80-88% at z18 for two of three centres (the third still 0%); 99.7% at z20 and z22 for all three.",
+     "note": "Downgraded to low. The displacement is about 1-2 km at most on a cell of about 110 km, so with default smooth drawing it is not noticeable in colour. The visible effect is the field disappearing from about z17, and entirely at z20 and above, which is worse than the finding states. The spike doc lists 'Zoom above 5.5 in the picture checks' as not covered. Error does not double cleanly per zoom level: it jumps at z12. Measured on SwiftShader only. Setting maxZoom is enough for this field."
+    }
+   },
+   {
+    "id": "zarr-layer-route-unverified",
+    "severity": "medium",
+    "file": "app/src/lib/globe/zarr-layer-variant.ts",
+    "line": 23,
+    "summary": "The production URL /globe?impl=zarr-layer draws data it fetches itself with no checksum verification, breaking AGENTS.md rule 2 (\"The app verifies checksums before use\"). The verified array is used only for the probe.",
+    "failure_scenario": "The second fetch of a chunk returns different bytes (stale cache or CDN, or a redeploy between reads). The map draws them, the panel says \"Field ready.\" and CC BY 4.0, and the probe reports values that do not match the picture. The spike doc notes \"none\" for this route's integrity check, but the route ships. The app-foundation branch keeps it.",
+    "reproduction": "Playwright route: the first request for each pattern chunk passes through, the second returns gzipped float32 -2.0. 4 altered responses were served, status 'Field ready.', probe at (10,25) still 1.357, and the screenshot shows the whole globe a uniform light blue.",
+    "suggested_fix": "Remove the comparison route from production, or give ZarrLayer a store or fetch hook that verifies, or feed it the already verified bytes.",
+    "verification": {
+     "id": "zarr-layer-route-unverified",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Playwright route passed the first request per pattern chunk and returned gzipped float32 -2.0 on the second. Each of the 4 chunks was requested twice and 4 altered responses were served. Status was 'Field ready.', probe(10,25).pattern was 1.357, and the pixel there was [178,213,231] (blue) against [253,218,197] on the default route.",
+     "note": "Breaks the wording of AGENTS.md rule 2, but downgraded to low. The route is reachable only by typing ?impl=zarr-layer, no page links to it, and its lack of an integrity check is documented ('File integrity check: none'). The doc also says it 'should be removed when the comparison is no longer wanted'. The first read of the same files is verified, so harm needs the bytes to change between two fetches. Harness check j uses this route, so removing it means removing that check. Still on claude/app-foundation."
+    }
+   },
+   {
+    "id": "basemap-checksums-never-checked",
+    "severity": "low",
+    "file": "app/src/lib/globe/basemap.ts",
+    "line": 18,
+    "summary": "static/basemap/manifest.json records a SHA-256 per file, but the app never reads it; MapLibre loads both GeoJSON files by URL with no verification.",
+    "failure_scenario": "A corrupted or swapped coastline or land file is drawn as Natural Earth with no error, contrary to AGENTS.md rule 2.",
+    "reproduction": "Served a single square polygon in place of ne_110m_land.geojson: status 'Field ready.', 4 features rendered from the substitute source, no error. No code in app/src references basemap/manifest.json. The committed files themselves are byte-identical to upstream v5.1.2.",
+    "suggested_fix": "Fetch both files through the same verified reader and pass the parsed GeoJSON objects to the style.",
+    "verification": {
+     "id": "basemap-checksums-never-checked",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Served a single square polygon in place of ne_110m_land.geojson. Status was 'Field ready.', features rendered from the land layer, and there was no console error. In basemap.ts and +page.svelte the GeoJSON goes to MapLibre by URL, and static/basemap/manifest.json appears only in a comment.",
+     "note": "Violates AGENTS.md rule 2, 'The app verifies checksums before use'. The impact is visual reference only. claude/app-foundation also mentions basemap/manifest.json only in a comment."
+    }
+   },
+   {
+    "id": "missing-chunk-reads-as-zero",
+    "severity": "low",
+    "file": "app/src/lib/globe/pattern-pack.ts",
+    "line": 82,
+    "summary": "A chunk not listed in the manifest is treated as absent, so zarrita fills it with fill_value 0.0. The reader does not check that every chunk of the array is listed, and draws the gap as \"no warming\".",
+    "failure_scenario": "A pack whose manifest lacks pattern/c/1/1 (partial build, hand edit) shows a quarter of the globe as exactly 0 \u00b0C change, under a manifest still claiming mean 1 and min -0.2864. The app-foundation branch keeps the same rule (pack.has(file) ? ... : undefined).",
+    "reproduction": "Served the manifest with that one files[] entry removed: status 'Field ready.', 8 files verified, probe at lon 270 lat 45 gives pattern 0, interpolated 0.",
+    "suggested_fix": "Before reading, derive every chunk key from the array metadata and require each to be in the manifest (or throw for a missing chunk key), and reject a zero fill for this field.",
+    "verification": {
+     "id": "missing-chunk-reads-as-zero",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Served the manifest with only the pattern/c/1/1 entry removed. Status was 'Field ready.', 8 files were read, probe(270,45) gave pattern 0 and interpolated 0, and exactly 25% of the array was 0. No console message.",
+     "note": "Needs a malformed manifest: the pipeline lists every file it writes, and a listed chunk that is missing on the server throws an error. So it is a missing check, not a fault in the shipped pack. A fix must still return undefined for optional metadata keys zarrita probes for, and throw only for chunk keys."
+    }
+   },
+   {
+    "id": "no-webgl2-shows-500",
+    "severity": "low",
+    "file": "app/src/routes/globe/+page.svelte",
+    "line": 91,
+    "summary": "Without WebGL2 the MapLibre constructor throws inside onMount, and the whole page is replaced by \"500 Internal Error\".",
+    "failure_scenario": "A user with WebGL disabled or a blocklisted GPU sees a server-style error on a static site, with no explanation and none of the panel.",
+    "reproduction": "getContext patched to return null for webgl: body text is 'Stores Globe 500 Internal Error'. The console shows 'GPUInitializationError: WebGL2 is required to display this map'.",
+    "suggested_fix": "Wrap the map construction in try/catch and show the reason in the status line, keeping the text and the probe data available.",
+    "verification": {
+     "id": "no-webgl2-shows-500",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Reproduced two ways: getContext patched to return null for webgl, and Chromium launched with --disable-3d-apis and no patching. Both times the whole body text was 'Stores Globe 500 Internal Error'. The console shows 'GPUInitializationError: WebGL2 is required to display this map'.",
+     "note": "The constructor call at line 91 is outside the async try/catch, so the page's own 'Could not draw the field' path never runs."
+    }
+   },
+   {
+    "id": "basemap-failure-stalls-loading",
+    "severity": "low",
+    "file": "app/src/routes/globe/+page.svelte",
+    "line": 100,
+    "summary": "If both basemap GeoJSON requests fail, the page stays on \"Loading the pattern pack\u2026\" with no field until the user interacts with the map, and no error is shown.",
+    "failure_scenario": "The basemap files return 404 on a bad deploy. The pack has loaded, but the field waits for map 'load', which is not re-evaluated until something triggers a render.",
+    "reproduction": "Both *.geojson routed to 404: status still 'Loading the pattern pack\u2026' after 45 s untouched. It became 'Field ready.' only after a drag, zoom and resize. A single failing file did not stall.",
+    "suggested_fix": "Wait for the style rather than for all sources, or call map.triggerRepaint() on map 'error' and report the basemap failure.",
+    "verification": {
+     "id": "basemap-failure-stalls-loading",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Both *.geojson routed to 404: status was still 'Loading the pattern pack\u2026' after 40 s untouched, and became 'Field ready.' after a mouse drag. With only ne_110m_land.geojson failing it reached 'Field ready.' in 1.9 s.",
+     "note": "MapLibre does log an error to the console; nothing is shown on the page. Needs both files to fail."
+    }
+   },
+   {
+    "id": "probe-mouse-only",
+    "severity": "low",
+    "file": "app/src/routes/globe/+page.svelte",
+    "line": 156,
+    "summary": "Values can be read only with a pointer: there is no keyboard probe and no text alternative, against PLAN.md's \"Accessibility: keyboard paths, text alternatives for maps\". The Play button also changes its label while using aria-pressed.",
+    "failure_scenario": "A keyboard-only user can pan the map but can never read a local value. A screen reader announces \"Pause, toggle button, pressed\".",
+    "reproduction": "Focused the canvas and pressed ArrowLeft, Enter, Space, '+': the probe still read 'Move over the globe to read a value; click to pin it.'. The accessibility tree after clicking Play shows 'Pause pressed=true'.",
+    "suggested_fix": "Let Enter pin the value at the map centre (with a crosshair) and announce it, or add latitude and longitude inputs. Drop aria-pressed or keep the label fixed.",
+    "verification": {
+     "id": "probe-mouse-only",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Focused the canvas and pressed ArrowLeft, Enter, Space and '+': the probe still read 'Move over the globe to read a value; click to pin it.'. In the code the probe is fed only by map mousemove and click. After starting Play from the keyboard the aria snapshot is 'button \"Pause\" [pressed]'.",
+     "note": "PLAN.md lists 'keyboard paths, text alternatives for maps' under section 8 'Throughout', so it is a stated commitment, though this is a Phase 0 spike page."
+    }
+   },
+   {
+    "id": "cc-by-licence-link-missing",
+    "severity": "low",
+    "file": "app/src/routes/globe/+page.svelte",
+    "line": 274,
+    "summary": "The page states \"CC BY 4.0\" for the derived CMIP6 field but gives no link or URI to the licence, and the pack manifest has no licence URL. CC BY 4.0 section 3(a)(1)(C) asks for the licence text or a URI or hyperlink to it.",
+    "failure_scenario": "The published app redistributes adapted CC BY material without the licence link its terms require.",
+    "reproduction": "With 'About this field' open, the page's only anchors are the two nav links, and no creativecommons.org/licenses/by/4.0 string appears. The licence itself is correct: CMIP6_CVs says '2022-06-08: relaxed to CC BY 4.0', both DataCite records give cc-by-4.0, and the CMIP6 terms say this supersedes the file attribute.",
+    "suggested_fix": "Add licence_url to the manifest and render the licence name as a link.",
+    "verification": {
+     "id": "cc-by-licence-link-missing",
+     "verdict": "refuted",
+     "severity": "low",
+     "evidence": "The observation is right: with details open the only anchors are the two nav links, and no CC BY 4.0 URL is printed. The claimed breach does not follow. CC BY 4.0 section 3(a)(2), fetched from creativecommons.org, says the 3(a)(1) conditions may be met 'in any reasonable manner... by providing a URI or hyperlink to a resource that includes the required information'. The page names the licence and prints the source DOI URIs. I fetched https://doi.org/10.22033/ESGF/CMIP6.8597 and its landing page contains creativecommons.org/licenses/by/4.0/. The DataCite records for both DOIs carry rightsUri https://creativecommons.org/licenses/by/4.0/legalcode.",
+     "note": "Not a demonstrated licence violation or a broken repository rule: AGENTS.md asks for licence and attribution, and both are present. A licence_url in the manifest and a real link on the page are still cheap and worth doing as an improvement. This is a reading of the licence text, not legal advice."
+    }
+   },
+   {
+    "id": "basemap-placeholder-unlabelled",
+    "severity": "low",
+    "file": "app/static/basemap/manifest.json",
+    "line": 5,
+    "summary": "The basemap is marked \"placeholder\": true, but neither the interface nor the docs call it a placeholder, against AGENTS.md rule 1.",
+    "failure_scenario": "A user cannot tell that the basemap is a stand-in. The rule requires the label \"in the data, in the interface and in the docs\".",
+    "reproduction": "grep for 'placeholder' over app/src, the manifests and docs/spikes/03-globe-field.md finds only the manifest flag and type declarations for this pack. The page attribution reads only 'Basemap: Made with Natural Earth', and the rendered text does not contain 'placeholder'.",
+    "suggested_fix": "Label it in the attribution line and docs, or set placeholder to false if these real Natural Earth files are not considered a stand-in.",
+    "verification": {
+     "id": "basemap-placeholder-unlabelled",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "static/basemap/manifest.json has \"placeholder\": true. The word 'placeholder' is absent from the rendered page text, and the map attribution is only 'Basemap: Made with Natural Earth'. grep finds no 'placeholder' in docs/spikes/03-globe-field.md, and app/README.md line 46 describes static/basemap without it. The README's placeholder text refers to the two graph packs.",
+     "note": "Violates the wording of AGENTS.md rule 1 only. The files are real Natural Earth data and nothing is invented. 'Placeholder' here means a PMTiles basemap will replace them, as the manifest description says. Setting the flag to false is as valid a fix as adding a label."
+    }
+   },
+   {
+    "id": "grid-check-ignores-latitude-origin",
+    "severity": "low",
+    "file": "app/src/lib/globe/grid.ts",
+    "line": 43,
+    "summary": "gridFromCoordinates claims to reject grids that are not global, but checks only the latitude span, not where it starts.",
+    "failure_scenario": "A pack with latitudes 0.5..179.5 or -179.5..-0.5 (an off-by-offset coordinate array) is accepted, and the field is drawn shifted by 90\u00b0 with no error.",
+    "reproduction": "node --experimental-strip-types: gridFromCoordinates(lon, lat=0.5..179.5) and lat=-179.5..-0.5 are both ACCEPTED, returning lat0 0.5 and -179.5.",
+    "suggested_fix": "Also require every latitude to lie in [-90, 90] and the first and last centres to be within one step of the two poles.",
+    "verification": {
+     "id": "grid-check-ignores-latitude-origin",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Called gridFromCoordinates with 360 global longitudes. lat 0.5..179.5 is accepted with lat0 0.5, and cellAt for lat 45 gives row 45 where the correct grid gives 135. lat -179.5..-0.5 is accepted with lat0 -179.5, and lat 45 clamps to row 179. The docstring promises 'an error if it is not regular and global'.",
+     "note": "The shipped pack is correct (-89.5..89.5) and the pipeline checks its latitude bounds, so this needs a bad future pack. The fix must keep accepting both cell-edge and cell-centre grids at the poles, in either row order."
+    }
+   },
+   {
+    "id": "grid-step-float-noise-shown",
+    "severity": "low",
+    "file": "app/src/routes/globe/+page.svelte",
+    "line": 271,
+    "summary": "The \"About this field\" text shows the grid spacing as 1.2499999999999998\u00b0.",
+    "failure_scenario": "Every user who opens the details sees a wrong-looking resolution; the grid is 1.25\u00b0 x 1\u00b0.",
+    "reproduction": "Rendered text: 'Grid: 288 \u00d7 180 cells of 1.2499999999999998\u00b0 \u00d7 1\u00b0. Area-weighted mean 1, range -0.2864 to 3.365 \u00b0C per \u00b0C.'",
+    "suggested_fix": "Format dlon and dlat to at most 4 decimals.",
+    "verification": {
+     "id": "grid-step-float-noise-shown",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Rendered text with details open: 'Grid: 288 \u00d7 180 cells of 1.2499999999999998\u00b0 \u00d7 1\u00b0. Area-weighted mean 1, range -0.2864 to 3.365 \u00b0C per \u00b0C.'",
+     "note": "Cosmetic. It is visible only after opening the details. The manifest's lon_step holds the same value. Same line on claude/app-foundation."
+    }
+   },
+   {
+    "id": "pack-rebuild-checksums-differ",
+    "severity": "low",
+    "file": "pipeline/build_pattern_pack.py",
+    "line": 139,
+    "summary": "Rebuilding the pack from identical sources changes the SHA-256 of all 6 compressed files, because the gzip header embeds the build time. A rebuild cannot be audited against the manifest hashes.",
+    "failure_scenario": "Someone re-runs the pipeline to verify the shipped pack, and every data file and the pack hash differ although the data is identical.",
+    "reproduction": "Ran the script against the same public stores: payloads and compressed streams are identical after the 10-byte header; only MTIME differs (1f8b08009ff8366b... against 1f8b08006bdc366b...). All 6 chunk checksums differ from the committed manifest.",
+    "suggested_fix": "Zero the gzip MTIME (a codec or post-process using gzip.compress(..., mtime=0)) before hashing.",
+    "verification": {
+     "id": "pack-rebuild-checksums-differ",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "Ran a copy of pipeline/build_pattern_pack.py with the recorded versions (xarray 2026.12.0, zarr 3.5.0, numpy 2.6.0) against the public stores. All 6 compressed files have a different SHA-256 from the manifest, and all are byte-identical after the 10-byte gzip header (1f8b0800c1fb366b02ff against the committed 1f8b08006bdc366b02ff, which decodes to 2026-12-31 22:51:23 UTC). The 4 zarr.json files match.",
+     "note": "Contradicts PLAN.md's 'so a pack can be rebuilt and audited'. The data itself reproduces exactly. The manifest's 'built' and 'retrieved' dates will still differ on a later day even after the gzip time is zeroed. Zeroing it changes the committed hashes, so the pack and its manifest must be regenerated together."
+    }
+   }
+  ],
+  "tried": [
+   "Recomputed the pattern independently from the public CMIP6 stores (month lengths from time_bnds, areas from lat_bnds): float32 result is bit-identical to the shipped field (max difference 0). 240 months each for 1995-2014 and 2081-2100, r1i1p1f1, experiment ids and tracking_ids match the manifest, source units K, difference 3.1093 K, sign correct.",
+   "Area-weighted global mean of the shipped field is 0.99999999995 with exact band areas; manifest min and max, shape, latitude order (south to north), longitude 0.625..359.375, pack sha256 and byte count all consistent; lat and lon arrays equal the source's.",
+   "Licence: CMIP6_CVs source_id registry, both DataCite DOI records and the CMIP6 Terms of Use all support CC BY 4.0 over the file's CC BY-SA 4.0 attribute; the manifest and licence_note are right, and the CMIP6 acknowledgement text matches.",
+   "Natural Earth: both committed GeoJSON files are byte-identical to tag v5.1.2 upstream; public-domain statement and credit text match the terms page.",
+   "Ran the repository harness on main (--frames=12): 10/10 checks pass, including probe against files, screenshot colours in smooth and raw modes, both seams, both poles and NaN holes.",
+   "Checkerboard shader-versus-probe comparison: no mismatches at pitch 60 (zoom 2, 3 at high latitude, 4.2, 6), pitch 85 at zoom 5, or flat views at zoom 8 and 10.5.",
+   "cellAt at lon 0/360, +/-180 and lat +/-90 is consistent; bilinear weights and missing-cell rule match between grid.ts and the shader by reading and by the harness.",
+   "Longitude readout stays within +/-180 when hovering across the antimeridian.",
+   "Tampered chunk, truncated chunk, tampered array zarr.json and an aborted chunk request are all rejected with a clear status by the default route.",
+   "Navigating Globe to Stores 30 times: one live WebGL context (none after leaving), JS heap flat at about 10 MB, DOM nodes and listeners constant, no map worker growth.",
+   "Leaving before the pack arrives (3 times): no live contexts left; only a caught 'Cannot add layer ... before non-existing layer coastline' console error from the removed map (not reported as a finding).",
+   "All requests same-origin on both drawing routes while zooming (29 and 41 requests, none external).",
+   "Viewport resize after load and device scale factor 2: no errors."
+  ],
+  "not_covered": [
+   "Real GPU hardware, Firefox and Safari: the high-zoom displacement size and context-loss behaviour were measured only in headless Chromium with SwiftShader.",
+   "Frame rates (software rendering, out of scope).",
+   "Device pixel ratio changing at run time (only fixed 1x and 2x contexts were tested).",
+   "Flat mercator world copies at low zoom: the app offers no projection control, so the state is not reachable by a user.",
+   "Colour contrast was not measured with a tool; no contrast finding is claimed either way.",
+   "GPU texture memory was not measured directly; leak evidence is context count, heap and DOM counters.",
+   "The claude/app-foundation branch was only diffed for the globe files, not audited or run. It replaces the checksum code in pattern-pack.ts and restyles +page.svelte, but changes none of the code behind the findings above."
+  ]
+ },
+ {
+  "area": "wdm-docs-data",
+  "findings": [
+   {
+    "id": "knowledge-fair22-ar6-false",
+    "severity": "medium",
+    "file": "app/seed/knowledge.json",
+    "line": 158,
+    "summary": "The knowledge seed (and its built pack and bundle) says FaIR v2.2 was the 'Central AR6 WG1/WG3 emulator'. AR6 used FaIR v1.6.2, and the WG3 scenario classification and medians were based on MAGICC v7.5.3. The same claim is in docs/research/04 (lines 22 and 152), and docs/research/01 line 350 says MAGICC7 and FaIR were both used to classify scenarios.",
+    "failure_scenario": "A user queries the knowledge store in the Stores console, or a later page renders the Model node, and is told that the model version in this app is the one behind the AR6 figures. That also contradicts packs/scenarios/README.md, which says the calibration is not the one behind the AR6 figures.",
+    "reproduction": "Seed text: \"name\": \"FaIR v2.2\" ... \"Central AR6 WG1/WG3 emulator.\" Source: curl of https://gmd.copernicus.org/articles/15/9075/2022/gmd-15-9075-2022.pdf (Kikstra et al. 2022, the AR6 WGIII climate assessment) then pdftotext. It reads: \"FaIRv1.6.2 and MAGICCv7.5.3\"; \"Only information from MAGICCv7.5.3 and FaIRv1.6.2 was used in the Summary for Policymakers\"; \"The scenario classification and reported medians are based on MAGICCv7.5.3, while reported ranges were based on both\". The claim is unchanged on origin/claude/app-foundation.",
+    "suggested_fix": "Say 'Successor of FaIR v1.6.2, which AR6 used alongside MAGICC v7.5.3'. Correct docs 01 and 04, then rebuild the seed pack and knowledge.rl.",
+    "verification": {
+     "id": "knowledge-fair22-ar6-false",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "On origin/main 9b31cb3, app/seed/knowledge.json has name 'FaIR v2.2' and summary '... Central AR6 WG1/WG3 emulator.' The same text is in app/static/packs/knowledge/nodes.Model.jsonl and in docs/research/04 line 22; line 152 says 'FaIR v2.2 ... This is the AR6 emulator'. I downloaded Kikstra et al. 2022 (GMD 15, 9075) and ran pdftotext: 'Only information from MAGICCv7.5.3 and FaIRv1.6.2 was used in the Summary for Policymakers', 'The scenario classification and reported medians are based on MAGICCv7.5.3, while reported ranges were based on both', 'The temperature classification in IPCC AR6 WGIII was done based on MAGICC'. PyPI upload dates: fair 1.6.2 on 2021-01-25, 2.2.0 on 2024-07-19, so v2.2 did not exist when the AR6 WG1 and WG3 reports were written. The text is unchanged on origin/claude/app-foundation.",
+     "note": "The version claim is plainly false. The docs/research/01 line 350 point is weaker: FaIR was run on the same scenarios, but the official classification used MAGICC only, so that line is imprecise rather than wholly wrong. Reach is limited: the text sits in a placeholder sample pack and is seen only when a user queries it. A fix must rebuild the knowledge pack and the .rl bundle together, with their checksums and reports."
+    }
+   },
+   {
+    "id": "globe-baseline-unstated",
+    "severity": "medium",
+    "file": "app/src/routes/globe/+page.svelte",
+    "line": 220,
+    "summary": "The Globe page never says what the warming is measured from. The slider reads 'Global-mean warming' and the values read 'Local warming here' and 'Local change', but the pattern is (SSP5-8.5 2081-2100) minus (1995-2014), so all of them are relative to 1995-2014 rather than pre-industrial.",
+    "failure_scenario": "A user sets 1.5 \u00b0C expecting the Paris 1.5 \u00b0C world, which is the usual 1850-1900 baseline. The map actually shows about 2.35 \u00b0C above pre-industrial, because 1995-2014 is 0.85 \u00b0C warmer than 1850-1900.",
+    "reproduction": "Ran npm run build and vite preview, then Playwright dumped document.body.innerText of /globe. Visible text: 'Global-mean warming 1.5 \u00b0C ... Local change in near-surface air temperature, \u00b0C'. /1995/ visible=false (in DOM only, inside the collapsed 'About this field' description). /pre-industrial|1850/ and /baseline|relative to/ are false even in the DOM. The pack manifest description reads 'mean of 2081-2100 under SSP5-8.5 minus the mean of 1995-2014 (historical)'. AR6 Figure SPM.8 adds 0.85 \u00b0C to convert from 1995-2014 to 1850-1900.",
+    "suggested_fix": "Label the slider, probe and legend 'relative to 1995-2014 (about 0.85 \u00b0C above 1850-1900)', or offset the slider to a pre-industrial baseline.",
+    "verification": {
+     "id": "globe-baseline-unstated",
+     "verdict": "refuted",
+     "severity": "low",
+     "evidence": "I built the app and drove /globe in Chromium. The visible labels give no baseline. Opening the page's own 'About this field' panel shows: 'change per degree of global-mean warming ... the mean of 2081-2100 under SSP5-8.5 minus the mean of 1995-2014 (historical), divided by the area-weighted global mean of that difference'. So the page does state the periods, one click away; docs/spikes/03 line 36 states them too. The auditor's 'visible=false' result is correct only while the panel is collapsed.",
+     "note": "The failure scenario is wrong. The field is a normalised slope (\u00b0C per \u00b0C, global mean exactly 1), and the page multiplies it by the slider. Under linear pattern scaling, local and global change share whatever baseline the user has in mind. Setting 1.5 \u00b0C gives the local change that goes with 1.5 \u00b0C of global change, including 1.5 \u00b0C since 1850-1900. It does not 'actually show about 2.35 \u00b0C above pre-industrial'. Offsetting the slider by 0.85 \u00b0C, as one suggested fix proposes, would introduce an error. I found no rule in AGENTS.md or PLAN.md that requires a baseline label. A short visible note that the pattern was derived from 1995-2014 to 2081-2100 would help but is an enhancement."
+    }
+   },
+   {
+    "id": "placeholder-not-labelled-in-ui",
+    "severity": "medium",
+    "file": "app/src/routes/+page.svelte",
+    "summary": "The knowledge and atlas packs and the basemap are marked placeholder:true in their manifests, but neither page labels them as placeholders. AGENTS.md rule 1 requires the label in the data, in the interface and in the docs.",
+    "failure_scenario": "A user browses the hand-written knowledge sample, or the corner-point atlas sample, in the Cypher console as if it were the real knowledge or region store. The Stores table shows only the names 'knowledge' and 'atlas'.",
+    "reproduction": "Same Playwright run against the built app: on / /placeholder/i visible=false and in DOM=false (the only related word is the button 'Copy sample rows knowledge \u2192 workspace'). On /globe /placeholder/i visible=false and in DOM=false; it shows only 'Basemap: Made with Natural Earth', while app/static/basemap/manifest.json has \"placeholder\": true. git grep finds no 'placeholder' in any .svelte file. The Stores page on origin/claude/app-foundation, which is reworking it, has none either.",
+    "suggested_fix": "Read manifest.placeholder and title and show a 'placeholder sample' badge beside those stores and the basemap.",
+    "verification": {
+     "id": "placeholder-not-labelled-in-ui",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "app/static/packs/knowledge, app/static/packs/atlas and app/static/basemap manifests all have \"placeholder\": true. In the built app, /placeholder/i matches nothing in the visible text or the DOM on / or on /globe. The Stores table shows only 'knowledge' and 'atlas'; the only related word is the button 'Copy sample rows knowledge \u2192 workspace'. /globe shows only 'Basemap: Made with Natural Earth'. In app/src the word appears only in two type declarations (pack.ts:52, pattern-pack.ts:43), so the flag is never rendered. AGENTS.md rule 1: 'A placeholder is labelled as one in the data, in the interface and in the docs.' origin/claude/app-foundation renders none either.",
+     "note": "A direct breach of a binding rule. It matters most for the knowledge and atlas stores. The basemap is genuine unmodified Natural Earth data flagged only because PMTiles will replace it, so there either a label or dropping the flag would do. The Stores page is being reworked on claude/app-foundation."
+    }
+   },
+   {
+    "id": "rcmip-sharealike-undisclosed",
+    "severity": "medium",
+    "file": "packs/scenarios/manifest.json",
+    "summary": "The SSP emissions files derive from RCMIP protocol v5.1.0 data, which is published under CC BY-SA 4.0. The manifest labels them CC-BY-4.0 and cites only the RCMIP paper. The README says the pack is redistributable under CC BY 4.0. The ShareAlike upstream is disclosed nowhere.",
+    "failure_scenario": "A downstream user relicenses or mixes emissions_ssp*.csv as plain CC BY and drops the ShareAlike condition that applies to the RCMIP-derived future emissions. origin/claude/app-foundation also serves these files from the app.",
+    "reproduction": "curl https://api.datacite.org/dois/10.5281/zenodo.4589756 returns 'Reduced Complexity Model Intercomparison Project (RCMIP) protocol v5.1.0' with rightsIdentifier 'cc-by-sa-4.0'. fair-calibrate v1.4.1 script 12_harmonize-emissions.py (extracted from fair_calibrate.zip) reads data/emissions/rcmip-5-1-0-corrected-nox.csv (line 131) and harmonises it with harmonisation_year = 2022 to make the ssps_harmonized file the pack is cut from. The manifest entry for emissions_ssp245.csv has licence spdx 'CC-BY-4.0'. The fair-calibrate Zenodo record itself says CC BY 4.0, so this is an upstream conflict that a maintainer needs to judge.",
+    "suggested_fix": "Record RCMIP v5.1.0 (DOI 10.5281/zenodo.4589756, CC BY-SA 4.0) as an upstream source in the manifest and README, and decide whether the scenario files should carry CC BY-SA 4.0.",
+    "verification": {
+     "id": "rcmip-sharealike-undisclosed",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "DataCite for 10.5281/zenodo.4589756 (RCMIP protocol v5.1.0) gives rightsIdentifier cc-by-sa-4.0. fair-calibrate v1.4.1 script 12_harmonize-emissions.py, fetched from GitHub at tag v1.4.1, reads rcmip-5-1-0-corrected-nox.csv, harmonises it at 2022 and writes ssps_harmonized_1750-2499.nc, the file named in the pack manifest. I also compared values. In emissions_ssp245.csv at 2100, CO2 FFI 14.48293576 equals RCMIP 14482.93576 Mt; CH4 295.1529366, BC 2.650956545 and Sulfur 30.8223939 are likewise identical to rcmip-emissions-annual-means-v5-1-0.csv. The manifest says CC-BY-4.0 for these files. A grep for 'sharealike' and 'by-sa' under packs/ finds nothing, and the RCMIP dataset DOI and version are not recorded there.",
+     "note": "Scope: the omission is certain; which licence finally applies is not. The manifest correctly repeats the licence of its direct source (fair-calibrate v1.4.1, cc-by-4.0 on DataCite), and it credits RCMIP through the paper. The conflict is upstream and a maintainer must decide. ShareAlike still permits redistribution, so committing the files does not break rule 2, but the stated licence may be wrong. It concerns the eight emissions_ssp*.csv files only, not the historical emissions, parameters or forcing. The project already documents the same kind of conflict for GFDL-ESM4 with licence_note, which is a model for the fix."
+    }
+   },
+   {
+    "id": "berkeley-earth-licence-wrong",
+    "severity": "medium",
+    "file": "docs/research/05-data-and-browser-stack.md",
+    "line": 33,
+    "summary": "The data research gives Berkeley Earth's licence as CC BY 4.0, with BY-NC only for 'older releases'. It is currently CC BY-NC 4.0. The doc also lists Berkeley Earth for live reading and plans a five-dataset temperature pack.",
+    "failure_scenario": "The planned indicators pack is built from this table and commits or publishes non-commercial data. That breaks AGENTS.md rule 2 and the PLAN decision 'No non-commercial or paid data'.",
+    "reproduction": "curl https://berkeleyearth.org/data/ returned HTTP 200 with the text 'In general, Berkeley Earth's data is licensed under Creative Commons BY-NC 4.0 International ... for non-commercial use only. Accessing the data provided on this page constitutes agreement with these terms.' The doc row reads 'CC BY 4.0 [M; older releases were BY-NC]'.",
+    "suggested_fix": "Change it to CC BY-NC 4.0, and exclude Berkeley Earth from committed or baked packs and from the five-dataset plan.",
+    "verification": {
+     "id": "berkeley-earth-licence-wrong",
+     "verdict": "confirmed",
+     "severity": "medium",
+     "evidence": "docs/research/05 line 33 reads 'CC BY 4.0 [M; older releases were BY-NC]'. Fetching https://berkeleyearth.org/data/ today (HTTP 200) gives: 'In general, Berkeley Earth's data is licensed under Creative Commons BY-NC 4.0 International for non-commercial use only. Accessing the data provided on this page constitutes agreement with these terms.' The same doc lists Berkeley Earth under 'Read live' (line 218). AGENTS.md rule 2 and PLAN section 11 both exclude non-commercial data.",
+     "note": "Towards the low end of medium. No Berkeley Earth data is committed on main; the only code use is pipeline/live-data-probe.mjs, and the row is tagged [M] (recalled, not checked). It matters because PLAN's first app batch includes an observations dashboard and an indicators pack with 'five datasets', which this table would feed. The doc does not name the five datasets, so the link to Berkeley Earth is an inference. docs/spikes/05-live-data.md line 29 also lists it as live-readable for indicators and needs the same correction."
+    }
+   },
+   {
+    "id": "pages-build-job-deploy-permissions",
+    "severity": "low",
+    "file": ".github/workflows/pages.yml",
+    "line": 10,
+    "summary": "pages:write and id-token:write are granted at workflow level, so the build job, which runs npm ci lifecycle scripts and the build, also holds the deploy and OIDC permissions.",
+    "failure_scenario": "A compromised npm dependency running in the build job can request an OIDC token for the repository or call the Pages API. Only the deploy job needs those scopes.",
+    "reproduction": "pages.yml has a top-level 'permissions: contents: read / pages: write / id-token: write' and neither job overrides it. Unchanged on origin/claude/app-foundation, which adds a rustup install to the same job.",
+    "suggested_fix": "Set contents: read at the top, and grant pages: write and id-token: write only on the deploy job.",
+    "verification": {
+     "id": "pages-build-job-deploy-permissions",
+     "verdict": "refuted",
+     "severity": "low",
+     "evidence": "The fact is right: .github/workflows/pages.yml grants contents: read, pages: write and id-token: write at workflow level, and the build job inherits them. But this is the layout of GitHub's own template. I fetched actions/starter-workflows pages/nextjs.yml, which has the same top-level permissions block above separate build and deploy jobs, with the comment 'Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages'. Nothing in AGENTS.md or PLAN.md says otherwise.",
+     "note": "Optional hardening, not a defect with a demonstrated failure. A compromised npm package in the build job already controls the artifact that gets deployed, so removing these scopes would not stop a malicious site. The extra exposure is Pages settings calls and an OIDC token; I did not check whether anything trusts that token. Moving pages: write and id-token: write to the deploy job is still a cheap improvement."
+    }
+   },
+   {
+    "id": "spike2-ranges-exclude-results",
+    "severity": "low",
+    "file": "docs/spikes/02-multi-store.md",
+    "line": 37,
+    "summary": "The doc says its ranges are the min and max of five full runs and that the JSON file holds the last run. Several values in the committed JSON fall outside those ranges.",
+    "failure_scenario": "A reader, or a later regression check, takes the ranges as the observed bounds, but they do not describe the committed results file.",
+    "reproduction": "Values from HEAD:docs/spikes/02-multi-store.results.json against the doc: navigationToReadyMs 1397.9 vs '1.41-1.62 s'; knowledge seedLoadMs 203.5 vs '208-299'; workspaceReopenMs 74.5 vs '80-204'; handoverMs 221.8 vs '223-1,123'; threeHopExpand roundTripMs 0.6 vs '0.3-0.5'; return10kRows engineMs 27.4 vs '28-48'; bundle fetchVerifyAndOpenMs 38 vs '39-120' (also in 04-bundle.md line 75).",
+    "suggested_fix": "Regenerate the ranges from the runs that include the committed JSON, or drop the 'JSON holds the last run' statement.",
+    "verification": {
+     "id": "spike2-ranges-exclude-results",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "docs/spikes/02-multi-store.md says 'Ranges are the minimum and maximum over five full runs on the same machine; the JSON file holds the last run.' I compared the committed JSON with the tables. Outside the stated range: navigationToReadyMs 1397.9 (doc 1.41-1.62 s), knowledge seedLoadMs 203.5 (208-299), workspaceReopenMs 74.5 (80-204), handoverMs 221.8 (223-1,123), threeHopExpand roundTripMs 0.6 (0.3-0.5), return10kRows engineMs 27.4 (28-48), and bundle fetchVerifyAndOpenMs 38 (39-120 in docs/spikes/04-bundle.md).",
+     "note": "All seven values reproduce. The misses are small (a few ms, or 0.1 ms) and no conclusion changes. They show the committed JSON comes from a run not included in the ranges. Fix by widening the ranges to include it, in both docs."
+    }
+   },
+   {
+    "id": "spike4-point-in-region-timing",
+    "severity": "low",
+    "file": "docs/spikes/04-bundle.md",
+    "line": 178,
+    "summary": "The doc reports 'Point in region, per point 0.4-0.7 ms', but the measurement of that name in the committed results is 8.3 ms. The quoted range matches randomPointMs, a different warm loop of 5,000 points.",
+    "failure_scenario": "The per-lookup cost of the region query is understated by about 3-12 times for a single interactive lookup, such as a click on the map.",
+    "reproduction": "docs/spikes/04-bundle.native-atlas.results.json has pointInRegionMsPerProbe 8.3 and randomPointMs 0.6. Five reruns of node pipeline/check_atlas_bundle.mjs printed pointInRegionMsPerProbe 2, 2.1, 2.1, 2.1, 5.3 and randomPointMs 0.4 each time (4-core Xeon, load average about 6-13).",
+    "suggested_fix": "Quote both figures and say which is the cold 12-probe average and which is the warm average.",
+    "verification": {
+     "id": "spike4-point-in-region-timing",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "docs/spikes/04-bundle.md: 'Point in region, per point | 0.4-0.7 ms'. The committed JSON has pointInRegionMsPerProbe 8.3 and randomPointMs 0.6. Five reruns of pipeline/check_atlas_bundle.mjs gave pointInRegionMsPerProbe 12.9, 13.7, 7.3, 12.5 and 6.5, against randomPointMs 0.7, 0.7, 0.6, 0.8 and 0.7 (load average about 8). The doc row does not say it is a warm 5,000-point average or mention the cold figure.",
+     "note": "The impact is overstated. I timed the 12 probes one by one over three passes in a throwaway copy. On the first pass several probes took 8-33 ms. On later passes most took 0.5-1.8 ms, with scattered spikes of about 9-27 ms on this loaded machine. The extra cost is mostly first use (statement planning and parsing each region's WKT, which the script then caches), so 0.4-0.7 ms is a fair figure for repeated lookups and only early clicks are slower. The fix is to label the row as warm and add the cold number."
+    }
+   },
+   {
+    "id": "knowledge-manifest-missing-attribution",
+    "severity": "low",
+    "file": "app/static/packs/knowledge/manifest.json",
+    "summary": "The knowledge pack manifest sources carry no attribution and no version or DOI. Their 'url' values are repository paths (docs/research/...) that the app does not serve. AGENTS.md rule 2 requires source URL, version or DOI, licence and attribution.",
+    "failure_scenario": "Someone reusing the served CC-BY-4.0 pack cannot tell whom to attribute or which revision of the notes it came from, and the source links resolve to nothing on the deployed site.",
+    "reproduction": "grep -c '\"attribution\"' gives knowledge/manifest.json 0, atlas 1, patterns 3, basemap 1. Source entries have only name, url 'docs/research/01-climate-science-briefing.md', licence and retrieved. The source is app/seed/knowledge.json.",
+    "suggested_fix": "Add attribution, an absolute repository URL and a commit revision to the seed sources, then rebuild the pack.",
+    "verification": {
+     "id": "knowledge-manifest-missing-attribution",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "app/static/packs/knowledge/manifest.json on origin/main has 0 occurrences of 'attribution' (atlas has 1, patterns 3). Its two source entries hold only name, url, licence and retrieved. The url values are repository paths such as 'docs/research/01-climate-science-briefing.md', with no version, DOI or commit. AGENTS.md rule 2: 'Every pack has a manifest: source URL, version or DOI, licence, attribution and a SHA-256 per file.' Licence and per-file SHA-256 are present.",
+     "note": "A real breach of the rule's letter with small effect: the sources are the project's own text, and the README states its CC BY 4.0 licence. Fix it in app/seed/knowledge.json and rebuild. The bundle report (app/static/bundles/knowledge.json) copies the sources, so rebuild that too."
+    }
+   },
+   {
+    "id": "plan-says-nothing-built",
+    "severity": "low",
+    "file": "docs/PLAN.md",
+    "line": 3,
+    "summary": "PLAN.md, which AGENTS.md calls the specification, still says 'Status: proposal, 2026-12-31. Nothing is built yet.' Phase 0 is merged.",
+    "failure_scenario": "A contributor or agent reading the spec first, as AGENTS.md instructs, concludes that nothing exists. The section 12 layout also lists top-level runtime/ and gpu/ directories that do not exist (the runtime is app/src/lib/runtime).",
+    "reproduction": "PLAN.md line 3 against README.md: 'Status: Phase 0 is done and Phase 1 is starting. There is an app shell...'. ls of the repo root shows no runtime/ or gpu/.",
+    "suggested_fix": "Update the status line and mark the layout entries that are still planned.",
+    "verification": {
+     "id": "plan-says-nothing-built",
+     "verdict": "confirmed",
+     "severity": "low",
+     "evidence": "docs/PLAN.md line 3: 'Status: proposal, 2026-12-31. Nothing is built yet.' The same commit's README.md says 'Status: Phase 0 is done and Phase 1 is starting. There is an app shell...', and the head commit is titled 'Phase 0: plan, app shell, multi-store runtime and spikes (#1)'. PLAN section 12 lists top-level runtime/ and gpu/; `ls -d runtime gpu` finds neither, and the runtime is at app/src/lib/runtime.",
+     "note": "AGENTS.md also requires updating docs that a change makes stale. The layout part is weaker: section 12 is a plan and gpu/ may still be intended, but runtime/ has been superseded by app/src/lib/runtime, as the AGENTS.md layout shows."
+    }
+   }
+  ],
+  "tried": [
+   "Recomputed SHA-256 and byte counts for every file in the scenarios, patterns, atlas, knowledge and basemap manifests, and the bundle report sha256s: no mismatches. No unlisted data files apart from the scenarios README.",
+   "Rebuilt from source: packs/scenarios (fetch_sources.py and build_pack.py), both golden sets, both seed packs, and knowledge.rl and atlas.rl (relate-db 1.7.0) all came out byte-identical. The pattern pack rebuilt from the CMIP6 store has identical decompressed arrays and statistics; only the gzip mtime and the built/retrieved dates differ, and no doc claims byte reproducibility for it.",
+   "Upstream checks: Natural Earth 5.1.2 files byte-identical; Atlas CSV and GeoJSON match commit ed29da33 and Atlas LICENSE.md is CC BY 4.0; the 58 seed regions (names, surface, group, vertices) match upstream; CMIP6 DOIs 8597 and 8706 and the CC BY relicensing history confirmed; Zenodo 10566813 version, licence, creator and CSV md5 confirmed; crates/wdm-fair/NOTICE DOIs match Crossref. Nothing committed has a licence that forbids redistribution.",
+   "Full FaIR 2.3.0 reference generated and compared: 37,071,280 values natively with max error 0, and the WebAssembly full-reference table in validation/fair/README.md reproduced. cargo fmt, wdm-fair tests, wasm build (249,666 bytes), bench.mjs golden subset and the README Rust and JS snippets all behaved as documented. Ensemble medians match the packs/scenarios README claims, including the HFC-23 molecular weight note.",
+   "App: npm ci, check (0 errors) and build passed; spike:multi-store passed 17/17; no external requests at run time on / or /globe. spike:globe-field was killed by my 500 s timeout on a loaded machine, so it is neither confirmed nor refuted.",
+   "Hygiene: git grep for emails, session ids, home or tmp paths and key patterns found nothing; no build output or caches committed; ci.yml has contents: read only. Actions are pinned by major tag (no SHA pinning), and the Pages deploy is not gated on CI, which matches the PLAN wording. Observation only: atlas.rl and the spike artefact atlas-native.rl are published to Pages although the app fetches only knowledge.rl.",
+   "Research claims CONFIRMED (01): CMIP7 paper date, seven marker designs, 1.5 to 3.5 \u00b0C range, SSP5-8.5 implausibility, extensions; IGCC 2025 warming, rate, concentrations, forcing table, energy imbalance, sea level and 130 GtCO2 budget; Global Carbon Budget 2026 38.2 Gt, -0.4%, 43.3 Gt, 150 GtCO2 (via search); WWA 19/24; Bimpiri ECS 3-5 K.",
+   "Confirmed from secondary sources only (ipcc.ch returned HTTP 403 to WebFetch; not worked around): AR6 SSP warming table used in knowledge.json, SSP2-4.5 and SSP5-8.5 sea-level ranges, Armstrong McKay threshold temperatures.",
+   "Research claims CONFIRMED (02): versions 0.4.0, 0.6.0 and 1.7.0, grid.rs 86 lines with h3o 0.11, raster limit defaults, PARENT edges not written. (03): 1.7.0 latest, 41 procedures with the ontology preview, 200 functions, vector dimensions 1-4096, four apoc procedures, no USE of other graphs, 17.33 MB wasm, openBundle and cloneBundle present with no exportBundle, Apache-2.0.",
+   "Research claims CONFIRMED (04): fair-calibrate v1.4.1 and v1.6.1 details, AR6 sea-level Zenodo 5914710 CC BY, repository licences for RSCM, Hector, hector-wasm, ciceroscm, MESMER, climlab, SpeedyWeather, CLIMADA, Veros, SFINCS, MimiFUND and MimiGIVE. (05): about 70 npm, PyPI and crates.io versions and dates all matched the registries; NEX-GDDP-CMIP6 CC0; IPCC Atlas CC BY.",
+   "Research claims WRONG: Berkeley Earth licence and FaIR's AR6 role (both reported as findings).",
+   "Research claims UNVERIFIABLE here: Armstrong McKay timescales, the SSP1-2.6 sea-level range (not surfaced directly), and the AR6 ECS, TCR, TCRE and feedback values, which match my background knowledge but were not re-fetched from a primary source."
+  ],
+  "not_covered": [
+   "The FaIR 2.2.5 full-reference comparison was not generated (about 10-25 more minutes on a loaded machine); only its golden subset was checked.",
+   "spike:globe-field did not finish, so the measured numbers in docs/spikes/03 were not re-measured; spike 05 live-data rows were read but the probe was not re-run.",
+   "docs/spatially-relate-feature-proposals.md was not audited, and docs/research/02 and 03 were only spot-checked, not their cited external repositories.",
+   "Many forward-looking 2026 claims in research doc 01 (COP31, AR7 timeline, energy and CDR snapshot, ice and coral figures) were not checked.",
+   "Apart from the crates/wdm-fair README performance claim, no timing was re-measured on a quiet machine."
+  ]
+ }
+]

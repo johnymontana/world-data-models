@@ -74,15 +74,17 @@ export function constraintStatement(part: NodePart): string {
 /**
  * The statement that loads one batch of a part (binds `$rows`). Nodes merge on
  * their key so a reload is idempotent. Relationships have no key to merge on,
- * so a relationship part must only ever be loaded once per store.
+ * so a relationship part must only ever be loaded once per store. `parts` says
+ * which property holds the key of each endpoint's label.
  */
-export function loadStatement(part: PackPart): string {
+export function loadStatement(part: PackPart, parts: PackPart[]): string {
 	if (part.kind === 'node') {
 		const key = ident(part.key);
 		return `UNWIND $rows AS row MERGE (n:${ident(part.label)} {${key}: row.${key}}) SET n = row`;
 	}
+	const key = (label: string) => ident(parts.find((p): p is NodePart => p.kind === 'node' && p.label === label)?.key ?? 'key');
 	return (
-		`UNWIND $rows AS row MATCH (a:${ident(part.from)} {key: row.a}) MATCH (b:${ident(part.to)} {key: row.b}) ` +
+		`UNWIND $rows AS row MATCH (a:${ident(part.from)} {${key(part.from)}: row.a}) MATCH (b:${ident(part.to)} {${key(part.to)}: row.b}) ` +
 		`CREATE (a)-[r:${ident(part.type)}]->(b) SET r = row.p`
 	);
 }
@@ -92,6 +94,15 @@ export function loadOrder(parts: PackPart[]): PackPart[] {
 	return [...parts.filter((p) => p.kind === 'node'), ...parts.filter((p) => p.kind === 'rel')];
 }
 
+/** The text whose SHA-256 is the manifest's `sha256`. */
+export const identityText = (parts: PackPart[]): string => parts.map((p) => `${p.file}:${p.sha256}`).join('\n');
+
+/** True for a path that stays inside the manifest's own directory, however it is spelled. */
+function isInside(file: unknown): boolean {
+	const base = 'https://pack.invalid/a/b/';
+	return typeof file === 'string' && URL.canParse(file, base) && new URL(file, base).href.startsWith(base);
+}
+
 export function checkManifest(value: unknown): PackManifest {
 	const m = value as Partial<PackManifest> | null;
 	if (!m || m.format !== PACK_FORMAT || !Array.isArray(m.parts) || typeof m.name !== 'string') {
@@ -99,6 +110,18 @@ export function checkManifest(value: unknown): PackManifest {
 	}
 	if (typeof m.licence !== 'string' || !Array.isArray(m.sources) || m.sources.length === 0) {
 		throw new Error(`pack ${m.name} does not state its licence and sources`);
+	}
+	const labels = new Set(m.parts.map((p) => p.kind === 'node' && p.label));
+	for (const part of m.parts) {
+		// Everything loads from the app's own origin, whatever a manifest says.
+		if (!isInside(part.file)) throw new Error(`pack ${m.name}: "${part.file}" is outside the pack's directory`);
+		if (part.kind === 'rel' && !(labels.has(part.from) && labels.has(part.to))) {
+			throw new Error(`pack ${m.name}: ${part.file} links labels the pack has no nodes for`);
+		}
+	}
+	for (const [kind, stated] of [['node', m.nodes], ['rel', m.relationships]] as const) {
+		const total = m.parts.reduce((n, p) => n + (p.kind === kind ? p.count : 0), 0);
+		if (total !== stated) throw new Error(`pack ${m.name}: its ${kind} parts hold ${total} rows, the manifest says ${stated}`);
 	}
 	return m as PackManifest;
 }

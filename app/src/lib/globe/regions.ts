@@ -24,8 +24,8 @@ export async function atlasSpec(): Promise<StoreSpec> {
 	const url = asset('bundles/atlas-native.json');
 	const response = await fetch(url);
 	if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-	const { sha256 } = (await response.json()) as { sha256: string };
-	return { name: 'atlas', kind: 'bundle-readonly', worker: 'reference', source: { type: 'bundle', url: asset('bundles/atlas-native.rl'), sha256 } };
+	const { sha256, build } = (await response.json()) as { sha256: string; build: { placeholder: boolean } };
+	return { name: 'atlas', kind: 'bundle-readonly', worker: 'reference', source: { type: 'bundle', url: asset('bundles/atlas-native.rl'), sha256, placeholder: build.placeholder } };
 }
 
 const REGIONS = `MATCH (r:Region)

@@ -7,8 +7,9 @@
 import { initSync, RelateDb } from '@relate/relate-wasm';
 import { parseEnvelope } from '@relate/relate-wasm/envelope.js';
 import { isWasmTrap } from '@relate/relate-wasm/trap.js';
-import { fetchBytes, fetchVerified, VerifiedPack } from '../packs/verified';
-import { checkManifest, constraintStatement, loadOrder, loadStatement } from './pack';
+import { fetchVerified, sha256Hex, VerifiedPack } from '../packs/verified';
+import { carriedRows } from './carry';
+import { checkManifest, constraintStatement, identityText, loadOrder, loadStatement, type PackManifest } from './pack';
 import type { ErrorKind, OpName, Ops, Params, QueryResult, Request, Response, SeedReport, WriteResult } from './protocol';
 
 interface Envelope {
@@ -37,6 +38,15 @@ const scope = self as unknown as {
 const stores = new Map<string, RelateDb>();
 /** Each store's standing statement bound, restored after a per-query override. */
 const timeouts = new Map<string, number>();
+/** Stores holding reference data: only their seeding writes. */
+const references = new Set<string>();
+/** Stores with a transaction open across calls. */
+const transactions = new Set<string>();
+/** Downloads that are verified and wait for their store's `open` or `seed`. */
+const bundles = new Map<string, { bytes: Uint8Array; fetchMs: number }>();
+/** The download each store waits for now. One that its store was closed on is not kept. */
+const downloads = new Map<string, object>();
+const packs = new Map<string, { manifest: PackManifest; texts: Map<string, string>; fetchMs: number }>();
 let memory: WebAssembly.Memory | null = null;
 /** Set by the first trap: nothing in this instance can be trusted afterwards. */
 let trapped: string | null = null;
@@ -55,9 +65,14 @@ function handle(store: string): RelateDb {
 const rawJson = (JSON as unknown as { rawJSON?: (text: string) => unknown }).rawJSON;
 function encodeParams(params: Params | undefined): string | null {
 	if (!params) return null;
-	return JSON.stringify(params, (_key, value) =>
-		typeof value === 'bigint' ? (rawJson ? rawJson(value.toString()) : Number(value)) : value
-	);
+	return JSON.stringify(params, (key, value) => {
+		// JSON would write null, and setting a property to null deletes it.
+		if (typeof value === 'number' && !Number.isFinite(value)) throw new HostError('engine', `parameter "${key}" is ${value}, which cannot be sent to the engine`);
+		if (typeof value !== 'bigint') return value;
+		if (rawJson) return rawJson(value.toString());
+		if (!Number.isSafeInteger(Number(value))) throw new HostError('engine', `parameter "${key}" is ${value}, which this browser cannot send exactly`);
+		return Number(value);
+	});
 }
 
 /** Run one statement. Engine failures arrive in the envelope, not as throws. */
@@ -76,58 +91,100 @@ function count(db: RelateDb, cypher: string): number {
 	return Number(run(db, cypher, null, true).rows[0]?.n ?? 0);
 }
 
-async function open({ store, spec, statementTimeoutMs, engineOptions }: Ops['open']['args']): Promise<Ops['open']['result']> {
-	if (stores.has(store)) throw new HostError('host', `store "${store}" is already open`);
+function writable(store: string): RelateDb {
+	if (references.has(store)) throw new HostError('host', `store "${store}" is read-only reference data`);
+	return handle(store);
+}
+
+/** Reject a download that stalls. It cannot be aborted, only given up on. */
+function within<T>(ms: number, what: string, download: Promise<T>): Promise<T> {
+	return new Promise((resolve, reject) => {
+		const timer = setTimeout(() => reject(new HostError('host', `${what} did not arrive within ${ms} ms`)), ms);
+		download.then(resolve, reject).finally(() => clearTimeout(timer));
+	});
+}
+
+async function fetchSource({ store, source, timeoutMs }: Ops['fetch']['args']): Promise<Ops['fetch']['result']> {
 	const start = now();
+	const download = {};
+	downloads.set(store, download);
+	const keep = (save: () => void) => {
+		if (downloads.get(store) !== download) throw new HostError('host', `store "${store}" was closed during its download`);
+		downloads.delete(store);
+		save();
+	};
+	if (source.type === 'bundle') {
+		const bytes = await within(timeoutMs, source.url, fetchVerified(source.url, source.sha256));
+		keep(() => bundles.set(store, { bytes, fetchMs: now() - start }));
+		return { placeholder: false };
+	}
+	const pack = await within(timeoutMs, source.manifestUrl, VerifiedPack.open(source.manifestUrl));
+	const manifest = checkManifest(pack.manifest);
+	if ((await sha256Hex(identityText(manifest.parts))) !== manifest.sha256) {
+		throw new HostError('host', `pack ${manifest.name}: its sha256 is not that of its parts`);
+	}
+	const texts = new Map<string, string>();
+	for (const { file } of manifest.parts) texts.set(file, await within(timeoutMs, file, pack.text(file)));
+	keep(() => packs.set(store, { manifest, texts, fetchMs: now() - start }));
+	return { placeholder: manifest.placeholder === true };
+}
+
+async function open({ store, spec, reference, statementTimeoutMs, engineOptions }: Ops['open']['args']): Promise<Ops['open']['result']> {
+	if (stores.has(store)) throw new HostError('host', `store "${store}" is already open`);
+	let start = now();
 	let db: RelateDb;
 	if (spec.kind === 'memory') {
 		db = new RelateDb(false, spec.preview, engineOptions);
 	} else if (spec.kind === 'opfs') {
 		db = await RelateDb.open(`opfs://${spec.opfsName}`, false, spec.preview, engineOptions);
 	} else {
-		const bytes = spec.sha256 ? await fetchVerified(spec.url, spec.sha256) : await fetchBytes(spec.url);
-		db = RelateDb.openBundle(bytes, spec.preview, engineOptions);
+		const bundle = bundles.get(store);
+		if (!bundle) throw new HostError('host', `the bundle of store "${store}" has not been fetched`);
+		bundles.delete(store);
+		db = RelateDb.openBundle(bundle.bytes, spec.preview, engineOptions);
+		start -= bundle.fetchMs;
 	}
 	// A statement that runs away is ended by the engine, which keeps the store
 	// usable. Cancellation by flag would need cross-origin isolation.
 	db.setStatementTimeout(statementTimeoutMs);
 	stores.set(store, db);
 	timeouts.set(store, statementTimeoutMs);
+	if (reference) references.add(store);
 	return { openMs: now() - start };
 }
 
-async function seed({ store, manifestUrl, batch }: Ops['seed']['args']): Promise<SeedReport> {
+function seed({ store, batch }: Ops['seed']['args']): SeedReport {
 	const db = handle(store);
-	const pack = await VerifiedPack.open(manifestUrl);
-	const manifest = checkManifest(pack.manifest);
-	let fetchMs = 0;
-	let loadMs = 0;
-	let bookmark: string | null = null;
-	for (const part of loadOrder(manifest.parts)) {
-		let start = now();
-		const text = await pack.text(part.file);
-		fetchMs += now() - start;
-
-		start = now();
-		const lines = text.split('\n').filter((line) => line.length > 0);
-		if (lines.length !== part.count) {
-			throw new HostError('host', `pack ${manifest.name}: ${part.file} has ${lines.length} rows, expected ${part.count}`);
-		}
-		if (part.kind === 'node') run(db, constraintStatement(part), null);
-		const statement = loadStatement(part);
-		db.begin();
-		try {
+	const pack = packs.get(store);
+	if (!pack) throw new HostError('host', `the pack of store "${store}" has not been fetched`);
+	packs.delete(store);
+	const { manifest, texts, fetchMs } = pack;
+	const start = now();
+	for (const part of manifest.parts) if (part.kind === 'node') run(db, constraintStatement(part), null);
+	// One transaction for the whole pack: a durable store is filled or still
+	// empty, and an empty one is seeded again when it is next opened.
+	let bookmark: string | null;
+	db.begin();
+	try {
+		for (const part of loadOrder(manifest.parts)) {
+			const lines = texts.get(part.file)!.split('\n').filter((line) => line.length > 0);
+			const statement = loadStatement(part, manifest.parts);
+			let created = 0;
 			for (let i = 0; i < lines.length; i += batch) {
 				// Each line is already JSON: splice the lines into the parameter
 				// text instead of parsing and re-serialising every row.
-				run(db, statement, `{"rows":[${lines.slice(i, i + batch).join(',')}]}`);
+				const { stats } = run(db, statement, `{"rows":[${lines.slice(i, i + batch).join(',')}]}`);
+				created += (part.kind === 'node' ? stats.nodes_created : stats.relationships_created) ?? 0;
 			}
-			bookmark = db.commit() ?? bookmark;
-		} catch (err) {
-			if (!isWasmTrap(err)) db.rollback();
-			throw err;
+			// A repeated key or a missing endpoint creates nothing and raises nothing.
+			if (lines.length !== part.count || created !== part.count) {
+				throw new HostError('host', `pack ${manifest.name}: ${part.file} has ${lines.length} rows and created ${created}, expected ${part.count}`);
+			}
 		}
-		loadMs += now() - start;
+		bookmark = db.commit() ?? null;
+	} catch (err) {
+		if (!isWasmTrap(err)) db.rollback();
+		throw err;
 	}
 	return {
 		pack: manifest.name,
@@ -135,22 +192,24 @@ async function seed({ store, manifestUrl, batch }: Ops['seed']['args']): Promise
 		parts: manifest.parts.length,
 		bytes: manifest.bytes,
 		fetchMs,
-		loadMs,
+		loadMs: now() - start,
 		bookmark,
 		nodes: count(db, 'MATCH (n) RETURN count(n) AS n'),
 		relationships: count(db, 'MATCH ()-[r]->() RETURN count(r) AS n')
 	};
 }
 
-function write({ store, statements, tx }: Ops['write']['args']): WriteResult {
-	const db = handle(store);
+function write({ store, statements, tx, bigint }: Ops['write']['args']): WriteResult {
+	const db = writable(store);
+	// Without one, each statement would commit by itself.
+	if (!tx && !transactions.has(store)) throw new HostError('host', `store "${store}" has no transaction open`);
 	const stats: Record<string, number> = {};
 	let last: Envelope = { columns: [], rows: [], stats: {}, error: null };
 	let elapsedMs = 0;
 	if (tx) db.begin();
 	try {
-		for (const { cypher, params } of statements) {
-			last = run(db, cypher, encodeParams(params));
+		for (const { cypher, params, rowsJson } of statements) {
+			last = run(db, cypher, rowsJson === undefined ? encodeParams(params) : `{"rows":${rowsJson}}`, false, bigint);
 			elapsedMs += last.elapsed_ms ?? 0;
 			for (const [name, value] of Object.entries(last.stats)) stats[name] = (stats[name] ?? 0) + value;
 		}
@@ -191,6 +250,7 @@ const handlers: { [K in OpName]: (args: Ops[K]['args']) => Ops[K]['result'] | Pr
 		memory = initSync({ module }).memory;
 		return { initMs: now() - start };
 	},
+	fetch: fetchSource,
 	open,
 	seed,
 	query({ store, cypher, params, readOnly, bigint, timeoutMs }) {
@@ -203,23 +263,41 @@ const handlers: { [K in OpName]: (args: Ops[K]['args']) => Ops[K]['result'] | Pr
 			db.setStatementTimeout(timeouts.get(store));
 		}
 	},
+	export({ store, cypher, params, chunkSize }) {
+		const db = handle(store);
+		const paramsJson = encodeParams(params);
+		const execute = (text: string) => {
+			const json = db.execute(text, paramsJson, { readOnly: true });
+			const envelope = JSON.parse(json) as Envelope;
+			if (envelope.error) throw new HostError('engine', envelope.error);
+			return { json, columns: envelope.columns, rows: envelope.rows };
+		};
+		const rows = carriedRows(cypher, execute, (message) => new HostError('engine', message));
+		const chunks: string[] = [];
+		for (let i = 0; i < rows.length; i += chunkSize) chunks.push(`[${rows.slice(i, i + chunkSize).join(',')}]`);
+		return { rows: rows.length, chunks };
+	},
 	write,
 	begin({ store }) {
-		handle(store).begin();
+		writable(store).begin();
+		transactions.add(store);
 		return null;
 	},
 	commit({ store }) {
-		return { bookmark: handle(store).commit() ?? null };
+		const bookmark = handle(store).commit() ?? null;
+		transactions.delete(store);
+		return { bookmark };
 	},
 	rollback({ store }) {
 		handle(store).rollback();
+		transactions.delete(store);
 		return null;
 	},
 	close({ store }) {
-		// `free()` checkpoints an OPFS store and releases its file handles.
-		handle(store).free();
-		stores.delete(store);
-		timeouts.delete(store);
+		// `free()` checkpoints an OPFS store and releases its file handles. A store
+		// whose opening failed may have no handle; closing it is then a no-op.
+		stores.get(store)?.free();
+		for (const kept of [stores, timeouts, references, transactions, downloads, bundles, packs]) kept.delete(store);
 		return null;
 	},
 	stats({ store }) {
@@ -252,8 +330,10 @@ async function serve(request: Request): Promise<void> {
 }
 
 // One request at a time, in arrival order: handles are single-connection, and
-// the coordinator's watchdog relies on replies coming back in order.
+// the coordinator's watchdog relies on replies coming back in order. Downloads
+// touch no handle and run beside the queue.
 let queue: Promise<void> = Promise.resolve();
 scope.onmessage = (event) => {
-	queue = queue.then(() => serve(event.data));
+	if (event.data.op === 'fetch') void serve(event.data);
+	else queue = queue.then(() => serve(event.data));
 };

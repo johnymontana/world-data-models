@@ -1,0 +1,76 @@
+# Observations page
+
+`/observations` answers "where are we now" from observed data, with the spread
+between datasets in view. The data are in
+[`packs/observations`](../../packs/observations/README.md); the code is in
+`app/src/lib/observations/` and `app/src/routes/observations/`.
+
+## Method
+
+**Common baseline.** Publishers use different reference periods, so their
+numbers cannot be compared as they are.
+
+1. A dataset that has every year of the common baseline period has its own mean
+   over those years subtracted.
+2. Any other is shifted so that its mean over an overlap period equals the
+   average, over the datasets of step 1, of their re-baselined means there, or
+   that of one named anchor. Its level is then not the publisher's own estimate;
+   the changes within it are.
+
+| Indicator | Common baseline | Shifted by overlap | Overlap |
+| --- | --- | --- | --- |
+| Temperature | 1850–1900 | ERA5 and JMA, to the IGCC multi-dataset mean | 1981–2010 |
+| Sea level | 1995–2014 | Tide gauges (end in 2010) | 1993–2010 |
+| Ocean heat | 2005–2014 | None | |
+| Gases, sea ice, glaciers | As published | | |
+
+Published ranges move with the values. They are not widened for the uncertainty
+of the offset.
+
+**Headline.** The mean, lowest and highest over the datasets in the newest year
+that at least two of them have in full. This range is disagreement between
+datasets, not a confidence interval. For gases the headline is NOAA's global
+mean; for sea level it is the two satellite series; for temperature the IGCC mean
+is drawn but not counted, because it averages datasets like the others. An unfinished year is listed
+in the dataset table and the download, and is in no mean, range or chart. The
+ten-year means use the same datasets and end in the same year.
+
+**Change.** Each dataset's newest value minus its own mean over the reference
+period, then the mean and range. This needs no common baseline.
+
+**Human-induced warming** is quoted from Indicators of Global Climate Change. It
+is an assessment, and the page calls it one.
+
+## The model beside the observations
+
+FaIR runs in the tab with historical emissions to 2021 and SSP2-4.5 after. The
+page asks for each calendar year as a period, so each member's mean over the year
+is compared with an observed annual mean, not its value at the start of the year.
+
+Agreement is not independent evidence. The members were selected to match
+observed warming, ocean heat and CO₂ concentration up to 2022
+([Smith et al. 2024](https://doi.org/10.5194/gmd-17-8569-2024)). Observed
+concentrations of other gases went into the emissions too: N₂O and most others, but
+not CO₂ or CH₄, are scaled to reproduce those of 2019, and the early emissions of 16
+halogenated gases are worked out from them
+([`packs/scenarios`](../../packs/scenarios/README.md)). The page says both beside
+the charts.
+
+## Limits
+
+- Sea ice and glaciers have one dataset each, so no spread.
+- No ice-sheet series. Berkeley Earth (non-commercial), NOAAGlobalTemp and GISTEMP
+  (US Government works with no licence statement) are allowed if
+  [labelled as such](data-licences.md), and are not yet included. NCEI ocean heat and
+  NSIDC sea ice state no licence either, and whether to include them has not been
+  decided. Of the temperature datasets here, only HadCRUT5 reaches 1850–1900. The
+  manifest lists every omission.
+- The datasets are not independent: temperature products share stations and
+  ships, and the IGCC gas series draws on NOAA's network.
+
+## Checks
+
+`series.test.ts` covers re-baselining and parsing, `indicators.test.ts` that the
+shipped pack fits the page, and `app/e2e/observations.mjs` recomputes the page's
+numbers from the CSV files and a direct model run: every headline, change and
+range, the dataset tables, and the model's temperature and CO₂.
