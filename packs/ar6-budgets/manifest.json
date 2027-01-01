@@ -1,0 +1,65 @@
+{
+  "pack": "ar6-budgets",
+  "format": 1,
+  "description": "Remaining carbon budgets assessed by IPCC AR6 and two 2026 updates, and the AR6 TCRE. Transcribed, and checked against the reports when built.",
+  "built_by": "pipeline/build_budget_packs.py",
+  "files": [
+    {
+      "path": "budgets.json",
+      "bytes": 2009,
+      "sha256": "e9616513d4980345fc51617e8ab59240db21e9fc5ef5c50bfc86b8f4a0549f7c",
+      "title": "Remaining carbon budgets for 1.5, 1.7 and 2.0 degC, and the TCRE",
+      "description": "Each assessment names the `sources` entry it was transcribed from.",
+      "source": {
+        "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SPM.pdf",
+        "doi": "10.1017/9781009157896.001"
+      },
+      "sources": {
+        "ipcc-ar6-wg1-spm": {
+          "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SPM.pdf",
+          "retrieved": "2027-01-01",
+          "upstream_sha256": "37c9fa760757524c8d69630a89cecab9ebcacb66786970a3439da0619875e446",
+          "doi": "10.1017/9781009157896.001",
+          "version": "May 2022 PDF",
+          "where": "Table SPM.2 with its notes, and paragraph D.1.1",
+          "licence": {
+            "spdx": "LicenseRef-IPCC",
+            "text_found": "© 2021 Intergovernmental Panel on Climate Change. Electronic copies of this report are available from the IPCC website www.ipcc.ch",
+            "note": "No open licence is stated in the report. The IPCC's copyright page could not be read when this was built (it asks for a browser check). The pack holds only numbers, as facts, with their citation: no text, table layout or figure is copied."
+          },
+          "attribution": "IPCC, 2021: Summary for Policymakers. In: Climate Change 2021: The Physical Science Basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change [Masson-Delmotte, V., et al. (eds.)]. Cambridge University Press, pp. 3-32, https://doi.org/10.1017/9781009157896.001"
+        },
+        "igcc-2025": {
+          "url": "https://essd.copernicus.org/articles/18/3889/2026/essd-18-3889-2026-t08.xlsx",
+          "retrieved": "2027-01-01",
+          "upstream_sha256": "4046cb9953b6e76be6147178438f361b84d59901860a8573ed6687c89a2fd5f9",
+          "where": "Table 8",
+          "licence": {
+            "spdx": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "attribution": "Forster, P. M., et al. (2026): Indicators of Global Climate Change 2025. Earth Syst. Sci. Data, 18, 3889, https://essd.copernicus.org/articles/18/3889/2026/"
+        },
+        "gcb-2026": {
+          "url": "https://essd.copernicus.org/preprints/essd-2026-895/essd-2026-895.pdf",
+          "retrieved": "2027-01-01",
+          "upstream_sha256": "7c031e2616d5e9e0884c1364320cbaa7cb480a2bf15a07e0124b4f7dd9b9f76e",
+          "doi": "10.5194/essd-2026-895",
+          "version": "preprint, 10 November 2026",
+          "where": "Executive summary, and the section on the remaining carbon budget (lines 2098-2120)",
+          "licence": {
+            "spdx": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "attribution": "Friedlingstein, P., et al. (2026): Global Carbon Budget 2026. Earth Syst. Sci. Data Discuss. [preprint], https://doi.org/10.5194/essd-2026-895"
+        }
+      },
+      "licence": {
+        "spdx": "LicenseRef-IPCC AND CC-BY-4.0",
+        "note": "By source; see `sources`."
+      },
+      "attribution": "IPCC, 2021: Summary for Policymakers. In: Climate Change 2021: The Physical Science Basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change [Masson-Delmotte, V., et al. (eds.)]. Cambridge University Press, pp. 3-32, https://doi.org/10.1017/9781009157896.001 ; Forster, P. M., et al. (2026): Indicators of Global Climate Change 2025. Earth Syst. Sci. Data, 18, 3889, https://essd.copernicus.org/articles/18/3889/2026/ ; Friedlingstein, P., et al. (2026): Global Carbon Budget 2026. Earth Syst. Sci. Data Discuss. [preprint], https://doi.org/10.5194/essd-2026-895",
+      "modified": true
+    }
+  ]
+}

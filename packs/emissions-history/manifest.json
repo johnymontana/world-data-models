@@ -1,0 +1,128 @@
+{
+  "pack": "emissions-history",
+  "format": 1,
+  "description": "World CO2 emissions and human-induced warming since 1850, and the inputs of the Kaya identity by country since 1980.",
+  "built_by": "pipeline/build_budget_packs.py",
+  "files": [
+    {
+      "path": "global.csv",
+      "bytes": 4704,
+      "sha256": "88dd9a175f83342ed6bb1713d6e0de40201656555407055b3d634cad40b86b6b",
+      "title": "World CO2 emissions, 1850-2026",
+      "description": "GtCO2 a year. Fossil fuels and industry (OWID column co2) and land-use change (land_use_change_co2), divided by 1000. 2026 is the Global Carbon Budget's projection, which also takes off the CO2 absorbed by cement (about 0.7 GtCO2 a year); the earlier years do not.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
+        "retrieved": "2027-01-01",
+        "upstream_sha256": "300fb68fe6b0d514ed7f5cf773df77d7e24a495438d84b76e2f39eba1584a0f7",
+        "version": "last updated 10 November 2026 (the repository is archived)"
+      },
+      "sources": {
+        "projection": {
+          "url": "https://essd.copernicus.org/preprints/essd-2026-895/essd-2026-895.pdf",
+          "retrieved": "2027-01-01",
+          "upstream_sha256": "7c031e2616d5e9e0884c1364320cbaa7cb480a2bf15a07e0124b4f7dd9b9f76e",
+          "doi": "10.5194/essd-2026-895",
+          "licence": {
+            "spdx": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        }
+      },
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "text_found": "All visualizations, data, and code produced by Our World in Data are completely open access under the Creative Commons BY license. [...] The data produced by third parties and made available by Our World in Data is subject to the license terms from the original third-party authors.",
+        "third_parties": {
+          "co2, land_use_change_co2, consumption_co2": "Global Carbon Budget 2026: the paper is CC BY 4.0; the data page says the data 'are freely available' and asks for the citation",
+          "gdp": "Maddison Project Database 2023, https://doi.org/10.34894/INZBF2: CC BY 4.0 on DataverseNL",
+          "population": "Our World in Data, 'based on various sources'; the terms of those sources were not checked one by one"
+        }
+      },
+      "attribution": "Friedlingstein, P., et al. (2026): Global Carbon Budget 2026. Earth Syst. Sci. Data Discuss. [preprint], https://doi.org/10.5194/essd-2026-895 – with major processing by Our World in Data, https://github.com/owid/co2-data",
+      "modified": true
+    },
+    {
+      "path": "warming.csv",
+      "bytes": 5265,
+      "sha256": "405a5b181752fd7408d9ed9323d471a3d0acce43a90598de42b2a62c619e1fae",
+      "title": "Human-induced warming, 1850-2025",
+      "description": "degC above 1850-1900, global mean surface temperature, annual. The median of each of the three attribution methods, and their mean, which is computed here.",
+      "source": {
+        "url": "https://zenodo.org/api/records/20499280/files/ClimateIndicator/data-v2026.06.02.zip/content",
+        "retrieved": "2027-01-01",
+        "upstream_sha256": "395f155c5bbb8bbdd0fc0efca0780ffde9a4616b5e75457a2a9e28faae46eb71",
+        "doi": "10.5281/zenodo.20499280",
+        "version": "v2026.06.02"
+      },
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "attribution": "Smith, C., et al. (2026): Indicators of Global Climate Change 2025 [data set]. Zenodo. https://doi.org/10.5281/zenodo.20499280",
+      "modified": true
+    },
+    {
+      "path": "countries.csv",
+      "bytes": 313794,
+      "sha256": "ce8b5b666be5ffad9358e0e5c8e27c919bc7a9fb1017392e5fa1666d5cadeb37",
+      "title": "Population, GDP, energy and CO2 by country, 1980-2025",
+      "description": "Keyed by ISO 3166-1 alpha-3; WLD is the world and EU27 the sum of the 27 members. population: people. gdp_million: million international-$ at 2011 prices (OWID column gdp; ends in 2022). energy_tj: total energy consumption in terajoules (EIA). co2_mt: territorial fossil and industrial CO2 in Mt, without land use (OWID column co2); only WLD includes international aviation and shipping. consumption_co2_mt: the same adjusted for trade. Six significant digits. Empty is not available.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
+        "retrieved": "2027-01-01",
+        "upstream_sha256": "300fb68fe6b0d514ed7f5cf773df77d7e24a495438d84b76e2f39eba1584a0f7",
+        "version": "last updated 10 November 2026 (the repository is archived)"
+      },
+      "sources": {
+        "energy_tj": {
+          "url": "https://www.eia.gov/opendata/bulk/INTL.zip",
+          "retrieved": "2027-01-01",
+          "upstream_sha256": "cad34382f994e332b1d9ee49c0a64c014ddf794ed43b9ff78260e7267095595a",
+          "version": "INTL.44-2-*-TJ.A, total energy consumption, last updated 2026-03-11",
+          "licence": {
+            "spdx": "LicenseRef-US-public-domain",
+            "url": "https://www.eia.gov/about/copyrights_reuse.php",
+            "text_found": "U.S. government publications are in the public domain and are not subject to copyright protection. You may use and/or distribute any of our data, files, databases, reports, graphs, charts, and other information products that are on our website"
+          },
+          "attribution": "Source: U.S. Energy Information Administration (March 2026)"
+        }
+      },
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "text_found": "All visualizations, data, and code produced by Our World in Data are completely open access under the Creative Commons BY license. [...] The data produced by third parties and made available by Our World in Data is subject to the license terms from the original third-party authors.",
+        "third_parties": {
+          "co2, land_use_change_co2, consumption_co2": "Global Carbon Budget 2026: the paper is CC BY 4.0; the data page says the data 'are freely available' and asks for the citation",
+          "gdp": "Maddison Project Database 2023, https://doi.org/10.34894/INZBF2: CC BY 4.0 on DataverseNL",
+          "population": "Our World in Data, 'based on various sources'; the terms of those sources were not checked one by one"
+        }
+      },
+      "attribution": "Friedlingstein, P., et al. (2026): Global Carbon Budget 2026. Earth Syst. Sci. Data Discuss. [preprint], https://doi.org/10.5194/essd-2026-895 – with major processing by Our World in Data, https://github.com/owid/co2-data; Bolt and van Zanden, Maddison Project Database 2023; U.S. Energy Information Administration (March 2026)",
+      "modified": true
+    },
+    {
+      "path": "names.csv",
+      "bytes": 2215,
+      "sha256": "ad7349546c8a41e4c40b02da626c5670038363f5f7ff3a702579e209c09a8548",
+      "title": "Names of the countries in countries.csv",
+      "source": {
+        "url": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
+        "retrieved": "2027-01-01",
+        "upstream_sha256": "300fb68fe6b0d514ed7f5cf773df77d7e24a495438d84b76e2f39eba1584a0f7",
+        "version": "last updated 10 November 2026 (the repository is archived)"
+      },
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "text_found": "All visualizations, data, and code produced by Our World in Data are completely open access under the Creative Commons BY license. [...] The data produced by third parties and made available by Our World in Data is subject to the license terms from the original third-party authors.",
+        "third_parties": {
+          "co2, land_use_change_co2, consumption_co2": "Global Carbon Budget 2026: the paper is CC BY 4.0; the data page says the data 'are freely available' and asks for the citation",
+          "gdp": "Maddison Project Database 2023, https://doi.org/10.34894/INZBF2: CC BY 4.0 on DataverseNL",
+          "population": "Our World in Data, 'based on various sources'; the terms of those sources were not checked one by one"
+        }
+      },
+      "attribution": "Friedlingstein, P., et al. (2026): Global Carbon Budget 2026. Earth Syst. Sci. Data Discuss. [preprint], https://doi.org/10.5194/essd-2026-895 – with major processing by Our World in Data, https://github.com/owid/co2-data",
+      "modified": true
+    }
+  ]
+}
