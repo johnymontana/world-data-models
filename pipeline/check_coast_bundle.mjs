@@ -17,11 +17,14 @@
 //      docs/PLAN.md gives for a store of 157,000 nodes
 //   g  road access differs between the lowest and the highest sea level in the pack
 //
-// The flooding in g is a rough rule to choose and check the place by, not the
-// flood model of the app: a cell floods if its ground is below the water height
-// and it joins the sea through such cells (8 neighbours); a street closes if one
-// of its cells floods; bridges and tunnels stay open. Mean sea level only: no
-// tides, surge, rain or defences.
+// Check g uses a rough rule to choose and check the place. A cell floods if its
+// ground is at or below the water height and it joins the sea through such cells
+// (8 neighbours). A directed street piece closes if any sampled cell floods.
+// Bridge and tunnel stretches, water cells and stretches outside the grid are
+// ignored. Pieces with no samples never close, including the 16 Charleston pieces
+// marked only water and 34 marked only outside. Another 180 have water and samples.
+// cutOff is the drive in from outside the box, cutOffOut the drive out from the
+// same door. Mean sea level only, without tides, surge, rain or defences.
 
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -29,6 +32,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Worker, isMainThread } from 'node:worker_threads';
 import { gunzipSync } from 'node:zlib';
+import { hospitalDoors, roadAccess } from './coast_access.mjs';
 
 const MEMORY_LIMIT_MB = 554;
 const here = dirname(fileURLToPath(import.meta.url));
@@ -121,7 +125,7 @@ async function main() {
 
 	const arcs = [];
 	await check('c', 'every street has heights or a reason why not, and the heights are the pack\'s', () => {
-		const counts = { heights: 0, heightsInPart: 0, reasonOnly: 0, samples: 0 };
+		const counts = { heights: 0, heightsInPart: 0, reasonOnly: 0, samples: 0, waterOnly: 0, outsideOnly: 0, waterWithSamples: 0 };
 		for (let skip = 0; ; skip += 5000) {
 			const page = rows(
 				`MATCH (a:Junction)-[s:SEGMENT]->(b:Junction) RETURN s.key AS key, a.key AS a, b.key AS b, s.car AS car, s.sampleCells AS cells, s.sampleCm AS cm, s.unsampled AS why ORDER BY key SKIP ${skip} LIMIT 5000`
@@ -137,9 +141,14 @@ async function main() {
 			for (const reason of why ?? []) expect(reasons.has(reason), `${key}: ${reason}`);
 			cells?.forEach((cell, i) => expect(cell >= 0 && cell < nlat * nlon && ground[cell] === cm[i] && cm[i] !== NO_GROUND, `${key}: cell ${cell} is not ${cm[i]} cm`));
 			counts.samples += cells?.length ?? 0;
-			if (!cells?.length) counts.reasonOnly += 1;
-			else if (why?.length) counts.heightsInPart += 1;
-			else counts.heights += 1;
+			if (!cells?.length) {
+				counts.reasonOnly += 1;
+				if (why.length === 1 && why[0] === 'water') counts.waterOnly += 1;
+				if (why.length === 1 && why[0] === 'outside') counts.outsideOnly += 1;
+			} else if (why?.length) {
+				counts.heightsInPart += 1;
+				if (why.includes('water')) counts.waterWithSamples += 1;
+			} else counts.heights += 1;
 		}
 		return counts;
 	});
@@ -177,66 +186,58 @@ async function main() {
 
 	await check('g', 'road access differs between the lowest and the highest sea level of the pack', () => {
 		const level = floodLevels(ground, sea, nlat, nlon, NO_GROUND);
-		// The water height, cm, above which a street is closed; infinite if it never touches ground in the grid.
-		const closes = arcs.map(({ cells }) => (cells ?? []).reduce((lowest, cell) => Math.min(lowest, level[cell]), Infinity));
 		const where = new Map(rows('MATCH (j:Junction) RETURN j.key AS key, j.loc.longitude AS lon, j.loc.latitude AS lat').map((j) => [j.key, j]));
 		const [west, south, east, north] = place.box;
 		const exits = [...where.values()].filter((j) => j.lon < west || j.lon > east || j.lat < south || j.lat > north).map((j) => j.key);
-		const onward = new Map();
-		arcs.forEach((arc, i) => {
-			if (arc.car === false) return;
-			if (!onward.has(arc.a)) onward.set(arc.a, []);
-			onward.get(arc.a).push([arc.b, closes[i]]);
-		});
-		const reachedFromOutside = (water) => {
-			const reached = new Set(exits);
-			const queue = [...exits];
-			while (queue.length) {
-				for (const [next, limit] of onward.get(queue.pop()) ?? []) {
-					if (limit > water && !reached.has(next)) {
-						reached.add(next);
-						queue.push(next);
-					}
-				}
-			}
-			return reached;
-		};
-		const dry = reachedFromOutside(-Infinity);
-		// A hospital's door is the nearest junction that can be reached from outside when nothing is flooded.
-		const doors = hospitals.map((h) => {
-			let best = Infinity;
-			let door = null;
-			for (const key of dry) {
-				const j = where.get(key);
-				const d = Math.hypot((j.lon - h.lon) * Math.cos((h.lat * Math.PI) / 180), j.lat - h.lat);
-				if (d < best) [best, door] = [d, key];
-			}
-			return { name: h.name, door };
-		});
+		const access = roadAccess(arcs, level, exits);
+		const doors = hospitalDoors(hospitals, where, access(-Infinity).driveIn);
 		const table = readFileSync(join(packDir, 'sea-level.csv'), 'utf8').trim().split('\n').slice(1).map((line) => line.split(','));
 		const quantiles = Object.keys(manifest.sea_level.quantiles);
 		const cases = table.flatMap(([scenario, year, ...values]) => values.map((mm, i) => ({ scenario, year: +year, quantile: quantiles[i], riseM: +mm / 1000 })));
-		const evaluate = (c) => {
-			const water = Math.round((manifest.mean_sea_level.value_m + c.riseM) * 1000) / 10;
-			const reached = reachedFromOutside(water);
-			return { ...c, waterM: +(water / 100).toFixed(3), closedStreets: closes.filter((limit) => limit <= water).length, cutOff: doors.filter((d) => !reached.has(d.door)).map((d) => d.name) };
+		const evaluate = (c, datumShiftM = 0) => {
+			const water = Math.round((manifest.mean_sea_level.value_m + c.riseM + datumShiftM) * 1000) / 10;
+			const { driveIn, driveOut, closedStreets } = access(water);
+			const cut = (reached) => doors.filter(({ door }) => !reached.has(door.key)).map((d) => d.name);
+			return { ...c, waterM: +(water / 100).toFixed(3), closedStreets, cutOff: cut(driveIn), cutOffOut: cut(driveOut) };
 		};
-		cases.sort((a, b) => a.riseM - b.riseM);
-		const pick = (scenario, year, quantile) => evaluate(cases.find((c) => c.scenario === scenario && c.year === year && c.quantile === quantile));
-		const upTo2100 = cases.filter((c) => c.year <= 2100);
+		const byRise = cases.sort((a, b) => a.riseM - b.riseM).map((c) => evaluate(c));
+		const pick = (scenario, year, quantile) => {
+			const row = byRise.find((c) => c.scenario === scenario && c.year === year && c.quantile === quantile);
+			expect(row, `missing ${scenario} ${year} ${quantile}`);
+			return row;
+		};
+		const highestTo2100 = byRise.filter((c) => c.year <= 2100).at(-1);
 		results.access = [
 			evaluate({ scenario: 'none', year: 2005, quantile: 'baseline', riseM: 0 }),
-			evaluate(cases[0]),
+			byRise[0],
 			pick('ssp245', 2100, 'p50'),
 			pick('ssp585', 2100, 'p50'),
-			evaluate(upTo2100.at(-1)),
-			evaluate(cases.at(-1))
+			highestTo2100,
+			byRise.at(-1)
 		];
 		for (const row of results.access) console.log('      ', JSON.stringify(row));
-		const firstCut = cases.find((c) => evaluate(c).cutOff.length);
 		const [low, high] = [results.access[1], results.access.at(-1)];
 		expect(high.cutOff.length > low.cutOff.length, 'no hospital loses access');
-		return { exits: exits.length, lowest: low.cutOff, highest: high.cutOff, lowestRiseThatCutsOne: firstCut, earliestYear: Math.min(...cases.filter((c) => evaluate(c).cutOff.length).map((c) => c.year)) };
+		const firstIn = byRise.find((c) => c.cutOff.length);
+		const firstOut = byRise.find((c) => c.cutOffOut.length);
+		const datumUncertaintyM = manifest.mean_sea_level.navd88_to_egm2008_uncertainty_m;
+		const doorsAt = (row) => {
+			const { driveIn, driveOut } = access(Math.round(row.waterM * 1000) / 10);
+			const describe = ({ key, distance }) => ({ key, distanceM: Math.round(distance), driveIn: driveIn.has(key), driveOut: driveOut.has(key) });
+			return doors.filter((d) => row.cutOffOut.includes(d.name)).map(({ name, door, alternate }) => ({
+				name, door: describe(door), alternate: alternate && describe(alternate)
+			}));
+		};
+		return {
+			exits: exits.length, lowest: low.cutOff, highest: high.cutOff,
+			lowestRiseThatCutsOne: firstIn,
+			earliestYear: Math.min(...byRise.filter((c) => c.cutOff.length).map((c) => c.year)),
+			lowestRiseThatCutsOneOut: firstOut ?? null,
+			doorsAtFirstCutOut: firstOut ? doorsAt(firstOut) : [],
+			marginAbove2100M: +(firstIn.riseM - highestTo2100.riseM).toFixed(3),
+			datumUncertaintyM, elevationMeanAbsoluteErrorM: manifest.elevation.error.mean_absolute_m,
+			highestTo2100PlusDatumUncertainty: evaluate(highestTo2100, datumUncertaintyM)
+		};
 	});
 
 	console.log('\n' + JSON.stringify({ node: results.node, packages: results.packages, memory: results.memory, timings: results.timings }, null, '\t'));

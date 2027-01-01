@@ -185,7 +185,11 @@ A practical ML niche is a small (<20 MB) network you train yourself for super-re
 
 - MCE, EMGC, OSCAR and konrad licences and repos; GREB code licence; official DICE GAMS licence.
 - MESMER calibrated-bundle sizes; LUCIE and NeuralGCM weight sizes; the ACE2 parameter count (secondary source only).
-- HITRAN redistribution terms; DeltaDTM licence on the repository page itself (confirmed only via the data paper).
+- HITRAN redistribution terms.
 - NEX-GDDP and Pangeo CMIP6 browser/CORS access; the Atlas repo licence.
 - Current Pyodide bundle sizes and whether `fair` installs cleanly under it.
 - `gh api` was blocked for external repositories, so licences marked ✔ for repos come from GitHub search metadata rather than LICENSE files.
+
+The [Charleston pack manifest](../../packs/coast-charleston/manifest.json) records
+the checks of DeltaDTM v1.1.1 on 1 January 2027. The download page, the repository
+record and the dataset README all state CC BY 4.0.

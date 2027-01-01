@@ -139,6 +139,8 @@ test('the bundle opens in the engine, its heights are the pack\'s, and two hospi
 	const rows = (statement: string) => JSON.parse(db.execute(statement, '{}') as string).rows;
 	expect(rows('MATCH (n) RETURN count(n) AS n')[0].n).toBe(report.nodes);
 	expect(rows('MATCH ()-[r]->() RETURN count(r) AS n')[0].n).toBe(report.relationships);
+	expect(rows("MATCH ()-[s:SEGMENT]->() WHERE 'is_under_construction' IN s.roadFlags RETURN count(s) AS n")[0].n).toBe(0);
+	expect(rows('MATCH (j:Junction) WHERE NOT (j)-[:SEGMENT]-() RETURN count(j) AS n')[0].n).toBe(0);
 	expect(rows('MATCH ()-[s:SEGMENT]->() WHERE s.sampleCm IS NULL AND s.unsampled IS NULL RETURN count(s) AS n')[0].n).toBe(0);
 
 	const elevation = await grid('elevation');
