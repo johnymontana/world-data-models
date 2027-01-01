@@ -123,6 +123,7 @@ fn end_of_century_warming_is_consistent_with_ar6() {
             p50 > low && p50 < high,
             "{scenario}: median {p50:.2} outside AR6 range [{low}, {high}]"
         );
+        // tolerance fair/ar6-warming: 0.6
         assert!(
             (p50 - best).abs() < 0.6,
             "{scenario}: median {p50:.2} far from AR6 best estimate {best}"
@@ -142,6 +143,7 @@ fn end_of_century_warming_is_consistent_with_ar6() {
         (1850, 1900),
     );
     println!("1995-2014   {p50:.2} [{p05:.2}, {p95:.2}]      0.85 [0.67, 0.98]");
+    // tolerance fair/ar6-warming: 0.1
     assert!((p50 - 0.85).abs() < 0.1 && p05 > 0.55 && p95 < 1.1);
 }
 
@@ -233,6 +235,7 @@ fn full_ensemble_matches_reference() {
             errors.compare("warming percentiles", name, &got, &want);
         }
     }
+    // tolerance fair/full-ensemble: 1e-10
     let limit = 1e-10;
     let mut limits: Vec<(&str, f64)> = [
         "temperature",

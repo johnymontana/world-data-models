@@ -38,6 +38,8 @@ cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
 cargo build --locked --workspace --release --target wasm32-unknown-unknown
 
+node validation/check.mjs     # every model's validation record, every pack's files
+
 # knowledge/ (.venv: Python with the relate-db wheel, see knowledge/README.md)
 node pipeline/knowledge/validate.mjs
 node --test knowledge/test/*.test.mjs pipeline/knowledge/test/*.test.mjs
@@ -79,6 +81,9 @@ npm run spike:globe-field
 3. **Models are validated against a reference** before they are shown: golden
    files from the reference implementation, or published numbers, with the
    tolerance stated in the test. Never loosen a tolerance to make a test pass.
+   Each model has a record of this that CI checks
+   ([validation/README.md](validation/README.md)); the steps for a new one are in
+   [docs/features/adding-a-model.md](docs/features/adding-a-model.md).
 4. **The app loads everything from its own origin** at run time, except data
    sources listed as live-readable in [docs/spikes/05-live-data.md](docs/spikes/05-live-data.md),
    within each service's terms.

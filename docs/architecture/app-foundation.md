@@ -233,6 +233,11 @@ in [data-licences.md](../features/data-licences.md): run
    `models/fair/` is the pattern.
 4. Ensemble statistics are in `src/lib/models/percentiles`.
 
+The whole route, from the issue to the docs, is in
+[Adding a model](../features/adding-a-model.md). CI refuses a crate or a directory
+under `src/lib/models/` without a validation record:
+[validation/README.md](../../validation/README.md).
+
 ## Charts: `src/lib/charts`
 
 `PlumeChart` (median, up to two bands, reference series and assessed ranges; a

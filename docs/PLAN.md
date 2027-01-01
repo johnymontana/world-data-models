@@ -445,7 +445,9 @@ level, who is exposed and which facilities lose road access, with ranges.
 - **Against references.** FaIR against Python FaIR and the RCMIP protocol
   scenarios; ensemble percentiles against published assessed ranges; indices
   against established reference libraries; flood solvers against analytic
-  cases.
+  cases. Each model's reference, tolerances, golden files and tests are recorded
+  in `validation/<family>/validation.json`, which CI checks
+  ([validation/README.md](../validation/README.md)).
 - **Determinism.** Seeded random number generators per ensemble member and our
   own math functions in WebAssembly, so runs repeat across browsers. GPU results
   are labelled approximate.
