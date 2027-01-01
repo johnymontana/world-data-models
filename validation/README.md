@@ -18,6 +18,7 @@ name do that, in the other steps of CI.
 | [`fair/`](fair/README.md) | FaIR | Python FaIR 2.3.0 and 2.2.5, AR6's assessed warming |
 | [`ebm/`](ebm/README.md) | the latitude and the two-layer energy balance model | climlab, SciPy, closed-form solutions, FaIR |
 | `budget/` | carbon budget and Kaya calculators ([feature page](../docs/features/carbon-budget.md)) | AR6 and the Global Carbon Budget, cases worked by hand |
+| [`inundation/`](inundation/README.md) | connected inundation by a still sea | scikit-image, SciPy, PROJ, GeographicLib, cases worked by hand |
 | [`turnover/`](turnover/README.md) | the stock-turnover calculator | SciPy, two closed-form solutions |
 | [`degree-days/`](degree-days/README.md) | the degree-days calculator, and its reader of live temperatures | xclim 1.0.2, cases worked by hand, recorded answers of the service |
 | `pattern-scaling/` | the warming map ([feature page](../docs/features/warming-map.md)) | none yet: the gap is marked |

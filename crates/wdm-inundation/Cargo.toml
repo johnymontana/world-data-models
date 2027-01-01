@@ -1,0 +1,12 @@
+[package]
+name = "wdm-inundation"
+description = "Connected inundation: the lowest still sea level at which the sea reaches each cell of an elevation grid, natively and in WebAssembly"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
