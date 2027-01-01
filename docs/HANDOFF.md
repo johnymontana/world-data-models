@@ -580,16 +580,18 @@ of variables. Ask the owner early about #66 and #96.
 ## spatially-relate
 
 The library behind the spatial work, at `johnymontana/spatially-relate`. Paths here are in that
-repository; main was at `8c6654a`.
+repository. This section was checked against its main at `8c6654a`. Other people's work on parcels moved
+that main several times in the hours after, so read its state yourself: "State" has the latest commit seen.
 
 - **Rules.** Read its `AGENTS.md`, then `CONTRIBUTING.md`, which has the checks. User-facing changes go
   under "Unreleased" in `CHANGELOG.md`, `browser/CHANGELOG.md` or `examples/py/CHANGELOG.md`. Never add
   a version heading or edit a version by hand: on main a new heading requests publication.
 - **Decision records** are in `docs/adr/ADR/`; `docs/adr/README.md` says when one is needed. A new one
-  starts as `proposed`, and only the owner accepts. Number 0099 is the highest on main. Other
-  people's pull requests take numbers too: on 2027-01-01 the parcel work added 0098 and 0099. Look
-  at the open pull requests and branches first, then take the next number above the highest. The records
-  for our work, 0077, 0078, 0080 to 0082 and 0089, are still `proposed` (johnymontana/spatially-relate#320).
+  starts as `proposed`, and only the owner accepts. Other people's pull requests take numbers too: on
+  2027-01-01 the parcel work added 0098 to 0100, and 0100 was the highest on main when this was written.
+  Look at the open pull requests and branches first, then take the next number above the highest. The
+  records for our work, 0077, 0078, 0080 to 0082 and 0089, are still `proposed`
+  (johnymontana/spatially-relate#320).
 - **CI.** Two macOS jobs can queue for hours (johnymontana/spatially-relate#315). They do not block a
   merge when the Linux, browser and end-to-end jobs pass. An npm release does wait.
 - **Our work** is in the three "Climate lab" milestones, for Phase 1, Phase 2, and Phases 3 and 4. Each
