@@ -18,13 +18,19 @@ pub struct Table {
 
 impl Table {
     /// Parse CSV text. Fields may be wrapped in double quotes; blank lines
-    /// are skipped. Every row must have as many fields as the header.
+    /// are skipped. Every row must have as many fields as the header, and no
+    /// two columns may have the same name.
     pub fn parse(text: &str) -> Result<Self, Error> {
         let mut lines = text
             .lines()
             .map(|l| l.trim_end_matches('\r'))
             .filter(|l| !l.is_empty());
         let header = split_line(lines.next().ok_or_else(|| Error::new("empty table"))?);
+        for (c, name) in header.iter().enumerate() {
+            if header[..c].contains(name) {
+                return Err(Error::new(format!("duplicate column {name:?}")));
+            }
+        }
         let mut rows = Vec::new();
         for (number, line) in lines.enumerate() {
             let cells = split_line(line);
@@ -90,5 +96,6 @@ mod tests {
         assert!(number(&t.rows[0][2]).unwrap().is_nan());
         assert_eq!(number("0.1").unwrap(), 0.1);
         assert!(Table::parse("a,b\n1\n").is_err());
+        assert!(Table::parse("a,b,a\n1,2,3\n").is_err());
     }
 }
