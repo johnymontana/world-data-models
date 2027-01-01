@@ -25,7 +25,13 @@
           "licence": {
             "spdx": "LicenseRef-IPCC",
             "text_found": "© 2021 Intergovernmental Panel on Climate Change. Electronic copies of this report are available from the IPCC website www.ipcc.ch",
-            "note": "No open licence is stated in the report. The IPCC's copyright page could not be read when this was built (it asks for a browser check). The pack holds only numbers, as facts, with their citation: no text, table layout or figure is copied."
+            "text_found_in": {
+              "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_FrontMatter.pdf",
+              "retrieved": "2027-01-01",
+              "upstream_sha256": "e564ba9b82f9661a955e30108be2b66f19e2b2d2bcafe541147f3aa3016809e6",
+              "where": "Front Matter of the full report, imprint page"
+            },
+            "note": "The PDF the numbers come from has no copyright notice; the one quoted is the full report's. No open licence is stated in either. The IPCC's copyright page could not be read when this was built (it asks for a browser check). The pack holds only numbers, as facts, with their citation: no text, table layout or figure is copied."
           },
           "attribution": "IPCC, 2021: Summary for Policymakers. In: Climate Change 2021: The Physical Science Basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change [Masson-Delmotte, V., et al. (eds.)]. Cambridge University Press, pp. 3-32, https://doi.org/10.1017/9781009157896.001"
         },

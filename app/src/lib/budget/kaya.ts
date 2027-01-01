@@ -30,6 +30,13 @@ export const factorsOf = ({ population, gdp, energy, co2 }: CompleteYear): Facto
 	carbonIntensity: (co2 * 1e12) / energy
 });
 
+/**
+ * Years whose CO2 per energy is above that of any coal. Burning fuel cannot do
+ * that: the CO2 and the energy, which come from different sources, then do not
+ * cover the same things.
+ */
+export const beyondCoal = (rows: readonly CompleteYear[], highestCoal: number): number[] => rows.filter((r) => factorsOf(r).carbonIntensity > highestCoal).map((r) => r.year);
+
 /** Emissions in Mt from the four factors. */
 export const co2Of = (f: Factors): number => (f.population * f.affluence * f.energyIntensity * f.carbonIntensity) / 1e12;
 
@@ -72,12 +79,19 @@ export function growthBetween(before: CompleteYear, after: CompleteYear): Factor
 	return Object.fromEntries(FACTORS.map((f) => [f, (b[f] / a[f]) ** (1 / n) - 1])) as Factors;
 }
 
+/** The fastest growth or decline a factor may be given, in percent a year. Every country's past averages are well inside. */
+export const MAX_RATE = 20;
+
+/** Whether a typed rate, in percent a year, can be projected. An empty field cannot. */
+export const isRate = (percent: number | null | undefined): percent is number => typeof percent === 'number' && Math.abs(percent) <= MAX_RATE;
+
 /** Growth of emissions when each factor grows at its own rate: Π(1 + g) − 1. */
 export const combinedGrowth = (growth: Factors): number => FACTORS.reduce((product, f) => product * (1 + growth[f]), 1) - 1;
 
 /** Emissions from `base` onwards at constant growth rates, one value a year, the base year first. */
 export function project(base: { year: number; co2: number }, growth: Factors, to: number): { years: number[]; values: number[] } {
 	const step = 1 + combinedGrowth(growth);
+	if (!FACTORS.every((f) => growth[f] > -1) || !Number.isFinite(step)) throw new Error('a factor cannot shrink by 100 % or more a year');
 	const years = Array.from({ length: to - base.year + 1 }, (_, i) => base.year + i);
 	return { years, values: years.map((_, i) => base.co2 * step ** i) };
 }

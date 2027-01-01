@@ -4,9 +4,10 @@
 	import BudgetChoice from '../../lib/budget/BudgetChoice.svelte';
 	import { cumulative, emittedBetween, exceededIn, fairEdits, memberPeaks, nonCo2Species, pathway, remainingBudget, RESIDUAL, runsOutAt, sum, tcrePeak, warmingFrom, type Shape } from '../../lib/budget/budget';
 	import { choice } from '../../lib/budget/choice.svelte';
+	import { latest } from '../../lib/budget/latest';
 	import { LIMITS, loadBudgetData, type BudgetData } from '../../lib/budget/packs';
 	import { fixed, PlumeChart, REFERENCE, SeriesChart, seriesColour } from '../../lib/charts';
-	import { bandAt, fairService, isAbort, periodSummary, valueAt, type FairInfo, type FairRun, type SeriesId } from '../../lib/models/fair';
+	import { bandAt, fairService, periodSummary, valueAt, type FairInfo, type FairRun, type SeriesId } from '../../lib/models/fair';
 	import { percentilesOf } from '../../lib/models/percentiles';
 
 	/** The sketch and the peak are looked at up to here. */
@@ -17,7 +18,6 @@
 	let loadError = $state('');
 
 	let shape = $state<Shape>('linear');
-	let cutsFrom = $state(2027);
 	let netZero = $state(2050);
 	let scenario = $state('ssp126');
 
@@ -32,8 +32,7 @@
 			.info()
 			.then((i) => (info = i), (err: unknown) => (runError = err instanceof Error ? err.message : String(err)));
 		return () => {
-			clearTimeout(timer);
-			abort?.abort();
+			runs.stop();
 		};
 	});
 
@@ -41,6 +40,8 @@
 	const last = $derived(data?.history.at(-1));
 	/** Budgets are carried to the start of this year: the first without emissions in the pack. */
 	const from = $derived((last?.year ?? 2026) + 1);
+	/** Starts at the first year the pack leaves open, whichever that is; the slider overrides it. */
+	let cutsFrom = $derived(from);
 	const spent = $derived(data ? emittedBetween(data.history, data.budgets.ar6.from, from - 1) : 0);
 	const left = $derived(data ? remainingBudget(data.budgets.ar6, choice.limit, choice.likelihood, data.history, from) : 0);
 	const updated = $derived(data ? remainingBudget(data.budgets.update, choice.limit, choice.likelihood, data.history, from) : 0);
@@ -92,10 +93,22 @@
 	let run = $state.raw<FairRun | null>(null);
 	let status = $state<'idle' | 'running' | 'ready' | 'failed'>('idle');
 	let runError = $state('');
-	let timer: ReturnType<typeof setTimeout> | undefined;
-	let abort: AbortController | undefined;
 	/** What `run` was made from, so its labels never describe a newer sketch. */
 	let ran = $state.raw<{ netZero: number; peak: number[]; peaks: Float64Array } | null>(null);
+	/** Waits for the slider to rest, and drops the run of an older sketch the moment the sketch changes. */
+	const runs = latest<{ result: FairRun; netZero: number }>(200, {
+		done: ({ result, netZero }) => {
+			const peaks = memberPeaks(result.series.warming!.members!, result.years, from, HORIZON);
+			ran = { netZero, peaks, peak: percentilesOf(peaks, PERCENTILES) };
+			run = result;
+			runError = '';
+			status = 'ready';
+		},
+		failed: (err) => {
+			runError = err instanceof Error ? err.message : String(err);
+			status = 'failed';
+		}
+	});
 
 	const otherForcing = $derived<SeriesId | null>(info ? `speciesForcing:${nonCo2Species(info.species).join('+')}` : null);
 
@@ -111,23 +124,7 @@
 		};
 		const sketched = netZero;
 		status = 'running';
-		clearTimeout(timer);
-		// Wait for the slider to rest.
-		timer = setTimeout(async () => {
-			abort = new AbortController();
-			try {
-				const result = await fairService().run(request, { supersede: 'carbon-budget', signal: abort.signal });
-				const peaks = memberPeaks(result.series.warming!.members!, result.years, from, HORIZON);
-				ran = { netZero: sketched, peaks, peak: percentilesOf(peaks, PERCENTILES) };
-				run = result;
-				runError = '';
-				status = 'ready';
-			} catch (err) {
-				if (isAbort(err)) return;
-				runError = err instanceof Error ? err.message : String(err);
-				status = 'failed';
-			}
-		}, 200);
+		runs.start(async (signal) => ({ result: await fairService().run(request, { supersede: 'carbon-budget', signal }), netZero: sketched }));
 	});
 
 	const fairNow = $derived(run && now ? periodSummary(run, 'warming', now.year, now.year) : null);
@@ -166,19 +163,21 @@
 			<p>
 				The IPCC’s Sixth Assessment Report (AR6) put the budget at <span data-testid="assessed">{gt(assessed)}</span> GtCO₂ from the start
 				of {data.budgets.ar6.from}. Since then the world has emitted <span data-testid="spent">{gt(spent)}</span> GtCO₂ from fossil fuels,
-				industry and land use. That includes {gt1(last.total)} GtCO₂ for {last.year}, which is a projection.
+				industry and land use. That includes {gt1(last.total)} GtCO₂ for {last.year}{last.projected ? ', which is a projection' : ''}.
 			</p>
 			<p>
-				<strong>The budget has also been revised down.</strong> The <i>Indicators of Global Climate Change 2025</i> repeats the AR6 method
-				with newer data. Less the emissions of {last.year}, it leaves
-				<strong><span data-testid="updated">{gt(updated)}</span> GtCO₂</strong>{#if updatedOutAt !== null}, which runs out in {year(updatedOutAt)}{/if}.
-				Besides emissions, its authors name two main reasons: cleaner air removes more of the cooling by aerosols than AR6 assumed, and recent years were
-				warmer.
+				<strong data-testid="revision">{updated < left ? 'A newer estimate is lower.' : 'For this choice, a newer estimate is higher.'}</strong> The
+				<i>Indicators of Global Climate Change 2025</i> repeats the AR6 method with newer data. Less emissions since the start of {data.budgets.update.from}, it
+				leaves <strong><span data-testid="updated">{gt(updated)}</span> GtCO₂</strong>{#if updatedOutAt !== null}, which runs out in {year(updatedOutAt)}{/if}.
+				At 50 % likelihood it is below AR6 for every limit. Besides emissions, its authors name two main reasons: cleaner air removes more of the cooling
+				by aerosols than AR6 assumed, and recent years were warmer. The likelihoods are not quite the same thing: the update’s covers only how strongly
+				warming follows CO₂, while AR6’s also covers feedbacks such as thawing permafrost. Leaving those out narrows the spread, which can raise the budget at high
+				likelihoods.
 			</p>
 
 			<div class="scroll">
 				<table data-testid="budget-table">
-					<caption>GtCO₂ left from the start of {from}: AR6 less emissions since, and the 2025 update less emissions since. Negative is overspent.</caption>
+					<caption>GtCO₂ left from the start of {from}: AR6 less emissions since, and the 2025 update less emissions since. Negative is overspent. AR6’s likelihood covers more than the update’s.</caption>
 					<thead>
 						<tr>
 							<th scope="col">Limit</th>
@@ -201,19 +200,36 @@
 					</tbody>
 				</table>
 			</div>
-			<p class="hint">
-				For comparison, the Global Carbon Budget 2026 averages the two assessments for a 50 % likelihood, from the start of {data.budgets.gcb.from}:
-				{#each LIMITS as limit, i (limit)}{i > 0 ? ', ' : ''}{gt(data.budgets.gcb.average[limit])} GtCO₂ for {limit} °C{/each}. Its own AR6 figures
-				are about 5 GtCO₂ higher than the table’s, because it takes off the CO₂ that cement absorbs, and rounds.
-			</p>
+			{#if data.budgets.gcb.from === from}
+				<p class="hint">
+					For comparison, the Global Carbon Budget 2026 averages the two assessments for a 50 % likelihood, from the start of {data.budgets.gcb.from}:
+					{#each LIMITS as limit, i (limit)}{i > 0 ? ', ' : ''}{gt(data.budgets.gcb.average[limit])} GtCO₂ for {limit} °C{/each}. Its own AR6 figures
+					are about 5 GtCO₂ higher than the table’s, because it takes off the CO₂ that cement absorbs, and rounds.
+				</p>
+			{/if}
 
 			<h3>How sure is this?</h3>
 			<p>
-				Not very. The likelihood covers only how strongly the climate responds to CO₂, and feedbacks such as thawing permafrost. AR6 lists these separately, each in GtCO₂ either way:
-				{data.budgets.uncertainties.non_co2_mitigation} or more for how far methane and other emissions are cut,
-				{data.budgets.uncertainties.zero_emissions_commitment} for warming after net zero, and {data.budgets.uncertainties.historical_warming} for how
-				much it has warmed so far, of which part is already in the likelihood. Each of these is more than what is left for 1.5 °C at 50 %. The
-				budgets assume strong cuts in the other gases; without them less CO₂ is left.
+				Not very. AR6’s likelihood covers how strongly warming follows CO₂ (the TCRE, below) and feedbacks that models often lack, such as thawing
+				permafrost. AR6 names these further uncertainties, each in GtCO₂ either way:
+			</p>
+			<ul data-testid="uncertainties">
+				<li>
+					<strong>Partly covered by the likelihood:</strong> how much it has warmed so far (±{data.budgets.uncertainties.historical_warming}), and how much
+					methane, aerosols and everything else but CO₂ push and warm (±{data.budgets.uncertainties.non_co2_forcing_and_response}).
+				</li>
+				<li>
+					<strong>Not covered:</strong> warming after net zero (±{data.budgets.uncertainties.zero_emissions_commitment}), and emissions since 2015
+					(±{data.budgets.uncertainties.recent_emissions}).
+				</li>
+				<li>
+					<strong>A choice still to be made:</strong> how far the other gases are cut. That moves the budget by {data.budgets.uncertainties.non_co2_mitigation} or
+					more. The budgets assume strong cuts; without them less CO₂ is left.
+				</li>
+			</ul>
+			<p>
+				The 2025 update’s likelihood covers the TCRE alone. Its authors leave out warming after net zero and the uncertain response to other emissions, and count
+				feedbacks at their middle estimate only.
 			</p>
 		</section>
 

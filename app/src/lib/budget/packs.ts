@@ -136,8 +136,11 @@ export async function loadBudgetData(manifest: ManifestUrl): Promise<BudgetData>
 	return { budgets: parseBudgets(budgets), history: parseGlobal(history), warming: parseWarming(warming) };
 }
 
-export async function loadCountries(manifest: ManifestUrl): Promise<Country[]> {
+/** g CO2 per MJ of the coal that gives off the most. */
+export const parseHighestCoal = (text: string): number => Math.max(...parseCsv(text).map((r) => number(r.g_co2_per_mj)));
+
+export async function loadCountries(manifest: ManifestUrl): Promise<{ countries: Country[]; highestCoal: number }> {
 	const pack = await VerifiedPack.open(manifest('emissions-history'));
-	const [table, names] = await Promise.all([pack.text('countries.csv'), pack.text('names.csv')]);
-	return parseCountries(table, names);
+	const [table, names, coal] = await Promise.all([pack.text('countries.csv'), pack.text('names.csv'), pack.text('coal.csv')]);
+	return { countries: parseCountries(table, names), highestCoal: parseHighestCoal(coal) };
 }

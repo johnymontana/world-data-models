@@ -10,18 +10,21 @@ ar6-budgets: remaining carbon budgets and the TCRE, transcribed by hand below
 from the reports that assess them. The script fetches each report and refuses
 to write the pack if a transcribed row is not in it.
 
-emissions-history: three trimmed tables.
+emissions-history: four trimmed tables.
   global.csv     world CO2 from fossil fuels and land use, 1850-2025, with the
                  projection for 2026 marked as one
   warming.csv    human-induced warming, 1850-2025
   countries.csv  the Kaya inputs, 1980-2025, by ISO 3166-1 alpha-3 code
+  coal.csv       CO2 per unit of heat for each type of coal, the yardstick for
+                 CO2 per energy that burning fuel cannot explain
 
 Energy comes straight from the U.S. EIA, not from the Our World in Data table
 that has the other columns: that column is largely the Energy Institute's, whose
 terms could not be read (HTTP 403) and so cannot be recorded as redistributable.
 
-Every source is pinned by SHA-256. EIA replaces its file when it updates, so a
-later rebuild stops with a message; check the new data, then update the pin.
+Every source is pinned by SHA-256. EIA and Our World in Data replace theirs when
+they update, so a later rebuild stops with a message; check the new data, then
+update the pin.
 """
 
 from __future__ import annotations
@@ -44,11 +47,16 @@ CC_BY = {"spdx": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.
 
 SOURCES = {
     "spm.pdf": ("https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_SPM.pdf", "37c9fa760757524c8d69630a89cecab9ebcacb66786970a3439da0619875e446"),
+    # The report's imprint page. The SPM's own PDF has no copyright notice.
+    "frontmatter.pdf": ("https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_FrontMatter.pdf", "e564ba9b82f9661a955e30108be2b66f19e2b2d2bcafe541147f3aa3016809e6"),
     "igcc-table8.xlsx": ("https://essd.copernicus.org/articles/18/3889/2026/essd-18-3889-2026-t08.xlsx", "4046cb9953b6e76be6147178438f361b84d59901860a8573ed6687c89a2fd5f9"),
     "gcb2026.pdf": ("https://essd.copernicus.org/preprints/essd-2026-895/essd-2026-895.pdf", "7c031e2616d5e9e0884c1364320cbaa7cb480a2bf15a07e0124b4f7dd9b9f76e"),
     "igcc-data.zip": ("https://zenodo.org/api/records/20499280/files/ClimateIndicator/data-v2026.06.02.zip/content", "395f155c5bbb8bbdd0fc0efca0780ffde9a4616b5e75457a2a9e28faae46eb71"),
     "owid-co2-data.csv": ("https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv", "300fb68fe6b0d514ed7f5cf773df77d7e24a495438d84b76e2f39eba1584a0f7"),
     "eia-intl.zip": ("https://www.eia.gov/opendata/bulk/INTL.zip", "cad34382f994e332b1d9ee49c0a64c014ddf794ed43b9ff78260e7267095595a"),
+    "eia-coefficients.html": ("https://www.eia.gov/environment/emissions/co2_vol_mass.php", "088e4ab740a45c83b533b64ee60bbd6fb5dce4a238fa25a92343019e6ba263a2"),
+    # Names the sources of the population column and their licences.
+    "owid-population.json": ("https://api.ourworldindata.org/v1/indicators/953899.metadata.json", "5bb96b71605f63f3225f69e34f504a0e7705f2e84c24f06d9a02db7d91484cac"),
 }
 
 IPCC_CITATION = (
@@ -57,6 +65,8 @@ IPCC_CITATION = (
     "(eds.)]. Cambridge University Press, pp. 3-32, https://doi.org/10.1017/9781009157896.001"
 )
 IGCC_CITATION = "Forster, P. M., et al. (2026): Indicators of Global Climate Change 2025. Earth Syst. Sci. Data, 18, 3889, https://essd.copernicus.org/articles/18/3889/2026/"
+UN_CITATION = "United Nations, Department of Economic and Social Affairs, Population Division (2024). World Population Prospects 2024, Online Edition."
+IPCC_NOTICE = "© 2021 Intergovernmental Panel on Climate Change. Electronic copies of this report are available from the IPCC website www.ipcc.ch"
 GCB_CITATION = "Friedlingstein, P., et al. (2026): Global Carbon Budget 2026. Earth Syst. Sci. Data Discuss. [preprint], https://doi.org/10.5194/essd-2026-895"
 
 # ---- transcriptions -------------------------------------------------------
@@ -162,6 +172,9 @@ def check_transcriptions(cache: Path) -> None:
         need(phrase in spm, f"AR6 SPM: not found: {phrase}")
     need(bool(re.search(r"0\.27°C.{0,40}0\.63°C.{0,120}0\.45°C", spm)), "AR6 SPM D.1.1: TCRE does not match")
 
+    need("Intergovernmental Panel on Climate Change. Electronic copies" not in spm, "AR6 SPM: it now has a copyright notice of its own; cite that one")
+    need(IPCC_NOTICE in pdf_text(fetch(cache, "frontmatter.pdf")), "AR6 front matter: the copyright notice is not the one quoted")
+
     table = xlsx_rows(fetch(cache, "igcc-table8.xlsx"))
     head = next(r for r in table if r and r[0].startswith("Avoidance probability"))
     columns = [next(i for i, c in enumerate(head) if re.fullmatch(rf"{p}\W*%", c)) for p in LIKELIHOODS]
@@ -173,6 +186,15 @@ def check_transcriptions(cache: Path) -> None:
     for phrase in ("(210, 560, 1060 GtCO2)", "(85, 455, 1005 GtCO2)", "(150, 510, 1035 GtCO2)", "38.2 GtCO2 yr-1"):
         need(phrase in gcb, f"Global Carbon Budget 2026: not found: {phrase}")
     need(bool(re.search(r"5\.1 GtCO2", gcb)) and bool(re.search(r"43\.3", gcb)), "Global Carbon Budget 2026: the 2026 projection does not match")
+
+
+def check_population_licence(cache: Path) -> None:
+    """The population column is the UN's from 1950 on, under the licence the manifest records."""
+    about = json.loads(fetch(cache, "owid-population.json").read_text(encoding="utf-8"))
+    for phrase in ("1950–2023: population records from the United Nations World Population Prospects (2024 revision)", "2024-2100: Projections based on medium variant"):
+        need(phrase in about["descriptionProcessing"], f"population: not found: {phrase}")
+    un = [o for o in about["origins"] if o["producer"] == "United Nations"]
+    need(bool(un) and all(o["license"]["name"] == "CC BY 3.0 IGO" and o["citationFull"] == UN_CITATION for o in un), "population: the UN licence or citation has changed")
 
 
 # ---- emissions history ----------------------------------------------------
@@ -205,6 +227,20 @@ def eia_energy(cache: Path) -> dict[str, dict[int, float]]:
                 # "--" is not available; a zero is a country that did not exist yet.
                 energy[match[1].decode()] = {int(y): float(v) for y, v in data if not isinstance(v, str) and v > 0}
     return energy
+
+
+def coal_factors(cache: Path) -> list[list]:
+    """EIA's CO2 coefficients for coal: kg per million Btu as published, and g per MJ (1 Btu = 1055.05585262 J)."""
+    page = fetch(cache, "eia-coefficients.html").read_text(encoding="utf-8", errors="replace")
+    need(bool(re.search(r"Kilograms\s+CO.{0,200}Per Million Btu", re.sub(r"<[^>]+>|\s+", " ", page))), "EIA coefficients: unexpected columns")
+    rows = []
+    for coal in ("Anthracite", "Bituminous", "Subbituminous", "Lignite"):
+        cells = re.search(rf"<td>{coal}</td>(.*?)</tr>", page, re.S)
+        need(cells is not None, f"EIA coefficients: no row for {coal}")
+        pounds, kilograms = map(float, re.findall(r"<td>([\d.]+)</td>", cells[1])[-2:])
+        need(abs(pounds * 0.45359237 - kilograms) < 0.01, f"EIA coefficients: the {coal} row does not agree with itself")
+        rows.append([coal.lower(), f"{kilograms:.2f}", f"{kilograms * 1000 / 1055.05585262:.1f}"])
+    return rows
 
 
 def emissions_history(cache: Path) -> dict[str, bytes]:
@@ -272,6 +308,7 @@ def emissions_history(cache: Path) -> dict[str, bytes]:
         "warming.csv": table(["year", "gillett_degc", "ribes_degc", "walsh_degc", "mean_degc"], warming_rows),
         "countries.csv": table(["code", "year", "population", "gdp_million", "energy_tj", "co2_mt", "consumption_co2_mt"], country_rows),
         "names.csv": table(["code", "name"], [[c, names[c]] for c in codes]),
+        "coal.csv": table(["coal", "kg_co2_per_mmbtu", "g_co2_per_mj"], coal_factors(cache)),
     }
 
 
@@ -318,8 +355,9 @@ def main() -> None:
                             "where": "Table SPM.2 with its notes, and paragraph D.1.1",
                             "licence": {
                                 "spdx": "LicenseRef-IPCC",
-                                "text_found": "© 2021 Intergovernmental Panel on Climate Change. Electronic copies of this report are available from the IPCC website www.ipcc.ch",
-                                "note": "No open licence is stated in the report. The IPCC's copyright page could not be read when this was built (it asks for a browser check). The pack holds only numbers, as facts, with their citation: no text, table layout or figure is copied.",
+                                "text_found": IPCC_NOTICE,
+                                "text_found_in": {**source("frontmatter.pdf"), "where": "Front Matter of the full report, imprint page"},
+                                "note": "The PDF the numbers come from has no copyright notice; the one quoted is the full report's. No open licence is stated in either. The IPCC's copyright page could not be read when this was built (it asks for a browser check). The pack holds only numbers, as facts, with their citation: no text, table layout or figure is copied.",
                             },
                             "attribution": IPCC_CITATION,
                         },
@@ -334,19 +372,21 @@ def main() -> None:
         },
     )
 
+    check_population_licence(args.cache)
     data = emissions_history(args.cache)
     owid = source("owid-co2-data.csv", version="last updated 10 November 2026 (the repository is archived)")
     owid_licence = {
         **CC_BY,
         "text_found": "All visualizations, data, and code produced by Our World in Data are completely open access under the Creative Commons BY license. [...] The data produced by third parties and made available by Our World in Data is subject to the license terms from the original third-party authors.",
-        "third_parties": {
-            "co2, land_use_change_co2, consumption_co2": "Global Carbon Budget 2026: the paper is CC BY 4.0; the data page says the data 'are freely available' and asks for the citation",
-            "gdp": "Maddison Project Database 2023, https://doi.org/10.34894/INZBF2: CC BY 4.0 on DataverseNL",
-            "population": "Our World in Data, 'based on various sources'; the terms of those sources were not checked one by one",
-        },
     }
+    gcb_terms = "Global Carbon Budget 2026: the paper is CC BY 4.0; the data page says the data 'are freely available' and asks for the citation"
     owid_attribution = f"{GCB_CITATION} – with major processing by Our World in Data, https://github.com/owid/co2-data"
     eia = source("eia-intl.zip", version="INTL.44-2-*-TJ.A, total energy consumption, last updated 2026-03-11")
+    eia_licence = {
+        "spdx": "LicenseRef-US-public-domain",
+        "url": "https://www.eia.gov/about/copyrights_reuse.php",
+        "text_found": "U.S. government publications are in the public domain and are not subject to copyright protection. You may use and/or distribute any of our data, files, databases, reports, graphs, charts, and other information products that are on our website",
+    }
     write_pack(
         args.out / "emissions-history",
         {"pack": "emissions-history", "format": 1, "description": "World CO2 emissions and human-induced warming since 1850, and the inputs of the Kaya identity by country since 1980."},
@@ -358,7 +398,7 @@ def main() -> None:
                     "description": "GtCO2 a year. Fossil fuels and industry (OWID column co2) and land-use change (land_use_change_co2), divided by 1000. 2026 is the Global Carbon Budget's projection, which also takes off the CO2 absorbed by cement (about 0.7 GtCO2 a year); the earlier years do not.",
                     "source": owid,
                     "sources": {"projection": {**source("gcb2026.pdf", doi="10.5194/essd-2026-895"), "licence": CC_BY}},
-                    "licence": owid_licence,
+                    "licence": {**owid_licence, "third_parties": {"co2, land_use_change_co2": gcb_terms}},
                     "attribution": owid_attribution,
                     "modified": True,
                 },
@@ -378,27 +418,58 @@ def main() -> None:
                 data["countries.csv"],
                 {
                     "title": "Population, GDP, energy and CO2 by country, 1980-2025",
-                    "description": "Keyed by ISO 3166-1 alpha-3; WLD is the world and EU27 the sum of the 27 members. population: people. gdp_million: million international-$ at 2011 prices (OWID column gdp; ends in 2022). energy_tj: total energy consumption in terajoules (EIA). co2_mt: territorial fossil and industrial CO2 in Mt, without land use (OWID column co2); only WLD includes international aviation and shipping. consumption_co2_mt: the same adjusted for trade. Six significant digits. Empty is not available.",
+                    "description": "Keyed by ISO 3166-1 alpha-3; WLD is the world and EU27 the sum of the 27 members. population: people; 2024 and 2025 are UN projections (medium variant). gdp_million: million international-$ at 2011 prices (OWID column gdp; ends in 2022). energy_tj: total energy consumption in terajoules (EIA). co2_mt: territorial fossil and industrial CO2 in Mt, without land use (OWID column co2); only WLD includes international aviation and shipping. consumption_co2_mt: the same adjusted for trade. Six significant digits. Empty is not available.",
                     "source": owid,
                     "sources": {
+                        "population": {
+                            "title": "World Population Prospects 2024, by way of Our World in Data (OWID column population)",
+                            "url": "https://population.un.org/wpp/downloads/",
+                            "licence": {
+                                "spdx": "CC-BY-3.0-IGO",
+                                "url": "https://creativecommons.org/licenses/by/3.0/igo/",
+                                "text_found": "CC BY 3.0 IGO",
+                                "text_found_in": {**source("owid-population.json"), "where": "origins[].license, for every origin whose producer is United Nations"},
+                                "note": "The same file says the column is the UN's from 1950 on; this pack starts in 1980. The licence was read there and not on the UN's own page, which shows no text without a browser.",
+                            },
+                            "attribution": UN_CITATION,
+                        },
+                        "gdp_million": {
+                            "title": "Maddison Project Database 2023, by way of Our World in Data (OWID column gdp)",
+                            "url": "https://doi.org/10.34894/INZBF2",
+                            "doi": "10.34894/INZBF2",
+                            "licence": {**CC_BY, "note": "As stated on DataverseNL."},
+                            "attribution": "Bolt and van Zanden, Maddison Project Database 2023",
+                        },
                         "energy_tj": {
                             **eia,
-                            "licence": {
-                                "spdx": "LicenseRef-US-public-domain",
-                                "url": "https://www.eia.gov/about/copyrights_reuse.php",
-                                "text_found": "U.S. government publications are in the public domain and are not subject to copyright protection. You may use and/or distribute any of our data, files, databases, reports, graphs, charts, and other information products that are on our website",
-                            },
+                            "licence": eia_licence,
                             "attribution": "Source: U.S. Energy Information Administration (March 2026)",
                         }
                     },
-                    "licence": owid_licence,
-                    "attribution": f"{owid_attribution}; Bolt and van Zanden, Maddison Project Database 2023; U.S. Energy Information Administration (March 2026)",
+                    "licence": {
+                        **owid_licence,
+                        "spdx": "CC-BY-4.0 AND CC-BY-3.0-IGO AND LicenseRef-US-public-domain",
+                        "note": "By column. population is CC BY 3.0 IGO and energy_tj public domain: see `sources`. The rest is CC BY 4.0.",
+                        "third_parties": {"co2, consumption_co2": gcb_terms},
+                    },
+                    "attribution": f"{owid_attribution}; {UN_CITATION.rstrip(chr(46))}; Bolt and van Zanden, Maddison Project Database 2023; U.S. Energy Information Administration (March 2026)",
                     "modified": True,
                 },
             ),
             "names.csv": (
                 data["names.csv"],
                 {"title": "Names of the countries in countries.csv", "source": owid, "licence": owid_licence, "attribution": owid_attribution, "modified": True},
+            ),
+            "coal.csv": (
+                data["coal.csv"],
+                {
+                    "title": "CO2 per unit of heat, by type of coal",
+                    "description": "kg_co2_per_mmbtu: kilograms of CO2 per million Btu, as published. g_co2_per_mj: the same in g per MJ, computed here with 1 Btu = 1055.05585262 J.",
+                    "source": source("eia-coefficients.html", version="released 18 September 2024"),
+                    "licence": eia_licence,
+                    "attribution": "Source: U.S. Energy Information Administration, Carbon Dioxide Emissions Coefficients (September 2024), with factors from the U.S. Environmental Protection Agency",
+                    "modified": True,
+                },
             ),
         },
     )

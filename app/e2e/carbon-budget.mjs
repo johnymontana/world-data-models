@@ -2,6 +2,7 @@
 // reader, and the FaIR cross-check against a direct run of the module in Node.
 
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { instantiate } from '../../crates/wdm-fair/js/wdm-fair.mjs';
 
@@ -48,6 +49,10 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 				equal(await shown(page, 'remaining'), ar6 - spent, 0, `${limit} at ${likelihood} %`);
 				equal(await shown(page, 'updated'), update - total(2026), 0, `update, ${limit} at ${likelihood} %`);
 				equal(await shown(page, 'runs-out'), Math.floor(2027 + (ar6 - spent) / total(2026)), 0, 'runs out');
+				// What the page says about the update must hold for the numbers beside it.
+				const claim = await page.getByTestId('revision').textContent();
+				expect((update - total(2026) < ar6 - spent) === /is lower/.test(claim), `${limit} at ${likelihood} %: "${claim}"`);
+				if (likelihood === 50) expect(update - total(2026) < ar6 - spent, `at 50 %, the update is not below AR6 for ${limit}`);
 				compared += 1;
 			}
 		}
@@ -57,6 +62,15 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		await page.getByTestId('limit').selectOption('1.5');
 		await page.getByTestId('likelihood').selectOption('50');
 		return `${compared} combinations; 1.5 °C at 50 %: ${await shown(page, 'remaining')} GtCO2, out in ${await shown(page, 'runs-out')}`;
+	});
+
+	await check('budget-caveats', 'every uncertainty in the notes of Table SPM.2 is listed, as covered by the likelihood or not', async () => {
+		const u = budgets.ar6_uncertainties;
+		const items = await page.getByTestId('uncertainties').getByRole('listitem').allTextContents();
+		const has = (item, ...values) => values.every((v) => items[item].includes(`±${v})`));
+		expect(/^\s*Partly covered/.test(items[0]) && has(0, u.historical_warming, u.non_co2_forcing_and_response), items[0]);
+		expect(/^\s*Not covered/.test(items[1]) && has(1, u.zero_emissions_commitment, u.recent_emissions), items[1]);
+		expect(new RegExp(`by ${u.non_co2_mitigation} or\\s+more`).test(items[2]), items[2]);
 	});
 
 	// ---- FaIR, run here ----
@@ -129,6 +143,56 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const main = await page.locator('main').innerText();
 		expect(!/NaN|undefined|– W m/.test(main), 'a number is missing on the page');
 		return text;
+	});
+
+	await check('budget-overtaken', 'a result for an older sketch that arrives while a newer one is settling is not shown as current', async () => {
+		const context = await newContext();
+		// Answers from the worker can be held back here, so that one arrives at the worst moment.
+		await context.addInitScript(() => {
+			const held = [];
+			window.worker = {
+				hold: false,
+				held,
+				release: () => {
+					window.worker.hold = false;
+					for (const [target, data] of held.splice(0)) target.dispatchEvent(new MessageEvent('message', { data }));
+				}
+			};
+			window.Worker = class extends Worker {
+				constructor(...args) {
+					super(...args);
+					// Added first, so it runs before the app's own listener.
+					this.addEventListener('message', (event) => {
+						if (!window.worker.hold) return;
+						event.stopImmediatePropagation();
+						held.push([this, event.data]);
+					});
+				}
+			};
+		});
+		const slow = await open('carbon-budget', { context });
+		const ready = () => slow.locator('[data-testid=fair-status][data-status=ready]').waitFor({ timeout: 90_000 });
+		const slideTo = (netZero) => {
+			const el = document.querySelector('[data-testid=net-zero]');
+			el.value = String(netZero);
+			el.dispatchEvent(new Event('input', { bubbles: true }));
+		};
+		await ready();
+		await slow.evaluate(() => (window.worker.hold = true));
+		await slow.evaluate(slideTo, 2030);
+		await slow.waitForFunction(() => window.worker.held.length > 0, null, { timeout: 90_000 });
+		await slow.evaluate(slideTo, 2100);
+		const between = await slow.evaluate(async () => {
+			window.worker.release();
+			// Well inside the 200 ms the page waits for the slider to rest.
+			await new Promise((done) => setTimeout(done, 50));
+			return document.querySelector('[data-testid=fair-status]').dataset.status;
+		});
+		expect(between === 'running', `the status is "${between}" when the older result arrives`);
+		await ready();
+		const members = peaks('ssp126', (y) => (total(2026) * (2100 - y)) / 74);
+		equal(await shown(slow, 'fair-peak'), percentile(members, 50), 2, 'FaIR peak of the newer sketch');
+		return `FaIR ${await shown(slow, 'fair-peak')} °C for net zero in 2100`;
 	});
 
 	await check('budget-charts', 'four charts have a text alternative and a data table, and the cumulative table ends at the path total', async () => {
@@ -206,15 +270,61 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		return `${sum.toFixed(1)} GtCO2 over 2027–2050, ${((100 * sum) / left).toFixed(0)} % of ${left.toFixed(0)}; passed in ${y}`;
 	});
 
-	await check('kaya-every-country', 'every country in the pack can be chosen, and none shows a missing number in the table', async () => {
+	await check('kaya-rates', 'a rate that is missing or beyond ±20 % a year is refused with a message, and nothing is projected', async () => {
+		const field = kaya.getByTestId('rate-population');
+		const message = kaya.locator('#bad-rates');
+		for (const bad of ['-250', '-150', '-100', '1000', '1e9', '']) {
+			await field.fill(bad);
+			expect(/from −20 to 20 for Population/.test(await message.textContent()), `"${bad}": ${await message.textContent()}`);
+			expect((await field.getAttribute('aria-invalid')) === 'true', `"${bad}" is not marked invalid`);
+			expect((await kaya.getByTestId('projected-total').count()) === 0, `"${bad}" is projected`);
+		}
+		await field.fill('0.8');
+		await kaya.getByTestId('projected-total').waitFor();
+		expect((await message.textContent()).trim() === '', await message.textContent());
+	});
+
+	await check('kaya-every-country', 'every country in the pack can be chosen, none shows a missing number in the table, and CO2 per energy beyond any coal is flagged', async () => {
+		const coal = Math.max(...table('emissions-history/coal.csv').map((r) => Number(r[2])));
+		let flagged = 0;
+		// An earlier check asked for 2000; ask for 1990 again, which every country then starts from or near.
+		await kaya.getByTestId('country').selectOption('IND');
+		await kaya.getByTestId('first').selectOption('1990');
 		const codes = await kaya.getByTestId('country').locator('option').evaluateAll((options) => options.map((o) => o.value));
 		expect(codes.length === table('emissions-history/names.csv').length, `${codes.length} countries`);
 		for (const code of codes) {
 			await kaya.getByTestId('country').selectOption(code);
 			const text = await kaya.getByTestId('decomposition').innerText();
 			expect(!/NaN|–(?!\d)|Infinity/.test(text), `${code}: ${text}`);
+			const [first, second] = [Number(await kaya.getByTestId('first').inputValue()), Number(await kaya.getByTestId('second').inputValue())];
+			const impossible = rows.some((r) => r[0] === code && r[1] >= first && r[1] <= second && r[3] && r[4] && (Number(r[5]) * 1e6) / Number(r[4]) > coal);
+			expect((await kaya.getByTestId('suspect').count()) === (impossible ? 1 : 0), `${code} ${first}–${second}: the note on CO2 per energy is ${impossible ? 'missing' : 'shown without cause'}`);
+			flagged += impossible ? 1 : 0;
 		}
-		return `${codes.length} countries`;
+		for (const code of ['EST', 'GNQ', 'KWT', 'MNG']) {
+			await kaya.getByTestId('country').selectOption(code);
+			expect((await kaya.getByTestId('suspect').count()) === 1, `${code} is not flagged`);
+		}
+		return `${codes.length} countries, ${flagged} flagged`;
+	});
+
+	await check('budget-next-year', 'a pack with one more year of emissions needs no change to either page', async () => {
+		const context = await newContext();
+		const longer = pack('emissions-history/global.csv').trimEnd() + '\n2027,38,5,estimate\n';
+		const manifest = JSON.parse(pack('emissions-history/manifest.json'));
+		Object.assign(manifest.files.find((f) => f.path === 'global.csv'), { bytes: longer.length, sha256: createHash('sha256').update(longer).digest('hex') });
+		await context.route('**/model-packs/emissions-history/global.csv', (route) => route.fulfill({ contentType: 'text/csv', body: longer }));
+		await context.route('**/model-packs/emissions-history/manifest.json', (route) => route.fulfill({ json: manifest }));
+		const next = await open('carbon-budget', { context });
+		await next.getByTestId('remaining').waitFor({ timeout: 30_000 });
+		const left = 500 - between(2020, 2026) - 43;
+		equal(await shown(next, 'remaining'), left, 0, 'left from 2028');
+		equal(await shown(next, 'updated'), 130 - total(2026) - 43, 0, 'the update, from 2028');
+		expect((await next.getByTestId('cuts-from').inputValue()) === '2028', `cuts start in ${await next.getByTestId('cuts-from').inputValue()}`);
+		await next.locator('[data-testid=fair-status][data-status=ready]').waitFor({ timeout: 90_000 });
+		const nextKaya = await open('kaya', { context });
+		await nextKaya.getByTestId('share').waitFor({ timeout: 30_000 });
+		return `${await shown(next, 'remaining')} GtCO2 from the start of 2028`;
 	});
 
 	await check('budget-tampered', 'a budget file that does not match its checksum is refused, with a message and no numbers', async () => {

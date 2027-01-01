@@ -8,7 +8,8 @@ data in [`packs/ar6-budgets`](../../packs/ar6-budgets/README.md) and
 | --- | --- |
 | `packs.ts` | reading the packs, and their types |
 | `budget.ts` | budget arithmetic, pathways, the TCRE estimate, edits for FaIR, member peaks |
-| `kaya.ts` | factors, LMDI-I, growth rates, projection |
+| `kaya.ts` | factors, LMDI-I, growth rates, projection, years with more CO₂ per energy than coal |
+| `latest.ts` | running the model for the newest sketch only |
 | `choice.svelte.ts`, `BudgetChoice.svelte` | the limit and likelihood, shared by both pages |
 
 ## Choices
@@ -19,7 +20,9 @@ pack. It does not follow the clock: a new year needs a new pack. 2026 is the Glo
 Carbon Budget's projection. AR6 at 50 % leaves 205, 555 and 1055 GtCO₂; the Global
 Carbon Budget's own figures are 210, 560 and 1060, because it takes off uptake by
 cement and rounds. The AR6 method with newer data (Forster et al. 2026) leaves 87,
-457 and 1007.
+457 and 1007. At 83 % the update is above AR6 for 1.7 and 2.0 °C. Its likelihood
+covers the TCRE alone, AR6's also Earth system feedbacks, so the same percentage
+does not mean the same in both; the page says so.
 
 **Pathways** stay at the 2026 level until the cuts start. Linear falls by equal
 steps. Exponential falls by equal percentages to 5 % at the net-zero year, then to
@@ -37,8 +40,21 @@ TCRE gives 1.63 °C (1.53–1.73) and FaIR 1.77 °C (1.51–2.13).
 
 **Kaya.** Additive LMDI-I (Ang 2005). Period bars are decomposed separately, so one
 factor's bars need not add up to its row in the table; the totals do. Default growth
-rates are averages over about the last ten years with complete data. The projection
-starts at the last year of CO₂ data (2025) and covers fossil and industrial CO₂ only.
+rates are averages over about the last ten years with complete data. Typed
+rates must be within ±20 % a year; otherwise a message is shown and nothing is
+projected. The projection starts at the last year of CO₂ data (2025) and covers
+fossil and industrial CO₂ only.
+
+**CO₂ per energy** divides two sources: CO₂ from the Global Carbon Budget, with
+flaring and cement, and energy from the EIA. In 325 of the 6727 complete rows, in 45
+countries, the result is above 98.3 g/MJ, EIA's own figure for anthracite, which
+burning fuel cannot give. The page flags these years. Causes differ. In Equatorial
+Guinea in 1995, 93 % of the CO₂ is flared gas. For Estonia in 2022 the EIA has
+100 PJ and the Our World in Data table 228 PJ. Kuwait's 2171 g/MJ is for 1991 alone,
+with 465 of its 493 Mt listed under oil. The split between the last two factors
+depends on the energy data: for Norway 1990–2022 the effect of CO₂ per energy is
+−4.4 Mt with the EIA's energy and +2.8 Mt with the other table's. These figures were
+computed from the files the pack is built from.
 
 ## Left out
 

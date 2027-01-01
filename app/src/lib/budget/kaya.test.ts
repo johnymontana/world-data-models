@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { co2Of, combinedGrowth, FACTORS, factorsOf, growthBetween, isComplete, lmdi, logMean, periodsWithin, project, recentSpan, type CompleteYear, type Factors } from './kaya';
-import { parseCountries } from './packs';
+import { beyondCoal, co2Of, combinedGrowth, FACTORS, factorsOf, growthBetween, isComplete, isRate, lmdi, logMean, periodsWithin, project, recentSpan, type CompleteYear, type Factors } from './kaya';
+import { parseCountries, parseHighestCoal } from './packs';
 
 const pack = (path: string) => readFileSync(new URL(`../../../../packs/emissions-history/${path}`, import.meta.url), 'utf8');
 const countries = parseCountries(pack('countries.csv'), pack('names.csv'));
@@ -79,4 +79,35 @@ test('growth rates reproduce the change they came from, and multiply', () => {
 	const [a, b] = recentSpan(countries[0]!.rows.filter(isComplete));
 	expect([a.year, b.year]).toEqual([2010, 2022]);
 	expect(project(a, growthBetween(a, b), 2022).values.at(-1)! / b.co2).toBeCloseTo(1, 12);
+});
+
+test('a rate is usable only as a number within ±20 % a year', () => {
+	for (const good of [-20, -0.5, 0, 20]) expect(isRate(good), `${good}`).toBe(true);
+	for (const bad of [-250, -100, -20.1, 20.1, 1000, 1e9, NaN, Infinity, null, undefined]) expect(isRate(bad), `${bad}`).toBe(false);
+	// The defaults must be usable, for every country.
+	for (const { rows, code } of countries) {
+		const growth = growthBetween(...recentSpan(rows.filter(isComplete)));
+		for (const f of FACTORS) expect(isRate(Number((100 * growth[f]).toFixed(2))), `${code} ${f}`).toBe(true);
+	}
+});
+
+test('a factor that would vanish or turn negative is refused, not projected', () => {
+	const rates = (population: number): Factors => ({ population, affluence: 0, energyIntensity: 0, carbonIntensity: 0 });
+	for (const bad of [-1, -1.5, -2.5, NaN]) expect(() => project({ year: 2025, co2: 100 }, rates(bad), 2050), `${bad}`).toThrow(/100 %/);
+	// Two factors below −100 % would multiply to a positive step.
+	expect(() => project({ year: 2025, co2: 100 }, { ...rates(-2.5), affluence: -2.5 }, 2050)).toThrow(/100 %/);
+	expect(project({ year: 2025, co2: 100 }, rates(-0.2), 2050).values.every((v) => v > 0)).toBe(true);
+});
+
+test('years with more CO2 per energy than any coal are found', () => {
+	const coal = parseHighestCoal(pack('coal.csv'));
+	// 103.69 kg of CO2 per million Btu, for anthracite.
+	expect(coal).toBeCloseTo(103.69 / 1.05505585262, 1);
+	// 1e9 MJ and Mt: 99 and 98 g per MJ.
+	expect(beyondCoal([year(2000, 1, 1, 1e12, 99), year(2001, 1, 1, 1e12, 98)], coal)).toEqual([2000]);
+	const of = (code: string) => beyondCoal(countries.find((c) => c.code === code)!.rows.filter(isComplete), coal);
+	expect(of('KWT')).toContain(1991);
+	expect(of('EST')).toContain(2022);
+	expect(of('GNQ')).toContain(1995);
+	for (const code of ['WLD', 'EU27', 'USA', 'CHN', 'IND']) expect(of(code), code).toEqual([]);
 });

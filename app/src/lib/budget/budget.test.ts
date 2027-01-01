@@ -121,3 +121,15 @@ test('CSV rows are read by column name, and a broken row is refused', () => {
 	expect(() => parseCsv('a,b\n1\n')).toThrow(/row 2/);
 	expect(() => parseCsv('a\n"1"\n')).toThrow(/quoted/);
 });
+
+test('the packs say which licence and source each number has', () => {
+	const files = JSON.parse(pack('emissions-history/manifest.json')).files as { path: string; attribution: string; licence: { spdx: string }; sources?: Record<string, { attribution: string; licence: { spdx: string } }> }[];
+	const countries = files.find((f) => f.path === 'countries.csv')!;
+	expect(countries.sources!.population!.licence.spdx).toBe('CC-BY-3.0-IGO');
+	expect(countries.licence.spdx).toContain('CC-BY-3.0-IGO');
+	expect(countries.attribution).toContain('World Population Prospects 2024');
+	const ipcc = JSON.parse(pack('ar6-budgets/manifest.json')).files[0].sources['ipcc-ar6-wg1-spm'];
+	// The quoted notice is in the front matter, not in the document the numbers come from.
+	expect(ipcc.licence.text_found_in.url).toMatch(/FrontMatter\.pdf$/);
+	expect(ipcc.licence.text_found_in.upstream_sha256).not.toBe(ipcc.upstream_sha256);
+});

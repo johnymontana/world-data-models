@@ -13,6 +13,7 @@ range of the TCRE (warming per 1000 GtCO₂). Three sources, each named in
 The numbers are transcribed by hand in `pipeline/build_budget_packs.py`, which
 compares them with the published documents before it writes the pack.
 
-The IPCC report states copyright and no open licence, and its copyright page
-could not be read when this was built. The pack therefore holds only numbers,
+The IPCC report states copyright and no open licence. The notice is in the report's
+Front Matter; the Summary for Policymakers has none of its own. The IPCC's copyright
+page could not be read when this was built. The pack therefore holds only numbers,
 as cited facts: no text or figure.

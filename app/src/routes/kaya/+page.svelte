@@ -4,7 +4,7 @@
 	import { emittedBetween, exceededIn, remainingBudget, sum } from '../../lib/budget/budget';
 	import BudgetChoice from '../../lib/budget/BudgetChoice.svelte';
 	import { choice } from '../../lib/budget/choice.svelte';
-	import { combinedGrowth, FACTOR_INFO, FACTORS, factorsOf, growthBetween, isComplete, lmdi, periodsWithin, project, recentSpan, type Factor, type Factors } from '../../lib/budget/kaya';
+	import { beyondCoal, combinedGrowth, FACTOR_INFO, FACTORS, factorsOf, growthBetween, isComplete, isRate, lmdi, MAX_RATE, periodsWithin, project, recentSpan, type Factor, type Factors } from '../../lib/budget/kaya';
 	import { loadBudgetData, loadCountries, type BudgetData, type Country } from '../../lib/budget/packs';
 	import { fixed, REFERENCE, SeriesChart, seriesColour } from '../../lib/charts';
 
@@ -14,6 +14,7 @@
 
 	let data = $state.raw<BudgetData | null>(null);
 	let countries = $state.raw<Country[]>([]);
+	let highestCoal = $state(Infinity);
 	let loadError = $state('');
 
 	let code = $state('WLD');
@@ -28,8 +29,9 @@
 		const packs = (pack: 'ar6-budgets' | 'emissions-history') => asset(`model-packs/${pack}/manifest.json`);
 		Promise.all([loadBudgetData(packs), loadCountries(packs)]).then(
 			([d, c]) => {
+				highestCoal = c.highestCoal;
 				data = d;
-				countries = c;
+				countries = c.countries;
 				choose('WLD');
 			},
 			(err: unknown) => (loadError = err instanceof Error ? err.message : String(err))
@@ -72,6 +74,8 @@
 			]
 		};
 	});
+	/** Of the years shown, those whose CO2 per energy no fuel can explain. */
+	const suspect = $derived(indexed ? beyondCoal(rows.filter((r) => r.year >= first && r.year <= second), highestCoal) : []);
 	const levels = $derived(before && after ? { before: factorsOf(before), after: factorsOf(after) } : null);
 	const parts = $derived(before && after ? lmdi(before, after) : null);
 	const periods = $derived.by(() => {
@@ -80,10 +84,12 @@
 	});
 
 	// ---- the future ----
-	const growth = $derived(Object.fromEntries(FACTORS.map((f) => [f, (rates[f] ?? 0) / 100])) as Factors);
+	const badRates = $derived(FACTORS.filter((f) => !isRate(rates[f])));
+	/** Null while a rate is missing or out of range: then nothing is projected. */
+	const growth = $derived(badRates.length > 0 ? null : (Object.fromEntries(FACTORS.map((f) => [f, rates[f]! / 100])) as Factors));
 	const last = $derived(country?.rows.at(-1));
 	const from = $derived((data?.history.at(-1)?.year ?? 2026) + 1);
-	const projected = $derived(last ? project({ year: last.year, co2: last.co2 / 1000 }, growth, LATEST) : null);
+	const projected = $derived(last && growth ? project({ year: last.year, co2: last.co2 / 1000 }, growth, LATEST) : null);
 	/** Years that count against the budget, which starts at `from`. */
 	const counted = $derived.by(() => {
 		if (!projected) return null;
@@ -124,7 +130,7 @@
 
 	{#if loadError}<p class="error" role="alert">The data could not be loaded: {loadError}</p>{/if}
 
-	{#if data && country && before && after && levels && parts && indexed && projected && counted && future && last && span}
+	{#if data && country && before && after && levels && parts && indexed && last && span}
 		<div class="controls">
 			<label class="field">
 				Country or region
@@ -193,6 +199,14 @@
 					</tbody>
 				</table>
 			</div>
+			{#if suspect.length > 0}
+				<p data-testid="suspect">
+					<strong>Read these with care.</strong> In {suspect.length === 1 ? suspect[0] : `${suspect.length} of the ${indexed.x.length} years shown`}, CO₂ per energy for
+					{named} is above {percent(highestCoal)} g per MJ, the most any coal gives off. Burning fuel cannot do that. The CO₂ and the energy come from
+					different sources and do not cover the same things, so the effects of energy per GDP and CO₂ per energy partly show that mismatch, not a change in
+					technology. So may the average rates below.
+				</p>
+			{/if}
 			{#if periods.x.length > 1}
 				<SeriesChart title="The same, period by period" unit="Mt a year" xLabel="Period" mode="stacked-bar" x={periods.x} series={periods.series} height={300} format={mt} />
 				<p class="hint">
@@ -212,38 +226,43 @@
 				{#each FACTORS as f (f)}
 					<label class="field">
 						{FACTOR_INFO[f].label}, % a year
-						<input type="number" min="-20" max="20" step="0.1" bind:value={rates[f]} data-testid="rate-{f}" />
+						<input type="number" min={-MAX_RATE} max={MAX_RATE} step="0.1" bind:value={rates[f]} aria-invalid={badRates.includes(f)} aria-describedby={badRates.includes(f) ? 'bad-rates' : undefined} data-testid="rate-{f}" />
 					</label>
 				{/each}
 				<button type="button" onclick={() => resetRates()}>Reset to past averages</button>
 			</div>
 			<div class="controls limits"><BudgetChoice likelihoods={data.budgets.likelihoods} /></div>
-			<p class="headline" aria-live="polite">
-				Emissions then change by <strong><span data-testid="combined">{signed(fixed(2)(100 * combinedGrowth(growth)))}</span> % a year</strong>. From {from} to
-				{HORIZON}, {named} would emit <strong><span data-testid="projected-total">{gtDigits(toHorizon)}</span> GtCO₂</strong> from fossil fuels and industry.
-				{#if left > 0}
-					That is <strong><span data-testid="share">{percent((100 * toHorizon) / left)}</span> %</strong> of the {fixed(0)(left)} GtCO₂ the whole world has left for {choice.limit} °C at {choice.likelihood} %.
-					{#if passedIn !== null}On its own it would use up that budget in <strong data-testid="passed-in">{passedIn}</strong>.{:else}On its own it would not use up that budget before {LATEST}.{/if}
-				{:else}
-					The world’s budget for {choice.limit} °C at {choice.likelihood} % is already used up.
-				{/if}
+			<p class="status error" role="status" id="bad-rates">
+				{#if badRates.length > 0}Nothing is projected: enter a number from {fixed(0)(-MAX_RATE)} to {MAX_RATE} for {badRates.map((f) => FACTOR_INFO[f].label).join(', ')}.{/if}
 			</p>
-			<p>
-				The 2025 update of the budget leaves {fixed(0)(updated)} GtCO₂ instead: see <a href={resolve('/carbon-budget')}>the carbon budget page</a>.
-				The budget is for all CO₂. Land use is not in this projection; at the {from - 1} level of {fixed(1)(landUse)} GtCO₂ a year it would take
-				another {fixed(0)(landUse * (HORIZON - from + 1))} GtCO₂ by {HORIZON}, worldwide.
-			</p>
-			<SeriesChart
-				title="Fossil and industrial CO₂, {country.name}"
-				unit="GtCO₂ a year"
-				x={future.x}
-				series={[
-					{ label: 'Recorded', values: future.recorded, colour: REFERENCE },
-					{ label: 'Projected', values: future.projected, colour: seriesColour(1) }
-				]}
-				height={280}
-				format={gtDigits}
-			/>
+			{#if growth && projected && counted && future}
+				<p class="headline" aria-live="polite">
+					Emissions then change by <strong><span data-testid="combined">{signed(fixed(2)(100 * combinedGrowth(growth)))}</span> % a year</strong>. From {from} to
+					{HORIZON}, {named} would emit <strong><span data-testid="projected-total">{gtDigits(toHorizon)}</span> GtCO₂</strong> from fossil fuels and industry.
+					{#if left > 0}
+						That is <strong><span data-testid="share">{percent((100 * toHorizon) / left)}</span> %</strong> of the {fixed(0)(left)} GtCO₂ the whole world has left for {choice.limit} °C at {choice.likelihood} %.
+						{#if passedIn !== null}On its own it would use up that budget in <strong data-testid="passed-in">{passedIn}</strong>.{:else}On its own it would not use up that budget before {LATEST}.{/if}
+					{:else}
+						The world’s budget for {choice.limit} °C at {choice.likelihood} % is already used up.
+					{/if}
+				</p>
+				<p>
+					The 2025 update of the budget leaves {fixed(0)(updated)} GtCO₂ instead: see <a href={resolve('/carbon-budget')}>the carbon budget page</a>.
+					The budget is for all CO₂. Land use is not in this projection; at the {from - 1} level of {fixed(1)(landUse)} GtCO₂ a year it would take
+					another {fixed(0)(landUse * (HORIZON - from + 1))} GtCO₂ by {HORIZON}, worldwide.
+				</p>
+				<SeriesChart
+					title="Fossil and industrial CO₂, {country.name}"
+					unit="GtCO₂ a year"
+					x={future.x}
+					series={[
+						{ label: 'Recorded', values: future.recorded, colour: REFERENCE },
+						{ label: 'Projected', values: future.projected, colour: seriesColour(1) }
+					]}
+					height={280}
+					format={gtDigits}
+				/>
+			{/if}
 			{#if code !== 'WLD'}
 				<p class="hint">The comparison is with the budget of the whole world. It does not say what share would be fair for {named}.</p>
 			{/if}
@@ -262,6 +281,12 @@
 						Figures adjusted for trade are not available for {named} in {second}.
 					{/if}
 				</li>
+				<li>
+					<strong>CO₂ and energy come from different sources.</strong> The CO₂ (Global Carbon Budget) includes gas flared at wells and the making of cement, which
+					are not energy use. The energy (EIA) can miss fuels, and hydropower, wind and sun are counted differently from one dataset to the next. So the split
+					between energy per GDP and CO₂ per energy is the least certain part: with another energy dataset, even the sign of an effect can change. The effects
+					still add up, whatever the energy figure.
+				</li>
 				<li><strong>Land use is left out</strong>, deforestation included, and so are methane and every other gas. Flights and ships between countries are in the world’s CO₂ but in no country’s.</li>
 				<li><strong>It averages.</strong> GDP per person says nothing about how income or emissions are shared out within a country.</li>
 			</ul>
@@ -269,9 +294,10 @@
 
 		<h2>Sources</h2>
 		<ul class="hint">
-			<li>CO₂: <a href="https://doi.org/10.5194/essd-2026-895">Global Carbon Budget 2026</a>, with major processing by <a href="https://github.com/owid/co2-data">Our World in Data</a>, CC BY 4.0. Population from the same dataset.</li>
+			<li>CO₂: <a href="https://doi.org/10.5194/essd-2026-895">Global Carbon Budget 2026</a>, with major processing by <a href="https://github.com/owid/co2-data">Our World in Data</a>, CC BY 4.0.</li>
+			<li>Population: United Nations, <a href="https://population.un.org/wpp/">World Population Prospects 2024</a>, by way of Our World in Data, <a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>.</li>
 			<li>GDP: <a href="https://doi.org/10.34894/INZBF2">Maddison Project Database 2023</a> (Bolt and van Zanden), by way of Our World in Data, CC BY 4.0. In international-$ at 2011 prices. It ends in 2022, and so do the four factors.</li>
-			<li>Energy: total energy consumption, <a href="https://www.eia.gov/international/data/world">U.S. Energy Information Administration</a> (March 2026), public domain.</li>
+			<li>Energy: total energy consumption, <a href="https://www.eia.gov/international/data/world">U.S. Energy Information Administration</a> (March 2026), public domain. Its <a href="https://www.eia.gov/environment/emissions/co2_vol_mass.php">CO₂ coefficients</a> give the figure for coal.</li>
 			<li>The European Union is the sum of its 27 members of today. World emissions since {data.budgets.ar6.from} taken off the budget: {fixed(0)(emittedBetween(data.history, data.budgets.ar6.from, from - 1))} GtCO₂.</li>
 			<li>Method: Ang (2005), <a href="https://doi.org/10.1016/j.enpol.2003.10.010">The LMDI approach to decomposition analysis</a>.</li>
 		</ul>
