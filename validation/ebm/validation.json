@@ -176,7 +176,7 @@
           "compares": "The solar constant at all four tipping points",
           "reference": {
             "kind": "solution",
-            "title": "North (1975), Theory of energy-balance climate models: the solution in Legendre polynomials, evaluated in the test with 80 modes",
+            "title": "North (1975), Analytical Solution to a Simple Climate Model with Diffusive Heat Transport: the solution in Legendre polynomials, evaluated in the test with 80 modes",
             "doi": "10.1175/1520-0469(1975)032<1301:ASTASC>2.0.CO;2"
           },
           "tolerances": [

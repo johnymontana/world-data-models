@@ -142,10 +142,47 @@ fails('a named test that is ignored', (copy) => copy.replace('crates/wdm-ebm/tes
 fails('a named TypeScript test that is skipped', (copy) => copy.replace('app/src/lib/budget/kaya.test.ts', "test('LMDI-I on", "test.skip('LMDI-I on"), /lmdi-by-hand\.tests\[0\]\.name: .* is skipped/);
 
 fails('a tolerance in the record that differs from the one in the test', (copy) => copy.json(EBM, (r) => (comparison(r, 'run-in-time').tolerances[0].value = 0.005)), 'ebm/latitude-ebm.comparisons.run-in-time.tolerances: the record says 0.005, but test "transient_matches_climlab"');
-fails('a tolerance that differs from the shared constant', (copy) => copy.replace('crates/wdm-fair/tests/golden.rs', 'const TOLERANCE: f64 = 1e-10;', 'const TOLERANCE: f64 = 1e-9;'), 'fair/fair.comparisons.every-species.tolerances: the record says 1e-10, but test');
+fails('a tolerance that differs from the shared constant', (copy) => copy.replace('crates/wdm-fair/tests/golden.rs', 'const TOLERANCE: f64 = 1e-10;', 'const TOLERANCE: f64 = 1e-9;'), 'fair/every-species: tolerance: the marker in crates/wdm-fair/tests/golden.rs says 1e-10');
 fails('a tolerance loosened in the code, with record and marker left', (copy) => copy.replace('crates/wdm-ebm/tests/golden.rs', 'assert!(t < 4e-3, "{t}")', 'assert!(t < 4e-2, "{t}")'), 'ebm/run-in-time: tolerance: the marker in crates/wdm-ebm/tests/golden.rs says 0.004');
-fails('a comparison whose tolerance is not marked', (copy) => copy.replace('crates/wdm-ebm/tests/golden.rs', '// tolerance ebm/run-in-time: 0.004', ''), /run-in-time\.tolerances: .* holds none that is marked/);
-fails('a marker that no record knows', (copy) => copy.replace('crates/wdm-ebm/tests/golden.rs', '// tolerance ebm/run-in-time: 0.004', '// tolerance ebm/other: 0.004'), 'crates/wdm-ebm/tests/golden.rs: marks a tolerance for ebm/other');
+fails('a comparison whose tolerance is not marked', (copy) => copy.replace('crates/wdm-ebm/tests/golden.rs', '// tolerance ebm/default-numerics: 0.006', ''), /default-numerics\.tolerances: .* holds none that is marked/);
+fails('a marker that no record knows', (copy) => copy.replace('crates/wdm-ebm/tests/golden.rs', '// tolerance ebm/default-numerics: 0.006', '// tolerance ebm/other: 0.006'), 'crates/wdm-ebm/tests/golden.rs: marks a tolerance for ebm/other');
+
+// Each of these loosens one limit in the code and leaves the record as it is.
+const FAIR = 'crates/wdm-fair/tests/golden.rs';
+const BENCH = 'crates/wdm-fair/js/bench.mjs';
+for (const [file, from, to, id] of [
+	['crates/wdm-ebm/tests/golden.rs', 'transport < 1e-8', 'transport < 1e-2', 'ebm/equilibria'],
+	['crates/wdm-ebm/tests/golden.rs', 'get("icelat")) < 1e-12', 'get("icelat")) < 5.0', 'ebm/equilibria'],
+	['crates/wdm-ebm/tests/golden.rs', '(got - want).abs() < 4e-3', '(got - want).abs() < 4.0', 'ebm/run-in-time'],
+	[FAIR, '("toa_imbalance", TOLERANCE)', '("toa_imbalance", 1e-2)', 'fair/fair-2.3'],
+	[FAIR, '("species forcing", TOLERANCE)', '("species forcing", 1e-1)', 'fair/every-species'],
+	[FAIR, '("ecs", TOLERANCE)', '("ecs", 1e-2)', 'fair/energy-balance-2.3'],
+	[FAIR, '("noise_covariance", TOLERANCE)', '("noise_covariance", 1e-2)', 'fair/energy-balance-2.3'],
+	[FAIR, 'Reference::V2_3, TOLERANCE)', 'Reference::V2_3, 1e-1)', 'fair/stochastic-2.3'],
+	[FAIR, '        V2_2_FOREIGN_EXP_TOLERANCE\n', '        1e-1\n', 'fair/stochastic-2.2'],
+	[BENCH, 'v < TOLERANCE))) {', 'v < 1e-2))) {', 'fair/every-species'],
+	[BENCH, 'v < V2_2_FOREIGN_EXP_TOLERANCE', 'v < 1e-2', 'fair/fair-2.2'],
+	[BENCH, 'worst[k] < TOLERANCE', 'worst[k] < 1e-1', 'fair/full-ensemble']
+]) fails(`a limit loosened in the code alone: ${from.trim()}`, (copy) => copy.replace(file, from, to), `${id}: tolerance: the marker in ${file} says`);
+
+/** The body of a Rust test replaced by nothing. */
+const emptied = (name) => (copy) => {
+	const [, body] = new RegExp(`fn ${name}\\(\\) (\\{\\n[\\s\\S]*?\\n\\})\\n`).exec(readFileSync(join(root, FAIR), 'utf8'));
+	copy.replace(FAIR, `fn ${name}() ${body}`, `fn ${name}() {}`);
+};
+fails('a test that no longer uses what holds its limits', emptied('deterministic_runs_match_fair_2_3'), 'fair/fair.comparisons.fair-2.3.tests[0].through: test "deterministic_runs_match_fair_2_3" in', 'fair/fair.comparisons.fair-2.3.tolerances: the record says 1e-10, but test');
+fails('the same for a function', emptied('deterministic_runs_match_fair_2_2'), 'fair/fair.comparisons.fair-2.2.tests[0].through:');
+fails('a test without its body', emptied('every_species_matches_fair_2_3'), 'fair/fair.comparisons.every-species.tolerances: the record says 1e-10, but test "every_species_matches_fair_2_3"');
+fails('a record that names a test without the limits', (copy) => copy.json('validation/fair/validation.json', (r) => (comparison(r, 'every-species').tests[0].name = 'the_comparison_catches_non_finite_values')), 'fair/fair.comparisons.every-species.tolerances: the record says 1e-10, but test', `${FAIR}: marks a tolerance for fair/every-species outside the tests`);
+fails('a marker in a function that the record does not name', (copy) => copy.replace(FAIR, 'fn golden(series', '// tolerance fair/energy-balance-2.3: 1e-10\nconst OTHER: f64 = 1e-10;\n\nfn golden(series'), `${FAIR}: marks a tolerance for fair/energy-balance-2.3 outside the tests`);
+fails('a recorded limit without a marker', (copy) => copy.replace('crates/wdm-ebm/tests/golden.rs', '        // tolerance ebm/equilibria: 1e-8\n        assert!(\n            transport', '        assert!(\n            transport'), 'ebm/latitude-ebm.comparisons.equilibria.tolerances: test "equilibria_match_climlab" in crates/wdm-ebm/tests/golden.rs has a limit of 1e-8 without a marker');
+fails('a test said to hold all tolerances that holds one', (copy) => copy.json('validation/fair/validation.json', (r) => delete comparison(r, 'fair-2.2').tests[1].tolerances), 'fair/fair.comparisons.fair-2.2.tolerances: the record says 1e-10, 0.00005, but the script');
+fails('a tolerance that no test holds', (copy) => copy.json('validation/fair/validation.json', (r) => comparison(r, 'fair-2.2').tests.shift()), 'fair/fair.comparisons.fair-2.2.tolerances: no test holds 1e-10');
+
+const TURNOVER = 'app/src/lib/turnover/turnover.test.ts';
+for (const skip of ['skip(', 'skipIf(true)(', 'todo(']) {
+	fails(`a named test in a block that is skipped: describe.${skip}`, (copy) => copy.replace(TURNOVER, "describe('the stock'", `describe.${skip}'the stock'`), /exponential\.tests\[0\]\.name: .* is skipped/, /fixed-lifetime\.tests\[0\]\.name: .* is skipped/);
+}
 
 fails('one changed byte in a golden file', (copy) => copy.flip('validation/fair/golden/fair-2.3/ebm.bin'), 'fair.golden: validation/fair/golden/fair-2.3/ebm.bin does not have the recorded SHA-256');
 fails('a golden file that is not listed, one that is missing, and one in no comparison', (copy) => {
@@ -210,6 +247,16 @@ test('tests are found as the frameworks see them', () => {
 	const names = (file, text) => testsIn(file, text).map((t) => [t.name, t.skipped]);
 	assert.deepEqual(names('a.rs', '#[test]\nfn one() {}\n/* \n#[test]\nfn no() {}\n*/\n  #[test]\n  // why\n  #[ignore = "slow"]\n  fn two() {}\nfn helper() {}\n'), [['one', false], ['two', true]]);
 	assert.deepEqual(names('a.ts', "test('it\\'s', () => {});\n// test('no', () => {});\nit.skip(\"b\", f);\ntest.each([\n\t[1]\n])('each %s', f);\n"), [["it's", false], ['b', true], ['each %s', false]]);
+	const skipped = (text) => names('a.ts', text).map(([, s]) => s);
+	assert.deepEqual(skipped("test.skip.each([\n\t[1]\n])('a', f);\ntest.skipIf(x)('b', f);\ntest('c', { skip: true }, f);\ntest.fails('d', f);\n"), [true, true, true, true]);
+	assert.deepEqual(skipped("describe.skip('x', () => {\n\tdescribe('y', () => {\n\t\ttest('a', f);\n\t});\n});\ndescribe('z', () => {\n\ttest('b', f);\n});\n"), [true, false]);
+	assert.deepEqual(skipped("describe.skip.each([\n\t[1]\n])('x %s', () => {\n\ttest('a', f);\n});\ntest.concurrent('b', f);\n"), [true, false]);
+});
+
+test('the text of a test ends where the test does', () => {
+	const [one, two] = testsIn('a.rs', '#[test]\nfn one() {\n    a();\n}\n\nfn helper() {}\n\n#[test]\nfn two() {}\nfn more() {}\n');
+	assert.equal(one.body, '#[test]\nfn one() {\n    a();\n}\n');
+	assert.equal(two.body, '#[test]\nfn two() {}\n');
 });
 
 test('a marker covers the statement below it and no more', () => {
@@ -218,5 +265,9 @@ test('a marker covers the statement below it and no more', () => {
 	assert.deepEqual(marked('assert!(x < 1e-7);\nassert!(x < 1e-8);'), [1e-8]);
 	assert.deepEqual(marked('assert!(x < 1e-7); // once 1e-8'), [1e-8]);
 	assert.deepEqual(markersIn('// tolerance a/b: 5e-11\nexpect(x).toBeCloseTo(f(1, 2), 10);')[0].missing, []);
+	assert.deepEqual(marked('assert!(x < 1e-8 && y < 1e-8);'), [1e-8]);
+	assert.deepEqual(markersIn('// tolerance a/b: 1e-8 x2\nassert!(x < 1e-8 && y < 1e-8);')[0].missing, []);
+	assert.deepEqual(markersIn('const T: f64 = 1e-8;\n// tolerance a/b: 1e-8\n// tolerance a/c: 1e-8\nassert!(x < T);').map((m) => m.missing), [[], []]);
+	assert.deepEqual(markersIn('const T: f64 = 1e-8 * 10.0;\n// tolerance a/b: 1e-8\nassert!(x < T);')[0].missing, [1e-8]);
 	assert.deepEqual(markersIn('// tolerance a/b: 0\nexpect(x).toBeLessThan(0);')[0].missing, [0]);
 });

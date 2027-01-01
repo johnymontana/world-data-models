@@ -89,6 +89,7 @@ fn equilibria_match_climlab() {
         println!("{case}: temperature {t:.1e} K, transport {transport:.1e} PW");
         // tolerance ebm/equilibria: 1e-8
         assert!(t < 1e-8, "{case}: temperature differs by {t:e} K");
+        // tolerance ebm/equilibria: 1e-8
         assert!(
             transport < 1e-8,
             "{case}: transport differs by {transport:e} PW"
@@ -102,6 +103,7 @@ fn equilibria_match_climlab() {
         // tolerance ebm/equilibria: 1e-8
         assert!((state.global_mean - get("global_mean")[0]).abs() < 1e-8);
         let ice_lines = [state.ice_line_south, state.ice_line_north];
+        // tolerance ebm/equilibria: 1e-12
         assert!(
             largest_difference(&ice_lines, get("icelat")) < 1e-12,
             "{case}: {ice_lines:?}"
@@ -129,6 +131,7 @@ fn transient_matches_climlab() {
     assert!(t < 4e-3, "{t}");
     for (k, want) in golden.get(&format!("{case}/means")).iter().enumerate() {
         let got = history.global_mean[(k + 1) * 450];
+        // tolerance ebm/run-in-time: 0.004
         assert!(
             (got - want).abs() < 4e-3,
             "quarter {k}: {got} against {want}"

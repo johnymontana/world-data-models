@@ -76,29 +76,43 @@ A comparison:
 | `tolerances` | A list of `{ value, measure, why }`: the number, what it limits with its unit, and the reason. `0` means equality |
 | `golden` | The golden files used. A file of another family may be used |
 | `values` | The published numbers. Each must be in a file of the tests, or in `values_from`, the pack file the test reads them from |
-| `tests` | A list of `{ file, name }`, or `{ file, command }` for a script that exits non-zero. A test that is skipped in an ordinary run does not count |
+| `tests` | A list of `{ file, name }`, or `{ file, command }` for a script that exits non-zero. `through` and `tolerances` are explained below. A test that is skipped in an ordinary run, by itself or with its `describe`, does not count |
 | `by_hand` | Why an ordinary run leaves the comparison out |
 
 ## How a tolerance is tied to its test
 
-The record and the test must hold the same numbers. Either the test uses a constant,
-
-```rust
-const TOLERANCE: f64 = 1e-10;
-```
-
-named in the record as `"constants": ["TOLERANCE"]`, or a comment stands above the
-statement with the number:
+The record and the test must hold the same numbers. A comment stands above each
+statement that has one:
 
 ```rust
 // tolerance ebm/insolation: 1e-6, 2e-5
 for (case, tolerance) in [("present", 1e-6), ("tilted", 2e-5)] {
 ```
 
-The check reads the number in the statement too, so changing it in the code alone
-fails. For `toBeCloseTo(x, 10)` the tolerance is the 5e-11 it allows. Put a
-marker above every assertion that holds a tolerance of the comparison: an assertion
-without one is not seen.
+The check reads the numbers in the statement too, so changing one in the code alone
+fails. They may be written out or be a constant in capitals that the file declares
+once, such as `const TOLERANCE: f64 = 1e-10;`. `1e-10 x4` says that the statement has
+the number four times. For `toBeCloseTo(x, 10)` the tolerance is the 5e-11 it allows.
+
+A marker counts for the test it stands in. If the limits are in a function or a
+constant outside the test, put the marker there and name it in the record as
+`"through": ["energy_balance"]`. The test must use that name. Markers for several
+comparisons may stand one above the other.
+
+A test holds every tolerance of its comparison, unless the record lists the ones it
+holds as `"tolerances": [5e-5]`. Each tolerance needs a test that holds it.
+
+Put a marker above every assertion that holds a tolerance of the comparison. The check
+reads text and does not run or understand the code, so it has limits:
+
+- It reports an unmarked limit only if it is written as a recorded number after `<`, or
+  in `toBeLessThan` or `toBeCloseTo`. Any other unmarked assertion is not seen.
+- It sees the number in the marked statement, not what the code does with it. A limit
+  that is multiplied, or handed on in a variable and replaced later, is not noticed,
+  nor is an assertion that no longer compares the right things.
+- A test that skips itself while it runs looks like one that runs.
+
+Reviewers look for these.
 
 ## Packs and bundles
 

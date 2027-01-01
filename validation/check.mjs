@@ -46,63 +46,116 @@ function repositoryFiles(root) {
 
 // ---- reading tests ------------------------------------------------------------
 
-/** Blank out block comments that start a line, so that a test in one does not count. Lines keep their numbers. */
+/** Blank out block comments that start a line, so that a test in one does not count. Every character keeps its place. */
 const withoutBlockComments = (source) => source.replace(/^[ \t]*\/\*[\s\S]*?\*\//gm, (text) => text.replace(/[^\n]/g, ' '));
+const withoutLineComment = (line) => line.replace(/(^|\s)\/\/.*$/, '');
+const withoutLineComments = (code) => code.split('\n').map(withoutLineComment).join('\n');
 
-/** The tests a Rust, JavaScript or TypeScript file declares, with the text from each up to the next. */
-export function testsIn(file, text) {
-	const source = withoutBlockComments(text);
-	const found = [];
-	if (file.endsWith('.rs')) {
-		for (const m of source.matchAll(/^[ \t]*#\[test\]((?:\s*(?:\/\/[^\n]*|#\[[^\n]*\]))*)\s*fn\s+(\w+)/gm)) found.push({ name: m[2], at: m.index, skipped: /#\[(ignore|cfg)/.test(m[1]) });
-	} else {
-		// test('name', …, and the `])('name', …` that ends a table for test.each.
-		for (const m of source.matchAll(/^[ \t]*(?:(?:test|it)(?:\.(\w+))?|\]\))\(\s*(['"`])((?:\\.|(?!\2)[^\\])*)\2/gm)) {
-			found.push({ name: m[3].replace(/\\(.)/g, '$1'), at: m.index, skipped: m[1] !== undefined && m[1] !== 'only' });
-		}
+/**
+ * Where the item that starts on the line at `start` ends: after the first line
+ * with the same indent that ends in `;` or `}`. The code here is formatted, so
+ * that is the line that closes it.
+ */
+function endOf(source, start) {
+	const indent = /^[ \t]*/.exec(source.slice(start))[0];
+	let at = start;
+	for (const line of source.slice(start).split('\n')) {
+		at += line.length + 1;
+		if (/^[ \t]*/.exec(line)[0] === indent && /[;}]$/.test(withoutLineComment(line).trimEnd())) break;
 	}
-	return found.map((t, i) => ({ ...t, body: source.slice(t.at, found[i + 1]?.at) }));
+	return Math.min(at, source.length);
 }
 
-const withoutLineComment = (line) => line.replace(/(^|\s)\/\/.*$/, '');
+/** What may follow `test` or `describe` in a block that runs: test.each, describe.only. Anything else, such as skip, skipIf, todo and fails, is no evidence. */
+const RUNS = ['only', 'each', 'for', 'concurrent', 'sequential', 'shuffle'];
 
-/** The numbers written in a piece of code, without signs. `toBeCloseTo(x, 10)` also counts as the 5e-11 it allows. */
-function numbersIn(code) {
+/** The tests a Rust, JavaScript or TypeScript file declares, with the place and the text of each. */
+export function testsIn(file, text) {
+	const source = withoutBlockComments(text);
+	const test = (name, at, skipped) => ({ name, at, end: endOf(source, at), body: source.slice(at, endOf(source, at)), skipped });
+	if (file.endsWith('.rs')) {
+		return [...source.matchAll(/^[ \t]*#\[test\]((?:\s*(?:\/\/[^\n]*|#\[[^\n]*\]))*)\s*fn\s+(\w+)/gm)].map((m) => test(m[2], m.index, /#\[(ignore|cfg)/.test(m[1])));
+	}
+	const blocks = [...source.matchAll(/^[ \t]*(test|it|describe|suite)((?:\.\w+)*)\(/gm)].flatMap((m) => {
+		const modifiers = m[2].split('.').slice(1);
+		const code = source.slice(m.index, endOf(source, m.index));
+		// The name comes first, or after the first call: test.each([…])('name', …), describe.skipIf(…)('name', …).
+		const named = /^[ \t]*[\w.]+\(\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1/.exec(code) ?? /\)\(\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1/.exec(code);
+		if (!named) return [];
+		const options = /^\s*,\s*\{[^}\n]*\b(skip|todo|fails)\b/.test(code.slice(named.index + named[0].length));
+		return [{ ...test(named[2].replace(/\\(.)/g, '$1'), m.index, options || modifiers.some((x) => !RUNS.includes(x))), group: /^(describe|suite)$/.test(m[1]) }];
+	});
+	const skippedGroups = blocks.filter((b) => b.group && b.skipped);
+	return blocks.filter((b) => !b.group).map(({ group, ...t }) => ({ ...t, skipped: t.skipped || skippedGroups.some((g) => g.at < t.at && t.at < g.end) }));
+}
+
+/** The function or constant of that name, with the comments above it, if the file declares it once. */
+function declarationOf(source, name) {
+	const found = [...source.matchAll(new RegExp(`^[ \\t]*(?:(?:pub|export|async) )*(?:fn|function|const) ${name}\\b`, 'gm'))];
+	if (found.length !== 1) return undefined;
+	const above = /(?:(?<=^|\n)[ \t]*\/\/[^\n]*\n)*$/.exec(source.slice(0, found[0].index));
+	return { at: above.index, end: endOf(source, found[0].index) };
+}
+
+/** Whether code uses a name, comments and strings aside. */
+const uses = (code, name) => new RegExp(`\\b${name}\\b`).test(withoutLineComments(code).replace(/"(?:\\.|[^"\\\n])*"/g, '""'));
+
+/** The value of a numeric constant, if the file declares it once. */
+function constantIn(text, name) {
+	const declared = [...withoutLineComments(text).matchAll(new RegExp(`\\bconst ${name}\\b(?:: f64)? = ([^;]+);`, 'g'))];
+	return declared.length === 1 && /^-?\d[\d_.]*(?:[eE][-+]?\d+)?$/.test(declared[0][1]) ? Number(declared[0][1].replaceAll('_', '')) : undefined;
+}
+
+/**
+ * The numbers written in a piece of code, without signs. `toBeCloseTo(x, 10)` also
+ * counts as the 5e-11 it allows, and a constant in capitals as the number that
+ * `text`, the whole file, gives it.
+ */
+function numbersIn(code, text = '') {
 	const numbers = [...code.matchAll(/(?<![\w.])\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][-+]?\d+)?(?:_?f64)?(?!\w)/g)].map((m) => Number(m[0].replace(/_?f64$/, '').replaceAll('_', '')));
 	for (const m of code.matchAll(/toBeCloseTo\(.*,\s*(\d+)\)/g)) numbers.push(0.5 * 10 ** -Number(m[1]));
+	for (const m of code.matchAll(/(?<!const )\b[A-Z][A-Z0-9_]*\b/g)) {
+		const value = constantIn(text, m[0]);
+		if (value !== undefined) numbers.push(value);
+	}
 	return numbers;
 }
 
 /**
  * The `// tolerance <family>/<comparison>: 1e-8` markers in a text. Each stands
  * above the statement that has the number, so a tolerance cannot be changed in
- * the code alone. `0` stands above a test for equality.
+ * the code alone. `1e-8 x2` says that the statement has it twice, and `0` stands
+ * above a test for equality. Markers for several comparisons may stand together.
  */
 export function markersIn(text) {
 	const lines = text.split('\n');
+	let at = 0;
 	return lines.flatMap((line, i) => {
+		const start = at;
+		at += line.length + 1;
 		const m = /^\s*\/\/ tolerance ([\w.-]+\/[\w.-]+): (.+)$/.exec(line);
 		if (!m) return [];
 		let statement = '';
+		let end = at;
 		for (const next of lines.slice(i + 1)) {
 			const code = withoutLineComment(next).trimEnd();
 			statement += `${code}\n`;
+			end += next.length + 1;
 			if (/[;{}]$/.test(code)) break;
 		}
-		const values = m[2].split(',').map((v) => (v.trim() === '' ? NaN : Number(v)));
-		const written = numbersIn(statement);
+		const wanted = m[2].split(',').map((v) => {
+			const [, number, times] = /^\s*(\S+)(?: x(\d+))?\s*$/.exec(v) ?? [];
+			return { value: number === undefined ? NaN : Number(number), times: Number(times ?? 1) };
+		});
+		const written = numbersIn(statement, text);
 		const exact = /\b(toEqual|toBe|assert_eq!|assert\.equal)\(/.test(statement);
-		return [{ id: m[1], values, missing: values.filter((v) => (v === 0 ? !exact : !written.some((w) => same(v, w)))) }];
+		const missing = wanted.filter(({ value, times }) => (value === 0 ? !exact : written.filter((w) => same(value, w)).length !== times));
+		return [{ id: m[1], at: start, end, values: wanted.map((w) => w.value), missing: missing.map((w) => w.value) }];
 	});
 }
 
-/** The value of a numeric constant, if the file declares it once and uses it. */
-function constantIn(text, name) {
-	const code = text.split('\n').map(withoutLineComment).join('\n');
-	const declared = [...code.matchAll(new RegExp(`\\bconst ${name}(?:: f64)? = ([-\\d._eE+]+);`, 'g'))];
-	const uses = code.match(new RegExp(`\\b${name}\\b`, 'g')) ?? [];
-	return declared.length === 1 && uses.length > 1 ? Number(declared[0][1]) : undefined;
-}
+/** The limits in a piece of code: what stands after `<`, and in toBeLessThan and toBeCloseTo. */
+const limitsIn = (code, text) => [...code.matchAll(/<=?\s*([\w.+-]+)|toBeLessThan(?:OrEqual)?\(([^()]*)|toBeCloseTo\(.*,\s*\d+\)/g)].flatMap((m) => numbersIn(m[1] ?? m[2] ?? m[0], text));
 
 // ---- the check ------------------------------------------------------------------
 
@@ -254,6 +307,8 @@ export function check(rootDir) {
 	const modelIds = new Set();
 	const comparisonIds = new Set();
 	const testFiles = new Map();
+	/** The markers that a test in a record holds, by file and place. */
+	const tied = new Set();
 	let models = 0;
 	let comparisons = 0;
 
@@ -290,37 +345,56 @@ export function check(rootDir) {
 
 	/** The tests of one comparison: each exists, runs, and holds the tolerances in the record. */
 	function checkTests(where, id, c) {
-		const tolerances = c.tolerances.map((t) => t.value);
+		const recorded = c.tolerances.map((t) => t.value);
+		const all = [];
 		c.tests.forEach((t, i) => {
 			const at = `${where}.tests[${i}]`;
 			if (!fields(at, t, {
 				file: [isText, 'the file of the test'],
 				name: [isText, 'the name of the test', true],
 				command: [isText, 'the command, for a script that compares and exits non-zero', true],
-				constants: [listOf(isText), 'the constants in the file that hold the tolerances', true]
+				through: [listOf(isText), 'the functions and constants of the file that the test takes its limits from', true],
+				tolerances: [listOf(isNumber), 'the tolerances that it holds, if they are not all', true]
 			})) return;
 			if (!t.name === !t.command) return problem(at, 'needs a name or a command, and not both');
 			if (!present.has(t.file)) return problem(`${at}.file`, `${t.file} does not exist`);
 			if (!testFiles.has(t.file)) testFiles.set(t.file, text(t.file));
-			const source = testFiles.get(t.file);
-			let body = source;
+			const source = withoutBlockComments(testFiles.get(t.file));
+			// The parts of the file that belong to this test.
+			const parts = [];
 			if (t.command) {
 				if (!t.command.includes(t.file)) return problem(`${at}.command`, `does not run ${t.file}`);
+				parts.push({ at: 0, end: source.length });
 			} else {
 				const test = testsIn(t.file, source).find((x) => x.name === t.name);
 				if (!test) return problem(`${at}.name`, `${t.file} has no test "${t.name}"`);
 				if (test.skipped && !c.by_hand) problem(`${at}.name`, `"${t.name}" is skipped in an ordinary run: say why in by_hand`);
-				body = test.body;
+				parts.push(test);
 			}
-			const held = [];
-			for (const name of t.constants ?? []) {
-				const value = constantIn(source, name);
-				if (value === undefined) problem(`${at}.constants`, `${t.file} does not declare and use a numeric constant ${name}`);
-				else held.push(value);
+			const who = `${t.name ? `test "${t.name}"` : 'the script'} in ${t.file}`;
+			const inParts = (m) => parts.some((p) => p.at <= m.at && m.at < p.end);
+			for (const name of t.through ?? []) {
+				const declaration = declarationOf(source, name);
+				if (!declaration) problem(`${at}.through`, `${t.file} does not declare ${name} once, as a function or a constant`);
+				else if (!parts.some((p) => uses(source.slice(p.at, p.end), name))) problem(`${at}.through`, `${who} does not use ${name}`);
+				else parts.push(declaration);
 			}
-			for (const marker of markersIn(body).filter((m) => m.id === id)) held.push(...marker.values);
-			if (!sameSet(held, tolerances)) problem(`${where}.tolerances`, `the record says ${tolerances.join(', ')}, but ${t.name ? `test "${t.name}"` : 'the script'} in ${t.file} holds ${held.join(', ') || 'none that is marked'}`);
+			const markers = markersIn(source);
+			const own = markers.filter((m) => m.id === id && inParts(m));
+			for (const m of own) tied.add(`${t.file} ${m.at}`);
+			const held = own.flatMap((m) => m.values);
+			all.push(...held);
+			const tolerances = t.tolerances ?? recorded;
+			for (const v of tolerances) if (!recorded.some((w) => same(v, w))) problem(`${at}.tolerances`, `${v} is not a tolerance of the comparison`);
+			if (!sameSet(held, tolerances)) problem(`${where}.tolerances`, `the record says ${tolerances.join(', ')}, but ${who} holds ${held.join(', ') || 'none that is marked'}`);
+			// A recorded tolerance that limits something in the test, and has no marker.
+			const rest = markers.reduce((code, m) => code.slice(0, m.at) + code.slice(m.at, m.end).replace(/[^\n]/g, ' ') + code.slice(m.end), source);
+			for (const part of parts) {
+				const unmarked = limitsIn(withoutLineComments(rest.slice(part.at, part.end)), source).filter((v) => v !== 0 && recorded.some((w) => same(v, w)));
+				for (const v of new Set(unmarked)) problem(`${where}.tolerances`, `${who} has a limit of ${v} without a marker`);
+			}
 		});
+		for (const v of recorded) if (!all.some((w) => same(v, w))) problem(`${where}.tolerances`, `no test holds ${v}`);
 	}
 
 	function checkComparison(where, family, c) {
@@ -354,7 +428,7 @@ export function check(rootDir) {
 		if (c.values_from && !present.has(c.values_from)) problem(`${where}.values_from`, `${c.values_from} does not exist`);
 		else if (c.values) {
 			const places = c.values_from ? [c.values_from] : c.tests.map((t) => t.file).filter((f) => present.has(f));
-			const written = places.flatMap((f) => numbersIn(text(f).split('\n').map(withoutLineComment).join('\n')));
+			const written = places.flatMap((f) => numbersIn(withoutLineComments(text(f))));
 			for (const v of c.values) if (!written.some((w) => same(Math.abs(v), w))) problem(`${where}.values`, `${v} is not in ${places.join(' or ')}`);
 		}
 	}
@@ -397,9 +471,10 @@ export function check(rootDir) {
 	for (const [path, { family, used }] of golden) if (!used) problem(`${family}.golden`, `${path} is used by no comparison`);
 	// A tolerance in the code that no record knows, or that is not the number beside it.
 	for (const [file, source] of testFiles) {
-		for (const marker of markersIn(source)) {
+		for (const marker of markersIn(withoutBlockComments(source))) {
 			if (!comparisonIds.has(marker.id)) problem(file, `marks a tolerance for ${marker.id}, which is in no record`);
-			for (const v of marker.missing) problem(marker.id, `tolerance: the marker in ${file} says ${v}, and the statement it marks does not`);
+			else if (!tied.has(`${file} ${marker.at}`)) problem(file, `marks a tolerance for ${marker.id} outside the tests that its record names`);
+			for (const v of marker.missing) problem(marker.id, `tolerance: the marker in ${file} says ${v}, and the statement it marks does not hold it, or not that many times`);
 		}
 	}
 

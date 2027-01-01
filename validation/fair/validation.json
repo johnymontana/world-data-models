@@ -52,7 +52,7 @@
       "comparisons": [
         {
           "id": "fair-2.3",
-          "compares": "6 members x 3 scenarios x 551 years: temperature of three layers, total forcing, CO2, CH4 and N2O concentration, ocean heat content, energy imbalance and airborne fraction of CO2. The script compares the WebAssembly module, and the app's test the member series of its service",
+          "compares": "6 members x 3 scenarios x 551 years: temperature of three layers, total forcing, CO2, CH4 and N2O concentration, ocean heat content, energy imbalance and airborne fraction of CO2. The script compares the WebAssembly module, for all of these but the airborne fraction. The app's test compares three member series of its service: surface temperature, total forcing and CH4 concentration",
           "reference": {
             "kind": "software",
             "name": "fair",
@@ -76,16 +76,13 @@
             {
               "file": "crates/wdm-fair/tests/golden.rs",
               "name": "deterministic_runs_match_fair_2_3",
-              "constants": [
-                "TOLERANCE"
+              "through": [
+                "DETERMINISTIC_LIMITS"
               ]
             },
             {
               "file": "crates/wdm-fair/js/bench.mjs",
-              "command": "node crates/wdm-fair/js/bench.mjs --check",
-              "constants": [
-                "TOLERANCE"
-              ]
+              "command": "node crates/wdm-fair/js/bench.mjs --check"
             },
             {
               "file": "app/src/lib/models/fair/engine.test.ts",
@@ -95,7 +92,7 @@
         },
         {
           "id": "fair-2.2",
-          "compares": "3 members x 3 scenarios x 551 years: temperature of three layers, total forcing, CO2, CH4 and N2O concentration, ocean heat content, energy imbalance and airborne fraction of CO2",
+          "compares": "3 members x 3 scenarios x 551 years: temperature of three layers, total forcing, CO2, CH4 and N2O concentration, ocean heat content, energy imbalance and airborne fraction of CO2. The script compares the WebAssembly module, for all of these but the airborne fraction",
           "reference": {
             "kind": "software",
             "name": "fair",
@@ -111,7 +108,7 @@
             },
             {
               "value": 5e-05,
-              "measure": "relative error of every value, only where exp() is not the one the reference was made with, as in WebAssembly",
+              "measure": "relative error of every value, only where exp() is not the one the reference was made with, as in WebAssembly. Total forcing and energy imbalance, which cross zero, relative to their largest value",
               "why": "FaIR 2.2 computes 1 - exp(-x) with x near 1e-9, which amplifies the last bit. This is about ten times the difference FaIR 2.2.5 shows against itself."
             }
           ],
@@ -124,17 +121,15 @@
             {
               "file": "crates/wdm-fair/tests/golden.rs",
               "name": "deterministic_runs_match_fair_2_2",
-              "constants": [
-                "TOLERANCE",
-                "V2_2_FOREIGN_EXP_TOLERANCE"
+              "through": [
+                "v2_2_tolerance"
               ]
             },
             {
               "file": "crates/wdm-fair/js/bench.mjs",
               "command": "node crates/wdm-fair/js/bench.mjs --check",
-              "constants": [
-                "TOLERANCE",
-                "V2_2_FOREIGN_EXP_TOLERANCE"
+              "tolerances": [
+                5e-05
               ]
             }
           ]
@@ -163,17 +158,11 @@
           "tests": [
             {
               "file": "crates/wdm-fair/tests/golden.rs",
-              "name": "every_species_matches_fair_2_3",
-              "constants": [
-                "TOLERANCE"
-              ]
+              "name": "every_species_matches_fair_2_3"
             },
             {
               "file": "crates/wdm-fair/js/bench.mjs",
-              "command": "node crates/wdm-fair/js/bench.mjs --check",
-              "constants": [
-                "TOLERANCE"
-              ]
+              "command": "node crates/wdm-fair/js/bench.mjs --check"
             }
           ]
         },
@@ -202,8 +191,8 @@
             {
               "file": "crates/wdm-fair/tests/golden.rs",
               "name": "energy_balance_model_matches_fair_2_3",
-              "constants": [
-                "TOLERANCE"
+              "through": [
+                "energy_balance"
               ]
             }
           ]
@@ -233,8 +222,8 @@
             {
               "file": "crates/wdm-fair/tests/golden.rs",
               "name": "energy_balance_model_matches_fair_2_2",
-              "constants": [
-                "TOLERANCE"
+              "through": [
+                "energy_balance"
               ]
             }
           ]
@@ -264,10 +253,7 @@
           "tests": [
             {
               "file": "crates/wdm-fair/tests/golden.rs",
-              "name": "stochastic_run_with_reference_noise_matches_fair_2_3",
-              "constants": [
-                "TOLERANCE"
-              ]
+              "name": "stochastic_run_with_reference_noise_matches_fair_2_3"
             }
           ]
         },
@@ -289,7 +275,7 @@
             },
             {
               "value": 5e-05,
-              "measure": "relative error of every value, only where exp() is not the one the reference was made with, as in WebAssembly",
+              "measure": "relative error of every value, only where exp() is not the one the reference was made with. Series that cross zero relative to their largest value",
               "why": "FaIR 2.2 computes 1 - exp(-x) with x near 1e-9, which amplifies the last bit. This is about ten times the difference FaIR 2.2.5 shows against itself."
             }
           ],
@@ -302,9 +288,8 @@
             {
               "file": "crates/wdm-fair/tests/golden.rs",
               "name": "stochastic_run_with_reference_noise_matches_fair_2_2",
-              "constants": [
-                "TOLERANCE",
-                "V2_2_FOREIGN_EXP_TOLERANCE"
+              "through": [
+                "v2_2_tolerance"
               ]
             }
           ]
@@ -365,7 +350,7 @@
           ],
           "values": [
             1.4,
-            1.0,
+            1,
             1.8,
             1.3,
             2.4,
@@ -389,7 +374,7 @@
         },
         {
           "id": "full-ensemble",
-          "compares": "All 841 members x 8 scenarios x 551 years, and the percentiles of warming",
+          "compares": "All 841 members x 8 scenarios x 551 years, and the percentiles of warming. The script compares the WebAssembly module, without the percentiles",
           "reference": {
             "kind": "software",
             "name": "fair",
@@ -400,7 +385,7 @@
           "tolerances": [
             {
               "value": 1e-10,
-              "measure": "relative error of every value, with no allowance for another math library",
+              "measure": "relative error of every value, with no allowance for another math library. In the script, the error relative to the largest value for every series, and the relative error of every value only for those that do not cross zero",
               "why": "As above. Run it on Linux with glibc, where the reference was made."
             }
           ],
@@ -411,6 +396,10 @@
             {
               "file": "crates/wdm-fair/tests/ensemble.rs",
               "name": "full_ensemble_matches_reference"
+            },
+            {
+              "file": "crates/wdm-fair/js/bench.mjs",
+              "command": "node crates/wdm-fair/js/bench.mjs --full validation/fair/full-2.3.0"
             }
           ],
           "by_hand": "The reference output is 300 MB per FaIR version and not committed. validation/fair/README.md says how to make it, for 2.2.5 too."
