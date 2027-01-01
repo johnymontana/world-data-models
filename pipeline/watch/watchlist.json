@@ -309,8 +309,8 @@
       "reason": "The DOI of a CMIP6 dataset stays the same when files are replaced, and its version field dates the record and not the data. Only a registered successor DOI is noticed."
     },
     {
-      "title": "Inventories behind the historical emissions (PRIMAP-hist, CEDS, GFED)",
-      "reason": "The scenario pack takes them through fair-calibrate, which is watched. They need entries of their own once a pack uses them directly."
+      "title": "Fire emissions behind the historical emissions (GFED)",
+      "reason": "The scenario pack's manifest names it by its site only, with no DOI to check. PRIMAP-hist and CEDS are named there by DOI, so the manifest scan watches them."
     }
   ]
 }

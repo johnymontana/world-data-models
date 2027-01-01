@@ -63,7 +63,8 @@ Each check below was run against the live source on 2027-01-01.
 
 Every `manifest.json` outside `pipeline/` is also read on each run. Any source
 there with a DOI or a Zenodo record is watched without an entry. Today that adds
-the two GFDL-ESM4 datasets behind the warming pattern. A manifest source with
+21: 12 behind the scenario pack, such as PRIMAP-hist and CEDS, 7 behind the
+knowledge pack, and the two GFDL-ESM4 datasets behind the warming pattern. A manifest source with
 neither a DOI nor an entry is listed in the job summary as not watched. A paper
 named in a manifest is checked for corrections and retractions even if an entry
 below looks for its newer editions, which is a different question.
@@ -94,7 +95,7 @@ because the numbers can change between them.
 - **IIASA ScenarioMIP Explorer.** A web application with no versioned public listing found. Its data release is watched through its Zenodo record.
 - **IPCC report pages.** The page tried here refused automated clients (403). Reports are watched through DOI registrations and the IPCC news feed.
 - **New CMIP6 dataset versions on ESGF.** The DOI of a CMIP6 dataset stays the same when files are replaced, and its version field dates the record and not the data. Only a registered successor DOI is noticed.
-- **Inventories behind the historical emissions (PRIMAP-hist, CEDS, GFED).** The scenario pack takes them through fair-calibrate, which is watched. They need entries of their own once a pack uses them directly.
+- **Fire emissions behind the historical emissions (GFED).** The scenario pack's manifest names it by its site only, with no DOI to check. PRIMAP-hist and CEDS are named there by DOI, so the manifest scan watches them.
 
 ## The radar
 
@@ -117,8 +118,8 @@ Works below 3 points are dropped. So are works without a DOI, retracted works,
 works already in the knowledge graph or an earlier digest, and works the watch
 has raised as an issue, now or earlier. When several works share a title, the one
 in a peer-reviewed or listed journal represents them and the others are named
-under it. The top 15 are listed. Known DOIs come from the pack files and, once it
-exists, from `node pipeline/knowledge/query.mjs dois`.
+under it. The top 15 are listed. Known DOIs come from the pack files and from
+`node pipeline/knowledge/query.mjs dois`.
 
 **Peer review is inferred.** The index calls comments and news in journals
 articles too. So "peer-reviewed article" is claimed only for a journal on the
@@ -212,15 +213,26 @@ User-Agent header, which some services ask for. It is empty by default.
 
 ## A real dry run
 
-2027-01-01, 01:55 UTC, from a development machine, with earlier issues read from
-this repository (there were none from the watch). 27 sources checked, none
+2027-01-01, 03:18 UTC, from a development machine, with earlier issues read from
+this repository (there were none from the watch). 46 sources checked, none
 failed.
 
-**Used: 1 item.** FaIR calibration 1.6.1 (2026-10-07,
-<https://doi.org/10.5281/zenodo.23208444>). The pack uses 1.4.1. It was released
-before today; it is reported because a `used` baseline is the version the
-repository uses, not the newest one. Staying on 1.4.1 is a recorded decision, so
-closing the issue is a fine answer.
+**Used: 3 items.**
+
+- FaIR calibration 1.6.1 (2026-10-07,
+  <https://doi.org/10.5281/zenodo.23208444>). The pack uses 1.4.1. It was released
+  before today; it is reported because a `used` baseline is the version the
+  repository uses, not the newest one. Staying on 1.4.1 is a recorded decision, so
+  closing the issue is a fine answer.
+- PRIMAP-hist 2.8 (2026-09-29, <https://doi.org/10.5281/zenodo.22876287>). The
+  manifest names 2.5. Its record states CC BY-NC-SA 4.0, which the rules here do
+  not allow in a pack.
+- COVID-19 emissions reductions 5.1 (2021-03-15,
+  <https://doi.org/10.5281/zenodo.4603979>). The manifest names an earlier record
+  of the same Zenodo series.
+
+The last two reach the lab through the FaIR calibration, so they change nothing
+here unless the scenario pack is rebuilt from them.
 
 **Flagship: nothing.** All baselines are the newest editions found.
 
