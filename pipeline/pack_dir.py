@@ -1,0 +1,36 @@
+"""Replacing a pack directory without touching anything else. Standard library only."""
+
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+
+def check_replaceable(out: Path, name: str) -> None:
+    """Exit unless `out` is absent, empty, or holds the pack `name` and nothing besides the files its manifest lists."""
+    if not out.exists():
+        return
+    if not out.is_dir():
+        raise SystemExit(f"{out} is not a directory")
+    if not any(out.iterdir()):
+        return
+    path = out / "manifest.json"
+    try:
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        if manifest["name"] != name:
+            raise SystemExit(f"{out} holds the pack {manifest['name']!r}, not {name!r}; nothing was changed")
+        listed = {"manifest.json", *(f["file"] for f in manifest["files"])}
+    except (OSError, ValueError, KeyError, TypeError) as err:
+        raise SystemExit(f"{out} is not empty and has no manifest of the pack {name!r}; nothing was changed ({err!r})") from err
+    extra = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if (p.is_symlink() or not p.is_dir()) and p.relative_to(out).as_posix() not in listed)
+    if extra:
+        raise SystemExit(f"{out} holds {len(extra)} files its manifest does not list, first {extra[0]}; nothing was changed")
+
+
+def clear_pack(out: Path, name: str) -> None:
+    """Empty the pack directory, checked again first because a build can take long after the first check."""
+    check_replaceable(out, name)
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
