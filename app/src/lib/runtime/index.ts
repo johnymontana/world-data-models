@@ -12,6 +12,7 @@ export type {
 	WorkerInfo,
 	WorkerStatus
 } from './types';
+export { durableStoreExists } from './durable-files';
 export { RuntimeError } from './protocol';
-export type { EngineOptions, Params, QueryResult, Row, SeedReport, StoreKind, StoreStats, WriteResult } from './protocol';
+export type { EngineOptions, Params, QueryResult, Row, SeedReport, Statement, StoreKind, StoreStats, WriteResult } from './protocol';
 export type { PackManifest, PackPart, PackSource } from './pack';

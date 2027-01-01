@@ -111,8 +111,15 @@ always meet there, in the manifest at least.
 | `ScenarioSet`, `Scenario` | A family of scenarios and its members | `in_set`, `succeeds`, `described_in` |
 | `Dataset` | A pack in this repository, by the path of its manifest | `provides` variables and scenarios, `described_in` a source |
 | `OpenQuestion` | Something the field has not settled | `about` |
+| `Experiment` | A page of the app where a visitor tries an open question | `addresses` a question; `uses_models`, `uses_scenarios`, `uses_datasets`; `shows` claims |
 
-`Experiment` and `TippingElement` are reserved for later work and refused today.
+`TippingElement` is reserved for later work and refused today.
+
+An experiment's id is `experiment-` and the name of its directory in
+`app/src/lib/experiments/`, because an id names one entry of any type and its
+question already has the plain one. Its `summary` and `leaves_out` describe the
+page. A statement about the climate belongs in a claim that the experiment
+`shows`. See [docs/features/experiments.md](../docs/features/experiments.md).
 [`schema/entry.schema.json`](schema/entry.schema.json) lists every field.
 
 Fields that need a word:

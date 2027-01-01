@@ -7,6 +7,8 @@ on:
       - pipeline/watch/**
       - .github/workflows/watch.yml
       - .github/workflows/watch-tests.yml
+  # For branches that workflows push: docs/architecture/automation.md.
+  workflow_dispatch:
 
 permissions: {}
 

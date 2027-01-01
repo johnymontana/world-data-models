@@ -4,7 +4,7 @@ export type SourceKind = 'journal-article' | 'preprint' | 'assessment-report' | 
 export type ClaimBasis = 'assessed' | 'single-study' | 'synthesis' | 'observation' | 'model-result' | 'definition';
 export type EvidenceBasis = 'full-text' | 'abstract';
 export type ClaimStatus = 'current' | 'superseded' | 'contested';
-export type EntryType = 'Source' | 'Claim' | 'Concept' | 'Variable' | 'ModelFamily' | 'Model' | 'ScenarioSet' | 'Scenario' | 'Dataset' | 'OpenQuestion';
+export type EntryType = 'Source' | 'Claim' | 'Concept' | 'Variable' | 'ModelFamily' | 'Model' | 'ScenarioSet' | 'Scenario' | 'Dataset' | 'OpenQuestion' | 'Experiment';
 
 interface Base<T extends EntryType> {
 	format: 1;
@@ -127,7 +127,20 @@ export interface OpenQuestion extends Base<'OpenQuestion'>, Described {
 	summary?: string;
 	about: string[];
 }
-export type Entry = Source | Claim | Concept | Variable | ModelFamily | Model | ScenarioSet | Scenario | Dataset | OpenQuestion;
+export interface Experiment extends Base<'Experiment'> {
+	name: string;
+	summary: string;
+	/** The open question. */
+	addresses: string;
+	uses_models: string[];
+	uses_scenarios?: string[];
+	uses_datasets?: string[];
+	/** Claims. */
+	shows: string[];
+	/** What the experiment's model does not have, one sentence each. */
+	leaves_out: string[];
+}
+export type Entry = Source | Claim | Concept | Variable | ModelFamily | Model | ScenarioSet | Scenario | Dataset | OpenQuestion | Experiment;
 
 /** A file that was read: its entry, or the reason it could not be parsed. Entries here are not validated yet. */
 export interface Item {
@@ -253,7 +266,7 @@ export interface ClaimImpact extends EntrySummary {
 	evidence: string;
 	verification: Claim['verification'];
 	sources: (Partial<EntrySummary> & { id: string; locator: string })[];
-	reaches: Partial<Record<'Concept' | 'Variable' | 'Model' | 'Scenario' | 'OpenQuestion', EntrySummary[]>>;
+	reaches: Partial<Record<'Concept' | 'Variable' | 'Model' | 'Scenario' | 'OpenQuestion' | 'Experiment', EntrySummary[]>>;
 	updates: (EntrySummary & { value: string })[];
 	contrasts_with: (EntrySummary & { value: string })[];
 	supports: (EntrySummary & { value: string })[];
@@ -276,6 +289,9 @@ export interface Provenance {
 	imported_at: string;
 	provider: Provider;
 	model: string;
+	/** The provider and model of the check, if another provider did it. Both or neither. */
+	check_provider?: Provider;
+	check_model?: string;
 	tool_version: string;
 	evidence_basis: EvidenceBasis;
 	source_id: string;

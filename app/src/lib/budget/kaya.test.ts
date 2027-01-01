@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { beyondCoal, co2Of, combinedGrowth, FACTORS, factorsOf, growthBetween, isComplete, isRate, lmdi, logMean, periodsWithin, project, recentSpan, type CompleteYear, type Factors } from './kaya';
-import { parseCountries, parseHighestCoal } from './packs';
+import { co2Of, combinedGrowth, FACTORS, factorsOf, growthBetween, isComplete, isRate, lmdi, logMean, periodsWithin, project, recentSpan, yearsAbove, type CompleteYear, type Factors } from './kaya';
+import { sum } from './budget';
+import { parseCountries, parseHighestFuel } from './packs';
 
 const pack = (path: string) => readFileSync(new URL(`../../../../packs/emissions-history/${path}`, import.meta.url), 'utf8');
 const countries = parseCountries(pack('countries.csv'), pack('names.csv'));
@@ -99,15 +100,29 @@ test('a factor that would vanish or turn negative is refused, not projected', ()
 	expect(project({ year: 2025, co2: 100 }, rates(-0.2), 2050).values.every((v) => v > 0)).toBe(true);
 });
 
-test('years with more CO2 per energy than any coal are found', () => {
-	const coal = parseHighestCoal(pack('coal.csv'));
-	// 103.69 kg of CO2 per million Btu, for anthracite.
-	expect(coal).toBeCloseTo(103.69 / 1.05505585262, 1);
-	// 1e9 MJ and Mt: 99 and 98 g per MJ.
-	expect(beyondCoal([year(2000, 1, 1, 1e12, 99), year(2001, 1, 1, 1e12, 98)], coal)).toEqual([2000]);
-	const of = (code: string) => beyondCoal(countries.find((c) => c.code === code)!.rows.filter(isComplete), coal);
+test('years with more CO2 per energy than coke are found', () => {
+	const fuel = parseHighestFuel(pack('coal.csv'));
+	expect(fuel.name).toBe('coke');
+	// 113.67 kg of CO2 per million Btu.
+	expect(fuel.intensity).toBeCloseTo(113.67 / 1.05505585262, 1);
+	// 1e12 MJ and Mt: 108 and 107 g per MJ.
+	expect(yearsAbove([year(2000, 1, 1, 1e12, 108), year(2001, 1, 1, 1e12, 107)], fuel.intensity)).toEqual([2000]);
+	const of = (code: string) => yearsAbove(countries.find((c) => c.code === code)!.rows.filter(isComplete), fuel.intensity);
 	expect(of('KWT')).toContain(1991);
 	expect(of('EST')).toContain(2022);
 	expect(of('GNQ')).toContain(1995);
 	for (const code of ['WLD', 'EU27', 'USA', 'CHN', 'IND']) expect(of(code), code).toEqual([]);
+});
+
+test('the flagged rows and countries are as many as the docs say', () => {
+	const { intensity } = parseHighestFuel(pack('coal.csv'));
+	const complete = countries.map((c) => c.rows.filter(isComplete));
+	const flagged = complete.map((rows) => yearsAbove(rows, intensity).length);
+	const counts = [sum(flagged), sum(complete.map((rows) => rows.length)), flagged.filter((n) => n > 0).length, intensity];
+	expect(counts).toEqual([250, 6727, 34, 107.7]);
+	for (const path of ['docs/features/carbon-budget.md', 'packs/emissions-history/README.md']) {
+		const text = readFileSync(new URL(`../../../../${path}`, import.meta.url), 'utf8').replace(/\s+/g, ' ');
+		const said = /In (\d+) of the (\d+) [^.]*?in (\d+) countries, [^.]*? is above ([\d.]+) g\/MJ/.exec(text);
+		expect(said?.slice(1).map(Number), path).toEqual(counts);
+	}
 });

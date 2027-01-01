@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "type": "Experiment",
+  "id": "experiment-how-much-warming-do-aerosols-hide",
+  "name": "How much warming do aerosols hide?",
+  "summary": "Cut the sulphur that forms cooling particles, quickly or slowly, and see how much warming appears and when. Compare it with the warming that the CO2 still to be emitted in the same scenario adds over the long run.",
+  "addresses": "how-much-warming-do-aerosols-hide",
+  "uses_models": [
+    "fair"
+  ],
+  "uses_scenarios": [
+    "ssp126",
+    "ssp245",
+    "ssp370"
+  ],
+  "uses_datasets": [
+    "fair-scenarios-pack"
+  ],
+  "shows": [
+    "ar6-aerosol-cuts-warm",
+    "ar6-aerosol-erf-2019",
+    "ar6-net-zero-co2-needed",
+    "ar6-zero-emissions-commitment",
+    "igcc-2025-aerosol-acceleration",
+    "igcc-2025-aerosol-erf-2025",
+    "igcc-2025-warming-rate"
+  ],
+  "leaves_out": [
+    "What is emitted together with sulphur. Closing a coal plant also cuts CO2, soot and nitrogen oxides; here sulphur changes alone.",
+    "Places. The model has one temperature for the whole planet, so it cannot show where the cooling, or its end, is felt, and it has no rain.",
+    "Health. Cleaner air is a reason to cut sulphur, and nothing here counts it.",
+    "The chemistry and the clouds themselves. The model turns emissions into forcing with a few fitted formulas.",
+    "Natural swings from year to year."
+  ]
+}
