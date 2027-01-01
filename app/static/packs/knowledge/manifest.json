@@ -1,29 +1,94 @@
 {
 	"format": 1,
 	"name": "knowledge",
-	"title": "Knowledge graph (placeholder sample)",
-	"description": "A tiny, hand-written sample of the knowledge store: the SSP-RCP scenarios assessed in IPCC AR6, the seven CMIP7 ScenarioMIP marker scenarios, three models and four variables. Every fact is taken from docs/research/01-climate-science-briefing.md (section 4) and docs/research/04-browser-runnable-models.md. It exists to exercise the multi-store runtime and will be replaced by the real pack built in pipeline/.",
+	"title": "Knowledge graph",
+	"description": "Claims, sources, concepts, models, scenarios, datasets and open questions, built from knowledge/entries/ by pipeline/knowledge/build.mjs. Statements are in the project's own words; each claim names its source and the place in it. The graph is a first set of entries and not yet a full account of the field. Entries still waiting for a source are marked as placeholders: world3.",
 	"placeholder": true,
-	"built": "2026-12-31",
+	"placeholder_entries": [
+		"world3"
+	],
+	"built": "2027-01-01",
 	"licence": "CC-BY-4.0",
 	"sources": [
 		{
-			"name": "Project research notes: climate science briefing, section 4 (scenarios)",
-			"url": "docs/research/01-climate-science-briefing.md",
+			"name": "Climate models with moderate climate sensitivity best simulate the magnitude of Earth's energy imbalance",
+			"url": "https://doi.org/10.5194/esd-17-877-2026",
 			"licence": "CC-BY-4.0",
-			"retrieved": "2026-12-31"
+			"retrieved": "2027-01-01"
 		},
 		{
-			"name": "Project research notes: browser-runnable models survey",
-			"url": "docs/research/04-browser-runnable-models.md",
+			"name": "Emergent constraints on climate sensitivity and recent record-breaking warm years",
+			"url": "https://doi.org/10.5194/esd-17-829-2026",
 			"licence": "CC-BY-4.0",
-			"retrieved": "2026-12-31"
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "The Scenario Model Intercomparison Project for CMIP7 (ScenarioMIP-CMIP7)",
+			"url": "https://gmd.copernicus.org/articles/19/2627/2026/",
+			"licence": "CC-BY-4.0",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "FaIR calibration data",
+			"url": "https://doi.org/10.5281/zenodo.10566813",
+			"licence": "CC-BY-4.0",
+			"revision": "1.4.1",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "FaIRv2.0.0: a generalized impulse response model for climate uncertainty and future scenario exploration",
+			"url": "https://gmd.copernicus.org/articles/14/3007/2021/",
+			"licence": "CC-BY-4.0",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "fair-calibrate v1.4.1: calibration, constraining, and validation of the FaIR simple climate model for reliable future climate projections",
+			"url": "https://gmd.copernicus.org/articles/17/8569/2024/",
+			"licence": "CC-BY-4.0",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "FaIR: Finite-amplitude Impulse Response simple climate model",
+			"url": "https://github.com/OMS-NetZero/FAIR",
+			"licence": "Apache-2.0",
+			"revision": "2.2.5",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "Transient Climate Response in a Two-Layer Energy-Balance Model. Part I: Analytical Solution and Parameter Calibration Using CMIP5 AOGCM Experiments",
+			"url": "https://doi.org/10.1175/jcli-d-12-00195.1",
+			"licence": "unknown",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "Climate Change 2021 – The Physical Science Basis: Working Group I Contribution to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change",
+			"url": "https://www.ipcc.ch/report/ar6/wg1/",
+			"licence": "publisher terms",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "An Assessment of Earth's Climate Sensitivity Using Multiple Lines of Evidence",
+			"url": "https://doi.org/10.1029/2019rg000678",
+			"licence": "publisher terms",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "Failure to track a stable AMOC state under rapid climate change",
+			"url": "https://doi.org/10.1038/s41558-026-02730-w",
+			"licence": "CC-BY-4.0",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "Failure to track a stable AMOC state under rapid climate change",
+			"url": "https://arxiv.org/abs/2602.09964",
+			"licence": "CC-BY-4.0",
+			"retrieved": "2027-01-01"
 		}
 	],
-	"nodes": 25,
-	"relationships": 23,
-	"bytes": 4908,
-	"sha256": "7149af596a8ed47ddb13907ce1345ab2fda1c4963a768caa8257249cf04a5957",
+	"nodes": 53,
+	"relationships": 82,
+	"bytes": 27775,
+	"sha256": "141366712267cf612e7591fe81b15742fb2b75d6c1dd62c88a952c4540394d8b",
 	"parts": [
 		{
 			"id": "n:Source",
@@ -31,39 +96,29 @@
 			"label": "Source",
 			"key": "key",
 			"file": "nodes.Source.jsonl",
-			"count": 4,
-			"bytes": 630,
-			"sha256": "29667bdbe727da6968e31786ef42d342380939bc0ab3cd2e8371867484df8c9a"
-		},
-		{
-			"id": "n:ScenarioSet",
-			"kind": "node",
-			"label": "ScenarioSet",
-			"key": "key",
-			"file": "nodes.ScenarioSet.jsonl",
-			"count": 2,
-			"bytes": 429,
-			"sha256": "2710b40ad76f140f9e151f4c6f2db5661d458263c750909efaa169796cb506ac"
-		},
-		{
-			"id": "n:Scenario",
-			"kind": "node",
-			"label": "Scenario",
-			"key": "key",
-			"file": "nodes.Scenario.jsonl",
 			"count": 12,
-			"bytes": 1745,
-			"sha256": "ef2f03c0fe12681ad111e976aaaa85d1d4fed68618ea4a549b0d4f5d645c3c5c"
+			"bytes": 8533,
+			"sha256": "ac237d0b7065297ff720d5317a91ef4d0142fc1b25b0fff47e20c2e76ffc2454"
 		},
 		{
-			"id": "n:Model",
+			"id": "n:Claim",
 			"kind": "node",
-			"label": "Model",
+			"label": "Claim",
 			"key": "key",
-			"file": "nodes.Model.jsonl",
+			"file": "nodes.Claim.jsonl",
+			"count": 12,
+			"bytes": 9411,
+			"sha256": "07811a6c786ad58d5793a1c6745e60fef5c06036b8b95aebb90a7b6839211539"
+		},
+		{
+			"id": "n:Concept",
+			"kind": "node",
+			"label": "Concept",
+			"key": "key",
+			"file": "nodes.Concept.jsonl",
 			"count": 3,
-			"bytes": 878,
-			"sha256": "df3ab9359b01796befad2baa03a237d9d8be63d34560e52576b8f8f11d5fea6a"
+			"bytes": 676,
+			"sha256": "69c34cab69707182bdfeac963cb6c1fa9a069eff7b682464960d70ef16a97df8"
 		},
 		{
 			"id": "n:Variable",
@@ -72,41 +127,200 @@
 			"key": "key",
 			"file": "nodes.Variable.jsonl",
 			"count": 4,
-			"bytes": 263,
-			"sha256": "c231aca2601ada9d1af35fc886c38301b0b42f3062d1744caaac5bd4bb4245a3"
+			"bytes": 317,
+			"sha256": "f7cfe6c689968dcd07404476eed938cc6ba427c17eb3f785fbc29b9d34eade10"
 		},
 		{
-			"id": "r:Scenario-IN_SET-ScenarioSet",
-			"kind": "rel",
-			"type": "IN_SET",
-			"from": "Scenario",
-			"to": "ScenarioSet",
-			"file": "rels.Scenario.IN_SET.ScenarioSet.jsonl",
+			"id": "n:ModelFamily",
+			"kind": "node",
+			"label": "ModelFamily",
+			"key": "key",
+			"file": "nodes.ModelFamily.jsonl",
+			"count": 3,
+			"bytes": 198,
+			"sha256": "58558f4ef30fde32fb5dfd51a38edb97b59219201c31b8aa9d9a337db2fec474"
+		},
+		{
+			"id": "n:Model",
+			"kind": "node",
+			"label": "Model",
+			"key": "key",
+			"file": "nodes.Model.jsonl",
+			"count": 3,
+			"bytes": 922,
+			"sha256": "f27fd4c84f2b24c3295e6698776570cb6d54b15b1a1ae5fe9206530c25163d80"
+		},
+		{
+			"id": "n:ScenarioSet",
+			"kind": "node",
+			"label": "ScenarioSet",
+			"key": "key",
+			"file": "nodes.ScenarioSet.jsonl",
+			"count": 2,
+			"bytes": 444,
+			"sha256": "ccc4702cac77e9bee85d8d783437ad136d21890cc86f33b690e757b3f45ee5a0"
+		},
+		{
+			"id": "n:Scenario",
+			"kind": "node",
+			"label": "Scenario",
+			"key": "key",
+			"file": "nodes.Scenario.jsonl",
 			"count": 12,
-			"bytes": 513,
-			"sha256": "a401f05714309d95b73b64701a0501e42ae46c6ea8179c6ec197a72ccf59e27e"
+			"bytes": 1574,
+			"sha256": "d5d7800c5f4dc589d564d81c5226053ba8fdcc08954efbe873f65dc599889bc0"
 		},
 		{
-			"id": "r:ScenarioSet-SUCCEEDS-ScenarioSet",
-			"kind": "rel",
-			"type": "SUCCEEDS",
-			"from": "ScenarioSet",
-			"to": "ScenarioSet",
-			"file": "rels.ScenarioSet.SUCCEEDS.ScenarioSet.jsonl",
+			"id": "n:Dataset",
+			"kind": "node",
+			"label": "Dataset",
+			"key": "key",
+			"file": "nodes.Dataset.jsonl",
 			"count": 1,
-			"bytes": 47,
-			"sha256": "9d1c6767785a739b1e86719d88c3ba6bd2dc22a49897616764d6fa147352dbc8"
+			"bytes": 352,
+			"sha256": "b074740e3dd935ec4c4e4d9c7491f4222964c9afc30fb8b4ccd0a00103703545"
 		},
 		{
-			"id": "r:ScenarioSet-DESCRIBED_IN-Source",
+			"id": "n:OpenQuestion",
+			"kind": "node",
+			"label": "OpenQuestion",
+			"key": "key",
+			"file": "nodes.OpenQuestion.jsonl",
+			"count": 1,
+			"bytes": 103,
+			"sha256": "973ac8bd08769bbda04b5410878ec74b0b8575146f2e1a2709ed8c33aaff90b4"
+		},
+		{
+			"id": "r:Claim-ABOUT-Concept",
+			"kind": "rel",
+			"type": "ABOUT",
+			"from": "Claim",
+			"to": "Concept",
+			"file": "rels.Claim.ABOUT.Concept.jsonl",
+			"count": 6,
+			"bytes": 383,
+			"sha256": "b1eec88e3de3486287503e090d0d0816ec98689e5839ae0e246aa2faca728ce2"
+		},
+		{
+			"id": "r:Claim-ABOUT-Scenario",
+			"kind": "rel",
+			"type": "ABOUT",
+			"from": "Claim",
+			"to": "Scenario",
+			"file": "rels.Claim.ABOUT.Scenario.jsonl",
+			"count": 5,
+			"bytes": 285,
+			"sha256": "744bc7bc90507959a3b5b2927be5f2a2e7b5c183871bd101df909b69e54f142e"
+		},
+		{
+			"id": "r:Claim-ABOUT-ScenarioSet",
+			"kind": "rel",
+			"type": "ABOUT",
+			"from": "Claim",
+			"to": "ScenarioSet",
+			"file": "rels.Claim.ABOUT.ScenarioSet.jsonl",
+			"count": 1,
+			"bytes": 63,
+			"sha256": "3822e23beb1144f6d63f1f7861a2134ea971f06ab585589f94496d1b2153d859"
+		},
+		{
+			"id": "r:Claim-ABOUT-Variable",
+			"kind": "rel",
+			"type": "ABOUT",
+			"from": "Claim",
+			"to": "Variable",
+			"file": "rels.Claim.ABOUT.Variable.jsonl",
+			"count": 6,
+			"bytes": 325,
+			"sha256": "f144394d4d97a71fdb220e3d6f90ec37af923208970168eedf1e20f3f2cc514e"
+		},
+		{
+			"id": "r:Claim-CONTRASTS_WITH-Claim",
+			"kind": "rel",
+			"type": "CONTRASTS_WITH",
+			"from": "Claim",
+			"to": "Claim",
+			"file": "rels.Claim.CONTRASTS_WITH.Claim.jsonl",
+			"count": 1,
+			"bytes": 53,
+			"sha256": "4a051dd699f4568cef0d6b3722b17806aaae5af5531a846215b94b24d5b04bf2"
+		},
+		{
+			"id": "r:Claim-SUPPORTED_BY-Source",
+			"kind": "rel",
+			"type": "SUPPORTED_BY",
+			"from": "Claim",
+			"to": "Source",
+			"file": "rels.Claim.SUPPORTED_BY.Source.jsonl",
+			"count": 12,
+			"bytes": 1600,
+			"sha256": "ca75f179c17896c28c64bdbd2cc2584339048a1a8519c691589ecc4760d7b668"
+		},
+		{
+			"id": "r:Claim-SUPPORTS-Claim",
+			"kind": "rel",
+			"type": "SUPPORTS",
+			"from": "Claim",
+			"to": "Claim",
+			"file": "rels.Claim.SUPPORTS.Claim.jsonl",
+			"count": 2,
+			"bytes": 94,
+			"sha256": "c3716da4cc68e06d72994615768f3474d06e3045ad3e677f6a4cef15a5d28e41"
+		},
+		{
+			"id": "r:Concept-DESCRIBED_IN-Source",
 			"kind": "rel",
 			"type": "DESCRIBED_IN",
-			"from": "ScenarioSet",
+			"from": "Concept",
 			"to": "Source",
-			"file": "rels.ScenarioSet.DESCRIBED_IN.Source.jsonl",
+			"file": "rels.Concept.DESCRIBED_IN.Source.jsonl",
 			"count": 2,
-			"bytes": 106,
-			"sha256": "91f75e7b3e5d7a9271ee174068524fad99d7bead17b3ba191f645b6d0c18592b"
+			"bytes": 127,
+			"sha256": "f9986e569fe3c076fb79bb964a5d94932d01d882efdc8b5cba5e071fff89b10f"
+		},
+		{
+			"id": "r:Dataset-DESCRIBED_IN-Source",
+			"kind": "rel",
+			"type": "DESCRIBED_IN",
+			"from": "Dataset",
+			"to": "Source",
+			"file": "rels.Dataset.DESCRIBED_IN.Source.jsonl",
+			"count": 2,
+			"bytes": 130,
+			"sha256": "56560eb7a2e121d1562d137dad77b22e39bcaed93ff527634c6b727a37d332a6"
+		},
+		{
+			"id": "r:Dataset-PROVIDES-Scenario",
+			"kind": "rel",
+			"type": "PROVIDES",
+			"from": "Dataset",
+			"to": "Scenario",
+			"file": "rels.Dataset.PROVIDES.Scenario.jsonl",
+			"count": 5,
+			"bytes": 240,
+			"sha256": "9f3d5e6c181596b432d462f781c00fd7dd83337fec289cc2c7aa800d05189878"
+		},
+		{
+			"id": "r:Dataset-PROVIDES-Variable",
+			"kind": "rel",
+			"type": "PROVIDES",
+			"from": "Dataset",
+			"to": "Variable",
+			"file": "rels.Dataset.PROVIDES.Variable.jsonl",
+			"count": 1,
+			"bytes": 51,
+			"sha256": "993f39d57c5876cd19f7f47a5ab5b1c7769622866fc1d9c420aad1a5bf0ec2b9"
+		},
+		{
+			"id": "r:Model-COMPUTES-Variable",
+			"kind": "rel",
+			"type": "COMPUTES",
+			"from": "Model",
+			"to": "Variable",
+			"file": "rels.Model.COMPUTES.Variable.jsonl",
+			"count": 4,
+			"bytes": 142,
+			"sha256": "6ea5a91e98e14b253a71d5a80c57018d2807331265409e8df2c644fb99406503"
 		},
 		{
 			"id": "r:Model-DESCRIBED_IN-Source",
@@ -115,9 +329,20 @@
 			"from": "Model",
 			"to": "Source",
 			"file": "rels.Model.DESCRIBED_IN.Source.jsonl",
-			"count": 2,
-			"bytes": 80,
-			"sha256": "ed65c202650eb934f673bd9d19d47c1f4b81bfb8c8aad0c797d3236eb07bd827"
+			"count": 4,
+			"bytes": 185,
+			"sha256": "b3d1dcb4e8675279f2cf2f855ee8bb846631c3f6a29f6bd9bc0a4e09c36dc3bc"
+		},
+		{
+			"id": "r:Model-IN_FAMILY-ModelFamily",
+			"kind": "rel",
+			"type": "IN_FAMILY",
+			"from": "Model",
+			"to": "ModelFamily",
+			"file": "rels.Model.IN_FAMILY.ModelFamily.jsonl",
+			"count": 3,
+			"bytes": 160,
+			"sha256": "016ef8d3e6d10314b703b7d4d01a2a62bedbb9cb236e4a79eb8a23a38b038d18"
 		},
 		{
 			"id": "r:Model-TAKES-Variable",
@@ -131,15 +356,70 @@
 			"sha256": "bcd43060946aa1765aff15da224909b516bb76e54bc81b66d3df5046d8482c08"
 		},
 		{
-			"id": "r:Model-COMPUTES-Variable",
+			"id": "r:OpenQuestion-ABOUT-Concept",
 			"kind": "rel",
-			"type": "COMPUTES",
-			"from": "Model",
-			"to": "Variable",
-			"file": "rels.Model.COMPUTES.Variable.jsonl",
-			"count": 4,
-			"bytes": 142,
-			"sha256": "6ea5a91e98e14b253a71d5a80c57018d2807331265409e8df2c644fb99406503"
+			"type": "ABOUT",
+			"from": "OpenQuestion",
+			"to": "Concept",
+			"file": "rels.OpenQuestion.ABOUT.Concept.jsonl",
+			"count": 2,
+			"bytes": 159,
+			"sha256": "ca369405d828b03560289ee235681513589bb41a268c9a009fdd294b887f55d6"
+		},
+		{
+			"id": "r:Scenario-DESCRIBED_IN-Source",
+			"kind": "rel",
+			"type": "DESCRIBED_IN",
+			"from": "Scenario",
+			"to": "Source",
+			"file": "rels.Scenario.DESCRIBED_IN.Source.jsonl",
+			"count": 8,
+			"bytes": 435,
+			"sha256": "a5238fa9635478660c08f3b0cd0aa0c3fee01068fdd28b5b4a794ffba1123dd0"
+		},
+		{
+			"id": "r:Scenario-IN_SET-ScenarioSet",
+			"kind": "rel",
+			"type": "IN_SET",
+			"from": "Scenario",
+			"to": "ScenarioSet",
+			"file": "rels.Scenario.IN_SET.ScenarioSet.jsonl",
+			"count": 12,
+			"bytes": 513,
+			"sha256": "9ee9d64acdebd84cbc6547561a6c826f175e157ed1a8b1cc82bd47530102d940"
+		},
+		{
+			"id": "r:ScenarioSet-DESCRIBED_IN-Source",
+			"kind": "rel",
+			"type": "DESCRIBED_IN",
+			"from": "ScenarioSet",
+			"to": "Source",
+			"file": "rels.ScenarioSet.DESCRIBED_IN.Source.jsonl",
+			"count": 2,
+			"bytes": 106,
+			"sha256": "466a8d154123b44153e93bdd07e49225dde9fb7e729a251d84d99bf47d92eef4"
+		},
+		{
+			"id": "r:ScenarioSet-SUCCEEDS-ScenarioSet",
+			"kind": "rel",
+			"type": "SUCCEEDS",
+			"from": "ScenarioSet",
+			"to": "ScenarioSet",
+			"file": "rels.ScenarioSet.SUCCEEDS.ScenarioSet.jsonl",
+			"count": 1,
+			"bytes": 47,
+			"sha256": "9d1c6767785a739b1e86719d88c3ba6bd2dc22a49897616764d6fa147352dbc8"
+		},
+		{
+			"id": "r:Source-IS_PREPRINT_OF-Source",
+			"kind": "rel",
+			"type": "IS_PREPRINT_OF",
+			"from": "Source",
+			"to": "Source",
+			"file": "rels.Source.IS_PREPRINT_OF.Source.jsonl",
+			"count": 1,
+			"bytes": 72,
+			"sha256": "d45bcd15fe8443c42ca81c7aa4bb330b85072301e587507ac940ec61800d780c"
 		}
 	]
 }

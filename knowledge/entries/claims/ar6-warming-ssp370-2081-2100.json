@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-warming-ssp370-2081-2100",
+  "statement": "Under SSP3-7.0, global surface temperature in 2081-2100 is assessed at 3.6 °C above 1850-1900.",
+  "basis": "assessed",
+  "quantity": {
+    "value": 3.6,
+    "ranges": [
+      {
+        "low": 2.8,
+        "high": 4.6,
+        "meaning": "very likely range"
+      }
+    ],
+    "unit": "°C",
+    "baseline": "1850-1900",
+    "period": "2081-2100"
+  },
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Summary for Policymakers",
+        "table": "Table SPM.1",
+        "page": "14"
+      },
+      "evidence_basis": "full-text"
+    }
+  ],
+  "about": [
+    "gmst",
+    "ssp370"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "type": "Variable",
+  "id": "gmst",
+  "name": "Global mean surface temperature",
+  "aliases": [
+    "GMST",
+    "global warming"
+  ],
+  "unit": "degC"
+}

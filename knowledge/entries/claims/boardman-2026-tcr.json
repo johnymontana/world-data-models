@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "boardman-2026-tcr",
+  "statement": "An emergent constraint that uses observed warming through 2024 gives a transient climate response of 1.81 K.",
+  "basis": "single-study",
+  "quantity": {
+    "value": 1.81,
+    "ranges": [
+      {
+        "low": 1.28,
+        "high": 2.33,
+        "meaning": "very likely range"
+      }
+    ],
+    "unit": "K",
+    "conditions": "at the time CO2 doubles, rising 1% a year"
+  },
+  "status": "current",
+  "as_of": "2026-06",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "boardman-2026-emergent-constraints",
+      "locator": {
+        "section": "Abstract"
+      },
+      "evidence_basis": "abstract",
+      "quote": "We estimate a TCR of 1.81 K with a very likely range of 1.28 to 2.33 K"
+    }
+  ],
+  "about": [
+    "transient-climate-response"
+  ],
+  "supports": [
+    "ar6-tcr"
+  ]
+}

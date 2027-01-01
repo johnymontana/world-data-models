@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "bimpiri-2026-ecs-models",
+  "statement": "Climate models with an equilibrium climate sensitivity of 3 to 5 K best reproduce the satellite-observed mean energy imbalance of 2001-2025.",
+  "basis": "single-study",
+  "quantity": {
+    "ranges": [
+      {
+        "low": 3,
+        "high": 5,
+        "meaning": "sensitivity of the models that fit best"
+      }
+    ],
+    "unit": "K",
+    "period": "2001-2025"
+  },
+  "status": "current",
+  "as_of": "2026-06",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "bimpiri-2026-energy-imbalance",
+      "locator": {
+        "section": "Section 6, Conclusions"
+      },
+      "evidence_basis": "full-text",
+      "quote": "models with climate sensitivities of 3 to 5 K best simulate the observed CERES EBAF mean imbalance for 2001–2025"
+    }
+  ],
+  "about": [
+    "equilibrium-climate-sensitivity"
+  ],
+  "contrasts_with": [
+    "ar6-ecs"
+  ]
+}

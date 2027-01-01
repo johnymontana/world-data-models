@@ -1,28 +1,90 @@
 {
 	"bundle": "knowledge.rl",
-	"bytes": 40960,
-	"sha256": "ab387d0dfdeadc8349302f31433c3c67de89e18edcfc08c75ac2b6040183003e",
-	"nodes": 25,
-	"relationships": 23,
+	"bytes": 69632,
+	"sha256": "ede4e3b8d64dd0d4cf92385394595146b5017f5a0f9c56b83717c751f5350507",
+	"nodes": 53,
+	"relationships": 82,
 	"snapshot_format": "json",
 	"engine": "1.7.0",
 	"pack": {
 		"name": "knowledge",
-		"sha256": "7149af596a8ed47ddb13907ce1345ab2fda1c4963a768caa8257249cf04a5957",
-		"built": "2026-12-31",
+		"sha256": "141366712267cf612e7591fe81b15742fb2b75d6c1dd62c88a952c4540394d8b",
+		"built": "2027-01-01",
 		"licence": "CC-BY-4.0",
 		"sources": [
 			{
-				"name": "Project research notes: climate science briefing, section 4 (scenarios)",
-				"url": "docs/research/01-climate-science-briefing.md",
+				"name": "Climate models with moderate climate sensitivity best simulate the magnitude of Earth's energy imbalance",
+				"url": "https://doi.org/10.5194/esd-17-877-2026",
 				"licence": "CC-BY-4.0",
-				"retrieved": "2026-12-31"
+				"retrieved": "2027-01-01"
 			},
 			{
-				"name": "Project research notes: browser-runnable models survey",
-				"url": "docs/research/04-browser-runnable-models.md",
+				"name": "Emergent constraints on climate sensitivity and recent record-breaking warm years",
+				"url": "https://doi.org/10.5194/esd-17-829-2026",
 				"licence": "CC-BY-4.0",
-				"retrieved": "2026-12-31"
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "The Scenario Model Intercomparison Project for CMIP7 (ScenarioMIP-CMIP7)",
+				"url": "https://gmd.copernicus.org/articles/19/2627/2026/",
+				"licence": "CC-BY-4.0",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "FaIR calibration data",
+				"url": "https://doi.org/10.5281/zenodo.10566813",
+				"licence": "CC-BY-4.0",
+				"revision": "1.4.1",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "FaIRv2.0.0: a generalized impulse response model for climate uncertainty and future scenario exploration",
+				"url": "https://gmd.copernicus.org/articles/14/3007/2021/",
+				"licence": "CC-BY-4.0",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "fair-calibrate v1.4.1: calibration, constraining, and validation of the FaIR simple climate model for reliable future climate projections",
+				"url": "https://gmd.copernicus.org/articles/17/8569/2024/",
+				"licence": "CC-BY-4.0",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "FaIR: Finite-amplitude Impulse Response simple climate model",
+				"url": "https://github.com/OMS-NetZero/FAIR",
+				"licence": "Apache-2.0",
+				"revision": "2.2.5",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Transient Climate Response in a Two-Layer Energy-Balance Model. Part I: Analytical Solution and Parameter Calibration Using CMIP5 AOGCM Experiments",
+				"url": "https://doi.org/10.1175/jcli-d-12-00195.1",
+				"licence": "unknown",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Climate Change 2021 – The Physical Science Basis: Working Group I Contribution to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change",
+				"url": "https://www.ipcc.ch/report/ar6/wg1/",
+				"licence": "publisher terms",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "An Assessment of Earth's Climate Sensitivity Using Multiple Lines of Evidence",
+				"url": "https://doi.org/10.1029/2019rg000678",
+				"licence": "publisher terms",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Failure to track a stable AMOC state under rapid climate change",
+				"url": "https://doi.org/10.1038/s41558-026-02730-w",
+				"licence": "CC-BY-4.0",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Failure to track a stable AMOC state under rapid climate change",
+				"url": "https://arxiv.org/abs/2602.09964",
+				"licence": "CC-BY-4.0",
+				"retrieved": "2027-01-01"
 			}
 		],
 		"placeholder": true

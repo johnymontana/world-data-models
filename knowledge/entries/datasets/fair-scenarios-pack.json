@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "type": "Dataset",
+  "id": "fair-scenarios-pack",
+  "name": "FaIR inputs: constrained ensemble and SSP emissions",
+  "summary": "The 841-member fair-calibrate v1.4.1 ensemble and the SSP emissions it is run with, as used by the FaIR model in this app.",
+  "manifest": "packs/scenarios/manifest.json",
+  "version": "1.4.1",
+  "licences": [
+    "Apache-2.0",
+    "Apache-2.0 AND CC-BY-4.0",
+    "CC-BY-4.0"
+  ],
+  "provides": [
+    "emissions",
+    "ssp119",
+    "ssp126",
+    "ssp245",
+    "ssp370",
+    "ssp585"
+  ],
+  "described_in": [
+    "fair-calibration-data-1-4-1",
+    "fair-software-2-2-5"
+  ]
+}

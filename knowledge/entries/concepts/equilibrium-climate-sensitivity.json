@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "equilibrium-climate-sensitivity",
+  "name": "Equilibrium climate sensitivity",
+  "aliases": [
+    "ECS",
+    "climate sensitivity"
+  ],
+  "definition": "The long-term rise in global mean surface temperature after atmospheric CO2 is doubled from its pre-industrial level and held there, once the energy budget is back in balance.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}
