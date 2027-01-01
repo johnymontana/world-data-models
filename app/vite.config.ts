@@ -1,6 +1,7 @@
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig, type Plugin } from 'vite';
+import type { Plugin } from 'vite';
+import { defineConfig } from 'vitest/config';
 
 // GitHub Pages serves the app under /world-data-models; local runs use the root.
 // Set BASE_PATH=/world-data-models for a Pages build.
@@ -34,5 +35,8 @@ export default defineConfig({
 	build: { chunkSizeWarningLimit: 1100 },
 	// Pre-bundling would relocate the engine's .wasm away from its glue code.
 	optimizeDeps: { exclude: ['@relate/relate-wasm', '@johnymontana/spatially-relate'] },
-	preview: { port: 4173, strictPort: true }
+	// The model crates' JavaScript wrappers are imported from ../crates.
+	server: { fs: { allow: ['../crates'] } },
+	preview: { port: 4173, strictPort: true },
+	test: { include: ['src/**/*.test.ts'], environment: 'node' }
 });

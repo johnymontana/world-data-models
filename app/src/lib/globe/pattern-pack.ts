@@ -2,9 +2,10 @@
 // the same style as the graph packs (source, licence, attribution, checksums).
 //
 // The reader is zarrita over a store that checks every file it fetches against
-// the manifest, so a field on screen is the field the manifest names.
+// the manifest (see ../packs/verified.ts), so a field on screen is the field the manifest names.
 
 import * as zarr from 'zarrita';
+import { VerifiedPack } from '../packs/verified';
 import { gridFromCoordinates, type LonLatGrid } from './grid';
 
 export interface ArraySource {
@@ -67,45 +68,27 @@ export interface PatternField {
 	loadMs: number;
 }
 
-const hex = (buffer: ArrayBuffer) => Array.from(new Uint8Array(buffer), (byte) => byte.toString(16).padStart(2, '0')).join('');
-
-/** A read-only zarrita store over the pack's files that rejects any file whose hash is not the manifest's. */
-function verifiedStore(packUrl: URL, manifest: ArrayPackManifest, storeDir: string) {
-	const expected = new Map(manifest.files.map((f) => [f.file, f.sha256]));
-	const read = { bytes: 0, files: 0 };
-	const store: zarr.AsyncReadable = {
+/** A read-only zarrita store over the pack's files, each checked against the manifest. */
+function verifiedStore(pack: VerifiedPack, storeDir: string): zarr.AsyncReadable {
+	return {
 		async get(key) {
-			// Keys are absolute within the store: `/pattern/zarr.json`.
+			// Keys are absolute within the store: `/pattern/zarr.json`. Zarr readers
+			// probe for optional keys; anything the manifest does not list is absent.
 			const file = storeDir + key;
-			const sha256 = expected.get(file);
-			// Zarr readers probe for optional keys; anything the manifest does not list is absent.
-			if (!sha256) return undefined;
-			const response = await fetch(new URL(file, packUrl));
-			if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
-			const bytes = new Uint8Array(await response.arrayBuffer());
-			if (hex(await crypto.subtle.digest('SHA-256', bytes)) !== sha256) {
-				throw new Error(`${file}: does not match the checksum in the manifest`);
-			}
-			read.bytes += bytes.length;
-			read.files += 1;
-			return bytes;
+			return pack.has(file) ? pack.bytes(file) : undefined;
 		}
 	};
-	return { store, read };
 }
 
 /** Fetch a pack's manifest and read its first array, with its grid, into memory. */
 export async function loadPattern(manifestUrl: string): Promise<PatternField> {
 	const start = performance.now();
-	const packUrl = new URL(manifestUrl, location.href);
-	const response = await fetch(packUrl);
-	if (!response.ok) throw new Error(`pattern pack manifest: HTTP ${response.status}`);
-	const manifest = (await response.json()) as ArrayPackManifest;
+	const pack = await VerifiedPack.open<ArrayPackManifest>(manifestUrl);
+	const { manifest, read } = pack;
 	const entry = manifest.arrays[0];
 	if (manifest.kind !== 'array' || !entry) throw new Error('not an array pack');
 
-	const { store, read } = verifiedStore(packUrl, manifest, entry.store);
-	const root = zarr.root(store);
+	const root = zarr.root(verifiedStore(pack, entry.store));
 	const open = (name: string) => {
 		const at = root.resolve(name);
 		return entry.zarr_format === 3 ? zarr.open.v3(at, { kind: 'array' }) : zarr.open.v2(at, { kind: 'array' });
@@ -117,5 +100,5 @@ export async function loadPattern(manifestUrl: string): Promise<PatternField> {
 	const grid = gridFromCoordinates(lon.data as Float64Array, lat.data as Float64Array);
 	if (field.shape[0] !== grid.nlat || field.shape[1] !== grid.nlon) throw new Error(`${entry.array}: shape does not match lat and lon`);
 
-	return { storeUrl: new URL(entry.store, packUrl).href, manifest, entry, grid, data: field.data, bytesRead: read.bytes, filesRead: read.files, loadMs: performance.now() - start };
+	return { storeUrl: new URL(entry.store, pack.url).href, manifest, entry, grid, data: field.data, bytesRead: read.bytes, filesRead: read.files, loadMs: performance.now() - start };
 }

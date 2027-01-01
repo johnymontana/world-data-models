@@ -7,6 +7,7 @@
 import { initSync, RelateDb } from '@relate/relate-wasm';
 import { parseEnvelope } from '@relate/relate-wasm/envelope.js';
 import { isWasmTrap } from '@relate/relate-wasm/trap.js';
+import { fetchBytes, fetchVerified, VerifiedPack } from '../packs/verified';
 import { checkManifest, constraintStatement, loadOrder, loadStatement } from './pack';
 import type { ErrorKind, OpName, Ops, Params, QueryResult, Request, Response, SeedReport, WriteResult } from './protocol';
 
@@ -75,18 +76,6 @@ function count(db: RelateDb, cypher: string): number {
 	return Number(run(db, cypher, null, true).rows[0]?.n ?? 0);
 }
 
-async function sha256Hex(text: string | ArrayBuffer): Promise<string> {
-	const data = typeof text === 'string' ? new TextEncoder().encode(text) : text;
-	const digest = await crypto.subtle.digest('SHA-256', data);
-	return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-async function fetchChecked(url: string): Promise<globalThis.Response> {
-	const response = await fetch(url);
-	if (!response.ok) throw new HostError('host', `${url}: HTTP ${response.status}`);
-	return response;
-}
-
 async function open({ store, spec, statementTimeoutMs, engineOptions }: Ops['open']['args']): Promise<Ops['open']['result']> {
 	if (stores.has(store)) throw new HostError('host', `store "${store}" is already open`);
 	const start = now();
@@ -96,11 +85,8 @@ async function open({ store, spec, statementTimeoutMs, engineOptions }: Ops['ope
 	} else if (spec.kind === 'opfs') {
 		db = await RelateDb.open(`opfs://${spec.opfsName}`, false, spec.preview, engineOptions);
 	} else {
-		const bytes = await (await fetchChecked(spec.url)).arrayBuffer();
-		if (spec.sha256 && (await sha256Hex(bytes)) !== spec.sha256) {
-			throw new HostError('host', `${spec.url}: checksum mismatch`);
-		}
-		db = RelateDb.openBundle(new Uint8Array(bytes), spec.preview, engineOptions);
+		const bytes = spec.sha256 ? await fetchVerified(spec.url, spec.sha256) : await fetchBytes(spec.url);
+		db = RelateDb.openBundle(bytes, spec.preview, engineOptions);
 	}
 	// A statement that runs away is ended by the engine, which keeps the store
 	// usable. Cancellation by flag would need cross-origin isolation.
@@ -112,16 +98,14 @@ async function open({ store, spec, statementTimeoutMs, engineOptions }: Ops['ope
 
 async function seed({ store, manifestUrl, batch }: Ops['seed']['args']): Promise<SeedReport> {
 	const db = handle(store);
-	const manifest = checkManifest(await (await fetchChecked(manifestUrl)).json());
+	const pack = await VerifiedPack.open(manifestUrl);
+	const manifest = checkManifest(pack.manifest);
 	let fetchMs = 0;
 	let loadMs = 0;
 	let bookmark: string | null = null;
 	for (const part of loadOrder(manifest.parts)) {
 		let start = now();
-		const text = await (await fetchChecked(new URL(part.file, manifestUrl).href)).text();
-		if ((await sha256Hex(text)) !== part.sha256) {
-			throw new HostError('host', `pack ${manifest.name}: ${part.file} does not match its checksum`);
-		}
+		const text = await pack.text(part.file);
 		fetchMs += now() - start;
 
 		start = now();

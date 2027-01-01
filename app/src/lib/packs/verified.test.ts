@@ -1,0 +1,54 @@
+import { afterEach, expect, test, vi } from 'vitest';
+import { fetchVerified, listFiles, sha256Hex, VerifiedPack } from './verified';
+
+const ABC = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'; // FIPS 180-2, "abc"
+
+function serve(files: Record<string, string | string[]>) {
+	const caches: (string | undefined)[] = [];
+	vi.stubGlobal('fetch', async (url: string | URL, init?: RequestInit) => {
+		const body = files[String(url)];
+		caches.push(init?.cache);
+		if (body === undefined) return new Response('', { status: 404 });
+		return new Response(Array.isArray(body) ? body.shift() : body);
+	});
+	return caches;
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+test('hashes text and bytes alike', async () => {
+	expect(await sha256Hex('abc')).toBe(ABC);
+	expect(await sha256Hex(new Uint8Array([97, 98, 99]))).toBe(ABC);
+});
+
+test('returns listed files that match, and counts them', async () => {
+	serve({ 'https://x.test/p/manifest.json': JSON.stringify({ files: [{ path: 'a.csv', sha256: ABC }] }), 'https://x.test/p/a.csv': 'abc' });
+	const pack = await VerifiedPack.open('https://x.test/p/manifest.json');
+	expect(await pack.text('a.csv')).toBe('abc');
+	expect(pack.read).toEqual({ files: 1, bytes: 3 });
+	await expect(pack.text('b.csv')).rejects.toThrow('not listed');
+});
+
+test('refuses a file whose bytes are not the manifest\'s', async () => {
+	serve({ 'https://x.test/a': 'abd' });
+	await expect(fetchVerified('https://x.test/a', ABC)).rejects.toThrow('does not match the checksum');
+});
+
+test('replaces a stale cached copy, once', async () => {
+	const caches = serve({ 'https://x.test/a': ['old', 'abc'] });
+	expect(new TextDecoder().decode(await fetchVerified('https://x.test/a', ABC))).toBe('abc');
+	expect(caches).toEqual(['default', 'reload']);
+});
+
+test('a missing file is an HTTP error, not a checksum error', async () => {
+	serve({});
+	await expect(fetchVerified('https://x.test/a', ABC)).rejects.toThrow('HTTP 404');
+});
+
+test('reads the three manifest shapes and rejects others', () => {
+	expect(listFiles({ files: [{ path: 'a', sha256: 'x' }] })[0]?.path).toBe('a');
+	expect(listFiles({ files: [{ file: 'b', sha256: 'x' }] })[0]?.path).toBe('b');
+	expect(listFiles({ parts: [{ file: 'c', sha256: 'x' }] })[0]?.path).toBe('c');
+	expect(() => listFiles({})).toThrow('lists no files');
+	expect(() => listFiles({ files: [{ path: 'a' }] })).toThrow('no sha256');
+});

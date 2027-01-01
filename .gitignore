@@ -7,3 +7,6 @@ dist/
 __pycache__/
 *.pyc
 .DS_Store
+# Built into the app by app/scripts/build-wasm.mjs and sync-packs.mjs
+app/src/lib/models/wasm/
+app/static/model-packs/
