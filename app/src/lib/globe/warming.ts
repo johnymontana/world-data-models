@@ -35,6 +35,9 @@ export function signed(value: number, digits = 2): string {
 	return `${Number(text) === 0 ? '' : value > 0 ? '+' : '−'}${text}`;
 }
 
+/** A spread, `0.35`; a dash if there is none. */
+export const size = (value: number): string => (Number.isFinite(value) ? value.toFixed(2) : '–');
+
 /** `12.34° S` */
 export const latitude = (value: number): string => `${Math.abs(value).toFixed(2)}° ${value < 0 ? 'S' : 'N'}`;
 /** `45.60° W`, from either longitude convention. */

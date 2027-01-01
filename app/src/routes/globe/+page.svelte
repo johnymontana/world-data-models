@@ -12,8 +12,9 @@
 	import { loadRegions, outline, type Region } from '../../lib/globe/regions';
 	import RegionPanel from '../../lib/globe/RegionPanel.svelte';
 	import RegionTable, { type RegionRow } from '../../lib/globe/RegionTable.svelte';
-	import { csv, latitude, longitude, mean, signed, spreadAt, step } from '../../lib/globe/warming';
+	import { csv, latitude, longitude, mean, signed, size, spreadAt, step } from '../../lib/globe/warming';
 	import { valueAt, type FairRun } from '../../lib/models/fair';
+	import LicenceLabel from '../../lib/packs/LicenceLabel.svelte';
 	import { sharedConstellation } from '../../lib/runtime/shared';
 	import { describeFairRun, runRegistry, session, type RecordedRun } from '../../lib/session';
 	import { inputsHash } from '../../lib/session/run-registry';
@@ -70,6 +71,8 @@
 
 	const run = $derived($current.run);
 	const globalWarming = $derived(mode === 'level' ? level : run ? valueAt(run, 'warming', year, percentile) : NaN);
+	/** Without a global warming there is nothing to draw, rank or download. */
+	const scaled = $derived(Number.isFinite(globalWarming));
 	const baseline = $derived.by(() => {
 		if (mode === 'level') return 'above 1850–1900';
 		if (!run) return '';
@@ -151,14 +154,29 @@
 
 	$effect(() => view?.setRegion(region ? outline(region) : null));
 
+	/** Every row says what it is and where it comes from, because a file travels without this page. */
 	function download() {
-		if (!pack) return;
+		if (!pack || !scaled || waiting) return;
+		const { manifest, identity, models } = pack;
 		const surface = new Map(regions.map((r) => [r.key, r.surface]));
+		const origin = [
+			`emulated by pattern scaling (${manifest.period.scenario} patterns x global warming); not climate model output for this pathway`,
+			mode === 'level' ? 'none: a fixed warming level' : (runRecord?.id ?? 'not recorded'),
+			identity.name,
+			identity.sha256,
+			manifest.licence,
+			`Adapted from CMIP6 output of ${models.join(', ')}, and ${regionSource?.name}. Citations and DOIs: ${new URL(asset('packs/patterns/manifest.json'), location.href).href}`
+		];
 		const text = csv(
-			['region', 'name', 'surface', 'global_warming_degC', 'basis', 'layer', 'local_warming_degC', 'sd_degC', 'min_degC', 'max_degC', ...pack.models],
+			[
+				'region', 'name', 'surface', 'global_warming_degC', 'basis', 'layer', 'local_warming_degC', 'sd_degC', 'min_degC', 'max_degC',
+				...models.map((m) => `${m}_pattern_scaled_degC`),
+				'kind', 'fair_run', 'pattern_pack', 'pattern_pack_sha256', 'pattern_licence', 'pattern_attribution'
+			],
 			rows.map((r) => [
-				r.key, r.name, surface.get(r.key) ?? '', globalWarming, `${basis}, ${baseline}`, layerName,
-				...[r.value, r.sd, r.min, r.max, ...patternsOf.get(r.key)!.means.map((m) => m * globalWarming)].map((v) => Number(v.toFixed(4)))
+				r.key, r.name, surface.get(r.key)!, globalWarming, `${basis}, ${baseline}`, layerName,
+				...[r.value, r.sd, r.min, r.max, ...patternsOf.get(r.key)!.means.map((m) => m * globalWarming)].map((v) => Number(v.toFixed(4))),
+				...origin
 			])
 		);
 		const link = document.createElement('a');
@@ -187,7 +205,8 @@
 	// ---- the run's id --------------------------------------------------------
 
 	$effect(() => {
-		const shown = $current.status === 'ready' ? run : null;
+		// After a failed run the page still shows the one before it.
+		const shown = $current.status === 'running' ? null : run;
 		if (!shown || untrack(() => recorded?.run === shown)) return;
 		recordError = '';
 		void (async () => {
@@ -203,6 +222,8 @@
 		})();
 	});
 	const runRecord = $derived(recorded && recorded.run === run ? recorded.record : null);
+	/** What the table's file would still lack. */
+	const waiting = $derived(!regions.length ? 'the region names' : mode === 'run' && !runRecord && !recordError ? 'the run’s id' : '');
 
 	const modelSources = $derived(pack?.manifest.sources.filter((s) => s.model && (model < 0 || s.model === show)) ?? []);
 	const regionSource = $derived(pack?.manifest.sources.find((s) => !s.model));
@@ -355,6 +376,8 @@
 			Loading the pattern pack…
 		{:else if !drawing}
 			The browser took the graphics context away. Waiting to draw again…
+		{:else if !scaled}
+			No field is drawn: {$current.error ? 'there is no run' : 'waiting for the climate model’s run'}.
 		{:else}
 			Field ready.
 		{/if}
@@ -406,7 +429,7 @@
 						<dd><strong><span data-testid="probe-local">{signed(probe.pattern * globalWarming)}</span> °C</strong></dd>
 						<dt>Spread of models</dt>
 						<dd>
-							standard deviation <span data-testid="probe-sd">{Number.isNaN(probe.sd) ? '–' : probe.sd.toFixed(2)}</span> °C{#if probe.spread}, from
+							standard deviation <span data-testid="probe-sd">{size(probe.sd)}</span> °C{#if probe.spread}, from
 								<span data-testid="probe-min">{signed(probe.spread.min)}</span> to <span data-testid="probe-max">{signed(probe.spread.max)}</span> °C{/if};
 							{probe.agree} of {pack?.models.length} within {(agreement?.within ?? 0) * 100}% of the mean
 						</dd>
@@ -427,7 +450,7 @@
 						</p>
 						<ul>
 							{#each modelSources as source (source.doi)}
-								<li>{source.model}, {source.experiment}: <a href="https://doi.org/{source.doi}">{source.doi}</a>, {source.version}, {source.licence}</li>
+								<li>{source.model}, {source.experiment}: <a href="https://doi.org/{source.doi}">{source.doi}</a>, {source.version} <LicenceLabel licence={source} source="{source.model} {source.experiment}" /></li>
 							{/each}
 						</ul>
 					{/if}
@@ -457,6 +480,7 @@
 					patterns={patternsOf.get(region.key)!.means}
 					cells={patternsOf.get(region.key)!.cells}
 					models={pack!.models}
+					shown={model >= 0 ? show : null}
 					{globalWarming}
 					selected={region.key === selected}
 					{valueOf}
@@ -469,12 +493,15 @@
 	</div>
 
 	<h2>Regions, warmest first</h2>
-	{#if pack}
+	{#if pack && !scaled}
+		<p class="hint" data-testid="no-table">The table needs a global warming: {$current.error ? 'choose a fixed warming level' : 'the climate model is still running'}.</p>
+	{:else if pack}
 		<RegionTable
 			{rows}
 			of={model >= 0 ? show : 'Mean of models'}
 			caption="Area-weighted mean local warming in the 58 IPCC AR6 reference regions at {signed(globalWarming)} °C of global warming {baseline} ({basis})"
 			{selected}
+			{waiting}
 			onselect={(key) => (selected = key)}
 			ondownload={download}
 		/>
@@ -502,10 +529,10 @@
 				Grid: {pack.grid.nlon} × {pack.grid.nlat} cells of <span data-testid="grid-step">{step(pack.grid.dlon)}° × {step(pack.grid.dlat)}°</span>.
 				{agreement?.rule} The share of models follows the IPCC AR6 convention for agreement; the distance from the mean is this project’s choice.
 			</p>
-			<p>Licence: <a href={pack.manifest.licence_url}>{pack.manifest.licence}</a>. {pack.manifest.attribution}</p>
+			<p>Licence: <a href={pack.manifest.licence_url}><LicenceLabel licence={pack.manifest} /></a> {pack.manifest.attribution}</p>
 			<ul>
 				{#each pack.manifest.sources as source (source.name)}
-					<li>{source.attribution} <a href={source.licence_url}>{source.licence}</a>.</li>
+					<li>{source.attribution} <a href={source.licence_url}><LicenceLabel licence={source} source={source.name} /></a></li>
 				{/each}
 			</ul>
 			<p>Regional means: {pack.manifest.regions.method} {regionSource?.name}.</p>

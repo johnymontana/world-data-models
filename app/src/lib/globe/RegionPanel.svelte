@@ -1,13 +1,14 @@
 <!-- One reference region: its mean local warming in every model, and its neighbours in the atlas graph. -->
 <script lang="ts">
 	import { neighboursOf, NEIGHBOURS, type Region } from './regions';
-	import { mean, signed, spreadAt } from './warming';
+	import { mean, signed, size, spreadAt } from './warming';
 
 	let {
 		region,
 		patterns,
 		models,
 		cells,
+		shown,
 		globalWarming,
 		selected,
 		valueOf,
@@ -18,6 +19,8 @@
 		patterns: number[];
 		models: string[];
 		cells: number;
+		/** The model on the map, or null for the mean of all. */
+		shown: string | null;
 		globalWarming: number;
 		/** False while it only follows the pointer. */
 		selected: boolean;
@@ -41,6 +44,7 @@
 		return () => (current = false);
 	});
 
+	const all = $derived(`the mean of ${models.length} models`);
 	const spread = $derived(spreadAt(patterns, globalWarming));
 	const ranked = $derived(models.map((model, k) => ({ model, value: patterns[k]! * globalWarming })).sort((a, b) => b.value - a.value));
 </script>
@@ -48,18 +52,17 @@
 <section aria-labelledby="region-heading" data-testid="region" data-key={region.key} data-selected={selected}>
 	<h2 id="region-heading">{region.name} <span class="hint">{region.key}, {region.surface.toLowerCase()}</span></h2>
 	<p>
-		<strong><span data-testid="region-mean">{signed(mean(patterns) * globalWarming)}</span> °C</strong> on average over the region, as the mean
-		of {models.length} models. Standard deviation <span data-testid="region-sd">{spread.sd.toFixed(2)}</span> °C; models range from
+		<strong><span data-testid="region-value">{signed(valueOf(region.key))}</span> °C</strong> on average over the region, in {shown ?? all}.
+		{#if shown}The mean of {models.length} models is <span data-testid="region-mean">{signed(mean(patterns) * globalWarming)}</span> °C.{/if}
+		Standard deviation between the models <span data-testid="region-sd">{size(spread.sd)}</span> °C; they range from
 		<span data-testid="region-min">{signed(spread.min)}</span> to <span data-testid="region-max">{signed(spread.max)}</span> °C.
 	</p>
 
-	<h3>Neighbours</h3>
+	<h3>Neighbours <span class="hint" data-testid="neighbours-of">local warming in {shown ?? all}</span></h3>
 	{#if error}
 		<p class="error" role="alert">The graph query failed: {error}</p>
 	{:else if neighbours === null}
 		<p class="hint">Asking the atlas…</p>
-	{:else if neighbours.length === 0}
-		<p class="hint" data-testid="no-neighbours">The atlas records no shared borders for this region (it has none for the four polar regions).</p>
 	{:else}
 		<ul data-testid="neighbours">
 			{#each neighbours as neighbour (neighbour.key)}
@@ -73,7 +76,7 @@
 	<details>
 		<summary>The graph query behind this list</summary>
 		<pre>{NEIGHBOURS}</pre>
-		<p class="hint">Run in the <code>atlas</code> store in this tab, with <code>$key</code> = <code>{region.key}</code>.</p>
+		<p class="hint">Run in the <code>atlas</code> store in this tab, with <code>$key</code> = <code>{region.key}</code>. Regions that meet only at a corner count.</p>
 	</details>
 	<details>
 		<summary>Each model over this region</summary>

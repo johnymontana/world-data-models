@@ -20,7 +20,8 @@
 //      package's fromWkt; the test itself is a planar ring test in this file)
 //   h  the regions tile the globe: random points each fall in at least one region
 //   i  the spatial package's read-only commands run on the read-only bundle
-//      (geo-describe; a geo-enrich touches dry run recomputed from the stored WKT)
+//      (geo-describe; a geo-enrich touches dry run recomputed from the stored WKT
+//      for the regions narrower than 180 degrees)
 //   j  the same containment through the spatial package's own `within` join,
 //      on a writable in-memory copy (a bundle is read-only, and the join
 //      needs the query points stored as features)
@@ -233,7 +234,9 @@ await check('h', 'the regions tile the globe: 5,000 random points each fall in o
 
 const { openSpatial } = await load('@johnymontana/spatially-relate/index.js');
 const spatialWasm = asset('@johnymontana/spatially-relate/generated/relate_geo_web_bg.wasm');
-// Same test the build uses: a feature at least 180 degrees wide stops a pair join.
+// In the version of the package the app pins, a feature at least 180 degrees wide stops a pair join.
+// The native build is newer and joins all regions, so the comparison is over the narrower ones,
+// without the pairs the build adds because their outlines overlap.
 const NARROW = '(CASE WHEN n.bbox[0] > n.bbox[2] THEN 360.0 + n.bbox[2] - n.bbox[0] ELSE n.bbox[2] - n.bbox[0] END) < 180.0';
 
 await check('i', 'the spatial package reads the read-only bundle: geo-describe, and a touches dry run from the stored WKT', async () => {
@@ -245,7 +248,8 @@ await check('i', 'the spatial package reads the read-only bundle: geo-describe, 
 	const started = performance.now();
 	const touches = await store.run('geo-enrich', { from: 'Region', predicate: 'touches', 'from-where': NARROW, 'to-where': NARROW, 'dry-run': true });
 	results.timings.touchesDryRunMs = ms(performance.now() - started);
-	const stored = rows(db, 'MATCH (:Region)-[t:TOUCHES]->(:Region) RETURN count(t) AS n')[0].n;
+	const narrow = (n) => NARROW.replaceAll('n.bbox', `${n}.bbox`);
+	const stored = rows(db, `MATCH (a:Region)-[t:TOUCHES]->(b:Region) WHERE ${narrow('a')} AND ${narrow('b')} AND t.overlapAreaM2 IS NULL RETURN count(t) AS n`)[0].n;
 	expect(touches.details.pairs === stored, `${touches.details.pairs} pairs recomputed in the tab, ${stored} stored by the native build`);
 	return { followsConvention: region.followsConvention, extent: region.extent, touchesRecomputed: touches.details.pairs, touchesStored: stored, search: touches.details.search.method };
 });

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the `patterns` array pack: warming per degree of global warming, from ten CMIP6 models.
 
-    RELATE_BIN=/path/to/relate SPATIAL_CONFIG_HOME=/path/to/config \\
+    RELATE_BIN=/path/to/relate SPATIAL_CONFIG_HOME=/path/to/config SPATIAL_REPO=/path/to/spatially-relate \\
         python pipeline/build_pattern_pack.py app/static/packs/patterns [--cache DIR]
 
 Needs (versions used for the shipped pack are recorded in its manifest):
@@ -10,11 +10,14 @@ Needs (versions used for the shipped pack are recorded in its manifest):
         xarray zarr numpy fsspec aiohttp cftime cast-value-rs
 
 and, for the regional means, the Relate CLI 1.7.0 with spatially-relate's
-`geo-analyze` extension, built from a checkout that has area-weighted zones
-(commit dc233f8 or later) and installed in a private config directory as the
-header of pipeline/build_atlas.sh describes:
+`geo-analyze` extension, built from the checkout SPATIAL_REPO and installed in a
+private config directory as the header of pipeline/build_atlas.sh describes:
 
     cargo build --release --locked -p geo-analyze
+
+To reproduce the shipped pack, check out the commit its manifest gives under
+`built_with`. The extension's version number is not enough: commits with the
+same number have measured cell areas differently.
 
 What it does, for one member of each model:
 
@@ -56,7 +59,6 @@ import gzip
 import hashlib
 import json
 import os
-import shutil
 import subprocess
 import tempfile
 import time
@@ -67,6 +69,7 @@ from pathlib import Path
 import numpy as np
 import xarray as xr
 import zarr
+from pack_dir import check_replaceable, clear_pack
 
 BUCKET = "https://storage.googleapis.com/cmip6/CMIP6"
 BASELINE, FUTURE = (1995, 2014), (2081, 2100)
@@ -85,8 +88,9 @@ MODELS = [
     ("NorESM2-LM", "NCC", "r1i1p1f1", "gn", ("v20190815", 8036), ("v20191108", 8319)),
     ("UKESM1-0-LL", "MOHC", "r1i1p1f2", "gn", ("v20190406", 6113), ("v20190507", 6405)),
 ]
-LICENCES = {"CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/", "CC0 1.0": "https://creativecommons.org/publicdomain/zero/1.0/"}
-SPDX = {"cc-by-4.0": "CC BY 4.0", "cc0-1.0": "CC0 1.0"}
+LICENCES = {"CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/", "CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/"}
+# DataCite writes SPDX identifiers in lower case; the vocabulary writes names.
+SPDX = {"cc-by-4.0": "CC-BY-4.0", "cc0-1.0": "CC0-1.0", "CC BY 4.0": "CC-BY-4.0", "CC0 1.0": "CC0-1.0"}
 VOCABULARY = "https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json"
 CMIP6_ACKNOWLEDGEMENT = (
     "We acknowledge the World Climate Research Programme, which, through its Working Group on Coupled "
@@ -102,6 +106,7 @@ LAT = (np.arange(NLAT) + 0.5) * 180 / NLAT - 90
 STEP = 0.001
 WITHIN, SHARE = 0.25, 0.8
 
+NAME = "patterns"
 ZARR_DIR = "tas-patterns.zarr"
 REGIONS = "regions.json"
 ATLAS = Path(__file__).resolve().parent.parent / "app" / "static" / "bundles" / "atlas-native.rl"
@@ -133,7 +138,8 @@ def sources() -> list[dict]:
             if not title.endswith(f"{activity} {experiment}"):
                 raise SystemExit(f"{doi} is {title!r}, not {model} {experiment}")
             rights = {SPDX.get(r.get("rightsIdentifier"), r.get("rights")) for r in record["rightsList"]}
-            if rights != {info["id"]} or info["id"] not in LICENCES:
+            licence = SPDX.get(info["id"])
+            if licence is None or rights != {licence}:
                 raise SystemExit(f"{model} {experiment}: licence {rights} in the DOI record, {info['id']} in the vocabulary")
             names = [c["name"] for c in record["creators"]]
             authors = "; ".join(names[:3]) + ("; et al." if len(names) > 3 else "")
@@ -146,8 +152,8 @@ def sources() -> list[dict]:
                     "url": f"{BUCKET}/{activity}/{institution}/{model}/{experiment}/{member}/Amon/tas/{grid}/{version}/",
                     "version": version,
                     "doi": doi,
-                    "licence": info["id"],
-                    "licence_url": LICENCES[info["id"]],
+                    "licence": licence,
+                    "licence_url": LICENCES[licence],
                     "licence_note": f"From the CMIP6 controlled vocabulary ({VOCABULARY}), which records for {model}: "
                     f"\"{info['history']}\". The DOI record also states {info['id']}.",
                     "attribution": f"{authors} ({record['publicationYear']}). {title}. Version {version[1:]}. "
@@ -250,6 +256,20 @@ def relate(*args: str) -> str:
     return done.stdout
 
 
+def spatial_commit() -> str:
+    """The commit of SPATIAL_REPO, once it is sure that the installed geo-analyze is the one built there."""
+    if not (repo := os.environ.get("SPATIAL_REPO")):
+        raise SystemExit("set SPATIAL_REPO to the spatially-relate checkout that geo-analyze was built from")
+    home = Path(os.environ.get("SPATIAL_CONFIG_HOME") or os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    built = Path(repo, "target", "release", "geo-analyze").read_bytes()
+    if not any(p.is_file() and p.read_bytes() == built for p in (home / "relate" / "extensions").rglob("geo-analyze")):
+        raise SystemExit(f"the geo-analyze installed under {home} is not the one built in {repo}")
+    git = lambda *args: subprocess.run(["git", "-C", repo, *args], check=True, capture_output=True, text=True).stdout.strip()
+    if git("status", "--porcelain", "--untracked-files=no"):
+        raise SystemExit(f"{repo} has uncommitted changes")
+    return git("rev-parse", "HEAD")
+
+
 def regional_means(layers: dict[str, np.ndarray]) -> tuple[list[dict], str]:
     """Area-weighted mean of each layer in each region of the atlas, by spatially-relate's zonal statistics."""
     found = relate("query", "--database", str(ATLAS), "--read-only", "--mode", "jsonl", "MATCH (r:Region) RETURN r.key AS key, r.geom AS geom ORDER BY key")
@@ -304,6 +324,8 @@ def statistics(layer: np.ndarray) -> dict:
 
 
 def build(out: Path, cache: Path | None) -> dict:
+    check_replaceable(out, NAME)
+    commit = spatial_commit()
     runs = sources()
     today = date.today().isoformat()
     names, layers, models = [], [], []
@@ -349,10 +371,8 @@ def build(out: Path, cache: Path | None) -> dict:
 
     regions, tool = regional_means(dict(zip(names, layers)))
 
-    out.mkdir(parents=True, exist_ok=True)
+    clear_pack(out, NAME)
     store = out / ZARR_DIR
-    for old in list(out.iterdir()):
-        shutil.rmtree(old) if old.is_dir() else old.unlink()
     root = zarr.create_group(store, zarr_format=3, attributes={"title": "Warming patterns per degree of global warming, ten CMIP6 models"})
     units = "degC degC-1"
     arrays = [
@@ -384,7 +404,7 @@ def build(out: Path, cache: Path | None) -> dict:
     manifest = {
         "format": 2,
         "kind": "array",
-        "name": "patterns",
+        "name": NAME,
         "title": f"Warming patterns per degree of global warming, {len(names)} CMIP6 models",
         "description": (
             f"Near-surface air temperature change per degree of global-mean warming from {len(names)} CMIP6 models, one member each: the mean of "
@@ -403,9 +423,10 @@ def build(out: Path, cache: Path | None) -> dict:
             "numpy": np.__version__,
             "relate": atlas["engine"],
             "geo-analyze": tool,
+            "spatially-relate": commit,
         },
-        "licence": "CC BY 4.0",
-        "licence_url": LICENCES["CC BY 4.0"],
+        "licence": "CC-BY-4.0",
+        "licence_url": LICENCES["CC-BY-4.0"],
         "licence_note": "Adapted from the sources below; GISS-E2-1-G is CC0 1.0, the other nine models CC BY 4.0.",
         "attribution": CMIP6_ACKNOWLEDGEMENT + " Each source below carries its own citation.",
         "terms": "https://pcmdi.llnl.gov/CMIP6/TermsOfUse",
@@ -425,7 +446,7 @@ def build(out: Path, cache: Path | None) -> dict:
                 "version": atlas_source["revision"],
                 "bundle_sha256": atlas["sha256"],
                 "licence": atlas_source["licence"],
-                "licence_url": LICENCES["CC BY 4.0"],
+                "licence_url": LICENCES[atlas_source["licence"]],
                 "attribution": atlas_source["attribution"],
                 "retrieved": atlas_source["retrieved"],
             }
@@ -447,7 +468,7 @@ def build(out: Path, cache: Path | None) -> dict:
         },
         "regions": {
             "file": REGIONS,
-            "method": "spatially-relate geo-analyze zones, weights: area. Cells whose centre is strictly inside the outline, weighted by ellipsoidal (WGS 84) cell area.",
+            "method": "spatially-relate geo-analyze zones, weights: area. Cells whose centre is strictly inside the outline, weighted by cell area on the WGS 84 ellipsoid, between the cell's two parallels and two meridians.",
         },
         "files": files,
         "bytes": sum(f["bytes"] for f in files),
@@ -460,7 +481,7 @@ def build(out: Path, cache: Path | None) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("out", type=Path, help="pack directory, for example app/static/packs/patterns; its contents are replaced")
+    parser.add_argument("out", type=Path, help="pack directory, for example app/static/packs/patterns; new, empty, or an earlier build of this pack, which is replaced")
     parser.add_argument("--cache", type=Path, help="keep the period means here and reuse them instead of downloading again")
     args = parser.parse_args()
     manifest = build(args.out, args.cache)

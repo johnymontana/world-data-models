@@ -57,21 +57,12 @@ const cellOf = (lon, lat) => {
 	return j * GRID.nlon + i;
 };
 
-/**
- * Area of a one-cell-wide strip from the equator to a latitude, up to a
- * constant factor: on the WGS 84 ellipsoid (Snyder 1987, eq. 3-12), and with
- * the strip's end cut along the shortest path between its corners, as the
- * zonal statistics take a cell's edges, instead of along the parallel. The
- * second factor is the ratio of the two on a sphere.
- */
+/** Area on the WGS 84 ellipsoid between the equator and a parallel, up to a constant factor (Snyder 1987, eq. 3-12). */
 function areaTo(lat) {
 	const e2 = 0.0066943799901413165;
 	const e = Math.sqrt(e2);
 	const s = Math.sin((lat * Math.PI) / 180);
-	if (s === 0) return 0;
-	const width = (GRID.dlon * Math.PI) / 180;
-	const cut = (2 * Math.atan(Math.tan(width / 2) * s)) / (width * s);
-	return (1 - e2) * (s / (1 - e2 * s * s) + Math.atanh(e * s) / e) * cut;
+	return (1 - e2) * (s / (1 - e2 * s * s) + Math.atanh(e * s) / e);
 }
 
 /**
@@ -109,6 +100,41 @@ export function regionMeans(wkt, layers) {
 		}
 	}
 	return { cells, means: sums.map((s) => s / weight) };
+}
+
+/** Degrees. Where the published outlines do not quite fit, the worst gap between neighbours is 0.0073. */
+const BORDER_TOLERANCE = 0.01;
+
+/**
+ * Which regions meet, from the outlines alone: a vertex of one lies on an edge
+ * of the other, also across the antimeridian. Shapes are drawn out to the
+ * poles, so two that reach the same pole meet there.
+ */
+function meetingRegions(outlines) {
+	const shapes = outlines.map(({ key, geom }) => {
+		const rings = [...geom.matchAll(/\(([^()]+)\)/g)].map((m) => m[1].split(',').map((p) => p.trim().split(/\s+/).map(Number)));
+		const points = rings.flat();
+		const [xs, ys] = [points.map((p) => p[0]), points.map((p) => p[1])];
+		return { key, points, edges: rings.flatMap((r) => r.slice(1).map((p, k) => [r[k], p])), box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
+	});
+	const distance = ([x, y], [[x1, y1], [x2, y2]]) => {
+		const [dx, dy] = [x2 - x1, y2 - y1];
+		const t = Math.min(Math.max(((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy || 1), 0), 1);
+		return Math.hypot(x - x1 - t * dx, y - y1 - t * dy);
+	};
+	const onEdge = (a, b) => [-360, 0, 360].some((turn) => a.points.some(([px, y]) => {
+		const x = px + turn;
+		const [west, south, east, north] = b.box;
+		if (x < west - BORDER_TOLERANCE || x > east + BORDER_TOLERANCE || y < south - BORDER_TOLERANCE || y > north + BORDER_TOLERANCE) return false;
+		return b.edges.some((edge) => distance([x, y], edge) < BORDER_TOLERANCE);
+	}));
+	return shapes.flatMap((a) => shapes.filter((b) => a.key < b.key && (onEdge(a, b) || onEdge(b, a))).map((b) => `${a.key}-${b.key}`)).sort();
+}
+
+/** Lines of comma-separated text as objects by column name, with quoted cells. */
+function parseCsv(text) {
+	const [header, ...lines] = text.trim().split('\r\n').map((line) => [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map((m) => m[1]?.replaceAll('""', '"') ?? m[2]));
+	return { header, rows: lines.map((cells) => Object.fromEntries(header.map((name, k) => [name, cells[k]]))) };
 }
 
 const hexRgb = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
@@ -314,6 +340,11 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 			const models = disk.layers.map((layer) => 3 * layer[k]);
 			near(await shown(page, 'probe-min'), Math.min(...models), 5.01e-3, 'lowest model');
 			near(await shown(page, 'probe-max'), Math.max(...models), 5.01e-3, 'highest model');
+			if (Math.abs(lat) === 90) {
+				const pole = lat > 0 ? 'ARO' : 'EAN';
+				expect((await page.getByTestId('probe-region').textContent()).endsWith(`(${pole})`), `the pole at ${lat} is not in ${pole}`);
+				await page.locator(`[data-testid=region][data-key=${pole}]`).waitFor();
+			}
 			const text = await page.getByTestId('probe').textContent();
 			expect(text.includes(`${disk.agree[k]} of 10 within 25% of the mean`), text);
 		}
@@ -369,28 +400,51 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 			expected.forEach((v, c) => near(number(row.cells[c]), v, 5.01e-3, `${row.key}, column ${c}`));
 		});
 		const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('csv').click()]);
-		const lines = readFileSync(await download.path(), 'utf8').trim().split('\r\n');
-		expect(lines.length === 59 && lines[0].endsWith(disk.models.join()), lines[0]);
-		lines.slice(1).forEach((line, k) => {
-			const cells = line.split(',');
-			expect(cells[0] === want[k].key, `line ${k + 1} is ${cells[0]}`);
-			cells.slice(-10).forEach((v, m) => near(Number(v), want[k].values[m], 5.01e-5, `${cells[0]}, ${disk.models[m]}`));
+		const file = parseCsv(readFileSync(await download.path(), 'utf8'));
+		expect(file.rows.length === 58 && !file.header.some((name) => disk.models.includes(name)), `${file.rows.length} rows; ${file.header}`);
+		file.rows.forEach((row, k) => {
+			expect(row.region === want[k].key && row.name !== row.region && /^(Land|Ocean|Land-Ocean)$/.test(row.surface), JSON.stringify(row));
+			near(Number(row.local_warming_degC), average(want[k].values), 5.01e-5, row.region);
+			disk.models.forEach((m, n) => near(Number(row[`${m}_pattern_scaled_degC`]), want[k].values[n], 5.01e-5, `${row.region}, ${m}`));
+			expect(/^emulated by pattern scaling \(ssp585/.test(row.kind) && /^none/.test(row.fair_run), `${row.kind}; ${row.fair_run}`);
+			expect(row.pattern_pack === 'patterns' && row.pattern_pack_sha256 === disk.sha256 && row.pattern_licence === disk.manifest.licence, JSON.stringify(row));
+			expect(/CMIP6.*reference regions.*DOIs: http\S+\/packs\/patterns\/manifest\.json$/.test(row.pattern_attribution), row.pattern_attribution);
 		});
 		return `warmest ${want[0].key} ${average(want[0].values).toFixed(2)} °C, least ${want.at(-1).key} ${average(want.at(-1).values).toFixed(2)} °C at 3 °C`;
 	});
 
-	await check('map-neighbours', 'choosing a region lists the neighbours the atlas graph records, and a polar region says it has none', async () => {
+	await check('map-borders', 'the atlas graph records a shared border exactly where two outlines meet, the circumpolar regions included', async () => {
+		const ask = (cypher) => page.evaluate((q) => globalThis.__wdm.globe.query(q), cypher);
+		const graph = (await ask('MATCH (a:Region)-[:TOUCHES]-(b:Region) WHERE a.key < b.key RETURN DISTINCT a.key AS a, b.key AS b')).map(({ a, b }) => `${a}-${b}`).sort();
+		const shapes = meetingRegions(await ask('MATCH (r:Region) RETURN r.key AS key, r.geom AS geom'));
+		const only = (a, b) => a.filter((pair) => !b.includes(pair));
+		expect(graph.join() === shapes.join(), `only in the graph: ${only(graph, shapes)}; only in the outlines: ${only(shapes, graph)}`);
+		return `${graph.length} pairs`;
+	});
+
+	await check('map-neighbours', 'choosing a region lists the neighbours the atlas graph records, with the values of the layer on the map', async () => {
 		await page.locator('[data-testid=region-table] tr[data-key=MED] button').click();
 		const list = page.locator('[data-testid=region][data-key=MED] [data-testid=neighbours]');
 		await list.waitFor();
 		const keys = await list.getByRole('button').evaluateAll((all) => all.map((b) => b.dataset.key));
 		const graph = await page.evaluate(async () => (await globalThis.__wdm.globe.query('MATCH (r:Region)-[:TOUCHES]-(:Region {key: "MED"}) RETURN DISTINCT r.key AS key')).map((r) => r.key));
 		expect(keys.length > 0 && [...keys].sort().join() === graph.sort().join(), `${keys} against ${graph}`);
-		near(await shown(page, 'region-mean'), 3 * average(Object.values(disk.regions.find((r) => r.key === 'MED').means)), 5.01e-3, 'MED');
+		const means = (key) => disk.regions.find((r) => r.key === key).means;
+		const neighbour = async (key) => number(await list.locator('li', { has: page.locator(`[data-key=${key}]`) }).locator('.num').textContent());
+		near(await shown(page, 'region-value'), 3 * average(Object.values(means('MED'))), 5.01e-3, 'MED');
+		near(await neighbour('SAH'), 3 * average(Object.values(means('SAH'))), 5.01e-3, 'SAH beside MED');
+		expect(/mean of 10 models/.test(await page.getByTestId('neighbours-of').textContent()), 'neighbours are not labelled');
+		// With one model on the map, the headline and the neighbours are both that model's.
+		await page.getByTestId('show').selectOption('CanESM5');
+		near(await shown(page, 'region-value'), 3 * means('MED').CanESM5, 5.01e-3, 'MED in CanESM5');
+		near(await shown(page, 'region-mean'), 3 * average(Object.values(means('MED'))), 5.01e-3, 'MED, all models');
+		near(await neighbour('SAH'), 3 * means('SAH').CanESM5, 5.01e-3, 'SAH in CanESM5');
+		expect(/CanESM5/.test(await page.getByTestId('neighbours-of').textContent()), 'neighbours are not labelled with the model');
+		await page.getByTestId('show').selectOption('mean');
 		await list.locator('[data-key=SAH]').click();
 		await page.locator('[data-testid=region][data-key=SAH]').waitFor();
 		await readAt(page, 89, 0);
-		await page.locator('[data-testid=region][data-key=ARO] [data-testid=no-neighbours]').waitFor();
+		await page.locator('[data-testid=region][data-key=ARO] [data-testid=neighbours] [data-key=GIC]').waitFor();
 		return `MED touches ${keys.join(', ')}`;
 	});
 
@@ -401,6 +455,9 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		const missing = disk.manifest.sources.filter((s) => s.model && !(text.includes(s.doi) && text.includes(s.version)));
 		expect(missing.length === 0, `not named: ${missing.map((s) => s.doi)}`);
 		const id = await page.getByTestId('run-id').textContent();
+		const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('csv').click()]);
+		const { rows } = parseCsv(readFileSync(await download.path(), 'utf8'));
+		expect(rows.every((r) => r.fair_run === id && r.basis.includes('SSP2-4.5')), JSON.stringify(rows[0]));
 		const record = await page.evaluate((run) => globalThis.__wdm.globe.runs.get(run), id);
 		expect(record?.scenario.id === 'ssp245' && record.model.crate === 'wdm-fair', JSON.stringify(record));
 		// The same inputs are the same run: a reload finds it instead of recording another.
@@ -717,6 +774,37 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		near(await shown(p, 'probe-local'), 2 * disk.mean[cellOf(15, 40)], 5.01e-3, 'local warming');
 		expect((await p.locator('[data-testid=region-table] tbody tr').count()) === 58, 'no table');
 		return (await status.textContent()).trim();
+	});
+
+	await check('map-no-run', 'without a run the page draws, ranks and offers nothing, and says so; a fixed level still works', async () => {
+		const context = await newContext();
+		await context.route('**/*fair*.wasm', (route) => route.abort());
+		const p = await open('globe', { context });
+		const status = p.getByTestId('globe-status').filter({ hasText: 'No field is drawn: there is no run' });
+		await status.waitFor({ timeout: 60_000 });
+		await p.waitForFunction(() => globalThis.__wdm.globe.regions().length === 58, null, { timeout: 90_000 });
+		expect((await p.getByTestId('region-table').count()) === 0 && (await p.getByTestId('csv').count()) === 0, 'a table or a download without numbers');
+		await readAt(p, 40, 15);
+		await p.locator('[data-testid=region][data-key=MED]').waitFor();
+		expect(!/NaN/.test(await p.locator('main').innerText()), 'NaN on the page');
+		await p.getByTestId('mode-level').check();
+		await fieldReady(p);
+		expect((await p.locator('[data-testid=region-table] tbody tr').count()) === 58 && (await p.getByTestId('csv').isEnabled()), 'no table at a fixed level');
+	});
+
+	await check('map-csv-waits', 'the download waits for the region names', async () => {
+		const context = await newContext();
+		let release;
+		const held = new Promise((resolve) => (release = resolve));
+		await context.route('**/bundles/atlas-native.rl', async (route) => {
+			await held;
+			await route.continue();
+		});
+		const p = await open('globe', { context });
+		await p.getByTestId('csv').waitFor({ timeout: 90_000 });
+		expect(await p.getByTestId('csv').isDisabled(), 'the file can be downloaded without names');
+		release();
+		await p.locator('[data-testid=csv]:enabled').waitFor({ timeout: 60_000 });
 	});
 
 	await check('map-after-stores', 'the map has its outlines when the Stores page opened the atlas first', async () => {

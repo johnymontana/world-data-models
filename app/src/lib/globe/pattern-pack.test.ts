@@ -76,7 +76,7 @@ test('every source has a DOI or a licence that allows redistribution, and no fil
 		expect(s.licence_in_file).toBeTruthy();
 		expect(s.licence_in_file).not.toMatch(/non-?commercial/i);
 	}
-	for (const s of manifest.sources) expect(['CC BY 4.0', 'CC0 1.0']).toContain(s.licence);
+	for (const s of manifest.sources) expect(['CC-BY-4.0', 'CC0-1.0']).toContain(s.licence);
 });
 
 test('gzip files carry no time of writing, so a rebuild gives the same bytes', () => {
@@ -87,4 +87,17 @@ test('gzip files carry no time of writing, so a rebuild gives the same bytes', (
 		const bytes = readFileSync(join(parentPath, name));
 		expect([bytes[0], bytes[1], bytes.readUInt32LE(4)]).toEqual([0x1f, 0x8b, 0]);
 	}
+});
+
+test('the pack and the atlas name the commit of the spatial tools, and the pack was made from the shipped atlas', () => {
+	const atlas = JSON.parse(readFileSync(join(dir, '../../bundles/atlas-native.json'), 'utf8')) as {
+		sha256: string;
+		build: { placeholder: boolean; tools: { 'spatially-relate': { commit: string } } };
+	};
+	const built = (manifest as unknown as { built_with: Record<string, string> }).built_with;
+	expect(built['spatially-relate']).toMatch(/^[0-9a-f]{40}$/);
+	expect(atlas.build.tools['spatially-relate'].commit).toMatch(/^[0-9a-f]{40}$/);
+	expect((manifest.sources.find((s) => !s.model) as unknown as { bundle_sha256: string }).bundle_sha256).toBe(atlas.sha256);
+	// The page calls its outlines and names the IPCC's own; a stand-in would have to be labelled.
+	expect(atlas.build.placeholder).toBe(false);
 });

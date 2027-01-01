@@ -12,6 +12,18 @@ test('WKT polygons are read with their holes, and points are found in them', () 
 	expect(() => parseMultiPolygon('POINT(1 2)')).toThrow('not a polygon');
 });
 
+test('a region drawn up to a pole contains the pole, at any longitude, and no other region does', () => {
+	for (const sign of [1, -1]) {
+		const cap = parseMultiPolygon(`POLYGON((-180 ${sign * 90}, 180 ${sign * 90}, 180 ${sign * 60}, -180 ${sign * 60}, -180 ${sign * 90}))`);
+		const band = parseMultiPolygon(`POLYGON((-180 ${sign * 60}, 180 ${sign * 60}, 180 0, -180 0, -180 ${sign * 60}))`);
+		for (const lon of [-180, -90, 0, 12, 179.9]) {
+			expect([contains(cap, lon, sign * 90), contains(band, lon, sign * 90)]).toEqual([true, false]);
+			// On the shared border exactly one of the two has the point.
+			expect(contains(cap, lon, sign * 60)).not.toBe(contains(band, lon, sign * 60));
+		}
+	}
+});
+
 test('longitudes wrap to -180..180', () => {
 	expect([190, 360, -190, 15].map(wrapLongitude)).toEqual([-170, 0, 170, 15]);
 });

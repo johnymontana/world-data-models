@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { rampColour, rampPosition, SPREAD_RAMP, WARMING_RAMP } from './ramp';
-import { csv, latitude, longitude, signed, spreadAt, step } from './warming';
+import { csv, latitude, longitude, signed, size, spreadAt, step } from './warming';
 
 test('the spread is taken over local warming, so it also holds when the globe cools', () => {
 	expect(spreadAt([1, 3], 2)).toEqual({ sd: 2, min: 2, max: 6 });
@@ -9,6 +9,7 @@ test('the spread is taken over local warming, so it also holds when the globe co
 
 test('numbers are written with a sign and without floating-point noise', () => {
 	expect([1.5, -0.204, -0.001, NaN].map((v) => signed(v))).toEqual(['+1.50', '−0.20', '0.00', '–']);
+	expect([0.349, NaN].map(size)).toEqual(['0.35', '–']);
 	expect([61.25 - 60, -(0.1 + 0.2), 1.2500000000000142].map(step)).toEqual(['1.25', '0.3', '1.25']);
 	expect([latitude(-12.345), longitude(359), longitude(-181)]).toEqual(['12.35° S', '1.00° W', '179.00° E']);
 });

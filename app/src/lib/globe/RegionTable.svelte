@@ -1,6 +1,6 @@
 <!-- Every reference region, warmest first: the map's numbers as a table and as a file. -->
 <script lang="ts">
-	import { signed } from './warming';
+	import { signed, size } from './warming';
 
 	export interface RegionRow {
 		key: string;
@@ -16,6 +16,7 @@
 		caption,
 		of,
 		selected,
+		waiting,
 		onselect,
 		ondownload
 	}: {
@@ -25,6 +26,8 @@
 		/** What the first number is: a model's name or the mean. */
 		of: string;
 		selected: string | null;
+		/** What the file still needs before it can be downloaded, or nothing. */
+		waiting: string;
 		onselect: (key: string) => void;
 		ondownload: () => void;
 	} = $props();
@@ -51,7 +54,7 @@
 					<th scope="row"><button type="button" onclick={() => onselect(row.key)} aria-pressed={row.key === selected}>{row.name}</button></th>
 					<td>{row.key}</td>
 					<td class="num">{signed(row.value)}</td>
-					<td class="num">{Number.isNaN(row.sd) ? '–' : row.sd.toFixed(2)}</td>
+					<td class="num">{size(row.sd)}</td>
 					<td class="num">{signed(row.min)}</td>
 					<td class="num">{signed(row.max)}</td>
 				</tr>
@@ -59,7 +62,10 @@
 		</tbody>
 	</table>
 </div>
-<p><button type="button" onclick={ondownload} data-testid="csv">Download the table as CSV, with every model</button></p>
+<p>
+	<button type="button" onclick={ondownload} disabled={waiting !== ''} data-testid="csv">Download the table as CSV, with every model</button>
+	{#if waiting}<span class="hint">The file needs {waiting}.</span>{/if}
+</p>
 
 <style>
 	.box {
