@@ -7,7 +7,7 @@
 //
 // How it stays correct on a sphere:
 // - Geometry is a lattice of longitude/latitude points projected by MapLibre's
-//   own shader prelude (`projectTile`), so it follows the map through globe,
+//   own shader prelude (`projectToSphere`), so it follows the map through globe,
 //   the globe to mercator transition and flat mercator. A row that reaches a
 //   pole uses MapLibre's pole vertices, since mercator has no coordinate for
 //   90 degrees.
@@ -23,9 +23,9 @@
 //   bilinear between cell centres with wrap in longitude, clamp at the poles
 //   and missing cells left out of the blend. That needs no float-filtering
 //   extension and cannot bleed a missing value into its neighbours.
-// - Lattice positions are single precision. Cell edges were measured within
-//   one device pixel of the map's own projection up to zoom 11, and 10 pixels
-//   off at zoom 12. MAX_ZOOM keeps the map well clear of that.
+// - Cell edges were measured within one device pixel of `map.project` from
+//   zoom 5 to 11. Above that MapLibre turns flat, and the field drifts from
+//   the map. MAX_ZOOM keeps clear of that.
 //
 // Hatching is drawn in screen space, whole cells at a time, so its lines keep
 // their width and spacing at every zoom.
@@ -77,16 +77,22 @@ out vec3 v_direction;
 void main() {
 	float lon = radians(u_window.x + a_lattice.x * u_window.z);
 	float lat = radians(clamp(u_window.y + a_lattice.y * u_window.w, -90.0, 90.0));
-	// The same axes as MapLibre's sphere, though nothing depends on that: only lon and lat are recovered.
-	v_direction = vec3(sin(lon) * cos(lat), sin(lat), cos(lon) * cos(lat));
 	float pole = abs(lat) < radians(89.9999) ? 0.0 : (lat > 0.0 ? -32768.0 : 32767.0);
 	// Web mercator, with x and y in 0..1. A pole has no y; MapLibre places it from the marker.
 	vec2 position = vec2(lon / (2.0 * PI) + 0.5, pole == 0.0 ? 0.5 - log(tan(PI / 4.0 + lat / 2.0)) / (2.0 * PI) : 0.5);
-#ifndef GLOBE
+#ifdef GLOBE
+	// The direction is where MapLibre's own code puts this vertex, not one worked out separately from lon and lat:
+	// log, tan and exp are approximate on a GPU, and the two were up to 8 pixels apart at zoom 11. Scaling it to
+	// length 1 matters too, since approximate sines leave the vertex up to 3 pixels' worth inside the sphere.
+	v_direction = projectToSphere(position, vec2(0.0, pole));
+	v_direction /= sqrt(dot(v_direction, v_direction));
+	gl_Position = interpolateProjection(vec2(position.x, pole == 0.0 ? position.y : pole), v_direction - globeTileOrigin(), 0.0);
+#else
 	// A flat map ends at the mercator square: fold the polar rows onto its edge.
 	position.y = clamp(position.y, 0.0, 1.0);
-#endif
+	v_direction = vec3(sin(lon) * cos(lat), sin(lat), cos(lon) * cos(lat));
 	gl_Position = projectTile(position, vec2(0.0, pole));
+#endif
 }`;
 
 const fragmentSource = `#version 300 es

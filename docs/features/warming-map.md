@@ -105,10 +105,11 @@ do not survive that. The Stores page forks `knowledge` instead.
 
 - The probe reads the value of the grid cell, not the smoothed colour. "Grid
   cells without smoothing" makes the two the same.
-- The closest zoom is 8. Positions in the shader are single precision: cell
-  edges were measured within one device pixel of the map's projection up to
-  zoom 11 (at two pixels per CSS pixel, software rasteriser) and 10 pixels off at
-  zoom 12.
+- The closest zoom is 8. Cell edges were measured within one device pixel of
+  the map's projection from zoom 5 to 11 (at two pixels per CSS pixel, software
+  rasteriser). In that rasteriser MapLibre's own lines were 4 to 5 device pixels
+  off in latitude at zoom 8, so coastlines and region outlines can sit that far
+  from the field there; no graphics card was tried.
 - After a lost WebGL context the page builds a new field layer and puts back
   the basemap, outlines and selection.
 - Without WebGL2 the globe is replaced by the reason; the probe, the regions and

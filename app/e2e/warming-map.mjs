@@ -13,6 +13,8 @@ import { gunzipSync } from 'node:zlib';
 
 /** Largest difference per colour channel, of 255, before a pixel counts as wrong. */
 const COLOUR_TOLERANCE = 6;
+/** Device pixels between where a cell's edge is drawn and where it belongs; finding it on whole pixels costs half of this. */
+const EDGE_TOLERANCE = 1;
 /** Warming used for the picture: large enough to exercise the ramp. */
 const CHECK_DELTA = 4;
 /** °C per °C: what rounding the pack's regional means to six decimals leaves. */
@@ -543,16 +545,55 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		return views.map((v) => v.text).join('; ');
 	});
 
-	await check('map-closest', 'at the closest zoom the map allows, cells are still where their coordinates say', async () => {
+	await check('map-closest', `at the closest zoom the map allows, and three levels beyond, cell edges are within ${EDGE_TOLERANCE} device pixel of their coordinates`, async () => {
 		await lookAt(shots, [12.5, 42], 14);
 		const zoom = await globe(shots, (g) => g.view.map.getZoom());
 		expect(zoom === 8, `the map went to zoom ${zoom}`);
-		// Cell edges are drawn up to 0.8 of a device pixel off, at any zoom, so leave 1.5 beside them.
 		const views = await both(shots, [
-			{ name: 'corner of four cells', center: [12.5, 42], zoom: 8, margin: 1.5 },
-			{ name: 'corner at high latitude', center: [-178.75, 71], zoom: 8, margin: 1.5 }
+			{ name: 'corner of four cells', center: [12.5, 42], zoom: 8 },
+			{ name: 'corner at high latitude', center: [-178.75, 71], zoom: 8 }
 		]);
-		return views.map((v) => v.text).join('; ');
+
+		// A checkerboard, so that every cell edge is a jump between blue and red.
+		await globe(shots, (g, look) => {
+			const { nlon } = g.pack.grid;
+			g.view.setLook(look);
+			g.view.layer.setData(g.pack.mean.map((_, k) => (((k % nlon) + Math.floor(k / nlon)) % 2 ? 2 : -2)));
+			g.view.map.setMaxZoom(11);
+		}, { delta: CHECK_DELTA, hatching: false, rawCells: true });
+		const REACH = 14;
+		let worst = 0;
+		let edges = 0;
+		for (const zoom of [8, 11]) {
+			for (const [lon, lat] of [[12.5, 42], [-178.75, 71], [101.25, -33], [0, 1]]) {
+				const off = 0.3 * 2 ** (8 - zoom);
+				await lookAt(shots, [lon + 0.1 * off, lat + 0.1 * off], zoom);
+				// The map's own, double precision place on screen for the edges around this corner, each crossed beside it.
+				const probes = await globe(shots, (g, { lon, lat, off }) => [-1, 0, 1].flatMap((n) => [off, -off].flatMap((d) => [
+					{ across: [1, 0], at: g.view.map.project([lon + n * 1.25, lat + d]) },
+					{ across: [0, 1], at: g.view.map.project([lon + d, lat + n]) }
+				])).map(({ across, at }) => ({ across, at: [at.x * 2, at.y * 2], x: Math.round(at.x * 2), y: Math.round(at.y * 2) }))
+					.filter(({ x, y }) => x > 30 && y > 30 && x < innerWidth * 2 - 30 && y < innerHeight * 2 - 30), { lon, lat, off });
+				const points = probes.flatMap(({ across: [dx, dy], x, y }) => Array.from({ length: 2 * REACH + 1 }, (_, k) => [x + dx * (k - REACH), y + dy * (k - REACH)]));
+				const seen = await screenshotPixels(shots, points);
+				probes.forEach(({ across, at, x, y }, n) => {
+					const red = seen.slice(n * (2 * REACH + 1), (n + 1) * (2 * REACH + 1)).map(([r, , b]) => r > b);
+					const jumps = red.flatMap((v, k) => (k > 0 && v !== red[k - 1] ? [k - REACH] : []));
+					const where = `zoom ${zoom}, ${lon}, ${lat}, edge at ${at}`;
+					expect(jumps.length === 1, `${where}: ${jumps.length} jumps in colour`);
+					const distance = Math.abs(jumps[0] + (across[0] ? x - at[0] : y - at[1]));
+					expect(distance <= EDGE_TOLERANCE, `${where}: drawn ${distance.toFixed(2)} device pixels away`);
+					worst = Math.max(worst, distance);
+					edges += 1;
+				});
+			}
+		}
+		expect(edges >= 40, `only ${edges} edges`);
+		await globe(shots, (g) => {
+			g.view.map.setMaxZoom(8);
+			g.view.layer.setData(g.pack.mean, g.pack.disagree);
+		});
+		return `${edges} edges, worst ${worst.toFixed(2)} px; ${views.map((v) => v.text).join('; ')}`;
 	});
 
 	await check('map-missing', 'missing cells show the background and do not bleed into their neighbours', async () => {
