@@ -37,7 +37,7 @@ const IMPORTS = [
 		{ format: 1, type: 'OpenQuestion', id: 'fixture-question', question: 'Is this question invented?', about: ['equilibrium-climate-sensitivity', 'fixture-concept'] }
 	],
 	[source('fixture-later-paper'), claim('fixture-update', 'fixture-later-paper', { quantity: { value: 9.25, unit: '°C' }, updates: ['fixture-sensitivity'] })],
-	[claim('fixture-from-shared-source', SHARED_SOURCE, { about: ['aerosol-forcing'] })]
+	[claim('fixture-from-shared-source', SHARED_SOURCE, { about: ['aerosol-forcing'], statement: 'Invented statement about CO₂ uptake in W m⁻².' })]
 ];
 
 /** What the library adds to the count of each type. */

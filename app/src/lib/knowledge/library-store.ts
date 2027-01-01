@@ -12,6 +12,8 @@ export type LibraryState = { status: 'none' } | { status: 'ready' } | { status: 
 /** Where the engine keeps `opfs://wdm-library` (`prepareOpfs` in @relate/relate-wasm; the name is from `openSpec` in the coordinator). */
 const DIRECTORY = ['relate', `wdm-${LIBRARY_STORE}`];
 
+const WORKER = 'workspace';
+
 export async function libraryExists(): Promise<boolean> {
 	try {
 		let directory = await navigator.storage.getDirectory();
@@ -34,14 +36,24 @@ export function openLibrary(runtime: Constellation): Promise<LibraryState> {
 
 async function look(runtime: Constellation): Promise<LibraryState> {
 	const open = () => runtime.snapshot().stores.find((store) => store.name === LIBRARY_STORE);
+	try {
+		// A store that failed stays failed until it is made anew, and a worker that was given up on until it is restarted.
+		if (open()?.status === 'failed') await runtime.removeStore(LIBRARY_STORE);
+		if (runtime.snapshot().workers.find((worker) => worker.id === WORKER)?.status === 'failed') await runtime.restartWorker(WORKER);
+	} catch (err) {
+		return { status: 'failed', detail: err instanceof Error ? err.message : String(err) };
+	}
 	if (!open() && !(await libraryExists())) return { status: 'none' };
 	// Nothing may be awaited between this look and `addStore`, which refuses a name it has.
-	const info = open() ?? (await runtime.addStore({ name: LIBRARY_STORE, kind: 'opfs', worker: 'workspace' }));
+	const info = open() ?? (await runtime.addStore({ name: LIBRARY_STORE, kind: 'opfs', worker: WORKER }));
 	if (info.status === 'ready') return { status: 'ready' };
 	if (info.status === 'owned-elsewhere') {
 		// Leave the queue: granted later, this tab would take the store from an import, or make it again after it was deleted.
 		await runtime.removeStore(LIBRARY_STORE);
 		return { status: 'elsewhere' };
 	}
-	return { status: 'failed', detail: info.detail || `it is ${info.status}` };
+	const detail = info.detail || `it is ${info.status}`;
+	// Give its name back: this tab cannot use the library, and another might.
+	if (info.status === 'failed') await runtime.removeStore(LIBRARY_STORE);
+	return { status: 'failed', detail };
 }

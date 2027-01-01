@@ -102,6 +102,8 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 			for (const [name, want] of Object.entries({ baseline, period, conditions, as_of: claim.as_of })) {
 				expect((await field(name)) === want, `${claim.id}: ${name} "${await field(name)}", file "${want}"`);
 			}
+			const reviewed = new Set(claim.supported_by.map((s) => entries.get(s.source).peer_reviewed));
+			if (reviewed.size === 1) expect((await field('peer_reviewed')) === { yes: 'Yes', no: 'No', unknown: 'Unknown' }[[...reviewed][0]], `${claim.id}: peer reviewed "${await field('peer_reviewed')}", files ${[...reviewed]}`);
 			if (claim.confidence) expect((await field('confidence')) === claim.confidence.join(', '), `${claim.id}: confidence ${await field('confidence')}`);
 			for (const { source, locator } of claim.supported_by) {
 				const line = await group(page, 'Sources').locator(`li[data-entry="${source}"]`).textContent();
@@ -112,6 +114,10 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 			}
 			opened.push(`${basis}: ${claim.id}`);
 		}
+		// Its terms are in its statement, and the file has no field for them.
+		await visit(page, 'ar6-amoc-decline');
+		const confidence = await entry(page, 'ar6-amoc-decline').locator('dd[data-field=confidence]').textContent();
+		expect(confidence.endsWith('see the wording of the statement'), `ar6-amoc-decline: confidence "${confidence}"`);
 		return opened.join('; ');
 	});
 
@@ -265,6 +271,56 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		const cited = await group(local, 'Sources').locator(`li[data-entry="${SHARED_SOURCE}"]`).textContent();
 		expect(cited.includes('Results, p. 7'), cited);
 		return missing;
+	});
+
+	await check('knowledge-library-failed', 'a library that cannot be opened says why, and opens on request once the cause is gone', async () => {
+		await local.goto(`${new URL(local.url()).origin}${base}/`);
+		// Something holds its files without the lock that says whose they are, in a worker as the engine would.
+		await local.evaluate(async () => {
+			const hold = async () => {
+				const held = [];
+				const take = async (directory) => {
+					for await (const handle of directory.values()) held.push(...(handle.kind === 'file' ? [await handle.createSyncAccessHandle()] : await take(handle)));
+					return [];
+				};
+				const root = await navigator.storage.getDirectory();
+				await take(await (await root.getDirectoryHandle('relate')).getDirectoryHandle('wdm-library'));
+				onmessage = () => {
+					for (const handle of held) handle.close();
+					postMessage('released');
+				};
+				postMessage(held.length);
+			};
+			globalThis.holder = new Worker(URL.createObjectURL(new Blob([`(${hold})()`], { type: 'text/javascript' })));
+			await new Promise((resolve, reject) => {
+				globalThis.holder.onmessage = ({ data }) => (data > 0 ? resolve() : reject(new Error('the library has no files')));
+				globalThis.holder.onerror = reject;
+			});
+		});
+		const other = await open('knowledge', { context: visitor });
+		const note = other.getByTestId('library-note').filter({ hasText: 'could not be opened' });
+		await note.waitFor({ timeout: 60_000 });
+		const why = await note.textContent();
+		const held = await other.evaluate(async () => (await navigator.locks.query()).held.map((lock) => lock.name));
+		expect(!held.includes('wdm:store:library'), 'the tab keeps the name of a library it could not open');
+		const again = other.getByRole('button', { name: /^Look/ });
+		await again.press('Enter');
+		await other.getByRole('button', { name: 'Looking…' }).waitFor();
+		await other.getByRole('button', { name: 'Look again' }).waitFor({ timeout: 60_000 });
+		expect((await focused(other)).text === 'Look again', 'focus left the button after a second failure');
+		await local.evaluate(() => new Promise((resolve) => {
+			globalThis.holder.onmessage = resolve;
+			globalThis.holder.postMessage('release');
+		}));
+		await again.press('Enter');
+		await other.getByTestId('hide-library').waitFor({ timeout: 30_000 });
+		await other.waitForFunction(() => document.activeElement.dataset.testid === 'hide-library');
+		await other.locator('li[data-entry="fixture-question"]').waitFor();
+		await other.close();
+		await local.waitForFunction(async () => !(await navigator.locks.query()).held.some((lock) => lock.name === 'wdm:store:library'));
+		await local.goto(`${new URL(local.url()).origin}${base}/knowledge`);
+		await local.getByTestId('hide-library').waitFor({ timeout: 60_000 });
+		return why.replace(/\s+/g, ' ').trim();
 	});
 
 	await check('knowledge-library-elsewhere', 'a second tab shows the shared graph, says why the library is missing, and finds it once it is free', async () => {

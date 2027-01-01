@@ -6,10 +6,10 @@ import { createRequire } from 'node:module';
 import { initSync, RelateDb } from '@relate/relate-wasm';
 import { beforeAll, expect, test } from 'vitest';
 import { GONE, LIBRARY_COUNTS, SHARED_SOURCE, libraryStatements, sharedEntries } from '../../../e2e/fixtures/library.mjs';
-import { TYPES, entryTitle, type Claim, type Entry, type OpenQuestion } from '../../../../knowledge/core/index.mjs';
+import { CONFIDENCE_TERMS, TYPES, entryTitle, type Claim, type Entry, type OpenQuestion } from '../../../../knowledge/core/index.mjs';
 import { readAddress, writeAddress } from './address';
-import { LINK_TYPES, cautions, facts, groups, provenance } from './present';
-import { ENTRY_TYPES, KnowledgeQueries, searchWords, type EntryDetail, type Origin, type Reader } from './queries';
+import { LINK_TYPES, cautions, facts, groups, provenance, summary } from './present';
+import { ENTRY_TYPES, KnowledgeQueries, isAssessed, searchWords, type EntryDetail, type Origin, type Reader } from './queries';
 
 const entries = sharedEntries() as Entry[];
 let reader: Reader;
@@ -74,7 +74,7 @@ test('every relationship of the format has a heading', () => {
 	expect([...rels].filter((rel) => !LINK_TYPES.includes(rel))).toEqual([]);
 });
 
-test('search finds every word in any field, a DOI in any spelling, and respects the type', async () => {
+test('search finds every word, a DOI in any spelling, and respects the type', async () => {
 	expect(searchWords('  CO₂  Budget budget ')).toEqual(['co2', 'budget']);
 	expect(await shared().search('  ')).toEqual([]);
 	const source = entries.find((e) => e.type === 'Source' && e.doi)! as { id: string; doi: string };
@@ -86,6 +86,76 @@ test('search finds every word in any field, a DOI in any spelling, and respects 
 	expect(await shared().search('invented')).toEqual([]);
 	expect((await both().search('invented')).length).toBe(8);
 });
+
+test('search finds an entry by what a list shows of it', async () => {
+	const lost: string[] = [];
+	for (const type of ENTRY_TYPES) {
+		for (const item of await both().list(type)) {
+			const shown = [item.title, ...summary(item).map((part) => part.replace(/^as of /, '').replaceAll(' · ', ' '))];
+			if (!(await both().search(shown.join(' '), type)).some((hit) => hit.id === item.id)) lost.push(item.id);
+		}
+	}
+	expect(lost).toEqual([]);
+
+	const labelled = (label: string) => entries.filter((e) => e.type === 'Source' && e.kind === label);
+	expect(ids(await shared().search('preprint', 'Source'))).toEqual(expect.arrayContaining(ids(labelled('preprint'))));
+	const single = entries.filter((e) => e.type === 'Claim' && e.basis === 'single-study');
+	expect(ids(await shared().search('single study', 'Claim'))).toEqual(expect.arrayContaining(ids(single)));
+	expect(ids(await shared().search('ppm', 'Variable'))).toContain('concentrations');
+	expect(ids(await shared().search('gfdl 2018', 'Source')).length).toBeGreaterThan(0);
+	// The usual state of a claim is not a word of it.
+	expect((await shared().search('current', 'Claim')).length).toBeLessThan(5);
+}, 60_000);
+
+test('search takes compatibility characters for what they stand for, in the entry as in the words', async () => {
+	const found = async (words: string) => ids(await both().search(words, 'Claim')).includes('fixture-from-shared-source');
+	for (const words of ['CO₂', 'CO2', 'co2 UPTAKE', 'W m⁻²', 'W m-2', 'W m\u22122', 'm⁻² uptake']) expect(await found(words), words).toBe(true);
+	expect(await found('CO3')).toBe(false);
+});
+
+test('search puts assessed values before every other claim', async () => {
+	for (const words of ['energy imbalance', 'observed warming', 'human-caused warming', 'carbon budget']) {
+		const standing = (await both().search(words, 'Claim')).map(isAssessed);
+		expect(new Set(standing), words).toEqual(new Set([true, false]));
+		expect(standing, words).toEqual(standing.toSorted((a, b) => Number(b) - Number(a)));
+	}
+});
+
+test('a claim says what is recorded of its confidence, and never that there is no term when its own words have one', async () => {
+	const said = async (id: string) => facts((await open(id)).item).find((f) => f.field === 'confidence')!.text;
+	for (const claim of entries.filter((e): e is Claim => e.type === 'Claim')) {
+		const text = await said(claim.id);
+		const ranges = (claim.quantity?.ranges ?? []).map((r) => [r.meaning, ...(r.confidence ?? [])].join(' '));
+		const has = (words: string) => CONFIDENCE_TERMS.some((term) => words.toLowerCase().includes(term));
+		if (claim.confidence) expect(text, claim.id).toBe(claim.confidence.join(', '));
+		else {
+			expect(text.includes('statement'), claim.id).toBe(has(claim.statement));
+			expect(text.includes('range'), claim.id).toBe(ranges.some(has));
+			expect(text === 'No term recorded in this entry', claim.id).toBe(![claim.statement, ...ranges].some(has));
+		}
+	}
+	expect(await said('ar6-amoc-decline')).toBe('No separate term recorded: see the wording of the statement');
+	expect(await said('ar6-tcre')).toBe('No separate term recorded: see the wording of the range');
+}, 60_000);
+
+test('a claim says whether its sources were peer reviewed', async () => {
+	const words = { yes: 'Yes', no: 'No', unknown: 'Unknown' };
+	const sources = new Map(entries.flatMap((e) => (e.type === 'Source' ? [[e.id, e] as const] : [])));
+	const said = (item: EntryDetail['item']) => facts(item).find((f) => f.field === 'peer_reviewed')?.text;
+	for (const claim of entries.filter((e): e is Claim => e.type === 'Claim')) {
+		const of = claim.supported_by.map((s) => sources.get(s.source)!);
+		const text = said((await open(claim.id)).item)!;
+		if (new Set(of.map((s) => s.peer_reviewed)).size === 1) expect(text, claim.id).toBe(words[of[0]!.peer_reviewed]);
+		else for (const s of of) expect(text, claim.id).toContain(`${words[s.peer_reviewed]}: ${s.title}`);
+	}
+	expect(said((await open('fixture-sensitivity')).item)).toBe('No');
+	const { item } = await open('fixture-from-shared-source');
+	expect(said(item)).toBe(words[sources.get(SHARED_SOURCE)!.peer_reviewed]);
+	// The source is no longer in the shared graph, or one of two is not.
+	expect(said({ ...item, sources: [] })).toBe('Unknown');
+	const reviewed = item.sources.map((source) => ({ ...source, p: { ...source.p, peer_reviewed: 'yes' } }));
+	expect(said({ ...item, sources: reviewed, p: { ...item.p, ref_supported_by: [SHARED_SOURCE, GONE] } })).toBe(`Yes: ${reviewed[0]!.title}; Unknown: ${GONE}`);
+}, 60_000);
 
 test('an assessed value comes first and every other result is a claim of its own', async () => {
 	const concept = await open('remaining-carbon-budget');

@@ -80,12 +80,21 @@ const LIST = `MATCH (n)
 WHERE labels(n)[0] = $type
 RETURN labels(n)[0] AS type, properties(n) AS p`;
 
+/**
+ * The fields searched are those a list shows and those an entry's own view
+ * describes it with. A status every entry has unless something is wrong is left
+ * out: "current" would otherwise find every claim. The text is brought to one
+ * form as `fold` does it with the words.
+ */
 const SEARCH = `MATCH (n)
 WHERE labels(n)[0] IN $types
-WITH n, toLower(reduce(text = '', part IN [
+WITH n, replace(toLower(normalize(reduce(text = '', part IN [
   n.statement, n.question, n.title, n.name, n.code, n.definition, n.summary, n.design, n.framing, n.structure,
-  n.container, n.doi, n.quantity_text, n.quantity_context, n.key, replace(n.key, '-', ' ')
-] + coalesce(n.aliases, []) + coalesce(n.authors, []) | text + ' ' + coalesce(part, ''))) AS text
+  n.container, n.doi, n.quantity_text, n.quantity_context, n.unit, n.basis_label, n.locator, n.as_of,
+  n.kind_label, n.year, n.version, n.licence, n.peer_review_basis, n.family, n.manifest, n.key, replace(n.key, '-', ' ')
+] + coalesce(n.aliases, []) + coalesce(n.authors, []) + coalesce(n.licences, []) + coalesce(n.confidence, [])
+  + [state IN [n.status, n.verification, n.evidence_basis] WHERE NOT state IN ['current', 'checked', 'full-text']]
+  | text + ' ' + coalesce(toString(part), '')), NFKC)), '\u2212', '-') AS text
 WHERE all(word IN $words WHERE text CONTAINS word)
 RETURN labels(n)[0] AS type, properties(n) AS p`;
 
@@ -151,10 +160,13 @@ const byTitle = (a: Item, b: Item) => a.title.localeCompare(b.title, 'en') || a.
 export const byStanding = (a: Item, b: Item): number =>
 	Number(isAssessed(b)) - Number(isAssessed(a)) || String(a.p.as_of).localeCompare(String(b.p.as_of)) || a.id.localeCompare(b.id, 'en');
 
+/** One form for what looks the same or nearly so: "CO₂" and "co2", "m⁻²" and "m-2". */
+const fold = (text: string): string => text.normalize('NFKC').toLowerCase().replaceAll('\u2212', '-');
+
 /** What a search looks for: a DOI in any spelling as one word, anything else word by word. */
 export function searchWords(text: string): string[] {
 	const doi = normaliseDoi(text);
-	return doi ? [doi] : [...new Set(text.normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean))];
+	return doi ? [fold(doi)] : [...new Set(fold(text).split(/\s+/).filter(Boolean))];
 }
 
 /** The questions one view asks. Make a new one per view: `asked` is what it ran. */
@@ -199,13 +211,14 @@ export class KnowledgeQueries {
 		return this.sorted(await this.everywhere(LIST, { type }));
 	}
 
-	/** Entries that hold every word of `text`, those with all of them in the title first. */
+	/** Entries that hold every word of `text`: assessed values first, then those with all of the words in the title. */
 	async search(text: string, type?: EntryType): Promise<Item[]> {
 		const words = searchWords(text);
 		if (words.length === 0) return [];
 		const found = await this.sorted(await this.everywhere(SEARCH, { types: type ? [type] : ENTRY_TYPES, words }));
-		const inTitle = (item: Item) => words.every((word) => item.title.toLowerCase().includes(word));
-		return [...found.filter(inTitle), ...found.filter((item) => !inTitle(item))];
+		const inTitle = (item: Item) => words.every((word) => fold(item.title).includes(word));
+		// The sort is stable: within each part the order of a list stays.
+		return found.sort((a, b) => Number(isAssessed(b)) - Number(isAssessed(a)) || Number(inTitle(b)) - Number(inTitle(a)));
 	}
 
 	/**
@@ -224,7 +237,7 @@ export class KnowledgeQueries {
 		const links = [...(await this.within(item)), ...(item.origin === 'library' ? await this.referred(item) : this.library ? await this.referring(item) : [])];
 		const topics = item.type === 'OpenQuestion' ? links.filter((l) => l.rel === 'ABOUT' && l.direction === 'out').map((l) => l.id) : [];
 		const related = topics.length > 0 ? await this.claimsAbout(topics) : [];
-		await this.addSources([...links.flatMap((l) => l.item ?? []), ...related]);
+		await this.addSources([item, ...links.flatMap((l) => l.item ?? []), ...related]);
 		return { item, links, related };
 	}
 

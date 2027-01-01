@@ -26,12 +26,33 @@ formatter of its own, so it says the same as the importers and the reports.
 | --- | --- |
 | `/knowledge` | The open questions, and the number of entries of each kind |
 | `/knowledge?type=Claim` | All entries of a kind |
-| `/knowledge?q=carbon+budget`, with `&type=` or without | Entries that hold every word, in any field. A DOI is found in any spelling |
+| `/knowledge?q=carbon+budget`, with `&type=` or without | Entries that hold every word (see [Search](#search)) |
 | `/knowledge?id=ar6-ecs` | One entry, with its links in both directions |
 | `&store=library` with an `id` | The entry of the visitor's library, should the shared graph have the same id |
 | `&library=hide` | The same view without the visitor's library |
 
 Each view ends with the Cypher it ran, and its parameters.
+
+## Search
+
+Every word has to occur in the same entry. Searched are:
+
+- what a list shows of an entry: its title, statement, name or question; value,
+  unit, range, baseline, period and conditions; basis; kind of source, with
+  whether it was peer reviewed; year; date; and the warnings below
+- what its own view adds: other names, authors, where it was published, DOI,
+  version, licence, the recorded confidence terms, the place in the source, the
+  descriptions of concepts, models, scenarios and datasets, and its id.
+
+Not searched are web addresses, whether a source is open access, and how a
+library entry was imported. A claim's source is an entry of its own, so a word
+from a paper's title finds the paper and not its claims.
+
+Upper and lower case are the same, and so are characters that differ only in
+form: "CO2" finds "CO₂", and "m-2" finds "m⁻²". A DOI is found in any spelling.
+
+Assessed values come first. After them, and within them, entries with every word
+in the title or statement stand before the rest.
 
 ## How claims are shown
 
@@ -40,6 +61,12 @@ Each view ends with the Cypher it ran, and its parameters.
   oldest to the newest, each as its own claim. No number is made from two.
 - **A question's claims** are those about the concepts the question is about.
   The graph does not link a claim to a question directly.
+- **Confidence** is the IPCC's terms as the entry records them for the whole
+  claim. Where none is recorded, the page says so and points to the statement or
+  the range if a term stands there. It does not repeat that term as the claim's
+  own, because it can be about a part of it, or about another result.
+- **Peer review** is that of the sources the claim rests on, as their entries
+  state it. If they differ, each is named.
 - **Warnings** stand in lists as well as in the entry: a claim still to be
   verified, one that rests on an abstract only, a superseded or contested one.
 
@@ -65,11 +92,13 @@ graph, and looks again on request. It does not wait in the queue for the store,
 because a tab that waits would open it, and so make it again, after the other
 tab had deleted it.
 
+If the library cannot be opened, the page says why, gives its name back so that
+another tab can try, and opens it anew on request.
+
 ## Left out
 
 - The search matches words as they are written. It knows no synonyms beyond the
-  other names an entry lists, and does not rank beyond putting matches in the
-  title first.
+  other names an entry lists, and has no ranking beyond the order above.
 - Quotations from sources are in the entry files and not in the app.
 - Importing a paper, editing entries, experiments and the lineage of runs are
   other features.

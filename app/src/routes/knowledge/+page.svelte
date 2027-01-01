@@ -61,6 +61,19 @@
 		}
 	}
 
+	let lookingAgain = $state(false);
+
+	/** Only the library: what is on screen stays, and so does the button until there is an answer. */
+	async function lookAgain() {
+		if (lookingAgain) return;
+		lookingAgain = true;
+		library = await openLibrary(sharedConstellation());
+		lookingAgain = false;
+		await tick();
+		// If the button is gone, its focus goes to the control that took its place.
+		if (document.activeElement === document.body) main?.querySelector<HTMLElement>('[data-testid=hide-library], [data-focus]')?.focus();
+	}
+
 	$effect(() => {
 		if (library) void show(address, library.status === 'ready' && !address.hideLibrary);
 	});
@@ -168,7 +181,7 @@
 	{:else if libraryNote}
 		<p class="hint" data-testid="library-note">
 			The entries you imported are not shown: {libraryNote}
-			<button type="button" onclick={start}>Look again</button>
+			<button type="button" onclick={lookAgain} aria-disabled={lookingAgain}>{lookingAgain ? 'Looking…' : 'Look again'}</button>
 		</p>
 	{/if}
 
@@ -201,7 +214,7 @@
 				{#each group.items as item (item.origin + item.id)}<EntryLink {item} {href} />{/each}
 			</ul>
 		{:else}
-			<p>Nothing matches. Every word has to occur in an entry, so try fewer words or all kinds.</p>
+			<p>Nothing matches. Every word has to occur in the same entry, and a claim’s source is an entry of its own. Try fewer words or all kinds.</p>
 		{/each}
 	{:else if view?.kind === 'entry'}
 		{#if view.entry}

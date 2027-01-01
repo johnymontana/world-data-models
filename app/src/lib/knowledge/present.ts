@@ -2,6 +2,7 @@
 // the shared core, so that this page, the importers and the reports agree.
 
 import {
+	CONFIDENCE_TERMS,
 	LIBRARY_LABEL,
 	basisLabel,
 	doiUrl,
@@ -86,10 +87,36 @@ const MOST_AUTHORS = 10;
 const REVIEW = { yes: 'Yes', no: 'No', unknown: 'Unknown' } as Record<string, string>;
 const ACCESS = { open: 'Open', 'free-to-read': 'Free to read', closed: 'Closed', unknown: 'Unknown' } as Record<string, string>;
 
+const hasTerm = (words: string): boolean => CONFIDENCE_TERMS.some((term) => words.toLowerCase().includes(term));
+
+/**
+ * The terms recorded for the claim. Without any, where its own words hold one:
+ * a term there can be about a part of the claim, so it is pointed to, not repeated.
+ */
+function confidenceText(item: Item, quantity: Quantity | undefined): string {
+	const recorded = text(item, 'confidence');
+	if (recorded) return recorded;
+	const places = [
+		...(hasTerm(text(item, 'statement')) ? ['the statement'] : []),
+		...(quantity?.ranges?.some((range) => range.confidence || hasTerm(range.meaning)) ? ['the range'] : [])
+	];
+	return places.length > 0 ? `No separate term recorded: see the wording of ${places.join(' and ')}` : 'No term recorded in this entry';
+}
+
+/** Whether what a claim rests on was peer reviewed: one word if all its sources agree, else source by source. */
+function reviewText(item: Item): string {
+	const found = new Set(item.sources.map((source) => source.id));
+	const sources = [
+		...item.sources.map((source) => ({ title: source.title, review: REVIEW[text(source, 'peer_reviewed')] ?? REVIEW.unknown! })),
+		// A library claim can cite a source the shared graph no longer has.
+		...((item.p.ref_supported_by as string[] | undefined) ?? []).filter((id) => !found.has(id)).map((id) => ({ title: id, review: REVIEW.unknown! }))
+	];
+	const reviews = new Set(sources.map((source) => source.review));
+	return reviews.size > 1 ? sources.map(({ title, review }) => `${review}: ${title}`).join('; ') : [...reviews].join('');
+}
+
 function claimFacts(item: Item): Fact[] {
 	const quantity = quantityOf(item);
-	const byRange = quantity?.ranges?.some((range) => range.confidence);
-	const confidence = text(item, 'confidence') || (byRange ? 'Given with the range, not for the claim as a whole' : 'No calibrated term in this entry');
 	const checked = item.origin === 'library' ? 'The import marked it as compared with the source' : 'Compared with the source document';
 	return [
 		{ field: 'value', label: 'Value', text: quantityText(quantity) },
@@ -97,7 +124,8 @@ function claimFacts(item: Item): Fact[] {
 		{ field: 'period', label: 'Period', text: quantity?.period ?? '' },
 		{ field: 'conditions', label: 'Conditions', text: quantity?.conditions ?? '' },
 		{ field: 'basis', label: 'Basis', text: basisLabel(item.p as unknown as Claim) },
-		{ field: 'confidence', label: 'Confidence', text: confidence },
+		{ field: 'confidence', label: 'Confidence', text: confidenceText(item, quantity) },
+		{ field: 'peer_reviewed', label: 'Peer reviewed', text: reviewText(item) },
 		{ field: 'as_of', label: 'As of', text: text(item, 'as_of') },
 		{ field: 'verification', label: 'Checked', text: item.p.verification === 'checked' ? checked : TO_VERIFY },
 		{ field: 'evidence_basis', label: 'Read', text: evidenceText(item.p.evidence_basis as EvidenceBasis) }
