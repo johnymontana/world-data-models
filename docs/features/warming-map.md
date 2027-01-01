@@ -176,8 +176,8 @@ average spread of its cells.
 *Rebuilding.* See the header of the builder. The manifest's `built_with` names
 the spatially-relate commit, which the builder reads from the checkout after
 checking that the installed extension was built there: two commits with the same
-version number have measured cell areas differently. Two builds on the same day
-gave identical bytes, apart from a README added between them. On another day the files stay the same and only the
+version number have measured cell areas differently. Three builds on the same day
+gave identical data files. On another day the files stay the same and only the
 manifest's dates change. The builder replaces an earlier build of this pack and
 refuses a directory that holds anything else.
 
