@@ -17,8 +17,9 @@ export function storeOpener(constellation: Constellation): (spec: StoreSpec) => 
 		if (earlier && constellation.has(name)) {
 			const info = await earlier;
 			if (spec.create !== 'now' || info.status !== 'absent') return info;
-			// Still there: its name is being freed. Trying again at once would never let that happen.
-			if (constellation.has(name) && opened.get(name) === earlier) return info;
+			// The earlier opening may have settled as owned-elsewhere, then found
+			// no files on its turn. Let its lock go before asking for the name anew.
+			await constellation.waitForRelease(info);
 			return open(spec);
 		}
 		const opening = constellation.addStore(spec);

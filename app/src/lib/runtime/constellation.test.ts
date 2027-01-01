@@ -590,6 +590,26 @@ describe('durable stores that may not exist', () => {
 	const ifThere = (name: string): StoreSpec => ({ ...durable(name), create: 'never' });
 	const now = (name: string): StoreSpec => ({ ...durable(name), create: 'now' });
 
+	it('does not even request the name of a store with no files', async () => {
+		const lock = vi.spyOn(navigator.locks, 'request');
+		try {
+			expect((await tab().addStore(ifThere('a'))).status).toBe('absent');
+			expect(lock).not.toHaveBeenCalled();
+		} finally {
+			lock.mockRestore();
+		}
+	});
+
+	it('reports a failed look at the files as a failure, not an absent store', async () => {
+		const directory = vi.spyOn(navigator.storage, 'getDirectory').mockRejectedValueOnce(new Error('storage denied'));
+		try {
+			expect(await tab().addStore(ifThere('a'))).toMatchObject({ status: 'failed', detail: 'storage denied' });
+			expect((await tab().addStore(now('a'))).status).toBe('ready');
+		} finally {
+			directory.mockRestore();
+		}
+	});
+
 	it('creates no files for a store that is only to be opened, loads no engine and keeps no lock', async () => {
 		const c = tab();
 		expect((await c.addStore(ifThere('a'))).status).toBe('absent');
