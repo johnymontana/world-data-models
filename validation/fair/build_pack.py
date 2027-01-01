@@ -126,6 +126,11 @@ BURNING_ATTRIBUTION = (
     "https://doi.org/10.5194/gmd-10-3329-2017, data "
     "https://doi.org/10.22033/ESGF/input4MIPs.1117."
 )
+CONCENTRATION_ATTRIBUTION = (
+    "Early concentrations of halogenated gases: Meinshausen et al. (2017), "
+    "https://doi.org/10.5194/gmd-10-2057-2017, data "
+    "https://doi.org/10.22033/ESGF/input4MIPs.1118."
+)
 SOLAR_ATTRIBUTION = (
     "Solar forcing: Matthes et al. (2017), "
     "https://doi.org/10.5194/gmd-10-2247-2017, data "
@@ -311,6 +316,7 @@ def main() -> int:
             "(https://github.com/OMS-NetZero/FAIR), Apache-2.0. Calibrated values: "
             + ZENODO_ATTRIBUTION
             + " " + BURNING_ATTRIBUTION
+            + " " + CONCENTRATION_ATTRIBUTION
         ),
         modified=True,
     )
@@ -346,8 +352,7 @@ def main() -> int:
         "Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs "
         "of the RCMIP protocol v5.1.0 (Nicholls et al. 2020, "
         "https://doi.org/10.5194/gmd-13-5175-2020, data "
-        "https://doi.org/10.5281/zenodo.4589756), harmonised to 2022. "
-        + BURNING_ATTRIBUTION
+        "https://doi.org/10.5281/zenodo.4589756), harmonised to 2022."
     )
     name = "emissions_historical.csv"
     write_series(pack / name, "year", timepoints[:split], emitted_names, values[:split, 0])
@@ -363,8 +368,10 @@ def main() -> int:
         ),
         source=emissions_source,
         licence=CC_BY_SA,
-        **provenance(HISTORY, "emissions"),
-        attribution=emissions_attribution,
+        **provenance(HISTORY, "history"),
+        attribution=" ".join(
+            [emissions_attribution, BURNING_ATTRIBUTION, CONCENTRATION_ATTRIBUTION]
+        ),
         modified=True,
         modification="Subset: one scenario's history, species with emissions only.",
     )
@@ -382,7 +389,7 @@ def main() -> int:
             scenario=scenario,
             source=emissions_source,
             licence=CC_BY_SA,
-            **provenance(SCENARIO, "emissions"),
+            **provenance(SCENARIO, "scenario"),
             attribution=emissions_attribution,
             modified=True,
             modification=(

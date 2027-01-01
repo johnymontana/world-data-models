@@ -90,11 +90,13 @@ Zenodo returned 429 on every attempt today, so its CORS behaviour is UNVERIFIED.
 
 ### 2.5 Hazards
 
-- **IBTrACS v04r01:** NCEI, LIVE [T]; the last-three-years CSV is 12 MB. Bake full tracks to GeoParquet.
-- **FIRMS:** 24-hour CSV is 852 KB with no CORS [T]. Mirror it on a schedule.
-- **Aqueduct:** `files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip` is 261 MB with no CORS [T]; CC BY 4.0. BAKE.
-- **JRC flood maps, SPEIbase, ERA5-HEAT/UTCI:** BAKE; current versions UNVERIFIED.
-- **NOAA SLR viewer:** US only. **Climate Central:** proprietary [M]; link out, do not redistribute.
+- **IBTrACS v04r01:** NCEI, LIVE [T]; the last-three-years CSV is 12 MB. Asks for citation (doi:10.25921/82ty-9e16); no licence found [L]. Settle the terms before baking full tracks to GeoParquet.
+- **FIRMS:** 24-hour CSV is 852 KB with no CORS [T]. Licence not read: the NASA Earthdata pages refused the request. Settle the terms before mirroring it on a schedule.
+- **Aqueduct 4.0:** `files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip` is 261 MB with no CORS [T]; CC BY 4.0, per https://github.com/wri/Aqueduct40 [L]. BAKE.
+- **JRC flood maps:** licence not read, the JRC catalogue was unavailable. BAKE; current version UNVERIFIED.
+- **SPEIbase:** Open Database License (ODbL), which is share-alike [L], https://spei.csic.es/database.html. BAKE; current version UNVERIFIED.
+- **ERA5-HEAT/UTCI:** Licence to use Copernicus Products, which allows redistribution with attribution [L]; doi:10.24381/cds.553b7518. BAKE.
+- **NOAA SLR viewer:** US only; licence not read. **Climate Central:** proprietary [M]; link out, do not redistribute.
 
 ### 2.6 Catalogue and format standards
 
@@ -219,6 +221,8 @@ Inference, not tested: interleaving deck.gl with MapLibre shares MapLibre's WebG
 - OWID and GitHub-raw CSVs.
 - Terrain tiles; Earth Search and Planetary Computer STAC; NEX-GDDP COGs.
 
+No licence was found for the three NCEI sources (they ask for citation), so do not commit copies of them until the terms are settled.
+
 Not on this list although a browser can read them: Berkeley Earth (CC BY-NC 4.0) and the free Open-Meteo API (non-commercial use only).
 
 **Bake everything else.** The sizes below are my estimates, not measurements.
@@ -234,7 +238,7 @@ Not on this list although a browser can read them: Berkeley Earth (CC BY-NC 4.0)
 | `downscaled-indices` | NEX-GDDP-CMIP6 0.25° indices (hot days, wet-bulb, Rx1day, CDD and others) by warming level, ensemble quantiles, land only | Zarr v3 with 3–4 level pyramid | 50–100 MB |
 | `basemap` | Protomaps world z0–6, regional extracts on demand; Natural Earth 50 m; AR6 regions | PMTiles, TopoJSON | 60–100 MB |
 | `exposure` | Population on H3 res 5 (and 6), city centres, power plants, basins | GeoParquet, PMTiles | 30–120 MB |
-| `hazards` | Aqueduct flood depths, IBTrACS tracks, AR6 sea-level quantiles, Köppen now and future, FIRMS rolling | COG or raster PMTiles, GeoParquet | 100–200 MB |
+| `hazards` | Aqueduct flood depths, IBTrACS tracks (once their terms are settled), AR6 sea-level quantiles, Köppen now and future, FIRMS rolling (likewise) | COG or raster PMTiles, GeoParquet | 100–200 MB |
 
 Chunk rules: keep compressed chunks at about 0.25–1 MB, use shards of 50–200 MB, and prefer zstd. Lazy-load each pack; the first paint should need only `indicators`, the world basemap and the coarsest `cmip6-gwl` level, under about 5 MB.
 

@@ -13,15 +13,71 @@ results files committed beside them.
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import pathlib
 import re
+import sys
 import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import upstreams as lineage  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PACK = ROOT / "packs" / "scenarios"
 SHARE_ALIKE = "CC-BY-SA-4.0"
+SCENARIOS = "ssp119 ssp126 ssp245 ssp370 ssp434 ssp460 ssp534-over ssp585".split()
+
+# What each file is expected to say, written out here rather than derived from
+# upstreams.py so that dropping a dataset there fails a test:
+# licence, share-alike datasets and datasets without a named licence whose values
+# it contains, and the datasets its parameters were fitted to.
+_SCENARIO = (SHARE_ALIKE, {"rcmip"}, {"gfed", "gcb"}, {"igcc-2022", "cmip6-ghg"})
+EXPECTED = {
+    "emissions_historical.csv": (
+        SHARE_ALIKE,
+        {"rcmip", "bb4cmip6", "cmip6-ghg"},
+        {"gfed", "gcb"},
+        {"igcc-2022", "cmip6-ghg"},
+    ),
+    **{f"emissions_{s}.csv": _SCENARIO for s in SCENARIOS},
+    "forcing_solar_volcanic.csv": (
+        SHARE_ALIKE,
+        {"solaris-heppa"},
+        {"satire-m", "cmip6-strat-aerosol", "glossac"},
+        set(),
+    ),
+    "species_configs_properties.csv": (
+        "Apache-2.0 AND CC-BY-SA-4.0",
+        {"bb4cmip6", "cmip6-ghg"},
+        set(),
+        {"igcc-2022", "cmip6-ghg", "primap-hist", "ceds", "covid-blip", "bb4cmip6",
+         "gfed", "gcb"},
+    ),
+    "calibrated_constrained_parameters.csv": (
+        "CC-BY-4.0",
+        set(),
+        set(),
+        {"igcc-2022", "gcb", "primap-hist", "ceds", "covid-blip", "bb4cmip6", "gfed",
+         "cmip6-ghg", "rcmip", "ar6-annex-iii", "solaris-heppa", "satire-m", "holvol",
+         "cmip6-strat-aerosol", "glossac"},
+    ),
+}
+LINKS = {
+    "emissions_historical.csv": (lineage.HISTORY, "history"),
+    **{f"emissions_{s}.csv": (lineage.SCENARIO, "scenario") for s in SCENARIOS},
+    "forcing_solar_volcanic.csv": (lineage.FORCING, "forcing"),
+    "species_configs_properties.csv": (lineage.SPECIES_TABLE, "species"),
+    "calibrated_constrained_parameters.csv": (lineage.POSTERIOR, "posterior"),
+}
+
+
+def table(name: str) -> dict[str, dict[str, str]]:
+    """A pack CSV as {first column: row}."""
+    with open(PACK / name, newline="") as handle:
+        reader = csv.DictReader(handle)
+        return {row[reader.fieldnames[0]]: row for row in reader}
 
 
 def read(path: str) -> str:
@@ -102,6 +158,58 @@ class ScenarioPack(unittest.TestCase):
             self.assertEqual(entry.get("licence_status") == "unresolved", unresolved, name)
         self.assertGreater(seen, 0)
 
+    def test_licence_and_lineage_of_every_file(self):
+        self.assertEqual(set(EXPECTED), set(self.files))
+        for name, (licence, share_alike, unresolved, fitted) in EXPECTED.items():
+            with self.subTest(name):
+                entry = self.files[name]
+                held = {u["ref"] for u in entry["upstream"] if u["relation"] == "values"}
+                spdx = {ref: self.upstreams[ref]["licence"]["spdx"] for ref in held}
+                self.assertEqual(entry["licence"]["spdx"], licence)
+                self.assertEqual({r for r in held if spdx[r] == SHARE_ALIKE}, share_alike)
+                self.assertEqual({r for r in held if spdx[r] == "NOASSERTION"}, unresolved)
+                self.assertEqual(
+                    {u["ref"] for u in entry["upstream"] if u["relation"] == "fitted"}, fitted
+                )
+
+    def test_manifest_was_rebuilt_from_upstreams_py(self):
+        self.assertEqual(self.upstreams, lineage.UPSTREAMS)
+        for name, (links, note) in LINKS.items():
+            for key, value in lineage.provenance(links, note).items():
+                self.assertEqual(self.files[name].get(key), value, f"{name}: {key}")
+
+    def test_fitted_factors_follow_from_the_emissions_named(self):
+        # Scripts 15 and 16 of fair-calibrate. The land-use factor is a fit to the
+        # Global Carbon Budget, the snow-albedo one to CEDS plus burning.
+        history, species = table("emissions_historical.csv"), table("species_configs_properties.csv")
+        land_use = sum(float(history[f"{y}.5"]["CO2 AFOLU"]) for y in range(1750, 2020))
+        black_carbon = float(history["2019.5"]["BC"]) - float(history["1750.5"]["BC"])
+        for specie, column, expected in (
+            ("CO2 AFOLU", "land_use_cumulative_emissions_to_forcing", -0.2 / land_use),
+            ("BC", "lapsi_radiative_efficiency", 0.08 / black_carbon),
+        ):
+            value = float(species[specie][column])
+            self.assertLess(abs(value / expected - 1), 1e-12, specie)
+
+    def test_history_is_recorded_as_rescaled(self):
+        # The baseline table holds N2O before the scale factor, the history after.
+        history, species = table("emissions_historical.csv"), table("species_configs_properties.csv")
+        factor = float(history["1750.5"]["N2O"]) / float(species["N2O"]["baseline_emissions"])
+        for name in ("emissions_historical.csv", *(f"emissions_{s}.csv" for s in SCENARIOS)):
+            said = " ".join(u["use"] for u in self.files[name]["upstream"])
+            self.assertIn("scale factor", said, name)
+            self.assertIn(f"N2O by {factor:.2f}", said, name)
+            self.assertNotRegex(said, r"ratios match", name)
+
+    def test_readme_and_notice_name_every_share_alike_dataset(self):
+        dois = [
+            u["doi"] for u in self.upstreams.values() if u["licence"]["spdx"] == SHARE_ALIKE
+        ]
+        self.assertEqual(len(dois), 4)
+        for path in ("packs/scenarios/README.md", "crates/wdm-fair/NOTICE"):
+            for doi in dois:
+                self.assertIn(doi, one_line(path), path)
+
     def test_readme_and_notice_name_the_share_alike_terms(self):
         for path in (
             "packs/scenarios/README.md",
@@ -132,6 +240,16 @@ class Sources(unittest.TestCase):
         self.assertFalse("berkeley-earth" in probe, "Berkeley Earth is still probed")
         row = table_row(read("docs/spikes/05-live-data.md"), "indicators | Berkeley Earth")
         self.assertIn("non-commercial", row)
+
+    def test_hazard_sources_state_what_was_found_about_their_licence(self):
+        section = read(self.RESEARCH).split("### 2.5 Hazards")[1].split("\n### ")[0]
+        items = [line for line in section.splitlines() if line.startswith("- ")]
+        self.assertGreater(len(items), 5)
+        for item in items:
+            self.assertRegex(item, r"\[[LM]\]|[Ll]icence not read", item)
+        ibtracs = [item for item in items if "IBTrACS" in item]
+        self.assertEqual(len(ibtracs), 1)
+        self.assertIn("no licence found", ibtracs[0])
 
     def test_current_primap_hist_is_marked_non_commercial(self):
         row = table_row(read(self.RESEARCH), "CEDS, EDGAR 2026, PRIMAP-hist")

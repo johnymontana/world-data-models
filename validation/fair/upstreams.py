@@ -64,6 +64,18 @@ UPSTREAMS = {
         "CC-BY-SA-4.0",
         _BY_SA,
     ),
+    "cmip6-ghg": _dataset(
+        "Historical greenhouse gas concentrations for CMIP6 (UoM-CMIP)",
+        "1.2.0",
+        "10.22033/ESGF/input4MIPs.1118",
+        "CC-BY-SA-4.0",
+        _BY_SA,
+        note="Reaches the pack through data/concentrations/"
+        "ghg_concentrations_1750-2022.csv in fair_calibrate.zip, which "
+        "fair-calibrate takes from IGCC. Identified by comparing numbers: many "
+        "early values there equal the historical concentrations republished in "
+        "RCMIP v5.1.0 to better than 1e-6.",
+    ),
     "gfed": _dataset(
         "Global Fire Emissions Database",
         "4.1s (2017 onwards marked beta)",
@@ -116,8 +128,9 @@ UPSTREAMS = {
         "Data are provided under the CC-BY 4.0 Licence",
         evidence="https://doi.org/10.5194/essd-15-2295-2023",
         note="Its warming series averages four datasets, one of which (Berkeley "
-        "Earth) is offered under CC BY-NC 4.0. The concentration networks it "
-        "compiles were not traced further.",
+        "Earth) is offered under CC BY-NC 4.0. Many of its early minor-gas "
+        "concentrations are the CMIP6 ones (cmip6-ghg, CC BY-SA 4.0). The "
+        "measurement networks it compiles were not traced further.",
     ),
     "ar6-annex-iii": _dataset(
         "IPCC AR6 WGI Annex III, forcing time series",
@@ -185,26 +198,56 @@ def use(ref: str, relation: str, text: str) -> dict:
 
 _BURNING = "CH4, N2O and the seven short-lived species"
 
+# fair-calibrate script 11 fits one factor per species so that the emissions
+# reproduce the observed 2019 concentration, and script 12 multiplies the whole
+# history by it. The factors are in calibrations/emissions_scalings.csv.
+_SCALING = (
+    "One scale factor per species, fitted so that the emissions reproduce the "
+    "observed 2019 concentration. It multiplies every gas except CO2, CH4 and the "
+    "short-lived species: N2O by 1.08, CF4 by 1.34, HFC-32 by 1.90, NF3 by 7.45"
+)
+_SCALING_START = (
+    "The same scale factors, which start from the 1750 concentration; for CF4 and "
+    "several other gases that is the CMIP6 value"
+)
+
 HISTORY = [
     use("rcmip", "values", "Shares that split PRIMAP-hist's HFC and PFC totals into "
-        "20 species (ratios match the RCMIP file to 1e-12)"),
+        "20 species. Each species is then multiplied by its own scale factor (see "
+        "igcc-2022), so ratios between species are a constant multiple of RCMIP's, "
+        "not equal to them"),
     use("bb4cmip6", "values", f"Biomass burning before 1997: {_BURNING}"),
     use("gfed", "values", f"Biomass burning from 1997: {_BURNING}"),
     use("gcb", "values", "CO2 from fossil fuels and industry, and from land use"),
-    use("primap-hist", "values", "CH4, N2O, SF6, NF3, and the HFC and PFC totals"),
+    use("primap-hist", "values", "CH4 as published, apart from burning; N2O, SF6, "
+        "NF3, and the HFC and PFC totals before the scale factors"),
     use("ceds", "values", "Short-lived species to 2019, apart from burning"),
-    use("covid-blip", "values", "Short-lived species 2020 to 2022, as ratios on CEDS"),
+    use("covid-blip", "values", "Short-lived species 2020 and 2021, as ratios on CEDS"),
     use("igcc-2022", "values", "18 ozone-depleting and other halogenated gases, "
         "inverted from concentrations"),
+    use("cmip6-ghg", "values", "The early concentrations behind 16 of those 18 gases "
+        "(all but HCFC-141b and CHCl3), mostly to about 1980; CH3Cl and CH3Br to "
+        "1994, CH2Cl2 to 2003"),
+    use("igcc-2022", "fitted", _SCALING),
+    use("cmip6-ghg", "fitted", _SCALING_START),
 ]
 
+# Harmonisation ties a scenario to the 2022 level only, so datasets used for
+# earlier years alone (the CMIP6 burning and concentrations) are not in it.
 SCENARIO = [
-    use("rcmip", "values", "The scenario itself, all species"),
-    *(
-        use(u["ref"], "values", "The 2022 level that the scenario is harmonised to")
-        for u in HISTORY
-        if u["ref"] != "rcmip"
-    ),
+    use("rcmip", "values", "The scenario itself, all species, and the shares that "
+        "split the 2022 HFC and PFC totals"),
+    use("gfed", "values", f"2022 level, biomass burning: {_BURNING}"),
+    use("gcb", "values", "2022 level, CO2"),
+    use("primap-hist", "values", "2022 level, CH4 as published, apart from burning; "
+        "N2O, SF6, NF3, and the HFC and PFC totals before the scale factors"),
+    use("ceds", "values", "2022 level, short-lived species apart from burning: the "
+        "2019 emissions that the 2022 ratios multiply"),
+    use("covid-blip", "values", "2022 level, short-lived species: ratios on CEDS"),
+    use("igcc-2022", "values", "2022 level, 18 ozone-depleting and other halogenated "
+        "gases, inverted from concentrations"),
+    use("igcc-2022", "fitted", "2022 level. " + _SCALING),
+    use("cmip6-ghg", "fitted", "2022 level. " + _SCALING_START),
 ]
 
 FORCING = [
@@ -220,28 +263,72 @@ FORCING = [
     use("glossac", "values", "volcanic_erf: an input of the IGCC series, from 1979"),
 ]
 
+# The fitted values are the ``historical_best`` rows of CH4_lifetime.csv,
+# landuse_scale_factor.csv and lapsi_scale_factor.csv (scripts 14, 15 and 16).
+# Script 14 also tunes to RCMIP, but that result is not the row used here.
 SPECIES_TABLE = [
     use("bb4cmip6", "values", "Burning part of the 1750 baseline emissions of CH4, "
         "N2O and the seven short-lived species"),
-    use("primap-hist", "values", "1750 baseline emissions of CH4 and N2O"),
+    use("primap-hist", "values", "1750 baseline emissions of CH4 and N2O, without the "
+        "scale factor that emissions_historical.csv applies to N2O"),
     use("ceds", "values", "1750 baseline emissions of the seven short-lived species"),
     use("igcc-2022", "values", "1750 baseline emissions of seven halogenated gases, "
-        "inverted from concentrations"),
-    use("rcmip", "fitted", "Methane lifetime and its chemical sensitivities"),
+        "inverted from concentrations, without the scale factors"),
+    use("cmip6-ghg", "values", "The 1750 concentrations behind four of those seven "
+        "(CCl4, CH3Cl, CH3Br, Halon-1211)"),
+    use("igcc-2022", "fitted", "Methane lifetime and its sensitivities: "
+        "concentrations and warming, 1750 to 2022"),
+    use("cmip6-ghg", "fitted", "Methane lifetime: early concentrations of halogenated "
+        "gases"),
+    use("primap-hist", "fitted", "Methane lifetime: CH4 emissions"),
+    use("ceds", "fitted", "Methane lifetime: NOx and VOC emissions. Snow-albedo "
+        "factor: BC emissions in 1750 and 2019"),
+    use("covid-blip", "fitted", "Methane lifetime: NOx and VOC emissions, 2020 to 2022"),
+    use("bb4cmip6", "fitted", "Methane lifetime: burning before 1997. Snow-albedo "
+        "factor: BC from burning in 1750"),
+    use("gfed", "fitted", "Methane lifetime: burning from 1997. Snow-albedo factor: "
+        "BC from burning in 2019"),
+    use("gcb", "fitted", "Land-use factor: -0.2 W m-2 over the sum of land-use CO2 "
+        "emissions, 1750 to 2019"),
 ]
 
+# The prior ensemble was run from 1750 to 2101 with the emissions and the forcing
+# in this pack, then weighted against observations to 2022, so every dataset
+# behind those files is behind the fit too.
+_RUN = "Prior ensemble runs: "
 POSTERIOR = [
-    use("igcc-2022", "fitted", "Warming, heat uptake and CO2 concentration constraints"),
-    use("rcmip", "fitted", "Emissions the prior ensemble was run with"),
+    use("igcc-2022", "fitted", "Warming, heat uptake and CO2 concentration "
+        "constraints. " + _RUN + "halogenated gas emissions, emission scale factors "
+        "and volcanic forcing. Aerosol and ozone priors: concentrations"),
+    use("gcb", "fitted", _RUN + "CO2 emissions to 2022"),
+    use("primap-hist", "fitted", _RUN + "CH4, N2O and fluorinated gas emissions to 2022"),
+    use("ceds", "fitted", _RUN + "short-lived species to 2019. Aerosol and ozone "
+        "priors: the same emissions"),
+    use("covid-blip", "fitted", _RUN + "short-lived species, 2020 to 2022"),
+    use("bb4cmip6", "fitted", _RUN + "biomass burning before 1997"),
+    use("gfed", "fitted", _RUN + "biomass burning from 1997"),
+    use("cmip6-ghg", "fitted", _RUN + "halogenated gas emissions, early years"),
+    use("rcmip", "fitted", _RUN + "emissions after 2022, and the split of HFCs and "
+        "PFCs before. Aerosol-cloud prior: SO2, BC and OC emissions"),
+    *(use(link["ref"], "fitted", _RUN + link["use"]) for link in FORCING
+      if link["ref"] != "igcc-2022"),
 ]
 
 LICENCE_NOTE = {
-    "emissions": (
+    "history": (
         "The direct source, fair-calibrate v1.4.1, states CC BY 4.0. It contains "
-        "values adapted from RCMIP v5.1.0 and from the CMIP6 biomass burning "
-        "dataset, both of which state CC BY-SA 4.0, so this file is labelled with "
-        "the stricter licence. No named licence was found for two other inputs, "
-        "GFED4.1s and the Global Carbon Budget 2023; both ask for citation."
+        "values adapted from RCMIP v5.1.0 and from the CMIP6 biomass burning and "
+        "greenhouse gas concentration datasets, all of which state CC BY-SA 4.0, so "
+        "this file is labelled with the stricter licence. No named licence was "
+        "found for two other inputs, GFED4.1s and the Global Carbon Budget 2023; "
+        "both ask for citation."
+    ),
+    "scenario": (
+        "The direct source, fair-calibrate v1.4.1, states CC BY 4.0. The scenario is "
+        "adapted from RCMIP v5.1.0, which states CC BY-SA 4.0, so this file is "
+        "labelled with the stricter licence. No named licence was found for two "
+        "inputs of its 2022 level, GFED4.1s and the Global Carbon Budget 2023; both "
+        "ask for citation."
     ),
     "forcing": (
         "The direct source, fair-calibrate v1.4.1, states CC BY 4.0. Its solar "
@@ -253,15 +340,17 @@ LICENCE_NOTE = {
     "species": (
         "Table structure and defaults: FaIR, Apache-2.0. Calibrated values: "
         "fair-calibrate v1.4.1, which states CC BY 4.0. Nine of its 1750 baseline "
-        "emissions include the CMIP6 biomass burning dataset, which states "
-        "CC BY-SA 4.0, so the calibrated part is labelled with the stricter "
-        "licence."
+        "emissions include the CMIP6 biomass burning dataset and four derive from "
+        "the CMIP6 greenhouse gas concentrations. Both state CC BY-SA 4.0, so the "
+        "calibrated part is labelled with the stricter licence."
     ),
     "posterior": (
         "Unmodified copy under the licence its publisher states. The parameters "
-        "were fitted to the datasets listed under upstream and to CMIP6 model "
-        "output, but hold none of their values. Whether a fit carries the terms "
-        "of what it was fitted to has not been decided here."
+        "were fitted, directly or through the prior ensemble runs, to the datasets "
+        "listed under upstream, and to CMIP6 model output and AR6 assessed ranges "
+        "that are not listed, but hold none of their values. Four of the listed "
+        "datasets state CC BY-SA 4.0 and five have no named licence. Whether a fit "
+        "carries the terms of what it was fitted to has not been decided here."
     ),
 }
 

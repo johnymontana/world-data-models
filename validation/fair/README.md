@@ -206,6 +206,6 @@ with and the SHA-256 of the scenario pack it read.
   (v1.4.1), Zenodo, <https://doi.org/10.5281/zenodo.10566813>, which states
   CC BY 4.0. The emissions, the forcing and part of the species table hold
   values from datasets under CC BY-SA 4.0 (RCMIP v5.1.0,
-  <https://doi.org/10.5281/zenodo.4589756>, and two CMIP6 forcing datasets) and
+  <https://doi.org/10.5281/zenodo.4589756>, and three CMIP6 forcing datasets) and
   carry that label. Per-file details are in `packs/scenarios/manifest.json`.
 * The golden files are outputs of FaIR run on those inputs.

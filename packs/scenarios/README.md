@@ -43,7 +43,7 @@ The direct source of all the data is
 > Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo.
 > <https://doi.org/10.5281/zenodo.10566813>
 
-which states CC BY 4.0. That record contains values adapted from three datasets
+which states CC BY 4.0. That record contains values adapted from four datasets
 that state CC BY-SA 4.0, so the files that hold those values are labelled here
 with the stricter licence. Which licence finally applies has not been
 settled with the authors.
@@ -51,7 +51,8 @@ settled with the authors.
 | Dataset under CC BY-SA 4.0 | What it supplies |
 | --- | --- |
 | RCMIP protocol v5.1.0, <https://doi.org/10.5281/zenodo.4589756> | The eight scenarios, and the split of historical HFC and PFC totals into 20 species |
-| Biomass burning emissions for CMIP6 v1.2, <https://doi.org/10.22033/ESGF/input4MIPs.1117> | Burning emissions before 1997, and with them nine 1750 baselines in the species table |
+| Historical greenhouse gas concentrations for CMIP6 v1.2.0, <https://doi.org/10.22033/ESGF/input4MIPs.1118> | The early concentrations (mostly to about 1980) from which 16 halogenated gases in the historical emissions were inverted, and four 1750 baselines in the species table |
+| Biomass burning emissions for CMIP6 v1.2, <https://doi.org/10.22033/ESGF/input4MIPs.1117> | Burning emissions before 1997, and with them nine other 1750 baselines in the species table |
 | SOLARIS-HEPPA solar forcing for CMIP6 v3.2, <https://doi.org/10.22033/ESGF/input4MIPs.1122> | Solar forcing, by way of IPCC AR6 |
 
 **Unresolved.** No named licence was found for five inputs: GFED4.1s and the
@@ -60,9 +61,17 @@ reconstruction, and two stratospheric aerosol records behind the volcanic
 series. None was found to forbid redistribution. The files that contain them
 have `"licence_status": "unresolved"` in the manifest.
 
+**The historical emissions are not the published inventories.** fair-calibrate
+multiplies every gas except CO2, CH4 and the short-lived species by a factor of
+its own, fitted so that the emissions reproduce the observed 2019
+concentration: N2O by 1.08, CF4 by 1.34, HFC-32 by 1.90, NF3 by 7.45. The
+scenarios start from the rescaled 2022 level.
+
 `manifest.json` lists every dataset under `upstreams`, with its version, DOI,
 licence wording and the date it was read, and says for each file what was taken
-from where. The other datasets (PRIMAP-hist v2.5, CEDS, IGCC 2022 and the rest)
+from where, or which datasets its parameters were fitted to. The parameter file
+was fitted to emissions and forcing built from all of these datasets; whether
+that carries their terms is undecided. The other datasets (PRIMAP-hist v2.5, CEDS, IGCC 2022 and the rest)
 state CC BY 4.0. The structure and default values of
 `species_configs_properties.csv` come from the FaIR Python package
 (<https://github.com/OMS-NetZero/FAIR>).
