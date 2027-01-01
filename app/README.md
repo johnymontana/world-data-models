@@ -6,6 +6,10 @@ page that the explorer will replace); **Globe**, which draws a gridded field on
 a globe and scales it live; and **Stores**, which boots the multi-database
 runtime and shows its state.
 
+**Knowledge**, at `/knowledge`, searches and shows the entries of the knowledge
+graph with their sources, and those of a visitor's own library beside them:
+[docs/features/knowledge-page.md](../docs/features/knowledge-page.md).
+
 Building a feature? Read
 [the contracts](../docs/architecture/app-foundation.md) first: what to import
 and what to leave alone.
@@ -64,6 +68,7 @@ src/lib/session/     the current scenario and its run; the registry of runs
 src/lib/charts/      PlumeChart and SeriesChart, over Observable Plot
 src/lib/shell/       page metadata for the navigation
 src/lib/styles/      the one global stylesheet, with the design tokens
+src/lib/knowledge/   the knowledge page: all its Cypher, its addresses, what it says about an entry
 src/lib/globe/       the field on the globe: Zarr pack reader, grid lookup, colour ramp, map layer
 src/routes/          one directory per page, each with a page.meta.ts; Stores is at the root
 e2e/                 browser checks, one file per feature; lib/ has the shared harness,
