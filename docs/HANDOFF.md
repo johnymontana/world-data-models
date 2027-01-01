@@ -28,6 +28,57 @@ to day, which may be a coding agent. "#N" is an issue or pull request here;
 ## State on 2027-01-01
 
 <!-- state:begin -->
+
+Read from GitHub on 2027-01-01, about 15:45 UTC.
+
+- **Main** here was at `23364a3` ("Show where every number came from, and record runs on all model pages (#191)"), CI: all jobs green. The site is published from main by `pages.yml`.
+- **Main of spatially-relate** was at `c2cb406` ("Rebuild the borders demo store and say which features to import again (#363)"), CI without the macOS jobs: all jobs green.
+
+### Milestones
+
+Counted from the issues, not from GitHub's counters.
+
+| Milestone | Open | Closed |
+| --- | ---: | ---: |
+| Phase 1: the world | 37 | 10 |
+| Knowledge intake | 15 | 3 |
+| Phase 2: from the world to a place | 46 | 0 |
+| Phase 3: systems, economics and tipping | 18 | 0 |
+| Phase 4: spatial physics | 16 | 0 |
+| Throughout: validation, offline, accessibility, browsers | 20 | 2 |
+| spatially-relate: Climate lab: world (Phase 1 support) | 8 | 5 |
+| spatially-relate: Climate lab: place (Phase 2 support) | 31 | 0 |
+| spatially-relate: Climate lab: systems and physics (Phase 3-4 support) | 7 | 0 |
+
+### The issues that were being worked on
+
+| Issue | How it ended |
+| --- | --- |
+| #17 | Closed by #175, merged as `e727440`. What the reviews left open: #193 |
+| #24 | Closed by #170, merged as `db81eb6`. Left open: #192 |
+| #145 | Closed by #176, merged as `32ce8ab`. Left open: #194 |
+| #151 | Closed by #186, merged as `c23a3cb`. Left open: #195 |
+| #33 | Closed by #188, merged as `12a1f36`. Left open: #196 |
+| #31 | **Still open.** #185 merged as `fc460b1` and built the page; one criterion is left, see "What to do next". Left open by the reviews: #197 |
+| #42 | Closed by #184, merged as `8f242be`. Left open: #198 |
+| #34 | Closed by #189, merged as `762fdab`. Left open: #199 |
+| #35 | Closed by #187, merged as `d1a87b0`. Left open: #200 |
+| #23 | Closed by #191, merged as `23364a3`. Left open: #201 |
+| #28 | **Still open:** pull request #190, below |
+| johnymontana/spatially-relate#319 | Closed by johnymontana/spatially-relate#363, merged as `c2cb406`. Nothing left that needed an issue |
+| johnymontana/spatially-relate#322 | Closed by johnymontana/spatially-relate#359, merged as `1713033`. Left open: johnymontana/spatially-relate#364 |
+| johnymontana/spatially-relate#345 | Closed by johnymontana/spatially-relate#360, merged as `f8a1731`. Nothing left that needed an issue |
+
+### Open pull requests
+
+| Pull request | Branch | CI on its head | Where it stands | What is left |
+| --- | --- | --- | --- | --- |
+| #190 | `claude/map-seasons-precip` at `cab1f56` | still running: Browser checks | Implements #28: precipitation, seasons and a scaling check on the warming map, with the validation record for pattern scaling. Two independent reviews found 10 points; the fixes are pushed and main is merged in. The second look at the fixes had not finished | Read the last review comment or, if there is none, have the fixes checked by an independent reviewer against the review findings in the pull request description. Merge main again if it moved, run the checks, and merge under the gate. Then file what the reviews left open as one issue |
+
+Every other pull request of this project is merged. The branches of the merged pull requests are still on GitHub, each squashed into main; they hold nothing that main lacks, and the owner can delete them. Only `claude/map-seasons-precip` holds unmerged work.
+
+The scheduled runs have not happened yet: see "What only the owner does".
+
 <!-- state:end -->
 
 ## What exists on main
@@ -188,7 +239,7 @@ account that may write to the repository, or a token.
 | `pipeline/knowledge/validate.mjs`, `build.mjs --check`, the knowledge tests | Node, git, `.venv` | Knowledge / Entries, pack and core |
 | `check-browser.mjs`, `check-bundle.mjs` in `pipeline/knowledge/` | Playwright; `npm ci` in `app/` | Knowledge / Core in a browser, bundle in the engine |
 | `npm run check`, `npm test`, `npm run build` | `npm ci`; Rust for the last two | CI / Web app |
-| `npm run e2e` | as the build, and Playwright; 9 to 14 minutes on GitHub's runner | CI / Browser checks |
+| `npm run e2e` | as the build, and Playwright; 8 to 16 minutes on GitHub's runner | CI / Browser checks |
 
 No workflow runs `npm run spike:multi-store` (#146) or `npm run spike:inundation`. Workflows also run
 the checks below, which AGENTS.md does not list. Run them from the root:
