@@ -29,6 +29,24 @@ const problem = async (promise: Promise<unknown>) => {
 };
 
 describe('a recorded answer', () => {
+	test('Charleston: all daily values of the four models from 1995 through 2049', () => {
+		const raw = recorded('charleston-1995-2049.json');
+		const { daily } = JSON.parse(raw);
+		const request: DailyRequest = {
+			...TWO, latitude: 32.79, longitude: -79.99, from: '1995-01-01', to: '2049-12-31',
+			models: ['MRI_AGCM3_2_S', 'HiRAM_SIT_HR', 'FGOALS_f3_H', 'EC_Earth3P_HR']
+		};
+		const series = parseAnswer(raw, request, new Date(0));
+		expect(series.models.map((m) => m.id)).toEqual(request.models);
+		expect(series.time).toHaveLength(20_089);
+		// tolerance degree-days/recorded-answers: 0
+		expect(series.time).toEqual(daily.time);
+		for (const { id, values } of series.models) {
+			// tolerance degree-days/recorded-answers: 0
+			expect([...values]).toEqual(daily[`temperature_2m_mean_${id}`]);
+		}
+	});
+
 	test('several models: values, grid cell and days', () => {
 		const series = parseAnswer(recorded('london-two-models.json'), TWO, new Date(0));
 		// tolerance degree-days/recorded-answers: 0

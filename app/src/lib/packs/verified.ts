@@ -46,6 +46,19 @@ export async function fetchVerified(url: string | URL, sha256: string): Promise<
 	throw new Error(`${url}: does not match the checksum in the manifest`);
 }
 
+/** A plain relative path, checked even when the manifest is read offline. */
+export function isInside(file: unknown): boolean {
+	if (typeof file !== 'string' || !file) return false;
+	const base = 'https://pack.invalid/a/b/';
+	try {
+		const url = new URL(file, base);
+		// As in validation/check.mjs, resolving the path must only prepend the directory.
+		return url.href.startsWith(base) && decodeURIComponent(url.href) === base + file;
+	} catch {
+		return false;
+	}
+}
+
 /** The files a manifest lists, whichever of the three shapes it has. */
 export function listFiles(manifest: unknown): PackFile[] {
 	const m = manifest as { files?: unknown; parts?: unknown } | null;
@@ -56,6 +69,7 @@ export function listFiles(manifest: unknown): PackFile[] {
 		if (typeof path !== 'string' || typeof entry.sha256 !== 'string') {
 			throw new Error('not a pack manifest: a file has no path or no sha256');
 		}
+		if (!isInside(path)) throw new Error(`"${path}" is outside the pack's directory`);
 		return { path, sha256: entry.sha256, bytes: entry.bytes };
 	});
 }

@@ -289,7 +289,10 @@ export interface Provenance {
 	imported_at: string;
 	provider: Provider;
 	model: string;
-	/** The provider and model of the check, if another provider did it. Both or neither. */
+	/**
+	 * Both are absent when no claim passed another provider's check. One provider
+	 * did both steps, nothing was checked, or the other provider rejected every claim.
+	 */
 	check_provider?: Provider;
 	check_model?: string;
 	tool_version: string;

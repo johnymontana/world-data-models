@@ -334,21 +334,25 @@ export class RunRegistry {
 	private readonly idOf = (id: string): string => this.replaced.get(id) ?? id;
 
 	private async findOrRecord(run: NewRun, wanted: () => boolean): Promise<RecordedRun | null> {
-		const { runs } = await this.list({ inputsHash: await inputsHash(run) });
+		const { runs, available } = await this.list({ inputsHash: await inputsHash(run) });
 		if (!wanted()) return null;
 		const known = runs.find((r) => holds(r, run));
 		if (known) return known;
 		const record = await newRecord(run);
 		this.once.add(record.id);
-		return this.store(record);
+		// The store can become readable between the search and the first write.
+		return this.store(record, !available);
+	}
+
+	private async storedMatch(record: RecordedRun): Promise<RecordedRun | undefined> {
+		const { rows } = await this.runtime.query(STORE, READ('WHERE r.inputs_hash = $hash'), { hash: record.inputsHash, limit: 50 });
+		return rows.map(fromRow).find((r) => r.id !== record.id && holds(r, record));
 	}
 
 	/** If the store has the same run as this one, which waits: let go of it. */
 	private async drop(record: RecordedRun): Promise<RecordedRun | null> {
-		// On the first attempt it does not wait yet, and the store has just been searched.
 		if (!this.once.has(record.id) || !this.waiting.has(record.id) || record.pin) return null;
-		const { rows } = await this.runtime.query(STORE, READ('WHERE r.inputs_hash = $hash'), { hash: record.inputsHash, limit: 50 });
-		const known = rows.map(fromRow).find((r) => r.id !== record.id && holds(r, record));
+		const known = await this.storedMatch(record);
 		// Removed or pinned during the search.
 		if (!known || this.waiting.get(record.id) !== record) return null;
 		this.waiting.delete(record.id);
@@ -359,10 +363,17 @@ export class RunRegistry {
 		return known;
 	}
 
-	private async store(record: RecordedRun): Promise<RecordedRun> {
+	private async store(record: RecordedRun, needsLookup = false): Promise<RecordedRun> {
 		try {
 			await this.open();
 			await this.prepare();
+			if (needsLookup) {
+				const known = await this.storedMatch(record);
+				if (known) {
+					this.once.delete(record.id);
+					return known;
+				}
+			}
 			const same = await this.drop(record);
 			if (same) return same;
 			if (this.removed.has(record.id)) return record;
