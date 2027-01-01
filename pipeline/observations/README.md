@@ -2,7 +2,8 @@
 
 Fetches published climate indicators, turns each into a small tidy CSV, checks
 it, and writes [`packs/observations`](../../packs/observations/README.md).
-Python 3.11 or later, standard library only.
+Python 3.11 or later, standard library only. The offline workflow tests also
+use Bash, Git and tar to read a local proposal without contacting GitHub.
 
 ```sh
 python3 pipeline/observations/mirror.py                 # refresh everything
@@ -23,7 +24,9 @@ python3 -m unittest discover -s pipeline/observations   # offline self-test
   tried. The command fails only if every source failed.
 - **A file that looks wrong is not used**: a different start year, a gap, a value
   outside the plausible range, a file that ends before its baseline period does,
-  or a mean over its own baseline that is not zero.
+  or a mean over its own baseline that is not zero. For the same final year
+  fewer months is a shorter series. If either month count is absent, compare
+  years only.
 - **A file that stopped being updated is not called current.** If its newest full
   year is too long ago (`max_lag` in `sources.py`, two years unless stated), the
   source counts as failed. Only the AR6 tide-gauge series, which has ended, is exempt.
@@ -58,3 +61,14 @@ fails, nothing is pushed.
 - The workflow starts the checks of its pull request itself:
   [automation.md](../../docs/architecture/automation.md).
 - The branch is rebuilt from main by each run, so a commit added by hand is lost.
+- With an open proposal from this repository the workflow takes just its pack
+  at the recorded head. The mirror accepts it as `--previous-pack DIR`, with
+  `manifest.json` and `data/` in that directory. On a failed source it keeps
+  a newer retrieval from that pack together with its metadata, marked stale.
+  For retrievals on the same date, the proposal takes precedence only if it
+  has a later year or more months in the last year. Otherwise main wins.
+  A shorter download is also a failure. Without a proposal it uses main alone.
+- A newer entry must match its expected path, publisher, terms, source,
+  byte count and checksum. A failed check stops the run before writing.
+  A changed pull request or branch tip stops the update. An unchanged set
+  of data files needs no further push.

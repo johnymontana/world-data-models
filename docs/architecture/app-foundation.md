@@ -326,6 +326,12 @@ the pointer and a data table; reference series, each on its own x, are in all
 of them. Stacked bars keep the order of `x`. Give a thing the same `colour` in
 every chart (`seriesColour(n)`), and use `REFERENCE` for assessed or observed
 values.
+
+Both charts include zero on the vertical axis and draw a line there by
+default. For a line or plume far from zero, such as CO₂ concentration, use
+`zero={false}` to omit the line and let the data set the axis range. That
+range can still include zero. Keep the default for stacked areas and bars.
+
 For a chart of another kind, draw a `PlotArea` inside a `ChartFrame`: they bring
 the caption, legend, description, table and resizing (`lib/fair-explorer/RangeChart.svelte`
 is an example).
