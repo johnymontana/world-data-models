@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "bimpiri-2026-energy-imbalance",
+  "kind": "journal-article",
+  "title": "Climate models with moderate climate sensitivity best simulate the magnitude of Earth's energy imbalance",
+  "authors": [
+    "Kyriaki Bimpiri",
+    "Thomas Hocking",
+    "Thorsten Mauritsen"
+  ],
+  "year": 2026,
+  "container": "Earth System Dynamics",
+  "doi": "10.5194/esd-17-877-2026",
+  "peer_reviewed": "yes",
+  "peer_review_basis": "The journal describes public discussion and peer review of every paper on its review process page.",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "open_access": "open",
+  "as_of": "2027-01-01"
+}

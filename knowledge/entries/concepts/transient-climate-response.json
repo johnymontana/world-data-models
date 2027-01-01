@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "transient-climate-response",
+  "name": "Transient climate response",
+  "aliases": [
+    "TCR"
+  ],
+  "definition": "The rise in global mean surface temperature at the time CO2 has doubled, when its concentration grows by 1% a year from the pre-industrial level.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

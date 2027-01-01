@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "amoc",
+  "name": "Atlantic Meridional Overturning Circulation",
+  "aliases": [
+    "AMOC",
+    "Atlantic overturning"
+  ]
+}
