@@ -503,7 +503,7 @@ Made on 2026-12-31, in four rounds.
 | Proposals | All 23 filed as issues on spatially-relate |
 | Hosting | GitHub Pages first; move packs to an object store when they outgrow it |
 | Relate version | Pin 1.7.0 and adopt store export when it is released |
-| Pull requests | Opened for the working branch here (#1) and on spatially-relate for global grids (#283), area-weighted zones (#286) and typed results (#287), stacked. Later features are pushed as branches until a pull request is asked for. |
+| Pull requests | Opened for the working branch here (#1) and on spatially-relate for global grids (#283), area-weighted zones (#286) and typed results (#287), stacked. Later features are pushed as branches until a pull request is asked for. (The last sentence was replaced: see "How the next phases are built" below.) |
 | Relate CLI | Built from source in the build container, since release downloads are refused there |
 | spatially-relate order | Global grids (SR-01), then area-weighted zonal statistics (SR-05), then typed results (SR-06), stacked |
 | Licences | Code Apache-2.0. Data and text written for the project CC BY 4.0. Third-party data keeps its own licence. |
@@ -548,6 +548,17 @@ Made on 2027-01-01, about data licences, the next wave and spatially-relate.
 | spatially-relate joins (2027-01-01) | Keep refusing a single edge from 180° to −180° away from a pole |
 | spatially-relate decision records (2027-01-01) | ADR 0080, 0081 and 0082 stay proposed until the owner accepts them |
 | spatially-relate follow-ups (2027-01-01) | zstd and blosc decoding for the Zarr reader, the count of steps above a threshold, belts closed on a meridian other than ±180°, and rebuilding the borders demo store |
+
+Made on 2027-01-01, about the start page, the coastal study area, World3 and the cell limit in
+spatially-relate.
+
+| Decision | Choice |
+| --- | --- |
+| Start page (2027-01-01) | The start page opens at the site's root and is held to the 5 MB first screen. The Stores page moves to `/stores` (#27, #147). |
+| First coastal study area (2027-01-01) | Charleston, South Carolina. The build checks it against the criteria in #34 before any pack is committed (#34, #68, #84, #110). |
+| Elevation data for it (2027-01-01) | DeltaDTM, once the licence on its download page is confirmed (#34, #68) |
+| World3 (2027-01-01) | The version of the 1974 book is built first, with PyWorld3 1.1 as the reference (#37) |
+| spatially-relate cell ceiling (2027-01-01) | The native limit on cells in geo-analyze (`maxCells`) stays as it is and is documented (johnymontana/spatially-relate#322) |
 
 ## 12. Repository layout
 

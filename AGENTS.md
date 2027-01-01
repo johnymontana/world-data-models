@@ -2,7 +2,8 @@
 
 An in-browser climate lab with no backend. Read [docs/PLAN.md](docs/PLAN.md)
 before any substantial change: it is the specification, and section 11 records
-decisions that are already made.
+decisions that are already made. [docs/HANDOFF.md](docs/HANDOFF.md) says where
+the work stands and how it is organised.
 
 ## Layout
 
@@ -117,9 +118,19 @@ npm run spike:inundation      # time and memory, 16 million cells
   edit a shared list to add one.
 - Tests come with the change: Rust tests for models, a browser check for
   pages that asserts numbers against the model or the pack.
-- What a change leaves undone goes into the list of open items, as
-  [docs/audits/README.md](docs/audits/README.md) describes, with an issue or a reason.
+- What a change leaves undone that nobody would find otherwise goes into the list
+  of open items, with an issue or a reason:
+  [docs/audits/README.md](docs/audits/README.md). What its reviews leave open goes into one follow-up issue instead.
 - Update the docs a change makes stale, including the README of the directory
   you touched.
 - Write measured numbers with what they were measured on, and keep measured
   apart from quoted.
+- An issue is the brief for its change. Write "Closes #N" only if every success
+  criterion is met that does not need the owner. Put those that do into a
+  follow-up issue labelled `owner-action`: the merge closes this one.
+- A question for the owner goes into the index, issue #164, with the assumption
+  used until it is answered.
+- Bring a pushed branch up to date by merging main, never by rebasing. Rebuild
+  generated files with their builder; never merge them by hand.
+- Pull requests on `intake/...` and `automation/...` branches are the owner's to
+  review and merge.
