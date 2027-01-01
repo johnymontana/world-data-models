@@ -138,6 +138,210 @@
     "timestep_years": 1
   },
   "built_by": "validation/fair/build_pack.py",
+  "upstreams": {
+    "rcmip": {
+      "name": "Reduced Complexity Model Intercomparison Project (RCMIP) protocol",
+      "version": "5.1.0",
+      "doi": "10.5281/zenodo.4589756",
+      "url": "https://doi.org/10.5281/zenodo.4589756",
+      "licence": {
+        "spdx": "CC-BY-SA-4.0",
+        "status": "stated",
+        "statement": "Creative Commons Attribution Share Alike 4.0 International",
+        "evidence": "https://api.datacite.org/dois/10.5281/zenodo.4589756"
+      },
+      "retrieved": "2027-01-01",
+      "note": "The scenarios are harmonised from data/emissions/rcmip-5-1-0-corrected-nox.csv in fair_calibrate.zip, an edited copy of this file."
+    },
+    "bb4cmip6": {
+      "name": "Biomass burning emissions for CMIP6 (BB4CMIP)",
+      "version": "1.2",
+      "doi": "10.22033/ESGF/input4MIPs.1117",
+      "url": "https://doi.org/10.22033/ESGF/input4MIPs.1117",
+      "licence": {
+        "spdx": "CC-BY-SA-4.0",
+        "status": "stated",
+        "statement": "Creative Commons Attribution Share Alike 4.0 International",
+        "evidence": "https://api.datacite.org/dois/10.22033/ESGF/input4MIPs.1117"
+      },
+      "retrieved": "2027-01-01"
+    },
+    "cmip6-ghg": {
+      "name": "Historical greenhouse gas concentrations for CMIP6 (UoM-CMIP)",
+      "version": "1.2.0",
+      "doi": "10.22033/ESGF/input4MIPs.1118",
+      "url": "https://doi.org/10.22033/ESGF/input4MIPs.1118",
+      "licence": {
+        "spdx": "CC-BY-SA-4.0",
+        "status": "stated",
+        "statement": "Creative Commons Attribution Share Alike 4.0 International",
+        "evidence": "https://api.datacite.org/dois/10.22033/ESGF/input4MIPs.1118"
+      },
+      "retrieved": "2027-01-01",
+      "note": "Reaches the pack through data/concentrations/ghg_concentrations_1750-2022.csv in fair_calibrate.zip, which fair-calibrate takes from IGCC. Identified by comparing numbers: many early values there equal the historical concentrations republished in RCMIP v5.1.0 to better than 1e-6."
+    },
+    "gfed": {
+      "name": "Global Fire Emissions Database",
+      "version": "4.1s (2017 onwards marked beta)",
+      "url": "https://www.globalfiredata.org/",
+      "licence": {
+        "spdx": "NOASSERTION",
+        "status": "unresolved",
+        "statement": "GFED data are freely available and proper citation is sufficient.",
+        "evidence": "https://www.globalfiredata.org/faq.html"
+      },
+      "retrieved": "2027-01-01",
+      "note": "No named licence on the distributor's pages. The archived copy, doi:10.3334/ORNLDAAC/1293, has no rights field in its DOI record."
+    },
+    "gcb": {
+      "name": "Global Carbon Budget 2023",
+      "version": "2023",
+      "doi": "10.18160/GCP-2023",
+      "url": "https://doi.org/10.18160/GCP-2023",
+      "licence": {
+        "spdx": "NOASSERTION",
+        "status": "unresolved",
+        "statement": "The use of data is conditional on citing the original data sources.",
+        "evidence": "https://api.datacite.org/dois/10.18160/GCP-2023"
+      },
+      "retrieved": "2027-01-01",
+      "note": "Terms of its own, no named licence; excerpt, the record adds that co-authorship may need to be considered in some cases. The 2025 and 2026 editions are CC BY 4.0."
+    },
+    "primap-hist": {
+      "name": "PRIMAP-hist",
+      "version": "2.5",
+      "doi": "10.5281/zenodo.10006301",
+      "url": "https://doi.org/10.5281/zenodo.10006301",
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "status": "stated",
+        "statement": "Creative Commons Attribution 4.0 International",
+        "evidence": "https://api.datacite.org/dois/10.5281/zenodo.10006301"
+      },
+      "retrieved": "2027-01-01",
+      "note": "Later releases (2.7, 2.8) are CC BY-NC-SA 4.0, which this project does not accept."
+    },
+    "ceds": {
+      "name": "Community Emissions Data System (CEDS)",
+      "version": "v_2021_04_21",
+      "doi": "10.5281/zenodo.4741285",
+      "url": "https://doi.org/10.5281/zenodo.4741285",
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "status": "stated",
+        "statement": "Creative Commons Attribution 4.0 International",
+        "evidence": "https://api.datacite.org/dois/10.5281/zenodo.4741285"
+      },
+      "retrieved": "2027-01-01"
+    },
+    "covid-blip": {
+      "name": "COVID-19 emissions reductions (Forster et al. 2020, Lamboll et al. 2021)",
+      "version": "not stated by fair-calibrate",
+      "doi": "10.5281/zenodo.3957826",
+      "url": "https://doi.org/10.5281/zenodo.3957826",
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "status": "stated",
+        "statement": "Creative Commons Attribution 4.0 International",
+        "evidence": "https://api.datacite.org/dois/10.5281/zenodo.3957826"
+      },
+      "retrieved": "2027-01-01"
+    },
+    "igcc-2022": {
+      "name": "Indicators of Global Climate Change 2022",
+      "version": "v2023.06.02",
+      "doi": "10.5281/zenodo.8000192",
+      "url": "https://doi.org/10.5281/zenodo.8000192",
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "status": "stated",
+        "statement": "Data are provided under the CC-BY 4.0 Licence",
+        "evidence": "https://doi.org/10.5194/essd-15-2295-2023"
+      },
+      "retrieved": "2027-01-01",
+      "note": "Its warming series averages four datasets, one of which (Berkeley Earth) is offered under CC BY-NC 4.0. Many of its early minor-gas concentrations are the CMIP6 ones (cmip6-ghg, CC BY-SA 4.0). The measurement networks it compiles were not traced further."
+    },
+    "ar6-annex-iii": {
+      "name": "IPCC AR6 WGI Annex III, forcing time series",
+      "version": "AR6 WGI",
+      "doi": "10.5281/zenodo.5705391",
+      "url": "https://doi.org/10.5281/zenodo.5705391",
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "status": "stated",
+        "statement": "Creative Commons Attribution 4.0 International",
+        "evidence": "https://api.datacite.org/dois/10.5281/zenodo.5705391"
+      },
+      "retrieved": "2027-01-01"
+    },
+    "solaris-heppa": {
+      "name": "SOLARIS-HEPPA solar forcing for CMIP6",
+      "version": "3.2",
+      "doi": "10.22033/ESGF/input4MIPs.1122",
+      "url": "https://doi.org/10.22033/ESGF/input4MIPs.1122",
+      "licence": {
+        "spdx": "CC-BY-SA-4.0",
+        "status": "stated",
+        "statement": "Creative Commons Attribution Share Alike 4.0 International",
+        "evidence": "https://api.datacite.org/dois/10.22033/ESGF/input4MIPs.1122"
+      },
+      "retrieved": "2027-01-01"
+    },
+    "satire-m": {
+      "name": "PMIP4 solar irradiance reconstruction, SATIRE-M from carbon-14",
+      "version": "SSI_14C_cycle_yearly_cmip_v20160613_fc",
+      "url": "https://doi.org/10.5194/gmd-10-4005-2017",
+      "licence": {
+        "spdx": "NOASSERTION",
+        "status": "unresolved",
+        "statement": "No licence statement found; the distributor's site did not answer.",
+        "evidence": "https://doi.org/10.5281/zenodo.5211358"
+      },
+      "retrieved": "2027-01-01",
+      "note": "The URL is the paper that describes the PMIP4 forcing. The evidence link is the AR6 Chapter 7 code that reads the file."
+    },
+    "holvol": {
+      "name": "HolVol volcanic sulfur injections and aerosol optical depth",
+      "version": "1.0",
+      "doi": "10.1594/PANGAEA.928646",
+      "url": "https://doi.org/10.1594/PANGAEA.928646",
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "status": "stated",
+        "statement": "Creative Commons Attribution 4.0 International",
+        "evidence": "https://api.datacite.org/dois/10.1594/PANGAEA.928646"
+      },
+      "retrieved": "2027-01-01"
+    },
+    "cmip6-strat-aerosol": {
+      "name": "CMIP6 stratospheric aerosol, IACETH-SAGE3lambda",
+      "version": "3.0.0",
+      "doi": "10.22033/ESGF/input4MIPs.1681",
+      "url": "https://doi.org/10.22033/ESGF/input4MIPs.1681",
+      "licence": {
+        "spdx": "NOASSERTION",
+        "status": "unresolved",
+        "statement": "unknown",
+        "evidence": "https://api.datacite.org/dois/10.22033/ESGF/input4MIPs.1681"
+      },
+      "retrieved": "2027-01-01",
+      "note": "The rights field of the DOI record reads 'unknown'."
+    },
+    "glossac": {
+      "name": "GloSSAC stratospheric aerosol, with OMPS LP from 2013",
+      "version": "2.2",
+      "doi": "10.5067/GloSSAC-L3-V2.2",
+      "url": "https://doi.org/10.5067/GloSSAC-L3-V2.2",
+      "licence": {
+        "spdx": "NOASSERTION",
+        "status": "unresolved",
+        "statement": "No rights field in the DOI record.",
+        "evidence": "https://api.datacite.org/dois/10.5067/GloSSAC-L3-V2.2"
+      },
+      "retrieved": "2027-01-01",
+      "note": "NASA data products. The catalogue page that would state the terms could not be opened."
+    }
+  },
   "files": [
     {
       "path": "calibrated_constrained_parameters.csv",
@@ -155,6 +359,85 @@
         "spdx": "CC-BY-4.0",
         "url": "https://creativecommons.org/licenses/by/4.0/"
       },
+      "licence_stated_by_source": "CC-BY-4.0",
+      "licence_note": "Unmodified copy under the licence its publisher states. The parameters were fitted, directly or through the prior ensemble runs, to the datasets listed under upstream, and to CMIP6 model output and AR6 assessed ranges that are not listed, but hold none of their values. Four of the listed datasets state CC BY-SA 4.0 and five have no named licence. Whether a fit carries the terms of what it was fitted to has not been decided here.",
+      "upstream": [
+        {
+          "ref": "igcc-2022",
+          "relation": "fitted",
+          "use": "Warming, heat uptake and CO2 concentration constraints. Prior ensemble runs: halogenated gas emissions, emission scale factors and volcanic forcing. Aerosol and ozone priors: concentrations"
+        },
+        {
+          "ref": "gcb",
+          "relation": "fitted",
+          "use": "Prior ensemble runs: CO2 emissions to 2022"
+        },
+        {
+          "ref": "primap-hist",
+          "relation": "fitted",
+          "use": "Prior ensemble runs: CH4, N2O and fluorinated gas emissions to 2022"
+        },
+        {
+          "ref": "ceds",
+          "relation": "fitted",
+          "use": "Prior ensemble runs: short-lived species to 2019. Aerosol and ozone priors: the same emissions"
+        },
+        {
+          "ref": "covid-blip",
+          "relation": "fitted",
+          "use": "Prior ensemble runs: short-lived species, 2020 to 2022"
+        },
+        {
+          "ref": "bb4cmip6",
+          "relation": "fitted",
+          "use": "Prior ensemble runs: biomass burning before 1997"
+        },
+        {
+          "ref": "gfed",
+          "relation": "fitted",
+          "use": "Prior ensemble runs: biomass burning from 1997"
+        },
+        {
+          "ref": "cmip6-ghg",
+          "relation": "fitted",
+          "use": "Prior ensemble runs: halogenated gas emissions, early years"
+        },
+        {
+          "ref": "rcmip",
+          "relation": "fitted",
+          "use": "Prior ensemble runs: emissions after 2022, and the split of HFCs and PFCs before. Aerosol-cloud prior: SO2, BC and OC emissions"
+        },
+        {
+          "ref": "ar6-annex-iii",
+          "relation": "fitted",
+          "use": "Prior ensemble runs: solar_erf: the AR6 series, moved by one year and by a constant"
+        },
+        {
+          "ref": "solaris-heppa",
+          "relation": "fitted",
+          "use": "Prior ensemble runs: solar_erf: what AR6 built its series from, recent and future years"
+        },
+        {
+          "ref": "satire-m",
+          "relation": "fitted",
+          "use": "Prior ensemble runs: solar_erf: what AR6 built its series from, past years"
+        },
+        {
+          "ref": "holvol",
+          "relation": "fitted",
+          "use": "Prior ensemble runs: volcanic_erf: an input of the IGCC series, to 1900"
+        },
+        {
+          "ref": "cmip6-strat-aerosol",
+          "relation": "fitted",
+          "use": "Prior ensemble runs: volcanic_erf: an input of the IGCC series, 1850 to 2014"
+        },
+        {
+          "ref": "glossac",
+          "relation": "fitted",
+          "use": "Prior ensemble runs: volcanic_erf: an input of the IGCC series, from 1979"
+        }
+      ],
       "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813",
       "modified": false
     },
@@ -191,10 +474,79 @@
         }
       ],
       "licence": {
-        "spdx": "Apache-2.0 AND CC-BY-4.0",
-        "note": "Table structure and defaults: FaIR, Apache-2.0. Calibrated values: fair-calibrate v1.4.1, CC BY 4.0."
+        "spdx": "Apache-2.0 AND CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
       },
-      "attribution": "FaIR default species configuration: Smith, C. et al., FaIR (https://github.com/OMS-NetZero/FAIR), Apache-2.0. Calibrated values: Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813",
+      "licence_stated_by_source": "CC-BY-4.0",
+      "licence_note": "Table structure and defaults: FaIR, Apache-2.0. Calibrated values: fair-calibrate v1.4.1, which states CC BY 4.0. Nine of its 1750 baseline emissions include the CMIP6 biomass burning dataset and four derive from the CMIP6 greenhouse gas concentrations. Both state CC BY-SA 4.0, so the calibrated part is labelled with the stricter licence.",
+      "upstream": [
+        {
+          "ref": "bb4cmip6",
+          "relation": "values",
+          "use": "Burning part of the 1750 baseline emissions of CH4, N2O and the seven short-lived species"
+        },
+        {
+          "ref": "primap-hist",
+          "relation": "values",
+          "use": "1750 baseline emissions of CH4 and N2O, without the scale factor that emissions_historical.csv applies to N2O"
+        },
+        {
+          "ref": "ceds",
+          "relation": "values",
+          "use": "1750 baseline emissions of the seven short-lived species"
+        },
+        {
+          "ref": "igcc-2022",
+          "relation": "values",
+          "use": "1750 baseline emissions of seven halogenated gases, inverted from concentrations, without the scale factors"
+        },
+        {
+          "ref": "cmip6-ghg",
+          "relation": "values",
+          "use": "The 1750 concentrations behind four of those seven (CCl4, CH3Cl, CH3Br, Halon-1211)"
+        },
+        {
+          "ref": "igcc-2022",
+          "relation": "fitted",
+          "use": "Methane lifetime and its sensitivities: concentrations and warming, 1750 to 2022"
+        },
+        {
+          "ref": "cmip6-ghg",
+          "relation": "fitted",
+          "use": "Methane lifetime: early concentrations of halogenated gases"
+        },
+        {
+          "ref": "primap-hist",
+          "relation": "fitted",
+          "use": "Methane lifetime: CH4 emissions"
+        },
+        {
+          "ref": "ceds",
+          "relation": "fitted",
+          "use": "Methane lifetime: NOx and VOC emissions. Snow-albedo factor: BC emissions in 1750 and 2019"
+        },
+        {
+          "ref": "covid-blip",
+          "relation": "fitted",
+          "use": "Methane lifetime: NOx and VOC emissions, 2020 to 2022"
+        },
+        {
+          "ref": "bb4cmip6",
+          "relation": "fitted",
+          "use": "Methane lifetime: burning before 1997. Snow-albedo factor: BC from burning in 1750"
+        },
+        {
+          "ref": "gfed",
+          "relation": "fitted",
+          "use": "Methane lifetime: burning from 1997. Snow-albedo factor: BC from burning in 2019"
+        },
+        {
+          "ref": "gcb",
+          "relation": "fitted",
+          "use": "Land-use factor: -0.2 W m-2 over the sum of land-use CO2 emissions, 1750 to 2019"
+        }
+      ],
+      "attribution": "FaIR default species configuration: Smith, C. et al., FaIR (https://github.com/OMS-NetZero/FAIR), Apache-2.0. Calibrated values: Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Biomass burning before 1997: van Marle et al. (2017), https://doi.org/10.5194/gmd-10-3329-2017, data https://doi.org/10.22033/ESGF/input4MIPs.1117. Early concentrations of halogenated gases: Meinshausen et al. (2017), https://doi.org/10.5194/gmd-10-2057-2017, data https://doi.org/10.22033/ESGF/input4MIPs.1118.",
       "modified": true
     },
     {
@@ -211,10 +563,74 @@
         "upstream_sha256": "f86832d0a9ae0331312b4d3d1cee85e0278fb3146b72a3275c58cb149bb617c3"
       },
       "licence": {
-        "spdx": "CC-BY-4.0",
-        "url": "https://creativecommons.org/licenses/by/4.0/"
+        "spdx": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
       },
-      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020), harmonised to 2022.",
+      "licence_stated_by_source": "CC-BY-4.0",
+      "licence_note": "The direct source, fair-calibrate v1.4.1, states CC BY 4.0. It contains values adapted from RCMIP v5.1.0 and from the CMIP6 biomass burning and greenhouse gas concentration datasets, all of which state CC BY-SA 4.0, so this file is labelled with the stricter licence. No named licence was found for two other inputs, GFED4.1s and the Global Carbon Budget 2023; both ask for citation.",
+      "upstream": [
+        {
+          "ref": "rcmip",
+          "relation": "values",
+          "use": "Shares that split PRIMAP-hist's HFC and PFC totals into 20 species. Each species is then multiplied by its own scale factor (see igcc-2022), so ratios between species are a constant multiple of RCMIP's, not equal to them"
+        },
+        {
+          "ref": "bb4cmip6",
+          "relation": "values",
+          "use": "Biomass burning before 1997: CH4, N2O and the seven short-lived species"
+        },
+        {
+          "ref": "gfed",
+          "relation": "values",
+          "use": "Biomass burning from 1997: CH4, N2O and the seven short-lived species"
+        },
+        {
+          "ref": "gcb",
+          "relation": "values",
+          "use": "CO2 from fossil fuels and industry, and from land use"
+        },
+        {
+          "ref": "primap-hist",
+          "relation": "values",
+          "use": "CH4 as published, apart from burning; N2O, SF6, NF3, and the HFC and PFC totals before the scale factors"
+        },
+        {
+          "ref": "ceds",
+          "relation": "values",
+          "use": "Short-lived species to 2019, apart from burning"
+        },
+        {
+          "ref": "covid-blip",
+          "relation": "values",
+          "use": "Short-lived species 2020 and 2021, as ratios on CEDS"
+        },
+        {
+          "ref": "igcc-2022",
+          "relation": "values",
+          "use": "18 ozone-depleting and other halogenated gases, inverted from concentrations"
+        },
+        {
+          "ref": "cmip6-ghg",
+          "relation": "values",
+          "use": "The early concentrations behind 16 of those 18 gases (all but HCFC-141b and CHCl3), mostly to about 1980; CH3Cl and CH3Br to 1994, CH2Cl2 to 2003"
+        },
+        {
+          "ref": "igcc-2022",
+          "relation": "fitted",
+          "use": "One scale factor per species, fitted so that the emissions reproduce the observed 2019 concentration. It multiplies every gas except CO2, CH4 and the short-lived species: N2O by 1.08, CF4 by 1.34, HFC-32 by 1.90, NF3 by 7.45"
+        },
+        {
+          "ref": "cmip6-ghg",
+          "relation": "fitted",
+          "use": "The same scale factors, which start from the 1750 concentration; for CF4 and several other gases that is the CMIP6 value"
+        }
+      ],
+      "licence_status": "unresolved",
+      "licence_unresolved_for": [
+        "gfed",
+        "gcb"
+      ],
+      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol v5.1.0 (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020, data https://doi.org/10.5281/zenodo.4589756), harmonised to 2022. Biomass burning before 1997: van Marle et al. (2017), https://doi.org/10.5194/gmd-10-3329-2017, data https://doi.org/10.22033/ESGF/input4MIPs.1117. Early concentrations of halogenated gases: Meinshausen et al. (2017), https://doi.org/10.5194/gmd-10-2057-2017, data https://doi.org/10.22033/ESGF/input4MIPs.1118.",
       "modified": true,
       "modification": "Subset: one scenario's history, species with emissions only."
     },
@@ -233,10 +649,64 @@
         "upstream_sha256": "f86832d0a9ae0331312b4d3d1cee85e0278fb3146b72a3275c58cb149bb617c3"
       },
       "licence": {
-        "spdx": "CC-BY-4.0",
-        "url": "https://creativecommons.org/licenses/by/4.0/"
+        "spdx": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
       },
-      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020), harmonised to 2022.",
+      "licence_stated_by_source": "CC-BY-4.0",
+      "licence_note": "The direct source, fair-calibrate v1.4.1, states CC BY 4.0. The scenario is adapted from RCMIP v5.1.0, which states CC BY-SA 4.0, so this file is labelled with the stricter licence. No named licence was found for two inputs of its 2022 level, GFED4.1s and the Global Carbon Budget 2023; both ask for citation.",
+      "upstream": [
+        {
+          "ref": "rcmip",
+          "relation": "values",
+          "use": "The scenario itself, all species, and the shares that split the 2022 HFC and PFC totals"
+        },
+        {
+          "ref": "gfed",
+          "relation": "values",
+          "use": "2022 level, biomass burning: CH4, N2O and the seven short-lived species"
+        },
+        {
+          "ref": "gcb",
+          "relation": "values",
+          "use": "2022 level, CO2"
+        },
+        {
+          "ref": "primap-hist",
+          "relation": "values",
+          "use": "2022 level, CH4 as published, apart from burning; N2O, SF6, NF3, and the HFC and PFC totals before the scale factors"
+        },
+        {
+          "ref": "ceds",
+          "relation": "values",
+          "use": "2022 level, short-lived species apart from burning: the 2019 emissions that the 2022 ratios multiply"
+        },
+        {
+          "ref": "covid-blip",
+          "relation": "values",
+          "use": "2022 level, short-lived species: ratios on CEDS"
+        },
+        {
+          "ref": "igcc-2022",
+          "relation": "values",
+          "use": "2022 level, 18 ozone-depleting and other halogenated gases, inverted from concentrations"
+        },
+        {
+          "ref": "igcc-2022",
+          "relation": "fitted",
+          "use": "2022 level. One scale factor per species, fitted so that the emissions reproduce the observed 2019 concentration. It multiplies every gas except CO2, CH4 and the short-lived species: N2O by 1.08, CF4 by 1.34, HFC-32 by 1.90, NF3 by 7.45"
+        },
+        {
+          "ref": "cmip6-ghg",
+          "relation": "fitted",
+          "use": "2022 level. The same scale factors, which start from the 1750 concentration; for CF4 and several other gases that is the CMIP6 value"
+        }
+      ],
+      "licence_status": "unresolved",
+      "licence_unresolved_for": [
+        "gfed",
+        "gcb"
+      ],
+      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol v5.1.0 (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020, data https://doi.org/10.5281/zenodo.4589756), harmonised to 2022.",
       "modified": true,
       "modification": "Subset: scenario ssp119, 2022.5 to 2299.5, species with emissions only."
     },
@@ -255,10 +725,64 @@
         "upstream_sha256": "f86832d0a9ae0331312b4d3d1cee85e0278fb3146b72a3275c58cb149bb617c3"
       },
       "licence": {
-        "spdx": "CC-BY-4.0",
-        "url": "https://creativecommons.org/licenses/by/4.0/"
+        "spdx": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
       },
-      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020), harmonised to 2022.",
+      "licence_stated_by_source": "CC-BY-4.0",
+      "licence_note": "The direct source, fair-calibrate v1.4.1, states CC BY 4.0. The scenario is adapted from RCMIP v5.1.0, which states CC BY-SA 4.0, so this file is labelled with the stricter licence. No named licence was found for two inputs of its 2022 level, GFED4.1s and the Global Carbon Budget 2023; both ask for citation.",
+      "upstream": [
+        {
+          "ref": "rcmip",
+          "relation": "values",
+          "use": "The scenario itself, all species, and the shares that split the 2022 HFC and PFC totals"
+        },
+        {
+          "ref": "gfed",
+          "relation": "values",
+          "use": "2022 level, biomass burning: CH4, N2O and the seven short-lived species"
+        },
+        {
+          "ref": "gcb",
+          "relation": "values",
+          "use": "2022 level, CO2"
+        },
+        {
+          "ref": "primap-hist",
+          "relation": "values",
+          "use": "2022 level, CH4 as published, apart from burning; N2O, SF6, NF3, and the HFC and PFC totals before the scale factors"
+        },
+        {
+          "ref": "ceds",
+          "relation": "values",
+          "use": "2022 level, short-lived species apart from burning: the 2019 emissions that the 2022 ratios multiply"
+        },
+        {
+          "ref": "covid-blip",
+          "relation": "values",
+          "use": "2022 level, short-lived species: ratios on CEDS"
+        },
+        {
+          "ref": "igcc-2022",
+          "relation": "values",
+          "use": "2022 level, 18 ozone-depleting and other halogenated gases, inverted from concentrations"
+        },
+        {
+          "ref": "igcc-2022",
+          "relation": "fitted",
+          "use": "2022 level. One scale factor per species, fitted so that the emissions reproduce the observed 2019 concentration. It multiplies every gas except CO2, CH4 and the short-lived species: N2O by 1.08, CF4 by 1.34, HFC-32 by 1.90, NF3 by 7.45"
+        },
+        {
+          "ref": "cmip6-ghg",
+          "relation": "fitted",
+          "use": "2022 level. The same scale factors, which start from the 1750 concentration; for CF4 and several other gases that is the CMIP6 value"
+        }
+      ],
+      "licence_status": "unresolved",
+      "licence_unresolved_for": [
+        "gfed",
+        "gcb"
+      ],
+      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol v5.1.0 (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020, data https://doi.org/10.5281/zenodo.4589756), harmonised to 2022.",
       "modified": true,
       "modification": "Subset: scenario ssp126, 2022.5 to 2299.5, species with emissions only."
     },
@@ -277,10 +801,64 @@
         "upstream_sha256": "f86832d0a9ae0331312b4d3d1cee85e0278fb3146b72a3275c58cb149bb617c3"
       },
       "licence": {
-        "spdx": "CC-BY-4.0",
-        "url": "https://creativecommons.org/licenses/by/4.0/"
+        "spdx": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
       },
-      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020), harmonised to 2022.",
+      "licence_stated_by_source": "CC-BY-4.0",
+      "licence_note": "The direct source, fair-calibrate v1.4.1, states CC BY 4.0. The scenario is adapted from RCMIP v5.1.0, which states CC BY-SA 4.0, so this file is labelled with the stricter licence. No named licence was found for two inputs of its 2022 level, GFED4.1s and the Global Carbon Budget 2023; both ask for citation.",
+      "upstream": [
+        {
+          "ref": "rcmip",
+          "relation": "values",
+          "use": "The scenario itself, all species, and the shares that split the 2022 HFC and PFC totals"
+        },
+        {
+          "ref": "gfed",
+          "relation": "values",
+          "use": "2022 level, biomass burning: CH4, N2O and the seven short-lived species"
+        },
+        {
+          "ref": "gcb",
+          "relation": "values",
+          "use": "2022 level, CO2"
+        },
+        {
+          "ref": "primap-hist",
+          "relation": "values",
+          "use": "2022 level, CH4 as published, apart from burning; N2O, SF6, NF3, and the HFC and PFC totals before the scale factors"
+        },
+        {
+          "ref": "ceds",
+          "relation": "values",
+          "use": "2022 level, short-lived species apart from burning: the 2019 emissions that the 2022 ratios multiply"
+        },
+        {
+          "ref": "covid-blip",
+          "relation": "values",
+          "use": "2022 level, short-lived species: ratios on CEDS"
+        },
+        {
+          "ref": "igcc-2022",
+          "relation": "values",
+          "use": "2022 level, 18 ozone-depleting and other halogenated gases, inverted from concentrations"
+        },
+        {
+          "ref": "igcc-2022",
+          "relation": "fitted",
+          "use": "2022 level. One scale factor per species, fitted so that the emissions reproduce the observed 2019 concentration. It multiplies every gas except CO2, CH4 and the short-lived species: N2O by 1.08, CF4 by 1.34, HFC-32 by 1.90, NF3 by 7.45"
+        },
+        {
+          "ref": "cmip6-ghg",
+          "relation": "fitted",
+          "use": "2022 level. The same scale factors, which start from the 1750 concentration; for CF4 and several other gases that is the CMIP6 value"
+        }
+      ],
+      "licence_status": "unresolved",
+      "licence_unresolved_for": [
+        "gfed",
+        "gcb"
+      ],
+      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol v5.1.0 (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020, data https://doi.org/10.5281/zenodo.4589756), harmonised to 2022.",
       "modified": true,
       "modification": "Subset: scenario ssp245, 2022.5 to 2299.5, species with emissions only."
     },
@@ -299,10 +877,64 @@
         "upstream_sha256": "f86832d0a9ae0331312b4d3d1cee85e0278fb3146b72a3275c58cb149bb617c3"
       },
       "licence": {
-        "spdx": "CC-BY-4.0",
-        "url": "https://creativecommons.org/licenses/by/4.0/"
+        "spdx": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
       },
-      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020), harmonised to 2022.",
+      "licence_stated_by_source": "CC-BY-4.0",
+      "licence_note": "The direct source, fair-calibrate v1.4.1, states CC BY 4.0. The scenario is adapted from RCMIP v5.1.0, which states CC BY-SA 4.0, so this file is labelled with the stricter licence. No named licence was found for two inputs of its 2022 level, GFED4.1s and the Global Carbon Budget 2023; both ask for citation.",
+      "upstream": [
+        {
+          "ref": "rcmip",
+          "relation": "values",
+          "use": "The scenario itself, all species, and the shares that split the 2022 HFC and PFC totals"
+        },
+        {
+          "ref": "gfed",
+          "relation": "values",
+          "use": "2022 level, biomass burning: CH4, N2O and the seven short-lived species"
+        },
+        {
+          "ref": "gcb",
+          "relation": "values",
+          "use": "2022 level, CO2"
+        },
+        {
+          "ref": "primap-hist",
+          "relation": "values",
+          "use": "2022 level, CH4 as published, apart from burning; N2O, SF6, NF3, and the HFC and PFC totals before the scale factors"
+        },
+        {
+          "ref": "ceds",
+          "relation": "values",
+          "use": "2022 level, short-lived species apart from burning: the 2019 emissions that the 2022 ratios multiply"
+        },
+        {
+          "ref": "covid-blip",
+          "relation": "values",
+          "use": "2022 level, short-lived species: ratios on CEDS"
+        },
+        {
+          "ref": "igcc-2022",
+          "relation": "values",
+          "use": "2022 level, 18 ozone-depleting and other halogenated gases, inverted from concentrations"
+        },
+        {
+          "ref": "igcc-2022",
+          "relation": "fitted",
+          "use": "2022 level. One scale factor per species, fitted so that the emissions reproduce the observed 2019 concentration. It multiplies every gas except CO2, CH4 and the short-lived species: N2O by 1.08, CF4 by 1.34, HFC-32 by 1.90, NF3 by 7.45"
+        },
+        {
+          "ref": "cmip6-ghg",
+          "relation": "fitted",
+          "use": "2022 level. The same scale factors, which start from the 1750 concentration; for CF4 and several other gases that is the CMIP6 value"
+        }
+      ],
+      "licence_status": "unresolved",
+      "licence_unresolved_for": [
+        "gfed",
+        "gcb"
+      ],
+      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol v5.1.0 (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020, data https://doi.org/10.5281/zenodo.4589756), harmonised to 2022.",
       "modified": true,
       "modification": "Subset: scenario ssp370, 2022.5 to 2299.5, species with emissions only."
     },
@@ -321,10 +953,64 @@
         "upstream_sha256": "f86832d0a9ae0331312b4d3d1cee85e0278fb3146b72a3275c58cb149bb617c3"
       },
       "licence": {
-        "spdx": "CC-BY-4.0",
-        "url": "https://creativecommons.org/licenses/by/4.0/"
+        "spdx": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
       },
-      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020), harmonised to 2022.",
+      "licence_stated_by_source": "CC-BY-4.0",
+      "licence_note": "The direct source, fair-calibrate v1.4.1, states CC BY 4.0. The scenario is adapted from RCMIP v5.1.0, which states CC BY-SA 4.0, so this file is labelled with the stricter licence. No named licence was found for two inputs of its 2022 level, GFED4.1s and the Global Carbon Budget 2023; both ask for citation.",
+      "upstream": [
+        {
+          "ref": "rcmip",
+          "relation": "values",
+          "use": "The scenario itself, all species, and the shares that split the 2022 HFC and PFC totals"
+        },
+        {
+          "ref": "gfed",
+          "relation": "values",
+          "use": "2022 level, biomass burning: CH4, N2O and the seven short-lived species"
+        },
+        {
+          "ref": "gcb",
+          "relation": "values",
+          "use": "2022 level, CO2"
+        },
+        {
+          "ref": "primap-hist",
+          "relation": "values",
+          "use": "2022 level, CH4 as published, apart from burning; N2O, SF6, NF3, and the HFC and PFC totals before the scale factors"
+        },
+        {
+          "ref": "ceds",
+          "relation": "values",
+          "use": "2022 level, short-lived species apart from burning: the 2019 emissions that the 2022 ratios multiply"
+        },
+        {
+          "ref": "covid-blip",
+          "relation": "values",
+          "use": "2022 level, short-lived species: ratios on CEDS"
+        },
+        {
+          "ref": "igcc-2022",
+          "relation": "values",
+          "use": "2022 level, 18 ozone-depleting and other halogenated gases, inverted from concentrations"
+        },
+        {
+          "ref": "igcc-2022",
+          "relation": "fitted",
+          "use": "2022 level. One scale factor per species, fitted so that the emissions reproduce the observed 2019 concentration. It multiplies every gas except CO2, CH4 and the short-lived species: N2O by 1.08, CF4 by 1.34, HFC-32 by 1.90, NF3 by 7.45"
+        },
+        {
+          "ref": "cmip6-ghg",
+          "relation": "fitted",
+          "use": "2022 level. The same scale factors, which start from the 1750 concentration; for CF4 and several other gases that is the CMIP6 value"
+        }
+      ],
+      "licence_status": "unresolved",
+      "licence_unresolved_for": [
+        "gfed",
+        "gcb"
+      ],
+      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol v5.1.0 (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020, data https://doi.org/10.5281/zenodo.4589756), harmonised to 2022.",
       "modified": true,
       "modification": "Subset: scenario ssp434, 2022.5 to 2299.5, species with emissions only."
     },
@@ -343,10 +1029,64 @@
         "upstream_sha256": "f86832d0a9ae0331312b4d3d1cee85e0278fb3146b72a3275c58cb149bb617c3"
       },
       "licence": {
-        "spdx": "CC-BY-4.0",
-        "url": "https://creativecommons.org/licenses/by/4.0/"
+        "spdx": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
       },
-      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020), harmonised to 2022.",
+      "licence_stated_by_source": "CC-BY-4.0",
+      "licence_note": "The direct source, fair-calibrate v1.4.1, states CC BY 4.0. The scenario is adapted from RCMIP v5.1.0, which states CC BY-SA 4.0, so this file is labelled with the stricter licence. No named licence was found for two inputs of its 2022 level, GFED4.1s and the Global Carbon Budget 2023; both ask for citation.",
+      "upstream": [
+        {
+          "ref": "rcmip",
+          "relation": "values",
+          "use": "The scenario itself, all species, and the shares that split the 2022 HFC and PFC totals"
+        },
+        {
+          "ref": "gfed",
+          "relation": "values",
+          "use": "2022 level, biomass burning: CH4, N2O and the seven short-lived species"
+        },
+        {
+          "ref": "gcb",
+          "relation": "values",
+          "use": "2022 level, CO2"
+        },
+        {
+          "ref": "primap-hist",
+          "relation": "values",
+          "use": "2022 level, CH4 as published, apart from burning; N2O, SF6, NF3, and the HFC and PFC totals before the scale factors"
+        },
+        {
+          "ref": "ceds",
+          "relation": "values",
+          "use": "2022 level, short-lived species apart from burning: the 2019 emissions that the 2022 ratios multiply"
+        },
+        {
+          "ref": "covid-blip",
+          "relation": "values",
+          "use": "2022 level, short-lived species: ratios on CEDS"
+        },
+        {
+          "ref": "igcc-2022",
+          "relation": "values",
+          "use": "2022 level, 18 ozone-depleting and other halogenated gases, inverted from concentrations"
+        },
+        {
+          "ref": "igcc-2022",
+          "relation": "fitted",
+          "use": "2022 level. One scale factor per species, fitted so that the emissions reproduce the observed 2019 concentration. It multiplies every gas except CO2, CH4 and the short-lived species: N2O by 1.08, CF4 by 1.34, HFC-32 by 1.90, NF3 by 7.45"
+        },
+        {
+          "ref": "cmip6-ghg",
+          "relation": "fitted",
+          "use": "2022 level. The same scale factors, which start from the 1750 concentration; for CF4 and several other gases that is the CMIP6 value"
+        }
+      ],
+      "licence_status": "unresolved",
+      "licence_unresolved_for": [
+        "gfed",
+        "gcb"
+      ],
+      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol v5.1.0 (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020, data https://doi.org/10.5281/zenodo.4589756), harmonised to 2022.",
       "modified": true,
       "modification": "Subset: scenario ssp460, 2022.5 to 2299.5, species with emissions only."
     },
@@ -365,10 +1105,64 @@
         "upstream_sha256": "f86832d0a9ae0331312b4d3d1cee85e0278fb3146b72a3275c58cb149bb617c3"
       },
       "licence": {
-        "spdx": "CC-BY-4.0",
-        "url": "https://creativecommons.org/licenses/by/4.0/"
+        "spdx": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
       },
-      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020), harmonised to 2022.",
+      "licence_stated_by_source": "CC-BY-4.0",
+      "licence_note": "The direct source, fair-calibrate v1.4.1, states CC BY 4.0. The scenario is adapted from RCMIP v5.1.0, which states CC BY-SA 4.0, so this file is labelled with the stricter licence. No named licence was found for two inputs of its 2022 level, GFED4.1s and the Global Carbon Budget 2023; both ask for citation.",
+      "upstream": [
+        {
+          "ref": "rcmip",
+          "relation": "values",
+          "use": "The scenario itself, all species, and the shares that split the 2022 HFC and PFC totals"
+        },
+        {
+          "ref": "gfed",
+          "relation": "values",
+          "use": "2022 level, biomass burning: CH4, N2O and the seven short-lived species"
+        },
+        {
+          "ref": "gcb",
+          "relation": "values",
+          "use": "2022 level, CO2"
+        },
+        {
+          "ref": "primap-hist",
+          "relation": "values",
+          "use": "2022 level, CH4 as published, apart from burning; N2O, SF6, NF3, and the HFC and PFC totals before the scale factors"
+        },
+        {
+          "ref": "ceds",
+          "relation": "values",
+          "use": "2022 level, short-lived species apart from burning: the 2019 emissions that the 2022 ratios multiply"
+        },
+        {
+          "ref": "covid-blip",
+          "relation": "values",
+          "use": "2022 level, short-lived species: ratios on CEDS"
+        },
+        {
+          "ref": "igcc-2022",
+          "relation": "values",
+          "use": "2022 level, 18 ozone-depleting and other halogenated gases, inverted from concentrations"
+        },
+        {
+          "ref": "igcc-2022",
+          "relation": "fitted",
+          "use": "2022 level. One scale factor per species, fitted so that the emissions reproduce the observed 2019 concentration. It multiplies every gas except CO2, CH4 and the short-lived species: N2O by 1.08, CF4 by 1.34, HFC-32 by 1.90, NF3 by 7.45"
+        },
+        {
+          "ref": "cmip6-ghg",
+          "relation": "fitted",
+          "use": "2022 level. The same scale factors, which start from the 1750 concentration; for CF4 and several other gases that is the CMIP6 value"
+        }
+      ],
+      "licence_status": "unresolved",
+      "licence_unresolved_for": [
+        "gfed",
+        "gcb"
+      ],
+      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol v5.1.0 (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020, data https://doi.org/10.5281/zenodo.4589756), harmonised to 2022.",
       "modified": true,
       "modification": "Subset: scenario ssp534-over, 2022.5 to 2299.5, species with emissions only."
     },
@@ -387,10 +1181,64 @@
         "upstream_sha256": "f86832d0a9ae0331312b4d3d1cee85e0278fb3146b72a3275c58cb149bb617c3"
       },
       "licence": {
-        "spdx": "CC-BY-4.0",
-        "url": "https://creativecommons.org/licenses/by/4.0/"
+        "spdx": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
       },
-      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020), harmonised to 2022.",
+      "licence_stated_by_source": "CC-BY-4.0",
+      "licence_note": "The direct source, fair-calibrate v1.4.1, states CC BY 4.0. The scenario is adapted from RCMIP v5.1.0, which states CC BY-SA 4.0, so this file is labelled with the stricter licence. No named licence was found for two inputs of its 2022 level, GFED4.1s and the Global Carbon Budget 2023; both ask for citation.",
+      "upstream": [
+        {
+          "ref": "rcmip",
+          "relation": "values",
+          "use": "The scenario itself, all species, and the shares that split the 2022 HFC and PFC totals"
+        },
+        {
+          "ref": "gfed",
+          "relation": "values",
+          "use": "2022 level, biomass burning: CH4, N2O and the seven short-lived species"
+        },
+        {
+          "ref": "gcb",
+          "relation": "values",
+          "use": "2022 level, CO2"
+        },
+        {
+          "ref": "primap-hist",
+          "relation": "values",
+          "use": "2022 level, CH4 as published, apart from burning; N2O, SF6, NF3, and the HFC and PFC totals before the scale factors"
+        },
+        {
+          "ref": "ceds",
+          "relation": "values",
+          "use": "2022 level, short-lived species apart from burning: the 2019 emissions that the 2022 ratios multiply"
+        },
+        {
+          "ref": "covid-blip",
+          "relation": "values",
+          "use": "2022 level, short-lived species: ratios on CEDS"
+        },
+        {
+          "ref": "igcc-2022",
+          "relation": "values",
+          "use": "2022 level, 18 ozone-depleting and other halogenated gases, inverted from concentrations"
+        },
+        {
+          "ref": "igcc-2022",
+          "relation": "fitted",
+          "use": "2022 level. One scale factor per species, fitted so that the emissions reproduce the observed 2019 concentration. It multiplies every gas except CO2, CH4 and the short-lived species: N2O by 1.08, CF4 by 1.34, HFC-32 by 1.90, NF3 by 7.45"
+        },
+        {
+          "ref": "cmip6-ghg",
+          "relation": "fitted",
+          "use": "2022 level. The same scale factors, which start from the 1750 concentration; for CF4 and several other gases that is the CMIP6 value"
+        }
+      ],
+      "licence_status": "unresolved",
+      "licence_unresolved_for": [
+        "gfed",
+        "gcb"
+      ],
+      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol v5.1.0 (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020, data https://doi.org/10.5281/zenodo.4589756), harmonised to 2022.",
       "modified": true,
       "modification": "Subset: scenario ssp585, 2022.5 to 2299.5, species with emissions only."
     },
@@ -410,10 +1258,55 @@
         }
       },
       "licence": {
-        "spdx": "CC-BY-4.0",
-        "url": "https://creativecommons.org/licenses/by/4.0/"
+        "spdx": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
       },
-      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813",
+      "licence_stated_by_source": "CC-BY-4.0",
+      "licence_note": "The direct source, fair-calibrate v1.4.1, states CC BY 4.0. Its solar series derives from the CMIP6 solar forcing dataset, which states CC BY-SA 4.0, so this file is labelled with the stricter licence. No licence was found for the PMIP4 solar reconstruction or for two aerosol records behind the volcanic series.",
+      "upstream": [
+        {
+          "ref": "ar6-annex-iii",
+          "relation": "values",
+          "use": "solar_erf: the AR6 series, moved by one year and by a constant"
+        },
+        {
+          "ref": "solaris-heppa",
+          "relation": "values",
+          "use": "solar_erf: what AR6 built its series from, recent and future years"
+        },
+        {
+          "ref": "satire-m",
+          "relation": "values",
+          "use": "solar_erf: what AR6 built its series from, past years"
+        },
+        {
+          "ref": "igcc-2022",
+          "relation": "values",
+          "use": "volcanic_erf to 2022, moved by one year"
+        },
+        {
+          "ref": "holvol",
+          "relation": "values",
+          "use": "volcanic_erf: an input of the IGCC series, to 1900"
+        },
+        {
+          "ref": "cmip6-strat-aerosol",
+          "relation": "values",
+          "use": "volcanic_erf: an input of the IGCC series, 1850 to 2014"
+        },
+        {
+          "ref": "glossac",
+          "relation": "values",
+          "use": "volcanic_erf: an input of the IGCC series, from 1979"
+        }
+      ],
+      "licence_status": "unresolved",
+      "licence_unresolved_for": [
+        "satire-m",
+        "cmip6-strat-aerosol",
+        "glossac"
+      ],
+      "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Solar forcing: Matthes et al. (2017), https://doi.org/10.5194/gmd-10-2247-2017, data https://doi.org/10.22033/ESGF/input4MIPs.1122, as used in IPCC AR6. Volcanic forcing: Forster et al. (2023), https://doi.org/10.5194/essd-15-2295-2023.",
       "modified": true,
       "modification": "Two series joined on one time axis, trimmed to 1750..2300, volcanic zero-filled after 2101, ramp added."
     }
