@@ -113,6 +113,9 @@ export class FairEngine {
 		const outputs = [...new Set([...(request.outputs ?? ['warming' as const]), ...(request.memberSeries ?? [])])].map((id) => this.output(id, count * steps));
 		const periods = request.periods ?? [{ from: 2081, to: 2100 }];
 		for (const period of inputs.baseline ? [...periods, inputs.baseline] : periods) {
+			if (!Number.isInteger(period.from) || !Number.isInteger(period.to)) {
+				throw new Error(`a period is in whole years, not ${period.from}–${period.to} of a series from ${base.startYear}`);
+			}
 			if (!(period.from >= base.startYear && period.to >= period.from && period.to < base.startYear + steps - 1)) {
 				throw new Error(`the period ${period.from}–${period.to} is outside ${base.startYear}–${base.startYear + steps - 2}`);
 			}

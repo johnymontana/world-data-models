@@ -659,9 +659,20 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const context = await newContext({ viewport: { width: 375, height: 800 } });
 		const phone = await open('fair', { context });
 		await settled(phone);
-		for (const id of ['warming', 'concentrations', 'forcing', 'sensitivity', 'compare']) {
+		const panel = phone.getByRole('tabpanel');
+		// The tab changes before the view's own data arrives. Sensitivity adds its aerosol chart last.
+		const views = [
+			['warming', panel.getByTestId('ar6-note'), 2],
+			['concentrations', panel.locator('[data-testid=concentrations][data-stale=false]'), 4],
+			['forcing', panel.locator('[data-testid=forcing][data-stale=false]'), 2],
+			['sensitivity', panel.getByRole('img', { name: /Warming against aerosol forcing/ }), 4],
+			['compare', panel.getByTestId('no-pins'), 0]
+		];
+		for (const [id, ready, charts] of views) {
 			await phone.getByTestId(`tab-${id}`).click();
-			await phone.waitForTimeout(1500);
+			await ready.waitFor({ timeout: 60_000 });
+			// PlotArea loads the chart library and measures the width before drawing.
+			for (let i = 0; i < charts; i++) await panel.locator('figure').nth(i).getByRole('img').waitFor();
 			const over = await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 			expect(over <= 0, `${id}: ${over} px wider than the screen`);
 		}
