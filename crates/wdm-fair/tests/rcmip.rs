@@ -2,9 +2,11 @@
 //!
 //! The inputs are the emissions of the RCMIP protocol v5.1.0 as published, not
 //! re-harmonised like the scenario pack (`validation/fair/rcmip_inputs.py`).
-//! The calibration was not made for them: this tests the port, and says nothing
-//! about the climate. The three idealised runs use RCMIP's emission rows only and
-//! are not the protocol's experiments, which fix the other gases' concentrations.
+//! The calibration was not made for them, so this tests the port only.
+//! The three idealised runs use RCMIP's emission rows only. The template fixes
+//! the other greenhouse gases at pre-industrial concentrations for both CO2
+//! pulses. We infer the same condition for the bell curve from CMIP6 and the
+//! RCMIP rows. The model cannot prescribe concentrations.
 //!
 //! The tolerances are those of `golden.rs`, written here again because
 //! `validation/check.mjs` ties each limit to the file of its test.

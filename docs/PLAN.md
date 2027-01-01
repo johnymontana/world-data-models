@@ -448,10 +448,11 @@ level, who is exposed and which facilities lose road access, with ranges.
   of five RCMIP v5.1.0 experiments. RCP8.5 and SSP3-7.0-lowNTCF, with all gases
   from emissions, follow the protocol's setup, apart from the inputs the
   validation README lists. The bell curve of 1000 PgC, the CO2 pulse and the
-  CO2 removal use RCMIP's emission rows only: the protocol holds the other
-  greenhouse gases at pre-industrial concentrations, which the model cannot do,
-  so they test the port and are not the protocol's experiments. In the native
-  build on x86-64 Linux all 841 members agree to a relative error below 1e-10.
+  CO2 removal use RCMIP's emission rows only. The model cannot hold the other
+  greenhouse gases at pre-industrial concentrations. The template specifies
+  this for both pulses. For the bell curve we infer it from CMIP6 and RCMIP's
+  zero emissions. These three runs test the port only. In the native build on
+  x86-64 Linux all 841 members agree to a relative error below 1e-10.
   The WebAssembly build that the app ships is less exact for values next to
   zero; the [validation
   README](../validation/fair/README.md#the-rcmip-experiments) has its measured
