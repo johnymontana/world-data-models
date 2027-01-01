@@ -35,7 +35,8 @@ to day, which may be a coding agent. "#N" is an issue or pull request here;
    not wait for the answer.
 8. Read "How a change lands". You merge your own pull requests, under the gate in its step 5.
 9. On GitHub, list this project's open pull requests and its branches that never had one, and finish
-   those first. Here that is every branch except `intake/...` and `automation/...`, which are the owner's.
+   those first. Here that is every branch of this repository except `intake/...` and `automation/...`, which are the
+   owner's. A pull request from a fork is not yours either: leave it, and tell the owner.
    In spatially-relate it is only work on an issue of the three "Climate lab" milestones: other people's
    pull requests and branches there (`parcel/...`, `claude/parcels-...`, `feature/...` and the like) are
    not yours to finish, merge or close, see "Not ours" under "spatially-relate". On 2027-01-01 this project
@@ -359,12 +360,14 @@ per builder. Several headers write `uv venv .venv`, and that is the environment 
   and Phase 4, in that order, with the issues of "Throughout" and of spatially-relate that each phase
   needs. At the end of a phase it writes a status report in the pull request that closes the phase (#50,
   #110, #128 and #144), replaces the State block here, and goes on without waiting.
-- **When only the owner's steps are left in a phase,** do not wait for them. Write the report in a pull
-  request that replaces the State block, and start the next phase. Knowledge intake and the second audit
-  have no closing issue, so their reports always go that way. For Phase 1, step 4 of #50 says what to do
-  with an issue that is still open, such as #30: move it to a later milestone and name it in the plan as
-  not done. By judgement the plan names the measurements still missing from #150 in the same way. The
-  other closing issues have no such step: they stay open until the owner's part is done.
+- **When only the owner's steps are left in a phase,** do not wait for them. A phase is not finished while
+  something in it can still be built; after that, write the report in a pull request that replaces the
+  State block, and start the next phase. Knowledge intake and the second audit have no closing issue, so
+  their reports always go that way. For Phase 1, step 4 of #50 says what to do with an issue that is still
+  open, such as #30: move it to a later milestone (by judgement "Throughout")
+  and name it in the plan as not done. By judgement the plan names the measurements still missing from
+  #150 in the same way. The other closing issues have no such step: they stay open until the owner's part
+  is done.
 - **Decisions.** "Decision needed" ends with "Until decided, this issue assumes: ...". Work does not wait
   for an answer: build on the assumption, name it in the pull request, and redo that part if the owner
   later answers differently. The exceptions are under "Where the work still stops" in "What to do next".
@@ -383,6 +386,12 @@ per builder. Several headers write `uv venv .venv`, and that is the environment 
    block, but the merge closes the issue, and the criterion would be lost with it. Name it in the pull
    request and put it into a follow-up issue labelled `owner-action`. #178 holds one that was left
    behind by #52, and #194 one that was left behind by #145.
+   Two exceptions. If the result itself cannot exist without the owner's step, such as a pack that needs
+   the owner's key or an upload that needs the owner's store, merge what can be built without "Closes" and
+   leave the issue open, with a note of what the owner has to do. And an issue that says itself that it
+   stays open for the owner's step does: #133 and #136 say so, until their numbers are recorded. By
+   judgement, an issue that is open only for such a step does not hold up work that needs only its code:
+   once that code is on main, that work may start.
 2. **Say what was run.** The pull request lists each criterion with its evidence, the checks that ran,
    and what was not verified. A model needs a validation record that `node validation/check.mjs`
    accepts: [validation/README.md](../validation/README.md) and
@@ -404,18 +413,25 @@ per builder. Several headers write `uv venv .venv`, and that is the environment 
    stops a bad merge.
 6. **Squash merge.** The message says what changed, what was not verified and the known limits.
    `git log` has examples.
-7. **Follow-up.** What a review leaves open becomes one issue per pull request, checked against main
-   before it is filed. Its questions for the owner become rows of the index issue. These are open: #165,
-   #166, #167, #177 to #183, #192 to #201, #203, johnymontana/spatially-relate#344,
+7. **Follow-up.** What a review leaves open that is a defect or a promise not kept becomes one issue per
+   pull request, checked against main before it is filed, with the milestone of the work it belongs to (in
+   spatially-relate, a "Climate lab" milestone). What would only be nicer is named in the pull request and
+   dropped: otherwise the work never ends. Its questions for the owner become rows of the index issue.
+   These are open: #165, #166, #167, #177 to #183, #192 to #201, #203, johnymontana/spatially-relate#344,
    johnymontana/spatially-relate#349, johnymontana/spatially-relate#350 and
    johnymontana/spatially-relate#364.
+
+The next three paragraphs are the maintainer's wording. They are not decisions of the owner.
 
 **What is blocking.** A wrong number or result, a success criterion that is not met and is not the owner's,
 a broken rule of AGENTS.md, a user's data lost, a check that fails or was weakened, or a defect that could
 be exploited: a secret that can leak, or text from outside that reaches a shell in a workflow. Anything else
 may go into the follow-up issue of step 7. A defect that could be exploited is fixed before the merge and is
 not described in a public issue or pull request: if it is already on main, it goes to the owner through a
-private security advisory, as [audits/README.md](audits/README.md) says.
+private security advisory, as [audits/README.md](audits/README.md) says. Creating one needs admin rights
+or private vulnerability reporting, which was off in both repositories on 2027-01-01: without either, tell
+the owner directly that there is something to report in private, and write no detail in public. If a
+secret may already have been exposed, tell the owner at once, so that it is revoked.
 
 **If main is red,** repair it before anything else is merged: find the cause, then fix it or revert the
 change, in a pull request of its own under the same gate. Re-run a job that failed for a reason outside the
@@ -444,8 +460,9 @@ and run the builder from "Only to rebuild data".
 - Reviews and merges pull requests on `intake/...` and `automation/...` branches. A coding agent never
   approves or merges them.
 - Adds secrets and holds the keys: for model providers, the Climate Data Store and the object store. An
-  agent never asks for, stores or handles one. In the finished design a key is a repository secret, or a
-  user's own key typed into the browser. Today only the command `node pipeline/intake/intake.mjs` uses
+  agent never asks for, stores or handles one. In the finished design a key is a secret on GitHub (of the
+  repository, or of a protected environment as #96 proposes for the object store), or a user's own key
+  typed into the browser. Today only the command `node pipeline/intake/intake.mjs` uses
   one: it reads `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` from the environment, so a run with a key is the
   owner's. An agent can use `--dry-run` or `--provider file`, which need none:
   [intake/README.md](../intake/README.md).
@@ -474,7 +491,8 @@ and a scheduled watch run is never a dry run. If one runs all the same, main doe
   and its check in #96, and the packs themselves with their tests. By judgement #74, #75 and #76 can go
   ahead too once the code of #66 and #68 is on main: their browser checks use a synthetic study area. #96
   also names #64, but does not wait for it. Once the set-up exists, the maintainer starts the upload
-  workflow: the owner's answer was that the maintainer "waits for the set-up to upload". The workflow
+  workflow. That is a reading of the owner's answer, "Cloudflare R2, I'll set it up", whose option said
+  that the maintainer "waits for your set-up to upload". The workflow
   uploads only files named in a manifest on main, and nobody but the workflow reads the credential. If
   the owner protects the environment with a required reviewer, each upload also waits for that approval.
 - **The Climate Data Store key (#29):** the owner registers there, adds the key as a repository secret,
@@ -560,7 +578,7 @@ older issues may have moved.
 | 37 | #57 Import a paper in the browser | M | After #179, #182 and #192; #58 and #59 wait for it | #31, #159, #197 |
 | 38 | #160 The explainer's question loop | M | After #179; #161 waits for it | #179 |
 | 39 | #149 Replace workers over their memory budget | M | After #165 and #182; #65 and #127 wait for it | #36, #159, #165, #182 |
-| 40 | #150 Measuring command, `npm run perf` | M | The contributor's part only; then the owner measures, and #50 waits for that | #193, #196, #198 |
+| 40 | #150 Measuring command, `npm run perf` | M | The contributor's part only, merged without "Closes"; then the owner measures. #50 does not wait for that: see "How the work is organised" | #193, #196, #198 |
 | 41 | #157 Accessibility checks in CI | M | After the page changes; #158 waits for it | any page work |
 | 42 | #159 Offline use | M | After #57, #149 and #165 | #31, #36, #57, #149, #165, #182, #197 |
 | 43 | #47 Detailed world map | M | After #43 | #43, #48, #203 |
@@ -662,7 +680,11 @@ that main several times in the hours after, so read its state yourself: "State" 
 - **CI.** Two macOS jobs can queue for hours (johnymontana/spatially-relate#315). They do not block a
   merge when the Linux, browser and end-to-end jobs pass. An npm release does wait.
 - **Our work** is in the three "Climate lab" milestones, for Phase 1, Phase 2, and Phases 3 and 4. Each
-  issue gives its order in its milestone.
+  issue gives its order in its milestone. What finishing the app needs of them, by judgement: all of Phase
+  1 there except johnymontana/spatially-relate#320, which is the owner's; of Phase 2,
+  johnymontana/spatially-relate#274, johnymontana/spatially-relate#275, johnymontana/spatially-relate#280
+  and the release johnymontana/spatially-relate#340; of Phases 3 and 4, none. The other issues stay open,
+  unless an issue of the app turns out to need one.
 - **When.** No issue in the table of "What to do next" waits for an open one there, so the app's table
   comes first. The exceptions are johnymontana/spatially-relate#350 and then the release,
   johnymontana/spatially-relate#316: do them early, because #79 waits for the release. The rest of Phase 1
@@ -679,7 +701,9 @@ that main several times in the hours after, so read its state yourself: "State" 
   met before publication are met. Publication itself waits for CI on that commit, the macOS jobs included:
   never force it past them. Check the other criteria after publication. The one-time setup there (the
   `npm` environment and the trusted publisher) is a setting: if it is missing, or the environment asks
-  for an approval, that is the owner's.
+  for an approval, that is the owner's. The release pull request is opened by a workflow, so GitHub may
+  start no checks on it until they are approved (`docs/npm-releases.md`, step 3). No checks is not green:
+  an approval the maintainer cannot give is the owner's too.
 - **Phase 2** (31 open issues). The app needs few of them. johnymontana/spatially-relate#274 (threshold
   polygons) comes first in the order, then johnymontana/spatially-relate#275 (hazard routing); both are
   ready. johnymontana/spatially-relate#340 publishes them, and #80 and #81, and with them the Phase 2 exit
@@ -689,8 +713,8 @@ that main several times in the hours after, so read its state yourself: "State" 
   johnymontana/spatially-relate#266, johnymontana/spatially-relate#268, johnymontana/spatially-relate#325,
   johnymontana/spatially-relate#326, johnymontana/spatially-relate#329, johnymontana/spatially-relate#333,
   johnymontana/spatially-relate#339 and johnymontana/spatially-relate#340: see "Depends on" in each.
-- **Phases 3 and 4** (7 open issues). No issue of the app waits for one, so leave them until the work
-  above is done. Only johnymontana/spatially-relate#277 waits for others
+- **Phases 3 and 4** (7 open issues). No issue of the app waits for one, so they are not part of
+  finishing the app: leave them open. Only johnymontana/spatially-relate#277 waits for others
   (johnymontana/spatially-relate#276 and johnymontana/spatially-relate#329).
 - **macOS jobs** (johnymontana/spatially-relate#315): the choice is the owner's and still open, but it has
   a row in johnymontana/spatially-relate#343, so the general answer applies: build on its assumption, which
