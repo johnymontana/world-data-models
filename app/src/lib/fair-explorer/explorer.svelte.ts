@@ -71,7 +71,7 @@ class Explorer {
 
 	private readonly emissions = new Map<string, Promise<Emissions>>();
 	private readonly references = new Map<string, FairRun>();
-	private readonly queue = new Coalescer<Pathway>((pathway) => this.run(pathway));
+	private readonly queue = new Coalescer<{ pathway: Pathway; base: Promise<Emissions> }>(({ pathway, base }) => this.run(pathway, base));
 	private issued: object | undefined;
 	private settling: ReturnType<typeof setTimeout> | undefined;
 	private aerosol: Promise<Float64Array> | undefined;
@@ -110,8 +110,11 @@ class Explorer {
 		this.pathway = pathway;
 		this.error = '';
 		this.baseError = '';
-		void this.readBase(pathway.scenario);
-		this.queue.request(pathway);
+		// The editor and the run share one read. If the run asked again after a failure, the page would
+		// offer "Try again" while a second read was under way, and take it back when that one succeeded.
+		const base = this.baseOf(pathway.scenario);
+		void this.showBaseError(pathway.scenario, base);
+		this.queue.request({ pathway, base });
 	}
 
 	/** The scenario's emissions, read once. */
@@ -171,17 +174,17 @@ class Explorer {
 
 	// ---- internals -----------------------------------------------------------
 
-	private async readBase(scenario: string): Promise<void> {
+	private async showBaseError(scenario: string, reading: Promise<Emissions>): Promise<void> {
 		try {
-			await this.baseOf(scenario);
+			await reading;
 		} catch (err) {
 			if (this.pathway.scenario === scenario) this.baseError = message(err);
 		}
 	}
 
-	private async run(pathway: Pathway): Promise<void> {
+	private async run(pathway: Pathway, reading: Promise<Emissions>): Promise<void> {
 		try {
-			const base = await this.baseOf(pathway.scenario);
+			const base = await reading;
 			const problem = pathwayProblem(base, pathway);
 			if (problem) throw new Error(problem);
 			const edits = isEdited(pathway) ? toEdits(base, applyPathway(base, pathway)) : [];

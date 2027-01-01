@@ -372,9 +372,16 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const other = await open('fair', { context });
 		await settled(other);
 		const file = '**/emissions_ssp585.csv*';
-		await context.route(file, (route) => route.abort());
+		let reads = 0;
+		await context.route(file, (route) => {
+			reads += 1;
+			return route.abort();
+		});
 		await other.getByTestId('scenario').selectOption('ssp585');
 		await other.getByTestId('base-error').waitFor({ timeout: 60_000 });
+		// The run has given up as well, and has not asked for the file again.
+		await other.locator('[data-testid=run-status][data-status=failed]').waitFor({ timeout: 60_000 });
+		expect(reads === 1, `the emissions were asked for ${reads} times for one choice`);
 		expect((await other.getByTestId('fossil-2050').count()) === 0, 'another scenario’s emissions are on show');
 		await context.unroute(file);
 		await other.getByTestId('retry-base').click();
