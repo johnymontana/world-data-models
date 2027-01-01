@@ -1,40 +1,14 @@
 // The local library in a real browser: private storage, a worker that is really
-// stopped, and two tabs. No page imports anything yet, so the module is bundled
-// here and mounted on a page that opens no store. It starts the store host of
-// the build. The rules and the Cypher are tested in src/lib/library/library.test.ts.
+// stopped, and two tabs. No page imports anything yet, so lib/library.mjs mounts
+// the module on a page that opens no store. The rules and the Cypher are tested in src/lib/library/library.test.ts.
 // The papers and every number in them are invented.
 
-import { readdirSync, statSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import { join } from 'node:path';
-import { build } from 'vite';
+import { QUIET_PAGE, bundleLibrary, callLibrary as call, mountLibrary } from './lib/library.mjs';
 
-const QUIET_PAGE = 'observations';
 const ENTRIES = /knowledge-entries\//;
 const PROVENANCE = ['source_id', 'imported_at', 'provider', 'model', 'tool_version', 'evidence_basis', 'text_sha256', 'check_result', 'user_confirmed', 'entry_json'];
-
-async function bundle(appDir, base) {
-	const assets = join(appDir, 'build', '_app', 'immutable');
-	const built = (pattern) => {
-		const found = readdirSync(assets, { recursive: true }).filter((file) => pattern.test(file));
-		if (found.length !== 1) throw new Error(`${found.length} files of the build match ${pattern}`);
-		return JSON.stringify(`${base}/_app/immutable/${found[0]}`);
-	};
-	const modules = {
-		'$app/paths': `export const asset = (path) => ${JSON.stringify(`${base}/`)} + path;`,
-		// What Vite makes of runtime/spawn.ts in the build.
-		'./spawn': `export const engineWasmUrl = ${built(/relate_bg[^/]*\.wasm$/)};
-			export const spawnStoreHost = (id) => new Worker(${built(/host\.worker[^/]*\.js$/)}, { type: 'module', name: id });`
-	};
-	const [result] = await build({
-		configFile: false,
-		root: appDir,
-		logLevel: 'error',
-		publicDir: false,
-		plugins: [{ name: 'app-modules', enforce: 'pre', resolveId: (id) => (id in modules ? `\0${id}` : null), load: (id) => modules[id.slice(1)] ?? null }],
-		build: { write: false, lib: { entry: join(appDir, 'e2e', 'fixtures', 'library.js'), formats: ['iife'], name: 'libraryFixture' } }
-	});
-	return result.output.find((o) => o.type === 'chunk' && o.isEntry).code;
-}
 
 const paper = (id, more = {}) => ({
 	format: 1, type: 'Source', id, kind: 'preprint', title: `Invented paper ${id}`, authors: ['A. Author'], year: 2024, doi: `10.1234/${id}`, peer_reviewed: 'no', licence: 'CC-BY-4.0', open_access: 'open', as_of: '2024-05-01', ...more
@@ -49,10 +23,6 @@ const provenance = (source_id) => ({
 });
 const FIRST = [[paper('e2e-first'), claim('e2e-first-tcr', 'e2e-first', { about: ['e2e-term', 'transient-climate-response'], contrasts_with: ['ar6-tcr'] }), concept('e2e-term')], provenance('e2e-first')];
 const SECOND = [[paper('e2e-second'), claim('e2e-second-tcr', 'e2e-second', { about: ['e2e-term'], supports: ['e2e-first-tcr'] })], provenance('e2e-second')];
-
-/** Call a method of the library in the page; an error comes back as `{ error }`. */
-const call = (page, method, ...args) =>
-	page.evaluate(([m, a]) => globalThis.__library.library[m](...a).then((value) => ({ value }), (err) => ({ error: err.message, name: err.name })), [method, args]);
 
 /** Everything in the library, in an order of its own. */
 const dump = (page) =>
@@ -78,12 +48,8 @@ const storesOnDisk = (page) =>
 	});
 
 export default async ({ appDir, base, check, expect, open, newContext }) => {
-	const code = await bundle(appDir, base);
-	const mount = async (page) => {
-		await page.getByRole('heading', { level: 1 }).waitFor();
-		await page.addScriptTag({ content: code });
-		return page;
-	};
+	const code = await bundleLibrary(appDir, base);
+	const mount = (page) => mountLibrary(page, code);
 	const same = (got, want, what) => expect(JSON.stringify(got) === JSON.stringify(want), `${what}: ${JSON.stringify(got).slice(0, 600)}, expected ${JSON.stringify(want).slice(0, 600)}`);
 
 	await check('library-not-created', 'opening every page creates no library, and none requests the reference entries', async () => {
