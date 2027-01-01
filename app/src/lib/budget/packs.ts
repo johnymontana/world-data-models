@@ -1,6 +1,6 @@
 // Reads the two data packs behind the budget and Kaya pages, checksums verified.
 
-import { VerifiedPack } from '../packs/verified';
+import { VerifiedPack, type PackIdentity } from '../packs/verified';
 import type { Range } from './budget';
 
 export const LIMITS = ['1.5', '1.7', '2.0'] as const;
@@ -142,6 +142,8 @@ export interface BudgetData {
 	history: GlobalYear[];
 	warming: WarmingYear[];
 	headline: WarmingHeadline;
+	/** The pack that `history` and the warming are from. */
+	emissions: PackIdentity;
 }
 
 /** Where a pack's manifest is: in a page, `(pack) => asset(`model-packs/${pack}/manifest.json`)`. */
@@ -155,7 +157,7 @@ export async function loadBudgetData(manifest: ManifestUrl): Promise<BudgetData>
 		emissions.text('warming.csv'),
 		emissions.text('warming-headline.json')
 	]);
-	return { budgets: parseBudgets(budgets), history: parseGlobal(history), warming: parseWarming(warming), headline: parseHeadline(headline) };
+	return { budgets: parseBudgets(budgets), history: parseGlobal(history), warming: parseWarming(warming), headline: parseHeadline(headline), emissions: { name: 'emissions-history', sha256: emissions.sha256 } };
 }
 
 export interface Fuel {

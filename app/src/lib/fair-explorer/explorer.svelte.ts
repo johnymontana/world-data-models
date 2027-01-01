@@ -151,21 +151,30 @@ class Explorer {
 		return this.aerosol;
 	}
 
-	/** Record the run on screen, unless it is recorded already. */
+	/** Record the run on screen, unless the registry has the same run already. */
 	async record(): Promise<RecordedRun | null> {
 		const shown = this.shown;
 		if (!shown) return null;
 		if (this.recorded?.run === shown.run) return this.recorded.record;
 		clearTimeout(this.settling);
 		try {
-			const record = await runRegistry().record(describeFairRun(shown.run));
-			if (this.shown === shown) this.recorded = { run: shown.run, record };
+			const record = await runRegistry().recordOnce(describeFairRun(shown.run));
+			if (record && this.shown === shown) this.recorded = { run: shown.run, record };
 			this.recordError = '';
 			return record;
 		} catch (err) {
 			this.recordError = message(err);
 			return null;
 		}
+	}
+
+	/** The record is not in the registry any more: the visitor removed it. The run is still on screen, so it is recorded anew. */
+	forget(gone: RecordedRun): void {
+		if (this.recorded?.record !== gone) return;
+		const { run } = this.recorded;
+		this.recorded = null;
+		// A newer run is recorded when it has settled.
+		if (this.shown?.run === run && !this.stale) void this.record();
 	}
 
 	/** Keep the run on screen for comparison, in the workspace store. */

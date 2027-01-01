@@ -7,6 +7,7 @@
 	import { combinedGrowth, FACTOR_INFO, FACTORS, factorsOf, growthBetween, isComplete, isRate, lmdi, MAX_RATE, periodsWithin, project, recentSpan, yearsAbove, type Factor, type Factors } from '../../lib/budget/kaya';
 	import { loadBudgetData, loadCountries, type BudgetData, type Country, type Fuel } from '../../lib/budget/packs';
 	import { fixed, REFERENCE, SeriesChart, seriesColour } from '../../lib/charts';
+	import { LineagePanel } from '../../lib/lineage';
 	import LicenceLabel from '../../lib/packs/LicenceLabel.svelte';
 	import GasSection from '../../lib/gases/GasSection.svelte';
 
@@ -305,6 +306,13 @@
 				<li><strong>It averages.</strong> GDP per person says nothing about how income or emissions are shared out within a country.</li>
 			</ul>
 		</section>
+
+		<LineagePanel
+			of="the factors, the projection and the budget"
+			packs={[{ url: asset('model-packs/emissions-history/manifest.json') }, { url: asset('model-packs/ar6-budgets/manifest.json') }]}
+		>
+			<p>Arithmetic on two data packs, without a model.</p>
+		</LineagePanel>
 
 		<h2>Sources</h2>
 		<ul class="hint">

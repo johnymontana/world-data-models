@@ -12,6 +12,7 @@ app/            SvelteKit static app (Svelte 5, TypeScript, Vite)
   src/lib/runtime/   multi-store coordinator and worker hosts (Relate in WASM)
   src/lib/models/    climate models in workers (FaIR), module lookup, percentiles
   src/lib/session/   current scenario and run, registry of runs
+  src/lib/lineage/   where a number comes from: recording runs, the panel
   src/lib/charts/    shared chart components
   src/lib/packs/     fetching pack files with checksums verified
   src/lib/live/      readers of live sources, which ask only when the visitor does

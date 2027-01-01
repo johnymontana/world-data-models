@@ -21,6 +21,7 @@ it is mounted, so mount it only once it is asked for.
 	import { onMount } from 'svelte';
 	import { asset } from '$app/paths';
 	import { fixed, SeriesChart, seriesColour } from '../charts';
+	import { LineagePanel } from '../lineage';
 	import { download } from '../observations/download';
 	import { describeLicence } from '../packs/licence';
 	import LicenceLabel from '../packs/LicenceLabel.svelte';
@@ -197,6 +198,9 @@ it is mounted, so mount it only once it is asked for.
 		from the weights in the IPCC’s AR6, Table 7.SM.7. <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>: not for commercial use, and what you
 		make from it must carry the same licence.
 	</p>
+	<LineagePanel of="the emissions by gas" packs={[{ url: asset('model-packs/emissions-by-gas/manifest.json') }]} testid="lineage-gases">
+		<p>Arithmetic on one data pack, without a model.</p>
+	</LineagePanel>
 {/if}
 
 <style>
