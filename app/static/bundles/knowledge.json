@@ -1,14 +1,14 @@
 {
 	"bundle": "knowledge.rl",
 	"bytes": 69632,
-	"sha256": "633e22addec09224cf7273a02bbf6c7ff435a4f3482b79fbb9524cfb3b915b43",
+	"sha256": "a63c7c016073cb597ad59ff36deb32a4b155d3031c4195696cc2f7ca22fbf508",
 	"nodes": 53,
 	"relationships": 81,
 	"snapshot_format": "json",
 	"engine": "1.7.0",
 	"pack": {
 		"name": "knowledge",
-		"sha256": "51a8dfaa958d38326c91e5753fef07877cb1cd017ead33575f816c90f605dd44",
+		"sha256": "99f95803beb84be7634d15b36fcfa3b4585224ae41278e03f19d5a1b410177e6",
 		"built": "2027-01-01",
 		"licence": "CC-BY-4.0",
 		"sources": [

@@ -158,7 +158,7 @@ opens the bundle with the app's engine. On a pull request or a manual run it
 also writes the impact report to the run's summary.
 
 Measured on 2027-01-01, on 4 shared Linux cores with Node 22.24 and headless
-Chromium 159: 53 entries give 53 nodes and 81 relationships, 27,709 bytes of
+Chromium 159: 53 entries give 53 nodes and 81 relationships, 27,727 bytes of
 pack and a 69,632-byte bundle.
 
 ## Limits
