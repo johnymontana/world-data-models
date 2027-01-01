@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "ipcc-wg1-atlas-repository",
+  "kind": "dataset",
+  "title": "IPCC WGI AR6 Atlas repository",
+  "authors": [
+    "IPCC Working Group I Atlas team"
+  ],
+  "year": 2022,
+  "url": "https://github.com/IPCC-WG1/Atlas",
+  "version": "ed29da33d38ae767d19caafd4cde06042cbe00f4",
+  "peer_reviewed": "unknown",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "open_access": "open",
+  "as_of": "2027-01-01"
+}

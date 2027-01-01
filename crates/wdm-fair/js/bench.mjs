@@ -1,10 +1,20 @@
 // Check the WebAssembly build against the Python reference and time it.
 //
 //   cargo build -p wdm-fair --release --target wasm32-unknown-unknown
-//   node crates/wdm-fair/js/bench.mjs [path/to/wdm_fair.wasm] [--scenario ssp245] [--runs 20] [--full DIR]
+//   node crates/wdm-fair/js/bench.mjs [path/to/wdm_fair.wasm] [--check] [--scenario ssp245] [--runs 20] [--full DIR]
 //
-// Exits non-zero if the results differ from the golden files by more than
-// 1e-10 (relative) or if a full-ensemble run takes longer than 0.5 s.
+// Exits non-zero if the results differ from the committed golden files by
+// more than the tolerance, or if a full-ensemble run takes longer than 0.5 s.
+// With --check it stops after the comparison and times nothing; that is what
+// CI runs.
+//
+// The tolerance is a relative error of 1e-10, value by value, for FaIR 2.3.
+// FaIR 2.2's gas cycle amplifies last-bit differences in exp(), and the
+// module's exp() is not the C library's, so 2.2 is held to the 5e-5 that
+// validation/fair/README.md allows on such a platform, with total forcing and
+// the energy imbalance, which cross zero, relative to the series range.
+// Stochastic runs are not compared: the interface takes no noise from outside.
+//
 // With --full DIR, also compares every member, scenario and year with a
 // full reference dump made by validation/fair/make_golden.py --full DIR.
 
@@ -24,10 +34,13 @@ const option = (name, fallback) => {
 const scenarioName = option("scenario", "ssp245");
 const runs = Number(option("runs", "20"));
 const fullDir = option("full", null);
+const checkOnly = args.includes("--check") && args.splice(args.indexOf("--check"), 1).length > 0;
 const wasmPath = args[0] ?? join(repo, "target/wasm32-unknown-unknown/release/wdm_fair.wasm");
 
 const pack = (name) => readFileSync(join(repo, "packs/scenarios", name), "utf8");
 const TOLERANCE = 1e-10;
+const V2_2_FOREIGN_EXP_TOLERANCE = 5e-5;
+const ZERO_CROSSING = ["forcing_sum", "toa_imbalance"];
 const BUDGET_SECONDS = 0.5;
 
 const fair = await instantiate(readFileSync(wasmPath));
@@ -62,6 +75,7 @@ function golden(series) {
 // largest magnitude in the array (which does not blow up where a series
 // crosses zero).
 function maxRelativeError(got, want) {
+  if (got.length !== want.length) throw new Error(`comparing ${got.length} values with ${want.length}`);
   let worst = 0;
   let difference = 0;
   let scale = 0;
@@ -83,6 +97,7 @@ function compare(series, reference) {
   const g = golden(series);
   const temperature = g.array("deterministic", "temperature");
   const worst = { temperature: 0, forcing_sum: 0, concentration: 0, ocean_heat_content_change: 0, toa_imbalance: 0 };
+  const scaled = { ...worst };
   temperature.scenarios.forEach((name, si) => {
     const s = loadScenario(name);
     temperature.members.forEach((member, mi) => {
@@ -91,6 +106,7 @@ function compare(series, reference) {
       const check = (key, got) => {
         const want = g.array("deterministic", key).data;
         worst[key] = Math.max(worst[key], maxRelativeError(got, want.subarray(at * got.length, (at + 1) * got.length)));
+        scaled[key] = Math.max(scaled[key], maxRelativeError.scaled);
       };
       check("temperature", out.temperature);
       check("forcing_sum", out.forcingSum);
@@ -100,7 +116,51 @@ function compare(series, reference) {
     });
     s.free();
   });
-  return worst;
+  return { worst, scaled };
+}
+
+// Forcing and concentration of all species at the snapshot years (FaIR 2.3).
+// Value by value, except the concentration of CH2Cl2. Without emissions it ends
+// at 1e-5 ppt below zero, what is left when a deficit cancels its baseline of
+// 6.91 ppt: it is compared relative to its own range, as the README describes.
+const CANCELS_TO_ZERO = "CH2Cl2";
+function compareSpecies() {
+  const g = golden("2.3");
+  const pairs = [
+    ["species_forcing", "speciesForcing", g.array("deterministic", "snapshot_forcing")],
+    ["species_concentration", "concentration", g.array("deterministic", "snapshot_concentration")],
+  ];
+  const { species, scenarios, members, years } = pairs[0][2];
+  const n = ensemble.species.length;
+  if (species.join() !== ensemble.species.join()) throw new Error("the golden files list other species");
+  // laid out as the golden arrays: [scenario][member][year][species]
+  const got = pairs.map(([, , want]) => new Float64Array(want.data.length));
+  let at = 0;
+  for (const name of scenarios) {
+    const s = loadScenario(name);
+    for (const member of members) {
+      const out = ensemble.run(s, { members: [member, 1], speciesForcing: true, concentration: true, species: [...species] });
+      for (const year of years) {
+        const t = year - out.startYear;
+        pairs.forEach(([, key], p) => got[p].set(out[key].subarray(t * n, (t + 1) * n), at));
+        at += n;
+      }
+    }
+    s.free();
+  }
+  return Object.fromEntries(
+    pairs.map(([label, , want], p) => {
+      let worst = 0;
+      for (let k = 0; k < n; k++) {
+        const column = (data) => data.filter((_, i) => i % n === k);
+        const reference = column(want.data);
+        const error = maxRelativeError(column(got[p]), reference);
+        const excepted = label === "species_concentration" && species[k] === CANCELS_TO_ZERO;
+        worst = Math.max(worst, excepted ? maxRelativeError.scaled : error);
+      }
+      return [label, worst];
+    }),
+  );
 }
 
 const show = (worst) =>
@@ -108,16 +168,21 @@ const show = (worst) =>
     .map(([k, v]) => `${k} ${v.toExponential(2)}`)
     .join(", ");
 let failed = false;
-const v23 = compare("2.3", "2.3");
+const v23 = { ...compare("2.3", "2.3").worst, ...compareSpecies() };
 console.log(`max relative error against Python fair 2.3.0 (golden subset): ${show(v23)}`);
 if (Object.values(v23).some((v) => !(v < TOLERANCE))) {
   console.log(`  FAIL: exceeds ${TOLERANCE}`);
   failed = true;
 }
-// FaIR 2.2's gas cycle amplifies last-bit differences in exp(); the module's
-// exp() is not the C library's, so this comparison is reported, not asserted.
 const v22 = compare("2.2", "2.2");
-console.log(`max relative error against Python fair 2.2.5 (golden subset): ${show(v22)}  (informational)`);
+// The zero-crossing series on the scaled measure, the others value by value.
+const v22Measured = { ...v22.worst, ...Object.fromEntries(ZERO_CROSSING.map((k) => [k, v22.scaled[k]])) };
+console.log(`max relative error against Python fair 2.2.5 (golden subset): ${show(v22.worst)}`);
+console.log(`  ${ZERO_CROSSING.join(" and ")} relative to the series range: ${ZERO_CROSSING.map((k) => v22.scaled[k].toExponential(2)).join(", ")}`);
+if (Object.values(v22Measured).some((v) => !(v < V2_2_FOREIGN_EXP_TOLERANCE))) {
+  console.log(`  FAIL: exceeds ${V2_2_FOREIGN_EXP_TOLERANCE}`);
+  failed = true;
+}
 
 // ---- correctness: a full reference dump, if given ---------------------------
 
@@ -160,6 +225,11 @@ if (fullDir) {
     console.log(`  FAIL: exceeds ${TOLERANCE}`);
     failed = true;
   }
+}
+
+if (checkOnly) {
+  console.log(failed ? "the module does NOT match the reference" : "the module matches the reference");
+  process.exit(failed ? 1 : 0);
 }
 
 // ---- timing ---------------------------------------------------------------------

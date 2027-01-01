@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "warming-level",
+  "name": "Global warming level",
+  "aliases": [
+    "GWL",
+    "global warming level"
+  ],
+  "definition": "A stated rise in global surface temperature above 1850-1900, such as 1.5 or 2 °C. It is used to compare climate at the same warming, whatever the scenario or year in which it is reached.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

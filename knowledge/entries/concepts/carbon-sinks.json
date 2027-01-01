@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "carbon-sinks",
+  "name": "Carbon sinks",
+  "aliases": [
+    "land sink",
+    "ocean sink"
+  ],
+  "definition": "Processes that take CO2 out of the atmosphere. The land and the ocean are the two large ones.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

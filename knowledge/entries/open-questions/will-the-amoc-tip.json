@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "type": "OpenQuestion",
+  "id": "will-the-amoc-tip",
+  "question": "How far will the Atlantic overturning weaken, and could it collapse?",
+  "summary": "The IPCC assessed a decline as very likely and had medium confidence in no collapse before 2100. Later studies constrained by observations disagree: one finds about half lost by 2100, another 18 to 43%. In one model a collapse depends on how fast the world warms, while 34 others keep a weakened circulation.",
+  "about": [
+    "amoc",
+    "rate-induced-tipping",
+    "stommel-two-box",
+    "tipping-element",
+    "tipping-network"
+  ],
+  "described_in": [
+    "baker-2025-amoc",
+    "bonan-2025-amoc",
+    "ipcc-ar6-wg1",
+    "portmann-2026-amoc",
+    "van-westen-2026-amoc"
+  ]
+}

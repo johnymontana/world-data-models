@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "type": "OpenQuestion",
+  "id": "how-much-warming-do-aerosols-hide",
+  "question": "How much warming do aerosols hide, and how fast will cleaner air reveal it?",
+  "summary": "Aerosol forcing has the widest range of all human drivers. Cutting aerosols adds warming while cutting methane takes some away, so the near-term outcome depends on which is cut and when.",
+  "about": [
+    "aerosol-forcing",
+    "emissions",
+    "erf",
+    "fair",
+    "warming-rate"
+  ],
+  "described_in": [
+    "igcc-2025-indicators",
+    "ipcc-ar6-wg1"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "airborne-fraction",
+  "name": "Airborne fraction",
+  "definition": "The share of all CO2 emitted, from fossil fuels and land-use change, that stays in the atmosphere. Land and ocean take up the rest.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

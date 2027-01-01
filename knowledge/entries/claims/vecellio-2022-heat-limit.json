@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "vecellio-2022-heat-limit",
+  "statement": "Young, healthy adults doing light activity could no longer hold their body temperature at a wet-bulb temperature of 30.55 °C in humid heat, and at less in hot, dry air.",
+  "basis": "single-study",
+  "quantity": {
+    "value": 30.55,
+    "ranges": [
+      {
+        "low": 29.57,
+        "high": 31.53,
+        "meaning": "from the stated ± 0.98"
+      }
+    ],
+    "unit": "°C wet-bulb",
+    "conditions": "humid heat at 36 to 40 °C, young healthy adults, light activity"
+  },
+  "status": "current",
+  "as_of": "2022-02",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "vecellio-2022-wet-bulb",
+      "locator": {
+        "section": "Abstract"
+      },
+      "evidence_basis": "abstract",
+      "quote": "averaged 30.55 ± 0.98°C"
+    }
+  ],
+  "about": [
+    "heat-stress",
+    "wet-bulb-temperature"
+  ]
+}

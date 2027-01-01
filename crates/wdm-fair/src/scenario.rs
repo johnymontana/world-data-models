@@ -13,7 +13,8 @@ use crate::Error;
 /// reported). `n` timepoints have `n + 1` timebounds.
 #[derive(Debug, Clone)]
 pub struct Scenario {
-    n_species: usize,
+    /// Names of the species, in the order of the emissions columns.
+    species: Vec<String>,
     n_timepoints: usize,
     start_year: f64,
     co2: Option<(usize, usize, usize)>,
@@ -40,7 +41,7 @@ impl Scenario {
             _ => None,
         };
         let mut scenario = Self {
-            n_species: n,
+            species: species.names().to_vec(),
             n_timepoints,
             start_year,
             co2,
@@ -63,7 +64,12 @@ impl Scenario {
     ///
     /// `forcing` is a table with a `year` column on timebounds and one
     /// column per forcing series (for example `solar_erf`, `volcanic_erf`),
-    /// in W m⁻².
+    /// in W m⁻². Its years must be consecutive, one per timebound.
+    ///
+    /// A repeated column, a missing or repeated year, and an empty or
+    /// non-finite forcing value are errors. Python FaIR also refuses a NaN in
+    /// a prescribed forcing; it takes forcing by position and does not see
+    /// the years.
     pub fn from_csv(
         species: &SpeciesTable,
         emissions_parts: &[&str],
@@ -137,10 +143,14 @@ impl Scenario {
                 n_timepoints + 1
             )));
         }
-        if number(&table.rows[0][year])? != scenario.start_year {
-            return Err(Error::new(
-                "forcing table does not start at the first timebound",
-            ));
+        for (t, row) in table.rows.iter().enumerate() {
+            let (found, expected) = (number(&row[year])?, scenario.start_year + t as f64);
+            if found != expected {
+                return Err(Error::new(format!(
+                    "forcing must be given for every timebound in order, found year {found} \
+                     where {expected} was expected"
+                )));
+            }
         }
         for (c, name) in table.header.iter().enumerate() {
             if c == year {
@@ -151,7 +161,7 @@ impl Scenario {
                 .iter()
                 .map(|row| number(&row[c]))
                 .collect::<Result<Vec<_>, _>>()?;
-            scenario.bases.push((name.clone(), values));
+            scenario.set_forcing_series(name, values)?;
         }
         Ok(scenario)
     }
@@ -168,7 +178,7 @@ impl Scenario {
 
     /// Number of species per timepoint in [`Scenario::emissions`].
     pub fn n_species(&self) -> usize {
-        self.n_species
+        self.species.len()
     }
 
     /// The year of the first timebound.
@@ -182,6 +192,10 @@ impl Scenario {
     }
 
     /// Mutable emissions. Call [`Scenario::refresh`] after editing.
+    ///
+    /// Any finite numbers are accepted, but not all of them make sense: see
+    /// [`crate::Outputs::nonphysical_from`] for how a run reports emissions
+    /// that remove more of a gas than there is.
     pub fn emissions_mut(&mut self) -> &mut [f64] {
         &mut self.emissions
     }
@@ -194,7 +208,7 @@ impl Scenario {
     /// Recompute what is derived from the emissions: total CO₂ emissions
     /// (fossil plus land use) and cumulative emissions of every species.
     pub fn refresh(&mut self) {
-        let n = self.n_species;
+        let n = self.n_species();
         if let Some((co2, ffi, afolu)) = self.co2 {
             for t in 0..self.n_timepoints {
                 self.emissions[t * n + co2] =
@@ -219,10 +233,17 @@ impl Scenario {
         }
     }
 
-    /// Add or replace a prescribed forcing series, one value per timebound.
+    /// Add or replace a prescribed forcing series: one finite value per
+    /// timebound.
     pub fn set_forcing_series(&mut self, name: &str, values: Vec<f64>) -> Result<(), Error> {
         if values.len() != self.n_timebounds() {
             return Err(Error::new("a forcing series needs one value per timebound"));
+        }
+        if let Some(t) = values.iter().position(|v| !v.is_finite()) {
+            return Err(Error::new(format!(
+                "forcing series {name:?} has no finite value for year {}",
+                self.start_year + t as f64
+            )));
         }
         match self.bases.iter_mut().find(|(n, _)| n == name) {
             Some(entry) => entry.1 = values,
@@ -239,12 +260,38 @@ impl Scenario {
             .map(|(_, v)| v.as_slice())
     }
 
-    /// Check that every species the model needs emissions for has them.
+    /// A copy, or an error if there is no memory for it.
+    pub(crate) fn try_clone(&self) -> Result<Self, Error> {
+        let copy = |values: &[f64]| -> Result<Vec<f64>, Error> {
+            let mut out = crate::try_filled(values.len(), 0.0)?;
+            out.copy_from_slice(values);
+            Ok(out)
+        };
+        Ok(Self {
+            species: self.species.clone(),
+            n_timepoints: self.n_timepoints,
+            start_year: self.start_year,
+            co2: self.co2,
+            emissions: copy(&self.emissions)?,
+            cumulative: copy(&self.cumulative)?,
+            bases: self
+                .bases
+                .iter()
+                .map(|(name, values)| Ok((name.clone(), copy(values)?)))
+                .collect::<Result<_, Error>>()?,
+        })
+    }
+
+    /// Check that the scenario was made for this species table and that every
+    /// species the model needs emissions for has them.
     pub(crate) fn check(&self, species: &SpeciesTable) -> Result<(), Error> {
-        if species.len() != self.n_species {
-            return Err(Error::new("scenario and species table differ in size"));
+        if species.names() != self.species {
+            return Err(Error::new(
+                "the scenario was made for a different species table: \
+                 the species or their order differ",
+            ));
         }
-        let n = self.n_species;
+        let n = self.n_species();
         for s in 0..n {
             let needed = match species.input_modes()[s] {
                 InputMode::Emissions => {

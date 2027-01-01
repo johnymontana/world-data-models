@@ -1,0 +1,107 @@
+{
+ "id": "https://openalex.org/W4396720861",
+ "doi": "https://doi.org/10.5194/essd-18-3889-2026",
+ "title": "Indicators of Global Climate Change 2025: annual update of key indicators of the state of the climate system and human influence",
+ "type": "article",
+ "publication_year": 2026,
+ "publication_date": "2026-06-11",
+ "is_retracted": false,
+ "open_access": {
+  "is_oa": true,
+  "oa_status": "gold",
+  "oa_url": "https://doi.org/10.5194/essd-18-3889-2026",
+  "any_repository_has_fulltext": true
+ },
+ "locations": [
+  {
+   "is_oa": true,
+   "landing_page_url": "https://doi.org/10.5194/essd-18-3889-2026",
+   "pdf_url": null,
+   "license": "cc-by",
+   "version": "publishedVersion",
+   "source": {
+    "display_name": "Earth system science data"
+   }
+  },
+  {
+   "is_oa": true,
+   "landing_page_url": "https://doi.org/10.5194/essd-2026-287",
+   "pdf_url": "https://essd.copernicus.org/preprints/essd-2026-287/essd-2026-287.pdf",
+   "license": "cc-by",
+   "version": "submittedVersion",
+   "source": {
+    "display_name": "Earth System Science Data Discussions"
+   }
+  },
+  {
+   "is_oa": true,
+   "landing_page_url": "https://doi.org/10.5194/essd-2024-149",
+   "pdf_url": "https://essd.copernicus.org/preprints/essd-2024-149/essd-2024-149.pdf",
+   "license": "cc-by",
+   "version": "submittedVersion",
+   "source": {
+    "display_name": null
+   }
+  },
+  {
+   "is_oa": true,
+   "landing_page_url": "https://ora.ox.ac.uk/objects/uuid:6ae824b0-c167-46c0-9a02-db2e2775c7a2/files/sr781wj78z",
+   "pdf_url": "https://ora.ox.ac.uk/objects/uuid:6ae824b0-c167-46c0-9a02-db2e2775c7a2/files/sr781wj78z",
+   "license": null,
+   "version": "publishedVersion",
+   "source": {
+    "display_name": "Oxford University Research Archive (ORA) (University of Oxford)"
+   }
+  },
+  {
+   "is_oa": true,
+   "landing_page_url": "https://ora.ox.ac.uk/objects/uuid:ecdf7678-555a-48d8-a424-bf347e817e93",
+   "pdf_url": "https://ora.ox.ac.uk/objects/uuid:ecdf7678-555a-48d8-a424-bf347e817e93/files/s1544br20j",
+   "license": "cc-by",
+   "version": "publishedVersion",
+   "source": {
+    "display_name": "Oxford University Research Archive (ORA) (University of Oxford)"
+   }
+  },
+  {
+   "is_oa": true,
+   "landing_page_url": "http://hdl.handle.net/10138/577486",
+   "pdf_url": null,
+   "license": "cc-by",
+   "version": "publishedVersion",
+   "source": {
+    "display_name": "Helda - University of Helsinki Institutional Repository"
+   }
+  },
+  {
+   "is_oa": true,
+   "landing_page_url": "http://hdl.handle.net/20.500.11850/801931",
+   "pdf_url": null,
+   "license": "cc-by",
+   "version": "publishedVersion",
+   "source": {
+    "display_name": "Repository for Publications and Research Data (ETH Zurich)"
+   }
+  },
+  {
+   "is_oa": true,
+   "landing_page_url": "https://eprints.whiterose.ac.uk/id/eprint/245267/",
+   "pdf_url": "https://eprints.whiterose.ac.uk/id/eprint/245267/1/essd-18-3889-2026.pdf",
+   "license": "cc-by",
+   "version": "acceptedVersion",
+   "source": {
+    "display_name": "White Rose Research Online (University of Leeds, The University of Sheffield, University of York)"
+   }
+  }
+ ],
+ "primary_location": {
+  "is_oa": true,
+  "landing_page_url": "https://doi.org/10.5194/essd-18-3889-2026",
+  "pdf_url": null,
+  "license": "cc-by",
+  "version": "publishedVersion",
+  "source": {
+   "display_name": "Earth system science data"
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "greb-2019-temperature-error",
+  "statement": "Without flux corrections, the GREB model misses the observed mean surface temperature by about 10 °C (root mean square). General circulation models miss it by about 2 °C.",
+  "basis": "single-study",
+  "quantity": {
+    "value": 10,
+    "unit": "°C root mean square error"
+  },
+  "status": "current",
+  "as_of": "2019-06",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "greb-2019-experiments",
+      "locator": {
+        "section": "Abstract",
+        "page": "2155"
+      },
+      "evidence_basis": "full-text",
+      "quote": "the model without flux corrections has a root mean square error in the mean state of the surface temperature of about 10 °C"
+    }
+  ],
+  "about": [
+    "greb"
+  ]
+}

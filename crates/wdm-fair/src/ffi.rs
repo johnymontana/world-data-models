@@ -16,6 +16,10 @@
 //!   functions return a negative number. The message is then available from
 //!   [`wdm_fair_last_error_ptr`] and [`wdm_fair_last_error_len`] until the
 //!   next failing call.
+//! * Running out of memory for a run's outputs, for a copy of a scenario or
+//!   in [`wdm_fair_alloc`] is such a failure. Anywhere else (small working
+//!   arrays, parsed tables) it aborts, which in WebAssembly is a trap: a
+//!   `RuntimeError` in JavaScript. After a trap, discard the instance.
 //! * Every object returned by a constructor must be released with the
 //!   matching `_free` function. Pointers into an object (its output arrays,
 //!   a scenario's emissions) are valid until the object is freed. In
@@ -53,6 +57,9 @@ pub const OUT_AIRBORNE_FRACTION: u32 = 8;
 pub const OUT_ECS: u32 = 9;
 /// Output selector: transient climate response, `[member]`.
 pub const OUT_TCR: u32 = 10;
+/// Output selector: the year from which a member's results mean nothing, +∞
+/// if there is none, `[member]`. See [`Outputs::nonphysical_from`].
+pub const OUT_NONPHYSICAL_FROM: u32 = 11;
 
 static LAST_ERROR: Mutex<String> = Mutex::new(String::new());
 
@@ -249,12 +256,19 @@ pub unsafe extern "C" fn wdm_fair_scenario_new(
 }
 
 /// Copy a scenario, for editing one copy while keeping the original.
+/// Returns null if there is no memory for it.
 ///
 /// # Safety
 /// `scenario` must be a live scenario.
 #[no_mangle]
 pub unsafe extern "C" fn wdm_fair_scenario_clone(scenario: *const Scenario) -> *mut Scenario {
-    Box::into_raw(Box::new((&*scenario).clone()))
+    match (&*scenario).try_clone() {
+        Ok(copy) => Box::into_raw(Box::new(copy)),
+        Err(e) => {
+            set_error(e.to_string());
+            std::ptr::null_mut()
+        }
+    }
 }
 
 /// Release a scenario.
@@ -291,6 +305,9 @@ pub unsafe extern "C" fn wdm_fair_scenario_start_year(scenario: *const Scenario)
 /// [`wdm_fair_scenario_refresh`] afterwards. Total CO₂ is overwritten by the
 /// refresh with the sum of its fossil and land-use parts.
 ///
+/// Edits can take a run out of the model's domain without an error; read
+/// [`OUT_NONPHYSICAL_FROM`] after running an edited scenario.
+///
 /// # Safety
 /// `scenario` must be a live scenario.
 #[no_mangle]
@@ -308,7 +325,7 @@ pub unsafe extern "C" fn wdm_fair_scenario_refresh(scenario: *mut Scenario) {
 }
 
 /// Replace (or add) a prescribed forcing series of the scenario, such as
-/// `solar_erf`. `values` holds one number per timebound. Returns 0, or −1
+/// `solar_erf`. `values` holds one finite number per timebound. Returns 0, or −1
 /// on failure.
 ///
 /// # Safety
@@ -348,7 +365,8 @@ pub unsafe extern "C" fn wdm_fair_scenario_set_forcing_series(
 /// * `noise`: 0 for a deterministic run, 1 for internal variability from the
 ///   crate's seeded generator.
 /// * `outputs`: which outputs to keep, as a sum of `1 << selector` over the
-///   `OUT_*` selectors 0 to 8. Climate sensitivity is always returned.
+///   `OUT_*` selectors 0 to 8. The per-member outputs (climate sensitivity
+///   and [`OUT_NONPHYSICAL_FROM`]) are always returned.
 /// * `species`: indices of the species to keep per-species outputs for.
 ///
 /// Returns the results, to be read with [`wdm_fair_output_ptr`] and released
@@ -445,6 +463,7 @@ unsafe fn output<'a>(outputs: *const Outputs, which: u32) -> &'a [f64] {
         OUT_AIRBORNE_FRACTION => &out.airborne_fraction,
         OUT_ECS => &out.ecs,
         OUT_TCR => &out.tcr,
+        OUT_NONPHYSICAL_FROM => &out.nonphysical_from,
         _ => &[],
     }
 }

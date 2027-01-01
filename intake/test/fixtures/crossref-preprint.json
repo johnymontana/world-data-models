@@ -1,0 +1,148 @@
+{
+ "status": "ok",
+ "message": {
+  "DOI": "10.5194/essd-2026-287",
+  "type": "posted-content",
+  "subtype": "preprint",
+  "title": [
+   "Indicators of Global Climate Change 2025: annual update of key indicators of the state of the climate system and human influence"
+  ],
+  "subtitle": [],
+  "published": {
+   "date-parts": [
+    [
+     2026,
+     4,
+     23
+    ]
+   ]
+  },
+  "posted": {
+   "date-parts": [
+    [
+     2026,
+     4,
+     23
+    ]
+   ]
+  },
+  "issued": {
+   "date-parts": [
+    [
+     2026,
+     4,
+     23
+    ]
+   ]
+  },
+  "container-title": [],
+  "publisher": "Copernicus GmbH",
+  "institution": [
+   {
+    "name": "Earth System Science Data Discussions"
+   }
+  ],
+  "license": [
+   {
+    "start": {
+     "date-parts": [
+      [
+       2026,
+       4,
+       23
+      ]
+     ],
+     "date-time": "2026-04-23T00:00:00Z",
+     "timestamp": 1776902400000
+    },
+    "content-version": "vor",
+    "delay-in-days": 0,
+    "URL": "https://creativecommons.org/licenses/by/4.0/"
+   }
+  ],
+  "relation": {
+   "has-comment": [
+    {
+     "id-type": "doi",
+     "id": "10.5194/essd-2026-287-AC1",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "10.5194/essd-2026-287-AC2",
+     "asserted-by": "subject"
+    }
+   ],
+   "has-review": [
+    {
+     "id-type": "doi",
+     "id": "10.5194/essd-2026-287-RC1",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "10.5194/essd-2026-287-RC2",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "10.5194/essd-2026-287-RC3",
+     "asserted-by": "subject"
+    }
+   ],
+   "is-supplemented-by": [
+    {
+     "id-type": "doi",
+     "id": "10.5194/essd-2026-287-supplement",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "10.5194/essd-2026-287-supplement",
+     "asserted-by": "object"
+    }
+   ],
+   "is-part-of": [
+    {
+     "id-type": "doi",
+     "id": "10.5281/ZENODO.7883757",
+     "asserted-by": "subject"
+    }
+   ],
+   "is-preprint-of": [
+    {
+     "id-type": "doi",
+     "id": "10.5194/essd-18-3889-2026",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "10.5194/essd-18-3889-2026",
+     "asserted-by": "object"
+    }
+   ]
+  },
+  "resource": {
+   "primary": {
+    "URL": "https://essd.copernicus.org/articles/18/3889/2026/essd-18-3889-2026-discussion.html"
+   }
+  },
+  "author": [
+   {
+    "given": "Given",
+    "family": "FamilyA",
+    "sequence": "first"
+   },
+   {
+    "given": "Given",
+    "family": "FamilyB",
+    "sequence": "additional"
+   },
+   {
+    "given": "Given",
+    "family": "FamilyC",
+    "sequence": "additional"
+   }
+  ]
+ }
+}

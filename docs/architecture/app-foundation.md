@@ -117,6 +117,9 @@ read back.
   then at doubling intervals up to a minute. While another tab owns the store,
   `list` has `available: false` and a `reason`. `revision` is a store that
   changes when it is worth listing again.
+- `setPin(id, { label, state })` keeps a recorded run at hand and `setPin(id, null)`
+  lets go of it; `list({ pinned: true })` finds them. `state` is the page's own JSON,
+  such as what its editor needs to open the run again. `RecordedRun.pin` holds both.
 - `inputsHash` covers model, scenario, inputs and packs: equal hashes mean
   equal numbers.
 - Graph: `(:Run)-[:USED_MODEL]->(:ModelVersion)`, `-[:USED_PACK]->(:PackVersion)`,
@@ -163,6 +166,9 @@ the pointer and a data table; reference series, each on its own x, are in all
 of them. Stacked bars keep the order of `x`. Give a thing the same `colour` in
 every chart (`seriesColour(n)`), and use `REFERENCE` for assessed or observed
 values.
+For a chart of another kind, draw a `PlotArea` inside a `ChartFrame`: they bring
+the caption, legend, description, table and resizing (`lib/fair-explorer/RangeChart.svelte`
+is an example).
 For dense daily or hourly series use uPlot in your own directory, with the same
 tokens, a description and a table.
 

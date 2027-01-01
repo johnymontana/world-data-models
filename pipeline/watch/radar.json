@@ -1,0 +1,117 @@
+{
+  "verified": "2027-01-01",
+  "windowDays": 35,
+  "digestSize": 15,
+  "minimumScore": 3,
+  "venues": {
+    "0028-0836": "Nature",
+    "0036-8075": "Science",
+    "0027-8424": "Proceedings of the National Academy of Sciences",
+    "1758-678X": "Nature Climate Change",
+    "1752-0894": "Nature Geoscience",
+    "2041-1723": "Nature Communications",
+    "2662-4435": "Communications Earth & Environment",
+    "2397-3722": "npj Climate and Atmospheric Science",
+    "2375-2548": "Science Advances",
+    "1866-3508": "Earth System Science Data",
+    "1991-959X": "Geoscientific Model Development",
+    "2190-4979": "Earth System Dynamics",
+    "1680-7316": "Atmospheric Chemistry and Physics",
+    "1994-0416": "The Cryosphere",
+    "1748-9326": "Environmental Research Letters",
+    "0894-8755": "Journal of Climate",
+    "0930-7575": "Climate Dynamics",
+    "0094-8276": "Geophysical Research Letters",
+    "2328-4277": "Earth's Future"
+  },
+  "topics": [
+    {
+      "id": "sensitivity",
+      "title": "climate sensitivity",
+      "terms": ["equilibrium climate sensitivity", "effective climate sensitivity", "transient climate response", "climate feedback parameter", "pattern effect"],
+      "seeds": [
+        { "doi": "10.1017/9781009157896.009", "openalex": "W4382358731", "label": "AR6 WG1 chapter 7" },
+        { "doi": "10.1029/2019rg000678", "openalex": "W3044698812", "label": "Sherwood et al. 2020" }
+      ]
+    },
+    {
+      "id": "carbon-budget",
+      "title": "carbon budget",
+      "terms": ["remaining carbon budget", "global carbon budget", "zero emissions commitment", "transient climate response to cumulative"],
+      "seeds": [
+        { "doi": "10.1017/9781009157896.007", "openalex": "W3207732688", "label": "AR6 WG1 chapter 5" },
+        { "doi": "10.1038/s41558-023-01848-5", "openalex": "W4388020336", "label": "Lamboll et al. 2023" },
+        { "doi": "10.5194/essd-18-3211-2026", "openalex": "W7161002510", "label": "Global Carbon Budget 2025" }
+      ]
+    },
+    {
+      "id": "indicators",
+      "title": "climate indicators",
+      "terms": ["indicators of global climate change", "earth's energy imbalance", "human-induced warming", "rate of global warming"],
+      "seeds": [{ "doi": "10.5194/essd-18-3889-2026", "openalex": "W4396720861", "label": "Indicators of Global Climate Change 2025" }]
+    },
+    {
+      "id": "simple-models",
+      "title": "simple climate models",
+      "terms": ["simple climate model", "reduced-complexity climate model", "reduced complexity climate model", "climate model emulator", "FaIR climate model"],
+      "seeds": [
+        { "doi": "10.5194/gmd-17-8569-2024", "openalex": "W4404977806", "label": "FaIR calibration paper" },
+        { "doi": "10.5194/gmd-14-3007-2021", "openalex": "W3165052556", "label": "FaIR model paper" },
+        { "doi": "10.5194/gmd-13-5175-2020", "openalex": "W3095066576", "label": "RCMIP phase 1" }
+      ]
+    },
+    {
+      "id": "scenarios",
+      "title": "emissions scenarios",
+      "terms": ["ScenarioMIP", "CMIP7", "overshoot scenario", "overshoot pathway", "net-zero pathways"],
+      "seeds": [{ "doi": "10.5194/gmd-19-2627-2026", "openalex": "W4406959556", "label": "CMIP7 ScenarioMIP design" }]
+    },
+    {
+      "id": "warming-levels",
+      "title": "regional change and warming levels",
+      "terms": ["pattern scaling", "global warming level", "global warming levels", "regional climate emulator"],
+      "seeds": [
+        { "doi": "10.1007/s10584-013-1032-9", "openalex": "W2032067579", "label": "Tebaldi and Arblaster 2014" },
+        { "doi": "10.1017/9781009157896.006", "openalex": "W4382358676", "label": "AR6 WG1 chapter 4" }
+      ]
+    },
+    {
+      "id": "tipping",
+      "title": "tipping elements",
+      "terms": ["climate tipping point", "climate tipping points", "tipping elements", "tipping cascade", "AMOC collapse"],
+      "seeds": [
+        { "doi": "10.1126/science.abn7950", "openalex": "W4295088938", "label": "Armstrong McKay et al. 2022" },
+        { "doi": "10.1073/pnas.0705414105", "openalex": "W2073141004", "label": "Lenton et al. 2008" },
+        { "doi": "10.5194/esd-12-601-2021", "openalex": "W3030993727", "label": "Wunderling et al. 2021" }
+      ]
+    },
+    {
+      "id": "sea-level",
+      "title": "sea-level projections",
+      "terms": ["sea-level rise projections", "sea level projections", "sea-level projections", "ice sheet contribution"],
+      "seeds": [
+        { "doi": "10.1017/9781009157896.011", "openalex": "W4382358495", "label": "AR6 WG1 chapter 9" },
+        { "doi": "10.5194/gmd-16-7461-2023", "openalex": "W4390090425", "label": "FACTS sea-level framework" }
+      ]
+    },
+    {
+      "id": "extremes",
+      "title": "heat and extremes",
+      "terms": ["extreme event attribution", "humid heat", "wet-bulb temperature", "human heat stress"],
+      "seeds": [
+        { "doi": "10.1017/9781009157896.013", "openalex": "W3215426448", "label": "AR6 WG1 chapter 11" },
+        { "doi": "10.1126/sciadv.aaw1838", "openalex": "W3022490421", "label": "Raymond et al. 2020" },
+        { "doi": "10.5194/ascmo-6-177-2020", "openalex": "W3104304307", "label": "Philip et al. 2020" }
+      ]
+    },
+    {
+      "id": "economics",
+      "title": "climate economics",
+      "terms": ["social cost of carbon", "climate damage function", "economic damages of climate change"],
+      "seeds": [
+        { "doi": "10.1038/s41586-022-05224-9", "openalex": "W4294052458", "label": "Rennert et al. 2022" },
+        { "doi": "10.1073/pnas.1609244114", "openalex": "W2584212846", "label": "Nordhaus 2017" }
+      ]
+    }
+  ]
+}

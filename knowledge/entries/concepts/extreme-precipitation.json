@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "extreme-precipitation",
+  "name": "Extreme precipitation",
+  "aliases": [
+    "heavy rainfall"
+  ],
+  "definition": "Rain or snow that is rare for its place and time of year. It strengthens with warming because warmer air holds more water vapour.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

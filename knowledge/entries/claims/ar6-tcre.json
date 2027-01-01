@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-tcre",
+  "statement": "Each 1000 GtCO2 of cumulative emissions is assessed to warm global surface temperature by 0.45 °C. The relationship is nearly linear.",
+  "basis": "assessed",
+  "quantity": {
+    "value": 0.45,
+    "ranges": [
+      {
+        "low": 0.27,
+        "high": 0.63,
+        "meaning": "likely range"
+      }
+    ],
+    "unit": "°C per 1000 GtCO2"
+  },
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Summary for Policymakers, D.1.1",
+        "page": "28"
+      },
+      "evidence_basis": "full-text",
+      "quote": "Each 1000 GtCO2 of cumulative CO2 emissions is assessed to likely cause a 0.27°C to 0.63°C increase in global surface temperature with a best estimate of 0.45°C"
+    }
+  ],
+  "about": [
+    "cumulative-co2-emissions",
+    "tcre"
+  ]
+}

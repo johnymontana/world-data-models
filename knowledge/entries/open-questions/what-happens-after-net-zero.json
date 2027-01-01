@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "type": "OpenQuestion",
+  "id": "what-happens-after-net-zero",
+  "question": "What happens to warming after net zero, and what does an overshoot leave behind?",
+  "summary": "After CO2 emissions stop, further warming or cooling is assessed as small, with low confidence in its sign. Net removal would slowly lower temperature, but sea level would take centuries to millennia to turn. How much removal is possible and what stays changed are open.",
+  "about": [
+    "cmip7-ln",
+    "cmip7-vl",
+    "irreversibility",
+    "net-zero-co2",
+    "overshoot",
+    "sea-level",
+    "ssp534-over",
+    "zero-emissions-commitment"
+  ],
+  "described_in": [
+    "cmip7-scenariomip-design",
+    "ipcc-ar6-wg1"
+  ]
+}

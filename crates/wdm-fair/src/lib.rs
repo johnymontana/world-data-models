@@ -64,6 +64,15 @@
 //! * [`scenario`] — emissions and prescribed forcing.
 //! * [`ffi`] — the C interface used from JavaScript.
 //!
+//! # Inputs the model has no answer for
+//!
+//! Missing, duplicated or out-of-order input is an error, and so is a species
+//! without a value for a property the model reads. Emissions that drive a run
+//! out of the model's domain, such as removing more of a gas than the
+//! atmosphere holds, are not: the run finishes with the numbers Python FaIR
+//! gives, and [`Outputs::nonphysical_from`] says from which year they mean
+//! nothing. Check it when emissions have been edited.
+//!
 //! # What is not here
 //!
 //! Concentration-driven and forcing-driven greenhouse gases, timesteps
@@ -113,3 +122,24 @@ impl std::fmt::Display for Error {
 }
 
 impl std::error::Error for Error {}
+
+/// A vector of `n` copies of `value`, or an error if there is no memory for
+/// it. Used for the large arrays of a run, whose size the caller decides.
+pub(crate) fn try_filled(n: usize, value: f64) -> Result<Vec<f64>, Error> {
+    let mut out = Vec::new();
+    out.try_reserve_exact(n)
+        .map_err(|_| Error::new(format!("out of memory: cannot allocate {n} values")))?;
+    out.resize(n, value);
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn an_impossible_allocation_is_an_error() {
+        assert_eq!(super::try_filled(3, 1.5).unwrap(), [1.5; 3]);
+        // more bytes than an allocation may have on any platform
+        let e = super::try_filled(usize::MAX / 8, 0.0).unwrap_err();
+        assert!(e.message().contains("out of memory"), "{e}");
+    }
+}

@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "cloud-feedback",
+  "name": "Cloud feedback",
+  "definition": "The climate feedback that comes from changes in clouds, such as their amount, height and brightness, as the surface warms.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

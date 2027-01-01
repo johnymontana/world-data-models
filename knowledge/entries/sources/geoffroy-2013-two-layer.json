@@ -15,7 +15,8 @@
   "year": 2013,
   "container": "Journal of Climate",
   "doi": "10.1175/jcli-d-12-00195.1",
-  "peer_reviewed": "unknown",
+  "peer_reviewed": "yes",
+  "peer_review_basis": "The American Meteorological Society describes peer review by editors and expert reviewers for its technical journals, this one included.",
   "licence": "unknown",
   "open_access": "unknown",
   "as_of": "2027-01-01"

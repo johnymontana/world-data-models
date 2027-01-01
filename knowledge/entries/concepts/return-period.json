@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "return-period",
+  "name": "Return period",
+  "aliases": [
+    "return level"
+  ],
+  "definition": "The average time between events of at least a given size, estimated from records or models. A 50-year event has a 1 in 50 chance in any one year.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

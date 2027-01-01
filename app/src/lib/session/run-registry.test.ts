@@ -188,3 +188,28 @@ test('a statement the engine refuses is an error, not something to wait for', as
 	await expect(registry.record(example({ summary: [{ name: 'x', value: 1, unit: { not: 'text' } as never }] }))).rejects.toThrow();
 	expect((await run('MATCH (r:Run) RETURN count(r) AS n')).rows).toEqual([{ n: 1 }]);
 });
+
+test('a run can be pinned with a label and a state, listed by that, and unpinned', async () => {
+	const { registry } = setup();
+	const plain = await registry.record(example());
+	const kept = await registry.record(example({ scenario: { id: 'ssp126', label: 'SSP1-2.6' } }));
+	expect(kept.pin).toBeNull();
+	await registry.setPin(kept.id, { label: 'Low', state: { ch4: 0.5 } });
+	const { runs } = await registry.list({ pinned: true });
+	expect(runs.map((r) => r.id)).toEqual([kept.id]);
+	expect(runs[0]).toEqual({ ...kept, pin: { label: 'Low', state: { ch4: 0.5 }, pinnedAt: runs[0]!.pin!.pinnedAt } });
+	expect((await registry.get(plain.id))!.pin).toBeNull();
+	await registry.setPin(kept.id, null);
+	expect((await registry.list({ pinned: true })).runs).toEqual([]);
+	expect(await registry.get(kept.id)).toEqual(kept);
+});
+
+test('a run pinned while it waits for the store is stored with its pin', async () => {
+	const { registry, become } = setup('owned-elsewhere');
+	const record = await registry.record(example());
+	await registry.setPin(record.id, { label: 'Later' });
+	expect((await registry.list({ pinned: true })).runs.map((r) => r.pin!.label)).toEqual(['Later']);
+	become('ready');
+	await vi.waitFor(async () => expect((await registry.get(record.id))!.stored).toBe(true));
+	expect((await registry.get(record.id))!.pin).toMatchObject({ label: 'Later', state: null });
+});

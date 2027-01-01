@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "climate-feedback",
+  "name": "Climate feedback",
+  "aliases": [
+    "feedback"
+  ],
+  "definition": "A loop in which one climate quantity changes a second, and the change in the second changes the first again. A positive feedback strengthens the first change and a negative one weakens it.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

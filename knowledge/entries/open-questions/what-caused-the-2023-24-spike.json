@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "type": "OpenQuestion",
+  "id": "what-caused-the-2023-24-spike",
+  "question": "What caused the temperature spike of 2023 and 2024?",
+  "summary": "Known drivers, El Niño among them, fell about 0.2 K short of explaining 2023 in earlier best guesses. One study points to record-low planetary albedo, mostly from fewer low clouds. Whether that came from natural variability, cleaner air or a cloud feedback is not settled.",
+  "about": [
+    "aerosol-forcing",
+    "cloud-feedback",
+    "gmst",
+    "internal-variability",
+    "planetary-albedo"
+  ],
+  "described_in": [
+    "goessling-2025-albedo"
+  ]
+}

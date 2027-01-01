@@ -1,0 +1,43 @@
+name: Source watch
+
+# Once a week, asks the sources this lab depends on what is new and raises
+# issues. It changes no file, pushes nothing and merges nothing. See
+# pipeline/watch/README.md.
+on:
+  schedule:
+    - cron: '41 4 * * 2'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only write what it would do to the job summary
+        type: boolean
+        default: true
+
+permissions: {}
+
+jobs:
+  watch:
+    name: Look for new versions and publications
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: source-watch
+      cancel-in-progress: false
+    permissions:
+      contents: read # check out the watch list and the packs' manifests
+      issues: write # open issues and create their labels
+      actions: write # start paper-intake.yml
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - run: node pipeline/watch/watch.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Empty on the schedule, so only a manual run can be a dry run.
+          DRY_RUN: ${{ inputs.dry_run }}
+          MAX_AUTO_INTAKES: ${{ vars.MAX_AUTO_INTAKES || '3' }}
+          WATCH_CONTACT: ${{ vars.WATCH_CONTACT }}

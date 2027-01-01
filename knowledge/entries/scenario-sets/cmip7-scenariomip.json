@@ -3,7 +3,7 @@
   "type": "ScenarioSet",
   "id": "cmip7-scenariomip",
   "name": "CMIP7 ScenarioMIP marker scenarios",
-  "summary": "Seven scenarios named after their emission trends, most of them driven by emissions. Models are asked to run them to at least 2150.",
+  "summary": "Seven scenarios named after their emission trends, most of them driven by emissions. Models are asked to run them to at least 2150. Unlike the SSP-RCP set they are not named for a forcing level in 2100, and their forcing was not designed to match that set.",
   "as_of": "2026-04",
   "succeeds": [
     "ssp-rcp"

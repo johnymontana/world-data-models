@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "Scenario",
+  "id": "ssp434",
+  "code": "SSP4-3.4",
+  "name": "SSP4-3.4",
+  "design": "Mitigation that reaches about 3.4 W m-2 by 2100, between the 2.6 and 4.5 levels.",
+  "framing": "For comparing the cost and benefit of nearby mitigation levels.",
+  "in_set": "ssp-rcp",
+  "described_in": [
+    "scenariomip-cmip6-design"
+  ]
+}

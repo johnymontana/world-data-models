@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "igcc-2025-human-warming-2025",
+  "statement": "Human-caused warming reached 1.37 °C in 2025.",
+  "basis": "synthesis",
+  "quantity": {
+    "value": 1.37,
+    "ranges": [
+      {
+        "low": 1.1,
+        "high": 1.7,
+        "meaning": "likely range"
+      }
+    ],
+    "unit": "°C",
+    "baseline": "1850-1900",
+    "period": "2025",
+    "conditions": "human-caused warming"
+  },
+  "status": "current",
+  "as_of": "2026-06",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "igcc-2025-indicators",
+      "locator": {
+        "section": "Section 8.1",
+        "page": "3906"
+      },
+      "evidence_basis": "full-text",
+      "quote": "The single year average human-induced warming is assessed to be 1.37 [1.1 to 1.7] °C in 2025 relative to 1850–1900"
+    }
+  ],
+  "about": [
+    "attribution",
+    "gmst"
+  ]
+}
