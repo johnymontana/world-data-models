@@ -51,6 +51,8 @@ export default async ({ check, expect, open, newContext }) => {
 
 	await check('stores-console-integers', 'the console shows integers beyond 2^53 exactly', async () => {
 		await ask(page, 'workspace', 'RETURN 9007199254740993 AS big, [-9223372036854775807] AS list');
+		// allTextContents does not wait, so wait for this query's answer first.
+		await page.locator('[data-testid=result] th').filter({ hasText: 'big' }).waitFor();
 		const cells = await page.locator('[data-testid=result] tbody td').allTextContents();
 		expect(cells[0] === '9007199254740993' && cells[1] === '[-9223372036854775807]', cells.join());
 		return cells.join(', ');
