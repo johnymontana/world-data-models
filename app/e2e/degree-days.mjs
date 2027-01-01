@@ -221,7 +221,9 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		expect(source.includes('CC BY 4.0 · read from a service for non-commercial use only'), `source: ${source}`);
 		for (const name of Object.values(MODELS)) expect(source.includes(name), `${name} is not named with the results`);
 		const text = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
-		for (const said of ['Not energy use.', 'Coarser than a city.', 'Models, unweighted.', 'as close to RCP8.5 as possible']) expect(text.includes(said), `missing: ${said}`);
+		const where = (await page.getByTestId('where').innerText()).replace(/\s+/g, ' ');
+		expect(where.includes('shifted from the mean height of that cell to 12 m, the height of the point itself'), `height: ${where}`);
+		for (const said of ['Not energy use.', 'Coarser than a city.', 'Shifted to the height of the point.', '6.5 °C per km', 'Models, unweighted.', 'as close to RCP8.5 as possible']) expect(text.includes(said), `missing: ${said}`);
 	});
 
 	await check('degree-days-gap', 'a missing day leaves out its year and its period for that model alone, and the page says so', async () => {
@@ -298,6 +300,41 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		await get(page);
 		await page.locator('[data-testid=failure][data-problem=unreachable]').waitFor();
 		expect((await page.getByTestId('results').count()) === 0, 'the first place is still shown');
+	});
+
+	await check('degree-days-retry', '“Try again” names the service, asks for what the form says now, and keeps the keyboard focus on the form', async () => {
+		const { page, requests, answers } = await visit((url, n) => (n === 2 ? (route) => route.abort('failed') : answer(url)));
+		const named = (name) => cities.find((c) => c.name === name);
+		const retry = page.getByTestId('retry');
+		const pressRetry = async () => {
+			await retry.focus();
+			await page.keyboard.press('Enter');
+		};
+		const focused = () => page.evaluate(() => document.activeElement?.dataset.testid ?? document.activeElement?.tagName);
+		await choose(page);
+		await get(page);
+		await state(page, 'ready');
+		const now = await page.evaluate(() => Date.now());
+		await page.clock.setFixedTime(now);
+		await choose(page, named('Cairo'));
+		await get(page);
+		await page.locator('[data-testid=failure][data-problem=paced]').waitFor();
+		expect(/Open-Meteo/.test(await retry.textContent()), `the button reads “${await retry.textContent()}”`);
+		expect((await retry.getAttribute('aria-describedby')) === 'what-is-sent', 'the button does not point to what is sent');
+
+		// Cairo was never sent, and the form has moved on from it.
+		await choose(page, named('Lagos'));
+		await page.clock.setFixedTime(now + 61_000);
+		await pressRetry();
+		await page.locator('[data-testid=failure][data-problem=unreachable]').waitFor();
+		expect((await focused()) === 'get', `after a second failure the focus is on ${await focused()}`);
+		await pressRetry();
+		await state(page, 'ready');
+		expect((await focused()) === 'get', `after an answer the focus is on ${await focused()}`);
+		const sent = requests.slice(1).map((url) => new URL(url).searchParams.get('latitude'));
+		expect(sent.length === 2 && sent.every((latitude) => Number(latitude) === Number(named('Lagos').latitude.toFixed(2))), `latitudes sent: ${sent}`);
+		expect((await page.locator('#results').textContent()).startsWith('Lagos, Nigeria'), `heading: ${await page.locator('#results').textContent()}`);
+		await showsAnswers(page, answers.slice(-1), 18, FIRST);
 	});
 
 	await check('degree-days-invalid', 'impossible coordinates, no model and all seven at once are explained, and nothing is sent', async () => {

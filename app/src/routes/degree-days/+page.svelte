@@ -57,7 +57,8 @@
 	}
 	let shown = $state.raw<Shown | null>(null);
 	let loading = $state(false);
-	let failure = $state.raw<{ error: OpenMeteoError; again: () => void } | null>(null);
+	let failure = $state.raw<OpenMeteoError | null>(null);
+	let getButton: HTMLButtonElement;
 	/** What is in the reader's memory is not reactive; this counts the answers. */
 	let answers = $state(0);
 	const missing = $derived.by(() => {
@@ -66,8 +67,11 @@
 	});
 	const calls = $derived(callsFor({ ...request, models: missing }));
 
-	async function get(what: DailyRequest, place: string) {
+	/** Ask for what the form says at this press, which is what the notice beside the buttons describes. */
+	async function get() {
 		if (loading) return;
+		const what = request;
+		const place = placeName;
 		loading = true;
 		failure = null;
 		try {
@@ -77,10 +81,16 @@
 			const error = err instanceof OpenMeteoError ? err : new OpenMeteoError('malformed', String(err));
 			// Where nothing was sent, what is on screen is still the answer to the last request.
 			if (error.problem !== 'invalid' && error.problem !== 'paced') shown = null;
-			failure = { error, again: () => void get(what, place) };
+			failure = error;
 		} finally {
 			loading = false;
 		}
+	}
+
+	function retry() {
+		// This button goes away with the message. The one that does the same keeps the keyboard focus.
+		getButton.focus();
+		void get();
 	}
 
 	function wait(seconds: number): string {
@@ -188,7 +198,7 @@
 			{/if}
 		</p>
 		<!-- Not `disabled` while loading: that would take the keyboard focus away. -->
-		<button type="button" class="primary" aria-disabled={loading} aria-describedby="what-is-sent" onclick={() => get(request, placeName)} data-testid="get">
+		<button type="button" class="primary" aria-disabled={loading} aria-describedby="what-is-sent" onclick={get} bind:this={getButton} data-testid="get">
 			Get daily temperature from Open-Meteo
 		</button>
 	</form>
@@ -197,13 +207,13 @@
 		{#if loading}Asking {OPEN_METEO.host}…{:else if shown && !failure}Daily temperature received for {shown.series.models.length} {shown.series.models.length === 1 ? 'model' : 'models'}.{/if}
 	</p>
 	{#if failure}
-		<div class="error" role="alert" data-testid="failure" data-problem={failure.error.problem}>
+		<div class="error" role="alert" data-testid="failure" data-problem={failure.problem}>
 			<p>
-				{#if failure.error.problem === 'invalid'}Nothing was sent: {failure.error.message}.
-				{:else if failure.error.problem === 'paced'}Not yet: {failure.error.message}. Try again in {wait(failure.error.retryAfterSeconds ?? 60)}.
-				{:else}Open-Meteo gave no data: {failure.error.message}.{#if failure.error.retryAfterSeconds}{' '}It asks to wait {wait(failure.error.retryAfterSeconds)}.{/if} There are no numbers to show.{/if}
+				{#if failure.problem === 'invalid'}Nothing was sent: {failure.message}.
+				{:else if failure.problem === 'paced'}Not yet: {failure.message}. Try again in {wait(failure.retryAfterSeconds ?? 60)}.
+				{:else}Open-Meteo gave no data: {failure.message}.{#if failure.retryAfterSeconds}{' '}It asks to wait {wait(failure.retryAfterSeconds)}.{/if} There are no numbers to show.{/if}
 			</p>
-			{#if failure.error.problem !== 'invalid'}<button type="button" onclick={failure.again} data-testid="retry">Try again</button>{/if}
+			{#if failure.problem !== 'invalid'}<button type="button" aria-describedby="what-is-sent" onclick={retry} data-testid="retry">Try again: ask Open-Meteo for the place and models chosen above</button>{/if}
 		</div>
 	{/if}
 
@@ -221,9 +231,9 @@
 	{#if result}
 		<section aria-labelledby="results" data-testid="results">
 			<h2 id="results">{result.place || 'The place you chose'}: {two(result.series.latitude)}° north, {two(result.series.longitude)}° east</h2>
-			<p>
-				Answered for the 10 km grid cell at {two(result.series.cell.latitude)}°, {two(result.series.cell.longitude)}°, elevation {whole(result.series.cell.elevation)} m. Base
-				temperature {base} °C.
+			<p data-testid="where">
+				Answered from the grid cell at {two(result.series.cell.latitude)}°, {two(result.series.cell.longitude)}°, with temperatures shifted from the
+				mean height of that cell to {whole(result.series.elevation)} m, the height of the point itself. Base temperature {base} °C.
 			</p>
 			{#if gaps.length > 0}
 				<div class="gaps" role="status" data-testid="gaps">
@@ -299,6 +309,11 @@
 		<li>
 			<strong>Coarser than a city.</strong> The models’ own grids are 20 to 51 km wide. The service brings them to 10 km and adjusts them, month by
 			month, to the ERA5-Land reanalysis. Neither step adds what buildings and asphalt do to a city’s temperature.
+		</li>
+		<li>
+			<strong>Shifted to the height of the point.</strong> The service then adds (height of the grid cell − height of the point) × 6.5 °C per km to
+			every day, with the point’s height from a 90 m elevation model. So two points in one cell can differ: 100 m higher is 0.65 °C colder on
+			every day, in every model. The answer does not give the height of the cell, so this page cannot say how large the shift is.
 		</li>
 		<li>
 			<strong>Models, unweighted.</strong> Each line is one run of one model. The distance between lines is the difference between models and their

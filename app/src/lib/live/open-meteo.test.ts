@@ -31,7 +31,9 @@ const problem = async (promise: Promise<unknown>) => {
 describe('a recorded answer', () => {
 	test('several models: values, grid cell and days', () => {
 		const series = parseAnswer(recorded('london-two-models.json'), TWO, new Date(0));
-		expect(series.cell).toEqual({ latitude: 51.5, longitude: -0.099990845, elevation: 12 });
+		expect(series.cell).toEqual({ latitude: 51.5, longitude: -0.099990845 });
+		// The height of the point asked for, not of the cell.
+		expect(series.elevation).toBe(12);
 		expect(series.time).toEqual(['2040-01-01', '2040-01-02', '2040-01-03']);
 		expect(series.models.map((m) => [m.id, ...m.values])).toEqual([['MRI_AGCM3_2_S', 8.6, 8.5, 7.8], ['CMCC_CM2_VHR4', 3.8, 8.8, 11.4]]);
 	});

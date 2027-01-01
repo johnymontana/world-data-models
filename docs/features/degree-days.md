@@ -15,7 +15,8 @@ is read from is for non-commercial use only**, and the page says so beside the n
 ## The page
 
 A visitor chooses a city or coordinates and the climate models, and presses a button that names the
-service. Until then nothing is sent, because the request tells a third party the coordinates.
+service. Until then nothing is sent, because the request tells a third party the coordinates. After a
+failure, "Try again" names the service too and asks for what the form says at that press.
 Changing the base temperature computes again from the answer in memory.
 
 `HDD = Σ max(0, base − T)` and `CDD = Σ max(0, T − base)` over the daily means of a calendar year,
@@ -31,6 +32,9 @@ their difference, then the lowest, middle and highest model, each model counted 
 - Degree days are not energy use.
 - The models' grids are 20 to 51 km wide. The service brings them to 10 km and adjusts them month by month
   to ERA5-Land. A city's own heat is in neither.
+- The service then shifts every day's temperature from the height of the grid cell to the height of the
+  point, at 6.5 °C per km. Two points in one cell can therefore differ. The page says so, and gives the
+  point's height; the answer does not hold the cell's, so the size of the shift is not known.
 - One run per model, unweighted; the range is not a probability range.
 - One emissions path, "as close to RCP8.5 as possible within CMIP6" in the service's words: a stress test.
 - Nothing after 2050, which the service does not offer. Runs are not written to the run registry.
@@ -54,6 +58,7 @@ series.models[0].values; // Float64Array aligned with series.time, NaN for a mis
   `refused`, `unreachable` or `malformed`, and `retryAfterSeconds` where it is known.
 - **An answer is checked**: every day asked for, in order, one number or null per day and model, and the unit.
   Anything else is `malformed`.
+- **`elevation` is the height of the point, not of `cell`**, and the temperatures are already shifted to it; see below.
 - It reads daily mean, highest and lowest temperature. For another variable, add its unit to `UNITS`.
 - Show `<LicenceLabel licence={OPEN_METEO.licence} source="Open-Meteo" />` and name the models: the service
   asks for credit to CMIP6 and to itself.
@@ -66,12 +71,17 @@ From its [documentation](https://open-meteo.com/en/docs/climate-api) and
 - Daily data from 1950 to 2050 for seven CMIP6 HighResMIP models, all with temperature: MRI-AGCM3-2-S (20 km),
   HiRAM-SIT-HR (25), FGOALS-f3-H (28), EC-Earth3P-HR (29), CMCC-CM2-VHR4 (30), NICAM16-8S (31) and MPI-ESM1-2-XR (51).
 - Under 600 calls a minute, 5,000 an hour and 10,000 a day for one address.
+- "Temperature is downscaled using a 90-meter digital elevation model." By the service's
+  [general documentation](https://open-meteo.com/en/docs), the answer's `elevation` is the height in that model.
 - Errors are JSON with a `reason`. Logs may hold coordinates and are deleted after 90 days.
 
 From the service's [source code](https://github.com/open-meteo/open-meteo/blob/main/Sources/App/Cmip6/CmipDownloader.swift), read the same day:
 
 - EC-Earth3P-HR ends on 31 December 2049.
 - CMCC-CM2-VHR4 and FGOALS-f3-H have no 29 February; the service repeats the 28th.
+- The [elevation step](https://github.com/open-meteo/open-meteo/blob/main/Sources/App/Cmip6/CmipReader.swift) adds
+  (height of the ERA5-Land cell − height of the point) × 0.0065 °C per m to daily mean, highest and lowest temperature, after the
+  monthly adjustment. Where ERA5-Land has no land, the cell is one of ERA5.
 
 Measured the same day, in the answers in `validation/degree-days/recorded`:
 

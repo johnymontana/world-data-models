@@ -1,6 +1,7 @@
 // Daily series at one point from the Open-Meteo climate API, read live: the
 // seven high-resolution CMIP6 models it offers, 1950 to 2050, brought to a
-// 10 km grid and adjusted to the ERA5-Land reanalysis by the service.
+// 10 km grid and adjusted to the ERA5-Land reanalysis by the service, which then
+// shifts temperature to the height of the point asked for (`DailySeries.elevation`).
 //
 // Documentation, read 2027-01-01: https://open-meteo.com/en/docs/climate-api.
 // What was learnt beyond it is in docs/features/degree-days.md.
@@ -61,8 +62,13 @@ export interface DailySeries {
 	/** The point that was sent. */
 	latitude: number;
 	longitude: number;
-	/** The grid cell the service answered for. */
-	cell: { latitude: number; longitude: number; elevation: number };
+	/** The centre of the grid cell the service answered from. It does not give the cell's height. */
+	cell: { latitude: number; longitude: number };
+	/**
+	 * Metres: the height of the point that was sent, from a 90 m elevation model, and not that of the cell.
+	 * The service has shifted every temperature to it: T + (height of the cell − elevation) × 0.0065 °C per m.
+	 */
+	elevation: number;
 	variable: DailyVariable;
 	unit: string;
 	/** Every day asked for, in order, `YYYY-MM-DD`. Days are in UTC. */
@@ -152,7 +158,8 @@ export function parseAnswer(text: string, request: DailyRequest, received: Date)
 	const answer = object(parsed, 'the answer');
 	const daily = object(answer.daily, 'the daily data');
 	const units = object(answer.daily_units, 'the list of units');
-	const cell = { latitude: finite(answer.latitude, 'the latitude'), longitude: finite(answer.longitude, 'the longitude'), elevation: finite(answer.elevation, 'the elevation') };
+	const cell = { latitude: finite(answer.latitude, 'the latitude'), longitude: finite(answer.longitude, 'the longitude') };
+	const elevation = finite(answer.elevation, 'the elevation');
 
 	const first = dayNumber(request.from);
 	const days = dayNumber(request.to) - first + 1;
@@ -168,7 +175,7 @@ export function parseAnswer(text: string, request: DailyRequest, received: Date)
 		if (units[key] !== UNITS[request.variable]) bad(`the unit of ${id} is ${JSON.stringify(units[key])}`);
 		return { id, received, values: Float64Array.from(values, (v: unknown, i) => (v === null ? NaN : finite(v, `${id} on ${time[i]}`))) };
 	});
-	return { latitude: round2(request.latitude), longitude: round2(request.longitude), cell, variable: request.variable, unit: UNITS[request.variable], time, models };
+	return { latitude: round2(request.latitude), longitude: round2(request.longitude), cell, elevation, variable: request.variable, unit: UNITS[request.variable], time, models };
 }
 
 /** The `reason` the service gives with an error, if it gives one, without its full stop. */
