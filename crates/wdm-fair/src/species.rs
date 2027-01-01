@@ -184,7 +184,7 @@ properties! {
     IirfTemperature => "iirf_temperature",
     /// Pre-industrial (natural or background) emissions.
     BaselineEmissions => "baseline_emissions",
-    /// Constant `g1` of the lifetime scaling (Leach et al. 2021, eq. 5).
+    /// Constant `g1` of the lifetime scaling (Leach et al. 2021, defined below eq. 5).
     G1 => "g1",
     /// Constant `g0` of the lifetime scaling.
     G0 => "g0",

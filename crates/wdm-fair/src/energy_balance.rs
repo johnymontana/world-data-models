@@ -51,7 +51,9 @@ pub struct ClimateConfig {
     pub gamma_autocorrelation: f64,
     /// Standard deviation `σ_η` of the forcing noise, W m⁻² yr⁻½.
     pub sigma_eta: f64,
-    /// Standard deviation `σ_ξ` of the surface heat-flux noise, W m⁻² yr⁻½.
+    /// Standard deviation `σ_ξ` of the surface heat-flux noise, W m⁻² yr½.
+    /// Unlike `σ_η` it is not the noise of a rate of change of forcing: it
+    /// adds `(σ_ξ/C₁)²` K² to the variance of `T₁` every year.
     pub sigma_xi: f64,
     /// Effective radiative forcing from a quadrupling of CO₂, W m⁻². Only
     /// used to report climate sensitivity.
@@ -258,8 +260,8 @@ impl EnergyBalance {
     /// ```
     ///
     /// with `F₂ₓ = F₄ₓ / 2` and `D = ln 2 / ln 1.01 ≈ 69.7` years, the time
-    /// CO₂ takes to double at 1 % a year (Leach et al. 2021, eqs. 4–6 of the
-    /// thermal model). The matrix is tridiagonal with positive off-diagonal
+    /// CO₂ takes to double at 1 % a year (Leach et al. 2021, eqs. 13 and 14,
+    /// which round `D` to 70 years; FaIR does not). The matrix is tridiagonal with positive off-diagonal
     /// products, so it is similar to a symmetric matrix and its eigenvalues
     /// are found by Jacobi rotations.
     pub fn sensitivity(&self, config: &ClimateConfig) -> (f64, f64) {

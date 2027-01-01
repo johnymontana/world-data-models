@@ -88,7 +88,7 @@ pub enum Ch4Method {
     Thornhill2021,
 }
 
-/// Lifetime scaling `α` of a greenhouse gas (Leach et al. 2021, eqs. 5–7).
+/// Lifetime scaling `α` of a greenhouse gas (Leach et al. 2021, eqs. 4 and 5).
 ///
 /// The 100-year time-integrated airborne fraction is taken to vary linearly
 /// with the gas already taken up by land and ocean, with warming, and with
@@ -100,7 +100,7 @@ pub enum Ch4Method {
 /// ```
 ///
 /// `g₀` and `g₁` are constants chosen so that `α = 1` in the unperturbed
-/// state. `iIRF₁₀₀` is capped at 100 years; FaIR's cap sets a value that
+/// state (defined below eq. 5 in the paper). `iIRF₁₀₀` is capped at 100 years; FaIR's cap sets a value that
 /// reaches the cap exactly to zero, and so does this. A species whose
 /// `g₀ exp(…)` is undefined (CF₄, which is treated as inert) has `α = 1`.
 #[inline]
@@ -166,7 +166,7 @@ pub fn methane_log_term(excess: f64, sensitivity: f64) -> f64 {
 }
 
 /// Advance the atmospheric boxes of one gas by a year (Leach et al. 2021,
-/// eq. 4) and return the new airborne burden.
+/// eq. 2) and return the new airborne burden.
 ///
 /// Box `b` receives the share `a_b` of the emissions `E` above
 /// pre-industrial and decays with lifetime `α τ_b`. With the emission rate
