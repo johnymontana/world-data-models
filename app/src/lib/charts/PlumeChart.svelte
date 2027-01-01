@@ -1,0 +1,112 @@
+<!--
+@component
+An ensemble over time: the median as a line, up to two percentile bands, and
+optionally series and assessed ranges to compare with.
+
+```svelte
+<PlumeChart
+	title="Global warming, SSP2-4.5"
+	unit="°C above 1850–1900"
+	x={run.years}
+	median={bandAt(run, 'warming', 50)}
+	bands={[
+		{ label: '5–95%', low: bandAt(run, 'warming', 5), high: bandAt(run, 'warming', 95) },
+		{ label: '17–83%', low: bandAt(run, 'warming', 17), high: bandAt(run, 'warming', 83) }
+	]}
+	domain={[1850, 2100]}
+	ranges={[{ label: 'AR6 assessed', from: 2081, to: 2100, low: 2.1, mid: 2.7, high: 3.5 }]}
+/>
+```
+-->
+<script lang="ts">
+	import ChartFrame from './ChartFrame.svelte';
+	import { describePlume, fixed, plumeRows, plumeTable, type Band, type Domain, type LegendItem, type ReferenceRange, type ReferenceSeries } from './data';
+	import { REFERENCE, seriesColour } from './palette';
+	import PlotArea from './PlotArea.svelte';
+
+	interface Props {
+		title: string;
+		/** Names the vertical axis. */
+		unit: string;
+		/** Years, or any increasing numbers. Every array below is aligned with it. */
+		x: ArrayLike<number>;
+		median: ArrayLike<number>;
+		/** At most two, the wider first. */
+		bands?: Band[];
+		series?: ReferenceSeries[];
+		ranges?: ReferenceRange[];
+		/** The part of `x` to show. Default: all. */
+		domain?: Domain;
+		xLabel?: string;
+		medianLabel?: string;
+		/** Default: the first series colour. */
+		colour?: string;
+		height?: number;
+		format?: (value: number) => string;
+		/** Replaces the generated text description. */
+		description?: string;
+	}
+	let {
+		title,
+		unit,
+		x,
+		median,
+		bands = [],
+		series = [],
+		ranges = [],
+		domain,
+		xLabel = 'Year',
+		medianLabel = 'Median',
+		colour = seriesColour(1),
+		height = 360,
+		format = fixed(2),
+		description
+	}: Props = $props();
+
+	const OPACITY = [0.18, 0.3];
+	/** What the eye sees: the inner band is drawn over the outer one. */
+	const SEEN = [OPACITY[0]!, 1 - (1 - OPACITY[0]!) * (1 - OPACITY[1]!)];
+
+	const rows = $derived(plumeRows(x, median, bands.slice(0, 2), domain));
+	const text = $derived(description ?? describePlume(rows, bands, unit, format));
+	const references = $derived(
+		series.map((s) => ({
+			...s,
+			points: Array.from({ length: s.x.length }, (_, i) => ({ x: s.x[i]!, y: s.y[i]! })).filter((p) => !domain || (p.x >= domain[0] && p.x <= domain[1]))
+		}))
+	);
+	const rangeLabel = (r: ReferenceRange) =>
+		`${r.label}, ${r.from}–${r.to}: ${r.mid === undefined ? '' : `${format(r.mid)} `}(${format(r.low)} to ${format(r.high)})`;
+	const legend = $derived<LegendItem[]>([
+		{ label: medianLabel, colour, mark: 'line' },
+		...bands.slice(0, 2).map((b, i): LegendItem => ({ label: b.label, colour, mark: 'area', opacity: SEEN[i] })),
+		...series.map((s): LegendItem => ({ label: s.label, colour: s.colour ?? REFERENCE, mark: s.colour ? 'line' : 'dashed' })),
+		...ranges.map((r): LegendItem => ({ label: rangeLabel(r), colour: REFERENCE, mark: 'outline' }))
+	]);
+	const tip = (r: (typeof rows)[number]) =>
+		[`${r.x}`, `${medianLabel}: ${format(r.median)}`, ...r.bands.map((b, i) => `${bands[i]!.label}: ${format(b.low)} to ${format(b.high)}`)].join('\n');
+</script>
+
+<ChartFrame {title} {legend} description={text} table={() => plumeTable(rows, bands.slice(0, 2), xLabel, medianLabel, format)}>
+	<PlotArea
+		label="{title}. {text}"
+		{height}
+		options={(Plot) => ({
+			x: { label: null, tickFormat: (d: number) => String(d), ...(domain ? { domain } : {}) },
+			y: { label: unit, grid: true, nice: true },
+			marks: [
+				Plot.gridY({ stroke: 'var(--chart-grid)', strokeOpacity: 1 }),
+				Plot.ruleY([0], { stroke: 'var(--border-control)' }),
+				...bands.slice(0, 2).map((_, i) => Plot.areaY(rows, { x: 'x', y1: (r) => r.bands[i].low, y2: (r) => r.bands[i].high, fill: colour, fillOpacity: OPACITY[i] })),
+				...ranges.flatMap((r) => [
+					Plot.rect([r], { x1: 'from', x2: 'to', y1: 'low', y2: 'high', fill: 'none', stroke: REFERENCE, strokeWidth: 2 }),
+					...(r.mid === undefined ? [] : [Plot.ruleY([r], { x1: 'from', x2: 'to', y: 'mid', stroke: REFERENCE, strokeWidth: 2 })])
+				]),
+				...references.map((s) => Plot.lineY(s.points, { x: 'x', y: 'y', stroke: s.colour ?? REFERENCE, strokeWidth: 2, strokeDasharray: s.colour ? undefined : '5 4' })),
+				Plot.lineY(rows, { x: 'x', y: 'median', stroke: colour, strokeWidth: 2 }),
+				Plot.ruleX(rows, Plot.pointerX({ x: 'x', stroke: 'var(--border-control)' })),
+				Plot.tip(rows, Plot.pointerX({ x: 'x', y: 'median', title: tip }))
+			]
+		})}
+	/>
+</ChartFrame>
