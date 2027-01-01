@@ -45,6 +45,7 @@ jobs:
         run: |
           python3 validation/fair/verify_checksums.py
           python3 validation/fair/test_verify_checksums.py
+          python3 validation/fair/test_rcmip_inputs.py
       - name: Check the validation record of every model and the files of every pack
         run: |
           node validation/check.mjs

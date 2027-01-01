@@ -34,6 +34,10 @@ FaIR 2.2's gas cycle amplifies last-bit differences in `exp` (see
 `validation/fair/README.md`, which also has the WebAssembly numbers and
 explains how to regenerate the reference).
 
+The same holds for the published emissions of five experiments of the RCMIP protocol
+v5.1.0, three of which are not the experiment as the protocol specifies it. Those are outside what the calibration was made for, so they test the
+port only. The README there also lists the RCMIP experiments this crate cannot run.
+
 Random numbers for internal variability come from a seeded counter-based
 generator in this crate. They are reproducible everywhere but are not NumPy's
 draws; a stochastic run matches Python only when given the same noise

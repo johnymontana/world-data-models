@@ -149,6 +149,7 @@ fails('a marker that no record knows', (copy) => copy.replace('crates/wdm-ebm/te
 
 // Each of these loosens one limit in the code and leaves the record as it is.
 const FAIR = 'crates/wdm-fair/tests/golden.rs';
+const RCMIP = 'crates/wdm-fair/tests/rcmip.rs';
 const BENCH = 'crates/wdm-fair/js/bench.mjs';
 for (const [file, from, to, id] of [
 	['crates/wdm-ebm/tests/golden.rs', 'transport < 1e-8', 'transport < 1e-2', 'ebm/equilibria'],
@@ -160,6 +161,9 @@ for (const [file, from, to, id] of [
 	[FAIR, '("noise_covariance", TOLERANCE)', '("noise_covariance", 1e-2)', 'fair/energy-balance-2.3'],
 	[FAIR, 'Reference::V2_3, TOLERANCE)', 'Reference::V2_3, 1e-1)', 'fair/stochastic-2.3'],
 	[FAIR, '        V2_2_FOREIGN_EXP_TOLERANCE\n', '        1e-1\n', 'fair/stochastic-2.2'],
+	[RCMIP, 'Reference::V2_3, TOLERANCE)', 'Reference::V2_3, 1e-1)', 'fair/rcmip-2.3'],
+	[RCMIP, '        V2_2_FOREIGN_EXP_TOLERANCE\n', '        1e-1\n', 'fair/rcmip-2.2'],
+	[RCMIP, '("forcing", TOLERANCE)', '("forcing", 1e-1)', 'fair/rcmip-every-species'],
 	[BENCH, 'v < TOLERANCE))) {', 'v < 1e-2))) {', 'fair/every-species'],
 	[BENCH, 'v < V2_2_FOREIGN_EXP_TOLERANCE', 'v < 1e-2', 'fair/fair-2.2'],
 	[BENCH, 'worst[k] < TOLERANCE', 'worst[k] < 1e-1', 'fair/full-ensemble']
@@ -174,7 +178,7 @@ fails('a test that no longer uses what holds its limits', emptied('deterministic
 fails('the same for a function', emptied('deterministic_runs_match_fair_2_2'), 'fair/fair.comparisons.fair-2.2.tests[0].through:');
 fails('a test without its body', emptied('every_species_matches_fair_2_3'), 'fair/fair.comparisons.every-species.tolerances: the record says 1e-10, but test "every_species_matches_fair_2_3"');
 fails('a record that names a test without the limits', (copy) => copy.json('validation/fair/validation.json', (r) => (comparison(r, 'every-species').tests[0].name = 'the_comparison_catches_non_finite_values')), 'fair/fair.comparisons.every-species.tolerances: the record says 1e-10, but test', `${FAIR}: marks a tolerance for fair/every-species outside the tests`);
-fails('a marker in a function that the record does not name', (copy) => copy.replace(FAIR, 'fn golden(series', '// tolerance fair/energy-balance-2.3: 1e-10\nconst OTHER: f64 = 1e-10;\n\nfn golden(series'), `${FAIR}: marks a tolerance for fair/energy-balance-2.3 outside the tests`);
+fails('a marker in a function that the record does not name', (copy) => copy.replace(FAIR, 'fn deterministic(series', '// tolerance fair/energy-balance-2.3: 1e-10\nconst OTHER: f64 = 1e-10;\n\nfn deterministic(series'), `${FAIR}: marks a tolerance for fair/energy-balance-2.3 outside the tests`);
 fails('a recorded limit without a marker', (copy) => copy.replace('crates/wdm-ebm/tests/golden.rs', '        // tolerance ebm/equilibria: 1e-8\n        assert!(\n            transport', '        assert!(\n            transport'), 'ebm/latitude-ebm.comparisons.equilibria.tolerances: test "equilibria_match_climlab" in crates/wdm-ebm/tests/golden.rs has a limit of 1e-8 without a marker');
 fails('a test said to hold all tolerances that holds one', (copy) => copy.json('validation/fair/validation.json', (r) => delete comparison(r, 'fair-2.2').tests[1].tolerances), 'fair/fair.comparisons.fair-2.2.tolerances: the record says 1e-10, 0.00005, but the script');
 fails('a tolerance that no test holds', (copy) => copy.json('validation/fair/validation.json', (r) => comparison(r, 'fair-2.2').tests.shift()), 'fair/fair.comparisons.fair-2.2.tolerances: no test holds 1e-10');

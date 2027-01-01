@@ -12,7 +12,20 @@
     "validation/fair/golden/fair-2.3/index.json": "4674721fb1bec324defed2d1389dbc69f85beb0ee83ecc9fa5a9a5e39354a4a6",
     "validation/fair/golden/fair-2.3/libm.bin": "560eafc34a280d9154da569e0d5c268017ac488f7cc8773c25c2c05a8cffc7ac",
     "validation/fair/golden/fair-2.3/snapshots.bin": "52d2342ad8523325622f466c43693d36b248867ec1f49f540a11d95e177855c0",
-    "validation/fair/golden/fair-2.3/stochastic.bin": "819d2978835ed353357b5a05bc3ba27a315aa193e924cfff4a3d5a9981968f1e"
+    "validation/fair/golden/fair-2.3/stochastic.bin": "819d2978835ed353357b5a05bc3ba27a315aa193e924cfff4a3d5a9981968f1e",
+    "validation/fair/golden/rcmip-fair-2.2/deterministic.bin": "6c03dc300282ca184389d7f6e39fc2dfb4ae32f9550f59550be2b2eb27e3ad3d",
+    "validation/fair/golden/rcmip-fair-2.2/index.json": "eddddccb6ac66e14321905aaf90014dd0983795b59a9b0b6c89a05ad0a711ea0",
+    "validation/fair/golden/rcmip-fair-2.2/libm.bin": "560eafc34a280d9154da569e0d5c268017ac488f7cc8773c25c2c05a8cffc7ac",
+    "validation/fair/golden/rcmip-fair-2.3/deterministic.bin": "9b626398d3c1c37e8a6dc327171a4a64c443b0a248d4f246fb9f3d88eeae94a9",
+    "validation/fair/golden/rcmip-fair-2.3/index.json": "11390c27474f7a797ca9b3228612b967a127036b52bdb4713b1f08f764f2576e",
+    "validation/fair/golden/rcmip-fair-2.3/libm.bin": "560eafc34a280d9154da569e0d5c268017ac488f7cc8773c25c2c05a8cffc7ac",
+    "validation/fair/golden/rcmip-fair-2.3/snapshots.bin": "d5795dedcb6c523a920f4bec1dd8c9bad7a7683dee40230d291f95d41e40cf25",
+    "validation/fair/rcmip/emissions_esm-bell-1000PgC.csv": "60f7844034e27abd0fc1482b2cf9430fd86cf79b118f796766e7d0e5d8b083b1",
+    "validation/fair/rcmip/emissions_esm-pi-CO2pulse.csv": "9e2a1ee136263820dd7f8d5efd062a98d7054d474c838811f7ce0898d90e098f",
+    "validation/fair/rcmip/emissions_esm-pi-cdr-pulse.csv": "f9aa08b74b2f586ac01b4c79cd992171c8e51aed93ef992ebdb14c81ab800e28",
+    "validation/fair/rcmip/emissions_esm-rcp85-allGHG.csv": "9b08d9ed3d7ea3eb9f7e4e612a1f9bae9cf0f8fa5db738825eca3e6c3d537320",
+    "validation/fair/rcmip/emissions_esm-ssp370-lowNTCF-gidden-allGHG.csv": "7fe2fb51d5d7cc7b0ab9ea71803b28d79723101016cdd013ce4b0ed54f792984",
+    "validation/fair/rcmip/manifest.json": "ed727b3bda673ecc7efa8ece9b8100791fb890b47657f55b395eadbea207b6fd"
   },
   "rebuild": {
     "commands": [
@@ -20,8 +33,12 @@
       "uv pip install --python .venv-2.2.5/bin/python -r validation/fair/requirements-fair-2.2.5.txt",
       "uv venv --python 3.13 .venv-2.3.0",
       "uv pip install --python .venv-2.3.0/bin/python -r validation/fair/requirements-fair-2.3.0.txt",
+      ".venv-2.2.5/bin/python validation/fair/fetch_sources.py",
+      ".venv-2.3.0/bin/python validation/fair/rcmip_inputs.py",
       ".venv-2.2.5/bin/python validation/fair/make_golden.py",
-      ".venv-2.3.0/bin/python validation/fair/make_golden.py"
+      ".venv-2.2.5/bin/python validation/fair/make_golden.py --rcmip",
+      ".venv-2.3.0/bin/python validation/fair/make_golden.py",
+      ".venv-2.3.0/bin/python validation/fair/make_golden.py --rcmip"
     ],
     "script": "validation/fair/make_golden.py"
   },
@@ -295,6 +312,167 @@
           ]
         },
         {
+          "id": "rcmip-2.3",
+          "compares": "3 members x the emissions of 5 RCMIP v5.1.0 experiments, every year of each. Three of them use RCMIP's emission rows only and are not the protocol's experiments: a test of the port, not of the climate. Compared are temperature of three layers, total forcing, CO2, CH4 and N2O concentration, ocean heat content, energy imbalance and airborne fraction of CO2. The script compares the WebAssembly module, for all of these but the airborne fraction",
+          "reference": {
+            "kind": "software",
+            "name": "fair",
+            "version": "2.3.0",
+            "url": "https://pypi.org/project/fair/",
+            "licence": "Apache-2.0"
+          },
+          "tolerances": [
+            {
+              "value": 1e-10,
+              "measure": "relative error |a - b| / max(|a|, |b|) of every value",
+              "why": "Exit criterion of docs/PLAN.md section 8, phase 0. On Linux with glibc the port gives the same bits. Where exp() is not glibc's, series that cross zero are held to it relative to their largest value."
+            }
+          ],
+          "golden": [
+            "validation/fair/golden/rcmip-fair-2.3/deterministic.bin",
+            "validation/fair/golden/rcmip-fair-2.3/index.json",
+            "validation/fair/golden/rcmip-fair-2.3/libm.bin",
+            "validation/fair/rcmip/emissions_esm-bell-1000PgC.csv",
+            "validation/fair/rcmip/emissions_esm-pi-CO2pulse.csv",
+            "validation/fair/rcmip/emissions_esm-pi-cdr-pulse.csv",
+            "validation/fair/rcmip/emissions_esm-rcp85-allGHG.csv",
+            "validation/fair/rcmip/emissions_esm-ssp370-lowNTCF-gidden-allGHG.csv",
+            "validation/fair/rcmip/manifest.json"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-fair/tests/rcmip.rs",
+              "name": "rcmip_experiments_match_fair_2_3"
+            },
+            {
+              "file": "crates/wdm-fair/js/bench.mjs",
+              "command": "node crates/wdm-fair/js/bench.mjs --check"
+            }
+          ]
+        },
+        {
+          "id": "rcmip-2.2",
+          "compares": "The same with FaIR 2.2",
+          "reference": {
+            "kind": "software",
+            "name": "fair",
+            "version": "2.2.5",
+            "url": "https://pypi.org/project/fair/",
+            "licence": "Apache-2.0"
+          },
+          "tolerances": [
+            {
+              "value": 1e-10,
+              "measure": "relative error |a - b| / max(|a|, |b|) of every value",
+              "why": "Exit criterion of docs/PLAN.md section 8, phase 0. On Linux with glibc the port gives the same bits. Where exp() is not glibc's, series that cross zero are held to it relative to their largest value."
+            },
+            {
+              "value": 5e-05,
+              "measure": "relative error of every value, only where exp() is not the one the reference was made with, as in WebAssembly. Total forcing and energy imbalance, which cross zero, relative to their largest value",
+              "why": "FaIR 2.2 computes 1 - exp(-x) with x near 1e-9, which amplifies the last bit. This is about ten times the difference FaIR 2.2.5 shows against itself."
+            }
+          ],
+          "golden": [
+            "validation/fair/golden/rcmip-fair-2.2/deterministic.bin",
+            "validation/fair/golden/rcmip-fair-2.2/index.json",
+            "validation/fair/golden/rcmip-fair-2.2/libm.bin",
+            "validation/fair/rcmip/emissions_esm-bell-1000PgC.csv",
+            "validation/fair/rcmip/emissions_esm-pi-CO2pulse.csv",
+            "validation/fair/rcmip/emissions_esm-pi-cdr-pulse.csv",
+            "validation/fair/rcmip/emissions_esm-rcp85-allGHG.csv",
+            "validation/fair/rcmip/emissions_esm-ssp370-lowNTCF-gidden-allGHG.csv",
+            "validation/fair/rcmip/manifest.json"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-fair/tests/rcmip.rs",
+              "name": "rcmip_experiments_match_fair_2_2"
+            },
+            {
+              "file": "crates/wdm-fair/js/bench.mjs",
+              "command": "node crates/wdm-fair/js/bench.mjs --check",
+              "tolerances": [
+                5e-05
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rcmip-every-species",
+          "compares": "Forcing and concentration of all 61 species for 3 members x 5 RCMIP experiments x 6 to 10 years. The script holds one species, CH2Cl2, to the same limit relative to its range",
+          "reference": {
+            "kind": "software",
+            "name": "fair",
+            "version": "2.3.0",
+            "url": "https://pypi.org/project/fair/",
+            "licence": "Apache-2.0"
+          },
+          "tolerances": [
+            {
+              "value": 1e-10,
+              "measure": "relative error |a - b| / max(|a|, |b|) of every value",
+              "why": "Exit criterion of docs/PLAN.md section 8, phase 0. On Linux with glibc the port gives the same bits. Where exp() is not glibc's, series that cross zero are held to it relative to their largest value."
+            }
+          ],
+          "golden": [
+            "validation/fair/golden/rcmip-fair-2.3/snapshots.bin",
+            "validation/fair/golden/rcmip-fair-2.3/index.json",
+            "validation/fair/rcmip/emissions_esm-bell-1000PgC.csv",
+            "validation/fair/rcmip/emissions_esm-pi-CO2pulse.csv",
+            "validation/fair/rcmip/emissions_esm-pi-cdr-pulse.csv",
+            "validation/fair/rcmip/emissions_esm-rcp85-allGHG.csv",
+            "validation/fair/rcmip/emissions_esm-ssp370-lowNTCF-gidden-allGHG.csv",
+            "validation/fair/rcmip/manifest.json"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-fair/tests/rcmip.rs",
+              "name": "every_species_matches_fair_2_3_on_rcmip_experiments"
+            },
+            {
+              "file": "crates/wdm-fair/js/bench.mjs",
+              "command": "node crates/wdm-fair/js/bench.mjs --check"
+            }
+          ]
+        },
+        {
+          "id": "rcmip-lost-methane",
+          "compares": "The first year in which methane has no value, for two members in two RCMIP experiments whose warming drives its lifetime below zero, against years written in the test",
+          "reference": {
+            "kind": "software",
+            "name": "fair",
+            "version": "2.3.0",
+            "url": "https://pypi.org/project/fair/",
+            "licence": "Apache-2.0"
+          },
+          "tolerances": [
+            {
+              "value": 0,
+              "measure": "equality of the year",
+              "why": "Both return NaN from the same year on."
+            }
+          ],
+          "golden": [
+            "validation/fair/rcmip/emissions_esm-bell-1000PgC.csv",
+            "validation/fair/rcmip/emissions_esm-pi-CO2pulse.csv",
+            "validation/fair/rcmip/emissions_esm-pi-cdr-pulse.csv",
+            "validation/fair/rcmip/emissions_esm-rcp85-allGHG.csv",
+            "validation/fair/rcmip/emissions_esm-ssp370-lowNTCF-gidden-allGHG.csv",
+            "validation/fair/rcmip/manifest.json"
+          ],
+          "values": [
+            1949,
+            2013,
+            2016
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-fair/tests/rcmip.rs",
+              "name": "members_that_lose_their_methane_lifetime_are_reported"
+            }
+          ]
+        },
+        {
           "id": "out-of-domain",
           "compares": "Temperature in 2100 of member 420 with emissions edited far below zero, against numbers written in the test",
           "reference": {
@@ -374,7 +552,7 @@
         },
         {
           "id": "full-ensemble",
-          "compares": "All 841 members x 8 scenarios x 551 years, and the percentiles of warming. The script compares the WebAssembly module, without the percentiles",
+          "compares": "All 841 members x 8 scenarios x 551 years, and the percentiles of warming; or x 5 RCMIP experiments, without the percentiles. The script compares the WebAssembly module, without the percentiles",
           "reference": {
             "kind": "software",
             "name": "fair",
@@ -402,7 +580,7 @@
               "command": "node crates/wdm-fair/js/bench.mjs --full validation/fair/full-2.3.0"
             }
           ],
-          "by_hand": "The reference output is 300 MB per FaIR version and not committed. validation/fair/README.md says how to make it, for 2.2.5 too."
+          "by_hand": "The reference output is 300 MB per FaIR version, 120 MB for the RCMIP experiments, and not committed. validation/fair/README.md says how to make it, for 2.2.5 too."
         }
       ]
     }
