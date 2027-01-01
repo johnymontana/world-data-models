@@ -1,0 +1,112 @@
+{
+  "data": [
+    {
+      "id": "10.18160/gcp-2026",
+      "attributes": {
+        "doi": "10.18160/gcp-2026",
+        "titles": [
+          {
+            "title": "Supplemental data of Global Carbon Budget 2026"
+          }
+        ],
+        "version": "1.1",
+        "registered": "2026-11-09T22:09:56Z",
+        "rightsList": [
+          {
+            "rightsIdentifier": "cc-by-4.0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "10.18160/gcp-2025",
+      "attributes": {
+        "doi": "10.18160/gcp-2025",
+        "titles": [
+          {
+            "title": "Supplemental data of Global Carbon Budget 2025"
+          }
+        ],
+        "version": "1.1",
+        "registered": "2025-11-07T12:41:51Z",
+        "rightsList": [
+          {
+            "rightsIdentifier": "cc-by-4.0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "10.18160/m567-fkfc",
+      "attributes": {
+        "doi": "10.18160/m567-fkfc",
+        "titles": [
+          {
+            "title": "Supplemental data of Global Carbon Budget 2025"
+          }
+        ],
+        "version": "1.0",
+        "registered": "2025-11-07T10:31:18Z",
+        "rightsList": [
+          {
+            "rightsIdentifier": "cc-by-4.0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "10.18160/gcp-2024",
+      "attributes": {
+        "doi": "10.18160/gcp-2024",
+        "titles": [
+          {
+            "title": "Supplemental data of Global Carbon Budget 2024"
+          }
+        ],
+        "version": "1.0",
+        "registered": "2024-11-13T06:54:07Z",
+        "rightsList": [
+          {
+            "rightsIdentifier": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "10.18160/gcp-2023",
+      "attributes": {
+        "doi": "10.18160/gcp-2023",
+        "titles": [
+          {
+            "title": "Supplemental data of Global Carbon Budget 2023"
+          }
+        ],
+        "version": "1.1",
+        "registered": "2023-11-26T14:10:55Z",
+        "rightsList": [
+          {
+            "rightsIdentifier": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "10.18160/gcp-2017",
+      "attributes": {
+        "doi": "10.18160/gcp-2017",
+        "titles": [
+          {
+            "title": "Supplemental data of Global Carbon Budget 2017"
+          }
+        ],
+        "version": null,
+        "registered": "2017-11-01T14:55:06Z",
+        "rightsList": [
+          {
+            "rightsIdentifier": null
+          }
+        ]
+      }
+    }
+  ]
+}

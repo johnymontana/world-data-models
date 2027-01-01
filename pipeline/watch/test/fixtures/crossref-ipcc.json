@@ -1,0 +1,1077 @@
+{
+  "message": {
+    "total-results": 43,
+    "items": [
+      {
+        "DOI": "10.59327/wmo/rgb/2026",
+        "type": "report",
+        "title": [
+          "Guidelines for RGB Composite Recipes from Geostationary Meteorological Imagers"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              11,
+              7
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-11-04T15:56:54Z",
+          "date-parts": [
+            [
+              2026,
+              11,
+              4
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/ipcc/ar7-9789291691715",
+        "type": "report",
+        "title": [
+          "IPCC Expert Meeting on the IPCC Atlases"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              9,
+              28
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-09-21T14:59:38Z",
+          "date-parts": [
+            [
+              2026,
+              9,
+              21
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/ipcc/ar7-9789291691685",
+        "type": "report",
+        "title": [
+          "Intergovernmental Panel on Climate Change Workshop on Methods of Assessment"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              9,
+              14
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-09-07T14:09:40Z",
+          "date-parts": [
+            [
+              2026,
+              9,
+              7
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/water/2025",
+        "type": "report",
+        "title": [
+          "State of Global Water Resources 2025"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              9,
+              17
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-08-28T12:19:52Z",
+          "date-parts": [
+            [
+              2026,
+              8,
+              28
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/esdp/ski/2",
+        "type": "report",
+        "title": [
+          "Weather and Climate Services for Ski Resorts. Full Report on Weather and Climate Services for Cryosphere Management and Tourism"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              8,
+              25
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-08-24T15:31:25Z",
+          "date-parts": [
+            [
+              2026,
+              8,
+              24
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/esdp/ski/1",
+        "type": "report",
+        "title": [
+          "Weather and Climate Services for Ski Resorts. A Practical Guide to Weather and Climate Services for Cryosphere Management and Tourism"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              8,
+              25
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-08-24T15:26:46Z",
+          "date-parts": [
+            [
+              2026,
+              8,
+              24
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/s/cri/soc/arab/ar",
+        "type": "report",
+        "title": [
+          "حالة المناخ في المنطقة العربية 2024"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              9,
+              1
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-08-24T13:51:51Z",
+          "date-parts": [
+            [
+              2026,
+              8,
+              24
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/ipcc/ar7-9789291691708",
+        "type": "report",
+        "title": [
+          "IPCC Expert Meeting on Gender, Diversity, Equity and Inclusivity"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              8,
+              28
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-08-21T09:16:15Z",
+          "date-parts": [
+            [
+              2026,
+              8,
+              21
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/s/cri/soc/arab",
+        "type": "report",
+        "title": [
+          "State of the Climate in the Arab Region 2024"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              8,
+              7
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-08-04T06:34:36Z",
+          "date-parts": [
+            [
+              2026,
+              8,
+              4
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/ipcc/ar7-9789291691692",
+        "type": "report",
+        "title": [
+          "Meeting Report of the IPCC Expert Meeting on the Methodologies, Metrics and Indicators for Assessing Climate Change Impacts and Adaptation"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              7,
+              29
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-07-23T14:00:21Z",
+          "date-parts": [
+            [
+              2026,
+              7,
+              23
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/s/cri/soc1",
+        "type": "report",
+        "title": [
+          "State of the Global Climate 2025"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              3,
+              23
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-07-06T11:07:56Z",
+          "date-parts": [
+            [
+              2026,
+              7,
+              6
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/s/cri/soc/4/swp/fr",
+        "type": "report",
+        "title": [
+          "État du climat dans le Pacifique Sud-Ouest 2025"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              7,
+              7
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-06-24T10:14:57Z",
+          "date-parts": [
+            [
+              2026,
+              6,
+              24
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/s/cri/soc/4/swp",
+        "type": "report",
+        "title": [
+          "State of the climate in the South-West Pacific 2025"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              7,
+              7
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-06-24T07:31:53Z",
+          "date-parts": [
+            [
+              2026,
+              6,
+              24
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/s/cri/soc/1/zh",
+        "type": "report",
+        "title": [
+          "2025年全球气候状况"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              6,
+              15
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-06-11T08:15:31Z",
+          "date-parts": [
+            [
+              2026,
+              6,
+              11
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/s/cri/soc/3/asia/ru",
+        "type": "report",
+        "title": [
+          "Состояние климата в Азии в 2025 году"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              6,
+              15
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-06-10T13:17:02Z",
+          "date-parts": [
+            [
+              2026,
+              6,
+              10
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/s/cri/soc/3/asia/zh",
+        "type": "report",
+        "title": [
+          "亚洲气候状况2025"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              6,
+              15
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-06-10T13:14:49Z",
+          "date-parts": [
+            [
+              2026,
+              6,
+              10
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/s/cri/soc/3/asia/ar",
+        "type": "report",
+        "title": [
+          "حالة المناخ في آسيا 2025"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              6,
+              15
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-06-10T13:11:26Z",
+          "date-parts": [
+            [
+              2026,
+              6,
+              10
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/s/cri/soc/3/asia",
+        "type": "report",
+        "title": [
+          "State of the Climate in Asia 2025"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              6,
+              15
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-06-10T13:08:01Z",
+          "date-parts": [
+            [
+              2026,
+              6,
+              10
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/wcrp/ipcc/hietp",
+        "type": "report",
+        "title": [
+          "Proceedings from WCRP-IPCC Co-Sponsored workshop on Earth System High Impact Events, Tipping Points and Their Consequences"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              6,
+              15
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-06-04T13:16:21Z",
+          "date-parts": [
+            [
+              2026,
+              6,
+              4
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/ipcc/ar7-9789291691678",
+        "type": "report",
+        "title": [
+          "Intergovernmental Panel on Climate Change Workshop on Engaging Diverse Knowledge Systems"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              6,
+              11
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-06-04T07:36:04Z",
+          "date-parts": [
+            [
+              2026,
+              6,
+              4
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/s/cri/soc/3/afr/ar",
+        "type": "report",
+        "title": [
+          "حالة المناخ في أفريقيا 2025"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              6,
+              18
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-06-02T13:08:12Z",
+          "date-parts": [
+            [
+              2026,
+              6,
+              2
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/s/cri/soc/3/afr/fr",
+        "type": "report",
+        "title": [
+          "État du climat en Afrique 2025"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              6,
+              18
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-05-21T12:55:58Z",
+          "date-parts": [
+            [
+              2026,
+              5,
+              21
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/s/cri/soc/3/afr",
+        "type": "report",
+        "title": [
+          "State of the Climate in Africa 2025"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              6,
+              18
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-05-21T07:42:48Z",
+          "date-parts": [
+            [
+              2026,
+              5,
+              21
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/s/cri/soc/2/lac/es",
+        "type": "report",
+        "title": [
+          "Estado del clima en América Latina y el Caribe 2025"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              5,
+              13
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-05-08T12:40:17Z",
+          "date-parts": [
+            [
+              2026,
+              5,
+              8
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/s/cri/soc/1/es",
+        "type": "report",
+        "title": [
+          "Estado del clima mundial 2025"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              5,
+              13
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-05-08T12:32:20Z",
+          "date-parts": [
+            [
+              2026,
+              5,
+              8
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/s/cri/soc/2/lac",
+        "type": "report",
+        "title": [
+          "State of the Climate in Latin America and the Caribbean 2025"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              5,
+              18
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-04-21T14:28:18Z",
+          "date-parts": [
+            [
+              2026,
+              4,
+              21
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/esdp/sog/cry",
+        "type": "report",
+        "title": [
+          "Statement of Guidance for Earth System Application Category - Cryospheric Applications"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              4,
+              15
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-03-19T09:53:03Z",
+          "date-parts": [
+            [
+              2026,
+              3,
+              19
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/esdp/sog/atm",
+        "type": "report",
+        "title": [
+          "Statement of Guidance for Earth System Application Category - Atmospheric Applications"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              4,
+              15
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-03-19T09:45:10Z",
+          "date-parts": [
+            [
+              2026,
+              3,
+              19
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/esdp/sog/oce",
+        "type": "report",
+        "title": [
+          "Statement of Guidance for Earth System Application Category - Oceanic Applications"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              4,
+              15
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-03-19T09:35:38Z",
+          "date-parts": [
+            [
+              2026,
+              3,
+              19
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/s/cri/soc/1",
+        "type": "report",
+        "title": [
+          "State of the Global Climate 2025"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              3,
+              23
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-03-17T14:46:37Z",
+          "date-parts": [
+            [
+              2026,
+              3,
+              17
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/gcw/2",
+        "type": "report",
+        "title": [
+          "The role of the World Meteorological Organization related to Antarctica and the consequences of sea level  rise on low-lying countries (PHORS report)"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              10,
+              14
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2025-10-14T09:41:42Z",
+          "date-parts": [
+            [
+              2025,
+              10,
+              14
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/water/2024",
+        "type": "report",
+        "title": [
+          "State of Global Water Resources 2024"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              9,
+              18
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2025-09-16T14:34:03Z",
+          "date-parts": [
+            [
+              2025,
+              9,
+              16
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/gaw/314",
+        "type": "report",
+        "title": [
+          "IG3IS Urban Greenhouse Gas Emission Observation and Monitoring Good Research Practice Guidelines: Extended Technical Discussions (GAW Report No. 314)"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              9,
+              15
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2025-09-01T10:28:06Z",
+          "date-parts": [
+            [
+              2025,
+              9,
+              1
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/cdms/1131",
+        "type": "report",
+        "title": [
+          "Climate Data Management System (CDMS) Specifications (WMO-No. 1131)"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2024
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2025-05-22T09:19:21Z",
+          "date-parts": [
+            [
+              2025,
+              5,
+              22
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/cimo/3",
+        "type": "report",
+        "title": [
+          "Guide to Instruments and Methods of Observation (WMO-No. 8), Volume V – Quality Assurance and Management of Observing Systems"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2024
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2025-05-15T06:52:21Z",
+          "date-parts": [
+            [
+              2025,
+              5,
+              15
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/cimo/2",
+        "type": "report",
+        "title": [
+          "Guide to Instruments and Methods of Observation (WMO-No. 8), Volume II – Measurement of Cryospheric Variables"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2024
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2025-05-15T06:46:22Z",
+          "date-parts": [
+            [
+              2025,
+              5,
+              15
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/cimo/1",
+        "type": "report",
+        "title": [
+          "Guide to Instruments and Methods of Observation (WMO-No. 8), Volume I – Measurement of Meteorological Variables"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2024
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2025-05-15T02:39:39Z",
+          "date-parts": [
+            [
+              2025,
+              5,
+              15
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/wmo/gcw/1",
+        "type": "report",
+        "title": [
+          "Status of the Monitoring of the Cryosphere  in Central Asia (2024) Afghanistan, Tajikistan, Kyrgyzstan, Uzbekistan and Kazakhstan"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2025-05-02T13:07:13Z",
+          "date-parts": [
+            [
+              2025,
+              5,
+              2
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/ipcc/ar6-9789291691647.002",
+        "type": "report-component",
+        "title": [
+          "IPCC, 2023: Annex I: Glossary [Reisinger, A., D. Cammarano, A. Fischlin, J.S. Fuglestvedt, G.  Hansen, Y. Jung, C. Ludden, V. Masson-Delmotte, R. Matthews, J.B.K Mintenbeck, D.J. Orendain, A. Pirani, E. Poloczanska, and J. Romero (eds.)]. In: Climate Change 2023: Synthesis Report. Contribution of Working Groups I, II and III to the  Sixth Assessment Report of the Intergovernmental Panel on Climate Change [Core Writing Team, H. Lee and J. Romero (eds.)]. IPCC, Geneva, Switzerland"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2023,
+              7,
+              25
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2023-07-21T18:05:49Z",
+          "date-parts": [
+            [
+              2023,
+              7,
+              21
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.59327/ipcc/ar6-9789291691647.001",
+        "type": "report-component",
+        "title": [
+          "IPCC, 2023: Climate Change 2023: Synthesis Report, Summary for Policymakers. Contribution of Working Groups I, II and III to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change [Core Writing Team, H. Lee and J. Romero (eds.)]. IPCC, Geneva, Switzerland."
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2023,
+              7,
+              25
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2023-07-21T14:05:49Z",
+          "date-parts": [
+            [
+              2023,
+              7,
+              21
+            ]
+          ]
+        },
+        "license": []
+      }
+    ]
+  }
+}

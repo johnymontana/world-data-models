@@ -1,0 +1,894 @@
+{
+ "message": {
+  "items": [
+   {
+    "DOI": "10.1016/b978-0-443-27331-5.00003-1",
+    "title": [
+     "Climate sensitivity and feedback mechanisms"
+    ],
+    "type": "book-chapter",
+    "published": {
+     "date-parts": [
+      [
+       2027
+      ]
+     ]
+    },
+    "container-title": [
+     "Global Physical Climatology"
+    ],
+    "author": [
+     {
+      "given": "Dennis L.",
+      "family": "Hartmann"
+     }
+    ],
+    "license": [
+     {
+      "start": {
+       "date-parts": [
+        [
+         2027,
+         1,
+         1
+        ]
+       ],
+       "date-time": "2027-01-01T00:00:00Z",
+       "timestamp": 1798761600000
+      },
+      "content-version": "tdm",
+      "delay-in-days": 0,
+      "URL": "https://www.elsevier.com/tdm/userlicense/1.0/"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2027,
+         1,
+         1
+        ]
+       ],
+       "date-time": "2027-01-01T00:00:00Z",
+       "timestamp": 1798761600000
+      },
+      "content-version": "tdm",
+      "delay-in-days": 0,
+      "URL": "https://www.elsevier.com/legal/tdmrep-license"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2027,
+         1,
+         1
+        ]
+       ],
+       "date-time": "2027-01-01T00:00:00Z",
+       "timestamp": 1798761600000
+      },
+      "content-version": "stm-asf",
+      "delay-in-days": 0,
+      "URL": "https://doi.org/10.15223/policy-017"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2027,
+         1,
+         1
+        ]
+       ],
+       "date-time": "2027-01-01T00:00:00Z",
+       "timestamp": 1798761600000
+      },
+      "content-version": "stm-asf",
+      "delay-in-days": 0,
+      "URL": "https://doi.org/10.15223/policy-037"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2027,
+         1,
+         1
+        ]
+       ],
+       "date-time": "2027-01-01T00:00:00Z",
+       "timestamp": 1798761600000
+      },
+      "content-version": "stm-asf",
+      "delay-in-days": 0,
+      "URL": "https://doi.org/10.15223/policy-012"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2027,
+         1,
+         1
+        ]
+       ],
+       "date-time": "2027-01-01T00:00:00Z",
+       "timestamp": 1798761600000
+      },
+      "content-version": "stm-asf",
+      "delay-in-days": 0,
+      "URL": "https://doi.org/10.15223/policy-029"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2027,
+         1,
+         1
+        ]
+       ],
+       "date-time": "2027-01-01T00:00:00Z",
+       "timestamp": 1798761600000
+      },
+      "content-version": "stm-asf",
+      "delay-in-days": 0,
+      "URL": "https://doi.org/10.15223/policy-004"
+     }
+    ],
+    "publisher": "Elsevier"
+   },
+   {
+    "DOI": "10.1515/9783111680521-007",
+    "title": [
+     "Managing Uncertainty: Storylines and the Treatment of Equilibrium Climate Sensitivity in AR6"
+    ],
+    "type": "book-chapter",
+    "published": {
+     "date-parts": [
+      [
+       2026,
+       12,
+       1
+      ]
+     ]
+    },
+    "container-title": [
+     "Climate Change and Studies of the Future"
+    ],
+    "author": [
+     {
+      "given": "Mathias",
+      "family": "Frisch"
+     }
+    ],
+    "publisher": "De Gruyter"
+   },
+   {
+    "publisher": "Elsevier BV",
+    "license": [
+     {
+      "start": {
+       "date-parts": [
+        [
+         2026,
+         12,
+         1
+        ]
+       ],
+       "date-time": "2026-12-01T00:00:00Z",
+       "timestamp": 1796083200000
+      },
+      "content-version": "tdm",
+      "delay-in-days": 0,
+      "URL": "https://www.elsevier.com/tdm/userlicense/1.0/"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2026,
+         12,
+         1
+        ]
+       ],
+       "date-time": "2026-12-01T00:00:00Z",
+       "timestamp": 1796083200000
+      },
+      "content-version": "tdm",
+      "delay-in-days": 0,
+      "URL": "https://www.elsevier.com/legal/tdmrep-license"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2026,
+         11,
+         23
+        ]
+       ],
+       "date-time": "2026-11-23T00:00:00Z",
+       "timestamp": 1795392000000
+      },
+      "content-version": "vor",
+      "delay-in-days": 0,
+      "URL": "http://creativecommons.org/licenses/by-nc/4.0/"
+     }
+    ],
+    "DOI": "10.1016/j.wace.2026.100979",
+    "type": "journal-article",
+    "title": [
+     "AI forecasts of extreme precipitation over complex terrain: Precipitation behavior, response to environmental conditions, and process sensitivity"
+    ],
+    "author": [
+     {
+      "given": "Linyun",
+      "family": "Yang"
+     },
+     {
+      "given": "Haoming",
+      "family": "Chen"
+     }
+    ],
+    "container-title": [
+     "Weather and Climate Extremes"
+    ],
+    "ISSN": [
+     "2212-0947"
+    ],
+    "published": {
+     "date-parts": [
+      [
+       2026,
+       12
+      ]
+     ]
+    }
+   },
+   {
+    "publisher": "American Physical Society (APS)",
+    "license": [
+     {
+      "start": {
+       "date-parts": [
+        [
+         2026,
+         12,
+         17
+        ]
+       ],
+       "date-time": "2026-12-17T00:00:00Z",
+       "timestamp": 1797465600000
+      },
+      "content-version": "am",
+      "delay-in-days": 0,
+      "URL": "https://link.aps.org/licenses/aps-default-license"
+     }
+    ],
+    "DOI": "10.1103/nz6w-ysd5",
+    "type": "journal-article",
+    "title": [
+     "Finite-response complementarity in fluctuation constraints on climate sensitivity"
+    ],
+    "author": [
+     {
+      "given": "Zaibo",
+      "family": "Zhao"
+     },
+     {
+      "given": "Yongwen",
+      "family": "Zhang"
+     }
+    ],
+    "container-title": [
+     "Physical Review Research"
+    ],
+    "ISSN": [
+     "2643-1564"
+    ],
+    "published": {
+     "date-parts": [
+      [
+       2026,
+       12,
+       17
+      ]
+     ]
+    }
+   },
+   {
+    "publisher": "Springer Science and Business Media LLC",
+    "license": [
+     {
+      "start": {
+       "date-parts": [
+        [
+         2026,
+         12,
+         10
+        ]
+       ],
+       "date-time": "2026-12-10T00:00:00Z",
+       "timestamp": 1796860800000
+      },
+      "content-version": "tdm",
+      "delay-in-days": 0,
+      "URL": "https://www.springernature.com/gp/researchers/text-and-data-mining"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2026,
+         12,
+         10
+        ]
+       ],
+       "date-time": "2026-12-10T00:00:00Z",
+       "timestamp": 1796860800000
+      },
+      "content-version": "vor",
+      "delay-in-days": 0,
+      "URL": "https://www.springernature.com/gp/researchers/text-and-data-mining"
+     }
+    ],
+    "DOI": "10.1007/s00382-026-08486-5",
+    "type": "journal-article",
+    "title": [
+     "Earth system model ARTS-ESM-L: climate sensitivity, present-day climatology and historical climate changes"
+    ],
+    "author": [
+     {
+      "given": "Evgeny",
+      "family": "Volodin"
+     },
+     {
+      "given": "Alexey",
+      "family": "Chernenkov"
+     }
+    ],
+    "container-title": [
+     "Climate Dynamics"
+    ],
+    "ISSN": [
+     "0930-7575",
+     "1432-0894"
+    ],
+    "published": {
+     "date-parts": [
+      [
+       2026,
+       12,
+       10
+      ]
+     ]
+    }
+   },
+   {
+    "publisher": "Elsevier BV",
+    "license": [
+     {
+      "start": {
+       "date-parts": [
+        [
+         2026,
+         12,
+         1
+        ]
+       ],
+       "date-time": "2026-12-01T00:00:00Z",
+       "timestamp": 1796083200000
+      },
+      "content-version": "tdm",
+      "delay-in-days": 0,
+      "URL": "https://www.elsevier.com/tdm/userlicense/1.0/"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2026,
+         12,
+         1
+        ]
+       ],
+       "date-time": "2026-12-01T00:00:00Z",
+       "timestamp": 1796083200000
+      },
+      "content-version": "tdm",
+      "delay-in-days": 0,
+      "URL": "https://www.elsevier.com/legal/tdmrep-license"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2026,
+         11,
+         12
+        ]
+       ],
+       "date-time": "2026-11-12T00:00:00Z",
+       "timestamp": 1794441600000
+      },
+      "content-version": "vor",
+      "delay-in-days": 0,
+      "URL": "http://creativecommons.org/licenses/by/4.0/"
+     }
+    ],
+    "DOI": "10.1016/j.cliser.2026.100765",
+    "type": "journal-article",
+    "title": [
+     "Public agricultural R&amp;D, government effectiveness, and the weather sensitivity of agricultural productivity in agrarian Asia"
+    ],
+    "author": [
+     {
+      "given": "Amar",
+      "family": "Razzaq"
+     },
+     {
+      "given": "Dan",
+      "family": "Yu"
+     }
+    ],
+    "container-title": [
+     "Climate Services"
+    ],
+    "ISSN": [
+     "2405-8807"
+    ],
+    "published": {
+     "date-parts": [
+      [
+       2026,
+       12
+      ]
+     ]
+    }
+   },
+   {
+    "DOI": "10.5194/egusphere-2026-7171",
+    "title": [
+     "Sensitivity analysis of the ice sheet build-up rate during the Last Glacial Inception by a coupled ice sheet–climate model"
+    ],
+    "type": "posted-content",
+    "published": {
+     "date-parts": [
+      [
+       2026,
+       11,
+       27
+      ]
+     ]
+    },
+    "author": [
+     {
+      "given": "Thi-Khanh-Dieu",
+      "family": "Hoang"
+     },
+     {
+      "given": "Aurélien",
+      "family": "Quiquet"
+     }
+    ],
+    "license": [
+     {
+      "start": {
+       "date-parts": [
+        [
+         2026,
+         11,
+         27
+        ]
+       ],
+       "date-time": "2026-11-27T00:00:00Z",
+       "timestamp": 1795737600000
+      },
+      "content-version": "vor",
+      "delay-in-days": 0,
+      "URL": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    ],
+    "publisher": "Copernicus GmbH"
+   },
+   {
+    "publisher": "Elsevier BV",
+    "license": [
+     {
+      "start": {
+       "date-parts": [
+        [
+         2026,
+         12,
+         1
+        ]
+       ],
+       "date-time": "2026-12-01T00:00:00Z",
+       "timestamp": 1796083200000
+      },
+      "content-version": "tdm",
+      "delay-in-days": 0,
+      "URL": "https://www.elsevier.com/tdm/userlicense/1.0/"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2026,
+         12,
+         1
+        ]
+       ],
+       "date-time": "2026-12-01T00:00:00Z",
+       "timestamp": 1796083200000
+      },
+      "content-version": "tdm",
+      "delay-in-days": 0,
+      "URL": "https://www.elsevier.com/legal/tdmrep-license"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2026,
+         12,
+         24
+        ]
+       ],
+       "date-time": "2026-12-24T00:00:00Z",
+       "timestamp": 1798070400000
+      },
+      "content-version": "vor",
+      "delay-in-days": 23,
+      "URL": "http://creativecommons.org/licenses/by-nc-nd/4.0/"
+     }
+    ],
+    "DOI": "10.1016/j.accre.2026.12.011",
+    "type": "journal-article",
+    "title": [
+     "Sensitivity of soil moisture–air Temperature coupling to model horizontal resolution"
+    ],
+    "author": [
+     {
+      "given": "Kai-Wen",
+      "family": "QIN"
+     },
+     {
+      "given": "Xiang",
+      "family": "SONG"
+     }
+    ],
+    "container-title": [
+     "Advances in Climate Change Research"
+    ],
+    "ISSN": [
+     "1674-9278"
+    ],
+    "published": {
+     "date-parts": [
+      [
+       2026,
+       12
+      ]
+     ]
+    }
+   },
+   {
+    "publisher": "Elsevier BV",
+    "license": [
+     {
+      "start": {
+       "date-parts": [
+        [
+         2026,
+         12,
+         1
+        ]
+       ],
+       "date-time": "2026-12-01T00:00:00Z",
+       "timestamp": 1796083200000
+      },
+      "content-version": "tdm",
+      "delay-in-days": 0,
+      "URL": "https://www.elsevier.com/tdm/userlicense/1.0/"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2026,
+         12,
+         1
+        ]
+       ],
+       "date-time": "2026-12-01T00:00:00Z",
+       "timestamp": 1796083200000
+      },
+      "content-version": "tdm",
+      "delay-in-days": 0,
+      "URL": "https://www.elsevier.com/legal/tdmrep-license"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2026,
+         9,
+         28
+        ]
+       ],
+       "date-time": "2026-09-28T00:00:00Z",
+       "timestamp": 1790553600000
+      },
+      "content-version": "vor",
+      "delay-in-days": 0,
+      "URL": "http://creativecommons.org/licenses/by/4.0/"
+     }
+    ],
+    "DOI": "10.1016/j.cliser.2026.100740",
+    "type": "journal-article",
+    "title": [
+     "Sensitivity of municipal heatwave vulnerability assessment to population density: Urban-rural spatial shifts in South Korea"
+    ],
+    "author": [
+     {
+      "given": "Gyeongho",
+      "family": "Lee"
+     },
+     {
+      "given": "Seokbum",
+      "family": "Hong"
+     }
+    ],
+    "container-title": [
+     "Climate Services"
+    ],
+    "ISSN": [
+     "2405-8807"
+    ],
+    "published": {
+     "date-parts": [
+      [
+       2026,
+       12
+      ]
+     ]
+    }
+   },
+   {
+    "DOI": "10.1016/b978-0-443-32928-9.00012-5",
+    "title": [
+     "National and global response to climate change"
+    ],
+    "type": "book-chapter",
+    "published": {
+     "date-parts": [
+      [
+       2027
+      ]
+     ]
+    },
+    "container-title": [
+     "Science, Culture, and Climate"
+    ],
+    "author": [
+     {
+      "given": "Thomas M.",
+      "family": "Rickenbach"
+     }
+    ],
+    "license": [
+     {
+      "start": {
+       "date-parts": [
+        [
+         2027,
+         1,
+         1
+        ]
+       ],
+       "date-time": "2027-01-01T00:00:00Z",
+       "timestamp": 1798761600000
+      },
+      "content-version": "tdm",
+      "delay-in-days": 0,
+      "URL": "https://www.elsevier.com/tdm/userlicense/1.0/"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2027,
+         1,
+         1
+        ]
+       ],
+       "date-time": "2027-01-01T00:00:00Z",
+       "timestamp": 1798761600000
+      },
+      "content-version": "tdm",
+      "delay-in-days": 0,
+      "URL": "https://www.elsevier.com/legal/tdmrep-license"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2027,
+         1,
+         1
+        ]
+       ],
+       "date-time": "2027-01-01T00:00:00Z",
+       "timestamp": 1798761600000
+      },
+      "content-version": "stm-asf",
+      "delay-in-days": 0,
+      "URL": "https://doi.org/10.15223/policy-017"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2027,
+         1,
+         1
+        ]
+       ],
+       "date-time": "2027-01-01T00:00:00Z",
+       "timestamp": 1798761600000
+      },
+      "content-version": "stm-asf",
+      "delay-in-days": 0,
+      "URL": "https://doi.org/10.15223/policy-037"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2027,
+         1,
+         1
+        ]
+       ],
+       "date-time": "2027-01-01T00:00:00Z",
+       "timestamp": 1798761600000
+      },
+      "content-version": "stm-asf",
+      "delay-in-days": 0,
+      "URL": "https://doi.org/10.15223/policy-012"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2027,
+         1,
+         1
+        ]
+       ],
+       "date-time": "2027-01-01T00:00:00Z",
+       "timestamp": 1798761600000
+      },
+      "content-version": "stm-asf",
+      "delay-in-days": 0,
+      "URL": "https://doi.org/10.15223/policy-029"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2027,
+         1,
+         1
+        ]
+       ],
+       "date-time": "2027-01-01T00:00:00Z",
+       "timestamp": 1798761600000
+      },
+      "content-version": "stm-asf",
+      "delay-in-days": 0,
+      "URL": "https://doi.org/10.15223/policy-004"
+     }
+    ],
+    "publisher": "Elsevier"
+   },
+   {
+    "DOI": "10.5194/egusphere-2026-7171-supplement",
+    "title": [
+     "Supplementary material to \"Sensitivity analysis of the ice sheet build-up rate during the Last Glacial Inception by a coupled ice sheet–climate model\""
+    ],
+    "type": "posted-content",
+    "published": {
+     "date-parts": [
+      [
+       2026,
+       11,
+       27
+      ]
+     ]
+    },
+    "author": [
+     {
+      "given": "Thi-Khanh-Dieu",
+      "family": "Hoang"
+     },
+     {
+      "given": "Aurélien",
+      "family": "Quiquet"
+     }
+    ],
+    "publisher": "Copernicus GmbH"
+   },
+   {
+    "publisher": "Springer Science and Business Media LLC",
+    "license": [
+     {
+      "start": {
+       "date-parts": [
+        [
+         2026,
+         12,
+         7
+        ]
+       ],
+       "date-time": "2026-12-07T00:00:00Z",
+       "timestamp": 1796601600000
+      },
+      "content-version": "tdm",
+      "delay-in-days": 0,
+      "URL": "https://creativecommons.org/licenses/by-nc-nd/4.0"
+     },
+     {
+      "start": {
+       "date-parts": [
+        [
+         2026,
+         12,
+         7
+        ]
+       ],
+       "date-time": "2026-12-07T00:00:00Z",
+       "timestamp": 1796601600000
+      },
+      "content-version": "am",
+      "delay-in-days": 0,
+      "URL": "https://creativecommons.org/licenses/by-nc-nd/4.0"
+     }
+    ],
+    "DOI": "10.1038/s41598-026-80580-4",
+    "type": "journal-article",
+    "title": [
+     "Learning as insurance for climate policy under extreme sensitivity tail risk"
+    ],
+    "author": [
+     {
+      "given": "Wonjun",
+      "family": "Chang"
+     },
+     {
+      "given": "Jonghyun",
+      "family": "Yoo"
+     }
+    ],
+    "container-title": [
+     "Scientific Reports"
+    ],
+    "ISSN": [
+     "2045-2322"
+    ],
+    "published": {
+     "date-parts": [
+      [
+       2026,
+       12,
+       7
+      ]
+     ]
+    }
+   }
+  ]
+ }
+}
