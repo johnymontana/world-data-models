@@ -308,7 +308,7 @@ build under Node 22, all 841 members × 8 scenarios × 551 timebounds:
 | CO2, CH4, N2O concentration | 1.8e-15 | 8.7e-16 | 8.4e-9 | 3.3e-9 |
 | ocean heat content change | 9.6e-12 | 1.3e-15 | 2.9e-6 | 1.8e-9 |
 | top-of-atmosphere imbalance | 2.2e-7 | 6.9e-14 | 5.9e-4 | 2.7e-9 |
-| CO2 airborne fraction | 3.1e-15 | 6.9e-16 | 1.2e-8 | 7.3e-9 |
+| CO2 airborne fraction | 3.1e-15 | 7.6e-16 | 1.2e-8 | 8.0e-9 |
 
 The larger relative errors are at values next to zero (forcing in years with
 a large eruption, the energy imbalance when it changes sign), where a
