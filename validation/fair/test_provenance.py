@@ -178,6 +178,14 @@ class ScenarioPack(unittest.TestCase):
             for key, value in lineage.provenance(links, note).items():
                 self.assertEqual(self.files[name].get(key), value, f"{name}: {key}")
 
+    def test_notes_do_not_state_the_withdrawn_licence_rule(self):
+        # Non-commercial data has been allowed, labelled, since 2027-01-01.
+        for ref, up in self.upstreams.items():
+            self.assertNotRegex(up.get("note", ""), r"project (?:does not|never) ", ref)
+        note = self.upstreams["primap-hist"]["note"]
+        self.assertIn("CC BY-NC-SA 4.0", note)
+        self.assertIn("labelled non-commercial", note)
+
     def test_fitted_factors_follow_from_the_emissions_named(self):
         # Scripts 15 and 16 of fair-calibrate. The land-use factor is a fit to the
         # Global Carbon Budget, the snow-albedo one to CEDS plus burning.
