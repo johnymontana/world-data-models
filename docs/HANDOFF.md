@@ -2,10 +2,10 @@
 
 Written on 2027-01-01 for the next maintainer, who may be a coding agent, and for the owner who directs
 the work. The block "State" is a snapshot of that day; the rest describes how the project works and what
-comes next. It was checked against main at `871c2e1`. The dated facts outside State are of the same day:
-the follow-up issues in "How a change lands", the counts and record numbers in "spatially-relate", the
-dates of the scheduled runs and the retry time for #31. Whoever next hands over replaces the State block
-and the date, and checks those facts again.
+comes next. It was checked against main at `871c2e1`; the one commit since, `d10906b`, changes one browser
+check (#204). The dated facts outside State are of the same day: the follow-up issues in "How a change
+lands", the counts and record numbers in "spatially-relate", the dates of the scheduled runs and the retry
+time for #31. Whoever next hands over replaces the State block and the date, and checks those facts again.
 
 "The owner" is the owner of the repository on GitHub. "The maintainer" is whoever runs the work from day
 to day, which may be a coding agent. "#N" is an issue or pull request here;
@@ -35,10 +35,10 @@ to day, which may be a coding agent. "#N" is an issue or pull request here;
 
 <!-- state:begin -->
 
-Read from GitHub on 2027-01-01, about 16:27 UTC.
+Read from GitHub on 2027-01-01, about 17:39 UTC.
 
-- **Main** here was at `871c2e1` ("Add precipitation, seasons and a scaling check to the warming map (#190)"), CI: all jobs green. The site is published from main by `pages.yml`.
-- **Main of spatially-relate** was at `8c6654a` ("Retire replaced releases and preserve IDs after the final parcel removal (#366)"), CI without the macOS jobs: all jobs green.
+- **Main** here was at `d10906b` ("Make the degree-days memory check wait for each page it opens (#204)"), CI: all jobs green. The site is published from main by `pages.yml`.
+- **Main of spatially-relate** was at `97f647f` ("Keep verified county stores across approved batches of one release (#369)"), CI without the macOS jobs: still running: browser-e2e.
 
 ### Milestones
 
@@ -78,6 +78,8 @@ Counted from the issues, not from GitHub's counters.
 ### Open pull requests
 
 None of this project's pull requests was open in either repository, apart from the one that adds this document.
+
+#204, merged as `d10906b`, belongs to no issue: it made one browser check wait for each page it opens, after that check had failed once on CI (see "Traps").
 
 The branches of the merged pull requests are still on GitHub, each squashed into main; they hold nothing that main lacks, and the owner can delete them.
 
@@ -269,7 +271,7 @@ account that may write to the repository, or a token.
 | `pipeline/knowledge/validate.mjs`, `build.mjs --check`, the knowledge tests | Node, git, `.venv` | Knowledge / Entries, pack and core |
 | `check-browser.mjs`, `check-bundle.mjs` in `pipeline/knowledge/` | Playwright; `npm ci` in `app/` | Knowledge / Core in a browser, bundle in the engine |
 | `npm run check`, `npm test`, `npm run build` | `npm ci`; Rust for the last two | CI / Web app |
-| `npm run e2e` | as the build, and Playwright; 8 to 16 minutes on GitHub's runner | CI / Browser checks |
+| `npm run e2e` | as the build, and Playwright; 12 to 19 minutes on GitHub's runner | CI / Browser checks |
 
 No workflow runs `npm run spike:multi-store` (#146) or `npm run spike:inundation`. Workflows also run
 the checks below, which AGENTS.md does not list. Run them from the root:
@@ -638,7 +640,7 @@ holds the atlas's checksum.
 | The table in `docs/features/data-licences.md` goes stale when a manifest changes, and the licence test fails. Run `UPDATE_LICENCES=1 npm test` in `app/` | `docs/features/data-licences.md` |
 | A new unit test that runs the model, the engine or several stores sets its own time limit; the default is 5 s. Never loosen a comparison or add retries | `docs/architecture/app-foundation.md`, "Tests" |
 | On a busy machine the coast bundle test is slow (limit 360 s), and the browser check `explorer-drag` has failed. Run a check that timed out again by itself before concluding anything | The comment in `app/src/lib/coast/coast-data.test.ts` and #199; #196. The advice is written only here |
-| A browser check waits for a state, never for a length of time. Clicking the link of the page already open takes the focus away later, with nothing to wait for | `docs/architecture/app-foundation.md`, "Tests"; #193 |
+| A browser check waits for a state, never for a length of time. A click on a link navigates a frame later: wait for the new page's title before looking for anything the old page also has. Clicking the link of the page already open takes the focus away later, with nothing to wait for | `docs/architecture/app-foundation.md`, "Tests"; #193; `goTo` in `app/e2e/shell.mjs`; #204, where a check failed on CI for this reason |
 | A browser check for a live source exports `liveOrigins` and answers every request itself. A route that passes a request on reaches the real service, and the file still passes | `app/scripts/e2e.mjs`, #197 |
 | `node validation/check.mjs` fails when a marked tolerance, a golden file or a pack file changes without its record or manifest. It only reads text: passing does not prove that no limit was loosened | `validation/README.md`, #194 |
 | A pull request opened by a workflow starts no checks by itself. `pipeline/github/start-checks.mjs` starts them | `docs/architecture/automation.md` |
