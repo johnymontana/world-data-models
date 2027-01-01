@@ -1,0 +1,291 @@
+{
+	"format": 1,
+	"kind": "array",
+	"name": "coast-charleston",
+	"title": "Coastal study area: Charleston, South Carolina",
+	"description": "Ground height, sea cells and AR6 sea-level projections for one place, with the height of mean sea level in the datum of the ground.",
+	"built_by": "pipeline/build_coast_pack.py",
+	"place": {
+		"id": "charleston",
+		"name": "Charleston, South Carolina",
+		"box": [
+			-80.1,
+			32.7,
+			-79.8,
+			32.92
+		]
+	},
+	"store": "grid.zarr",
+	"grid": {
+		"nlat": 792,
+		"nlon": 1080,
+		"cell": "1 arcsecond, centres on whole arcseconds, first row north, first column west",
+		"crs": "EPSG:4326",
+		"centres": [
+			-80.1,
+			32.7,
+			-79.80027777777778,
+			32.91972222222222
+		],
+		"resampling": "none"
+	},
+	"cells": {
+		"land": 668498,
+		"sea": 175852,
+		"ocean_class": 57791,
+		"water_not_sea": 11010
+	},
+	"elevation": {
+		"vertical_datum": "EGM2008 geoid (EPSG:3855)",
+		"offset_added_m": 0,
+		"stored": "int16 centimetres; within 0.005 m of the source",
+		"kind": "digital terrain model: bare ground, with buildings and trees filtered out as far as the method goes",
+		"time_coverage": "2012-2024, as the repository states it: radar heights corrected with lidar from space",
+		"error": {
+			"mean_absolute_m": 0.43,
+			"root_mean_square_m": 0.72,
+			"bias_m": -0.01,
+			"against": "airborne lidar, all validation areas and land cover classes",
+			"source": "CHANGELOG.md of the data set, entry 1.1 (2024-08-25); version 1.1.1, which this is, states no new figures"
+		},
+		"range_m": [
+			-10.12,
+			22.43
+		]
+	},
+	"sea": {
+		"rule": "Cells of class ocean, and of class river joined to ocean by edges through ocean and river cells, followed over the whole source tiles."
+	},
+	"sea_level": {
+		"file": "sea-level.csv",
+		"quantity": "total relative sea-level change, land motion included, mm",
+		"confidence": "medium",
+		"baseline": [
+			1995,
+			2014
+		],
+		"quantiles": {
+			"p05": 0.05,
+			"p17": 0.17,
+			"p50": 0.5,
+			"p83": 0.83,
+			"p95": 0.95
+		},
+		"scenarios": [
+			"ssp119",
+			"ssp126",
+			"ssp245",
+			"ssp370",
+			"ssp585"
+		],
+		"location": {
+			"id": 234,
+			"kind": "tide gauge (PSMSL number)",
+			"lon": -79.92,
+			"lat": 32.78,
+			"distance_km": 0.35
+		},
+		"method": "The published quantiles of the data set, unchanged. Nothing was computed from samples."
+	},
+	"mean_sea_level": {
+		"value_m": -0.287,
+		"datum": "EGM2008",
+		"period": [
+			1995,
+			2014
+		],
+		"gauge": {
+			"noaa": "8665530",
+			"psmsl": 234,
+			"name": "Charleston, Cooper River Entrance",
+			"lon": -79.9236,
+			"lat": 32.7808
+		},
+		"formula": "station_datum_m - navd88_on_station_datum_m + navd88_zero_in_egm2008_m",
+		"station_datum_m": 1.7657,
+		"navd88_on_station_datum_m": 1.8,
+		"navd88_zero_in_egm2008_m": -0.253,
+		"navd88_to_egm2008_uncertainty_m": 0.167,
+		"uncertainty_note": "The uncertainty is the one VDatum returns for this conversion (its documentation uses standard deviations). It applies to every water height alike.",
+		"url": "https://vdatum.noaa.gov/vdatumweb/api/convert?region=contiguous&s_x=-79.9236&s_y=32.7808&s_z=0&s_h_frame=NAD83_2011&s_v_frame=NAVD88&s_v_geoid=geoid18&t_h_frame=WGS84_G1674&t_v_frame=EGM2008&t_v_geoid=egm2008",
+		"published_datum": {
+			"epoch": "1983-2001",
+			"on_station_datum_m": 1.733,
+			"in_egm2008_m": -0.32,
+			"note": "The gauge's official mean sea level stands for these years, not for the baseline of the projections, so it is not used."
+		}
+	},
+	"datum_rule": {
+		"applies_to": "sea level",
+		"statement": "The offset applies to the sea level, never to the ground. Water height in the elevation's datum = mean_sea_level.value_m + rise.",
+		"epochs": "Mean sea level is the mean of the same years that the projections are relative to, so no further correction is due.",
+		"example": {
+			"scenario": "ssp585",
+			"year": 2100,
+			"quantile": "p50",
+			"rise_m": 0.986,
+			"mean_sea_level_m": -0.287,
+			"water_height_m": 0.699
+		}
+	},
+	"sources": [
+		{
+			"name": "DeltaDTM v1.1.1",
+			"url": "https://data.4tu.nl/datasets/1da2e70f-6c4d-4b03-86bd-b53e789cc629",
+			"version": "1.1.1 (repository version 4, 2024-12-12)",
+			"doi": "10.4121/21997565.v4",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"licence_note": "Read on 2027-01-01 on the download page, in the repository's record and in the README of the data set: all three say CC BY 4.0.",
+			"attribution": "Pronk, M. (2024): DeltaDTM v1.1: A global coastal digital terrain model. 4TU.ResearchData. Pronk, M., Hooijer, A., Eilander, D. et al. DeltaDTM: A global coastal digital terrain model. Scientific Data 11, 273 (2024), https://doi.org/10.1038/s41597-024-03091-9. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+			"changes": "Cut to the box and rounded to centimetres; the sea cells are derived from its water mask.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "IPCC AR6 Sea Level Projections",
+			"url": "https://zenodo.org/records/5914710",
+			"version": "20210809",
+			"doi": "10.5281/zenodo.5914710",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "Garner, G. G., T. Hermans, R. E. Kopp, A. B. A. Slangen, T. L. Edwards, A. Levermann, S. Nowicki, M. D. Palmer, C. Smith, B. Fox-Kemper, H. T. Hewitt, C. Xiao, G. Aðalgeirsdóttir, S. S. Drijfhout, N. R. Golledge, M. Hemer, G. Krinner, A. Mix, D. Notz, I. S. Nurhati, L. Ruiz, J-B. Sallée, Y. Yu, L. Hua, T. Palmer, B. Pearson, 2021. IPCC AR6 Sea Level Projections. Version 20210809. https://doi.org/10.5281/zenodo.5914709. Cite also Fox-Kemper et al. 2021, chapter 9 of the Working Group I report, and Garner et al., Framework for Assessing Changes To Sea-level (FACTS).",
+			"acknowledgement": "We thank the projection authors for developing and making the sea-level rise projections available, multiple funding agencies for supporting the development of the projections, and the NASA Sea Level Change Team for developing and hosting the IPCC AR6 Sea Level Projection Tool.",
+			"changes": "Five quantiles at one location.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "NOAA CO-OPS, monthly means and datums of station 8665530",
+			"url": "https://tidesandcurrents.noaa.gov/stationhome.html?id=8665530",
+			"version": "monthly means 1995-2014; datum sheet accepted 1983-2001 epoch",
+			"licence": "LicenseRef-US-public-domain",
+			"licence_url": "https://tidesandcurrents.noaa.gov/disclaimers.html",
+			"attribution": "NOAA National Ocean Service, Center for Operational Oceanographic Products and Services.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"name": "NOAA VDatum, conversion of NAVD88 to EGM2008 at the gauge",
+			"url": "https://vdatum.noaa.gov/",
+			"version": "web service; GEOID18 and EGM2008",
+			"licence": "LicenseRef-US-public-domain",
+			"licence_url": "https://www.ngs.noaa.gov/disclaimer.html",
+			"licence_note": "The disclaimer VDatum links to, read on 2027-01-01, puts the information of the National Geodetic Survey's pages in the public domain and lists vdatum.noaa.gov among them. One number is taken from the service.",
+			"attribution": "NOAA National Geodetic Survey, VDatum.",
+			"retrieved": "2027-01-01"
+		}
+	],
+	"inputs": {
+		"deltadtm/DeltaDTM_v1_1_N32W081.tif": "806e5f0803425045222cdb34a93385800c1407590734f7589e77738cbecc85a7",
+		"deltadtm/DeltaDTM_v1_1_N32W080.tif": "57ed5897b0ad226fd64c34c2b8a56922060fb0c228e6bfe02928ec243275ad74",
+		"deltadtm/masks/DeltaDTM_v1_1_N32W081.tif": "548fd852ccd6776350b28e3efe2890126bc7c8169317e0001b625219925bc691",
+		"deltadtm/masks/DeltaDTM_v1_1_N32W080.tif": "9c5322c7ee5899d5c48afbd39f0a9da25eb9ff5aa008aae53100ca26ae92279e",
+		"ar6/total_ssp119_medium_confidence_values.nc": "7d1a154100511f975b77f148daf721523cbcd67899fa4ec6bb10e76c87ed1b13",
+		"ar6/total_ssp126_medium_confidence_values.nc": "28ca163c13470047aefb75ae8f4a8bc6e06c3e44b824ff37e8743ca8d3a1b716",
+		"ar6/total_ssp245_medium_confidence_values.nc": "3f31aadb53b7962a729a839cd58e841f171e72575f9e2b802399be6656aa8cb8",
+		"ar6/total_ssp370_medium_confidence_values.nc": "f1c5019ac5fe6beb63dff724b633a82ac03b57fb3381e542b4231ae5e6374fae",
+		"ar6/total_ssp585_medium_confidence_values.nc": "b3bcf98c6a17b43fbb24d0e60ede382886f3487883022aa88b513ea582a607e0",
+		"gauge/8665530-monthly-1995-2004.json": "76644b25657ab91815c1a0619766e971c61e2c86f53b7f415a01a71240f66cfc",
+		"gauge/8665530-monthly-2005-2014.json": "e8affc205af7bff3de9e68e766e88f37125d1350d6fc96e4e82297f33b9aa6fa",
+		"gauge/8665530-datums.json": "23acb1d39602d5dad1aabc32df73add94c6300c2688222d559383530bfa1bac1",
+		"gauge/8665530-vdatum.json": "6f4565051003d17ac6f1f05cb8d3b525d44d9b21629bfc1c59a2168948c84ff7"
+	},
+	"built_with": {
+		"python": "3.13.18",
+		"numpy": "2.6.0",
+		"scipy": "1.18.1",
+		"rasterio": "1.5.2",
+		"netCDF4": "1.7.6"
+	},
+	"files": [
+		{
+			"file": "grid.zarr/elevation/c/0/0",
+			"bytes": 949751,
+			"sha256": "b562920d1a19bca173ce458dc107a3697da8d148b803bac248adfef687fe08e2",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/"
+		},
+		{
+			"file": "grid.zarr/elevation/zarr.json",
+			"bytes": 679,
+			"sha256": "2a5a2d9feb9c2007a730b3884b623291612ee44e090a2fc4d12509d5e680a0b1",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/"
+		},
+		{
+			"file": "grid.zarr/lat/c/0",
+			"bytes": 2488,
+			"sha256": "98b55559a1c32ac8ea88bcb737b583efb82596574137e83dc6278f98ffcfcfbd",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/"
+		},
+		{
+			"file": "grid.zarr/lat/zarr.json",
+			"bytes": 552,
+			"sha256": "0fbf8ae5f77a41824b55c1e6063e0abb3efe01f5a35c5dbc8ff1c9701db2b8f5",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/"
+		},
+		{
+			"file": "grid.zarr/lon/c/0",
+			"bytes": 3152,
+			"sha256": "6340219897787a45c5815618198aae2e6d9908847202b696a0571876e7fd3a42",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/"
+		},
+		{
+			"file": "grid.zarr/lon/zarr.json",
+			"bytes": 553,
+			"sha256": "e085b06b026541e5078495e08168bcf5303d7d0212e3a833917c35f0da130e29",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/"
+		},
+		{
+			"file": "grid.zarr/sea/c/0/0",
+			"bytes": 12121,
+			"sha256": "f1a14718c951148e4828e73e50de21980e2feeaf6e57d70f3c68a0945d5269f3",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/"
+		},
+		{
+			"file": "grid.zarr/sea/zarr.json",
+			"bytes": 557,
+			"sha256": "5ff75c9777b73a85625b95be941a79a3fe3a692d97b4d0856c2fb1e207b623e2",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/"
+		},
+		{
+			"file": "grid.zarr/water_class/c/0/0",
+			"bytes": 18610,
+			"sha256": "91a871b0e658f50b164ddba1c473abe309ba206d19277c7b073317d2318458bd",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/"
+		},
+		{
+			"file": "grid.zarr/water_class/zarr.json",
+			"bytes": 565,
+			"sha256": "75f8020b7fa5c4369d6347149a1806c9ca5e05fc2bc9a53d307d19cdf543c925",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/"
+		},
+		{
+			"file": "grid.zarr/zarr.json",
+			"bytes": 64,
+			"sha256": "99d3a6dfca011414f52a9eb2ca053faf9b612aa49ab3f551230bbb512e8d6e86",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/"
+		},
+		{
+			"file": "sea-level.csv",
+			"bytes": 2349,
+			"sha256": "e3582fc6ffa86f7a2dec01ed72d5237c44bbd3dcabedec30431b76a4e47c6d2e",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/"
+		},
+		{
+			"file": "tide-gauge-monthly.csv",
+			"bytes": 3189,
+			"sha256": "5749616db338999c1222ffb41d94aa3833087268f8812de57421bba0b5835e70",
+			"licence": "LicenseRef-US-public-domain",
+			"licence_url": "https://tidesandcurrents.noaa.gov/disclaimers.html"
+		}
+	]
+}

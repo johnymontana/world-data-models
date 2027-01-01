@@ -1,0 +1,157 @@
+# Coastal study area: Charleston, South Carolina
+
+Ground height, sea cells and sea-level projections for the first coastal study
+area ([plan, Phase 1](../../docs/PLAN.md)). The street network that goes with it is
+`app/static/bundles/coast-charleston.rl`. The place and its box are an entry of
+[`pipeline/places.json`](../../pipeline/places.json). Nothing here is a flood
+model, and no page uses it yet.
+
+| File | Contents |
+| --- | --- |
+| `grid.zarr/elevation` | Ground height in centimetres above the EGM2008 geoid, 792 × 1080 cells of one arcsecond (about 31 m north–south, 26 m east–west), first row north. −32768 where the source has no ground: water |
+| `grid.zarr/sea` | 1 where the water can come from, 0 elsewhere |
+| `grid.zarr/water_class` | The source's own classes: 0 land, 1 ocean, 2 lake, 3 river |
+| `grid.zarr/lat`, `grid.zarr/lon` | Cell centres, degrees |
+| `sea-level.csv` | AR6 relative sea-level change in millimetres, 2020–2150 by decade, five scenarios, quantiles 5, 17, 50, 83 and 95% |
+| `tide-gauge-monthly.csv` | The 240 monthly means of 1995–2014 behind the height of mean sea level |
+| `manifest.json` | Sources, versions, DOIs, licences, attribution, the datum and its offset, SHA-256 per file |
+
+The files take 994,630 bytes, 949,751 of them the elevation.
+
+## The elevation error is as large as the signal
+
+| | |
+| --- | --- |
+| Error of the elevation, against airborne lidar | mean absolute 0.43 m, root mean square 0.72 m, bias −0.01 m (DeltaDTM v1.1, all its validation areas together; not measured for Charleston) |
+| Sea-level rise here by 2050, median of each scenario | 0.32 to 0.36 m |
+| Sea-level rise here by 2100, median of each scenario | 0.61 to 0.99 m |
+| The same, 5 to 95% over all scenarios | 0.31 to 1.56 m |
+| Uncertainty of the datum conversion, for every cell alike | 0.167 m |
+
+The rise by 2050 is smaller than the typical error of one cell, and the rise by
+2100 is 1.4 to 2.3 times that error. Whether one street or building floods at a
+given rise is therefore not something this data can say. Its authors put its use at
+steps of 1 m. A page that shows it has to say so next to the map.
+
+## Heights and the sea: one rule
+
+Ground heights are in EGM2008 and are copied from the source without an offset. Sea
+level is not zero in that datum, so the **offset applies to the sea level**, never to
+the ground:
+
+```
+water height (EGM2008) = mean sea level at the gauge (EGM2008) + rise
+```
+
+Mean sea level is that of 1995–2014, the period the projections are relative to, so
+no correction between periods is left to make:
+
+| Step | Metres | Source |
+| --- | --- | --- |
+| Mean of the 240 monthly means, above the gauge's zero | 1.7657 | NOAA CO-OPS, station 8665530 |
+| Height of NAVD88 above the gauge's zero | −1.800 | its datum sheet |
+| Height of the NAVD88 zero in EGM2008 | −0.253 | NOAA VDatum, GEOID18 to EGM2008, ± 0.167 |
+| **Mean sea level 1995–2014 in EGM2008** | **−0.287** | `mean_sea_level` in the manifest |
+
+Example: SSP5-8.5 in 2100, median, is a rise of 0.986 m, so the water stands at
+−0.287 + 0.986 = **0.699 m**. A unit test repeats this. Without the offset the water
+would stand 0.29 m too high, more than the median rise projected for 2040.
+
+The gauge's official "mean sea level" stands for 1983–2001 and is 0.033 m lower. It is
+in the manifest for comparison and is not used. A place elsewhere needs the same
+chain: a gauge with monthly means for 1995–2014, its national datum, and a published
+conversion to EGM2008.
+
+## Which cells are sea
+
+The source's class "ocean" ends at the harbour mouth: it calls the harbour and the
+tidal rivers "river". So a cell is sea if it is ocean, or river joined to the ocean by
+edges through water, followed over the whole source tiles. Lakes (7,238 cells) and
+3,772 river cells that do not join are water without a height, but not sea. A road on a
+causeway narrower than a cell can be missing from the mask in either direction.
+
+## Sea level
+
+The quantiles of the published file at its nearest location, the Charleston gauge
+itself (0.35 km away), unchanged; nothing was computed from samples. They are
+"medium confidence" totals of relative sea level, so they include the sinking of the
+land. AR6 also gives "low confidence" projections with faster loss of the ice sheets; they
+are higher, and not in the pack.
+
+## The streets bundle
+
+`coast-charleston.rl` is one Relate database, to open read-only. Its build report,
+`coast-charleston.json`, has sources, licences, counts and the checksum.
+
+- `(:Junction)-[:SEGMENT]->(:Junction)`: 48,647 one-way pieces of street between 19,735
+  junctions, from Overture Maps 2026-12-16.0. Streets for cars only: no service
+  roads, driveways or paths, and 601 private streets are left out by the importer.
+- Every `SEGMENT` has `sampleCells` (the cells of this pack's grid it runs through, in
+  order of travel, as `row * 1080 + column`) and `sampleCm` (their heights). Where
+  there is no height, `unsampled` says why: `bridge` or `tunnel` (the ground below says
+  nothing about the road), `water`, or `outside` the grid. 48,519 have heights, 915 of
+  them in part. 128 have none: 78 bridge, 34 outside, 16 water.
+- `(:Hospital)`: the five acute-care hospitals with an emergency department in the box,
+  by the Hospital General Information list of the US Centers for Medicare & Medicaid
+  Services, matched by address to the Overture place. Names and
+  addresses only.
+
+36.3 MB, 6.6 MB compressed. In a Node worker the engine's memory with the store open was
+274.7 MB, and opening it added 375 MB to the process (Node 22, relate-wasm 1.7.0,
+2027-01-01, on a shared 4-core Linux machine). The ceiling in the plan is about 554 MB.
+
+## Does access change?
+
+`pipeline/check_coast_bundle.mjs` closes streets with a rough rule (ground below the
+water and joined to the sea; bridges stay open) and asks which hospitals can still be
+reached from outside the box. It is a test of the place, not a result to show.
+
+| Case | Rise | One-way pieces closed | Hospitals cut off |
+| --- | --- | --- | --- |
+| Lowest in the pack: SSP3-7.0, 2020, 5% | 0.043 m | 6 | none |
+| SSP5-8.5, 2100, median | 0.986 m | 1,418 | none |
+| Highest to 2100: SSP5-8.5, 2100, 95% | 1.563 m | 4,756 | none |
+| Highest in the pack: SSP5-8.5, 2150, 95% | 2.799 m | 15,346 | four of five |
+
+So at mean sea level no hospital loses all access by 2100 in any scenario and quantile of
+the pack; the smallest rise in it that cuts one off is 1.589 m.
+
+## Left out
+
+- Tides, storm surge, waves, rain and groundwater. The mean higher high water of the
+  gauge is 0.87 m above its mean sea level (1983–2001), so parts of Charleston flood
+  at high tide long before they are below mean sea level.
+- Sea walls, drains, tide gates and pumps. Culverts are not in the elevation either.
+- Errors of the elevation under bridges and trees and beside water. The lowest cells,
+  down to −10.1 m, are pits in the source and were left as they are.
+- Changes of the land surface other than the sinking in the projections.
+
+## Licence and attribution
+
+The elevation, sea cells and projections are CC BY 4.0, the gauge record is public
+domain; the manifest has the full attributions. Show at least:
+
+- DeltaDTM v1.1.1, Pronk et al., <https://doi.org/10.4121/21997565.v4>, produced using
+  Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH
+  2014–2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- IPCC AR6 Sea Level Projections, Garner et al. 2021, <https://doi.org/10.5281/zenodo.5914709>,
+  with Fox-Kemper et al. 2021 and the acknowledgement in the manifest.
+- NOAA National Ocean Service, station 8665530, and NOAA National Geodetic Survey, VDatum.
+- For the bundle: © OpenStreetMap contributors, Overture Maps Foundation. **The streets
+  are share-alike (ODbL 1.0)**: an adapted version you share must stay under it. The
+  hospitals are CDLA Permissive 2.0.
+
+## Rebuild
+
+```sh
+uv venv .venv && uv pip install --python .venv/bin/python numpy rasterio scipy netCDF4 duckdb
+.venv/bin/python pipeline/build_coast_pack.py charleston --cache /path/to/cache
+.venv/bin/python pipeline/check_coast_pack.py charleston --cache /path/to/cache
+.venv/bin/python pipeline/build_coast_bundle.py charleston --cache /path/to/cache   # see its header
+node pipeline/check_coast_bundle.mjs charleston     # after npm ci in app/
+```
+
+Every input is checked against `pipeline/coast_inputs.json`. Two builds from the same
+cache gave identical files. Overture keeps only its two latest releases, so without
+a cached extract the streets cannot be built again from release 2026-12-16.0: a later
+release gives another network, and its hashes have to be pinned anew.
