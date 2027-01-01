@@ -68,9 +68,20 @@ test('exit codes tell additive, editing, protected and invalid changes apart', (
 	git(root, 'stash', 'pop', '-q');
 	assert.equal(validate(root, '--against', 'main').change.class, 'additive');
 
-	write(root, 'README.md', 'x');
-	result = validate(root, '--against', 'main');
-	assert.deepEqual([result.status, result.change.other_files], [0, ['README.md']], 'other files are listed for the caller to judge');
+	// The files built from the entries come with them. Any other file does not.
+	write(root, `${PACK_DIR}/manifest.json`, '{}');
+	write(root, 'app/static/bundles/knowledge.rl', 'x');
+	assert.equal(validate(root, '--against', 'main').status, 0);
+	rmSync(join(root, 'app'), { recursive: true });
+	for (const path of ['README.md', '.github/workflows/new.yml', 'pipeline/build_bundle.py', 'app/src/x.ts', 'packs/test/manifest.json']) {
+		const old = path.startsWith('packs/') ? readFileSync(join(root, path), 'utf8') : undefined;
+		write(root, path, old ? `${old}\n` : 'x');
+		result = validate(root, '--against', 'main');
+		assert.deepEqual([result.status, result.change.class, result.change.other_files], [10, 'editing', [path]], path);
+		if (old) write(root, path, old);
+		else rmSync(join(root, path));
+	}
+	assert.equal(validate(root, '--against', 'main').status, 0);
 
 	write(root, 'knowledge/core/validate.mjs', 'x');
 	assert.equal(validate(root, '--against', 'main').status, 10, 'a change to the rules is not additive');
@@ -164,6 +175,33 @@ test('the impact report compares two directories', () => {
 	assert.match(markdown, /1 added, 1 changed, 0 removed; 1 displayed value changes\./);
 	assert.match(markdown, /- Supports: `assessed`/);
 	assert.equal(run('impact.mjs', ['--from', directory(), '--to', now]).status, 2);
+});
+
+test('the impact report of a branch names the other files it changes', () => {
+	// impact.mjs works on the checkout it is in, so this one gets the tools too.
+	const root = repository();
+	for (const dir of ['knowledge/core', 'pipeline/knowledge']) cpSync(join(repoRoot, dir), join(root, dir), { recursive: true });
+	git(root, 'add', '.');
+	git(root, 'commit', '-q', '-m', 'tools');
+	git(root, 'branch', '-f', 'main');
+	const report = (...args) => {
+		const out = spawnSync(process.execPath, [join(root, 'pipeline/knowledge/impact.mjs'), '--from', 'main', ...args], { encoding: 'utf8', cwd: root });
+		assert.equal(out.status, 0, out.stderr);
+		return out.stdout;
+	};
+	put(root, { ...entry('study'), id: 'new-study' });
+	assert.match(report(), /additive\. Only new entries; no existing file is touched\./);
+	write(root, 'knowledge/core/text.mjs', `${readFileSync(join(root, 'knowledge/core/text.mjs'), 'utf8')}\n// looser\n`);
+	write(root, 'AGENTS.md', 'x');
+	const check = (text) => {
+		assert.doesNotMatch(text, /no existing file is touched/);
+		assert.match(text, /- File of the format or its tools: knowledge\/core\/text\.mjs/);
+		assert.match(text, /- Other file: AGENTS\.md/);
+	};
+	check(report());
+	git(root, 'add', '.');
+	git(root, 'commit', '-q', '-m', 'change');
+	check(report('--to', 'HEAD'));
 });
 
 test('the impact report and the query command run on this repository', () => {

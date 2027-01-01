@@ -4,7 +4,7 @@
 
 import { canonicalEntry } from './entries.mjs';
 import { linksOf } from './schema.mjs';
-import { basisLabel, byId, entryTitle, evidenceLabel, locatorText, quantityText, sourceLabel } from './labels.mjs';
+import { basisLabel, byId, entryTitle, evidenceLabel, locatorText, quantityInContext, sourceLabel } from './labels.mjs';
 import { shownStatus, updatedClaims } from './graph.mjs';
 import { compareText } from './text.mjs';
 
@@ -59,7 +59,9 @@ function neighbourMap(entries) {
  *                   paths through a shared source), and which claims it
  *                   updates, contrasts with or supports
  *   quantities      every claim that existed before and whose shown value
- *                   changes: {id, reason, by, before, after}. `reason` is
+ *                   changes: {id, reason, by, before, after}. The baseline,
+ *                   period and conditions are part of the shown value: the same
+ *                   number for other years says something else. `reason` is
  *                   edited, superseded (`by` names the newer claim and `after`
  *                   is its value) or removed
  */
@@ -84,7 +86,7 @@ export function compareEntries(before, after) {
 			return {
 				...summary(claim),
 				change: old.has(claim.id) ? 'changed' : 'added',
-				value: quantityText(claim.quantity),
+				value: quantityInContext(claim.quantity),
 				status: shownStatus(claim, updatedNow),
 				evidence: evidenceLabel(claim),
 				verification: claim.verification,
@@ -99,23 +101,23 @@ export function compareEntries(before, after) {
 	const quantities = [];
 	for (const claim of byId(before.filter((entry) => entry.type === 'Claim'))) {
 		const current = now.get(claim.id);
-		const was = quantityText(claim.quantity);
+		const was = quantityInContext(claim.quantity);
 		const row = { id: claim.id, title: entryTitle(claim), basis: claim.basis, before: was };
 		if (!current || current.type !== 'Claim') {
 			if (was) quantities.push({ ...row, reason: 'removed', by: [], after: '' });
 			continue;
 		}
-		const is = quantityText(current.quantity);
+		const is = quantityInContext(current.quantity);
 		if (is !== was) quantities.push({ ...row, reason: 'edited', by: [], after: is });
 		const newer = (updatedNow.get(claim.id) ?? []).filter((id) => !(updatedBefore.get(claim.id) ?? []).includes(id));
 		if (newer.length > 0 && (is || newer.some((id) => now.get(id).quantity))) {
-			quantities.push({ ...row, before: is, reason: 'superseded', by: newer, after: newer.map((id) => quantityText(now.get(id).quantity)).filter(Boolean).join(' / ') });
+			quantities.push({ ...row, before: is, reason: 'superseded', by: newer, after: newer.map((id) => quantityInContext(now.get(id).quantity)).filter(Boolean).join(' / ') });
 		}
 	}
 	return { added: added.map(summary), changed: changed.map((entry) => ({ ...summary(entry), fields: fieldsChanged(entry) })), removed: removed.map(summary), claims, quantities };
 }
 
-const claimSummary = (claim) => ({ ...summary(claim), value: quantityText(claim.quantity) });
+const claimSummary = (claim) => ({ ...summary(claim), value: quantityInContext(claim.quantity) });
 
 /**
  * Text as literal Markdown. Entries can come from strangers' documents, so
@@ -128,6 +130,8 @@ export function escapeMarkdown(text) {
 		.replace(/\b(GH|www)(?=[-\\.])/gi, '$1<!-- -->');
 }
 
+/** How many changed files a report names. */
+const MAX_FILES = 50;
 const md = escapeMarkdown;
 const line = (item) => `\`${item.id}\` ${md(item.title ?? '')}${item.label ? ` (${md(item.label)})` : ''}`;
 
@@ -139,11 +143,22 @@ export function impactMarkdown(impact, { title = 'Knowledge graph: what this cha
 	if (change) {
 		const words = {
 			none: 'no entry changes.',
-			additive: 'additive. Only new entries; no existing file is touched.',
-			editing: 'edits existing entries.',
+			// Only a caller that compared every file (format_files, other_files) may say so.
+			additive: change.other_files ? 'additive. Only new entries; no existing file is touched.' : 'additive: only new entries. Files other than entries were not compared.',
+			editing: 'changes more than a new entry would.',
 			protected: '**touches assessed claims or their sources.** Check this against the assessment report itself.'
 		};
 		out.push(`Kind of change: ${words[change.class]}`, '');
+		const files = [
+			...[...change.changed, ...change.removed].map((path) => ['Existing entry', path]),
+			...(change.format_files ?? []).map((path) => ['File of the format or its tools', path]),
+			...(change.other_files ?? []).map((path) => ['Other file', path])
+		];
+		if (files.length > 0) {
+			const shown = files.slice(0, MAX_FILES).map(([what, path]) => `- ${what}: ${md(path.replace(/[^\x20-\x7e]/g, '?'))}`);
+			if (files.length > MAX_FILES) shown.push(`- and ${files.length - MAX_FILES} more`);
+			out.push(...shown, '');
+		}
 		if (change.reasons.length > 0) out.push(...change.reasons.map((reason) => `- ${md(reason)}`), '');
 	}
 	out.push('### Displayed values that change', '');

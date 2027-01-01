@@ -3,6 +3,7 @@
 
 import { RETIRED_DIR } from './entries.mjs';
 import { compareText } from './text.mjs';
+import { isProtectedClaim } from './validate.mjs';
 
 /** From harmless to guarded. */
 export const CHANGE_CLASSES = ['none', 'additive', 'editing', 'protected'];
@@ -13,7 +14,7 @@ export const CHANGE_CLASSES = ['none', 'additive', 'editing', 'protected'];
  *
  * additive   only new entry files, and nothing below
  * editing    an existing file is changed or removed, or an id is retired
- * protected  an assessed claim, or a source of one, is changed, removed,
+ * protected  an assessed claim (see `isProtectedClaim`), or a source of one, is changed, removed,
  *            updated or superseded. A new file can do that through a link, so
  *            this looks at links as well as at files.
  *
@@ -27,9 +28,10 @@ export function classifyChange(before, after) {
 	const removed = [...old.keys()].filter((path) => !now.has(path)).sort(compareText);
 
 	const entries = before.filter((item) => item.entry?.type).map((item) => item.entry);
+	const index = new Map(entries.map((entry) => [entry.id, entry]));
 	const assessed = new Set();
 	for (const entry of entries) {
-		if (entry.type !== 'Claim' || entry.basis !== 'assessed') continue;
+		if (entry.type !== 'Claim' || !isProtectedClaim(entry, (id) => index.get(id))) continue;
 		assessed.add(entry.id);
 		for (const support of entry.supported_by ?? []) assessed.add(support.source);
 	}

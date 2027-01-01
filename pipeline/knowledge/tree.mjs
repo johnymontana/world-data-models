@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ENTRIES_DIR, MAX_ENTRY_BYTES, RETIRED_DIR, compareText, readFiles } from '../../knowledge/core/index.mjs';
+import { ENTRIES_DIR, MAX_ENTRY_BYTES, RETIRED_DIR, classifyChange, compareText, readFiles } from '../../knowledge/core/index.mjs';
 
 export const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** What the builder writes, from the root of the repository. */
@@ -91,12 +91,38 @@ export function readCommit(ref, root = repoRoot) {
 	return { entries: items.filter((item) => item.path.startsWith(`${ENTRIES_DIR}/`)), retired: items.filter((item) => item.path.startsWith(`${RETIRED_DIR}/`)) };
 }
 
-/** Paths that differ between a commit and the working tree, untracked files included. */
-export function changedPaths(commit, root = repoRoot) {
+/**
+ * Paths that differ between a commit and the working tree, untracked files
+ * included, or between two commits.
+ */
+export function changedPaths(commit, root = repoRoot, to) {
 	const split = (buffer) => buffer.toString('utf8').split('\0').filter(Boolean);
-	const tracked = split(git(['diff', '--name-only', '--no-renames', '-z', commit], { root }));
+	const tracked = split(git(['diff', '--name-only', '--no-renames', '-z', commit, ...(to ? [to] : [])], { root }));
+	if (to) return tracked.sort(compareText);
 	const untracked = split(git(['ls-files', '--others', '--exclude-standard', '-z'], { root }));
 	return [...new Set([...tracked, ...untracked])].sort(compareText);
+}
+
+/**
+ * The class of a change, files outside the entries included. `classifyChange`
+ * sees entries only; a branch can also touch the rules that judge it, a workflow
+ * or the app. Only new entries and the files built from them are additive.
+ *
+ * @param before, after  trees, as `readTree` and `readCommit` return them
+ * @param paths          every path that differs; leave out if that is not known
+ * @returns what `classifyChange` returns; with `paths` also `format_files` (the
+ *          format, its rules and its tools) and `other_files` (anything else)
+ */
+export function classifyTree(before, after, paths) {
+	const change = classifyChange([...before.entries, ...before.retired], [...after.entries, ...after.retired]);
+	if (!paths) return change;
+	const isEntry = (path) => path.startsWith(`${ENTRIES_DIR}/`) || path.startsWith(`${RETIRED_DIR}/`);
+	const isBuilt = (path) => path.startsWith(`${PACK_DIR}/`) || path === BUNDLE || path === BUNDLE.replace(/\.rl$/, '.json');
+	const others = paths.filter((path) => !isEntry(path) && !isBuilt(path));
+	change.format_files = others.filter((path) => path.startsWith('knowledge/') || path.startsWith('pipeline/knowledge/'));
+	change.other_files = others.filter((path) => !change.format_files.includes(path));
+	if (others.length > 0 && change.class !== 'protected') change.class = 'editing';
+	return change;
 }
 
 /** The pack manifests that entries name, parsed; null for one that is missing or not JSON. */

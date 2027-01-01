@@ -7,7 +7,6 @@
   "manifest": "packs/scenarios/manifest.json",
   "version": "1.4.1",
   "licences": [
-    "Apache-2.0",
     "Apache-2.0 AND CC-BY-4.0",
     "CC-BY-4.0"
   ],

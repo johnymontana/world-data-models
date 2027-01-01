@@ -192,13 +192,15 @@ export function locatorText(locator: Locator): string;
 export function rangeText(range: Range): string;
 export function quantityText(quantity?: Quantity): string;
 export function quantityContext(quantity?: Quantity): string;
+export function quantityInContext(quantity?: Quantity): string;
 export function entryTitle(entry: Entry): string;
 
 export const RULES: Record<string, string>;
 export function readFiles(files: { path: string; text: string }[]): Item[];
 export function isAssessmentBacked(claim: Claim, lookup: (id: string) => Entry | undefined): boolean;
-export function validateEntries(items: Item[], options?: { reference?: Entry[]; retired?: Item[]; manifests?: Map<string, unknown> }): Problem[];
-export function manifestFacts(manifest: unknown): { versions: string[]; licences: string[]; dois: string[] };
+export function isProtectedClaim(claim: Claim, lookup: (id: string) => Entry | undefined): boolean;
+export function validateEntries(items: Item[], options?: { reference?: Entry[]; retired?: Item[]; manifests?: Map<string, unknown>; local?: { source: string; library: Entry[]; replaces?: string[] } }): Problem[];
+export function manifestFacts(manifest: object): { version?: string; licences: string[]; sources: { doi?: string; url?: string; version?: string }[] };
 
 export type Properties = Record<string, string | number | boolean | string[]>;
 export type NodeRow = Properties & { key: string };
@@ -215,9 +217,10 @@ export interface RelGroup {
 }
 export function updatedClaims(entries: Entry[]): Map<string, string[]>;
 export function shownStatus(claim: Claim, updated: Map<string, string[]>): ClaimStatus;
-export function toGraph(entries: Entry[], options?: { reference?: Entry[] }): { nodes: Record<string, NodeRow[]>; relationships: RelGroup[]; external: (RelRow & { from: string; type: string; to: string })[] };
+export function toGraph(entries: Entry[], options?: { reference?: Entry[]; stored?: Entry[] }): { nodes: Record<string, NodeRow[]>; relationships: RelGroup[]; external: (RelRow & { from: string; type: string; to: string })[] };
 
 export const PACK_META: { name: string; title: string; licence: string };
+export function attribution(source: Source): string;
 export function sha256Hex(data: string | Uint8Array): Promise<string>;
 /** `manifest` is a format-1 manifest: `PackManifest` in app/src/lib/runtime/pack.ts. */
 export function buildPack(entries: Entry[], meta?: typeof PACK_META): Promise<{ files: { file: string; text: string }[]; manifest: Record<string, unknown> & { sha256: string; nodes: number; relationships: number } }>;
@@ -229,6 +232,9 @@ export interface Change {
 	changed: string[];
 	removed: string[];
 	reasons: string[];
+	/** Changed files of the format or its tools, and any other changed file. Set by a host that compared the files too. */
+	format_files?: string[];
+	other_files?: string[];
 }
 export const CHANGE_CLASSES: readonly ChangeClass[];
 export function classifyChange(before: Item[], after: Item[]): Change;
@@ -272,6 +278,7 @@ export interface Provenance {
 	model: string;
 	tool_version: string;
 	evidence_basis: EvidenceBasis;
+	source_id: string;
 	text_sha256: string;
 	check_result: CheckResult;
 	user_confirmed: boolean;
@@ -283,7 +290,7 @@ export const PROVIDERS: readonly Provider[];
 export const CHECK_RESULTS: readonly CheckResult[];
 export function provenanceProblems(provenance: unknown): string[];
 export function libraryLabel(entry: Entry, lookup?: (id: string) => Entry | undefined): string;
-export function toLibraryRows(entries: Entry[], provenance: Provenance, options?: { reference?: Entry[]; each?: Record<string, Partial<Pick<Provenance, 'check_result' | 'user_confirmed' | 'evidence_basis'>>> }): { nodes: Record<string, NodeRow[]>; relationships: RelGroup[] };
+export function toLibraryRows(entries: Entry[], provenance: Provenance, options: { reference: Entry[]; library: Entry[]; replaces?: string[]; each?: Record<string, Partial<Pick<Provenance, 'check_result' | 'user_confirmed' | 'evidence_basis'>>> }): { nodes: Record<string, NodeRow[]>; relationships: RelGroup[]; statuses: { key: string; status: ClaimStatus }[]; remove: string[] };
 
 export function knownItems(entries: Entry[]): {
 	ids: string[];

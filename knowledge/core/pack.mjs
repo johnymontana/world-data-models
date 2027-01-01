@@ -28,6 +28,16 @@ function description(entries, placeholders) {
 	return placeholders.length === 0 ? base : `${base} Entries still waiting for a source are marked as placeholders: ${placeholders.join(', ')}.`;
 }
 
+/** How many authors an attribution names before "et al."; the Source node has all of them. */
+const NAMED_AUTHORS = 10;
+
+/** Who made a source and where it is, as one line: authors, year, title, container, version, address. */
+export function attribution(source) {
+	const names = source.authors.length > NAMED_AUTHORS ? [...source.authors.slice(0, NAMED_AUTHORS), 'et al.'] : source.authors;
+	const parts = [`${names.join(', ')} (${source.year})`, source.title, source.container, source.version && `Version ${source.version}`, source.doi ? doiUrl(source.doi) : source.url];
+	return parts.filter(Boolean).map((part) => part.replace(/\.$/, '')).join('. ');
+}
+
 /**
  * The pack's files: [{file, text}], the manifest last. The same entries always
  * give the same bytes: `built` is the newest date a source was checked, not the
@@ -66,7 +76,10 @@ export async function buildPack(entries, meta = PACK_META) {
 		sources: sources.map((source) => ({
 			name: source.title,
 			url: source.url ?? doiUrl(source.doi),
+			...(source.doi && { doi: source.doi }),
 			licence: source.licence,
+			...(source.licence_url && { licence_url: source.licence_url }),
+			attribution: attribution(source),
 			...(source.version && { revision: source.version }),
 			retrieved: source.as_of
 		})),

@@ -63,9 +63,9 @@ try {
 		const items = core.readFiles(files);
 		const problems = core.validateEntries(items, { retired: core.readFiles(retired), manifests: new Map(manifests) });
 		const entries = items.map((item) => item.entry);
-		const provenance = { imported_at: new Date().toISOString(), provider: 'anthropic', model: 'a-model', tool_version: '0', evidence_basis: 'abstract', text_sha256: await core.sha256Hex('text'), check_result: 'not-run', user_confirmed: false };
+		const provenance = { source_id: 'local-source', imported_at: new Date().toISOString(), provider: 'anthropic', model: 'a-model', tool_version: '0', evidence_basis: 'abstract', text_sha256: await core.sha256Hex('text'), check_result: 'not-run', user_confirmed: false };
 		const source = entries.find((entry) => entry.type === 'Source');
-		const library = core.toLibraryRows([{ ...source, id: 'local-source', doi: '10.1234/local' }], provenance, { reference: entries });
+		const library = core.toLibraryRows([{ ...source, id: 'local-source', doi: '10.1234/local' }], provenance, { reference: entries, library: [] });
 		return {
 			cases: failingCases.length, wrong, problems, pack: (await core.buildPack(entries)).files,
 			impact: core.impactMarkdown(core.compareEntries([], entries)), label: library.nodes.Source[0].label, agent: navigator.userAgent

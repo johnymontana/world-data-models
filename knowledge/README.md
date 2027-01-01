@@ -128,8 +128,17 @@ Fields that need a word:
 - **`evidence_basis`**: whether the `full-text` or only the `abstract` was read.
 - **`quote`**: the short passage a reviewer can search for. It stays in the
   file and is not shipped with the app.
-- **`contrasts_with`** means "gives a different value or range". It does not say
-  which of the two is right.
+- **`supports` and `contrasts_with`** exclude each other, and neither says which
+  of two results is right. If the source itself says that it agrees or disagrees
+  with the other result, follow the source. Otherwise compare, and only when
+  both claims estimate the same quantity under the same conditions:
+  - `supports`: the best value lies inside the other claim's first range. If it
+    gives only a range, that whole range does.
+  - `contrasts_with`: the best value lies outside the other claim's first range.
+    If it gives only a range, the two ranges do not overlap.
+  - Anything else, or a different quantity: no link. Being `about` the same
+    concept already connects the two. The sensitivity of the models that fit an
+    observation best, for example, is not an estimate of the climate's.
 - **`peer_review_basis`**: how it is known that a source was or was not peer
   reviewed. If you have not checked, write `"peer_reviewed": "unknown"`.
 - **`placeholder: true`** marks an entry with descriptive text that still has no
@@ -145,8 +154,10 @@ reports. `core/validate.mjs` has the full list. The ones to know:
   as a placeholder.
 - **Assessed values are protected.** Only claims from sources of kind
   `assessment-report` are `assessed`, and only such a claim may update,
-  supersede or contest one. Everything else is recorded beside it, with
-  `supports` or `contrasts_with`.
+  supersede or contest one. The same holds for every other claim that rests on
+  assessment reports alone, whatever its `basis`: a report's observed warming is
+  not replaced by a preprint either. Everything else is recorded beside it, with
+  `supports` or `contrasts_with`, where those apply.
 - **Adding is enough.** A claim that another one `updates` is shown as
   superseded from then on. Its own file need not change.
 - **DOIs** are required for literature and written in lower case without an
@@ -154,13 +165,19 @@ reports. `core/validate.mjs` has the full list. The ones to know:
 - **Ids are for ever.** Removing an entry needs a file in `retired/`:
   `{ "id": "…", "retired": "2027-01-01", "reason": "…" }`, optionally with
   `replaced_by`.
-- **Plain text only**: no markup, links or line breaks, and a length limit.
-- **A dataset agrees with its manifest** on version, licences and DOI.
+- **Plain text only**: no markup, links, line breaks or invisible characters,
+  and a length limit.
+- **A dataset agrees with its manifest.** One of its sources is a source the
+  manifest names, by DOI or address; `version` is the version the manifest gives
+  for it (or the manifest's own, if it has one); `licences` are those of the
+  pack's own files. Licences and versions of what a source was made from in turn
+  are provenance and do not count. When a pack's file licences change, the entry
+  changes with them.
 
 With `--against <git revision>` the validator also says what kind of change a
-branch makes, by exit code: 0 additive, 10 existing entries (or the format
-itself) changed, 11 assessed claims or their sources touched, 1 not valid, 2
-called wrongly.
+branch makes, by exit code: 0 additive (only new entries, and the pack and
+bundle built from them), 10 existing entries or any other file changed, 11
+protected claims or their sources touched, 1 not valid, 2 called wrongly.
 
 ## Labels
 

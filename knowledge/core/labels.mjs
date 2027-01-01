@@ -70,6 +70,9 @@ export function quantityText(quantity) {
 export const quantityContext = (quantity) =>
 	quantity ? [quantity.baseline && `relative to ${quantity.baseline}`, quantity.period && `for ${quantity.period}`, quantity.conditions].filter(Boolean).join('; ') : '';
 
+/** The value together with what it is relative to and when it holds: "2.7 °C · relative to 1850-1900; for 2081-2100". */
+export const quantityInContext = (quantity) => [quantityText(quantity), quantityContext(quantity)].filter(Boolean).join(' · ');
+
 /** The text a person knows an entry by: its title, name, question or statement. */
 export const entryTitle = (entry) => entry[TYPES[entry.type].title];
 

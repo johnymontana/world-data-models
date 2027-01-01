@@ -3,9 +3,14 @@
 // automation from documents written by strangers, so markup, links and
 // invisible characters are refused and not cleaned up.
 
+// Everything Unicode says may be drawn as nothing (zero-width characters, tag
+// characters, variation selectors, fillers, the soft hyphen), everything that
+// reorders text, and the few blanks those two properties leave out.
+const INVISIBLE = /[\p{Default_Ignorable_Code_Point}\p{Bidi_Control}\ufff9-\ufffb\u2800]/u;
 const FORBIDDEN = [
 	[/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/, 'a control character or line break'],
-	[/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\u00ad]/, 'an invisible or direction-changing character'],
+	[INVISIBLE, 'an invisible or direction-changing character'],
+	[/[\p{Co}\p{Noncharacter_Code_Point}]/u, 'a character without a public meaning'],
 	[/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/, 'half of a surrogate pair'],
 	// `<2 °C` is a comparison; `<b`, `</b`, `<!--` and `<?` are markup.
 	[/<[a-z/!?]/i, 'an HTML tag'],
@@ -28,7 +33,7 @@ export function textProblem(value, maxLength) {
 /** An https address without credentials. */
 export function urlProblem(value) {
 	if (typeof value !== 'string' || value.length > 500) return 'must be an https address of at most 500 characters';
-	if (/[\s<>"'`\\]/.test(value)) return 'contains a character that does not belong in an address';
+	if (/[\s<>"'`\\]/.test(value) || INVISIBLE.test(value)) return 'contains a character that does not belong in an address';
 	let url;
 	try {
 		url = new URL(value);

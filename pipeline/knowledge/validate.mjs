@@ -9,15 +9,16 @@
 //
 // Exit codes:
 //    0   valid; with --against, nothing changed or only new entries were added
+//        (and the pack and bundle built from them)
 //    1   not valid
 //    2   the command was called wrongly, or git failed
-//   10   valid, but existing entries or files of the format itself are changed
+//   10   valid, but existing entries or any other file of the repository is changed
 //   11   valid, but assessed claims or their sources are touched
 
 import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { ENTRIES_DIR, RETIRED_DIR, classifyChange, formatEntry, shapeProblems, unretiredIds, validateEntries } from '../../knowledge/core/index.mjs';
-import { BUNDLE, PACK_DIR, changedPaths, mergeBase, parseOptions, readCommit, readManifests, readTree, repoRoot, runMain } from './tree.mjs';
+import { RETIRED_DIR, formatEntry, shapeProblems, unretiredIds, validateEntries } from '../../knowledge/core/index.mjs';
+import { changedPaths, classifyTree, mergeBase, parseOptions, readCommit, readManifests, readTree, repoRoot, runMain } from './tree.mjs';
 
 export const EXIT = { ok: 0, invalid: 1, usage: 2, editing: 10, protected: 11 };
 
@@ -28,17 +29,9 @@ export function check(root = repoRoot, against) {
 	if (against !== undefined) {
 		const base = mergeBase(against, root);
 		const before = readCommit(base, root);
-		const change = classifyChange([...before.entries, ...before.retired], [...tree.entries, ...tree.retired]);
+		const change = classifyTree(before, tree, changedPaths(base, root));
 		const gone = unretiredIds([...before.entries, ...before.retired], [...tree.entries, ...tree.retired]);
 		for (const id of gone) problems.push({ rule: 'id-retired', id, path: '', field: 'id', message: `was removed without a file in ${RETIRED_DIR}/, so it could be used again` });
-		// Two groups of other files matter to a caller: the format and its rules,
-		// which an intake must never touch, and anything else in the repository.
-		const isEntry = (path) => path.startsWith(`${ENTRIES_DIR}/`) || path.startsWith(`${RETIRED_DIR}/`);
-		const isBuilt = (path) => path.startsWith(`${PACK_DIR}/`) || path === BUNDLE || path === BUNDLE.replace(/\.rl$/, '.json');
-		const others = changedPaths(base, root).filter((path) => !isEntry(path) && !isBuilt(path));
-		change.format_files = others.filter((path) => path.startsWith('knowledge/') || path.startsWith('pipeline/knowledge/'));
-		change.other_files = others.filter((path) => !change.format_files.includes(path));
-		if (change.format_files.length > 0 && change.class !== 'protected') change.class = 'editing';
 		result.valid = problems.length === 0;
 		result.against = base;
 		result.change = change;
@@ -83,7 +76,7 @@ async function main(argv) {
 			console.log(`change against ${result.against.slice(0, 10)}: ${change.class} (${change.added.length} added, ${change.changed.length} changed, ${change.removed.length} removed)`);
 			for (const reason of change.reasons) console.log(`  ${reason}`);
 			for (const path of change.format_files) console.log(`  format or tooling file: ${path}`);
-			if (change.other_files.length > 0) console.log(`  ${change.other_files.length} other files differ`);
+			for (const path of change.other_files) console.log(`  other file: ${path}`);
 		}
 	}
 	return exitCode(result);

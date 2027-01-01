@@ -84,14 +84,17 @@ const relProperties = (link) => (link.detail ? { locator: locatorText(link.detai
  *
  * @param given      valid entries
  * @param reference  entries that exist elsewhere. Links to them are returned in
- *                   `external`, because a relationship cannot leave its store.
+ *                   `external`, because a relationship cannot leave its store;
+ *                 stored: entries that are already in the store the rows go to.
+ *                   Links to them are relationships; they get no node row.
  * @returns {nodes: {label: rows}, relationships: [{from, type, to, rows: [{a, b, p}]}], external: [{from, type, to, a, b, p}]}
  */
-export function toGraph(given, { reference = [] } = {}) {
+export function toGraph(given, { reference = [], stored = [] } = {}) {
 	// An entry built in memory may have its fields in any order; the rows must not show it.
 	const entries = given.map(canonicalEntry);
 	const own = new Map(entries.map((entry) => [entry.id, entry]));
-	const index = new Map([...reference.map((entry) => [entry.id, entry]), ...own]);
+	const inStore = new Set([...stored.map((entry) => entry.id), ...own.keys()]);
+	const index = new Map([...[...reference, ...stored].map((entry) => [entry.id, entry]), ...own]);
 	const context = { index, updated: updatedClaims([...index.values()]) };
 	const nodes = {};
 	for (const label of Object.keys(TYPES)) {
@@ -106,7 +109,7 @@ export function toGraph(given, { reference = [] } = {}) {
 			if (!target) throw new Error(`${entry.id}: ${link.field} points to ${link.id}, which does not exist`);
 			const end = { from: entry.type, type: link.rel, to: target.type };
 			const row = { a: entry.id, b: link.id, p: relProperties(link) };
-			if (!own.has(link.id)) external.push({ ...end, ...row });
+			if (!inStore.has(link.id)) external.push({ ...end, ...row });
 			else {
 				const key = `${end.from}.${end.type}.${end.to}`;
 				if (!groups.has(key)) groups.set(key, { ...end, rows: [] });

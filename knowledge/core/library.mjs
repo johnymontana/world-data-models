@@ -3,10 +3,11 @@
 // rows to write. The contract is in docs/features/knowledge-format.md.
 
 import { formatEntry } from './entries.mjs';
-import { toGraph } from './graph.mjs';
-import { basisLabel, claimEvidenceBasis, sourceLabel } from './labels.mjs';
-import { EVIDENCE_BASES } from './schema.mjs';
+import { shownStatus, toGraph, updatedClaims } from './graph.mjs';
+import { basisLabel, byId, claimEvidenceBasis, sourceLabel } from './labels.mjs';
+import { EVIDENCE_BASES, ID_PATTERN } from './schema.mjs';
 import { textProblem } from './text.mjs';
+import { validateEntries } from './validate.mjs';
 
 export const LIBRARY_STORE = 'library';
 export const LIBRARY_ORIGIN = 'local-import';
@@ -22,6 +23,7 @@ export function provenanceProblems(provenance) {
 	const p = provenance ?? {};
 	const isText = (value, max) => textProblem(value, max) === null;
 	need(typeof p.imported_at === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(p.imported_at) && !Number.isNaN(Date.parse(p.imported_at)), 'imported_at must be a UTC time, as Date.toISOString() gives');
+	need(ID_PATTERN.test(p.source_id ?? ''), 'source_id must be the id of the source whose text was read');
 	need(PROVIDERS.includes(p.provider), `provider must be one of: ${PROVIDERS.join(', ')}`);
 	need(isText(p.model, 100), 'model must be the id of the model that was called');
 	need(isText(p.tool_version, 60), 'tool_version must be the version of the import tool');
@@ -45,26 +47,37 @@ export function libraryLabel(entry, lookup = () => undefined) {
 }
 
 /**
- * Validated entries plus provenance, as rows for the `library` store.
+ * One import plus its provenance, as rows for the `library` store. Throws if the
+ * entries break a rule: nothing that was not checked gets rows.
  *
  * Node rows have the kinds and properties of the shared pack, and on top:
  * the provenance fields, `label`, `entry_json` (the entry in the source format,
  * so that an export loses nothing) and, for every link to an entry of the shared
  * graph, a list of target ids named after the relationship: `ref_about`,
- * `ref_supported_by`, `ref_supports` and so on.
+ * `ref_supported_by`, `ref_supports` and so on. A link to an entry that is
+ * already in the library is a relationship, as between two new entries.
  *
- * @param entries     valid entries (run `validateEntries` with `reference` first)
+ * @param entries     the entries of one import
  * @param provenance  the record shared by the whole import
  * @param options     reference: entries of the shared graph;
+ *                    library: every entry already in the store, [] if it is empty;
+ *                    replaces: ids of those whose `source_id` is the source of
+ *                      this import, when a paper is imported again;
  *                    each: {id: {check_result?, user_confirmed?, evidence_basis?}}
  *                      where one entry differs from the rest
+ * @returns {nodes, relationships, statuses, remove}. `statuses` is the status to
+ *          show, from now on, for every other claim in the library: a new claim
+ *          may supersede one. `remove` lists the replaced ids that do not come back.
  */
-export function toLibraryRows(entries, provenance, { reference = [], each = {} } = {}) {
-	const shared = new Set(reference.map((entry) => entry.id));
-	const clash = entries.find((entry) => shared.has(entry.id));
-	if (clash) throw new Error(`${clash.id} is the id of an entry in the shared graph; a local entry needs an id of its own`);
-	const graph = toGraph(entries, { reference });
-	const index = new Map([...reference, ...entries].map((entry) => [entry.id, entry]));
+export function toLibraryRows(entries, provenance, { reference, library, replaces = [], each = {} } = {}) {
+	if (!Array.isArray(reference) || !Array.isArray(library)) throw new Error('`reference` and `library` are required, so that a clash with what exists cannot go unnoticed');
+	const wrong = provenanceProblems(provenance);
+	if (wrong.length > 0) throw new Error(wrong.join('; '));
+	const broken = validateEntries(entries.map((entry) => ({ entry })), { reference, local: { source: provenance.source_id, library, replaces } });
+	if (broken.length > 0) throw new Error(broken.map(({ rule, id, field, message }) => `${id}: ${field} ${message} [${rule}]`).join('; '));
+	const kept = library.filter((entry) => !replaces.includes(entry.id));
+	const graph = toGraph(entries, { reference, stored: kept });
+	const index = new Map([...reference, ...kept, ...entries].map((entry) => [entry.id, entry]));
 	const references = new Map();
 	for (const link of graph.external) {
 		const own = references.get(link.a) ?? {};
@@ -85,6 +98,7 @@ export function toLibraryRows(entries, provenance, { reference = [], each = {} }
 					...row,
 					label: libraryLabel(entry, (id) => index.get(id)),
 					origin: LIBRARY_ORIGIN,
+					source_id: record.source_id,
 					imported_at: record.imported_at,
 					provider: record.provider,
 					model: record.model,
@@ -99,5 +113,7 @@ export function toLibraryRows(entries, provenance, { reference = [], each = {} }
 			})
 		])
 	);
-	return { nodes, relationships: graph.relationships };
+	const updated = updatedClaims([...kept, ...entries]);
+	const statuses = byId(kept.filter((entry) => entry.type === 'Claim')).map((claim) => ({ key: claim.id, status: shownStatus(claim, updated) }));
+	return { nodes, relationships: graph.relationships, statuses, remove: replaces.filter((id) => !entries.some((entry) => entry.id === id)) };
 }

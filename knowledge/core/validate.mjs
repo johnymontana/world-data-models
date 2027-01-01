@@ -26,9 +26,11 @@ export const RULES = {
 	'doi-required': 'Literature has a DOI; a dataset or software may have an address and a version instead',
 	'peer-review': 'Peer review is stated with how it is known, or as unknown; a preprint is not peer reviewed',
 	unsourced: 'Descriptive text names the source it comes from, or the entry is marked as a placeholder',
+	relation: 'A claim supports another or contrasts with it, not both',
 	'assessed-basis': 'Only what an assessment report states may be called assessed',
-	'assessed-protected': 'Only an assessment report may update, supersede or contest an assessed claim or an assessment report',
-	'dataset-manifest': 'A dataset points to a pack manifest in this repository that states the same version, licences and DOI'
+	'assessed-protected': 'Only an assessment report may update, supersede or contest a claim from an assessment report, or the report itself; a local import never may',
+	'dataset-manifest': 'A dataset points to a pack manifest in this repository that names one of its sources, with the same version, and states the same licences for its files',
+	'import-source': 'Every claim of a local import comes from the one source whose text was read'
 };
 
 const asList = (value) => (Array.isArray(value) ? value : []);
@@ -46,8 +48,18 @@ export function readFiles(files) {
 
 /** True if every source of the claim is an assessment report. */
 export function isAssessmentBacked(claim, lookup) {
-	return claim.supported_by.every((support) => lookup(support.source)?.kind === 'assessment-report');
+	return Array.isArray(claim.supported_by) && claim.supported_by.every((support) => lookup(support.source)?.kind === 'assessment-report');
 }
+
+/**
+ * True if other evidence may only be recorded beside this claim. What counts is
+ * where the claim comes from, not only what its author called it: a report's
+ * observed warming is as protected with basis `observation` as with `assessed`.
+ */
+export const isProtectedClaim = (claim, lookup) => claim.basis === 'assessed' || isAssessmentBacked(claim, lookup);
+
+/** True if the claim may take the place of a protected one, or contest it. */
+const mayReplace = (claim, target, lookup) => isAssessmentBacked(claim, lookup) && (target.basis !== 'assessed' || claim.basis === 'assessed');
 
 /**
  * Check entries against every rule.
@@ -58,10 +70,16 @@ export function isAssessmentBacked(claim, lookup) {
  *                   (the shared graph, when a browser checks a local import);
  *                 retired: parsed contents of knowledge/retired/, as items;
  *                 manifests: Map from manifest path to parsed JSON, or null if
- *                   it does not exist. Leave out to skip that one rule.
+ *                   it does not exist. Leave out to skip that one rule;
+ *                 local: {source, library, replaces} when the entries are an
+ *                   import into the local library. `source` is the id of the
+ *                   source whose text was read, `library` the entries already in
+ *                   the store, and `replaces` the ids of those that an earlier
+ *                   import of the same source made. Adds the rules that stand in
+ *                   for the owner's review: see docs/features/knowledge-format.md.
  * @returns        [{rule, id, path, field, message}], in a stable order. Empty means valid.
  */
-export function validateEntries(items, { reference = [], retired = [], manifests } = {}) {
+export function validateEntries(items, { reference = [], retired = [], manifests, local } = {}) {
 	const problems = [];
 	const add = (rule, item, field, message) => problems.push({ rule, id: typeof item.entry?.id === 'string' ? item.entry.id : '', path: item.path ?? '', field, message });
 
@@ -88,8 +106,11 @@ export function validateEntries(items, { reference = [], retired = [], manifests
 		if (problem) add('id-retired', item, '', problem);
 		else retiredIds.set(item.entry.id, item.entry);
 	}
-	const index = new Map(reference.map((entry) => [entry.id, entry]));
-	const dois = new Map(reference.filter((entry) => entry.type === 'Source' && entry.doi).map((entry) => [entry.doi, entry.id]));
+	const replaced = new Set(local?.replaces ?? []);
+	const kept = (local?.library ?? []).filter((entry) => !replaced.has(entry.id));
+	const existing = [...reference, ...kept];
+	const index = new Map(existing.map((entry) => [entry.id, entry]));
+	const dois = new Map(existing.filter((entry) => entry.type === 'Source' && entry.doi).map((entry) => [entry.doi, entry.id]));
 	const broken = new Set(items.filter((item) => !sound.includes(item)).map((item) => item.entry?.id));
 	for (const item of sound) {
 		const { entry } = item;
@@ -102,6 +123,14 @@ export function validateEntries(items, { reference = [], retired = [], manifests
 		}
 	}
 	const lookup = (id) => index.get(id);
+	const shared = new Set(reference.map((entry) => entry.id));
+	if (local) {
+		if (lookup(local.source)?.type !== 'Source') add('import-source', {}, '', `${local.source} is not a source of this import, the library or the shared graph`);
+		// Importing a paper again can drop an entry that another import links to.
+		for (const entry of kept) {
+			for (const link of linksOf(entry)) if (replaced.has(link.id) && !lookup(link.id)) add('link', { entry }, link.field, `is in the library and points to ${link.id}, which would no longer exist`);
+		}
+	}
 	const all = [...index.values()];
 	for (const item of sound) {
 		const { entry } = item;
@@ -116,6 +145,7 @@ export function validateEntries(items, { reference = [], retired = [], manifests
 		}
 		if (entry.type === 'Source') checkSource(entry, lookup, (rule, field, message) => add(rule, item, field, message));
 		if (entry.type === 'Claim') checkClaim(entry, lookup, all, (rule, field, message) => add(rule, item, field, message));
+		if (local) checkLocal(entry, lookup, local.source, shared, (rule, field, message) => add(rule, item, field, message));
 		if (entry.type === 'Dataset' && manifests) checkDataset(entry, lookup, manifests, (rule, field, message) => add(rule, item, field, message));
 		const described = Object.entries(TYPES[entry.type].fields).filter(([name, spec]) => spec.describes && entry[name] !== undefined);
 		if (described.length > 0 && !entry.described_in && !entry.placeholder) {
@@ -183,45 +213,82 @@ function checkClaim(claim, lookup, all, report) {
 	const backed = isAssessmentBacked(claim, lookup);
 	if (claim.basis === 'assessed' && !backed) report('assessed-basis', 'basis', 'every source of an assessed claim must be an assessment report');
 	for (const id of asList(claim.updates)) {
-		if (lookup(id)?.basis === 'assessed' && !(claim.basis === 'assessed' && backed)) {
-			report('assessed-protected', 'updates', `${id} is an assessed value; record this beside it with \`supports\` or \`contrasts_with\``);
+		const target = lookup(id);
+		if (target?.type === 'Claim' && isProtectedClaim(target, lookup) && !mayReplace(claim, target, lookup)) {
+			report('assessed-protected', 'updates', `${id} comes from an assessment report; record this beside it with \`supports\` or \`contrasts_with\``);
 		}
 	}
 	const linked = (field) => all.filter((other) => other.type === 'Claim' && asList(other[field]).includes(claim.id));
 	if (claim.status === 'superseded' && linked('updates').length === 0) report('status', 'status', 'is superseded, but no claim updates it');
-	if (claim.basis === 'assessed' && claim.status === 'contested' && !linked('contrasts_with').some((other) => other.basis === 'assessed' && isAssessmentBacked(other, lookup))) {
-		report('assessed-protected', 'status', 'only a claim from an assessment report can make an assessed claim contested; other evidence is linked with `contrasts_with`');
+	for (const id of asList(claim.supports)) {
+		if (asList(claim.contrasts_with).includes(id)) report('relation', 'supports', `${id} is also in \`contrasts_with\``);
+	}
+	if (claim.status === 'contested' && isProtectedClaim(claim, lookup) && !linked('contrasts_with').some((other) => mayReplace(other, claim, lookup))) {
+		report('assessed-protected', 'status', 'only a claim from an assessment report can make this claim contested; other evidence is linked with `contrasts_with`');
 	}
 }
 
 /** Licence names compared without regard to spaces, hyphens or case: "CC BY 4.0" is "CC-BY-4.0". */
 const licenceKey = (name) => name.toLowerCase().replace(/[\s-]+/g, '-');
 
-/** Every version, licence and DOI a pack manifest states, at any depth. */
+/** What a list, a single value or nothing holds, as a list of objects. */
+const objects = (value) => (Array.isArray(value) ? value : [value]).filter((item) => typeof item === 'object' && item !== null);
+const textOf = (value) => (typeof value === 'string' ? value : undefined);
+
+/**
+ * What a pack manifest states about the pack itself: its own version if it has
+ * one, the licences of its own files, and the sources its files were made from.
+ * Anything deeper, such as the datasets a source was made from in turn, is
+ * provenance and not a statement about this pack.
+ *
+ * @returns {version?, licences, sources: [{doi?, url?, version?}]}
+ */
 export function manifestFacts(manifest) {
-	const facts = { versions: new Set(), licences: new Set(), dois: new Set() };
-	const walk = (value) => {
-		if (Array.isArray(value)) return value.forEach(walk);
-		if (typeof value !== 'object' || value === null) return undefined;
-		for (const name of ['version', 'revision']) if (typeof value[name] === 'string') facts.versions.add(value[name]);
-		if (typeof value.doi === 'string') facts.dois.add(value.doi.toLowerCase());
-		const licence = value.licence?.spdx ?? value.licence;
-		if (typeof licence === 'string') facts.licences.add(licence);
-		return Object.values(value).forEach(walk);
+	const files = objects(manifest.files);
+	const licences = [manifest, ...files].map((part) => textOf(part.licence?.spdx ?? part.licence)).filter(Boolean);
+	const sources = [...objects(manifest.sources), ...objects(manifest.source), ...files.flatMap((file) => objects(file.source))];
+	return {
+		version: textOf(manifest.version),
+		licences: [...new Set(licences)].sort(compareText),
+		sources: sources.map((source) => ({ doi: textOf(source.doi)?.toLowerCase(), url: textOf(source.url), version: textOf(source.version) ?? textOf(source.revision) }))
 	};
-	walk(manifest);
-	return { versions: [...facts.versions].sort(compareText), licences: [...facts.licences].sort(compareText), dois: [...facts.dois].sort(compareText) };
 }
 
 function checkDataset(dataset, lookup, manifests, report) {
 	const manifest = manifests.get(dataset.manifest);
-	if (!manifest) return report('dataset-manifest', 'manifest', `${dataset.manifest} does not exist or is not JSON`);
+	if (typeof manifest !== 'object' || manifest === null) return report('dataset-manifest', 'manifest', `${dataset.manifest} does not exist or is not JSON`);
 	const facts = manifestFacts(manifest);
-	if (!facts.versions.includes(dataset.version)) report('dataset-manifest', 'version', `the manifest states ${facts.versions.join(', ') || 'no version'}`);
-	const stated = facts.licences.map(licenceKey).sort(compareText).join('|');
-	if (dataset.licences.map(licenceKey).sort(compareText).join('|') !== stated) report('dataset-manifest', 'licences', `the manifest states ${facts.licences.join(', ') || 'no licence'}`);
-	const dois = dataset.described_in.map((id) => lookup(id)?.doi).filter(Boolean);
-	if (facts.dois.length > 0 && !dois.some((doi) => facts.dois.includes(doi))) report('dataset-manifest', 'described_in', `none of its sources has a DOI the manifest names (${facts.dois.join(', ')})`);
+	const stated = new Set(facts.licences.map(licenceKey));
+	const claimed = new Set(dataset.licences.map(licenceKey));
+	if (claimed.size !== stated.size || ![...claimed].every((name) => stated.has(name))) report('dataset-manifest', 'licences', `the manifest states ${facts.licences.join(', ') || 'no licence'} for its files`);
+
+	// The version is that of the source the pack was made from, so it has to be a
+	// source that both the entry and the manifest name.
+	const named = dataset.described_in
+		.map(lookup)
+		.filter((source) => source?.type === 'Source')
+		.map((source) => ({ source, stated: facts.sources.filter((from) => (from.doi && from.doi === source.doi) || (from.url && from.url === source.url)) }))
+		.filter((match) => match.stated.length > 0);
+	if (named.length === 0) return report('dataset-manifest', 'described_in', 'none of its sources has a DOI or an address the manifest names');
+	const data = named.filter((match) => match.source.kind === 'dataset');
+	const versions = facts.version ? [facts.version] : [...new Set((data.length > 0 ? data : named).flatMap((match) => match.stated.map((from) => from.version)).filter(Boolean))].sort(compareText);
+	if (!versions.includes(dataset.version)) report('dataset-manifest', 'version', `the manifest states ${versions.join(', ') || 'no version'}`);
 	return undefined;
 }
 
+// In the repository the owner reviews every claim and sees when one touches an
+// assessed value. In a browser nobody does, so the rules are stricter: a claim
+// comes from the paper that was read, and nothing local replaces what the
+// shared graph has from an assessment report, whatever the import calls itself.
+function checkLocal(entry, lookup, source, shared, report) {
+	const replaces = { Claim: 'updates', Source: 'supersedes' }[entry.type];
+	for (const id of asList(entry[replaces])) {
+		const target = lookup(id);
+		const guarded = target?.type === 'Claim' ? isProtectedClaim(target, lookup) : target?.kind === 'assessment-report';
+		if (shared.has(id) && guarded) report('assessed-protected', replaces, `${id} is part of the shared graph's assessed knowledge, which a local import cannot replace`);
+	}
+	if (entry.type !== 'Claim') return;
+	entry.supported_by.forEach((support, i) => {
+		if (support.source !== source) report('import-source', `supported_by[${i}].source`, `is ${support.source}, but the text that was read is that of ${source}`);
+	});
+}

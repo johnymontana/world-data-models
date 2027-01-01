@@ -43,15 +43,21 @@ From `knowledge/core/index.mjs`:
 | Check new entries against the graph they join | `validateEntries(items, { reference })` |
 | One entry as a file | `entryPath`, `formatEntry` |
 | What an addition changes | `compareEntries`, `impactMarkdown` |
-| Is a change additive | `classifyChange` |
-| Labels | `sourceLabel`, `basisLabel`, `quantityText` |
+| Is a change to entries additive | `classifyChange` (entries only; `validate.mjs --against` also looks at every other file) |
+| Labels | `sourceLabel`, `basisLabel`, `quantityText`, `quantityInContext` |
 
 The intake in GitHub Actions should require exit code 0 from
-`validate.mjs --against origin/main`. That means only new entry files, and no
-link that would change how an assessed value is shown: a new file can do that
-with `updates`, so the command looks at links as well as at files. It lists
-changed files outside `knowledge/` as `change.other_files` (with `--json`)
-without judging them; the intake decides which it expects.
+`validate.mjs --against origin/main`. That means only new entry files and the
+pack and bundle built from them, and no link that would change how a value from
+an assessment report is shown: a new file can do that with `updates`, so the
+command looks at links as well as at files. Any other changed or new file, a
+workflow or a script included, gives exit code 10. With `--json` those files are
+listed as `change.format_files` and `change.other_files`. An intake that also
+adds a data pack will get 10 and has to compare that list with exactly the files
+it meant to write. `impact.mjs` names the same files in the owner's report.
+
+The impact report counts a value as changed when its baseline, period or
+conditions change, since the same number then says something else.
 
 Automation that pushes a branch starts the checks itself, with
 `gh workflow run knowledge.yml --ref <branch>`, because a pull request opened
@@ -79,6 +85,7 @@ A user's import in the browser goes into a store of its own:
 | --- | --- |
 | `origin` | always `local-import` |
 | `label` | "Imported by you, not reviewed by the project", then the label of its kind |
+| `source_id` | id of the source whose text was read, in the library or in the shared graph |
 | `imported_at` | UTC time |
 | `provider`, `model` | `anthropic` or `openai`, and the id of the model that was called |
 | `tool_version` | version of the import tool |
@@ -89,7 +96,8 @@ A user's import in the browser goes into a store of its own:
 | `entry_json` | the entry in the source format, so an export loses nothing |
 | `ref_<relationship>` | ids of entries in the shared graph this one links to, for example `ref_about`, `ref_supports`, `ref_supported_by` |
 
-**Relationships** exist only between two local nodes. Relate has no
+**Relationships** exist only between two local nodes, whether they come from one
+import or from two. Relate has no
 relationships across stores, so a link to the shared graph is a list of ids in a
 `ref_` property, and the coordinator joins: read the ids in `library`, pass them
 as parameters to a query on `knowledge`.
@@ -99,21 +107,47 @@ graph. A paper that is already there is referenced by its id. When a later
 version of the shared graph contains a paper the user imported, both exist; the
 app should compare DOIs after an update and say so.
 
-**Rules.** A local import passes the same validation, with the shared graph as
-`reference`. Assessed values are as protected here as in the repository. The
-`dataset-manifest` rule is left out, since a browser has no repository.
+**Rules.** A local import passes the same validation, as
+`validateEntries(items, { reference, local: { source, library, replaces } })`:
+`reference` is the shared graph, `source` the id of the source whose text was
+read, `library` every entry already in the store (parse their `entry_json`), and
+`replaces` is explained below. Nobody reviews a local import, so it is held to
+more than a pull request is:
 
-**Writing.** `toLibraryRows(entries, provenance, { reference, each })` returns
-`{ nodes, relationships }` in the shape of a pack's parts. It throws on
-incomplete provenance. Write all of one import in one transaction, `MERGE` nodes
-on `key`, and remove a re-imported entry's relationships before creating them
-again: they have no key of their own.
+- Every claim is supported by `source` and by nothing else. A claim cannot cite
+  the shared IPCC report for what another paper says.
+- No local entry updates or supersedes a claim of the shared graph that comes
+  from an assessment report, or such a report, even if the import calls itself
+  an assessment report. It can stand beside it.
+- An id or DOI that is already in the library is refused, as one in the shared
+  graph is. A different paper never overwrites an earlier one.
+
+The `dataset-manifest` rule is left out, since a browser has no repository.
+
+**Importing a paper again.** Pass the ids of the entries whose `source_id` is
+that paper as `replaces`. They no longer count as existing, and if another
+import links to one that does not come back, validation says so.
+
+**Writing.** `toLibraryRows(entries, provenance, { reference, library, replaces,
+each })` runs that validation itself and throws on any problem or on incomplete
+provenance; `reference` and `library` are required, `[]` for an empty store. It
+returns `{ nodes, relationships, statuses, remove }`, the first two in the shape
+of a pack's parts. Write all of one import in one transaction:
+
+1. For every id in `replaces`, delete its outgoing relationships: they have no
+   key of their own. Leave the incoming ones, which belong to other imports.
+2. Delete the nodes in `remove`. Nothing links to them any more.
+3. `MERGE` the nodes on `key`, replacing all their properties, then create the
+   relationships.
+4. Set `status` on the claims in `statuses`: a new local claim can supersede an
+   earlier local one.
 
 **The key for the model provider** is not part of the library and must never be
 written to any store. Where it is kept is for the import page to specify.
 
-**Before keeping an import**, show the user `compareEntries(shared, [...shared,
-...local])`, the same comparison the owner sees on an intake pull request.
+**Before keeping an import**, show the user `compareEntries(before, [...before,
+...local])` with `before` the shared graph and the library together (without what
+is replaced): the same comparison the owner sees on an intake pull request.
 
 ## What is checked, and where
 
@@ -124,7 +158,7 @@ opens the bundle with the app's engine. On a pull request or a manual run it
 also writes the impact report to the run's summary.
 
 Measured on 2027-01-01, on 4 shared Linux cores with Node 22.24 and headless
-Chromium 159: 53 entries give 53 nodes and 82 relationships, 27,775 bytes of
+Chromium 159: 53 entries give 53 nodes and 81 relationships, 27,709 bytes of
 pack and a 69,632-byte bundle.
 
 ## Limits

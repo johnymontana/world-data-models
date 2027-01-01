@@ -36,7 +36,14 @@ export const validGraph = () => [
 ].map((entry) => JSON.parse(JSON.stringify(entry)));
 
 export const validManifests = () =>
-	new Map([['packs/test/manifest.json', { files: [{ source: { version: '1.0', doi: '10.1234/DATA' }, licence: { spdx: 'CC BY 4.0' } }] }]]);
+	new Map([['packs/test/manifest.json', {
+		// What the pack's sources were made from in turn: provenance, not the pack's own version and licence.
+		upstreams: { older: { version: '5.1', doi: '10.1234/older', licence: { spdx: 'NOASSERTION' } } },
+		files: [
+			{ source: { version: '1.0', doi: '10.1234/DATA' }, licence: { spdx: 'CC BY 4.0' }, upstream: [{ ref: 'older' }] },
+			{ source: [{ version: 'code 1.2', url: 'https://example.org/code', licence: { spdx: 'MIT' } }, { version: '1.0', doi: '10.1234/data' }], licence: { spdx: 'CC-BY-4.0' } }
+		]
+	}]]);
 
 /** Entries as files, the way a host reads them. */
 export const asItems = (entries) => entries.map((entry) => ({ entry, path: entryPath(entry), text: formatEntry(entry) }));
@@ -45,6 +52,16 @@ const edit = (id, change) => (graph) => {
 	change(graph.find((entry) => entry.id === id));
 	return graph;
 };
+/** What a report states, entered without the word "assessed". */
+export const fromReport = (basis) => JSON.parse(JSON.stringify(claim('observed', 'report-a', { basis, quantity: degrees(1) })));
+
+/** A paper and its claim, as an import in the browser would make them. */
+export const localPaper = () => JSON.parse(JSON.stringify([source('mine'), claim('mine-claim', 'mine', { quantity: degrees(6), contrasts_with: ['assessed'] })]));
+// A case that checks a local import beside the valid graph.
+const localImport = (change = (...entries) => entries, local = {}) => ({
+	items: () => change(...localPaper()).map((entry) => ({ entry })),
+	options: { reference: validGraph(), manifests: undefined, local: { source: 'mine', library: [], ...local } }
+});
 const addEntry = (entry) => (graph) => [...graph, JSON.parse(JSON.stringify(entry))];
 
 /**
@@ -79,6 +96,8 @@ export const failingCases = [
 	{ rule: 'text', name: 'an address inside text', entries: edit('study', (e) => (e.statement = 'See https://example.org now.')) },
 	{ rule: 'text', name: 'a line break', entries: edit('study', (e) => (e.statement = 'One\ntwo.')) },
 	{ rule: 'text', name: 'a direction override', entries: edit('study', (e) => (e.statement = 'One \u202etwo.')) },
+	{ rule: 'text', name: 'hidden letters, as tag characters', entries: edit('study', (e) => (e.statement = 'One\u{e0068}\u{e0069} two.')) },
+	{ rule: 'schema', name: 'an address with a hidden character', entries: edit('code', (e) => (e.url = 'https://example.org/\u{e0041}')) },
 	{ rule: 'text', name: 'text over its limit', entries: edit('study', (e) => (e.statement = 'a'.repeat(601))) },
 	{ rule: 'reserved-type', name: 'an Experiment', entries: addEntry({ format: 1, type: 'Experiment', id: 'x' }) },
 	{ rule: 'reserved-type', name: 'a TippingElement', entries: addEntry({ format: 1, type: 'TippingElement', id: 'x' }) },
@@ -111,8 +130,21 @@ export const failingCases = [
 	{ rule: 'assessed-protected', name: 'a paper that updates an assessed value', entries: edit('study', (e) => (e.updates = ['assessed'])) },
 	{ rule: 'assessed-protected', name: 'an assessed claim contested by a paper', entries: edit('assessed', (e) => (e.status = 'contested')) },
 	{ rule: 'assessed-protected', name: 'a paper that supersedes an assessment report', entries: edit('paper', (e) => (e.supersedes = ['report-a'])) },
+	{ rule: 'assessed-protected', name: 'a paper that updates what a report states under another basis', entries: (graph) => edit('study', (e) => (e.updates = ['observed']))([...graph, fromReport('observation')]) },
+	{ rule: 'assessed-protected', name: 'such a claim contested by a paper', entries: (graph) => edit('study', (e) => (e.contrasts_with = ['observed']))([...graph, { ...fromReport('observation'), status: 'contested' }]) },
+	{ rule: 'relation', name: 'a claim that both supports and contrasts', entries: edit('study', (e) => (e.supports = ['assessed'])) },
+	{ rule: 'import-source', name: 'a local claim that cites the shared report and not the paper that was read', ...localImport((paper, claim) => [paper, { ...claim, basis: 'assessed', supported_by: [{ ...claim.supported_by[0], source: 'report-a' }] }]) },
+	{ rule: 'import-source', name: 'a local import that does not say what was read', ...localImport(undefined, { source: 'nothing' }) },
+	{ rule: 'assessed-protected', name: 'a local import that calls itself an assessment report', ...localImport((paper, claim) => [{ ...paper, kind: 'assessment-report' }, { ...claim, basis: 'assessed', updates: ['assessed'] }]) },
+	{ rule: 'assessed-protected', name: 'a local report that supersedes the shared one', ...localImport((paper, claim) => [{ ...paper, kind: 'assessment-report', supersedes: ['report-a'] }, claim]) },
+	{ rule: 'id-unique', name: 'a second local paper under the id of the first', ...localImport((paper, claim) => [{ ...paper, doi: '10.1234/second' }, { ...claim, id: 'mine-other' }], { library: localPaper() }) },
+	{ rule: 'doi-duplicate', name: 'a paper that is already in the library', ...localImport((paper, claim) => [{ ...paper, id: 'again' }, { ...claim, id: 'again-claim', supported_by: [{ ...claim.supported_by[0], source: 'again' }] }], { library: localPaper(), source: 'again' }) },
+	{ rule: 'link', name: 'a repeated import that drops a claim another one links to', ...localImport((paper) => [paper], { library: [...localPaper(), { ...localPaper()[1], id: 'later', supports: ['mine-claim'], supported_by: [{ ...localPaper()[1].supported_by[0], source: 'paper' }] }], replaces: ['mine', 'mine-claim'] }) },
 	{ rule: 'dataset-manifest', name: 'a manifest that does not exist', options: { manifests: new Map() } },
 	{ rule: 'dataset-manifest', name: 'another version than the manifest', entries: edit('pack', (e) => (e.version = '2.0')) },
+	{ rule: 'dataset-manifest', name: 'the version of something further upstream', entries: edit('pack', (e) => (e.version = '5.1')) },
+	{ rule: 'dataset-manifest', name: 'the version of another source of the pack', entries: edit('pack', (e) => (e.version = 'code 1.2')) },
+	{ rule: 'dataset-manifest', name: 'the licence of something further upstream', entries: edit('pack', (e) => (e.licences = ['CC-BY-4.0', 'NOASSERTION'])) },
 	{ rule: 'dataset-manifest', name: 'another licence than the manifest', entries: edit('pack', (e) => (e.licences = ['CC0-1.0'])) },
 	{ rule: 'dataset-manifest', name: 'another DOI than the manifest', entries: edit('pack', (e) => (e.described_in = ['code'])) }
 ];

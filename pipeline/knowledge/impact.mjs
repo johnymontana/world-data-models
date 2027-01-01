@@ -8,13 +8,14 @@
 // `--to` defaults to this checkout as it is, uncommitted files included. A
 // directory is the root of a checkout (it holds knowledge/entries/). With a
 // revision for `--from` and no `--to`, the comparison starts where the branch
-// left that revision. Without --markdown or --json the Markdown goes to
+// left that revision. Files other than entries are compared too, except when a
+// side is a directory; the report says so. Without --markdown or --json the Markdown goes to
 // standard output. Exit codes: 0 done, 1 a side is not valid, 2 called wrongly.
 
 import { existsSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { ENTRIES_DIR, classifyChange, compareEntries, impactMarkdown, validateEntries } from '../../knowledge/core/index.mjs';
-import { UsageError, entriesOf, mergeBase, parseOptions, readCommit, readTree, repoRoot, runMain } from './tree.mjs';
+import { ENTRIES_DIR, compareEntries, impactMarkdown, validateEntries } from '../../knowledge/core/index.mjs';
+import { UsageError, changedPaths, classifyTree, entriesOf, mergeBase, parseOptions, readCommit, readTree, repoRoot, resolveRef, runMain } from './tree.mjs';
 
 function read(where) {
 	if (existsSync(where) && statSync(where).isDirectory()) {
@@ -28,7 +29,8 @@ async function main(argv) {
 	const options = parseOptions(argv, { from: 'value', to: 'value', markdown: 'value', json: 'value' });
 	if (!options.from) throw new UsageError('--from is required: a git revision or a directory');
 	const isDir = existsSync(options.from) && statSync(options.from).isDirectory();
-	const before = read(options.to || isDir ? options.from : mergeBase(options.from));
+	const from = options.to || isDir ? options.from : mergeBase(options.from);
+	const before = read(from);
 	const after = options.to ? read(options.to) : readTree(repoRoot);
 	for (const [side, tree] of [['from', before], ['to', after]]) {
 		const problems = validateEntries(tree.entries, { retired: tree.retired });
@@ -36,7 +38,10 @@ async function main(argv) {
 		for (const { rule, id, path, field, message } of problems) console.error(`${side}: ${path || id}: ${field} ${message} [${rule}]`);
 		return 1;
 	}
-	const change = classifyChange([...before.entries, ...before.retired], [...after.entries, ...after.retired]);
+	// What else differs is known between two commits, or a commit and this checkout.
+	const toIsDir = options.to && existsSync(options.to) && statSync(options.to).isDirectory();
+	const paths = isDir || toIsDir ? undefined : changedPaths(resolveRef(from), repoRoot, options.to && resolveRef(options.to));
+	const change = classifyTree(before, after, paths);
 	const impact = compareEntries(entriesOf(before, 'from'), entriesOf(after, 'to'));
 	const markdown = impactMarkdown(impact, { change });
 	if (options.markdown) writeFileSync(options.markdown, markdown);

@@ -74,7 +74,8 @@ check('every claim reaches a source with a label and a place in it', () => {
 });
 check('an assessed value comes with the evidence beside it', () => {
 	const found = rows('MATCH (a:Claim {key: "ar6-ecs"})<-[r:SUPPORTS|CONTRASTS_WITH]-(c:Claim) RETURN a.quantity_text AS value, type(r) AS rel, c.key AS claim ORDER BY claim');
-	expect(found.length >= 2 && found[0].value.startsWith('3 °C'), JSON.stringify(found));
+	const beside = entries.filter((entry) => entry.type === 'Claim' && [...(entry.supports ?? []), ...(entry.contrasts_with ?? [])].includes('ar6-ecs')).map((entry) => entry.id);
+	expect(beside.length > 0 && found.map((row) => row.claim).join() === beside.sort().join() && found[0].value.startsWith('3 °C'), JSON.stringify(found));
 	return found.map((row) => `${row.claim} ${row.rel}`).join(', ');
 });
 db.free();
