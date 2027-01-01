@@ -20,8 +20,8 @@ The Rust tests read the pack and the golden files and need no Python:
 cargo test -p wdm-fair --release
 ```
 
-The provenance checks need only the Python standard library. They are not part
-of the CI workflow, so run them after touching the pack, its licences or the
+The provenance checks need only the Python standard library. CI runs them in its
+"Rust models" job. Run them yourself after touching the pack, its licences or the
 spike write-ups:
 
 ```sh

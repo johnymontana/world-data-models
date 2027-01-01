@@ -6,7 +6,7 @@
 - **[R]** = read from the npm, crates.io or PyPI registry JSON, or MDN browser-compat-data 8.1.14 (2026-12-17).
 - **[S]** = from web-search summaries or a fetched page.
 - **[M]** = from memory, **UNVERIFIED**.
-- **[L]** = licence wording read on 2027-01-01 on the publisher's page or in the DOI record. Where it says "no licence found", ask the publisher or find the terms before committing the data.
+- **[L]** = licence wording read on 2027-01-01 on the publisher's page or in the DOI record. Where it says "no licence found", ask the publisher or find the terms before committing the data. Exception, decided 2027-01-01: NOAAGlobalTemp, NASA GISTEMP and the NOAA greenhouse gas records may be committed, labelled "US Government work, no licence statement", with the citation the provider asks for.
 - **LIVE** = anonymous, CORS and range all worked in my test. **BAKE** = must be pre-processed into static assets.
 
 The re-runnable CORS probe is `pipeline/cors-probe.sh` in this repo.
@@ -32,14 +32,14 @@ The re-runnable CORS probe is `pipeline/cors-probe.sh` in this repo.
 |---|---|---|---|
 | HadCRUT5 | Current version is 5.2.0.0 [S]; CSV and NetCDF, 5° grid; https://www.metoffice.gov.uk/hadobs/hadcrut5/ | Open Government Licence v3, attribution required [L] | No CORS [T]: BAKE |
 | Berkeley Earth | `berkeley-earth-temperature.s3.us-west-1.amazonaws.com/Global/Land_and_Ocean_summary.txt`; 1° gridded NetCDF | **CC BY-NC 4.0** [L]: "for non-commercial use only", https://berkeleyearth.org/data/ | LIVE (real browser, 2027-01-01, [spike 5](../spikes/05-live-data.md)). Usable, **flagged non-commercial**; credit Berkeley Earth. The blended IGCC series, which includes it, is CC BY 4.0 |
-| NASA GISTEMP v4 | `data.giss.nasa.gov/gistemp/tabledata_v4/*.csv`; 2° grid | Asks for citation; no licence found [L] | No CORS [T]: BAKE |
-| NOAAGlobalTemp v6 | `www.ncei.noaa.gov/data/noaa-global-surface-temperature/v6/access/` | Asks for citation (doi:10.25921/rzxg-p717); no licence found [L]. Version 6.0 is marked superseded | LIVE [T] |
+| NASA GISTEMP v4 | `data.giss.nasa.gov/gistemp/tabledata_v4/*.csv`; 2° grid | Asks for citation; no licence found [L]: US Government work, may be committed (section 0) | No CORS [T]: BAKE |
+| NOAAGlobalTemp v6 | `www.ncei.noaa.gov/data/noaa-global-surface-temperature/v6/access/` | Asks for citation (doi:10.25921/rzxg-p717); no licence found [L]: US Government work, may be committed (section 0). Version 6.0 is marked superseded | LIVE [T] |
 | ERA5 via ARCO-ERA5 | `gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3`; 0.25° hourly, 1940 onward, 277 arrays; https://github.com/google-research/arco-era5 | CC BY, per the Climate Data Store entry doi:10.24381/cds.adbb2d47; credit Copernicus [L] | LIVE through the JSON-API route [T] |
 | ERA5 coarse | `…/ar/1959-2022-6h-64x32_equiangular_conservative.zarr`, chunks `[100,64,32]` [T] | Same | LIVE via JSON API; good emulator training data |
 | Icechunk ERA5 | https://registry.opendata.aws/earthmover-era5/, 1940–2025, quarterly [S] | CC BY 4.0 [L] | UNVERIFIED |
 | Copernicus Climate Pulse | `sites.ecmwf.int/data/climatepulse/data/series/era5_daily_series_2t_global.csv`; 1.2 MB, modified today [T] | Copernicus; licence text not read | No ACAO for foreign origins [T]: mirror |
 | IGCC 2025 | ESSD 18, 3889 (2026-06-11); https://github.com/ClimateIndicator/data tag `v2026.06.02`; two Zenodo releases, 10.5281/zenodo.20499280 (v2026.06.02) and .20600829 (v2026.06.08) [L] | CC BY 4.0 [L] | LIVE through raw.githubusercontent [T]; pin the tag |
-| NOAA GML CO2/CH4, Mauna Loa | `gml.noaa.gov/webdata/ccgg/trends/…` | Not read: the site could not be reached | Connection reset through my proxy: UNVERIFIED, assume BAKE |
+| NOAA GML CO2/CH4, Mauna Loa | `gml.noaa.gov/webdata/ccgg/trends/…` | Not read: the site could not be reached. US Government work, may be committed (section 0) | Connection reset through my proxy: UNVERIFIED, assume BAKE |
 | Ocean heat content | NCEI `…/3M_HEAT_CONTENT/DATA/basin/yearly/h22-w0-2000m.dat` | Asks for citation; no licence found [L] | LIVE [T] |
 | Sea level | NASA and AVISO need a login [M]; PSMSL `psmsl.org/data/obtaining/…` | PSMSL asks for a reference; no licence found [L]. NASA and AVISO not read | PSMSL has no CORS [T]: BAKE |
 | Sea ice | NSIDC G02135 v4.0, `noaadata.apps.nsidc.org/NOAA/G02135/…csv`, 1.9 MB | No licence found in the user guide or DOI record [L] | No CORS [T]: mirror |
@@ -222,7 +222,7 @@ Inference, not tested: interleaving deck.gl with MapLibre shares MapLibre's WebG
 - Terrain tiles; Earth Search and Planetary Computer STAC; NEX-GDDP COGs.
 - **Non-commercial use only:** Berkeley Earth's summary series (CC BY-NC 4.0) and the free Open-Meteo climate API (data CC BY 4.0).
 
-No licence was found for the three NCEI sources (they ask for citation). NOAA's own series, NOAAGlobalTemp and ocean heat content, may be committed as US Government works, labelled "US Government work, no licence statement", with the citation they ask for (decided 2027-01-01). Do not commit copies of IBTrACS until its terms are settled.
+No licence was found for the three NCEI sources (they ask for citation). NOAAGlobalTemp may be committed under the exception in the legend (section 0). Ocean heat content is a NOAA series too, but the decision does not name it: ask the owner before committing it. Do not commit copies of IBTrACS until its terms are settled.
 
 How a licence is labelled, and the class of every source the probe reads, is in [features/data-licences.md](../features/data-licences.md).
 

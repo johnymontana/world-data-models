@@ -2,7 +2,8 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
-import { describeLicence } from './licence';
+import { checkManifest } from '../runtime/pack';
+import { describeLicence, licenceString, type LicenceClass, type LicenceEntry } from './licence';
 import LicenceLabel from './LicenceLabel.svelte';
 
 const ROOT = join(process.cwd(), '..');
@@ -29,9 +30,8 @@ const PACKS = [...manifests('app/static'), ...manifests('packs')].map((path) => 
 
 interface Found {
 	part: 'contents' | 'sources';
-	licence: unknown;
-	unresolvedInputs: boolean;
-	nonCommercialService: boolean;
+	/** The object the licence is in, with the fields beside it. */
+	entry: LicenceEntry;
 }
 
 /** Every `licence` in a manifest: of what the pack holds, or of the sources and inputs it names. */
@@ -40,16 +40,29 @@ function licences(node: unknown, part: Found['part'] = 'contents'): Found[] {
 	if (!isObject(node)) return [];
 	return Object.entries(node).flatMap(([key, value]) => {
 		if (key !== 'licence') return licences(value, ['sources', 'source', 'upstreams', 'upstream'].includes(key) ? 'sources' : part);
-		return [
-			{
-				part,
-				licence: isObject(value) ? value.spdx : value,
-				unresolvedInputs: node.licence_status === 'unresolved',
-				nonCommercialService: node.service_terms === 'non-commercial'
-			}
-		];
+		return [{ part, entry: node as unknown as LicenceEntry }];
 	});
 }
+
+const entries = (value: unknown) => (isObject(value) ? Object.entries(value) : []);
+
+/**
+ * What a manifest holds or names without a licence. One licence on the manifest
+ * covers all its contents; without it every file needs its own. Every entry under
+ * `sources` or `upstreams` needs one. A file's `source` (singular) is the address
+ * the file was made from, and is under the file's licence.
+ */
+function unlicensed(manifest: Json): string[] {
+	const files = entries(manifest.files);
+	const contents = manifest.licence !== undefined ? [] : files.length ? files.map(([key, file]) => [`files.${key}`, file] as const) : [['contents', {}] as const];
+	const named = (at: string, node: Json) =>
+		['sources', 'upstreams'].flatMap((list) => entries(node[list]).map(([key, source]) => [`${at}${list}.${key}`, source] as const));
+	const sources = [...named('', manifest), ...files.flatMap(([key, file]) => (isObject(file) ? named(`files.${key}.`, file) : []))];
+	return [...contents, ...sources].filter(([, node]) => !isObject(node) || node.licence === undefined).map(([at]) => at);
+}
+
+/** Every key anywhere in a manifest. */
+const keys = (node: unknown): string[] => (isObject(node) ? [...(Array.isArray(node) ? [] : Object.keys(node)), ...Object.values(node).flatMap(keys)] : []);
 
 const row = (cells: string[]) => `| ${cells.join(' | ')} |`;
 
@@ -60,8 +73,8 @@ function packTable(): string {
 			const cells = licences(manifest)
 				.filter((found) => found.part === part)
 				.map((found) => {
-					const info = describeLicence(String(found.licence), found);
-					return row([`\`${path.replace('/manifest.json', '')}\``, part, `\`${found.licence}\``, info.classes.join(', '), info.label]);
+					const info = describeLicence(found.entry);
+					return row([`\`${path.replace('/manifest.json', '')}\``, part, `\`${licenceString(found.entry)}\``, info.classes.join(', '), info.label]);
 				});
 			return [...new Set(cells)].sort();
 		})
@@ -99,16 +112,26 @@ describe('describeLicence', () => {
 	});
 
 	test('adds what the manifest says beside the licence', () => {
-		expect(describeLicence('CC-BY-SA-4.0', { unresolvedInputs: true })).toEqual({
+		expect(describeLicence({ licence: { spdx: 'CC-BY-SA-4.0' }, licence_status: 'unresolved' })).toEqual({
 			class: 'unresolved',
 			classes: ['unresolved', 'share-alike'],
 			label: 'CC BY-SA 4.0 · share-alike, some inputs have no named licence'
 		});
-		expect(describeLicence('CC-BY-4.0', { nonCommercialService: true })).toEqual({
+		expect(describeLicence({ licence: 'CC-BY-4.0', service_terms: 'non-commercial' })).toEqual({
 			class: 'non-commercial',
 			classes: ['non-commercial'],
 			label: 'CC BY 4.0 · read from a service for non-commercial use only'
 		});
+	});
+
+	test.each([
+		{ licence: 'CC-BY-4.0', service_terms: 'noncommercial' },
+		{ licence: 'CC-BY-4.0', service_terms: '' },
+		{ licence: 'CC-BY-4.0', licence_status: 'unknown' },
+		{ licence: { id: 'CC-BY-4.0' } },
+		{}
+	])('refuses the entry %j', (entry) => {
+		expect(() => describeLicence(entry as LicenceEntry)).toThrow('not recognised');
 	});
 
 	test.each(['', 'CC-BY', 'CC-BY-NC', 'CC-BY-SA-ND-4.0', 'cc-by-4.0', 'GPL-3.0-only', 'MIT OR CC-BY-NC-4.0', 'CC-BY-4.0 AND', 'CC-BY-4.0 AND Mystery-1.0', 'constructor'])(
@@ -125,33 +148,57 @@ describe('LicenceLabel', () => {
 
 	test('says the terms in words, and whose they are', () => {
 		expect(text({ licence: 'CC-BY-NC-4.0', source: 'Berkeley Earth' })).toBe('Licence of Berkeley Earth: CC BY-NC 4.0 · non-commercial use only');
-		expect(text({ licence: 'CC-BY-4.0', nonCommercialService: true })).toBe('Licence: CC BY 4.0 · read from a service for non-commercial use only');
+		expect(text({ licence: { licence: 'CC-BY-4.0', service_terms: 'non-commercial' } })).toBe('Licence: CC BY 4.0 · read from a service for non-commercial use only');
 	});
 
 	test('does not call an unknown licence open, and does not throw', () => {
 		expect(text({ licence: 'Mystery-1.0' })).toBe('Licence: Mystery-1.0 · not recognised, check its terms');
+		expect(text({ licence: { licence: 'CC-BY-4.0', service_terms: 'noncommercial' } })).toBe('Licence: CC-BY-4.0 · not recognised, check its terms');
 	});
 });
 
 describe('licences in the repository', () => {
-	test('every pack is found, and every manifest says what its contents are under', () => {
+	test('every pack is found, and nothing in a manifest is without a licence', () => {
 		expect(PACKS.map((pack) => pack.path)).toEqual(
 			expect.arrayContaining(['app/static/basemap/manifest.json', 'app/static/packs/knowledge/manifest.json', 'packs/scenarios/manifest.json'])
 		);
+		expect(PACKS.flatMap(({ path, manifest }) => unlicensed(manifest).map((at) => `${path}: ${at}`))).toEqual([]);
+	});
+
+	test('a file or source without a licence is noticed', () => {
+		const licence = 'CC-BY-4.0';
+		expect(unlicensed({ files: [{ licence }, { path: 'new.csv' }] })).toEqual(['files.1']);
+		expect(unlicensed({ files: [{ licence, sources: { a: { licence }, b: {} } }] })).toEqual(['files.0.sources.b']);
+		expect(unlicensed({ licence, sources: [{ licence }, {}], upstreams: { c: {} }, files: [{}] })).toEqual(['sources.1', 'upstreams.c']);
+		expect(unlicensed({ sources: [{ licence }] })).toEqual(['contents']);
+	});
+
+	test('the fields that restrict a licence are spelt as documented', () => {
+		const known = ['licence_status', 'service_terms', 'service_terms_url'];
+		const misspelt = PACKS.flatMap(({ path, manifest }) =>
+			keys(manifest)
+				.filter((key) => /^(service|licen[cs]e_?status)/i.test(key) && !known.includes(key))
+				.map((key) => `${path}: ${key}`)
+		);
+		expect(misspelt).toEqual([]);
+	});
+
+	test('graph and array packs write licences as plain strings, which is all their loaders read', () => {
 		for (const { path, manifest } of PACKS) {
-			const own = licences(manifest).filter((found) => found.part === 'contents');
-			expect(own.length, path).toBeGreaterThan(0);
+			if (manifest.parts) expect(() => checkManifest(manifest), path).not.toThrow();
+			if (!manifest.parts && manifest.kind !== 'array') continue;
+			for (const { entry } of licences(manifest)) expect(typeof entry.licence, path).toBe('string');
 		}
 	});
 
-	test('every licence string in a manifest is recognised', () => {
+	test('every licence in a manifest is recognised, with the fields beside it', () => {
 		const refused = PACKS.flatMap(({ path, manifest }) =>
 			licences(manifest).flatMap((found) => {
 				try {
-					describeLicence(found.licence as string);
+					describeLicence(found.entry);
 					return [];
-				} catch {
-					return [`${path}: ${JSON.stringify(found.licence)}`];
+				} catch (error) {
+					return [`${path}: ${(error as Error).message}`];
 				}
 			})
 		);
@@ -166,6 +213,22 @@ describe('licences in the repository', () => {
 		else expect(block.body, `${relative(ROOT, DOC)} is out of date`).toBe(table);
 	});
 
+	test('the docs explain every marker in use, and tell a commercial reuser about every class', () => {
+		const doc = readFileSync(DOC, 'utf8');
+		const writing = doc.split('## Writing it in a manifest')[1]!.split('\n## ')[0];
+		const found = PACKS.flatMap(({ manifest }) => licences(manifest));
+		const markers = found.flatMap(({ entry }) => licenceString(entry)!.split(' AND ')).filter((part) => /^(LicenseRef-|NOASSERTION|unknown|publisher terms)/.test(part));
+		expect(markers).toContain('LicenseRef-IPCC');
+		for (const marker of new Set(markers)) expect(writing).toContain(`\`${marker}\``);
+
+		const readme = readFileSync(join(ROOT, 'README.md'), 'utf8').split('If you want to reuse the packs')[1];
+		const commercial = doc.split('## If you want to use this commercially')[1];
+		for (const name of ['non-commercial', 'restricted', 'unresolved', 'share-alike', 'no-statement'] satisfies LicenceClass[]) {
+			expect(readme, 'README.md').toContain(`\`${name}\``);
+			expect(commercial, 'data-licences.md').toContain(`\`${name}\``);
+		}
+	});
+
 	test('the table of live sources covers exactly what the probe reads, with the right class', () => {
 		const probe = readFileSync(join(ROOT, 'pipeline/live-data-probe.mjs'), 'utf8');
 		const sources = [...probe.matchAll(/^\t* *\{ group: .*$/gm)].map(([line]) => ({
@@ -177,8 +240,7 @@ describe('licences in the repository', () => {
 		const [, , ...rows] = between(readFileSync(DOC, 'utf8'), 'live').body.split('\n');
 		const listed = rows.map((line) => {
 			const [name, licence, terms, classes, note] = line.split('|').slice(1, -1).map((cell) => cell.trim());
-			expect(['–', '`non-commercial`'], line).toContain(terms);
-			const info = describeLicence(licence!.replaceAll('`', ''), { nonCommercialService: terms !== '–' });
+			const info = describeLicence({ licence: licence!.replaceAll('`', ''), service_terms: terms === '–' ? undefined : terms!.replaceAll('`', '') });
 			expect(classes, line).toBe(info.classes.join(', '));
 			expect(note, line).toBeTruthy();
 			return { name, nonCommercial: info.class === 'non-commercial' };

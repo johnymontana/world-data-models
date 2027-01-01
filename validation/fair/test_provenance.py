@@ -260,6 +260,24 @@ class Sources(unittest.TestCase):
         self.assertEqual(len(ibtracs), 1)
         self.assertIn("no licence found", ibtracs[0])
 
+    def test_us_government_series_follow_the_owners_decision(self):
+        text = read(self.RESEARCH)
+        legend = next(line for line in text.splitlines() if line.startswith("- **[L]**"))
+        for name in ("NOAAGlobalTemp", "NASA GISTEMP", "NOAA greenhouse gas records"):
+            self.assertIn(name, legend)
+        for label in ("NASA GISTEMP v4", "NOAAGlobalTemp v6", "NOAA GML CO2/CH4"):
+            with self.subTest(label):
+                self.assertIn("may be committed (section 0)", table_row(text, label))
+        # The decision does not name this one, so nothing may say it is cleared.
+        self.assertNotIn("may be committed", table_row(text, "Ocean heat content"))
+        self.assertIn("Ocean heat content is a NOAA series too, but the decision does not name it", text)
+
+    def test_readme_says_that_ci_runs_this_file(self):
+        self.assertIn("validation/fair/test_provenance.py", read(".github/workflows/ci.yml"))
+        readme = read("validation/fair/README.md")
+        self.assertIn("CI runs them", readme)
+        self.assertNotIn("not part\nof the CI", readme)
+
     def test_current_primap_hist_is_marked_non_commercial(self):
         row = table_row(read(self.RESEARCH), "CEDS, EDGAR 2026, PRIMAP-hist")
         self.assertIn("BY-NC-SA 4.0", row)

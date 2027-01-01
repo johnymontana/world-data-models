@@ -1,28 +1,29 @@
 <!--
 	The licence of data on screen, in words: "CC BY-NC 4.0 · non-commercial use only".
-	Put it beside the source's name, wherever the data is shown:
+	Put it beside the source's name, wherever the data is shown. Pass the whole
+	manifest entry, because fields beside the licence can restrict it further:
 
-	<LicenceLabel licence="CC-BY-NC-4.0" source="Berkeley Earth" />
-	<LicenceLabel licence="CC-BY-4.0" nonCommercialService source="Open-Meteo" />
+	<LicenceLabel licence={manifest.sources[0]} source="Berkeley Earth" />
+	<LicenceLabel licence={{ licence: 'CC-BY-4.0', service_terms: 'non-commercial' }} source="Open-Meteo" />
 -->
 <script lang="ts">
-	import { describeLicence, type LicenceContext } from './licence';
+	import { describeLicence, licenceString, type LicenceEntry } from './licence';
 
-	interface Props extends LicenceContext {
-		/** The licence string from the manifest. */
-		licence: string;
+	interface Props {
+		/** The manifest entry, or a bare licence string where there is no entry. */
+		licence: string | LicenceEntry;
 		/** Whose data it is, for a label read out of its visual context. */
 		source?: string;
 	}
-	let { licence, source, unresolvedInputs, nonCommercialService }: Props = $props();
+	let { licence, source }: Props = $props();
 
-	// The tests keep unknown strings out of the repository's packs. Should one arrive
+	// The tests keep unknown values out of the repository's packs. Should one arrive
 	// some other way, say so and keep the page.
 	const text = $derived.by(() => {
 		try {
-			return describeLicence(licence, { unresolvedInputs, nonCommercialService }).label;
+			return describeLicence(licence).label;
 		} catch {
-			return `${licence} · not recognised, check its terms`;
+			return `${licenceString(licence) ?? 'No licence stated'} · not recognised, check its terms`;
 		}
 	});
 </script>

@@ -11,8 +11,9 @@ This page is the detail behind rule 2 of [AGENTS.md](../../AGENTS.md).
 | Share-alike (CC BY-SA, ODbL) | yes; adapted files keep the licence | yes | share-alike |
 | Non-commercial (CC BY-NC, CC BY-NC-SA), redistribution allowed | yes | yes | non-commercial use only |
 | A service whose terms limit its use to non-commercial purposes | by the licence of the data | yes, within its limits | non-commercial, and that it is the service |
-| US Government work with no licence statement | yes, with the citation the provider asks for | yes | US Government work, no licence statement |
+| US Government work with no licence statement | yes for the series the owner named (NOAAGlobalTemp, NASA GISTEMP, the NOAA greenhouse gas records), with the citation the provider asks for; ask about any other | yes | US Government work, no licence statement |
 | No named licence found, and nothing found that forbids redistribution | only by decision of the owner, as for the scenario pack | yes | unresolved |
+| Cited numbers from a copyrighted report with no open licence (IPCC AR6, in `packs/ar6-budgets`) | the numbers only, each with its report and table; no text, table layout or figure | – | the publisher's terms, no open licence |
 | Redistribution not allowed (GADM, WorldClim) | **never** | only if its terms allow that use | the publisher's terms |
 | Paid | **never** | **never** | |
 
@@ -34,20 +35,33 @@ Use [SPDX identifiers](https://spdx.org/licenses/), as
 "licence": { "spdx": "CC-BY-NC-4.0", "url": "https://creativecommons.org/licenses/by-nc/4.0/" }
 ```
 
-A plain string, `"licence": "CC-BY-NC-4.0"`, means the same. The spelling
-"CC BY 4.0" in older manifests is understood; write the identifier in new ones.
+**Graph packs and array packs** (`app/static/packs/`) write a plain string,
+`"licence": "CC-BY-NC-4.0"`, with the address in `licence_url`: their loaders
+read nothing else, and the worker refuses a graph pack whose own licence is an
+object. In other packs both forms mean the same. The spelling "CC BY 4.0" in older
+manifests is understood; write the identifier in new ones.
+
+One licence on the manifest covers everything in the pack. Without it, every file
+needs its own. Every entry under `sources` or `upstreams` needs one too. A file's
+`source` (singular) is the address the file was made from, and is under the file's
+licence. `npm test` fails on anything left out.
 
 | Case | Write |
 | --- | --- |
 | Parts under different licences | an expression, every part of which applies: `Apache-2.0 AND CC-BY-SA-4.0` |
 | US Government work, no licence statement | `LicenseRef-US-Government-no-statement`, and the requested citation in `attribution` |
 | US Government work its publisher calls public domain | `LicenseRef-US-public-domain` |
+| Cited numbers from an IPCC report | `LicenseRef-IPCC`, with the copyright notice found and where; `LicenseRef-IPCC AND CC-BY-4.0` if the file also holds open data |
+| A paper the knowledge pack cites, with no open licence | `publisher terms`, or `unknown` if its terms were not found |
 | No licence named | `NOASSERTION`, with the wording found, where and when |
 | The file's licence is known, an input's is not | the file's licence, and beside it `"licence_status": "unresolved"` |
 | The service restricts use, not the data | the data's licence, and beside it `"service_terms": "non-commercial"` and `"service_terms_url"` |
 
 The last case is Open-Meteo: its data is CC BY 4.0, and its free API is for
 non-commercial use. Both statements are true, so both are recorded.
+
+`licence_status` and `service_terms` take only the values shown. Any other value is
+an error, because it would hide a restriction.
 
 If sources disagree, use the stricter reading and say so in `licence_note`. Do
 not write a licence nobody has read. A share-alike or non-commercial input sets
@@ -56,7 +70,7 @@ downloaded.
 
 ## Showing it on a page
 
-`describeLicence` in `app/src/lib/packs/licence.ts` turns the string into a class
+`describeLicence` in `app/src/lib/packs/licence.ts` turns a manifest entry into a class
 and a label, and `LicenceLabel.svelte` beside it shows the label; see
 [app foundation](../architecture/app-foundation.md#licences-srclibpackslicence).
 The classes, strictest first for a reuser: `non-commercial`, `restricted` (the
@@ -91,6 +105,15 @@ and quotes briefly, which it does not redistribute.
 | `app/static/packs/knowledge` | sources | `unknown` | unresolved | Licence unknown · unresolved |
 | `app/static/packs/patterns` | contents | `CC BY 4.0` | open | CC BY 4.0 |
 | `app/static/packs/patterns` | sources | `CC BY 4.0` | open | CC BY 4.0 |
+| `packs/ar6-budgets` | contents | `LicenseRef-IPCC AND CC-BY-4.0` | restricted | IPCC terms and CC BY 4.0 · no open licence |
+| `packs/ar6-budgets` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/ar6-budgets` | sources | `LicenseRef-IPCC` | restricted | IPCC terms · no open licence |
+| `packs/emissions-history` | contents | `CC-BY-4.0 AND CC-BY-3.0-IGO AND LicenseRef-US-public-domain` | open | CC BY 4.0 and CC BY 3.0 IGO and US Government work, public domain |
+| `packs/emissions-history` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/emissions-history` | contents | `LicenseRef-US-public-domain` | open | US Government work, public domain |
+| `packs/emissions-history` | sources | `CC-BY-3.0-IGO` | open | CC BY 3.0 IGO |
+| `packs/emissions-history` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/emissions-history` | sources | `LicenseRef-US-public-domain` | open | US Government work, public domain |
 | `packs/scenarios` | contents | `Apache-2.0 AND CC-BY-SA-4.0` | share-alike | Apache-2.0 and CC BY-SA 4.0 · share-alike |
 | `packs/scenarios` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
 | `packs/scenarios` | contents | `CC-BY-SA-4.0` | unresolved, share-alike | CC BY-SA 4.0 · share-alike, some inputs have no named licence |
@@ -100,7 +123,9 @@ and quotes briefly, which it does not redistribute.
 | `packs/scenarios` | sources | `NOASSERTION` | unresolved | No named licence · unresolved |
 <!-- packs:end -->
 
-As of 2027-01-01 no committed file is limited to non-commercial use. Of the
+As of 2027-01-01 no committed file is limited to non-commercial use.
+`packs/ar6-budgets/budgets.json` is the one committed data file marked `restricted`:
+it holds numbers cited from the IPCC's AR6 report beside open data. Of the
 twelve data files in `packs/scenarios`, eleven are share-alike and ten contain
 values from inputs with no named licence;
 [its README](../../packs/scenarios/README.md) says which.
@@ -143,5 +168,7 @@ Unless a row says otherwise, the basis is the licence column of
 Leave out every pack file whose class above includes `non-commercial`, and do not
 read live from any source marked so; for Open-Meteo, its paid plan is the
 alternative. Then settle the `unresolved` and `restricted` rows with their
-publishers, keep share-alike files under their licence, and give the attribution
-in each manifest. This page is a record of what was read, not legal advice.
+publishers, keep `share-alike` files under their licence, and give the attribution
+in each manifest. `no-statement` rows are US Government works whose publisher states
+no licence: give the citation it asks for, and check what applies where you are.
+This page is a record of what was read, not legal advice.

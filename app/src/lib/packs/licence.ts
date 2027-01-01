@@ -14,11 +14,13 @@
  */
 export type LicenceClass = 'open' | 'no-statement' | 'share-alike' | 'unresolved' | 'restricted' | 'non-commercial';
 
-export interface LicenceContext {
-	/** The manifest says `licence_status: "unresolved"`: an input has no named licence. */
-	unresolvedInputs?: boolean;
-	/** The manifest says `service_terms: "non-commercial"`: the data is licensed as written, the free API is not for commercial use. */
-	nonCommercialService?: boolean;
+/** The part of a manifest, or of one of its files or sources, that says what may be done with the data. */
+export interface LicenceEntry {
+	licence: string | { spdx: string };
+	/** "unresolved", or absent: an input has no named licence. */
+	licence_status?: string | undefined;
+	/** "non-commercial", or absent: the data is licensed as written, the service it is read from is not for commercial use. */
+	service_terms?: string | undefined;
 }
 
 export interface LicenceInfo {
@@ -82,13 +84,33 @@ function lookUp(part: string): Known | undefined {
 	return { name: `CC ${kind} ${version}${igo ? ' IGO' : ''}`, classes: classes.length ? classes : ['open'], terms };
 }
 
+/** The licence string of a manifest entry, in either of its two spellings. Undefined if it states none. */
+export function licenceString(from: string | LicenceEntry): string | undefined {
+	const licence: unknown = typeof from === 'string' ? from : from.licence;
+	const text = typeof licence === 'object' && licence !== null ? (licence as { spdx?: unknown }).spdx : licence;
+	return typeof text === 'string' ? text : undefined;
+}
+
+/** Whether a field that only ever holds one value is set. Any other value would drop a restriction unseen. */
+function flag(entry: LicenceEntry, key: 'licence_status' | 'service_terms', value: string): boolean {
+	if (entry[key] === undefined) return false;
+	if (entry[key] !== value) throw new Error(`${key} not recognised: ${JSON.stringify(entry[key])}. Write "${value}" or leave it out`);
+	return true;
+}
+
 /**
- * Class and label of a manifest's licence string: one identifier, or several
- * joined by " AND ", where every one applies. "OR" and "WITH" are not used in
- * this repository and are refused, as is anything else not listed here: a
- * licence nobody has read must not pass as an open one.
+ * Class and label of a manifest entry. Pass the whole entry: two of its fields
+ * can add a restriction to the licence. A bare string is for a licence that has
+ * no entry around it.
+ *
+ * The licence is one identifier, or several joined by " AND ", where every one
+ * applies. "OR" and "WITH" are not used in this repository and are refused, as
+ * is anything else not listed here: a licence nobody has read must not pass as
+ * an open one.
  */
-export function describeLicence(licence: string, context: LicenceContext = {}): LicenceInfo {
+export function describeLicence(from: string | LicenceEntry): LicenceInfo {
+	const licence = licenceString(from);
+	if (licence === undefined) throw new Error('licence not recognised: the entry states none');
 	// "Public domain (https://…)" carries its evidence in the same string.
 	const parts = licence.replace(/ \(https?:\/\/[^\s)]+\)$/, '').split(' AND ');
 	const known = parts.map((part) => {
@@ -98,11 +120,11 @@ export function describeLicence(licence: string, context: LicenceContext = {}): 
 	});
 	const found = new Set(known.flatMap((k) => k.classes));
 	const terms = new Set(known.flatMap((k) => k.terms));
-	if (context.unresolvedInputs) {
+	if (typeof from !== 'string' && flag(from, 'licence_status', 'unresolved')) {
 		found.add('unresolved');
 		terms.add('some inputs have no named licence');
 	}
-	if (context.nonCommercialService) {
+	if (typeof from !== 'string' && flag(from, 'service_terms', 'non-commercial')) {
 		found.add('non-commercial');
 		terms.add('read from a service for non-commercial use only');
 	}
