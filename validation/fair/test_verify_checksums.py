@@ -91,6 +91,32 @@ class VerifyChecksums(unittest.TestCase):
                     self.assertIn("licence, attribution or source missing", self.problems())
             path.write_text(intact)
 
+    def test_credits_of_the_pack_that_are_left_out_are_noticed(self):
+        # the share-alike dataset behind the early halogenated gases
+        for name, entry in (
+            (f"{RCMIP}/manifest.json", lambda data: data["files"][0]),
+            (f"{GOLDEN}/rcmip-fair-2.3/index.json", lambda data: data),
+        ):
+            with self.subTest(name):
+                path = self.root / name
+                intact = path.read_text()
+                data = json.loads(intact)
+                credit = entry(data)["attribution"]
+                self.assertIn("input4MIPs.1118", credit)
+                entry(data)["attribution"] = credit.replace("input4MIPs.1118", "")
+                path.write_text(json.dumps(data))
+                self.assertIn(
+                    "attribution lacks the credits of emissions_historical.csv", self.problems()
+                )
+                path.write_text(intact)
+
+    def test_filled_species_without_their_pack_files_are_noticed(self):
+        path = self.root / RCMIP / "manifest.json"
+        data = json.loads(path.read_text())
+        del data["files"][0]["pack_files"]
+        path.write_text(json.dumps(data))
+        self.assertIn("lacks the credits of (pack_files of", self.problems())
+
 
 if __name__ == "__main__":
     unittest.main()

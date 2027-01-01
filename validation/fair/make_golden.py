@@ -67,7 +67,7 @@ from fair import FAIR
 from fair.interface import fill, initialise
 from fair.io import read_properties
 
-from rcmip_inputs import ATTRIBUTION, EXPERIMENTS, LICENCE, source
+from rcmip_inputs import EXPERIMENTS, LICENCE, attribution, source
 
 HERE = pathlib.Path(__file__).resolve().parent
 PACK = HERE.parents[1] / "packs" / "scenarios"
@@ -629,7 +629,7 @@ def write_rcmip(outdir: pathlib.Path, full: bool) -> None:
     index["inputs"] = "rcmip"
     index["inputs_sha256"] = {p.name: sha256(p) for p in sorted(RCMIP.glob("*.csv"))}
     index["licence"] = LICENCE
-    index["attribution"] = ATTRIBUTION
+    index["attribution"] = attribution([e["fill"] for e in EXPERIMENTS.values()])
     index["source"] = source()
     index["scenarios"] = list(EXPERIMENTS)
     members = None if full else RCMIP_MEMBERS

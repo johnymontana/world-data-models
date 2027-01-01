@@ -93,4 +93,5 @@ the inputs for which no named licence was found.
 
 The RCMIP protocol is also the source of the test inputs in
 validation/fair/rcmip and of the reference outputs made from them, under the
-same licence.
+same licence. Species it does not give are taken from packs/scenarios, with the
+credits above; validation/fair/rcmip/manifest.json names them for each file.

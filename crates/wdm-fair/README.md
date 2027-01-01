@@ -34,8 +34,8 @@ FaIR 2.2's gas cycle amplifies last-bit differences in `exp` (see
 `validation/fair/README.md`, which also has the WebAssembly numbers and
 explains how to regenerate the reference).
 
-The same holds for five experiments of the RCMIP protocol v5.1.0 with its emissions as
-published. Those are outside what the calibration was made for, so they test the
+The same holds for the published emissions of five experiments of the RCMIP protocol
+v5.1.0, three of which are not the experiment as the protocol specifies it. Those are outside what the calibration was made for, so they test the
 port only. The README there also lists the RCMIP experiments this crate cannot run.
 
 Random numbers for internal variability come from a seeded counter-based

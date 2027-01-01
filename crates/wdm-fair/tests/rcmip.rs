@@ -3,7 +3,8 @@
 //! The inputs are the emissions of the RCMIP protocol v5.1.0 as published, not
 //! re-harmonised like the scenario pack (`validation/fair/rcmip_inputs.py`).
 //! The calibration was not made for them: this tests the port, and says nothing
-//! about the climate. The tolerances are those of `golden.rs`.
+//! about the climate. The three idealised runs use RCMIP's emission rows only and
+//! are not the protocol's experiments, which fix the other gases' concentrations. The tolerances are those of `golden.rs`.
 
 mod common;
 

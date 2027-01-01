@@ -39,7 +39,7 @@
   "spdx": "CC-BY-SA-4.0",
   "url": "https://creativecommons.org/licenses/by-sa/4.0/"
  },
- "attribution": "Adapted from the Reduced Complexity Model Intercomparison Project (RCMIP) protocol v5.1.0, Nicholls, Z. and Lewis, J. (2021), https://doi.org/10.5281/zenodo.4589756, CC BY-SA 4.0, described in Nicholls, Z. et al. (2020), https://doi.org/10.5194/gmd-13-5175-2020.",
+ "attribution": "Adapted from the Reduced Complexity Model Intercomparison Project (RCMIP) protocol v5.1.0, Nicholls, Z. and Lewis, J. (2021), https://doi.org/10.5281/zenodo.4589756, CC BY-SA 4.0, described in Nicholls, Z. et al. (2020), https://doi.org/10.5194/gmd-13-5175-2020. Species that RCMIP does not give: adapted from emissions_historical.csv and emissions_ssp585.csv of packs/scenarios, CC BY-SA 4.0. Credits of those files: Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813 Historical emissions there are compiled from the Global Carbon Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs of the RCMIP protocol v5.1.0 (Nicholls et al. 2020, https://doi.org/10.5194/gmd-13-5175-2020, data https://doi.org/10.5281/zenodo.4589756), harmonised to 2022. Biomass burning before 1997: van Marle et al. (2017), https://doi.org/10.5194/gmd-10-3329-2017, data https://doi.org/10.22033/ESGF/input4MIPs.1117. Early concentrations of halogenated gases: Meinshausen et al. (2017), https://doi.org/10.5194/gmd-10-2057-2017, data https://doi.org/10.22033/ESGF/input4MIPs.1118.",
  "source": {
   "url": "https://zenodo.org/records/4589756/files/rcmip-emissions-annual-means-v5-1-0.csv",
   "doi": "10.5281/zenodo.4589756",

@@ -56,7 +56,7 @@ where the other side has a number counts as an infinite error.
 | `golden.rs` all species, FaIR 2.3.0 | 6 members × 3 scenarios × 12 years | forcing and concentration of all 61 species |
 | `golden.rs` stochastic, both versions | 2 members, ssp245, fed the noise NumPy drew | the same outputs plus stochastic forcing |
 | `golden.rs` energy balance, both versions | every 4th member (211) | one-year propagator matrix, forcing vector, ECS, TCR, and for 2.3.0 the noise covariance |
-| `rcmip.rs`, FaIR 2.3.0 and 2.2.5 | 3 members × 5 RCMIP experiments, every year of each | the same outputs as the deterministic runs above |
+| `rcmip.rs`, FaIR 2.3.0 and 2.2.5 | 3 members × the emissions of 5 RCMIP experiments, every year of each | the same outputs as the deterministic runs above |
 | `rcmip.rs` all species, FaIR 2.3.0 | 3 members × 5 RCMIP experiments × 6 to 10 years | forcing and concentration of all 61 species |
 | `nonphysical.rs`, FaIR 2.3.0 | member 420, ssp245 with CO2, CH4, SF6, CFC-12, HFC-134a or sulfur emissions edited far below zero | temperature in 2100, against numbers in the test |
 | `ensemble.rs` AR6 check | all 841 members × 5 scenarios | warming in 2081–2100 against the IPCC AR6 assessed ranges (a loose sanity check, not a tolerance) |
@@ -97,9 +97,12 @@ stochastic runs.
 ## The RCMIP experiments
 
 The eight scenarios of the pack are the SSPs re-harmonised to a history of
-observed emissions. As a second set of inputs, five experiments of the RCMIP
-protocol v5.1.0 (Nicholls et al. 2020, <https://doi.org/10.5194/gmd-13-5175-2020>)
-are run with the emissions RCMIP published. They reach states that the scenarios
+observed emissions. As a second set of inputs, the emissions that RCMIP published for
+five experiments of its protocol v5.1.0 (Nicholls et al. 2020,
+<https://doi.org/10.5194/gmd-13-5175-2020>) are run. Two of them follow the
+protocol's setup, apart from the inputs listed under
+[What is done to the numbers](#what-is-done-to-the-numbers); for the three idealised ones it is **not the experiment as the protocol
+specifies it**, as the [table](#which-experiments) says. They reach states that the scenarios
 do not: runs that start in 1765 or 1850 and not in 1750, a year that removes 100 Gt
 of carbon, gases and aerosols that stop altogether, and a CMIP5 history.
 
@@ -144,26 +147,44 @@ unchanged. The committed members, which CI checks, are far inside it (1.4e-9).
 
 `wdm-fair` takes emissions of every gas, in yearly steps. It has no mode that
 prescribes a concentration, so most of the protocol is out of reach. It is listed
-here and not approximated. Names are those of the protocol's
+here. Names are those of the protocol's
 [submission template](https://zenodo.org/records/4589756); its emissions file has
 one set of rows for each group, under the name without `esm-` and `-allGHG`.
 
+"Emissions only" marks the idealised experiments in which CO2 is given as emissions and
+every other greenhouse gas is meant to stay at its pre-industrial concentration. The
+template says so for `esm-piControl`, and that the two pulse runs are identical to it
+apart from CO2. It does not say so for the bell curves, but
+[CMIP6](https://github.com/WCRP-CMIP/CMIP6_CVs) starts them from `esm-piControl`, and
+RCMIP's file has the same zeros for them. The model cannot hold those concentrations. What is run is the
+rows of the emissions file, zeros included, in Python FaIR and here alike. That is a
+valid comparison of the two implementations, but its results are not those of the
+protocol's experiment: in `esm-pi-CO2pulse`, member 420, methane falls from 729 ppb in
+1850 to 514 ppb in 1900, and the temperature has changed by 0.037 K in 1859, before the
+pulse. The experiments with the same mix and real histories (`esm-hist`, `esm-ssp585` and
+so on) are listed as not possible, because running their emission rows alone is the
+`-allGHG` experiment.
+
+Of the template's 92 experiments, 2 are run, 3 are run as emissions only, 16 are possible
+but not run, 3 are possible as emissions only but not run, and 68 are not possible.
+
 | Experiment | Here | Why |
 | --- | --- | --- |
-| `esm-bell-1000PgC` | **run** | Idealised: 1000 Gt of carbon as a bell curve. 1850–2050 |
-| `esm-pi-CO2pulse` | **run** | Idealised: 100 Gt of carbon added in 1860. 1850–2101 |
-| `esm-pi-cdr-pulse` | **run** | Idealised: 100 Gt of carbon removed in 1860. 1850–2101 |
+| `esm-bell-1000PgC` | **run, emissions only** | Idealised: 1000 Gt of carbon as a bell curve. Other gases at zero emissions, not at fixed concentrations. 1850–2050 |
+| `esm-pi-CO2pulse` | **run, emissions only** | Idealised: 100 Gt of carbon added in 1860. Other gases as above. 1850–2101 |
+| `esm-pi-cdr-pulse` | **run, emissions only** | Idealised: 100 Gt of carbon removed in 1860. Other gases as above. 1850–2101 |
 | `esm-rcp85-allGHG` | **run** | History and future of CMIP5. 1765–2300 |
 | `esm-ssp370-lowNTCF-gidden-allGHG` | **run** | History and future of CMIP6, with low methane and aerosols. The only one for which RCMIP gives all 51 species. 1750–2300 |
-| `esm-bell-750PgC`, `esm-bell-2000PgC` | possible, not run | The same curve in another size |
-| `esm-piControl`, `esm-piControl-allGHG` | possible, not run | The pulse runs without the pulse |
+| `esm-bell-750PgC`, `esm-bell-2000PgC` | emissions only, not run | The same curve in another size |
+| `esm-piControl` | emissions only, not run | The pulse runs without the pulse |
+| `esm-piControl-allGHG` | possible, not run | Every gas at constant pre-industrial emissions, which each group diagnoses for its own model; RCMIP's file gives only the zero perturbation |
 | `esm-hist-allGHG`, `esm-hist-cmip5-allGHG` | possible, not run | The histories of the two runs above (for CMIP5, apart from four years of two HCFCs) |
 | `esm-rcp26-allGHG`, `esm-rcp45-allGHG`, `esm-rcp60-allGHG` | possible, not run | The same species as `esm-rcp85-allGHG` |
 | `esm-ssp370-lowNTCF-aerchemmip-allGHG`, and its old name `esm-ssp370-lowNTCF-allGHG` | possible, not run | The same species as the Gidden version |
 | `esm-ssp119-allGHG`, `esm-ssp126-allGHG`, `esm-ssp245-allGHG`, `esm-ssp370-allGHG`, `esm-ssp434-allGHG`, `esm-ssp460-allGHG`, `esm-ssp534-over-allGHG`, `esm-ssp585-allGHG` | possible, not run | The eight scenarios of the pack, before they were re-harmonised |
 | `piControl`, `1pctCO2`, `1pctCO2-4xext`, `1pctCO2-cdr`, `abrupt-4xCO2`, `abrupt-2xCO2`, `abrupt-0p5xCO2`, `hist-CO2`, `hist-GHG`, `ssp245-GHG` | not possible | CO2, or all greenhouse gases, are prescribed as concentrations |
 | `historical`, `historical-cmip5`, `ssp119`, `ssp126`, `ssp245`, `ssp370`, `ssp370-lowNTCF-aerchemmip`, `ssp370-lowNTCF`, `ssp370-lowNTCF-gidden`, `ssp434`, `ssp460`, `ssp534-over`, `ssp585`, `rcp26`, `rcp45`, `rcp60`, `rcp85` | not possible | All greenhouse gases are prescribed as concentrations |
-| `esm-hist`, `esm-hist-cmip5`, `esm-ssp119`, `esm-ssp126`, `esm-ssp245`, `esm-ssp370`, `esm-ssp370-lowNTCF-aerchemmip`, `esm-ssp370-lowNTCF`, `esm-ssp370-lowNTCF-gidden`, `esm-ssp434`, `esm-ssp460`, `esm-ssp534-over`, `esm-ssp585`, `esm-rcp26`, `esm-rcp45`, `esm-rcp60`, `esm-rcp85` | not possible | CO2 is given as emissions, the other greenhouse gases as concentrations |
+| `esm-hist`, `esm-hist-cmip5`, `esm-ssp119`, `esm-ssp126`, `esm-ssp245`, `esm-ssp370`, `esm-ssp370-lowNTCF-aerchemmip`, `esm-ssp370-lowNTCF`, `esm-ssp370-lowNTCF-gidden`, `esm-ssp434`, `esm-ssp460`, `esm-ssp534-over`, `esm-ssp585`, `esm-rcp26`, `esm-rcp45`, `esm-rcp60`, `esm-rcp85` | not possible | CO2 is given as emissions, the other greenhouse gases as concentrations that change with time |
 | `hist-aer`, `ssp245-aer`, `hist-nat`, `hist-sol`, `hist-volc`, `ssp245-nat` | not possible | Greenhouse gases are held at pre-industrial concentrations; the emissions file has no rows for them |
 | `hist-stratO3`, `ssp245-stratO3` | not possible | Ozone is prescribed; the model computes it |
 | `1pctCO2-bgc`, `1pctCO2-rad`, `hist-bgc`, `ssp534-over-bgc`, `ssp585-bgc` | not possible | Concentrations are prescribed, and the carbon cycle or the climate is cut off from CO2, for which the model has no switch |
@@ -186,14 +207,18 @@ and units:
   2300, where the pack's solar and volcanic forcing ends.
 * **Gases that RCMIP does not give.** The idealised runs and the RCPs lack 13 species:
   CHCl3, CH2Cl2, C3F8, c-C4F8, C4F10, C5F12, C7F16, C8F18, NF3, SO2F2, HFC-152a,
-  HFC-236fa and HFC-365mfc. They take the pack's values: in the idealised runs that of
+  HFC-236fa and HFC-365mfc. They take the pack's values, which are CC BY-SA 4.0 like
+  RCMIP's and come with the pack's own credits (among them the CMIP6 greenhouse gas
+  concentrations of Meinshausen et al. 2017, behind the early emissions of CH2Cl2 and
+  others): in the idealised runs that of
   1750, kept constant; in `esm-rcp85-allGHG` the history and ssp585. RCMIP's
   Halon-1202 is left out, because the calibration has no such species.
 * **Zeros mean zeros.** In the idealised runs RCMIP gives zero for everything but
   CO2, as a perturbation of a pre-industrial state in which the other greenhouse gases keep
   their concentrations. FaIR reads zero as no emissions at all, natural ones included, so methane,
   nitrous oxide, CH3Cl and others fall below their 1750 level. The RCPs have the
-  same in 1765. The values are passed on as published.
+  same in 1765. The values are passed on as published, which is why the three idealised
+  runs are not the protocol's experiments.
 * **NOx from burning.** RCMIP v5.1.0 gives it as NO and not as NO2, according to the
   documentation of `fill_from_rcmip`; fair-calibrate corrects that. It is left as published.
 * **Natural forcing.** Solar and volcanic forcing are the pack's for the years of the

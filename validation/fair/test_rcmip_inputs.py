@@ -168,10 +168,42 @@ class Files(unittest.TestCase):
                         want = {**pack[specie], **future[specie]}[year]
                     self.assertEqual(row[specie], want, f"{name}: {specie} in {year}")
 
+    def test_experiments_without_their_other_gases_are_labelled_emissions_only(self):
+        # Zero methane emissions for the whole run mean that the protocol keeps its
+        # concentration. The model cannot, so the run is not the protocol's.
+        for name, experiment in rcmip.EXPERIMENTS.items():
+            methane = any(row["CH4"] for row in self.rows(name).values())
+            self.assertEqual(experiment["emissions_only"], not methane, name)
+            self.assertEqual("protocol_note" in self.files[name], not methane, name)
+
     def test_the_readme_lists_every_experiment_that_is_run(self):
         readme = (HERE / "README.md").read_text()
-        for name in rcmip.EXPERIMENTS:
-            self.assertTrue(f"| `{name}` | **run** |" in readme, name)
+        for name, experiment in rcmip.EXPERIMENTS.items():
+            status = "**run, emissions only**" if experiment["emissions_only"] else "**run**"
+            self.assertTrue(f"| `{name}` | {status} |" in readme, name)
+
+    def test_the_readme_gives_each_experiment_of_the_protocol_once(self):
+        readme = (HERE / "README.md").read_text()
+        table = readme.split("### Which experiments")[1].split("### What is done")[0]
+        count: dict[str, int] = {}
+        names = []
+        for line in table.splitlines():
+            if line.startswith("| `"):
+                _, first, status, _ = line.split("|", 3)
+                found = re.findall(r"`([^`]+)`", first)
+                names += found
+                count[status.strip()] = count.get(status.strip(), 0) + len(found)
+        self.assertEqual(len(names), len(set(names)))
+        self.assertEqual(
+            count,
+            {
+                "**run**": 2,
+                "**run, emissions only**": 3,
+                "possible, not run": 16,
+                "emissions only, not run": 3,
+                "not possible": 68,
+            },
+        )
 
 
 if __name__ == "__main__":

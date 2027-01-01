@@ -107,16 +107,41 @@ SPECIES = {
 #: "esm-" and "-allGHG". ``natural``: whether solar and volcanic forcing follow
 #: the pack's series or stay at zero. ``fill``: where a species that RCMIP does
 #: not give comes from, the pack's 1750 value kept constant ("1750") or the
-#: pack's history followed by one of its scenarios.
+#: pack's history followed by one of its scenarios. ``emissions_only``: the
+#: protocol holds the other greenhouse gases at pre-industrial concentrations,
+#: which the model cannot do, so only the emission rows are run and the result is
+#: not the protocol's experiment. They are the runs in which RCMIP gives zero for
+#: every gas but CO2.
 EXPERIMENTS = {
-    "esm-bell-1000PgC": {"scenario": "esm-bell-1000PgC", "natural": False, "fill": "1750"},
-    "esm-pi-CO2pulse": {"scenario": "esm-pi-CO2pulse", "natural": False, "fill": "1750"},
-    "esm-pi-cdr-pulse": {"scenario": "esm-pi-cdr-pulse", "natural": False, "fill": "1750"},
-    "esm-rcp85-allGHG": {"scenario": "rcp85", "natural": True, "fill": "ssp585"},
+    "esm-bell-1000PgC": {
+        "scenario": "esm-bell-1000PgC",
+        "natural": False,
+        "fill": "1750",
+        "emissions_only": True,
+    },
+    "esm-pi-CO2pulse": {
+        "scenario": "esm-pi-CO2pulse",
+        "natural": False,
+        "fill": "1750",
+        "emissions_only": True,
+    },
+    "esm-pi-cdr-pulse": {
+        "scenario": "esm-pi-cdr-pulse",
+        "natural": False,
+        "fill": "1750",
+        "emissions_only": True,
+    },
+    "esm-rcp85-allGHG": {
+        "scenario": "rcp85",
+        "natural": True,
+        "fill": "ssp585",
+        "emissions_only": False,
+    },
     "esm-ssp370-lowNTCF-gidden-allGHG": {
         "scenario": "ssp370-lowNTCF-gidden",
         "natural": True,
         "fill": None,
+        "emissions_only": False,
     },
 }
 
@@ -133,11 +158,44 @@ ATTRIBUTION = (
     "https://doi.org/10.5281/zenodo.4589756, CC BY-SA 4.0, described in Nicholls, Z. "
     "et al. (2020), https://doi.org/10.5194/gmd-13-5175-2020."
 )
-FILL_ATTRIBUTION = (
-    " Species that RCMIP does not give: Smith, C. (2024), FaIR calibration data "
-    "(v1.4.1), https://doi.org/10.5281/zenodo.10566813, CC BY 4.0, by way of "
-    "packs/scenarios."
+EMISSIONS_ONLY = (
+    "RCMIP's emissions for this experiment, not the experiment as the protocol "
+    "specifies it: the other greenhouse gases are at zero emissions here, where the "
+    "protocol keeps them at pre-industrial concentrations."
 )
+
+
+def pack_files(fill: str | None) -> list[str]:
+    """The files of the scenario pack that a ``fill`` takes values from."""
+    if fill is None:
+        return []
+    future = [] if fill == "1750" else [f"emissions_{fill}.csv"]
+    return ["emissions_historical.csv", *future]
+
+
+def attribution(fills: list[str | None]) -> str:
+    """Credit for RCMIP and for what the pack supplies, in the pack's own words.
+
+    The pack's text is copied and not summarised, because its files hold values of
+    other share-alike datasets, each of which has to be named.
+    """
+    manifest = json.loads((PACK / "manifest.json").read_text())
+    entries = {f["path"]: f for f in manifest["files"]}
+    names = list(dict.fromkeys(name for fill in fills for name in pack_files(fill)))
+    if not names:
+        return ATTRIBUTION
+    credits: list[str] = []
+    for name in names:
+        if entries[name]["licence"] != LICENCE:
+            raise RuntimeError(f"{name} is no longer under {LICENCE['spdx']}")
+        text = entries[name]["attribution"]
+        if not any(text in credit for credit in credits):
+            credits.append(text)
+    return (
+        f"{ATTRIBUTION} Species that RCMIP does not give: adapted from "
+        f"{' and '.join(names)} of packs/scenarios, CC BY-SA 4.0. Credits of those "
+        f"files: {' '.join(credits)}"
+    )
 
 
 def source() -> dict:
@@ -282,10 +340,12 @@ def build(sources: pathlib.Path) -> None:
                 "natural_forcing": experiment["natural"],
                 "source": source(),
                 "licence": LICENCE,
-                "attribution": ATTRIBUTION + (FILL_ATTRIBUTION if filled else ""),
+                "attribution": attribution([experiment["fill"]]),
                 "modified": True,
                 "modification": modification,
                 "filled_from_pack": filled,
+                "pack_files": pack_files(experiment["fill"]),
+                **({"protocol_note": EMISSIONS_ONLY} if experiment["emissions_only"] else {}),
             }
         )
         print(f"{target.name}: {years[0]}-{years[-1]}, {len(content)} bytes, {len(filled)} filled")

@@ -7,7 +7,8 @@ elsewhere in the pack would pass them. This checks every byte:
 * ``packs/scenarios``: each file has the size and SHA-256 its ``manifest.json``
   gives, no listed file is missing and no data file is unlisted;
 * ``validation/fair/rcmip``: the same, and each file names its licence,
-  attribution, source address, version and DOI;
+  attribution, source address, version and DOI, and repeats the credits of the
+  pack files that it takes values from;
 * ``validation/fair/golden/*``: each data file has the SHA-256 in
   ``index.json``, and the pack it was made from is the pack that is here, as are
   the RCMIP inputs of the sets made from those.
@@ -70,12 +71,34 @@ def names_its_source(entry: dict) -> bool:
     )
 
 
-def check_rcmip(rcmip: pathlib.Path) -> list[str]:
-    return check_pack(rcmip) + [
-        f"{rcmip / entry['path']}: licence, attribution or source missing in manifest.json"
-        for entry in json.loads((rcmip / "manifest.json").read_text())["files"]
-        if not names_its_source(entry)
-    ]
+def missing_credits(attribution: str, filled: list[dict], pack: pathlib.Path) -> list[str]:
+    """Pack files behind the ``filled`` RCMIP files whose credits ``attribution`` lacks.
+
+    The pack holds values of other share-alike datasets, so its own text has to
+    be passed on with them.
+    """
+    credits = {
+        entry["path"]: entry["attribution"]
+        for entry in json.loads((pack / "manifest.json").read_text())["files"]
+    }
+    missing = []
+    for entry in filled:
+        names = entry.get("pack_files", [])
+        if bool(names) != bool(entry.get("filled_from_pack")):
+            missing.append(f"(pack_files of {entry['path']})")
+        missing += [name for name in names if credits.get(name, name) not in attribution]
+    return sorted(set(missing))
+
+
+def check_rcmip(rcmip: pathlib.Path, pack: pathlib.Path) -> list[str]:
+    problems = check_pack(rcmip)
+    for entry in json.loads((rcmip / "manifest.json").read_text())["files"]:
+        where = f"{rcmip / entry['path']}"
+        if not names_its_source(entry):
+            problems.append(f"{where}: licence, attribution or source missing in manifest.json")
+        for name in missing_credits(entry.get("attribution", ""), [entry], pack):
+            problems.append(f"{where}: attribution lacks the credits of {name}")
+    return problems
 
 
 def check_golden(golden: pathlib.Path, pack: pathlib.Path, rcmip: pathlib.Path) -> list[str]:
@@ -95,6 +118,9 @@ def check_golden(golden: pathlib.Path, pack: pathlib.Path, rcmip: pathlib.Path) 
         problems += compare(rcmip, index["inputs_sha256"], f"{where}, which was made from it")
         if not names_its_source(index):
             problems.append(f"{golden}: licence, attribution or source missing in {where}")
+        files = json.loads((rcmip / "manifest.json").read_text())["files"]
+        for name in missing_credits(index.get("attribution", ""), files, pack):
+            problems.append(f"{golden}: attribution lacks the credits of {name}")
     for directory, recorded_inputs in inputs:
         for path in sorted(directory.glob("*.csv")):
             if path.name not in recorded_inputs:
@@ -106,7 +132,7 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
     """Problems found, and the number of golden sets looked at."""
     pack = root / "packs" / "scenarios"
     rcmip = root / "validation" / "fair" / "rcmip"
-    problems = check_pack(pack) + check_rcmip(rcmip)
+    problems = check_pack(pack) + check_rcmip(rcmip, pack)
     sets = sorted((root / "validation" / "fair" / "golden").glob("*/index.json"))
     if not sets:
         problems.append("no golden sets found")
