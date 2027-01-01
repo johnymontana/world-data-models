@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { instantiate } from '../../crates/wdm-fair/js/wdm-fair.mjs';
 
-const fixed = (value, digits) => value.toFixed(digits).replace('-', '−');
+/** As the page writes numbers: a true minus sign, and none before a zero. */
+const fixed = (value, digits) => value.toFixed(digits).replace(/^-(?=0*\.?0*$)/, '').replace('-', '−');
 const mean = (values) => values.reduce((a, b) => a + b, 0) / values.length;
 
 function readPack(appDir) {
