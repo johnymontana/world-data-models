@@ -51,6 +51,8 @@ jobs:
         run: |
           node crates/wdm-fair/js/bench.mjs --check
           node --test crates/wdm-fair/js/wdm-fair.test.mjs
+      - name: Check the inundation WebAssembly module against the golden files and the native build
+        run: node --test crates/wdm-inundation/js/wdm-inundation.test.mjs
       # What the repository says about its data, licences and measurements.
       - run: python3 validation/fair/test_provenance.py
       - run: python3 pipeline/test_pack_dir.py
