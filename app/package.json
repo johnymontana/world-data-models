@@ -30,7 +30,6 @@
 		"@observablehq/plot": "0.6.19",
 		"@relate/relate-wasm": "1.7.0",
 		"maplibre-gl": "6.23.1",
-		"uplot": "1.6.32",
 		"zarrita": "0.7.8"
 	},
 	"devDependencies": {
