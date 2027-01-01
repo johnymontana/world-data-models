@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "type": "Experiment",
+  "id": "experiment-how-much-carbon-is-left",
+  "name": "How much carbon is left?",
+  "summary": "Draw the warming of several scenarios against all the CO2 emitted so far instead of against time, with a climate model that runs in the browser. See how nearly straight the lines are, what bends them, and where the assessed carbon budgets lie beside them.",
+  "addresses": "how-much-carbon-is-left",
+  "uses_models": [
+    "fair"
+  ],
+  "uses_scenarios": [
+    "ssp119",
+    "ssp126",
+    "ssp245",
+    "ssp370",
+    "ssp585"
+  ],
+  "uses_datasets": [
+    "fair-scenarios-pack"
+  ],
+  "shows": [
+    "ar6-budget-non-co2",
+    "ar6-carbon-budget-1-5",
+    "ar6-carbon-budget-1-7",
+    "ar6-carbon-budget-2-0",
+    "ar6-net-zero-co2-needed",
+    "ar6-tcre",
+    "ar6-zero-emissions-commitment",
+    "gcb-2026-carbon-budget-1-5",
+    "gcb-2026-carbon-budget-1-7",
+    "gcb-2026-carbon-budget-2-0",
+    "igcc-2025-carbon-budget-1-5",
+    "igcc-2025-carbon-budget-1-7",
+    "igcc-2025-carbon-budget-2-0"
+  ],
+  "leaves_out": [
+    "Thawing permafrost and other slow feedbacks, as sources of their own.",
+    "Any link between CO2 and the other emissions. In reality they often come from the same chimney, so cutting one cuts the other.",
+    "Natural swings from year to year. The lines are medians of an ensemble without them.",
+    "Warming after 2100. The budgets do not cover taking more CO2 out of the air than is emitted, which two of the scenarios do.",
+    "Who may emit what is left. Sharing a budget among countries is a question of fairness, not of physics."
+  ]
+}

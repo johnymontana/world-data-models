@@ -261,11 +261,10 @@ Anything with a DOI may enter, labelled by kind and peer-review status. A
 single study is recorded beside an assessed value and never replaces it.
 
 Built so far: the entry format, its rules, the shared core, the pack and bundle
-builder, the impact report and the contract of the `library` store
+builder, the impact report and the `library` store with its contract
 ([knowledge/README.md](../knowledge/README.md),
 [features/knowledge-format.md](features/knowledge-format.md)). Being built next:
-the watch, the intake workflow, the import page and the `library` store itself,
-and the full set of entries.
+the watch, the intake workflow, the import page, and the full set of entries.
 
 ## 6. Maps and visualisation
 

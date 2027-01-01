@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Constellation } from './constellation';
 import type { StoreSpec } from './types';
-import { files, hold, kept, ORIGIN, requests, reset, soon, status, tab, until, worker, workers } from './testing/rig';
+import { files, hold, kept, onDisk, ORIGIN, requests, reset, soon, status, tab, until, worker, workers } from './testing/rig';
 import { addPack } from './testing/packs';
 
 // The engine is slow to start on a busy machine; no test depends on being quick.
@@ -517,6 +517,122 @@ describe('stores that come and go', () => {
 		await c.execute('a', 'CREATE (:V)');
 		await c.removeStore('a');
 		expect(await c.addStore(durable('a'))).toMatchObject({ status: 'ready', nodes: 1 });
+	});
+});
+
+describe('transaction', () => {
+	it('writes every statement or none, and records the bookmark of its commit', async () => {
+		const c = await two();
+		const before = (await c.execute('a', 'CREATE (:V {key: "v"})')).bookmark;
+		const mixed = [{ cypher: 'CREATE (:V {key: "w"})' }, { cypher: 'UNWIND $rows AS row CREATE (:V {key: row.key})', rowsJson: '[{"key":"x"},{"key":"y"}]' }];
+		expect(await message(c.transaction('a', [...mixed, { cypher: 'this is no statement' }]))).not.toBe('resolved');
+		expect([await count(c, 'a'), c.snapshot().stores[0]!.bookmark]).toEqual([1, before]);
+		const result = await c.transaction('a', mixed);
+		expect(result.stats.nodes_created).toBe(3);
+		expect(await count(c, 'a')).toBe(4);
+		expect(result.bookmark).not.toBe(before);
+		expect(c.snapshot().stores[0]!.bookmark).toBe(result.bookmark);
+	});
+
+	it('is refused on reference data', async () => {
+		addPack('p');
+		const c = tab();
+		await c.addStore({ name: 'p', kind: 'bundle-readonly', worker: 'p', source: { type: 'pack', url: `${ORIGIN}/packs/p/manifest.json` } });
+		await expect(c.transaction('p', [{ cypher: 'CREATE (:V)' }])).rejects.toThrow('read-only');
+	});
+});
+
+describe('durable stores that may not exist', () => {
+	const ifThere = (name: string): StoreSpec => ({ ...durable(name), create: 'never' });
+	const now = (name: string): StoreSpec => ({ ...durable(name), create: 'now' });
+
+	it('creates no files for a store that is only to be opened, loads no engine and keeps no lock', async () => {
+		const c = tab();
+		expect((await c.addStore(ifThere('a'))).status).toBe('absent');
+		expect([c.has('a'), onDisk(), workers.length, requests]).toEqual([false, [], 0, []]);
+		// The name is free, in this tab and in another.
+		expect((await tab().addStore(now('a'))).status).toBe('ready');
+		expect(onDisk()).toEqual(['wdm-a']);
+		expect((await c.addStore(ifThere('a'))).status).toBe('owned-elsewhere');
+	});
+
+	it('deletes a store with its files and its mark, and leaves its neighbour in the worker alone', async () => {
+		const c = tab();
+		await c.addStore(durable('a', 'w'));
+		await c.addStore(durable('b', 'w'));
+		await c.execute('a', 'CREATE (:V)');
+		await c.execute('b', 'CREATE (:V)');
+		kept.set('wdm:placeholder:a', 'true');
+		const version = c.version('b');
+		// What is queued on it is finished first.
+		const last = c.execute('a', 'CREATE (:V)');
+		await c.deleteStore('a');
+		await last;
+		expect([onDisk(), kept.size, c.has('a'), c.version('b'), await count(c, 'b')]).toEqual([['wdm-b'], 0, false, version, 1]);
+		expect(await c.addStore(durable('a', 'w'))).toMatchObject({ status: 'ready', nodes: 0 });
+	});
+
+	it('refuses to delete what another tab owns, and what has no files', async () => {
+		const [one, other] = [tab(), tab()];
+		await one.addStore(durable('a'));
+		await one.execute('a', 'CREATE (:V)');
+		await other.addStore(durable('a'));
+		await expect(other.deleteStore('a')).rejects.toThrow(/not deleted, because another tab owns it: Open in another tab/);
+		expect([await count(one, 'a'), onDisk()]).toEqual([1, ['wdm-a']]);
+		await other.addStore(memory('m'));
+		await expect(other.deleteStore('m')).rejects.toThrow('no files');
+	});
+
+	it.each([['never', ifThere], ['now', now]] as const)('does not make a deleted store again in a tab that waited for it (create: %s)', async (_, spec) => {
+		const [one, other] = [tab(), tab()];
+		await one.addStore(durable('a'));
+		await other.addStore(spec('a'));
+		expect(status(other, 'a')).toBe('owned-elsewhere');
+		await one.deleteStore('a');
+		await until(() => !other.has('a'));
+		expect(onDisk()).toEqual([]);
+	});
+
+	it('gives the store, without its files, to a tab that asked while it was being deleted', async () => {
+		const [one, other] = [tab(), tab()];
+		await one.addStore(durable('a'));
+		await other.addStore(ifThere('a'));
+		const closing = hold((request) => request.op === 'close');
+		const deleted = one.deleteStore('a');
+		await closing.reached;
+		other.takeOver('a');
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(status(other, 'a')).toBe('owned-elsewhere');
+		closing.release();
+		await soon(deleted);
+		await until(() => !other.has('a'));
+		expect(onDisk()).toEqual([]);
+	});
+
+	it('does not delete a store that was handed over before its turn came', async () => {
+		const [one, other] = [tab(), tab()];
+		await one.addStore(durable('a'));
+		await one.execute('a', 'CREATE (:V)');
+		await other.addStore(ifThere('a'));
+		const closing = hold((request) => request.op === 'close');
+		other.takeOver('a');
+		await closing.reached;
+		const refused = message(one.deleteStore('a'));
+		closing.release();
+		expect(await soon(refused)).toMatch(/not deleted, because another tab owns it/);
+		await until(() => status(other, 'a') === 'ready');
+		expect(await count(other, 'a')).toBe(1);
+	});
+
+	it('can delete a store that failed to open', async () => {
+		const c = tab();
+		await c.addStore(durable('a'));
+		await c.removeStore('a');
+		files.set(`${ORIGIN}/engine.wasm`, () => new Response('', { status: 503 }));
+		const broken = tab();
+		expect((await broken.addStore(ifThere('a'))).status).toBe('failed');
+		await broken.deleteStore('a');
+		expect(onDisk()).toEqual([]);
 	});
 });
 

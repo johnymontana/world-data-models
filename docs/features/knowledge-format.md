@@ -30,7 +30,8 @@ knowledge/entries/**.json
 - **Relationships.** Named after the fields: `SUPPORTED_BY` (with `locator` and
   `evidence_basis`), `ABOUT`, `UPDATES`, `CONTRASTS_WITH`, `SUPPORTS`,
   `DESCRIBED_IN`, `IN_FAMILY`, `TAKES`, `COMPUTES`, `IN_SET`, `SUCCEEDS`,
-  `PROVIDES`, `IS_VERSION_OF`, `IS_PREPRINT_OF`, `SUPERSEDES`.
+  `PROVIDES`, `IS_VERSION_OF`, `IS_PREPRINT_OF`, `SUPERSEDES`, and from an
+  experiment `ADDRESSES`, `USES` (models, scenarios and datasets alike) and `SHOWS`.
 
 ## For the importers
 
@@ -92,15 +93,21 @@ request.
 
 ## The local library
 
-The store is **not built yet**. This is its contract, and the functions that
-produce its rows exist and are tested.
+This is the contract of the store. `app/src/lib/library/` implements it, and a
+page uses it through `library()`
+([app-foundation.md](../architecture/app-foundation.md#library-srcliblibrary)).
+No page imports anything yet. [The knowledge page](knowledge-page.md) shows what
+is in the store.
 
 A user's import in the browser goes into a store of its own:
 
 - Name `library`, writable, in OPFS, created on the first import, with one owner
   held by a Web Lock like every durable store.
 - `knowledge` is never written. Deleting the library removes everything a user
-  imported and nothing else.
+  imported and nothing else, its files in private storage included.
+- **One import** is all the entries with one `source_id`. It is listed, replaced
+  and removed as a whole. Removing one is refused while another import links to
+  one of its entries; a claim that a removed one had superseded stands again.
 
 **Nodes** have the labels and properties of the shared pack, and on top:
 
@@ -146,7 +153,19 @@ more than a pull request is:
 - An id or DOI that is already in the library is refused, as one in the shared
   graph is. A different paper never overwrites an earlier one.
 
-The `dataset-manifest` rule is left out, since a browser has no repository.
+The `dataset-manifest` rule is left out, since a browser has no repository. The
+library also passes the retired ids and today's date, so those rules apply too.
+It refuses an entry whose file would exceed `MAX_ENTRY_BYTES` (rule `size`),
+since `parseEntry` could not read it back.
+
+`reference` needs the shared graph as entries, and the pack holds flattened rows.
+`app/scripts/sync-knowledge.mjs` therefore writes every entry, without its
+`quote`, and the retired ids into `static/knowledge-entries/entries.json`, with a
+manifest. It runs before `dev`, `check`, `test` and `build`, and its output is
+not committed. The file is downloaded on the first import in a tab, checked
+against its SHA-256, and refused if a byte differs. On 2027-01-01, with 270
+entries and no retired id, it had 153,080 bytes (33,625 with gzip), and its
+manifest 28,699.
 
 **Importing a paper again.** Pass the ids of the entries whose `source_id` is
 that paper as `replaces`. They no longer count as existing, and if another
@@ -165,6 +184,18 @@ of a pack's parts. Write all of one import in one transaction:
    relationships.
 4. Set `status` on the claims in `statuses`: a new local claim can supersede an
    earlier local one.
+
+An id that comes back as another type of entry is a new node: the old one is
+deleted in step 2, and the import is refused if another one links to it. The
+same holds for an id that does not come back because the shared graph has it by
+now: remove the import that links to it, import the paper, then import the other
+again, and both link to the shared entry.
+
+If the worker stops on the way, the store holds the whole import or none of it.
+Measured with an import of 401 entries (a write of about 0.8 s) in headless
+Chromium 159: with the tab killed at seven moments during the write, none of it
+was there each time; with the worker only terminated, Chromium let it finish and
+all of it was there.
 
 **The key for the model provider** is not part of the library and must never be
 written to any store. Where it is kept is for the import page to specify.

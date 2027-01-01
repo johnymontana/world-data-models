@@ -213,13 +213,30 @@ const TYPES_TABLE = {
 			described_in: DESCRIBED_IN,
 			placeholder: PLACEHOLDER
 		}
+	},
+	// A page of the app that lets a visitor try an open question. Its text is
+	// about the page, not about the climate: what it says of the climate is in
+	// the claims it shows, and those have the sources.
+	Experiment: {
+		dir: 'experiments',
+		title: 'name',
+		fields: {
+			name: { kind: 'text', max: 200, required: true },
+			summary: { kind: 'text', max: 800, required: true },
+			addresses: { kind: 'link', to: ['OpenQuestion'], rel: 'ADDRESSES', required: true },
+			uses_models: { kind: 'links', to: ['Model'], rel: 'USES', required: true },
+			uses_scenarios: { kind: 'links', to: ['Scenario'], rel: 'USES' },
+			uses_datasets: { kind: 'links', to: ['Dataset'], rel: 'USES' },
+			shows: { kind: 'links', to: ['Claim'], rel: 'SHOWS', required: true },
+			leaves_out: { kind: 'texts', max: 300, maxItems: 20, required: true }
+		}
 	}
 };
 
 /** Every entry type, in the order the pack lists them. */
 export const TYPES = TYPES_TABLE;
 /** Names kept for later topics: an entry of one of these types is refused today. */
-export const RESERVED_TYPES = ['Experiment', 'TippingElement'];
+export const RESERVED_TYPES = ['TippingElement'];
 
 const DATE = /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/;
 export function isDate(value, full = false) {
