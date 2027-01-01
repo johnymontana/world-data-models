@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "hansen-2025-ecs",
+  "statement": "A study that finds stronger aerosol cooling than the IPCC needs a climate sensitivity of 4.5 °C to match observed warming.",
+  "basis": "single-study",
+  "quantity": {
+    "value": 4.5,
+    "unit": "°C",
+    "conditions": "per doubling of CO2, with the study's aerosol scenario A"
+  },
+  "status": "current",
+  "as_of": "2025-02",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "hansen-2025-acceleration",
+      "locator": {
+        "section": "Discussion of aerosol scenarios and climate sensitivity"
+      },
+      "evidence_basis": "full-text",
+      "quote": "Aerosols A and climate sensitivity 4.5 °C for doubled CO2 are consistent with observed warming"
+    }
+  ],
+  "about": [
+    "aerosol-forcing",
+    "equilibrium-climate-sensitivity"
+  ],
+  "contrasts_with": [
+    "ar6-ecs"
+  ]
+}

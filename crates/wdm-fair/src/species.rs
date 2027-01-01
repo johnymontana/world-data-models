@@ -184,7 +184,7 @@ properties! {
     IirfTemperature => "iirf_temperature",
     /// Pre-industrial (natural or background) emissions.
     BaselineEmissions => "baseline_emissions",
-    /// Constant `g1` of the lifetime scaling (Leach et al. 2021, eq. 5).
+    /// Constant `g1` of the lifetime scaling (Leach et al. 2021, defined below eq. 5).
     G1 => "g1",
     /// Constant `g0` of the lifetime scaling.
     G0 => "g0",
@@ -234,6 +234,11 @@ pub struct SpeciesTable {
 impl SpeciesTable {
     /// Read a species table in the layout of FaIR's
     /// `species_configs_properties.csv`.
+    ///
+    /// A property that does not apply to a species is `nan` or empty. That is
+    /// not checked here, because a calibration may supply the value: an
+    /// [`crate::Ensemble`] refuses a species without a value the model reads.
+    /// A flag must be given.
     pub fn from_csv(text: &str) -> Result<Self, Error> {
         let table = Table::parse(text)?;
         let n = table.rows.len();
@@ -245,7 +250,7 @@ impl SpeciesTable {
         let flag = |cell: &str| -> Result<bool, Error> {
             match cell.trim() {
                 "1" | "True" | "true" | "1.0" => Ok(true),
-                "0" | "False" | "false" | "0.0" | "" => Ok(false),
+                "0" | "False" | "false" | "0.0" => Ok(false),
                 other => Err(Error::new(format!("not a flag: {other:?}"))),
             }
         };

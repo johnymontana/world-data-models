@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-srm-regional-residuals",
+  "statement": "Reflecting sunlight could offset part of the warming, but substantial residual and overcompensating change would remain by region and season.",
+  "basis": "assessed",
+  "confidence": [
+    "high confidence"
+  ],
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Chapter 4, Executive Summary",
+        "page": "557"
+      },
+      "evidence_basis": "full-text",
+      "quote": "there would be substantial residual and overcompensating climate change at the regional scale and seasonal time scale (high confidence)"
+    }
+  ],
+  "about": [
+    "solar-radiation-modification"
+  ]
+}

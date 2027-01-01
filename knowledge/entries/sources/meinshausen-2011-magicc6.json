@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "meinshausen-2011-magicc6",
+  "kind": "journal-article",
+  "title": "Emulating coupled atmosphere-ocean and carbon cycle models with a simpler model, MAGICC6 – Part 1: Model description and calibration",
+  "authors": [
+    "M. Meinshausen",
+    "S. C. B. Raper",
+    "T. M. L. Wigley"
+  ],
+  "year": 2011,
+  "container": "Atmospheric Chemistry and Physics",
+  "doi": "10.5194/acp-11-1417-2011",
+  "url": "https://acp.copernicus.org/articles/11/1417/2011/",
+  "peer_reviewed": "yes",
+  "peer_review_basis": "The journal describes a full peer review of every paper on its review process page.",
+  "licence": "CC-BY-3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0/",
+  "open_access": "open",
+  "as_of": "2027-01-01"
+}

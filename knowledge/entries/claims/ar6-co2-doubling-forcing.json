@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-co2-doubling-forcing",
+  "statement": "Doubling CO2 from its 1750 level gives an effective radiative forcing of 3.93 W m-2.",
+  "basis": "assessed",
+  "quantity": {
+    "value": 3.93,
+    "ranges": [
+      {
+        "low": 3.46,
+        "high": 4.4,
+        "meaning": "very likely range, from the stated ± 0.47"
+      }
+    ],
+    "unit": "W m-2",
+    "baseline": "1750",
+    "conditions": "per doubling of CO2"
+  },
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Chapter 7, Executive Summary",
+        "page": "925"
+      },
+      "evidence_basis": "full-text",
+      "quote": "The assessed ERF for a doubling of carbon dioxide compared to 1750 levels (3.93 ± 0.47 W m–2) is larger than in AR5"
+    }
+  ],
+  "about": [
+    "equilibrium-climate-sensitivity",
+    "erf"
+  ]
+}

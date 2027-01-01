@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "wg3-scenarios-assessed-with-emulators",
+  "statement": "IPCC Working Group III assessed the temperature of 1202 mitigation scenarios with climate emulators, because complex models cannot run so many.",
+  "basis": "single-study",
+  "quantity": {
+    "value": 1202,
+    "unit": "scenarios"
+  },
+  "status": "current",
+  "as_of": "2022-12",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "kikstra-2022-scenario-assessment",
+      "locator": {
+        "section": "Abstract",
+        "page": "9075"
+      },
+      "evidence_basis": "full-text",
+      "quote": "infilling of missing emissions and emissions harmonisation as applied to 1202 mitigation scenarios in AR6 WGIII"
+    }
+  ],
+  "about": [
+    "climate-emulator",
+    "magicc6"
+  ]
+}

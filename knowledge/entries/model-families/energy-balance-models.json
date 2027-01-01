@@ -2,5 +2,9 @@
   "format": 1,
   "type": "ModelFamily",
   "id": "energy-balance-models",
-  "name": "energy balance model"
+  "name": "energy balance model",
+  "definition": "Models that work out temperature from the balance between the energy the planet takes in and gives off. The simplest give one global value; others add layers of ocean or bands of latitude.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
 }

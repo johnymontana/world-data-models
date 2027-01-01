@@ -51,7 +51,11 @@ pub struct ClimateConfig {
     pub gamma_autocorrelation: f64,
     /// Standard deviation `σ_η` of the forcing noise, W m⁻² yr⁻½.
     pub sigma_eta: f64,
-    /// Standard deviation `σ_ξ` of the surface heat-flux noise, W m⁻² yr⁻½.
+    /// Standard deviation `σ_ξ` of the surface heat-flux noise, W m⁻² yr½.
+    /// Unlike `σ_η` it is not the noise of a rate of change of forcing: it
+    /// makes the variance of `T₁` grow at the rate `(σ_ξ/C₁)²` K² yr⁻¹. That
+    /// is before damping, which takes away part of it within the year; the
+    /// variance added over a whole year is in [`EnergyBalance::noise_covariance`].
     pub sigma_xi: f64,
     /// Effective radiative forcing from a quadrupling of CO₂, W m⁻². Only
     /// used to report climate sensitivity.
@@ -258,8 +262,8 @@ impl EnergyBalance {
     /// ```
     ///
     /// with `F₂ₓ = F₄ₓ / 2` and `D = ln 2 / ln 1.01 ≈ 69.7` years, the time
-    /// CO₂ takes to double at 1 % a year (Leach et al. 2021, eqs. 4–6 of the
-    /// thermal model). The matrix is tridiagonal with positive off-diagonal
+    /// CO₂ takes to double at 1 % a year (Leach et al. 2021, eqs. 13 and 14,
+    /// which round `D` to 70 years; FaIR does not). The matrix is tridiagonal with positive off-diagonal
     /// products, so it is similar to a symmetric matrix and its eigenvalues
     /// are found by Jacobi rotations.
     pub fn sensitivity(&self, config: &ClimateConfig) -> (f64, f64) {
@@ -343,5 +347,23 @@ mod tests {
         // variance over one step is σ²(1 − e^(−2γ)) / 2γ
         let want = 0.25 * (1.0 - (-5.0_f64).exp()) / 5.0;
         assert!((q[0] - want).abs() < 1e-14);
+    }
+
+    /// What the documentation of `sigma_xi` says it does to the variance of
+    /// `T₁`: a growth rate of `(σ_ξ/C₁)²`, less what damping takes away.
+    #[test]
+    fn sigma_xi_is_a_rate_of_variance_before_damping() {
+        let share = |slower: f64| {
+            let mut cfg = config();
+            cfg.sigma_eta = 0.0;
+            for kappa in &mut cfg.ocean_heat_transfer {
+                *kappa /= slower;
+            }
+            let ebm = EnergyBalance::new(&cfg).unwrap();
+            let rate = (cfg.sigma_xi / cfg.ocean_heat_capacity[0]).powi(2);
+            ebm.noise_covariance(&cfg).unwrap()[4 + 1] / rate
+        };
+        assert!((share(1e5) - 1.0).abs() < 1e-4, "{}", share(1e5));
+        assert!(share(1.0) < 0.6, "{}", share(1.0));
     }
 }

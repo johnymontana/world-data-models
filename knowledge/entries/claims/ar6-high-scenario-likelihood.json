@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-high-scenario-likelihood",
+  "statement": "The IPCC reports that high-emission scenarios such as RCP8.5 and SSP5-8.5 are considered to have a low likelihood, given recent developments in the energy sector.",
+  "basis": "assessed",
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Chapter 1, 1.6.1.4",
+        "page": "238"
+      },
+      "evidence_basis": "full-text",
+      "quote": "the likelihood of high-emissions scenarios such as RCP8.5 or SSP5-8.5 is considered low in light of recent developments"
+    }
+  ],
+  "about": [
+    "ssp585"
+  ]
+}

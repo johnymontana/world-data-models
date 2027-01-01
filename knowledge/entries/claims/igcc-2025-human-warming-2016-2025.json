@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "igcc-2025-human-warming-2016-2025",
+  "statement": "Human-caused warming averaged 1.24 °C over 2016-2025, nearly all of the warming observed.",
+  "basis": "synthesis",
+  "quantity": {
+    "value": 1.24,
+    "ranges": [
+      {
+        "low": 1,
+        "high": 1.5,
+        "meaning": "likely range"
+      }
+    ],
+    "unit": "°C",
+    "baseline": "1850-1900",
+    "period": "2016-2025",
+    "conditions": "human-caused warming"
+  },
+  "status": "current",
+  "as_of": "2026-06",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "igcc-2025-indicators",
+      "locator": {
+        "section": "Section 8.1",
+        "page": "3906"
+      },
+      "evidence_basis": "full-text",
+      "quote": "we assess the 2016–2025 decade average human-induced warming at 1.24 [1.0 to 1.5] °C"
+    }
+  ],
+  "about": [
+    "attribution",
+    "gmst"
+  ]
+}

@@ -6,5 +6,9 @@
   "aliases": [
     "ERF"
   ],
-  "unit": "W m-2"
+  "unit": "W m-2",
+  "definition": "The change in the energy balance at the top of the atmosphere caused by a driver such as CO2 or aerosols, once the atmosphere has adjusted but before the surface has warmed in response.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
 }

@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "armstrong-mckay-2022-amoc-threshold",
+  "statement": "A literature synthesis puts the warming threshold for collapse of the Atlantic overturning at 4 °C.",
+  "basis": "synthesis",
+  "quantity": {
+    "value": 4,
+    "ranges": [
+      {
+        "low": 1.4,
+        "high": 8,
+        "meaning": "minimum to maximum estimate; the authors judge it from the literature"
+      }
+    ],
+    "unit": "°C",
+    "baseline": "pre-industrial",
+    "conditions": "global warming at which the element tips"
+  },
+  "status": "current",
+  "as_of": "2022-09",
+  "verification": "to-verify",
+  "supported_by": [
+    {
+      "source": "armstrong-mckay-2022-tipping",
+      "locator": {
+        "section": "The Climate Tipping Elements, in the authors' revised manuscript of the article",
+        "table": "Table 1"
+      },
+      "evidence_basis": "full-text"
+    }
+  ],
+  "about": [
+    "amoc",
+    "tipping-element"
+  ]
+}

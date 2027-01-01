@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "type": "OpenQuestion",
+  "id": "why-is-the-energy-imbalance-rising",
+  "question": "Why is the energy imbalance of the Earth rising so fast?",
+  "summary": "The imbalance has more than doubled since 1976-1995. Models with a low climate sensitivity do not reproduce the observed trend, and models with a moderate one fit its size best. How to share the rise between falling aerosols and cloud feedback is open.",
+  "about": [
+    "aerosol-forcing",
+    "cloud-feedback",
+    "energy-imbalance",
+    "equilibrium-climate-sensitivity",
+    "ocean-heat-uptake"
+  ],
+  "described_in": [
+    "bimpiri-2026-energy-imbalance",
+    "igcc-2025-indicators",
+    "myhre-2025-energy-imbalance"
+  ]
+}

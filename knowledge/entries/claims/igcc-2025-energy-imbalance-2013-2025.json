@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "igcc-2025-energy-imbalance-2013-2025",
+  "statement": "The energy imbalance averaged 1.12 W m-2 over 2013-2025.",
+  "basis": "observation",
+  "quantity": {
+    "value": 1.12,
+    "ranges": [
+      {
+        "low": 0.78,
+        "high": 1.46,
+        "meaning": "90% confidence interval"
+      }
+    ],
+    "unit": "W m-2",
+    "period": "2013-2025"
+  },
+  "status": "current",
+  "as_of": "2026-06",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "igcc-2025-indicators",
+      "locator": {
+        "section": "Section 6",
+        "table": "Table 4",
+        "page": "3903"
+      },
+      "evidence_basis": "full-text"
+    }
+  ],
+  "about": [
+    "energy-imbalance"
+  ]
+}

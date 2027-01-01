@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-aerosol-cuts-warm",
+  "statement": "In low-emission scenarios, cutting aerosols adds net warming, and cutting methane and other ozone precursors takes some of it away.",
+  "basis": "assessed",
+  "confidence": [
+    "high confidence"
+  ],
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Summary for Policymakers, D.1.7",
+        "page": "30"
+      },
+      "evidence_basis": "full-text",
+      "quote": "assumed reductions in anthropogenic aerosol emissions lead to a net warming, while reductions in CH4 and other ozone precursor emissions lead to a net cooling"
+    }
+  ],
+  "about": [
+    "aerosol-forcing",
+    "ssp119",
+    "ssp126"
+  ]
+}

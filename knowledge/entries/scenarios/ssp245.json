@@ -4,5 +4,11 @@
   "id": "ssp245",
   "code": "SSP2-4.5",
   "name": "SSP2-4.5",
-  "in_set": "ssp-rcp"
+  "design": "Intermediate emissions in a middle-of-the-road world: CO2 emissions stay near present levels until the middle of the century.",
+  "framing": "A central reference case, used by other experiments for that reason. It is not a forecast.",
+  "in_set": "ssp-rcp",
+  "described_in": [
+    "ipcc-ar6-wg1",
+    "ssp-greenhouse-gas-concentrations"
+  ]
 }

@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "irreversibility",
+  "name": "Irreversibility",
+  "definition": "A change is called irreversible on a given time scale if natural recovery takes much longer than that time scale.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

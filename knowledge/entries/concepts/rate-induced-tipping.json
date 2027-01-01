@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "rate-induced-tipping",
+  "name": "Rate-induced tipping",
+  "definition": "Tipping that happens because conditions change too fast for a system to keep up, even though no fixed threshold has been crossed.",
+  "described_in": [
+    "van-westen-2026-amoc"
+  ]
+}

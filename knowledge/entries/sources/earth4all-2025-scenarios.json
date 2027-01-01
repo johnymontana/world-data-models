@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "earth4all-2025-scenarios",
+  "kind": "journal-article",
+  "title": "The Earth4All scenarios: human wellbeing on a finite planet towards 2100",
+  "authors": [
+    "Per Espen Stoknes",
+    "David Collste",
+    "Sarah E. Cornell",
+    "Ben Callegari",
+    "Nathalie Spittler",
+    "Owen Gaffney",
+    "Jorgen Randers"
+  ],
+  "year": 2025,
+  "container": "Global Sustainability",
+  "doi": "10.1017/sus.2025.10013",
+  "peer_reviewed": "yes",
+  "peer_review_basis": "The journal's peer review page describes a single-anonymous peer review.",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "open_access": "open",
+  "as_of": "2027-01-01"
+}

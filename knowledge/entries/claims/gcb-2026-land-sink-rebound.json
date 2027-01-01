@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "gcb-2026-land-sink-rebound",
+  "statement": "The land carbon sink recovered to 3.6 GtC in 2025, over 50% more than in 2024.",
+  "basis": "model-result",
+  "quantity": {
+    "value": 3.6,
+    "ranges": [
+      {
+        "low": 2.7,
+        "high": 4.5,
+        "meaning": "one standard deviation, from the stated ± 0.9"
+      }
+    ],
+    "unit": "GtC per year",
+    "period": "2025"
+  },
+  "status": "current",
+  "as_of": "2026-11",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "global-carbon-budget-2026",
+      "locator": {
+        "section": "Section 3.7.3",
+        "page": "49"
+      },
+      "evidence_basis": "full-text",
+      "quote": "SLAND was 3.6 ± 0.9 GtC in 2025, over 50% larger than the 2024 land sink (2.2 ± 0.9 GtC)"
+    }
+  ],
+  "about": [
+    "carbon-sinks"
+  ]
+}
