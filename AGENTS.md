@@ -21,10 +21,11 @@ app/            SvelteKit static app (Svelte 5, TypeScript, Vite)
 crates/         Rust models compiled to WebAssembly, one crate per family
 packs/          model input packs with manifests
 knowledge/      entries of the knowledge graph, their schema and the shared core
-pipeline/       offline builders for packs and bundles
+pipeline/       offline builders for packs and bundles, and the scripts workflows run
 validation/     reference implementations, golden files and how to rebuild them
 docs/           plan, research, spike write-ups
   architecture/app-foundation.md   read before building a page or a model
+  architecture/automation.md       read before adding a workflow
 ```
 
 ## Checks
@@ -45,6 +46,9 @@ node --test knowledge/test/*.test.mjs pipeline/knowledge/test/*.test.mjs
 node pipeline/knowledge/build.mjs --check --python .venv/bin/python
 node pipeline/knowledge/check-browser.mjs
 node pipeline/knowledge/check-bundle.mjs     # after npm ci in app/
+
+# .github/workflows/ and pipeline/github/
+node --test pipeline/github/test/*.test.mjs
 
 cd app
 npm ci

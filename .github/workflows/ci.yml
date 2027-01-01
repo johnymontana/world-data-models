@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # For branches that workflows push: docs/architecture/automation.md.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -32,6 +34,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Test the script that starts the checks of automated branches
+        run: node --test pipeline/github/test/*.test.mjs
       # Every byte of the scenario pack and the golden files; the tests read only some.
       - name: Check the FaIR pack and golden files against their checksums
         run: |

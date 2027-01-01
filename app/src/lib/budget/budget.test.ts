@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { parseCsv as parseObservationCsv } from '../observations/pack';
 import { cumulative, emittedBetween, exceededIn, fairEdits, memberPeaks, nonCo2Species, pathway, remainingBudget, RESIDUAL, runsOutAt, sum, tcrePeak, warmingFrom } from './budget';
-import { parseBudgets, parseCsv, parseGlobal, parseWarming, type GlobalYear } from './packs';
+import { parseBudgets, parseCsv, parseGlobal, parseHeadline, parseWarming, type GlobalYear } from './packs';
 
 const pack = (path: string) => readFileSync(new URL(`../../../../packs/${path}`, import.meta.url), 'utf8');
 const budgets = parseBudgets(pack('ar6-budgets/budgets.json'));
 const history = parseGlobal(pack('emissions-history/global.csv'));
 const warming = parseWarming(pack('emissions-history/warming.csv'));
+const headline = parseHeadline(pack('emissions-history/warming-headline.json'));
 
 /** 10 Gt a year, 8 fossil and 2 land use, except 4 + 1 in 2026. */
 const made: GlobalYear[] = [2020, 2021, 2022, 2023, 2024, 2025, 2026].map((year) => ({
@@ -100,8 +102,18 @@ test('TCRE turns CO2 into warming', () => {
 	expect(peak.high).toBeCloseTo(1.463, 12);
 });
 
-test('the record used for warming so far matches the assessment’s rounded headline for 2025', () => {
+test('warming so far is the mean of three methods, and the headline beside it is the paper’s own', () => {
 	expect(warming.at(-1)).toEqual({ year: 2025, mean: 1.38 });
+	// Forster et al. (2026), Table 6 and section 8.1: 1.37 [1.1 to 1.7] °C.
+	expect(headline).toMatchObject({ year: 2025, best: 1.37, low: 1.1, high: 1.7 });
+});
+
+test('the observations page quotes the same headline, in the same words', () => {
+	const rows = parseObservationCsv(pack('observations/data/human-induced-warming-igcc.csv'));
+	const [year, value, lower, upper] = [headline.year, headline.best, headline.low, headline.high].map(String);
+	expect(rows).toContainEqual({ from: year, to: year, value, lower, upper, definition: headline.definition });
+	const { files } = JSON.parse(pack('observations/manifest.json')) as { files: { id: string; uncertainty: string }[] };
+	expect(files.find((f) => f.id === 'human-induced-warming-igcc')!.uncertainty).toMatch(/^Likely range/);
 });
 
 test('FaIR gets the record from 2022, then the pathway split like the last year', () => {

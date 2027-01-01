@@ -46,7 +46,10 @@ export interface ChosenModels {
 /** Anything that turns a request into text. The text is checked, never trusted. */
 export interface ModelProvider {
 	name: string;
-	chooseModels?(wanted?: { extract?: string; check?: string }): Promise<ChosenModels>;
+	/** The provider of the check, if it is another one. Set by `crossProvider`. */
+	checkName?: string;
+	/** `steps` are those this provider will answer; left out, both. */
+	chooseModels?(wanted?: { extract?: string; check?: string }, steps?: ('extract' | 'check')[]): Promise<ChosenModels>;
 	call(request: ModelRequest): Promise<{ text: string; model: string; usage: Usage }>;
 }
 export type ProviderName = 'anthropic' | 'openai';
@@ -61,7 +64,14 @@ export function createProvider(options: {
 	random?: () => number;
 	now?: () => number;
 	onWait?: (wait: { seconds: number; reason: string }) => void;
-}): Required<ModelProvider> & { name: ProviderName; listModels(): Promise<string[]> };
+}): Required<Omit<ModelProvider, 'checkName'>> & { name: ProviderName; listModels(): Promise<string[]> };
+/**
+ * One provider made of two: the first extracts, the second checks. If either fails,
+ * the run ends with its stop code. The checking provider is asked for its models at the
+ * start, also if its model is named, so that a key it does not accept is noticed before
+ * anything is paid for. Do not use it for a run with `check: false`.
+ */
+export function crossProvider(extracting: ModelProvider, checking: ModelProvider): ModelProvider;
 
 // --- The steps --------------------------------------------------------------
 
@@ -261,7 +271,8 @@ export interface IntakeResult {
 	source?: SourceRecord;
 	text?: Omit<Partial<ReadText>, 'document' | 'evidence_basis' | 'tried'> & { evidence_basis: EvidenceBasis | null; of?: string; licence?: string; characters?: number; references_chars?: number; dropped?: { section: string; chars: number }[]; tried: ReadText['tried'] };
 	plan?: { calls: number; chars: number };
-	models?: { provider: string; extract: string; check: string | null; calls: ModelCall[]; notes: string[] };
+	/** `check_provider` only if another provider than `provider` checks. */
+	models?: { provider: string; check_provider?: string; extract: string; check: string | null; calls: ModelCall[]; notes: string[] };
 	removed?: Removed[];
 	outputs?: Output[];
 	follow_up?: FollowUp[];
@@ -272,7 +283,7 @@ export interface IntakeResult {
 	change?: Change;
 	impact?: Impact;
 	/** For `toLibraryRows`. `provider` is `none` or `file` if neither service was called. */
-	provenance?: { imported_at: string; source_id: string; provider: string; model: string; tool_version: string; evidence_basis: EvidenceBasis; text_sha256: string; check_result: CheckResult; user_confirmed: boolean };
+	provenance?: { imported_at: string; source_id: string; provider: string; model: string; check_provider?: string; check_model?: string; tool_version: string; evidence_basis: EvidenceBasis; text_sha256: string; check_result: CheckResult; user_confirmed: boolean };
 	not_done?: string[];
 }
 export interface IntakeOptions {

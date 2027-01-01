@@ -153,7 +153,7 @@ to three weeks, L is a month or more. Licences and sources are in
 | --- | --- | --- | --- | --- |
 | 1 | FaIR v2.2 with its constrained ensemble | Emissions to concentrations to forcing to temperature, with assessed uncertainty | Rust | M |
 | 1 | Two-layer and zero-dimensional energy balance | Sensitivity, transient response, ocean lag | Rust | S |
-| 1 | Carbon budget, Kaya identity, stock turnover | How policy levers reach temperature; inertia | Rust | S |
+| 1 | Carbon budget, Kaya identity, stock turnover | How policy levers reach temperature; inertia | TypeScript | S |
 | 1 | Pattern scaling and warming-level maps | Global to regional, with model agreement | GPU | S, plus an offline pipeline |
 | 1 | Heat stress and degree days | Human-scale impact from temperature and humidity | GPU | S |
 | 2 | Sea-level rise with connected inundation | The most tangible local impact | Rust | M |
