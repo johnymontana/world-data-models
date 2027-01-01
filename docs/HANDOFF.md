@@ -431,8 +431,8 @@ questions there have a default in #164 that lets work go on. An answer helps mos
   runs on `/fair` are recorded.
 - Also #22 (terms of one ocean heat series), #38 (the page's address), #55 (assessment reports), #59
   (what a user may offer back), #146 (a limit for one FaIR comparison: #198), #152 to #155 (the audit
-  format: #195), #156 (a fifth word, for output of climate models: #197), #167 and #200 (what the
-  validation check accepts as a test for equality).
+  format: #195), #156 (a fifth word, for output of climate models: #197), #200 (what the
+  validation check accepts as a test for equality) and #167.
 
 #35 is closed, but its question is not answered: a grid without a sea cell gives a named error. Another
 answer would change the crate's interface, so it is best given before #36 and #76 use it.
