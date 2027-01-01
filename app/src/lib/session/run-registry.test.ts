@@ -299,6 +299,29 @@ test('runs of two models in one crate are told apart, and a run from before mode
 	expect(await registry.kinds()).toEqual({ total: 0, scenarios: [], models: [] });
 });
 
+test('a store that becomes readable between lookup and write still keeps one copy', async () => {
+	const { registry, owner, become, writes } = setup('owned-elsewhere');
+	const known = await owner.recordOnce(example());
+	const result = await registry.recordOnce(example(), () => {
+		become('ready');
+		return true;
+	});
+	expect((await registry.list()).runs).toEqual([known]);
+	expect(result).toEqual(known);
+	expect(writes.attempts).toBe(0);
+});
+
+test('a new run is saved once when the store becomes readable between lookup and write', async () => {
+	const { registry, become, writes } = setup('owned-elsewhere');
+	const result = await registry.recordOnce(example(), () => {
+		become('ready');
+		return true;
+	});
+	expect(result?.stored).toBe(true);
+	expect((await registry.list()).runs).toEqual([result]);
+	expect(writes.attempts).toBe(1);
+});
+
 test('a run that waited to be recorded once is dropped for the same run from another tab, and its id leads there', async () => {
 	const { registry, owner, become } = setup('owned-elsewhere');
 	const waiting = (await registry.recordOnce(example()))!;

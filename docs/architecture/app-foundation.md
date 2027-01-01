@@ -263,9 +263,12 @@ await library().delete();                       // the store and its files
 
 ## Packs: `src/lib/packs/verified`
 
-`VerifiedPack.open(manifestUrl)` then `.text(path)` or `.bytes(path)`. Every
-read is checked against the manifest's SHA-256; do not fetch pack files any
-other way. Packs the app alone uses live in `static/packs/`. Packs a Rust crate
+`VerifiedPack.open(manifestUrl)` then `.text(path)` or `.bytes(path)`. Graph,
+array and model packs list files by plain relative path inside the manifest's
+directory. Use the file names as stored, without URL encoding or dot segments.
+Opening a pack checks every path before requesting any listed file.
+Every read is checked against the manifest's SHA-256. Use this loader for all
+pack files. Packs the app alone uses live in `static/packs/`. Packs a Rust crate
 also reads live in `../packs/` and are served at `asset('model-packs/<pack>/…')`.
 
 ## Live sources: `src/lib/live`
@@ -359,18 +362,21 @@ sessions of their own then press less at the same load average. A longer limit
 is for a slow machine, never for a wrong answer: do not raise the global limit,
 loosen a comparison or add retries.
 
-**How a browser check waits.** For a state the page shows, never for a length of
-time: `locator.waitFor`, or `page.waitForFunction` on a title, a text or an
-attribute that only the awaited state has. What was already true before the
-action proves nothing. Clicking the link of the page already open is the trap:
+**How tests wait.** In both a unit test and a browser check, first wait for the
+state that proves the action has taken effect. Then wait a fixed time only to
+show that nothing more happens. For example, after a read fails, check that
+there is no second read. Timers can also pace input, sample a state partway
+through an interaction or stop a worker during a write. Those times define
+the action under test. Never use elapsed time as evidence that a result is ready.
+
+In a unit test, `vi.waitFor` gives up after 1 s unless given a `timeout`.
+In a browser check, use `locator.waitFor` or `page.waitForFunction` on a title,
+text or attribute that only the awaited state has. What was already true before
+the action proves nothing. Clicking the link of the page already open is the trap:
 SvelteKit still navigates, but waits for a frame first, and only then takes the
 focus away, with nothing on the page to tell when. Go to another page and wait
 for its title, which changes after the focus is dropped, before pressing a key
 that moves it. There are no retries here either.
-
-The same holds for a unit test that waits: for a state (`vi.waitFor`, which
-gives up after 1 s unless given a `timeout`), and only then a fixed time if it
-must show that nothing more happens.
 
 ## Measured
 
