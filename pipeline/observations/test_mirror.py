@@ -5,11 +5,15 @@ The files in fixtures/ are a few lines each, cut from the publishers' files on
 here by hand or from those lines, not with the parsers.
 """
 
+import csv
 import json
 import sys
 import tempfile
+import threading
 import unittest
+from dataclasses import replace
 from datetime import date, timedelta
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from unittest import mock
 
@@ -96,10 +100,29 @@ class Parsers(unittest.TestCase):
         self.assertEqual((row.year, row.value), (1993, 6.5))
 
 
+    def test_months_are_those_the_value_covers(self):
+        """One for a month's mean, none where the publisher's file does not say."""
+        ice = p.osisaf_extent(2)(files(monthly="osisaf-sh.txt"))
+        self.assertEqual({(r.months, r.status) for r in ice}, {(1, "complete")})
+        for rows in (p.igcc_ocean_heat(files(annual="igcc-energy.csv")), p.jma_ocean_heat(files(annual="jma-ohc.txt"))):
+            self.assertEqual({(r.months, r.status) for r in rows}, {(None, "complete")})
+        self.assertEqual([r.months for r in p.noaa_gml(files(annual="noaa-gml.csv"))][0], 12)
+        self.assertEqual([r.months for r in p.jma_temperature(files(annual="jma-temperature.csv"))], [12, None])
+
+    def test_a_row_cut_short_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "cut short"):
+            p.jma_temperature({"annual": p.Download("u", b"Year,Global,Land\n2025,0.48,0.7\n2026")})
+
+
 class Checks(unittest.TestCase):
     def check(self, values, **changes):
         rows = [p.Row(2000 + i, v) for i, v in enumerate(values)]
         p.check_series(rows, **({"first": 2000, "minimum": -5, "maximum": 5, "baseline": None} | changes))
+
+    def test_a_file_that_ends_before_its_baseline_does_is_refused(self):
+        for baseline in ((2010, 2011), (2001, 2004)):
+            with self.assertRaisesRegex(ValueError, "years of its baseline"):
+                self.check([0, 0, 0], baseline=baseline)
 
     def test_refusals(self):
         self.check([0, 1, 2])
@@ -114,8 +137,102 @@ def fake_source(name, url):
     return sources.Source(
         id=name, indicator="co2", title=name, publisher="p", homepage="h", version="1", files={"annual": url}, parse=p.noaa_gml, unit="ppm",
         baseline="None", uncertainty="u", licence=sources.CC_BY | {"found": "test", "foundAt": "h"}, citation="Accessed {retrieved}",
-        transformation="t", limits={"first": 2000, "minimum": 0, "maximum": 1000},
+        transformation="t", limits={"first": 2000, "minimum": 0, "maximum": 1000}, max_lag=None,
     )  # fmt: skip
+
+
+class Fetch(unittest.TestCase):
+    """The real fetch() against a local server."""
+
+    def serve(self, cut):
+        """A server that closes the connection in the middle of the body for the first `cut` requests."""
+        seen = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                seen.append(self.path)
+                self.send_response(200)
+                self.send_header("Content-Length", "10")
+                self.end_headers()
+                self.wfile.write(b"0123" if len(seen) <= cut else b"0123456789")
+
+            def log_message(self, *_):
+                pass
+
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        for patch in (mock.patch.object(mirror.time, "sleep"), mock.patch.dict("os.environ", {"no_proxy": "127.0.0.1"})):
+            patch.start()
+            self.addCleanup(patch.stop)
+        return f"http://127.0.0.1:{server.server_port}/", seen
+
+    def test_a_body_cut_off_is_fetched_again(self):
+        url, seen = self.serve(cut=2)
+        self.assertEqual(mirror.fetch(url), b"0123456789")
+        self.assertEqual(len(seen), 3)
+
+    def test_a_body_always_cut_off_is_an_ordinary_failure(self):
+        url, seen = self.serve(cut=99)
+        with self.assertRaisesRegex(OSError, "IncompleteRead"):
+            mirror.fetch(url, attempts=3)
+        self.assertEqual(len(seen), 3)
+
+
+class Releases(unittest.TestCase):
+    """Files and citations that change with the publisher's releases."""
+
+    def source(self, name):
+        return next(s for s in sources.SOURCES if s.id == name)
+
+    def wgms(self, release, year):
+        data = f"https://wgms.ch/data/faq/mb_ref.csv?db={release}"
+        return {
+            "https://wgms.ch/global-glacier-state/": f'<a href="{data}">here</a>'.encode(),
+            data: b"Year,REF_regionAVG_cum-rel-1970\n2025,-1000\n",
+            "https://wgms.ch/data_databaseversions/": (
+                f'<strong>Citation:</strong> WGMS ({year}): Fluctuations of Glaciers (FoG) Database. World Glacier Monitoring Service (WGMS), Zurich, Switzerland. '
+                f'<a href="https://doi.org/10.5904/wgms-fog-{release}">https://doi.org/10.5904/wgms-fog-{release}</a>'
+            ).encode(),
+        }
+
+    def cite(self, name, web, today):
+        source = self.source(name)
+        files = mirror.download(source, web.__getitem__)
+        return files, mirror.citation_of(source, mirror.release_of(source, files), today, web.__getitem__)
+
+    def test_wgms_cites_the_database_that_was_fetched(self):
+        for release, year in (("2026-02-10", "2026"), ("2027-02-11", "2027")):
+            _, citation = self.cite("glaciers-wgms", self.wgms(release, year), "2027-03-01")
+            self.assertIn(f"WGMS ({year}). ", citation)
+            self.assertIn(f"https://doi.org/10.5904/wgms-fog-{release}. Series as retrieved 2027-03-01.", citation)
+
+    def test_a_release_the_publisher_does_not_say_how_to_cite_is_refused(self):
+        web = self.wgms("2027-02-11", "2027")
+        web["https://wgms.ch/data_databaseversions/"] = self.wgms("2026-02-10", "2026")["https://wgms.ch/data_databaseversions/"]
+        with self.assertRaisesRegex(ValueError, "how to cite release 2027-02-11"):
+            self.cite("glaciers-wgms", web, "2027-03-01")
+
+    def hadcrut(self, *releases):
+        home = "https://www.metoffice.gov.uk/hadobs/hadcrut5/"
+        links = "".join(f'<a href="data/HadCRUT.{r}/download.html">download page</a>' for r in releases)
+        web = {home: f"<strong>Data set version updated to HadCRUT.{releases[0]} on 18/09/2028; see the release notes</strong>{links}".encode()}
+        for r in releases:
+            for name in ("annual", "monthly"):
+                web[f"{home}data/HadCRUT.{r}/analysis/diagnostics/HadCRUT.{r}.analysis.summary_series.global.{name}.csv"] = b"Time\n"
+        return web
+
+    def test_hadcrut5_follows_the_current_release(self):
+        files, citation = self.cite("temperature-hadcrut5", self.hadcrut("5.10.0.0", "5.9.0.0"), "2029-01-08")
+        self.assertEqual({"HadCRUT.5.10.0.0" in f.url for f in files.values()}, {True})
+        self.assertIn("HadCRUT.5.10.0.0 data were obtained", citation)
+        # First published in 2028, downloaded in 2029.
+        self.assertIn("on 2029-01-08 and are © British Crown Copyright, Met Office 2028,", citation)
+
+    def test_era5_cites_the_year_of_the_download(self):
+        for day in ("2027-01-01", "2028-02-07"):
+            self.assertIn(f"Service information {day[:4]}:", mirror.citation_of(self.source("temperature-era5"), "x", day, lambda _: b""))
 
 
 class Refresh(unittest.TestCase):
@@ -173,6 +290,46 @@ class Refresh(unittest.TestCase):
             self.assertEqual((self.pack / "data/one.csv").read_bytes(), kept)
             self.assertEqual(entries["one"]["check"]["state"], "stale")
 
+    def test_no_kind_of_failure_stops_the_others(self):
+        self.run_on("2027-01-01")
+        for error in (AttributeError("a"), ZeroDivisionError("b"), RuntimeError("c")):
+            self.web["b"] += b"%d,6,1\n" % (2000 + self.web["b"].count(b"\n") - 1)
+            with mock.patch.object(sources, "SOURCES", [replace(fake_source("one", "a"), parse=mock.Mock(side_effect=error)), fake_source("two", "b")]):
+                result, entries, _ = self.run_on("2027-01-08")
+            self.assertEqual((result["changed"], result["failed"]), (["two"], ["one"]))
+            self.assertIn(type(error).__name__, entries["one"]["check"]["error"])
+            self.assertEqual(mirror.verify(self.pack), [])
+
+    def test_an_interrupted_run_leaves_the_pack_as_it_was(self):
+        self.run_on("2027-01-01")
+        self.web["a"] += b"2002,3,0\n"
+        with mock.patch.object(sources, "SOURCES", [fake_source("one", "a"), replace(fake_source("two", "b"), parse=mock.Mock(side_effect=KeyboardInterrupt))]):
+            with self.assertRaises(KeyboardInterrupt):
+                self.run_on("2027-01-08")
+        self.assertEqual(mirror.verify(self.pack), [])
+
+    def test_a_file_that_is_no_longer_updated_is_flagged(self):
+        """A superseded release stays online: the same bytes, year after year."""
+        with mock.patch.object(sources, "SOURCES", [replace(fake_source("one", "a"), max_lag=2), fake_source("two", "b")]):
+            _, entries, _ = self.run_on("2003-12-29")
+            self.assertEqual(entries["one"]["check"]["state"], "current")
+            result, entries, _ = self.run_on("2004-01-05")
+        self.assertEqual(result["failed"], ["one"])
+        self.assertEqual(entries["one"]["check"]["state"], "stale")
+        self.assertIn("newest full year is 2001", entries["one"]["check"]["error"])
+
+    def test_the_same_data_from_a_new_release_keeps_version_and_citation_together(self):
+        versioned = replace(fake_source("one", "a"), version="R{}", version_from=("annual", r"#(\d+)"), citation="Release {release}, {retrieved}")
+        with mock.patch.object(sources, "SOURCES", [versioned]):
+            self.web["a"] = b"#1\nyear,mean,unc\n2000,1,0\n"
+            self.run_on("2027-01-01")
+            self.web["a"] = self.web["a"].replace(b"#1", b"#2")
+            _, entries, _ = self.run_on("2027-01-08")
+            self.assertEqual((entries["one"]["version"], entries["one"]["citation"]), ("R1", "Release 1, 2027-01-01"))
+            self.web["a"] += b"2001,2,0\n"
+            _, entries, _ = self.run_on("2027-01-15")
+            self.assertEqual((entries["one"]["version"], entries["one"]["citation"]), ("R2", "Release 2, 2027-01-15"))
+
     def test_a_source_never_reached_is_listed_as_missing(self):
         del self.web["b"]
         _, entries, manifest = self.run_on("2027-01-01")
@@ -188,6 +345,11 @@ class Refresh(unittest.TestCase):
 class ShippedPack(unittest.TestCase):
     def test_pack_matches_its_manifest(self):
         self.assertEqual(mirror.verify(mirror.PACK), [])
+
+    def test_sea_ice_values_cover_one_month(self):
+        for pole in ("arctic", "antarctic"):
+            with open(mirror.PACK / f"data/{pole}-sea-ice-osisaf.csv") as file:
+                self.assertEqual({r["months"] for r in csv.DictReader(file)}, {"1"})
 
     def test_no_dataset_with_a_non_commercial_licence(self):
         manifest = json.loads((mirror.PACK / "manifest.json").read_text())

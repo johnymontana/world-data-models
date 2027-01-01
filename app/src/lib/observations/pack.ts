@@ -49,9 +49,9 @@ export interface Observation {
 	value: number;
 	lower: number | null;
 	upper: number | null;
-	/** False for a year that was still running when the file was retrieved. */
+	/** False if the year (for sea ice, the month) was still running when the file was retrieved. */
 	complete: boolean;
-	/** Months covered; null if the publisher does not say. */
+	/** Months of the year that the value covers: 1 for a month’s mean. Null if the publisher does not say. */
 	months: number | null;
 }
 

@@ -49,8 +49,12 @@ is compared with an observed annual mean, not its value at the start of the year
 
 Agreement is not independent evidence. The members were selected to match
 observed warming, ocean heat and CO₂ concentration up to 2022
-([Smith et al. 2024](https://doi.org/10.5194/gmd-17-8569-2024)). The page says so
-beside the charts.
+([Smith et al. 2024](https://doi.org/10.5194/gmd-17-8569-2024)). Observed
+concentrations of other gases went into the emissions too: N₂O and most others, but
+not CO₂ or CH₄, are scaled to reproduce those of 2019, and the early emissions of 16
+halogenated gases are worked out from them
+([`packs/scenarios`](../../packs/scenarios/README.md)). The page says both beside
+the charts.
 
 ## Limits
 
@@ -66,4 +70,5 @@ beside the charts.
 
 `series.test.ts` covers re-baselining and parsing, `indicators.test.ts` that the
 shipped pack fits the page, and `app/e2e/observations.mjs` recomputes the page's
-numbers from the CSV files and a direct model run.
+numbers from the CSV files and a direct model run: every headline, change and
+range, the dataset tables, and the model's temperature and CO₂.

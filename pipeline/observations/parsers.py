@@ -21,13 +21,14 @@ class Row:
     value: float
     lower: float | None = None
     upper: float | None = None
-    # How many months of the year the value covers; None if the publisher marks
-    # the year as unfinished without saying.
-    months: int | None = 12
+    # How many months of the year the value covers; None if the publisher does not say.
+    months: int | None = None
+    # False while the year, or the one month that the value is about, was still running.
+    complete: bool = True
 
     @property
     def status(self) -> str:
-        return "complete" if self.months == 12 else "partial"
+        return "complete" if self.complete else "partial"
 
 
 @dataclass(frozen=True)
@@ -54,6 +55,9 @@ def _columns(rows: list[dict[str, str]], *names: str) -> None:
     missing = [n for n in names if n not in rows[0]]
     if missing:
         raise ValueError(f"the file has no column {', '.join(missing)}; it has {', '.join(map(str, rows[0]))}")
+    for row in rows:
+        if any(row[n] is None for n in names):
+            raise ValueError(f"a row is cut short: {[v for v in row.values() if v is not None]}")
 
 
 # ---- surface temperature -------------------------------------------------
@@ -65,9 +69,14 @@ def hadcrut5(files: Files) -> list[Row]:
     lower, upper = "Lower confidence limit (2.5%)", "Upper confidence limit (97.5%)"
     _columns(rows, "Time", "Anomaly (deg C)", lower, upper)
     months: dict[int, int] = defaultdict(int)
-    for row in _csv(files["monthly"].text):
+    monthly = _csv(files["monthly"].text)
+    _columns(monthly, "Time")
+    for row in monthly:
         months[int(row["Time"][:4])] += 1
-    return [Row(int(r["Time"]), float(r["Anomaly (deg C)"]), float(r[lower]), float(r[upper]), months[int(r["Time"])]) for r in rows]
+    return [
+        Row(year := int(r["Time"]), float(r["Anomaly (deg C)"]), float(r[lower]), float(r[upper]), months=months[year], complete=months[year] == 12)
+        for r in rows
+    ]
 
 
 def _month_days(year: int, month: int) -> int:
@@ -90,14 +99,17 @@ def era5_daily(files: Files) -> list[Row]:
         if len(values) == _month_days(year, month):
             days[year] += values
             months[year] += 1
-    return [Row(year, sum(v) / len(v), months=months[year]) for year, v in sorted(days.items())]
+    return [Row(year, sum(v) / len(v), months=months[year], complete=months[year] == 12) for year, v in sorted(days.items())]
 
 
 def jma_temperature(files: Files) -> list[Row]:
     """A value with an asterisk is JMA's preliminary one for the running year; the file does not say which months it has."""
     rows = _csv(files["annual"].text)
     _columns(rows, "Year", "Global")
-    return [Row(int(r["Year"]), float(r["Global"].rstrip("*")), months=None if "*" in r["Global"] else 12) for r in rows]
+    return [
+        Row(int(r["Year"]), float(r["Global"].rstrip("*")), months=None if "*" in r["Global"] else 12, complete="*" not in r["Global"])
+        for r in rows
+    ]
 
 
 # ---- greenhouse gases ----------------------------------------------------
@@ -107,7 +119,7 @@ def noaa_gml(files: Files) -> list[Row]:
     """NOAA publishes annual means of finished years only. `unc` is one standard deviation."""
     rows = _csv(files["annual"].text)
     _columns(rows, "year", "mean", "unc")
-    return [Row(int(r["year"]), float(r["mean"]), float(r["mean"]) - float(r["unc"]), float(r["mean"]) + float(r["unc"])) for r in rows]
+    return [Row(int(r["year"]), float(r["mean"]), float(r["mean"]) - float(r["unc"]), float(r["mean"]) + float(r["unc"]), months=12) for r in rows]
 
 
 def scripps_co2(files: Files) -> list[Row]:
@@ -117,7 +129,7 @@ def scripps_co2(files: Files) -> list[Row]:
         cells = [c.strip() for c in line.split(",")]
         if len(cells) == 11 and re.fullmatch(r"\d{4}", cells[0]) and float(cells[8]) > 0:
             years[int(cells[0])].append(float(cells[8]))
-    return [Row(year, sum(v) / 12) for year, v in sorted(years.items()) if len(v) == 12]
+    return [Row(year, sum(v) / 12, months=12) for year, v in sorted(years.items()) if len(v) == 12]
 
 
 # ---- Indicators of Global Climate Change ----------------------------------
@@ -177,7 +189,7 @@ def noaa_altimetry(files: Files) -> list[Row]:
     for year in sorted({y for y, _ in months}):
         means = [sum(v) / len(v) for m in range(12) if (v := months.get((year, m)))]
         if len(means) == 12:
-            out.append(Row(year, sum(means) / 12))
+            out.append(Row(year, sum(means) / 12, months=12))
     return out
 
 
@@ -210,7 +222,7 @@ def osisaf_extent(month: int):
                 continue
             year = int(cells[1])
             if date(year, month, _month_days(year, month)) < made:
-                out.append(Row(year, float(cells[4]) / 1e6))
+                out.append(Row(year, float(cells[4]) / 1e6, months=1))
         return out
 
     return parse
@@ -260,6 +272,8 @@ def check_series(rows: list[Row], *, first: int, minimum: float, maximum: float,
             raise ValueError(f"{r.year} is incomplete but not the last year")
     if baseline:
         inside = [r.value for r in rows if baseline[0] <= r.year <= baseline[1]]
+        if len(inside) != baseline[1] - baseline[0] + 1:
+            raise ValueError(f"has {len(inside)} years of its baseline {baseline[0]}-{baseline[1]}; it ends in {years[-1]}")
         mean = sum(inside) / len(inside)
         if abs(mean) > 0.02:
             raise ValueError(f"the mean over its baseline {baseline[0]}-{baseline[1]} is {mean:.3f}, not 0")

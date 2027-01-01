@@ -8,7 +8,8 @@
 Standard library only. Each dataset is fetched, parsed, checked and written on
 its own: if one fails, the file it had before stays and the manifest says so
 under `check`. A new file is refused if it starts later, or ends earlier, than
-the one it would replace. The exit status is 1 only if every dataset failed.
+the one it would replace, or if its newest full year is too long ago. Nothing
+is written before every dataset was tried. The exit status is 1 only if every dataset failed.
 
 `retrieved` and `source` change only when the tidy file changes, so the pack's
 checksums say whether the data moved. With --github-output the result is also
@@ -20,6 +21,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import http.client
 import io
 import json
 import os
@@ -49,7 +51,7 @@ def sha256(data: bytes) -> str:
 
 
 def fetch(url: str, attempts: int = 6) -> bytes:
-    """GET with retries for dropped connections, timeouts and server errors. A refusal (4xx) is final."""
+    """GET with retries for dropped connections, cut-off bodies, timeouts and server errors. A refusal (4xx) is final."""
     for attempt in range(1, attempts + 1):
         try:
             request = urllib.request.Request(url, headers={"User-Agent": AGENT})
@@ -58,10 +60,10 @@ def fetch(url: str, attempts: int = 6) -> bytes:
         except urllib.error.HTTPError as err:
             if attempt == attempts or (err.code < 500 and err.code != 429):
                 raise OSError(f"{url}: HTTP {err.code}") from err
-        except (urllib.error.URLError, ConnectionError, socket.timeout, TimeoutError) as err:
+        except (urllib.error.URLError, http.client.HTTPException, ConnectionError, socket.timeout, TimeoutError) as err:
             # A proxy's refusal arrives as "Tunnel connection failed: 403" and is final too.
             if attempt == attempts or "Tunnel connection failed: 4" in str(err):
-                raise OSError(f"{url}: {getattr(err, 'reason', err)}") from err
+                raise OSError(f"{url}: {getattr(err, 'reason', None) or repr(err)}") from err
         time.sleep(2 * attempt)
     raise AssertionError("unreachable")
 
@@ -71,22 +73,38 @@ def download(source: Source, get: Get) -> parsers.Files:
     for name, where in source.files.items():
         url = where
         if isinstance(where, Page):
-            links = sorted(set(re.findall(where.pattern, get(where.listing).decode("utf-8", errors="replace"))))
+            links = set(re.findall(where.pattern, get(where.listing).decode("utf-8", errors="replace")))
             if not links:
                 raise ValueError(f"{where.listing} has no link like {where.pattern}")
-            url = urljoin(where.listing, links[-1])
+            # By number, so that release 5.10 is newer than 5.9.
+            newest = max(links, key=lambda link: [int(n) for n in re.findall(r"\d+", link)])
+            url = urljoin(where.listing, where.url.replace("{}", newest))
         files[name] = parsers.Download(url, get(url))
     return files
 
 
-def version_of(source: Source, files: parsers.Files) -> str:
+def release_of(source: Source, files: parsers.Files) -> str:
+    """What tells this release from others; empty if the publisher gives nothing."""
     if not source.version_from:
-        return source.version
+        return ""
     name, pattern = source.version_from
     match = re.search(pattern, files[name].url) or re.search(pattern, files[name].text)
     if not match:
         raise ValueError(f"no version in {files[name].url}")
-    return source.version.replace("{}", match[1].strip())
+    return match[1].strip()
+
+
+def citation_of(source: Source, release: str, retrieved: str, get: Get) -> str:
+    """The citation for the release that was fetched. Fails if the publisher does not state its year."""
+    known = {"retrieved": retrieved, "retrieved_year": retrieved[:4], "release": release}
+    if source.cited:
+        page = get(source.cited.page).decode("utf-8", errors="replace")
+        # Without markup, so that a link around the DOI does not matter.
+        match = re.search(source.cited.pattern.format(release=re.escape(release)), re.sub(r"<[^>]*>", "", page))
+        if not match:
+            raise ValueError(f"{source.cited.page} does not say how to cite release {release}")
+        known["year"] = match[1]
+    return source.citation.format(**known)
 
 
 def number(value: float | None) -> str:
@@ -101,13 +119,20 @@ def write_csv(columns: list[str], rows: list[list[str]]) -> bytes:
     return out.getvalue().encode()
 
 
-def tidy(source: Source, files: parsers.Files, previous: bytes | None) -> tuple[bytes, dict]:
+def check_age(source: Source, newest: int, today: str) -> None:
+    """Refuse a file that is still served but no longer updated, such as that of a superseded release."""
+    if source.max_lag is not None and newest < int(today[:4]) - source.max_lag:
+        raise ValueError(f"the newest full year is {newest}: the publisher no longer updates this file, or moved it")
+
+
+def tidy(source: Source, files: parsers.Files, previous: bytes | None, today: str) -> tuple[bytes, dict]:
     """The file to ship and what the manifest says about its extent."""
     parsed = source.parse(files)
     if source is sources.HUMAN_INDUCED:
         for r in parsed:
             if not 0 < float(r["lower"]) <= float(r["value"]) <= float(r["upper"]) < 5:
                 raise ValueError(f"implausible range {r}")
+        check_age(source, max(int(r["to"]) for r in parsed), today)
         columns = ["from", "to", "value", "lower", "upper", "definition"]
         return write_csv(columns, [[r[c] for c in columns] for r in parsed]), {"rows": len(parsed)}
     parsers.check_series(parsed, **source.limits, baseline=source.baseline_years, gaps=source.limits_gaps)
@@ -116,7 +141,10 @@ def tidy(source: Source, files: parsers.Files, previous: bytes | None) -> tuple[
         if parsed[-1].year < last:
             raise ValueError(f"ends in {parsed[-1].year}, but the file already here goes to {last}")
     rows = parsers.rounded(parsed)
-    complete = [r.year for r in rows if r.status == "complete"]
+    complete = [r.year for r in rows if r.complete]
+    if not complete:
+        raise ValueError("no full year")
+    check_age(source, complete[-1], today)
     data = write_csv(
         COLUMNS,
         [[str(r.year), number(r.value), number(r.lower), number(r.upper), source.unit, source.baseline, r.status, "" if r.months is None else str(r.months)] for r in rows],
@@ -124,7 +152,7 @@ def tidy(source: Source, files: parsers.Files, previous: bytes | None) -> tuple[
     return data, {"rows": len(rows), "first": rows[0].year, "last": rows[-1].year, "lastComplete": complete[-1]}
 
 
-def entry_for(source: Source, files: parsers.Files, data: bytes, extent: dict, today: str) -> dict:
+def entry_for(source: Source, files: parsers.Files, data: bytes, extent: dict, citation: str, today: str) -> dict:
     return {
         "path": f"data/{source.id}.csv",
         "bytes": len(data),
@@ -134,7 +162,7 @@ def entry_for(source: Source, files: parsers.Files, data: bytes, extent: dict, t
         "title": source.title,
         "publisher": source.publisher,
         "homepage": source.homepage,
-        "version": version_of(source, files),
+        "version": source.version.replace("{}", release_of(source, files)),
         "retrieved": today,
         **extent,
         "unit": source.unit,
@@ -143,7 +171,7 @@ def entry_for(source: Source, files: parsers.Files, data: bytes, extent: dict, t
         "uncertainty": source.uncertainty,
         "source": [{"url": f.url, "sha256": sha256(f.data), "bytes": len(f.data)} for f in files.values()],
         "licence": source.licence | {"checked": sources.CHECKED},
-        "citation": source.citation.replace("{retrieved}", today),
+        "citation": citation,
         "modified": True,
         "transformation": source.transformation,
         "note": source.note,
@@ -156,6 +184,7 @@ def refresh(pack: Path, get: Get, today: str, only: list[str] | None = None, log
     old = json.loads(manifest_path.read_text()) if manifest_path.exists() else {"files": []}
     known = {f["id"]: f for f in old["files"]}
     entries, missing, changed, failed, tried = [], [], [], [], []
+    written: dict[Path, bytes] = {}
     for source in [*sources.SOURCES, sources.HUMAN_INDUCED]:
         entry = known.get(source.id)
         if only and not any(word in source.id or word in source.indicator for word in only):
@@ -167,10 +196,13 @@ def refresh(pack: Path, get: Get, today: str, only: list[str] | None = None, log
         previous = path.read_bytes() if entry and path.exists() else None
         try:
             files = download(source, get)
-            data, extent = tidy(source, files, previous)
-            fresh = entry_for(source, files, data, extent, today)
-        # Anything a changed file can cause in a parser must not stop the other datasets.
-        except (OSError, ValueError, KeyError, IndexError, TypeError) as err:
+            data, extent = tidy(source, files, previous, today)
+            # The same data is still the download described in the manifest.
+            same = entry is not None and data == previous
+            citation = citation_of(source, release_of(source, files), entry["retrieved"] if same else today, get)
+            fresh = entry_for(source, files, data, extent, citation, today)
+        # Whatever a bad download raises, it must not stop the other datasets.
+        except Exception as err:
             error = f"{type(err).__name__}: {err}"
             failed.append(source.id)
             log(f"FAILED   {source.id}: {error}")
@@ -179,33 +211,35 @@ def refresh(pack: Path, get: Get, today: str, only: list[str] | None = None, log
             else:
                 missing.append({"id": source.id, "title": source.title, "date": today, "error": error})
             continue
-        if data == previous:
+        if same:
             log(f"same     {source.id}")
             # New wording in sources.py is taken; what describes the download stays as it was.
-            kept = {k: entry[k] for k in ("version", "retrieved", "source")}
-            fresh = fresh | kept | {"citation": source.citation.replace("{retrieved}", entry["retrieved"])}
+            # A new release with the same data keeps the old version, and so its citation.
+            keys = ["version", "retrieved", "source"] + (["citation"] if fresh["version"] != entry["version"] else [])
+            fresh = fresh | {k: entry[k] for k in keys}
         else:
             log(f"changed  {source.id}: {extent}")
             changed.append(source.id)
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(data)
+            written[path] = data
         entries.append(fresh | {"check": {"state": "current", "date": today}})
     manifest = {
         "pack": "observations",
         "format": 1,
         "description": "Observed global climate indicators, several datasets each where their licences allow it, as annual series on the publishers' own baselines. Built by pipeline/observations/mirror.py.",
         "columns": {
-            "year": "Calendar year",
+            "year": "Calendar year. For sea ice, the year of the month the dataset is about; for glaciers, the year in which the balance year ends",
             "value": "In `unit`, relative to `baseline`",
             "lower, upper": "The published range, if any; `uncertainty` in this manifest says what it is",
-            "status": "complete, or partial if the year was not finished when the file was retrieved",
-            "months": "Months of the year covered; empty if the publisher does not say",
+            "status": "complete, or partial if the year (for sea ice, the month) was not finished when the file was retrieved",
+            "months": "How many months of the year the value covers: 1 for sea ice, which is one month's mean; empty if the publisher does not say",
         },
         "files": entries,
         "missing": missing,
         "excluded": sources.EXCLUDED,
     }
-    pack.mkdir(parents=True, exist_ok=True)
+    (pack / "data").mkdir(parents=True, exist_ok=True)
+    for path, data in written.items():
+        path.write_bytes(data)
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
     keep = {e["path"] for e in entries}
     for file in (pack / "data").glob("*.csv"):

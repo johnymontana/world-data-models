@@ -34,10 +34,12 @@ a table saying how each was put on the common baseline, and where it came from.
 	const through = $derived(chart.years.at(-1)!);
 	// Colour 1 is the model's, in the comparison further down the page.
 	const series = $derived(datasets.map((d, i) => ({ label: d.info.title, values: chart.values[i]!, colour: seriesColour(i + 2) })));
+	// The chart and its table start in indicator.start, which for the gases is later than the file does.
+	const firstDrawn = (d: Aligned) => d.rows.find((r) => r.complete && r.year >= indicator.start)!.year;
 	const description = $derived(
 		`${datasets.length === 1 ? 'One dataset' : `${datasets.length} datasets`}. ` +
-			datasets.map((d) => `${d.info.title}: ${d.rows[0]!.year} to ${lastComplete(d).year}, ending at ${show(lastComplete(d).value)}`).join('; ') +
-			`. Unit: ${indicator.axis}. Every value is in the data table.`
+			datasets.map((d) => `${d.info.title}: ${firstDrawn(d)} to ${lastComplete(d).year}, ending at ${show(lastComplete(d).value)}`).join('; ') +
+			`. Unit: ${indicator.axis}. Every value drawn is in the data table.`
 	);
 	const overlapped = $derived(datasets.filter((d) => d.method === 'overlap'));
 	const anchor = $derived(datasets.find((d) => d.info.id === indicator.alignment?.anchor));
@@ -74,7 +76,7 @@ a table saying how each was put on the common baseline, and where it came from.
 
 	<p class="hint">{indicator.leavesOut}</p>
 	{#each stale as d (d.info.id)}
-		<p class="hint"><span class="badge">Not refreshed</span> {d.info.title} could not be updated on {d.info.check.date}. This is the file of {d.info.retrieved}.</p>
+		<p class="hint"><span class="badge">Not refreshed</span> {d.info.title} was not updated on {d.info.check.date}: the publisher’s file could not be read, or failed a check, such as being out of date. This is the file of {d.info.retrieved}.</p>
 	{/each}
 
 	<details>

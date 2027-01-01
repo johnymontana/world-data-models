@@ -19,17 +19,30 @@ python3 -m unittest discover -s pipeline/observations   # offline self-test
 | `fixtures/` | Short excerpts of the published files, for the tests |
 
 - **One source failing does not stop the others.** Its previous file stays and is
-  marked `stale`. The command fails only if every source failed.
+  marked `stale`, whatever went wrong. Nothing is written until every source was
+  tried. The command fails only if every source failed.
 - **A file that looks wrong is not used**: a different start year, a gap, a value
-  outside the plausible range, or a mean over its own baseline that is not zero.
+  outside the plausible range, a file that ends before its baseline period does,
+  or a mean over its own baseline that is not zero.
+- **A file that stopped being updated is not called current.** If its newest full
+  year is too long ago (`max_lag` in `sources.py`, two years unless stated), the
+  source counts as failed. Only the AR6 tide-gauge series, which has ended, is exempt.
+- **Citations follow the release.** Release numbers, DOIs and years that change with a
+  release are filled in from what was fetched and from the publisher's own page. If
+  that page does not say how to cite the release, the source counts as failed.
 - **Raw downloads are not kept.** Their checksums are in the manifest.
-- Some NOAA servers reset connections now and then. A fetch is tried six times;
-  a refusal (4xx) is final.
+- Some NOAA servers reset connections now and then. A fetch is tried six times,
+  also when the body is cut off; a refusal (4xx) is final.
 
 To add a dataset: read its terms, add a `Source` with the licence wording and the
 page it is on, a parser and a fixture. If the terms do not clearly allow
-redistribution, add it to `EXCLUDED` with the reason. The IGCC files
-have the release in their URL and need an edit when a new one appears.
+redistribution, add it to `EXCLUDED` with the reason.
+
+New releases: HadCRUT5 and WGMS are followed from the publisher's page. The IGCC
+files have the release in their URL (`IGCC_TAG`, the citation and the name of the
+headlines file) and need an edit when a new one appears, and so do the OSI SAF
+sea-ice files (`v3p0`). Both turn `stale` if nobody
+does it.
 
 ## The weekly run
 

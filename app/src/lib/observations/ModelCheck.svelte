@@ -59,8 +59,13 @@ The FaIR ensemble's history beside the observations it can be judged against.
 <section id="model" aria-labelledby="model-title">
 	<h2 id="model-title">The model beside the observations</h2>
 	<p>
-		The FaIR ensemble runs here in your tab, from emissions and the record of the sun and volcanoes. No observed temperature or concentration is fed in. Emissions follow the
-		historical record to 2021 and SSP2-4.5 after it.
+		The FaIR ensemble runs here in your tab, from emissions and the record of the sun and volcanoes. No observed temperature or CO₂
+		concentration is fed in. Emissions follow the historical record to 2021 and SSP2-4.5 after it.
+	</p>
+	<p data-testid="emissions-note">
+		Other observed concentrations did shape the emissions. The authors of the emissions file scaled N₂O and most other gases, though not CO₂ or
+		methane, so that the model reproduces their concentrations observed in 2019, and worked out the early emissions of 16 halogenated gases from
+		their concentrations.
 	</p>
 	<p data-testid="calibration-note">
 		<strong>Agreement here is not independent evidence that the model is right.</strong> Its members were selected to match observed warming,
@@ -81,8 +86,9 @@ The FaIR ensemble's history beside the observations it can be judged against.
 			Warming in {span(t.decade)}: model median <strong><span data-testid="model-p50">{show(t.model(50))}</span> °C</strong>, 5–95% of members
 			<span data-testid="model-p5">{show(t.model(5))}</span> to <span data-testid="model-p95">{show(t.model(95))}</span> °C.
 			{#if t.observed}
-				Observed: <strong><span data-testid="observed-decade">{show(t.observed.mean)}</span> °C</strong>, datasets {show(t.observed.low)} to {show(t.observed.high)} °C.
-				{t.inside} of {t.observed.datasets.length} datasets lie inside the model’s range.
+				Observed: <strong><span data-testid="observed-decade">{show(t.observed.mean)}</span> °C</strong>, datasets <span data-testid="observed-decade-low">{show(t.observed.low)}</span> to
+				<span data-testid="observed-decade-high">{show(t.observed.high)}</span> °C.
+				<span data-testid="inside">{t.inside}</span> of {t.observed.datasets.length} datasets lie inside the model’s range.
 			{/if}
 		</p>
 		<PlumeChart
@@ -101,7 +107,7 @@ The FaIR ensemble's history beside the observations it can be judged against.
 
 		<p data-testid="model-co2">
 			CO₂ in {span(c.decade)}: model median <strong><span data-testid="model-co2-p50">{ppm(c.model(50))}</span> ppm</strong>, 5–95% of members
-			{ppm(c.model(5))} to {ppm(c.model(95))} ppm.
+			<span data-testid="model-co2-p5">{ppm(c.model(5))}</span> to <span data-testid="model-co2-p95">{ppm(c.model(95))}</span> ppm.
 			{#if c.observed}Observed: <strong><span data-testid="observed-co2">{ppm(c.observed.mean)}</span> ppm</strong>, global means only.{/if}
 		</p>
 		<PlumeChart

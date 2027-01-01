@@ -3,11 +3,11 @@
   "format": 1,
   "description": "Observed global climate indicators, several datasets each where their licences allow it, as annual series on the publishers' own baselines. Built by pipeline/observations/mirror.py.",
   "columns": {
-    "year": "Calendar year",
+    "year": "Calendar year. For sea ice, the year of the month the dataset is about; for glaciers, the year in which the balance year ends",
     "value": "In `unit`, relative to `baseline`",
     "lower, upper": "The published range, if any; `uncertainty` in this manifest says what it is",
-    "status": "complete, or partial if the year was not finished when the file was retrieved",
-    "months": "Months of the year covered; empty if the publisher does not say"
+    "status": "complete, or partial if the year (for sea ice, the month) was not finished when the file was retrieved",
+    "months": "How many months of the year the value covers: 1 for sea ice, which is one month's mean; empty if the publisher does not say"
   },
   "files": [
     {
@@ -63,8 +63,8 @@
     },
     {
       "path": "data/temperature-igcc.csv",
-      "bytes": 8190,
-      "sha256": "a06dc452d9310221f1e09e02ccf096a4b2cdfd590dfba44d3761a82fe4b44a66",
+      "bytes": 7838,
+      "sha256": "8d97e34f6c47941a4be767f2607b2d11bfbb515869364e70cb38f3b765eacf2e",
       "id": "temperature-igcc",
       "indicator": "temperature",
       "title": "IGCC multi-dataset mean",
@@ -144,7 +144,7 @@
         "foundAt": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels",
         "checked": "2027-01-01"
       },
-      "citation": "Contains modified Copernicus Climate Change Service information 2026: ERA5 global mean 2 m temperature from Climate Pulse, C3S/ECMWF, retrieved 2027-01-01. Hersbach, H. et al., ERA5 hourly data on single levels from 1940 to present, https://doi.org/10.24381/cds.adbb2d47",
+      "citation": "Contains modified Copernicus Climate Change Service information 2027: ERA5 global mean 2 m temperature from Climate Pulse, C3S/ECMWF, retrieved 2027-01-01. Hersbach, H. et al., ERA5 hourly data on single levels from 1940 to present, https://doi.org/10.24381/cds.adbb2d47",
       "modified": true,
       "transformation": "Annual mean of the published daily anomalies (not the temperatures). Only complete months with final values are used.",
       "note": "",
@@ -330,8 +330,8 @@
     },
     {
       "path": "data/co2-igcc.csv",
-      "bytes": 11088,
-      "sha256": "39d5635c8bbe30b461bcc646140f5308ef8b776629beed1ad3be44ccbfe3d8e6",
+      "bytes": 10734,
+      "sha256": "bf9f8a5b5cf90f9ef7b1a05f21ac99cd415c2174745a6cc00c87e4f023d7baf6",
       "id": "co2-igcc",
       "indicator": "co2",
       "title": "IGCC assessment, global",
@@ -373,8 +373,8 @@
     },
     {
       "path": "data/ch4-igcc.csv",
-      "bytes": 11256,
-      "sha256": "2e34ca43a61c6f57aa432bce891a9e124b2996e1e4b787c6d9c44da713227902",
+      "bytes": 10902,
+      "sha256": "737e1b62f1742d761cadb4cd7f3239565befb8c9103ac96fe1f5124e152c02fc",
       "id": "ch4-igcc",
       "indicator": "ch4",
       "title": "IGCC assessment, global",
@@ -416,8 +416,8 @@
     },
     {
       "path": "data/n2o-igcc.csv",
-      "bytes": 11159,
-      "sha256": "d2894c7f767cd6b25e5a6908321a2c1f4a933b0249688868589f99a349bc70a2",
+      "bytes": 10805,
+      "sha256": "7474da5c3a342525a181818a7fb7034f99d381b36603c0bc722b9ee5d9ea9c81",
       "id": "n2o-igcc",
       "indicator": "n2o",
       "title": "IGCC assessment, global",
@@ -545,8 +545,8 @@
     },
     {
       "path": "data/sea-level-tide-gauges.csv",
-      "bytes": 13995,
-      "sha256": "c8833e7d20dfadd3d50a987dc772ce27095cc65a917ce33914d91916e0b276bf",
+      "bytes": 13773,
+      "sha256": "f7617cf5f803b6d20fb32b26b1a17f7402d2dae29e7c64570ced641d4ea58cf8",
       "id": "sea-level-tide-gauges",
       "indicator": "sea-level",
       "title": "Tide-gauge ensemble (AR6)",
@@ -588,8 +588,8 @@
     },
     {
       "path": "data/sea-level-altimetry-igcc.csv",
-      "bytes": 2066,
-      "sha256": "4b07c79dbc2d7beb20635c8c4af1ca6ef8c80122e2c40ba2eafdfb7f9dab0920",
+      "bytes": 2000,
+      "sha256": "e1b5839f51d6fbac2777fbb73876ec286d7512f68e242b0fc6e67fc5cc7bd406",
       "id": "sea-level-altimetry-igcc",
       "indicator": "sea-level",
       "title": "Satellite altimetry ensemble (IGCC)",
@@ -674,8 +674,8 @@
     },
     {
       "path": "data/ocean-heat-jma.csv",
-      "bytes": 3004,
-      "sha256": "cc33aaf22d2ebe656806fffa4cc8cd942fbdb03783ef5867e761c5487543682e",
+      "bytes": 2862,
+      "sha256": "f41028f60144ede58d163ccacfd5c7816863b2cc5754412dfda604a2e8c28361",
       "id": "ocean-heat-jma",
       "indicator": "ocean-heat",
       "title": "JMA",
@@ -717,8 +717,8 @@
     },
     {
       "path": "data/ocean-heat-igcc.csv",
-      "bytes": 1963,
-      "sha256": "cae6ea04e4ac84e63902165a924d505658938c50ee8cd0ad7701bbf158826146",
+      "bytes": 1855,
+      "sha256": "1fca75678c0f55c07fbc2953c9d46e1a59a953b53a44ce8be8e2a8c1611b1255",
       "id": "ocean-heat-igcc",
       "indicator": "ocean-heat",
       "title": "IGCC assessment",
@@ -760,8 +760,8 @@
     },
     {
       "path": "data/arctic-sea-ice-osisaf.csv",
-      "bytes": 3405,
-      "sha256": "e985aadbf1de988d99034877d50653752926e49ef090220f64c9901108de3f04",
+      "bytes": 3357,
+      "sha256": "20a5c6ab75cda33d65b89870c61ab68ae4a8774485aa8ffe3308da5e859a4708",
       "id": "arctic-sea-ice-osisaf",
       "indicator": "arctic-sea-ice",
       "title": "OSI SAF Sea Ice Index",
@@ -803,8 +803,8 @@
     },
     {
       "path": "data/antarctic-sea-ice-osisaf.csv",
-      "bytes": 3357,
-      "sha256": "13c08aa93986dc6cb8290e0b8c890a7881a77dc004623b388a7e43cb3b6ce40b",
+      "bytes": 3309,
+      "sha256": "8348ea1b09256614a08be00594b6dbb904a5310fce1629cf4b5b718421b5905b",
       "id": "antarctic-sea-ice-osisaf",
       "indicator": "antarctic-sea-ice",
       "title": "OSI SAF Sea Ice Index",
@@ -846,8 +846,8 @@
     },
     {
       "path": "data/glaciers-wgms.csv",
-      "bytes": 3837,
-      "sha256": "8192f1d2c6178cec719c6feb063c9a27656f8cc65cb601d6a19d14473e670c67",
+      "bytes": 3685,
+      "sha256": "c062cea5784a36a8e222d194aa48901b935e3c8116e5b4be4938f0804aa5bb0e",
       "id": "glaciers-wgms",
       "indicator": "glaciers",
       "title": "WGMS reference glaciers",
@@ -881,7 +881,7 @@
       "citation": "WGMS (2026). Fluctuations of Glaciers (FoG) Database. World Glacier Monitoring Service, Zurich, Switzerland. https://doi.org/10.5904/wgms-fog-2026-02-10. Series as retrieved 2027-01-01.",
       "modified": true,
       "transformation": "Cumulative mean of the regional averages converted from mm to m water equivalent.",
-      "note": "About 60 well-observed glaciers, averaged by mountain region: an index, not the mass of all glaciers. The publisher advises caution before 1960 and for the last years.",
+      "note": "About 60 well-observed glaciers, averaged by mountain region: an index, not the mass of all glaciers. A year is the glaciers' balance year that ends in it: 1950 is 1949/50. The publisher advises caution before 1960 and for the last years.",
       "check": {
         "state": "current",
         "date": "2027-01-01"

@@ -11,10 +11,11 @@ const dataset = (id: string, from: number, values: number[], more: Partial<Datas
 
 describe('parsing', () => {
 	it('reads the columns of the tidy files, empty cells as null', () => {
-		const text = 'year,value,lower,upper,unit,baseline,status,months\n2025,1.07,1.03,1.11,°C,1961–1990 mean,complete,12\n2026,0.62,,,°C,1991–2020 mean,partial,\n';
+		const text = 'year,value,lower,upper,unit,baseline,status,months\n2025,1.07,1.03,1.11,°C,1961–1990 mean,complete,12\n2026,0.62,,,°C,1991–2020 mean,partial,\n2027,3.2,,,°C,none,complete,1\n';
 		expect(parseObservations(text)).toEqual([
 			{ year: 2025, value: 1.07, lower: 1.03, upper: 1.11, complete: true, months: 12 },
-			{ year: 2026, value: 0.62, lower: null, upper: null, complete: false, months: null }
+			{ year: 2026, value: 0.62, lower: null, upper: null, complete: false, months: null },
+			{ year: 2027, value: 3.2, lower: null, upper: null, complete: true, months: 1 }
 		]);
 	});
 	it('reads quoted cells', () => {

@@ -22,6 +22,7 @@ NOAA_SERVERS = (
     "as official government material."
 )
 GML = "https://gml.noaa.gov/webdata/ccgg/trends/"
+HADCRUT5 = "https://www.metoffice.gov.uk/hadobs/hadcrut5/"
 IGCC_TAG = "IGCC-2025a"
 IGCC = f"https://raw.githubusercontent.com/ClimateIndicator/data/{IGCC_TAG}/data/base/"
 IGCC_LICENCE = CC_BY | {
@@ -36,9 +37,22 @@ IGCC_CITATION = (
 
 @dataclass(frozen=True)
 class Page:
-    """A file whose name changes with each release: take the last link on `listing` that matches."""
+    """
+    A file whose name changes with each release: take the newest match of
+    `pattern` on `listing`, by the numbers in it. The match is the link, or, if
+    the pattern has a group, what replaces {} in `url`.
+    """
 
     listing: str
+    pattern: str
+    url: str = "{}"
+
+
+@dataclass(frozen=True)
+class Cited:
+    """Where the publisher states a release's year. {release} in `pattern` is the release that was fetched; the group is the year."""
+
+    page: str
     pattern: str
 
 
@@ -57,12 +71,19 @@ class Source:
     baseline: str
     uncertainty: str
     licence: dict
+    # {retrieved} and {retrieved_year} are the date of the download, {release} what
+    # `version_from` found, {year} what `cited` found. Nothing that changes with a
+    # release is written out here.
     citation: str
     transformation: str
     limits: dict
     baseline_years: tuple[int, int] | None = None
     # A group in `version_from`'s match against this file's URL or text replaces {} in `version`.
     version_from: tuple[str, str] | None = None
+    cited: Cited | None = None
+    # The newest full year may be this many years before the year of the download;
+    # older means the file is no longer updated. None: a series that has ended.
+    max_lag: int | None = 2
     note: str = ""
     limits_gaps: tuple[int, ...] = field(default=())
 
@@ -73,12 +94,20 @@ SOURCES: list[Source] = [
         indicator="temperature",
         title="HadCRUT5 analysis",
         publisher="Met Office Hadley Centre and Climatic Research Unit",
-        homepage="https://www.metoffice.gov.uk/hadobs/hadcrut5/",
-        version="5.2.0.0",
+        homepage=HADCRUT5,
+        version="{}",
+        version_from=("annual", r"/HadCRUT\.(\d+(?:\.\d+)+)/"),
+        # Superseded releases stay online and are no longer updated, so the current one is read from the home page.
         files={
-            "annual": "https://www.metoffice.gov.uk/hadobs/hadcrut5/data/HadCRUT.5.2.0.0/analysis/diagnostics/HadCRUT.5.2.0.0.analysis.summary_series.global.annual.csv",
-            "monthly": "https://www.metoffice.gov.uk/hadobs/hadcrut5/data/HadCRUT.5.2.0.0/analysis/diagnostics/HadCRUT.5.2.0.0.analysis.summary_series.global.monthly.csv",
+            name: Page(
+                HADCRUT5,
+                r'href="data/HadCRUT\.(\d+(?:\.\d+)+)/download\.html"',
+                HADCRUT5 + f"data/HadCRUT.{{}}/analysis/diagnostics/HadCRUT.{{}}.analysis.summary_series.global.{name}.csv",
+            )
+            for name in ("annual", "monthly")
         },
+        # The terms ask for the year of first publication.
+        cited=Cited(HADCRUT5, r"updated to HadCRUT\.{release} on \d+/\d+/(\d{{4}})"),
         parse=p.hadcrut5,
         unit="°C",
         baseline="1961–1990 mean",
@@ -92,8 +121,8 @@ SOURCES: list[Source] = [
             "foundAt": "https://www.metoffice.gov.uk/hadobs/hadcrut5/terms_and_conditions.html",
         },
         citation=(
-            "HadCRUT.5.2.0.0 data were obtained from http://www.metoffice.gov.uk/hadobs/hadcrut5 on {retrieved} and are © British Crown Copyright, "
-            "Met Office 2026, provided under an Open Government License, http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/. "
+            "HadCRUT.{release} data were obtained from http://www.metoffice.gov.uk/hadobs/hadcrut5 on {retrieved} and are © British Crown Copyright, "
+            "Met Office {year}, provided under an Open Government License, http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/. "
             "Morice, C. P. et al. (2021). An updated assessment of near-surface temperature change from 1850: the HadCRUT5 dataset. "
             "J. Geophys. Res. Atmospheres, https://doi.org/10.1029/2019JD032361"
         ),
@@ -139,7 +168,7 @@ SOURCES: list[Source] = [
             "foundAt": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels",
         },
         citation=(
-            "Contains modified Copernicus Climate Change Service information 2026: ERA5 global mean 2 m temperature from Climate Pulse, C3S/ECMWF, "
+            "Contains modified Copernicus Climate Change Service information {retrieved_year}: ERA5 global mean 2 m temperature from Climate Pulse, C3S/ECMWF, "
             "retrieved {retrieved}. Hersbach, H. et al., ERA5 hourly data on single levels from 1940 to present, https://doi.org/10.24381/cds.adbb2d47"
         ),
         transformation="Annual mean of the published daily anomalies (not the temperatures). Only complete months with final values are used.",
@@ -295,6 +324,7 @@ SOURCES: list[Source] = [
         transformation="Central estimate copied, rounded to 4 decimals.",
         limits={"first": 1900, "minimum": -400, "maximum": 400},
         note="An average of several published reconstructions, frozen as assessed in AR6.",
+        max_lag=None,
     ),
     Source(
         id="sea-level-altimetry-igcc",
@@ -334,6 +364,7 @@ SOURCES: list[Source] = [
         citation="Altimetry data are provided by NOAA Laboratory for Satellite Altimetry. NOAA / NESDIS Center for Satellite Applications and Research, retrieved {retrieved}.",
         transformation="Seasonal signal already removed by the publisher. Mean of all missions in each calendar month, then the mean of twelve months, for years that have all twelve.",
         limits={"first": 1993, "minimum": -400, "maximum": 400},
+        max_lag=3,
         note="66°S to 66°N, and without the correction for glacial isostatic adjustment, which the publisher puts at +0.2 to +0.5 mm a year. An experimental product, not an operational one.",
     ),
     Source(
@@ -379,6 +410,7 @@ SOURCES: list[Source] = [
         citation=IGCC_CITATION,
         transformation="Sum of the 0–700 m and 700–2000 m columns. The file's last row has values but no year, so it is left out.",
         limits={"first": 1971, "minimum": -500, "maximum": 1500},
+        max_lag=3,
         note="An average of several ocean analyses, so it may share data with the other two.",
     ),
     *[
@@ -396,6 +428,7 @@ SOURCES: list[Source] = [
             baseline=f"None: mean extent in {name}",
             uncertainty="None in this file",
             licence=CC_BY | {"found": "The product page: \"Licensed under CC BY 4.0 by EUMETSAT\"; \"You must include attribution to EUMETSAT OSI SAF\".", "foundAt": "https://osi-saf.eumetsat.int/products/osi-420-a"},
+            # The product page's recommended citation: the year belongs to the product and its DOI, not to the download.
             citation="EUMETSAT OSI SAF, Sea-Ice Index (2026), OSI-420-a, https://doi.org/10.15770/EUM_SAF_OSI_0026. Retrieved {retrieved}.",
             transformation=f"{name} monthly means taken from the monthly file and converted from km² to million km².",
             limits={"first": 1979, "minimum": 0.5, "maximum": 12},
@@ -411,6 +444,7 @@ SOURCES: list[Source] = [
         version="FoG database of {}",
         version_from=("annual", r"\?db=(\d{4}-\d{2}-\d{2})"),
         files={"annual": Page("https://wgms.ch/global-glacier-state/", r"https://wgms\.ch/data/faq/mb_ref\.csv\?db=\d{4}-\d{2}-\d{2}")},
+        cited=Cited("https://wgms.ch/data_databaseversions/", r"WGMS \((\d{{4}})\): Fluctuations of Glaciers \(FoG\) Database\.[^\n]*?https://doi\.org/10\.5904/wgms-fog-{release}(?![\d-])"),
         parse=p.wgms_cumulative,
         unit="m water equivalent",
         baseline="1970",
@@ -421,12 +455,12 @@ SOURCES: list[Source] = [
             "foundAt": "https://wgms.ch/data_policy/",
         },
         citation=(
-            "WGMS (2026). Fluctuations of Glaciers (FoG) Database. World Glacier Monitoring Service, Zurich, Switzerland. https://doi.org/10.5904/wgms-fog-2026-02-10. "
+            "WGMS ({year}). Fluctuations of Glaciers (FoG) Database. World Glacier Monitoring Service, Zurich, Switzerland. https://doi.org/10.5904/wgms-fog-{release}. "
             "Series as retrieved {retrieved}."
         ),
         transformation="Cumulative mean of the regional averages converted from mm to m water equivalent.",
         limits={"first": 1950, "minimum": -100, "maximum": 30},
-        note="About 60 well-observed glaciers, averaged by mountain region: an index, not the mass of all glaciers. The publisher advises caution before 1960 and for the last years.",
+        note="About 60 well-observed glaciers, averaged by mountain region: an index, not the mass of all glaciers. A year is the glaciers' balance year that ends in it: 1950 is 1949/50. The publisher advises caution before 1960 and for the last years.",
     ),
 ]
 
