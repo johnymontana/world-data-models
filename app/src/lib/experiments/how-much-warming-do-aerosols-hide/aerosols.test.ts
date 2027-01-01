@@ -4,6 +4,9 @@ import type { FairEngine } from '../../models/fair/engine';
 import type { EmissionsTable, FairRun } from '../../models/fair';
 import { CO2, difference, noMoreCo2, overtakes, peak, sulphur, SULPHUR, sulphurEdits } from './aerosols';
 
+// Some of these run the model. The slowest takes 1.4 to 1.7 s at a load average of 17 to 33 on 4 cores, and 4 to 13 s at 27 to 55.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
+
 const YEARS = [2025, 2026, 2027, 2028, 2029];
 const table = { years: Float64Array.from(YEARS), series: { [SULPHUR]: Float64Array.from([10, 10, 10, 10, 20]) } } as EmissionsTable;
 

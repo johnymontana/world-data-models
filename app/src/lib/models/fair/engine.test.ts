@@ -7,6 +7,10 @@ import { sha256Hex, VerifiedPack } from '../../packs/verified';
 import { FairEngine, type ScenarioManifest } from './engine';
 import { bandAt, periodSummary, valueAt } from './read';
 
+// All of these run the model. The slowest, which run all 841 members, take 0.5 to 0.9 s on an idle machine of 4 cores,
+// and 5 to 67 s at a load average of 27 to 55.
+vi.setConfig({ testTimeout: 210_000, hookTimeout: 210_000 });
+
 const app = process.cwd();
 const golden = join(app, '../validation/fair/golden/fair-2.3');
 const index = JSON.parse(readFileSync(join(golden, 'index.json'), 'utf8'));

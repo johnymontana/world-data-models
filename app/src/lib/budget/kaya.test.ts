@@ -51,7 +51,8 @@ test('exchanging the two years changes only the signs', () => {
 
 test('the four factors multiply to the emissions', () => {
 	for (const { rows } of countries) for (const row of rows.filter(isComplete)) expect(co2Of(factorsOf(row)) / row.co2).toBeCloseTo(1, 12);
-});
+	// An assertion for each of thousands of years: 0.4 to 0.9 s at a load average of 17 to 33 on 4 cores, and up to 4 s at 27 to 55.
+}, 15_000);
 
 test('the pack: world, EU and countries by ISO3, with the units it says', () => {
 	expect(countries.map((c) => c.code).slice(0, 2)).toEqual(['WLD', 'EU27']);
