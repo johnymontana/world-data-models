@@ -50,8 +50,9 @@ pub struct Member {
 }
 
 /// The columns a fair-calibrate 1.4.x posterior must have besides the
-/// numbered `clim_c` and `clim_kappa` ones. Leaving one out would silently
-/// run the species table's default, or a constant, in its place.
+/// numbered `clim_c` and `clim_kappa` ones, where the species table has the
+/// species they apply to. Leaving one out would silently run the species
+/// table's default, or a constant, in its place.
 const CALIBRATION_COLUMNS: [&str; 40] = [
     "clim_gamma",
     "clim_epsilon",
@@ -217,16 +218,17 @@ pub struct Outputs {
     /// run stayed within the model's domain throughout.
     ///
     /// It is the first timebound at which the forcing of CO₂, CH₄, N₂O or
-    /// aerosol–cloud interactions is undefined, or the total forcing or the
-    /// surface temperature is not finite. Those four forcings take a
-    /// logarithm or square root, so this is where the concentration of CO₂,
-    /// CH₄ or N₂O falls below zero or strongly negative aerosol emissions
-    /// turn the logarithm's argument negative. Emissions edited far enough
-    /// below zero get there.
+    /// aerosol–cloud interactions is undefined, a halogenated gas is used up,
+    /// or the total forcing or the surface temperature is not finite. Those
+    /// four forcings take a logarithm or square root, so this is where the
+    /// concentration of CO₂, CH₄ or N₂O falls below zero or strongly negative
+    /// aerosol emissions turn the logarithm's argument negative. Emissions
+    /// edited far enough below zero get there.
     ///
-    /// The halogenated gases are not checked. Their forcing is linear and
-    /// defined everywhere, and trace amounts just below zero (around
-    /// −1e-5 ppt) occur in the published scenarios.
+    /// The forcing of the halogenated gases is linear and defined everywhere,
+    /// so their concentration is checked instead. It counts as used up below
+    /// −0.001 ppt rather than below zero, because traces just below zero
+    /// (−1.6e-5 ppt at most) occur in the published scenarios.
     ///
     /// The numbers themselves are those of Python FaIR, which goes on with an
     /// undefined forcing counted as zero and gives no error. They can look
@@ -285,17 +287,23 @@ impl Ensemble {
     /// | `seed` | seed for internal variability |
     ///
     /// Every column of the published posterior is required (`<species>`
-    /// standing for the species it has such a column for) except the first,
-    /// unnamed one, which labels the members. Columns may come in any order,
-    /// and the number of layers is the number of `clim_c` columns, numbered
-    /// from 1. A missing, repeated or unrecognised column is an error, and so
+    /// standing for the species it has such a column for), with two
+    /// exceptions: the first, unnamed one, which labels the members, and
+    /// those for species that the species table does not have. Columns may
+    /// come in any order, and the number of layers is the number of `clim_c`
+    /// columns, numbered from 1. A missing, repeated or unrecognised column is an error, and so
     /// is a cell that is empty or not finite, or a seed that is not a whole
     /// number from 0 to 2⁵³.
     ///
-    /// Python FaIR set up as in fair-calibrate also stops at a missing
-    /// column. For empty cells this reader is stricter: FaIR rejects NaN in
-    /// some parameters, but in others (`fscale_CO2` or `cc_r0`, say) runs
-    /// with the term dropped or the lifetime left unscaled.
+    /// A species property that the model reads must have a finite value, from
+    /// the calibration or from the species table.
+    ///
+    /// This is stricter than Python FaIR set up as in fair-calibrate. That
+    /// also stops at a missing column, and at an empty cell in `clim_c`,
+    /// `clim_kappa`, `clim_epsilon`, `clim_gamma` and the solar and volcanic
+    /// columns. It ignores repeated and unknown columns, takes any number as
+    /// a seed, and runs with an empty cell anywhere else, with the term
+    /// dropped or the lifetime left unscaled.
     pub fn from_fair_calibrate_csv(
         species: SpeciesTable,
         calibration: &str,
@@ -328,6 +336,77 @@ impl Ensemble {
             Set(Property, Vec<usize>),
             Prescribed(usize, usize),
         }
+        // what a column sets; an error if this species table has no place for it
+        let target_of = |name: &str| -> Result<Target, Error> {
+            Ok(match name {
+                "clim_epsilon" => Target::Epsilon,
+                "clim_gamma" => Target::Gamma,
+                "clim_sigma_eta" => Target::SigmaEta,
+                "clim_sigma_xi" => Target::SigmaXi,
+                "clim_F_4xCO2" => Target::F4x,
+                "seed" => Target::Seed,
+                "cc_r0" => Target::Set(Property::Iirf0, vec![of_kind(SpeciesKind::Co2, "CO2")?]),
+                "cc_rU" => Target::Set(
+                    Property::IirfUptake,
+                    vec![of_kind(SpeciesKind::Co2, "CO2")?],
+                ),
+                "cc_rT" => Target::Set(
+                    Property::IirfTemperature,
+                    vec![of_kind(SpeciesKind::Co2, "CO2")?],
+                ),
+                "cc_rA" => Target::Set(
+                    Property::IirfAirborne,
+                    vec![of_kind(SpeciesKind::Co2, "CO2")?],
+                ),
+                "cc_co2_concentration_1750" => Target::Set(
+                    Property::BaselineConcentration,
+                    vec![of_kind(SpeciesKind::Co2, "CO2")?],
+                ),
+                "aci_beta" => {
+                    Target::Set(Property::AciScale, vec![of_kind(SpeciesKind::Aci, "ACI")?])
+                }
+                "aci_shape_so2" => Target::Set(
+                    Property::AciShape,
+                    vec![of_kind(SpeciesKind::Sulfur, "sulfur")?],
+                ),
+                "aci_shape_bc" => Target::Set(
+                    Property::AciShape,
+                    vec![of_kind(SpeciesKind::BlackCarbon, "black carbon")?],
+                ),
+                "aci_shape_oc" => Target::Set(
+                    Property::AciShape,
+                    vec![of_kind(SpeciesKind::OrganicCarbon, "organic carbon")?],
+                ),
+                "fscale_minorGHG" => Target::Set(
+                    Property::ForcingScale,
+                    (0..species.len())
+                        .filter(|&s| species.kinds()[s].is_minor_greenhouse_gas())
+                        .collect(),
+                ),
+                "fscale_Volcanic" => {
+                    Target::Prescribed(of_kind(SpeciesKind::Volcanic, "volcanic")?, 2)
+                }
+                "fscale_solar_amplitude" => {
+                    Target::Prescribed(of_kind(SpeciesKind::Solar, "solar")?, 0)
+                }
+                "fscale_solar_trend" => {
+                    Target::Prescribed(of_kind(SpeciesKind::Solar, "solar")?, 1)
+                }
+                other => {
+                    if let Some(name) = other.strip_prefix("ari_") {
+                        Target::Set(Property::ErfariRadiativeEfficiency, vec![named(name)?])
+                    } else if let Some(name) = other.strip_prefix("o3_") {
+                        Target::Set(Property::OzoneRadiativeEfficiency, vec![named(name)?])
+                    } else if let Some(name) = other.strip_prefix("fscale_") {
+                        Target::Set(Property::ForcingScale, vec![named(name)?])
+                    } else {
+                        return Err(Error::new(format!(
+                            "unrecognised calibration column {other:?}"
+                        )));
+                    }
+                }
+            })
+        };
         let mut targets = Vec::with_capacity(table.header.len());
         let (mut capacities, mut transfers) = (Vec::new(), Vec::new());
         for (c, name) in table.header.iter().enumerate() {
@@ -346,76 +425,7 @@ impl Ensemble {
                 transfers.push(l);
                 Target::Transfer(l)
             } else {
-                match name.as_str() {
-                    "clim_epsilon" => Target::Epsilon,
-                    "clim_gamma" => Target::Gamma,
-                    "clim_sigma_eta" => Target::SigmaEta,
-                    "clim_sigma_xi" => Target::SigmaXi,
-                    "clim_F_4xCO2" => Target::F4x,
-                    "seed" => Target::Seed,
-                    "cc_r0" => {
-                        Target::Set(Property::Iirf0, vec![of_kind(SpeciesKind::Co2, "CO2")?])
-                    }
-                    "cc_rU" => Target::Set(
-                        Property::IirfUptake,
-                        vec![of_kind(SpeciesKind::Co2, "CO2")?],
-                    ),
-                    "cc_rT" => Target::Set(
-                        Property::IirfTemperature,
-                        vec![of_kind(SpeciesKind::Co2, "CO2")?],
-                    ),
-                    "cc_rA" => Target::Set(
-                        Property::IirfAirborne,
-                        vec![of_kind(SpeciesKind::Co2, "CO2")?],
-                    ),
-                    "cc_co2_concentration_1750" => Target::Set(
-                        Property::BaselineConcentration,
-                        vec![of_kind(SpeciesKind::Co2, "CO2")?],
-                    ),
-                    "aci_beta" => {
-                        Target::Set(Property::AciScale, vec![of_kind(SpeciesKind::Aci, "ACI")?])
-                    }
-                    "aci_shape_so2" => Target::Set(
-                        Property::AciShape,
-                        vec![of_kind(SpeciesKind::Sulfur, "sulfur")?],
-                    ),
-                    "aci_shape_bc" => Target::Set(
-                        Property::AciShape,
-                        vec![of_kind(SpeciesKind::BlackCarbon, "black carbon")?],
-                    ),
-                    "aci_shape_oc" => Target::Set(
-                        Property::AciShape,
-                        vec![of_kind(SpeciesKind::OrganicCarbon, "organic carbon")?],
-                    ),
-                    "fscale_minorGHG" => Target::Set(
-                        Property::ForcingScale,
-                        (0..species.len())
-                            .filter(|&s| species.kinds()[s].is_minor_greenhouse_gas())
-                            .collect(),
-                    ),
-                    "fscale_Volcanic" => {
-                        Target::Prescribed(of_kind(SpeciesKind::Volcanic, "volcanic")?, 2)
-                    }
-                    "fscale_solar_amplitude" => {
-                        Target::Prescribed(of_kind(SpeciesKind::Solar, "solar")?, 0)
-                    }
-                    "fscale_solar_trend" => {
-                        Target::Prescribed(of_kind(SpeciesKind::Solar, "solar")?, 1)
-                    }
-                    other => {
-                        if let Some(name) = other.strip_prefix("ari_") {
-                            Target::Set(Property::ErfariRadiativeEfficiency, vec![named(name)?])
-                        } else if let Some(name) = other.strip_prefix("o3_") {
-                            Target::Set(Property::OzoneRadiativeEfficiency, vec![named(name)?])
-                        } else if let Some(name) = other.strip_prefix("fscale_") {
-                            Target::Set(Property::ForcingScale, vec![named(name)?])
-                        } else {
-                            return Err(Error::new(format!(
-                                "unrecognised calibration column {other:?}"
-                            )));
-                        }
-                    }
-                }
+                target_of(name)?
             };
             targets.push(target);
         }
@@ -430,11 +440,25 @@ impl Ensemble {
                 ));
             }
         }
-        if let Some(missing) = CALIBRATION_COLUMNS
-            .iter()
-            .find(|name| table.column(name).is_none())
-        {
-            return Err(Error::new(format!("calibration has no column {missing:?}")));
+        for name in CALIBRATION_COLUMNS {
+            if table.column(name).is_some() {
+                continue;
+            }
+            // a smaller species table may have no use for the column
+            let feeds = match name.split_once('_') {
+                Some(("ari", _)) => Some(SpeciesKind::Ari),
+                Some(("aci", _)) => Some(SpeciesKind::Aci),
+                Some(("o3", _)) => Some(SpeciesKind::Ozone),
+                _ => None,
+            };
+            let used = match target_of(name) {
+                Ok(Target::Set(_, list)) if list.is_empty() => false,
+                Ok(_) => feeds.is_none_or(|kind| species.first_of(kind).is_some()),
+                Err(_) => false,
+            };
+            if used {
+                return Err(Error::new(format!("calibration has no column {name:?}")));
+            }
         }
 
         let mut members = Vec::with_capacity(table.rows.len());
@@ -501,7 +525,43 @@ impl Ensemble {
             members.push(member);
         }
         ensemble.members = members;
+        // every member overrides the same properties, all with finite values
+        if let Some(member) = ensemble.members.first() {
+            let required = ensemble
+                .layout
+                .required_properties(&ensemble.species, Ch4Method::default());
+            let mut properties = vec![0.0; ensemble.species.values().len()];
+            ensemble.fill_properties(member, &required, &mut properties)?;
+        }
         Ok(ensemble)
+    }
+
+    /// Write a member's species properties to `properties`, laid out
+    /// `[property * n + species]`: the table's, then the member's own.
+    /// `required` are those that must have a finite value.
+    fn fill_properties(
+        &self,
+        member: &Member,
+        required: &[(Property, usize)],
+        properties: &mut [f64],
+    ) -> Result<(), Error> {
+        let n = self.species.len();
+        properties.copy_from_slice(self.species.values());
+        for &(property, s, value) in &member.overrides {
+            properties[property as usize * n + s] = value;
+        }
+        match required
+            .iter()
+            .find(|&&(property, s)| !properties[property as usize * n + s].is_finite())
+        {
+            Some(&(property, s)) => Err(Error::new(format!(
+                "species {:?} has no finite {} (member {:?})",
+                self.species.names()[s],
+                property.column(),
+                member.label
+            ))),
+            None => Ok(()),
+        }
     }
 
     /// The species table.
@@ -630,6 +690,9 @@ impl Ensemble {
 
         let mut workspace = Workspace::new(&self.layout, n_state);
         let mut properties = vec![0.0; self.species.values().len()];
+        let required = self
+            .layout
+            .required_properties(&self.species, options.ch4_method);
         let mut prescribed = Vec::new();
         let mut fixed: Option<FixedTrajectories> = None;
         fn block(buffer: &mut [f64], i: usize, count: usize) -> &mut [f64] {
@@ -641,10 +704,7 @@ impl Ensemble {
             if member.climate.ocean_heat_capacity.len() != n_layers {
                 return Err(Error::new("members differ in the number of ocean layers"));
             }
-            properties.copy_from_slice(self.species.values());
-            for &(property, s, value) in &member.overrides {
-                properties[property as usize * n + s] = value;
-            }
+            self.fill_properties(member, &required, &mut properties)?;
             let compiled = Compiled::new(
                 &self.layout,
                 &properties,

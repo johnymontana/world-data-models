@@ -114,8 +114,8 @@ export interface RunResult {
   tcr: Float64Array;
   /**
    * The year from which each member's results mean nothing, or Infinity.
-   * Finite where edited emissions drove CO2, CH4 or N2O below zero or made
-   * another forcing undefined; the series still hold the numbers Python FaIR
+   * Finite where edited emissions drove CO2, CH4 or N2O below zero, a
+   * halogenated gas below -0.001 ppt, or made another forcing undefined; the series still hold the numbers Python FaIR
    * gives, which can look plausible.
    */
   nonphysicalFrom: Float64Array;
@@ -147,8 +147,19 @@ export interface Scenario {
    * A view of the emissions inside the module,
    * `[timepoint * nSpecies + species]`. Edit, then call `refresh()`.
    * After running edited emissions, check `RunResult.nonphysicalFrom`.
+   *
+   * Do not keep the view: any call that grows the module's memory (creating
+   * objects, running) empties it, and JavaScript then ignores writes to it
+   * without an error. Prefer `editEmissions`.
    */
   emissions(): Float64Array;
+  /**
+   * Change emissions: `edit` gets the array described at `emissions()`, and
+   * `refresh()` follows. Use the array only inside `edit`, synchronously.
+   * Throws if the module's memory grew meanwhile, because later writes would
+   * have been lost.
+   */
+  editEmissions(edit: (table: Float64Array) => void): void;
   /** Recompute total CO2 and cumulative emissions after editing emissions. */
   refresh(): void;
   /** Replace a prescribed forcing series; one finite value per timebound. */

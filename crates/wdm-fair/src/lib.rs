@@ -66,8 +66,9 @@
 //!
 //! # Inputs the model has no answer for
 //!
-//! Missing, duplicated or out-of-order input is an error. Emissions that
-//! drive a run out of the model's domain, such as removing more CO₂ than the
+//! Missing, duplicated or out-of-order input is an error, and so is a species
+//! without a value for a property the model reads. Emissions that drive a run
+//! out of the model's domain, such as removing more of a gas than the
 //! atmosphere holds, are not: the run finishes with the numbers Python FaIR
 //! gives, and [`Outputs::nonphysical_from`] says from which year they mean
 //! nothing. Check it when emissions have been edited.

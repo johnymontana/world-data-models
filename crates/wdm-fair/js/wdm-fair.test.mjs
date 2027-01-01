@@ -182,4 +182,43 @@ test("edited emissions that use up a gas are flagged", async () => {
   const first = out.startYear + out.concentration.findIndex((c) => c < 0);
   assert.ok(first > 2030);
   assert.deepEqual([...out.nonphysicalFrom], [first]);
+  // a halogenated gas, whose forcing stays defined
+  const noHfc = scenario.clone();
+  const hfc = ensemble.speciesIndex("HFC-134a");
+  noHfc.editEmissions((e) => {
+    for (let t = 2030 - 1750; t < noHfc.timebounds - 1; t++) e[t * ensemble.species.length + hfc] = -1000;
+  });
+  const gas = ensemble.run(noHfc, { members, concentration: true, species: ["HFC-134a"] });
+  assert.deepEqual([...gas.nonphysicalFrom], [gas.startYear + gas.concentration.findIndex((c) => c < 0)]);
+});
+
+test("editEmissions works after the memory has grown, and refuses growth inside it", async () => {
+  const { fair, ensemble, scenario } = await load();
+  const members = [420, 1];
+  const want = scenario.clone();
+  want.emissions().fill(0);
+  want.refresh();
+  const kept = scenario.emissions();
+  const grow = () => {
+    const bytes = fair.memoryBytes;
+    const made = [];
+    while (fair.memoryBytes === bytes) made.push(ensemble.run(scenario, { copy: false }));
+    made.forEach((out) => out.free());
+  };
+  grow();
+  assert.equal(kept.length, 0, "a kept view is documented to be emptied by growth");
+  scenario.editEmissions((table) => table.fill(0));
+  assert.ok(same(ensemble.run(scenario, { members }).temperature, ensemble.run(want, { members }).temperature));
+  assert.throws(() => scenario.editEmissions(grow), /memory grew during editEmissions/);
+  // refreshed even if the edit throws halfway: total CO2 is the sum of its parts
+  const [co2, ffi] = ["CO2", "CO2 FFI"].map((name) => ensemble.speciesIndex(name));
+  assert.throws(
+    () =>
+      scenario.editEmissions((table) => {
+        table[ffi] = 5;
+        throw new Error("halfway");
+      }),
+    /halfway/,
+  );
+  assert.equal(scenario.emissions()[co2], 5);
 });

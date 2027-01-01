@@ -301,8 +301,10 @@ class Scenario {
 
   /**
    * A view of the emissions inside the module, [timepoint * nSpecies + species].
-   * Edit it, then call refresh(). Get a new view after any call that may grow
-   * the module's memory (creating objects, running).
+   * Edit it at once, then call refresh(). Any call that grows the module's
+   * memory (creating objects, running) cuts the view off: its length becomes 0
+   * and JavaScript ignores writes to it without an error. editEmissions() does
+   * not have that problem.
    *
    * Emissions far below zero can use up a gas. The run then still returns
    * numbers, as Python FaIR does; its `nonphysicalFrom` tells from which year
@@ -312,6 +314,23 @@ class Scenario {
     const x = this.ensemble.fair.exports;
     const pointer = x.wdm_fair_scenario_emissions_ptr(this._live()) >>> 0;
     return new Float64Array(x.memory.buffer, pointer, (this.timebounds - 1) * this.ensemble.species.length);
+  }
+
+  /**
+   * Change emissions: edit(table) gets the array described at emissions(), and
+   * refresh() follows. Use `table` only inside `edit`. Throws if the module's
+   * memory grew meanwhile, because writes after that would have been lost.
+   */
+  editEmissions(edit) {
+    const table = this.emissions();
+    try {
+      edit(table);
+    } finally {
+      this.refresh();
+    }
+    if (table.buffer !== this.ensemble.fair.exports.memory.buffer) {
+      throw new Error("wdm-fair: the module's memory grew during editEmissions, so edits may be lost; do not run or create objects in it");
+    }
   }
 
   /** Recompute total CO2 and cumulative emissions after editing emissions. */

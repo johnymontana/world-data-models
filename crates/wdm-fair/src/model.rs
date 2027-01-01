@@ -384,6 +384,126 @@ impl Layout {
         }
         Ok(layout)
     }
+
+    /// Every `(property, species)` a run reads and has no meaning without.
+    ///
+    /// The species table marks what does not apply to a species with `nan`.
+    /// Where a value does apply, the reference arithmetic would drop the term
+    /// it belongs to, so [`crate::Ensemble`] refuses to run without it. The
+    /// calibration may supply a value that the table lacks.
+    pub(crate) fn required_properties(
+        &self,
+        species: &SpeciesTable,
+        ch4_method: Ch4Method,
+    ) -> Vec<(P, usize)> {
+        let mut out = Vec::new();
+        let mut need = |s: usize, list: &[P]| out.extend(list.iter().map(|&p| (p, s)));
+        let chemical_methane = ch4_method == Ch4Method::Thornhill2021 && self.ch4.is_some();
+        for s in 0..self.n {
+            let kind = species.kinds()[s];
+            if self.gases.contains(&s) {
+                need(
+                    s,
+                    &[
+                        P::PartitionFraction0,
+                        P::PartitionFraction1,
+                        P::PartitionFraction2,
+                        P::PartitionFraction3,
+                        P::UnperturbedLifetime0,
+                        P::UnperturbedLifetime1,
+                        P::UnperturbedLifetime2,
+                        P::UnperturbedLifetime3,
+                        P::MolecularWeight,
+                        P::BaselineConcentration,
+                        P::BaselineEmissions,
+                        P::ForcingReferenceConcentration,
+                    ],
+                );
+                if chemical_methane && Some(s) == self.ch4 {
+                    need(s, &[P::LifetimeTemperatureSensitivity]);
+                } else {
+                    need(
+                        s,
+                        &[
+                            P::Iirf0,
+                            P::IirfAirborne,
+                            P::IirfUptake,
+                            P::IirfTemperature,
+                            P::G0,
+                            P::G1,
+                        ],
+                    );
+                }
+                if kind.is_minor_greenhouse_gas() {
+                    need(s, &[P::GreenhouseGasRadiativeEfficiency]);
+                }
+            }
+            if self.eesc.is_some() && self.halogens.contains(&s) {
+                need(s, &[P::ClAtoms, P::BrAtoms, P::FractionalRelease]);
+            }
+
+            // contributions to the forcing of other species
+            let emitted = self.chem_emis.contains(&s);
+            if emitted {
+                need(s, &[P::BaselineEmissions]);
+                if self.lapsi.is_some() {
+                    need(s, &[P::LapsiRadiativeEfficiency]);
+                }
+            }
+            if self.chem_conc.contains(&s) {
+                need(s, &[P::BaselineConcentration]);
+                if self.h2o.is_some() && Some(s) != self.eesc {
+                    need(s, &[P::H2oStratosphericFactor]);
+                }
+            }
+            if emitted || self.chem_conc.contains(&s) {
+                if chemical_methane {
+                    need(s, &[P::Ch4LifetimeChemicalSensitivity]);
+                }
+                if self.ozone.is_some() {
+                    need(s, &[P::OzoneRadiativeEfficiency]);
+                }
+                // stratospheric chlorine takes no part in aerosol forcing
+                if self.ari.is_some() && Some(s) != self.eesc {
+                    need(s, &[P::ErfariRadiativeEfficiency]);
+                }
+                if self.aci.is_some() && Some(s) != self.eesc {
+                    need(s, &[P::AciShape]);
+                }
+            }
+            if self.contrails.is_some() && (emitted || kind == SpeciesKind::NoxAviation) {
+                need(s, &[P::ContrailsRadiativeEfficiency]);
+            }
+            if self.land_use.is_some()
+                && matches!(kind, SpeciesKind::Co2Ffi | SpeciesKind::Co2Afolu)
+            {
+                need(s, &[P::LandUseCumulativeEmissionsToForcing]);
+            }
+
+            // the species' own forcing
+            let calculated = self.gases.contains(&s)
+                || [
+                    self.ari,
+                    self.aci,
+                    self.ozone,
+                    self.lapsi,
+                    self.h2o,
+                    self.land_use,
+                    self.contrails,
+                ]
+                .contains(&Some(s));
+            if calculated {
+                need(s, &[P::ForcingScale, P::TroposphericAdjustment]);
+            }
+            if calculated || species.input_modes()[s] == InputMode::Forcing {
+                need(s, &[P::ForcingEfficacy, P::ForcingTemperatureFeedback]);
+            }
+            if Some(s) == self.aci {
+                need(s, &[P::AciScale]);
+            }
+        }
+        out
+    }
 }
 
 /// How a gas's lifetime scaling is found each step.
@@ -481,6 +601,14 @@ struct Minor {
     offset: f64,
 }
 
+/// Concentration below which a halogenated gas counts as used up, in ppt.
+///
+/// Zero would be too strict: where emissions stop, a baseline concentration
+/// and baseline emissions that do not quite match leave a trace below zero.
+/// It is at most 1.6e-5 ppt in the published scenarios (CH₂Cl₂) and 2.1e-5
+/// ppt with every halogenated emission set to zero from 1750 on (SO₂F₂).
+pub(crate) const MINOR_GAS_USED_UP: f64 = -1e-3;
+
 impl Minor {
     #[inline]
     fn forcing(&self, concentration: f64) -> f64 {
@@ -553,6 +681,9 @@ pub(crate) struct FixedTrajectories {
     /// Equivalent effective stratospheric chlorine per timebound, when every
     /// halogenated gas is among the fixed ones.
     eesc: Option<Vec<f64>>,
+    /// The first timebound at which one of the halogenated gases among them
+    /// is used up; see [`MINOR_GAS_USED_UP`].
+    used_up_from: Option<usize>,
 }
 
 impl FixedTrajectories {
@@ -612,12 +743,18 @@ impl FixedTrajectories {
         } else {
             None
         };
+        let used_up_from = (1..timebounds).find(|&t| {
+            c.minor_fixed
+                .iter()
+                .any(|gas| concentration[t * nf + gas.column] < MINOR_GAS_USED_UP)
+        });
         Self {
             key: c.fixed_key.clone(),
             species,
             concentration,
             airborne,
             eesc,
+            used_up_from,
         }
     }
 }
@@ -1170,7 +1307,8 @@ pub(crate) fn run_member(
         let conc = &mut w.concentration;
 
         // Whether the forcings with a logarithm or a square root are defined
-        // this year. One that is not would be counted as zero in the total.
+        // this year, and no halogenated gas is used up. An undefined forcing
+        // would be counted as zero in the total.
         let mut defined = true;
 
         // 3. greenhouse gas forcing
@@ -1187,6 +1325,7 @@ pub(crate) fn run_member(
             }
             for minor in &c.minor_dynamic {
                 f[minor.s] = minor.forcing(conc[minor.s]);
+                defined &= conc[minor.s] >= MINOR_GAS_USED_UP;
             }
         }
 
@@ -1382,5 +1521,8 @@ pub(crate) fn run_member(
             }
         }
     }
-    nonphysical_from
+    match (nonphysical_from, fixed.used_up_from) {
+        (Some(a), Some(b)) => Some(a.min(b)),
+        (a, b) => a.or(b),
+    }
 }

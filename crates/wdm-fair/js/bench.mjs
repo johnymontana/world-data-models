@@ -120,9 +120,10 @@ function compare(series, reference) {
 }
 
 // Forcing and concentration of all species at the snapshot years (FaIR 2.3).
-// Value by value, except for a species whose reference series passes through
-// zero (the concentration of CH2Cl2 does, at 1e-5 ppt): that one is compared
-// relative to its own range, as the README describes.
+// Value by value, except the concentration of CH2Cl2. Without emissions it ends
+// at 1e-5 ppt below zero, what is left when a deficit cancels its baseline of
+// 6.91 ppt: it is compared relative to its own range, as the README describes.
+const CANCELS_TO_ZERO = "CH2Cl2";
 function compareSpecies() {
   const g = golden("2.3");
   const pairs = [
@@ -154,8 +155,8 @@ function compareSpecies() {
         const column = (data) => data.filter((_, i) => i % n === k);
         const reference = column(want.data);
         const error = maxRelativeError(column(got[p]), reference);
-        const crossesZero = reference.some((v) => v < 0) && reference.some((v) => v > 0);
-        worst = Math.max(worst, label === "species_concentration" && crossesZero ? maxRelativeError.scaled : error);
+        const excepted = label === "species_concentration" && species[k] === CANCELS_TO_ZERO;
+        worst = Math.max(worst, excepted ? maxRelativeError.scaled : error);
       }
       return [label, worst];
     }),

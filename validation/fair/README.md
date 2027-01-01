@@ -52,7 +52,7 @@ where the other side has a number counts as an infinite error.
 | `golden.rs` all species, FaIR 2.3.0 | 6 members × 3 scenarios × 12 years | forcing and concentration of all 61 species |
 | `golden.rs` stochastic, both versions | 2 members, ssp245, fed the noise NumPy drew | the same outputs plus stochastic forcing |
 | `golden.rs` energy balance, both versions | every 4th member (211) | one-year propagator matrix, forcing vector, ECS, TCR, and for 2.3.0 the noise covariance |
-| `nonphysical.rs`, FaIR 2.3.0 | member 420, ssp245 with CO2, CH4, SF6 or sulfur emissions edited far below zero | temperature in 2100, against numbers in the test |
+| `nonphysical.rs`, FaIR 2.3.0 | member 420, ssp245 with CO2, CH4, SF6, CFC-12, HFC-134a or sulfur emissions edited far below zero | temperature in 2100, against numbers in the test |
 | `ensemble.rs` AR6 check | all 841 members × 5 scenarios | warming in 2081–2100 against the IPCC AR6 assessed ranges (a loose sanity check, not a tolerance) |
 | `ensemble.rs` full ensemble (ignored by default) | all 841 members × 8 scenarios × 551 timebounds | the deterministic outputs and the warming percentiles |
 
@@ -203,8 +203,8 @@ element, and FaIR 2.2 mode is held to 5e-5.
 `crates/wdm-fair/js/bench.mjs --check` compares the WebAssembly build with
 the deterministic golden runs. FaIR 2.3 mode is held to 1e-10 value by value,
 the energy imbalance included, and so are the forcing and concentration of
-all 61 species at the snapshot years, with one exception: a species whose
-concentration passes through zero (CH2Cl2, at −1.6e-5 ppt in 2300) is held to
+all 61 species at the snapshot years, with one exception: the concentration of
+CH2Cl2, which ends at −1.6e-5 ppt, what is left of a cancellation, is held to
 1e-10 of its own range. FaIR 2.2 mode gets the allowance above: 5e-5, with
 total forcing and the energy imbalance relative to the series range. The
 stochastic golden runs are not compared, because the module's interface does

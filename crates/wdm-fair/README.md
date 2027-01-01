@@ -61,22 +61,43 @@ to explore other pathways.
 
 ## Input it refuses, and runs that leave the model's domain
 
-A missing, repeated or unknown column, an empty or non-finite calibration
-value, a seed that is not a whole number, forcing years out of order and a
-NaN in a forcing series are errors that name what is wrong. So is running a
-scenario with an ensemble whose species are in another order. Python FaIR
-stops at most of these too; where it does not (an empty `fscale_CO2` cell
-silently removes the forcing of CO2) this crate is stricter.
+These are errors that name what is wrong. The right-hand column is what Python
+FaIR 2.3.0 does with the same files, set up as in
+`validation/fair/make_golden.py`:
+
+| Input | Python FaIR |
+| --- | --- |
+| a missing calibration column (unless the species table lacks the species it is for) | stops |
+| a repeated emissions column | stops |
+| a repeated or unknown calibration column | ignores it |
+| an empty calibration cell | stops for 11 of the 46 columns (`clim_c`, `clim_kappa`, `clim_epsilon`, `clim_gamma`, solar and volcanic); runs the others, mostly with a term dropped |
+| a species without a value for a property the model reads | runs most, with a term dropped |
+| a seed that is not a whole number from 0 to 2^53 | runs |
+| a NaN in a forcing series | stops |
+| forcing years out of order | runs: it takes them by position |
+
+Where the two differ this crate is deliberately stricter: an empty
+`fscale_CO2` cell, or no `forcing_efficacy` for CO2 in the species table,
+silently removes the forcing of CO2 and gives 0.76 K instead of 3.10 K in
+2100 (ssp245, member 420). Running a scenario with an ensemble whose species
+are in another order is an error too.
+
+In the species table, `nan` or an empty cell marks a property that does not
+apply to a species. It is refused only where the model reads the property and
+the calibration does not supply it.
 
 Emissions edited far below zero are different. Python FaIR runs them: when
 CO2, CH4 or N2O has fallen below zero its forcing is undefined, is counted as
 zero, and the temperatures that follow look plausible. This crate returns the
 same numbers and reports, for each member, the year from which they mean
 nothing: `Outputs::nonphysical_from`, or `nonphysicalFrom` in JavaScript
-(infinity for a run that is sound throughout). Check it after editing
+(infinity for a run that stays within the domain). Check it after editing
 emissions. For scale: with fossil CO2 at −30 Gt/yr from 2030 in ssp245, 10 of
-the 841 members get there by 2300; at −40 Gt/yr, 175 do. The halogenated
-gases are not checked, because their forcing is linear.
+the 841 members get there by 2300; at −40 Gt/yr, 175 do. The
+forcing of a halogenated gas is linear and stays defined, so the year its
+concentration falls below −0.001 ppt is reported instead. Traces closer to zero
+than that are left alone: they occur in the published scenarios (CH2Cl2 reaches
+−1.6e-5 ppt).
 
 ## In the browser
 
@@ -107,6 +128,10 @@ throws. With `copy: false` the arrays of a result are views into the module's
 memory: read them from the result (`out.temperature`) each time rather than
 keeping one in a variable, because any call that grows the memory empties the
 views made before it.
+
+To change emissions, use `scenario.editEmissions((table) => { ... })`. A view
+kept from `scenario.emissions()` is emptied in the same way, and JavaScript
+ignores writes to it without an error.
 
 ```sh
 node --test crates/wdm-fair/js/wdm-fair.test.mjs     # tests of the wrapper

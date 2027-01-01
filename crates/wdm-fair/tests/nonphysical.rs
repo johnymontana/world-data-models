@@ -4,7 +4,7 @@
 mod common;
 
 use common::{load_ensemble, load_scenario, Errors};
-use wdm_fair::{Ensemble, Noise, OutputSpec, Outputs, RunOptions};
+use wdm_fair::{Ensemble, Noise, OutputSpec, Outputs, Property, RunOptions, SpeciesKind};
 
 const START_YEAR: usize = 1750;
 const SCENARIOS: [&str; 8] = [
@@ -67,20 +67,18 @@ fn runs_out_of_domain_match_python_and_are_flagged() {
     for (species, value, python_t2100, k) in [
         ("CO2 FFI", -100.0, -2.8241289612589906, 0),
         ("CH4", -400.0, 1.8891225545219554, 1),
+        // the forcing of a halogenated gas is linear and stays defined
         ("SF6", -100.0, 3.0196177773193686, 2),
+        ("SF6", -1e5, -78.71954247985461, 2),
+        ("CFC-12", -1e5, -47.85911097515085, 2),
+        ("HFC-134a", -1000.0, 3.0125009885703027, 2),
     ] {
         let out = edited(&ensemble, species, value, 420..421);
         let t2100 = out.temperature[(2100 - START_YEAR) * out.n_layers];
         errors.compare("temperature", species, &[t2100], &[python_t2100]);
         let year = first_negative(&out, 0, k);
         assert!(year > 2030.0 && year.is_finite(), "{species}: {year}");
-        // the forcing of SF6 is linear and stays defined: not flagged
-        let expected = if species == "SF6" {
-            f64::INFINITY
-        } else {
-            year
-        };
-        assert_eq!(out.nonphysical_from, [expected], "{species}");
+        assert_eq!(out.nonphysical_from, [year], "{species} {value}");
     }
     // Negative sulfur: the logarithm of the aerosol–cloud forcing is
     // undefined at once, while every concentration is still positive.
@@ -111,6 +109,60 @@ fn members_are_flagged_one_by_one() {
         .filter(|y| y.is_finite())
         .count();
     assert_eq!(flagged, 175);
+}
+
+/// A halogenated gas whose lifetime responds to the climate is stepped with
+/// each member rather than once for all, and is checked there.
+#[test]
+fn a_halogenated_gas_with_a_changing_lifetime_is_checked_too() {
+    let mut ensemble = load_ensemble();
+    let hfc = ensemble.species().index("HFC-134a").unwrap();
+    ensemble.members_mut()[420]
+        .overrides
+        .push((Property::IirfTemperature, hfc, 0.1));
+    let out = edited(&ensemble, "HFC-134a", -1000.0, 419..421);
+    for member in 0..2 {
+        assert_eq!(
+            out.nonphysical_from[member],
+            first_negative(&out, member, 2)
+        );
+        assert!(out.nonphysical_from[member].is_finite());
+    }
+}
+
+/// Ending the emissions of every halogenated gas leaves traces below zero (a
+/// few 1e-5 ppt), not a gas that is used up.
+#[test]
+fn ending_halogenated_emissions_is_within_the_domain() {
+    let ensemble = load_ensemble();
+    let species = ensemble.species();
+    let gases: Vec<usize> = (0..species.len())
+        .filter(|&s| species.kinds()[s].is_minor_greenhouse_gas())
+        .collect();
+    assert!(species.kinds()[gases[0]] == SpeciesKind::Cfc11 && gases.len() == 40);
+    let options = RunOptions {
+        outputs: OutputSpec {
+            concentration: gases.clone(),
+            ..OutputSpec::default()
+        },
+        ..RunOptions::default()
+    };
+    for from in [START_YEAR, 2030] {
+        let mut scenario = load_scenario(&ensemble, "ssp245");
+        let n = scenario.n_species();
+        for row in scenario
+            .emissions_mut()
+            .chunks_exact_mut(n)
+            .skip(from - START_YEAR)
+        {
+            gases.iter().for_each(|&s| row[s] = 0.0);
+        }
+        scenario.refresh();
+        let out = ensemble.run_members(&scenario, 420..421, &options).unwrap();
+        let least = out.concentration.iter().copied().fold(0.0, f64::min);
+        assert!(least < 0.0 && least > -1e-4, "{from}: {least}");
+        assert_eq!(out.nonphysical_from, [f64::INFINITY], "{from}");
+    }
 }
 
 /// No member of any scenario in the pack leaves the domain, nor does internal

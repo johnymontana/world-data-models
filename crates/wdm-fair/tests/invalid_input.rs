@@ -8,7 +8,7 @@
 mod common;
 
 use common::{load_ensemble, load_scenario, pack_text};
-use wdm_fair::{Ensemble, Error, OutputSpec, RunOptions, Scenario, SpeciesTable};
+use wdm_fair::{Ensemble, Error, OutputSpec, Property, RunOptions, Scenario, SpeciesTable};
 
 const CALIBRATION: &str = "calibrated_constrained_parameters.csv";
 const FORCING: &str = "forcing_solar_volcanic.csv";
@@ -67,8 +67,10 @@ fn every_calibration_column_is_required() {
     }
 }
 
-/// Python FaIR accepts some of these (an empty `fscale_CO2` removes the
-/// forcing of CO₂ and gives 0.76 K instead of 3.10 K in 2100).
+/// Python FaIR stops only at an empty cell in the `clim_c`, `clim_kappa`,
+/// `clim_epsilon`, `clim_gamma`, solar and volcanic columns. It runs the
+/// others: an empty `fscale_CO2` removes the forcing of CO₂ and gives 0.76 K
+/// instead of 3.10 K in 2100.
 #[test]
 fn a_calibration_cell_without_a_finite_value_is_refused() {
     let header = cells(&pack_text(CALIBRATION))[0].clone();
@@ -80,6 +82,137 @@ fn a_calibration_cell_without_a_finite_value_is_refused() {
     }
 }
 
+/// The species table with one cell replaced.
+fn species_with(name: &str, property: &str, value: &str) -> Result<SpeciesTable, Error> {
+    let mut table = cells(&pack_text("species_configs_properties.csv"));
+    let c = column(&table, property);
+    let row = table.iter_mut().find(|row| row[0] == name).unwrap();
+    row[c] = value.into();
+    SpeciesTable::from_csv(&text(&table))
+}
+
+/// Python FaIR runs all but the last of these with the term dropped: with no
+/// `forcing_efficacy` for CO₂, 0.76 K in 2100 instead of 3.10 K.
+#[test]
+fn a_species_needs_every_property_the_model_reads() {
+    let calibrated = pack_text(CALIBRATION);
+    for (name, property) in [
+        ("CO2", "forcing_efficacy"),
+        ("CO2", "forcing_temperature_feedback"),
+        ("CO2", "g0"),
+        ("CO2", "molecular_weight"),
+        ("CO2", "partition_fraction0"),
+        ("CH4", "ch4_lifetime_chemical_sensitivity"),
+        ("CH4", "lifetime_temperature_sensitivity"),
+        ("CH4", "h2o_stratospheric_factor"),
+        ("CFC-12", "cl_atoms"),
+        ("SF6", "greenhouse_gas_radiative_efficiency"),
+        ("BC", "lapsi_radiative_efficiency"),
+        ("NH3", "baseline_emissions"),
+        ("CO2 AFOLU", "land_use_cumulative_emissions_to_forcing"),
+        ("Aerosol-cloud interactions", "forcing_scale"),
+        ("Solar", "forcing_efficacy"),
+        ("CO2", "forcing_reference_concentration"),
+    ] {
+        for bad in ["", "nan", "inf"] {
+            let table = species_with(name, property, bad).unwrap();
+            let e = message(
+                Ensemble::from_fair_calibrate_csv(table, &calibrated),
+                property,
+            );
+            assert!(e.contains(name) && e.contains(property), "{e}");
+        }
+    }
+    // the calibration supplies these, and nothing reads the others
+    for (name, property) in [
+        ("CO2", "iirf_0"),
+        ("NOx", "ozone_radiative_efficiency"),
+        ("CO2", "greenhouse_gas_radiative_efficiency"),
+        ("CO2 FFI", "forcing_efficacy"),
+    ] {
+        let table = species_with(name, property, "").unwrap();
+        Ensemble::from_fair_calibrate_csv(table, &calibrated).unwrap();
+    }
+    // a flag has no "does not apply"; Python takes an empty one for true
+    let e = message(species_with("CO2", "greenhouse_gas", ""), "flag");
+    assert!(e.contains("flag"), "{e}");
+}
+
+/// The same for members changed after loading.
+#[test]
+fn a_member_without_a_value_does_not_run() {
+    let mut ensemble = calibration(|_| {}).unwrap();
+    let scenario = load_scenario(&ensemble, "ssp245");
+    let co2 = ensemble.species().index("CO2").unwrap();
+    ensemble.members_mut()[1]
+        .overrides
+        .push((Property::ForcingScale, co2, f64::NAN));
+    let options = RunOptions::default();
+    ensemble.run_members(&scenario, 0..1, &options).unwrap();
+    let e = message(ensemble.run(&scenario, &options), "NaN override");
+    assert!(e.contains("CO2") && e.contains("forcing_scale"), "{e}");
+}
+
+/// A calibration column is needed only if the species table has the species
+/// it is for.
+#[test]
+fn a_smaller_species_table_needs_fewer_columns() {
+    // without some species, and without the calibration columns starting so
+    let load = |species: &[&str], prefixes: &[&str]| {
+        let mut table = cells(&pack_text("species_configs_properties.csv"));
+        table.retain(|row| !species.contains(&row[0].as_str()));
+        let keep = |name: &String| !prefixes.iter().any(|p| name.starts_with(p));
+        let calibration = cells(&pack_text(CALIBRATION));
+        let kept: Vec<Vec<String>> = calibration
+            .iter()
+            .map(|row| {
+                let cells = row.iter().zip(&calibration[0]);
+                cells
+                    .filter(|(_, name)| keep(name))
+                    .map(|(cell, _)| cell.clone())
+                    .collect()
+            })
+            .collect();
+        Ensemble::from_fair_calibrate_csv(SpeciesTable::from_csv(&text(&table))?, &text(&kept))
+    };
+
+    let ensemble = load(&["NH3"], &["ari_NH3"]).unwrap();
+    assert_eq!(ensemble.species().len(), 60);
+    let without_nh3 = |name: &str| {
+        let mut table = cells(&pack_text(name));
+        let c = column(&table, "NH3");
+        table.iter_mut().for_each(|row| drop(row.remove(c)));
+        text(&table)
+    };
+    let scenario = Scenario::from_csv(
+        ensemble.species(),
+        &[&without_nh3(HISTORY), &without_nh3(FUTURE)],
+        &pack_text(FORCING),
+    )
+    .unwrap();
+    let options = RunOptions {
+        outputs: OutputSpec::climate(),
+        ..RunOptions::default()
+    };
+    let out = ensemble.run_members(&scenario, 0..1, &options).unwrap();
+    let t2100 = out.temperature[(2100 - 1750) * out.n_layers];
+    // Python fair 2.3.0 on the same files
+    assert!((t2100 / 2.015438133714315 - 1.0).abs() < 1e-10, "{t2100}");
+
+    load(&["Volcanic"], &["fscale_Volcanic"]).unwrap();
+    load(&["Ozone"], &["o3_"]).unwrap();
+    load(&["Aerosol-radiation interactions"], &["ari_"]).unwrap();
+    load(&["Aerosol-cloud interactions"], &["aci_"]).unwrap();
+    load(&["Land use"], &["fscale_Land use"]).unwrap();
+
+    // still needed for the species that are there, and refused for others
+    let e = message(load(&["NH3"], &["ari_NH3", "ari_NOx"]), "ari_NOx");
+    assert!(e.contains("no column") && e.contains("ari_NOx"), "{e}");
+    let e = message(load(&["NH3"], &[]), "ari_NH3");
+    assert!(e.contains("unknown species") && e.contains("NH3"), "{e}");
+}
+
+/// Python FaIR takes any number.
 #[test]
 fn a_seed_must_be_a_whole_number() {
     for bad in ["-5", "1.7", "1e300"] {
