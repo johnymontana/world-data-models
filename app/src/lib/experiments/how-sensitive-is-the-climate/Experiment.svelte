@@ -9,6 +9,7 @@
 	import { bandAt, fairService, type SeriesId } from '../../models/fair';
 	import { loadObservations } from '../../observations/pack';
 	import type { ExperimentProps } from '../catalogue';
+	import { fairFiles } from '../fair-files';
 	import { expose } from '../handle';
 	import Kind from '../Kind.svelte';
 	import PackSources from '../PackSources.svelte';
@@ -212,7 +213,7 @@
 			forcing is the median total forcing of FaIR, plus the factor less one times the median aerosol forcing. Scaling the cooling scales all of its history alike. The
 			<a href={resolve('/fair')}>FaIR page</a> shows the sensitivity and the aerosol forcing of each of its members, which were chosen by more evidence than temperature.
 		</p>
-		<PackSources files={{ observations: results.files, scenarios: ['calibrated_constrained_parameters.csv', 'emissions_historical.csv', 'emissions_ssp245.csv', 'forcing_solar_volcanic.csv'] }} />
+		<PackSources files={{ observations: results.files, scenarios: fairFiles([SCENARIO]) }} />
 	{/if}
 </section>
 

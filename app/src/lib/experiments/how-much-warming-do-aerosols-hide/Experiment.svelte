@@ -7,6 +7,7 @@
 	import Slider from '../../energy-balance/Slider.svelte';
 	import { bandAt, fairService, type EmissionsEdit, type EmissionsTable, type FairRun } from '../../models/fair';
 	import type { ExperimentProps } from '../catalogue';
+	import { fairFiles } from '../fair-files';
 	import { expose } from '../handle';
 	import Kind from '../Kind.svelte';
 	import PackSources from '../PackSources.svelte';
@@ -219,7 +220,7 @@
 					{ label: `Cut by ${shown.slow.by}`, values: sulphur(shown.unedited.table, shown.slow), colour: seriesColour(4) }
 				]}
 			/>
-			<Kind of={{ illustrative: 'a scenario and the two schedules. Real emissions have differed from the scenario since 2015' }} />
+			<Kind of={{ observed: 'emissions to 2021, compiled from inventories and estimates', illustrative: 'the scenario from 2022 on, and the two schedules' }} />
 			<p>
 				The scenario cuts sulphur itself as time goes on, so what a further cut adds can shrink again. A cut starts after {FIRST_CUT_YEAR - 1}, grows in a straight line and is then a fixed share
 				of the scenario’s own emissions.
@@ -229,7 +230,7 @@
 	<p>
 		The aerosol forcing of every member, and its sensitivity, are on <a href={resolve('/fair')}>the FaIR page</a>, where sulphur, methane and CO₂ can be changed together.
 	</p>
-	<PackSources files={{ scenarios: ['calibrated_constrained_parameters.csv', 'emissions_historical.csv', ...SCENARIOS.map((s) => `emissions_${s}.csv`), 'forcing_solar_volcanic.csv'] }} />
+	<PackSources files={{ scenarios: fairFiles(SCENARIOS) }} />
 </section>
 
 <style>

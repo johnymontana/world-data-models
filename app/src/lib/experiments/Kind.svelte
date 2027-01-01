@@ -4,7 +4,7 @@
 -->
 <script module lang="ts">
 	export const KINDS = {
-		observed: 'measured',
+		observed: 'measured, or compiled from records',
 		assessed: 'judged by experts from many lines of evidence',
 		emulated: 'computed here by a simple model',
 		illustrative: 'made up to show a point'

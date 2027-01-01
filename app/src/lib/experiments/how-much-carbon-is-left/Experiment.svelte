@@ -7,28 +7,28 @@
 	import { LIMITS, loadBudgetData, type BudgetData, type Limit } from '../../budget/packs';
 	import { fixed, REFERENCE, seriesColour } from '../../charts';
 	import { bandAt, fairService, type EmissionsTable } from '../../models/fair';
-	import type { ExperimentProps } from '../catalogue';
+	import { fairFiles } from '../fair-files';
 	import { expose } from '../handle';
 	import Kind from '../Kind.svelte';
 	import PackSources from '../PackSources.svelte';
 	import { AFOLU, budgetBars, co2Edits, COUNT_FROM, cumulativeCo2, emittedAt, END, FFI, SAME_OTHERS, SCENARIOS, START, straightness, type Path } from './carbon';
 	import CarbonChart from './CarbonChart.svelte';
 
-	let { claims }: ExperimentProps = $props();
-
 	const gt = fixed(0);
 	const two = fixed(2);
 
 	let data = $state.raw<BudgetData | null>(null);
-	let failed = $state('');
+	/** Apart from each other, so that a run that succeeds does not hide a pack that could not be read. */
+	let runFailed = $state('');
+	let dataFailed = $state('');
 	let sameOthers = $state(false);
 	let limit = $state<Limit>('1.5');
 	let whole = $state(false);
 	/** With whose other gases they were run is part of the result, so that text and lines always agree. */
 	let shown = $state.raw<{ sameOthers: boolean; paths: Path[] } | null>(null);
 
-	const fail = (err: unknown) => (failed = err instanceof Error ? err.message : String(err));
-	const runs = latest<{ sameOthers: boolean; paths: Path[] }>(0, { done: (result) => ((shown = result), (failed = '')), failed: fail });
+	const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
+	const runs = latest<{ sameOthers: boolean; paths: Path[] }>(0, { done: (result) => ((shown = result), (runFailed = '')), failed: (err) => (runFailed = message(err)) });
 
 	async function load(same: boolean, signal: AbortSignal) {
 		const fair = fairService();
@@ -60,12 +60,16 @@
 		// Until 2020 every path has the same CO2. What was emitted since comes from the budget pack's record, not from a scenario.
 		const at2020 = shown.paths[0]!.emitted[COUNT_FROM - START]!;
 		const { history } = data;
-		return assessments.map((a, i) => ({ label: `${a.label}, from ${a.from}`, colour: colours[i]!, bars: budgetBars(a, at2020 + (a.from > COUNT_FROM ? emittedBetween(history, COUNT_FROM, a.from - 1) : 0)) }));
+		return assessments.map((a, i) => {
+			const before = at2020 + (a.from > COUNT_FROM ? emittedBetween(history, COUNT_FROM, a.from - 1) : 0);
+			return { id: a.id, from: a.from, before, label: `${a.label}, from ${a.from}`, colour: colours[i]!, bars: budgetBars(a, before) };
+		});
 	});
+	const u = $derived(data?.budgets.uncertainties);
 	const even = $derived(data ? data.budgets.ar6.budgets[limit][data.budgets.ar6.likelihoods.indexOf(50)]! : NaN);
 
 	onMount(() => {
-		loadBudgetData((pack) => asset(`model-packs/${pack}/manifest.json`)).then((found) => (data = found), fail);
+		loadBudgetData((pack) => asset(`model-packs/${pack}/manifest.json`)).then((found) => (data = found), (err) => (dataFailed = message(err)));
 		const hide = expose('carbon', { shown: () => shown, lines: () => lines, bars: () => bars });
 		return () => {
 			runs.stop();
@@ -91,17 +95,19 @@
 		<label><input type="checkbox" bind:checked={whole} data-testid="whole" /> Show the whole path from 1850 to 2100</label>
 	</div>
 
-	{#if failed}<p class="error" role="alert">The experiment could not run: {failed}</p>{/if}
-	<p class="status" role="status" data-testid="status" data-state={shown && shown.sameOthers === sameOthers ? 'ready' : 'running'} data-same={shown?.sameOthers}>
-		{#if !failed && shown?.sameOthers !== sameOthers}Running five pathways…{/if}
+	{#if runFailed}<p class="error" role="alert">The experiment could not run: {runFailed}</p>{/if}
+	{#if dataFailed}<p class="error" role="alert">The assessed budgets and the record of emissions could not be read, and nothing is shown without them: {dataFailed}</p>{/if}
+	<p class="status" role="status" data-testid="status" data-state={runFailed || dataFailed ? 'failed' : shown && shown.sameOthers === sameOthers ? 'ready' : 'running'} data-same={shown?.sameOthers}>
+		{#if !runFailed && !dataFailed && shown?.sameOthers !== sameOthers}Running five pathways…{/if}
 	</p>
 	{#if shown && lines && data}
 		<div class={{ stale: shown.sameOthers !== sameOthers }}>
 			<CarbonChart paths={shown.paths} budgets={bars} {limit} {whole} tcre={data.budgets.tcre.best} />
-			<Kind of={{ emulated: `the lines, FaIR’s median${shown.sameOthers ? ', with SSP2-4.5’s other emissions' : ''}`, assessed: 'the budgets and the TCRE', illustrative: 'the pathways: scenarios, not forecasts' }} />
+			<Kind of={{ emulated: `the lines, FaIR’s median${shown.sameOthers ? ', with SSP2-4.5’s other emissions' : ''}`, assessed: 'the budgets and the TCRE', illustrative: 'the pathways from 2022 on: scenarios, not forecasts' }} />
 			<p class="hint">
-				The CO₂ of a scenario is counted from {START}. The bars begin where the emissions before them end: at the start of {COUNT_FROM} for the IPCC’s, and for the update after the
-				recorded emissions since.
+				The CO₂ of a scenario is counted from {START}. Each bar runs from the budget for an 83% chance of staying below its limit to the one for a 17% chance,
+				with a mark at 50%. The budgets are counted from what was emitted before them:
+				{#each bars as b, i (b.id)}{i > 0 ? ', and ' : ''}<span data-testid="before-{b.id}">{gt(b.before)}</span> GtCO₂ by the start of {b.from} for {b.id === 'ar6' ? 'the IPCC’s' : `the update’s, with the recorded emissions since ${COUNT_FROM} added`}{/each}.
 			</p>
 
 			<h2>How straight, and what bends it</h2>
@@ -138,12 +144,13 @@
 		</div>
 	{/if}
 
-	{#if data}
+	{#if data && u}
 		<h2>The assessed budgets</h2>
 		<p>
 			GtCO₂ that can still be emitted from the start of the year given. The columns are <strong>chances of staying below the limit, not error bars</strong>: a smaller budget gives a better chance.
-			They cover the uncertainty in how strongly the climate reacts to CO₂. Other uncertainties come on top, above all how far the other emissions are
-			cut{#if claims?.get('ar6-budget-non-co2')?.quantity}: {claims.get('ar6-budget-non-co2')?.quantity}{/if}.
+			They cover the uncertainty in how strongly the climate reacts to CO₂. The IPCC names others that they cover only in part or not at all, each in GtCO₂ either way:
+			<span data-testid="uncertainties">how much it has warmed so far (±{gt(u.historical_warming)}), warming after net zero (±{gt(u.zero_emissions_commitment)}), how strongly the other
+				emissions act (±{gt(u.non_co2_forcing_and_response)}), how far those are cut (±{gt(u.non_co2_mitigation)} or more) and recent emissions (±{gt(u.recent_emissions)})</span>.
 		</p>
 		<div class="scroll">
 			<table data-testid="budgets">
@@ -176,7 +183,7 @@
 		<Kind of={{ assessed: 'every number in this table' }} />
 		<p><a href={resolve('/carbon-budget')}>The carbon budget page</a> spends these budgets year by year, and lets you draw a path to net zero.</p>
 	{/if}
-	<PackSources files={{ 'ar6-budgets': ['budgets.json'], 'emissions-history': ['global.csv'], scenarios: ['calibrated_constrained_parameters.csv', 'emissions_historical.csv', ...SCENARIOS.map((s) => `emissions_${s}.csv`), 'forcing_solar_volcanic.csv'] }} />
+	<PackSources files={{ 'ar6-budgets': ['budgets.json'], 'emissions-history': ['global.csv'], scenarios: fairFiles(SCENARIOS) }} />
 </section>
 
 <style>

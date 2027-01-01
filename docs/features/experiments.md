@@ -20,6 +20,7 @@ Each is a teaching comparison with simple models, not an assessment.
    the claims as a property, so that an assessed value in the text comes from the
    graph. Put `<Kind>` beside every chart to say what in it is observed, assessed,
    emulated or illustrative, and `<PackSources>` at the end for data and licences.
+   `fairFiles(scenarios)` names the files every FaIR run reads.
 3. Checks in `app/e2e/experiments.mjs`. Evidence, labels, keyboard and charts are
    checked for every entry without more work.
 
@@ -82,7 +83,9 @@ the latest 2100, the **slope** joins the two ends and the **bend** is the larges
 distance from that line, with its sign. With the box ticked, each pathway's CO2
 from 2022 on runs with the other emissions of SSP2-4.5.
 
-AR6's budgets are placed at the scenarios' CO2 up to 2020 plus the budget. The
+AR6's budgets are placed at the scenarios' CO2 up to 2020 plus the budget, so a
+bar starts where the budget for an 83% chance is used up, not at the CO2 emitted
+before it. The
 update counts from 2026, so the emissions recorded for 2020 to 2025 in
 `packs/emissions-history` are added first. The ranges are chances of staying below
 the limit, not error bars.

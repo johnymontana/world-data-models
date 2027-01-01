@@ -65,7 +65,7 @@ const series = (appDir, id) =>
 			.map((cells) => [Number(cells[0]), Number(cells[1])])
 	);
 
-export default async ({ appDir, check, expect, open }) => {
+export default async ({ appDir, check, expect, newContext, open }) => {
 	const fair = await fairRunner(appDir);
 	const ebm = await instantiateEbm(readFileSync(join(appDir, 'src', 'lib', 'models', 'wasm', 'wdm-ebm.wasm')));
 	const entriesDir = join(appDir, '..', 'knowledge', 'entries');
@@ -284,6 +284,17 @@ export default async ({ appDir, check, expect, open }) => {
 		}
 		return `${compared} budgets`;
 	});
+	await check('experiments-uncertainties', 'the uncertainties of a budget equal the pack, largest first', async () => {
+		const text = await carbon.getByTestId('uncertainties').textContent();
+		const u = budgets.ar6_uncertainties;
+		const order = [['how much it has warmed', u.historical_warming], ['warming after net zero', u.zero_emissions_commitment], ['how strongly the other', u.non_co2_forcing_and_response], ['how far those are cut', u.non_co2_mitigation], ['recent emissions', u.recent_emissions]];
+		expect(order.length === Object.keys(u).length, 'the pack has an uncertainty that is not checked here');
+		const got = [...text.matchAll(/±([\d,]+)/g)].map((m) => number(m[1]));
+		expect(got.join() === order.map(([, v]) => v).join(), `page ${got}`);
+		expect(got.every((v, i) => i === 0 || v <= got[i - 1]), `not largest first: ${got}`);
+		order.forEach(([words, value]) => expect(text.replaceAll(/\s+/g, ' ').split(words)[1]?.match(/±([\d,]+)/)?.[1] === String(value), `${words}: not ${value}`));
+		return got.join(', ');
+	});
 
 	async function compareLines(same) {
 		const ownCo2 = (id) => (table, at) => {
@@ -340,8 +351,32 @@ export default async ({ appDir, check, expect, open }) => {
 				near(bars[k][i].risky, before + values[0], 1e-6, `${a.id} ${limit}, 17%`);
 			})
 		);
+		// Each bar starts a whole budget after the emissions it is counted from, and the text under the chart says so.
+		equal(await shown(carbon, 'before-ar6'), at2020, 0, 'emitted before AR6’s budgets');
+		equal(await shown(carbon, 'before-igcc2025'), at2020 + since, 0, 'emitted before the update’s budgets');
+		const hint = (await carbon.locator('p.hint').filter({ has: carbon.getByTestId('before-ar6') }).innerText()).replaceAll(/\s+/g, ' ');
+		expect(hint.includes('from the budget for an 83% chance of staying below its limit to the one for a 17% chance'), hint);
 		return `${at2020.toFixed(0)} GtCO2 before 2020, ${since.toFixed(0)} from 2020 to 2025`;
 	});
+
+	for (const [pack, file] of [['ar6-budgets', 'budgets.json'], ['emissions-history', 'global.csv']]) {
+		await check(`experiments-tampered-${pack}`, 'a pack file that does not match its checksum is still reported after the runs have finished', async () => {
+			const context = await newContext();
+			await context.route(`**/model-packs/${pack}/${file}`, async (route) => {
+				const response = await route.fetch();
+				await route.fulfill({ response, body: `${await response.text()}\n` });
+			});
+			const bad = await open(`experiments/${CARBON}`, { context });
+			await bad.locator('main').getByRole('alert').first().waitFor({ timeout: 30_000 });
+			await bad.waitForFunction(() => globalThis.__wdm?.carbon?.shown(), null, { timeout: 120_000 });
+			const alerts = await bad.locator('main').getByRole('alert').allTextContents();
+			expect(alerts.length === 1 && alerts[0].includes(file) && alerts[0].includes('does not match the checksum'), `alerts: ${alerts.join('|') || 'none'}`);
+			expect((await bad.getByTestId('status').getAttribute('data-state')) === 'failed', 'the page says it is ready');
+			expect((await bad.locator('figure, [data-testid=lines], [data-testid=budgets]').count()) === 0, 'numbers are shown anyway');
+			await context.close();
+			return alerts[0];
+		});
+	}
 
 	// ---- aerosols ----
 	const aerosols = pages[AEROSOLS];
@@ -397,6 +432,39 @@ export default async ({ appDir, check, expect, open }) => {
 		expect(/is unchanged: no extra warming in any year/.test(await aerosols.getByTestId('headline').textContent()), 'the headline');
 		return '551 years, both schedules, median and range';
 	});
+
+	await check('experiments-aerosols-kinds', 'the sulphur chart tells the record to 2021 from the scenario after it', async () => {
+		const past = (id) => range(1950, 2021).map((y) => fair(id).emission('Sulfur', y));
+		const lastRecorded = Number(readFileSync(join(appDir, '..', 'packs', 'scenarios', 'emissions_historical.csv'), 'utf8').trim().split('\n').at(-1).split(',')[0]);
+		expect(Math.floor(lastRecorded) === 2021 && past('ssp126').join() === past('ssp370').join(), 'the scenarios do not share a record that ends in 2021');
+		const text = (await aerosols.getByTestId('kind').last().innerText()).replaceAll(/\s+/g, ' ');
+		expect(/observed emissions to 2021/i.test(text) && /illustrative the scenario from 2022 on/i.test(text), text);
+		return text;
+	});
+
+	// ---- data ----
+	const scenarioFiles = new Map(JSON.parse(readFileSync(join(appDir, '..', 'packs', 'scenarios', 'manifest.json'), 'utf8')).files.map((f) => [f.path, f.title]));
+	for (const e of experiments) {
+		await check(`experiments-sources-${slug(e)}`, 'every file of the scenarios pack that the page fetches is listed under Data, with its licence', async () => {
+			// A profile of its own, so that nothing comes from a cache.
+			const context = await newContext();
+			const read = new Set();
+			context.on('request', (request) => {
+				const file = /\/model-packs\/scenarios\/([^?]+)/.exec(request.url())?.[1];
+				if (file && file !== 'manifest.json') read.add(file);
+			});
+			const page = await open(`experiments/${slug(e)}`, { context });
+			await page.locator('figure').first().waitFor({ timeout: 120_000 });
+			const rows = page.getByTestId('pack-sources').getByRole('listitem');
+			await rows.first().waitFor();
+			const listed = await rows.allTextContents();
+			expect(read.has('species_configs_properties.csv') && read.size >= 5, `the page's requests were not seen: ${[...read]}`);
+			for (const file of read) expect(listed.some((row) => row.includes(scenarioFiles.get(file))), `${file} is read and not listed`);
+			expect(listed.some((row) => /species definitions/.test(row) && /Apache-2\.0/.test(row) && /CC BY-SA 4\.0/.test(row)), 'the licence of the species table');
+			await context.close();
+			return [...read].sort().join(', ');
+		});
+	}
 
 	// Last, because it moves every control.
 	for (const e of experiments) {
