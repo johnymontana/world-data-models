@@ -88,6 +88,8 @@ export default async ({ appDir, check, expect, open }) => {
 			const label = await figure.locator('[role=img]').first().getAttribute('aria-label');
 			expect(label.length > name.length + 20, `${name}: no description`);
 			await figure.getByText('Data table', { exact: true }).click();
+			// The table is built when it is opened, and allTextContents does not wait.
+			await figure.locator('tbody td').first().waitFor({ timeout: 10_000 }).catch(() => {});
 			const cells = await figure.locator('tbody td').allTextContents();
 			expect(cells.length > 0, `${name}: an empty data table`);
 			expect(!/NaN|undefined/.test(cells.join() + label), `${name}: NaN in the table or the description`);
