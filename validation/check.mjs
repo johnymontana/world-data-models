@@ -22,7 +22,7 @@ import { dirname, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 /** Models that are neither a crate nor a directory under app/src/lib/models/. Add a new calculator here. */
-export const CALCULATORS = ['app/src/lib/budget/budget.ts', 'app/src/lib/budget/kaya.ts', 'app/src/lib/globe/warming.ts'];
+export const CALCULATORS = ['app/src/lib/budget/budget.ts', 'app/src/lib/budget/kaya.ts', 'app/src/lib/globe/warming.ts', 'app/src/lib/turnover/turnover.ts'];
 
 /** docs/PLAN.md section 9. */
 const KINDS = ['observed', 'assessed', 'emulated', 'illustrative'];

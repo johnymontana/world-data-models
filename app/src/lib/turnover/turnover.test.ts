@@ -18,6 +18,7 @@ describe('survival', () => {
 		const rows = golden('weibull.csv');
 		expect(rows.length).toBeGreaterThan(300);
 		const worst = Math.max(...rows.map(([age, shape, scale, sf]) => relative(weibullSurvival(age!, { shape: shape!, scale: scale! }), sf!)));
+		// tolerance turnover/weibull: 1e-10
 		expect(worst).toBeLessThan(1e-10);
 	});
 
@@ -25,7 +26,9 @@ describe('survival', () => {
 		for (const [shape, scale, mean, sd] of golden('moments.csv')) {
 			// SciPy's sd for shape 1 can differ from the mean in its last digit, and may not exceed it.
 			const found = weibullFrom(mean!, Math.min(sd!, mean!));
+			// tolerance turnover/moments: 1e-10
 			expect(relative(found.shape, shape!)).toBeLessThan(1e-10);
+			// tolerance turnover/moments: 1e-10
 			expect(relative(found.scale, scale!)).toBeLessThan(1e-10);
 		}
 	});
@@ -55,6 +58,7 @@ describe('the stock', () => {
 				const { fossil, years } = simulate({ ...cars, meanLifetime: mean, spread: mean }, { clean: { by, shape }, retireAt: null });
 				const q = Math.exp(-1 / mean);
 				const start = by - BASE_YEAR;
+				// tolerance turnover/exponential: 1e-10
 				for (let i = start; i < years.length; i += 1) expect(relative(fossil[i]!, fossil[start]! * q ** (i - start))).toBeLessThan(1e-10);
 			}
 		}
@@ -65,8 +69,10 @@ describe('the stock', () => {
 			const by = 2035;
 			const last = by - 1 - BASE_YEAR;
 			const { fossil } = simulate({ ...cars, meanLifetime: life, spread: 0 }, { clean: { by, shape: 'step' }, retireAt: null });
+			// tolerance turnover/fixed-lifetime: 1e-10
 			for (let j = 0; j < life; j += 1) expect(relative(fossil[last + j]!, cars.stock * (1 - j / life))).toBeLessThan(1e-10);
 			expect(fossil[last + life - 1]).toBeGreaterThan(0);
+			// tolerance turnover/fixed-lifetime: 0
 			expect(fossil.slice(last + life).every((f) => f === 0)).toBe(true);
 		}
 	});
