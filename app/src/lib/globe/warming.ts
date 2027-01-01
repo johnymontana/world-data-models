@@ -1,0 +1,47 @@
+// Pattern scaling: local warming = pattern x global warming.
+//
+// The pattern P of a model is its local change per degree of its own
+// global-mean change, so for a global warming G the local estimate is G P.
+// It assumes that P does not depend on how large the warming is or how it came
+// about. See Tebaldi & Arblaster (2014), https://doi.org/10.1007/s10584-013-1032-9,
+// for how well that holds and where it fails.
+
+export interface Spread {
+	sd: number;
+	min: number;
+	max: number;
+}
+
+/** Plain mean: every model counts once. */
+export const mean = (values: ArrayLike<number>): number => Array.from(values).reduce((a, b) => a + b, 0) / values.length;
+
+/** Local warming of each model at a global warming, summarised. The deviation divides by n, as the pack's does. */
+export function spreadAt(patterns: ArrayLike<number>, globalWarming: number): Spread {
+	const local = Array.from(patterns, (p) => p * globalWarming);
+	const centre = mean(local);
+	return { sd: Math.sqrt(mean(local.map((v) => (v - centre) ** 2))), min: Math.min(...local), max: Math.max(...local) };
+}
+
+/** Comma-separated text with a header line (RFC 4180). */
+export function csv(header: string[], rows: (string | number)[][]): string {
+	const cell = (value: string | number) => (typeof value === 'string' && /[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : String(value));
+	return [header, ...rows].map((row) => row.map(cell).join(',')).join('\r\n') + '\r\n';
+}
+
+/** A change with its sign, `+1.50` or `−0.20`; a dash if there is none. */
+export function signed(value: number, digits = 2): string {
+	if (!Number.isFinite(value)) return '–';
+	const text = Math.abs(value).toFixed(digits);
+	return `${Number(text) === 0 ? '' : value > 0 ? '+' : '−'}${text}`;
+}
+
+/** `12.34° S` */
+export const latitude = (value: number): string => `${Math.abs(value).toFixed(2)}° ${value < 0 ? 'S' : 'N'}`;
+/** `45.60° W`, from either longitude convention. */
+export function longitude(value: number): string {
+	const wrapped = (((value + 180) % 360) + 360) % 360 - 180;
+	return `${Math.abs(wrapped).toFixed(2)}° ${wrapped < 0 ? 'W' : 'E'}`;
+}
+
+/** A grid step without floating-point noise: `1.25`, not `1.2500000000000142`. */
+export const step = (value: number): string => String(Number(Math.abs(value).toFixed(4)));

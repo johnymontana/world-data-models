@@ -1,8 +1,9 @@
 // A scalar field on the globe, scaled and coloured in the fragment shader.
 //
-// The field is one R32F texture, one texel per grid cell. Each frame the
-// shader computes `value = delta * pattern` and looks the colour up in a ramp
-// texture, so changing `delta` costs one uniform and no CPU work or upload.
+// The field is one RG32F texture, one texel per grid cell: the pattern, and a
+// flag for cells to hatch. Each frame the shader computes
+// `value = delta * pattern` and looks the colour up in a ramp texture, so
+// changing `delta` costs one uniform and no CPU work or upload.
 //
 // How it stays correct on a sphere:
 // - Geometry is a lattice of longitude/latitude points projected by MapLibre's
@@ -22,22 +23,34 @@
 //   bilinear between cell centres with wrap in longitude, clamp at the poles
 //   and missing cells left out of the blend. That needs no float-filtering
 //   extension and cannot bleed a missing value into its neighbours.
+// - Lattice positions are single precision. Cell edges were measured within
+//   one device pixel of the map's own projection up to zoom 11, and 10 pixels
+//   off at zoom 12. MAX_ZOOM keeps the map well clear of that.
+//
+// Hatching is drawn in screen space, whole cells at a time, so its lines keep
+// their width and spacing at every zoom.
+//
+// After a lost WebGL context MapLibre drops custom layers and every handle
+// here is dead: make a new FieldLayer, do not add the old one again.
 //
 // All GL work happens inside `render`, where MapLibre has reset the state a
 // custom layer may assume and restores its own afterwards.
 
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MapLibreMap } from 'maplibre-gl';
 import type { LonLatGrid } from './grid';
-import { rampTexels } from './ramp';
+import { rampTexels, type Ramp } from './ramp';
+
+/** The closest zoom a map with this layer may offer; a 1.25 degree cell is then 450 pixels wide. */
+export const MAX_ZOOM = 8;
 
 export interface FieldLayerOptions {
 	id: string;
 	grid: LonLatGrid;
 	/** Row-major, `nlat` rows of `nlon` values; NaN marks a missing cell. */
 	data: Float32Array;
-	rampStops: readonly string[];
-	/** Values mapped to the two ends of the ramp. */
-	domain: [number, number];
+	ramp: Ramp;
+	/** One byte per cell, as `data`: 1 to hatch the cell. */
+	hatched?: Uint8Array;
 }
 
 /** Lattice cells east-west and north-south: 2 degree facets when the whole world is in view. */
@@ -48,6 +61,8 @@ const TILE_SIZE = 512;
 /** What a missing cell holds in the texture: NaN is not portable through GLSL. */
 const MISSING = 1e30;
 const RAMP_SIZE = 256;
+/** Distance between hatch lines along the screen's axes, in CSS pixels. */
+const HATCH_SPACING = 9;
 
 /** West and south edges, then east-west and north-south extent, in degrees. */
 type Window = [number, number, number, number];
@@ -85,16 +100,18 @@ uniform vec2 u_domain;     // values at the two ends of the ramp
 uniform float u_delta;
 uniform float u_opacity;
 uniform bool u_nearest;
+uniform float u_hatch;     // distance between hatch lines in device pixels; 0 for none
 in vec3 v_direction;
 out vec4 fragColor;
 
 const float MISSING = ${MISSING.toExponential(1)};
 
 // Longitude wraps; latitude clamps, which fills the caps poleward of the last row's centre.
-float cell(ivec2 at) {
+vec2 texel(ivec2 at) {
 	int i = at.x - u_size.x * int(floor(float(at.x) / float(u_size.x)));
-	return texelFetch(u_field, ivec2(i, clamp(at.y, 0, u_size.y - 1)), 0).r;
+	return texelFetch(u_field, ivec2(i, clamp(at.y, 0, u_size.y - 1)), 0).rg;
 }
+float cell(ivec2 at) { return texel(at).r; }
 
 void main() {
 	vec3 d = normalize(v_direction);
@@ -122,6 +139,11 @@ void main() {
 	float t = clamp((u_delta * pattern - u_domain.x) / (u_domain.y - u_domain.x), 0.0, 1.0);
 	// Texel centres span the ramp end to end.
 	vec3 colour = texture(u_ramp, vec2((t * ${(RAMP_SIZE - 1).toFixed(1)} + 0.5) / ${RAMP_SIZE.toFixed(1)}, 0.5)).rgb;
+	if (u_hatch > 0.0 && texel(ivec2(floor(at + 0.5))).g > 0.5) {
+		// A dark line with a light edge, so that it shows on every colour of the ramp.
+		float across = mod(gl_FragCoord.x + gl_FragCoord.y, u_hatch) / u_hatch;
+		colour = across < 0.2 ? vec3(0.08) : across < 0.32 ? mix(colour, vec3(1.0), 0.6) : colour;
+	}
 	// MapLibre blends premultiplied colour.
 	fragColor = vec4(colour * u_opacity, u_opacity);
 }`;
@@ -190,20 +212,23 @@ export class FieldLayer implements CustomLayerInterface {
 	readonly type = 'custom' as const;
 	readonly renderingMode = '2d' as const;
 
-	/** Global-mean warming the pattern is scaled by. */
-	delta = 0;
+	/** Global-mean warming the pattern is scaled by. Nothing is drawn while it is NaN. */
+	delta = NaN;
 	/** Draw the raw grid cells instead of interpolating between their centres. */
 	nearest = false;
+	/** Draw the hatching over flagged cells. */
+	hatching = false;
 	opacity = 1;
 	/** Time spent in the last texture upload, for the measurement harness. */
 	lastUploadMs = 0;
 	uploads = 0;
 
 	private readonly grid: LonLatGrid;
-	private readonly rampStops: readonly string[];
-	private readonly domain: [number, number];
+	private ramp: Ramp;
 	private data: Float32Array;
+	private hatched: Uint8Array | undefined;
 	private dataDirty = true;
+	private rampDirty = true;
 	private map: MapLibreMap | undefined;
 	private readonly programs = new Map<string, Program>();
 	private vao: WebGLVertexArrayObject | null = null;
@@ -218,8 +243,8 @@ export class FieldLayer implements CustomLayerInterface {
 		this.id = options.id;
 		this.grid = options.grid;
 		this.data = options.data;
-		this.rampStops = options.rampStops;
-		this.domain = options.domain;
+		this.ramp = options.ramp;
+		this.hatched = options.hatched;
 	}
 
 	onAdd(map: MapLibreMap): void {
@@ -235,7 +260,7 @@ export class FieldLayer implements CustomLayerInterface {
 		gl.deleteTexture(this.rampTexture);
 		this.buffers = [];
 		this.vao = this.fieldTexture = this.rampTexture = null;
-		this.dataDirty = true;
+		this.dataDirty = this.rampDirty = true;
 		this.map = undefined;
 	}
 
@@ -249,18 +274,32 @@ export class FieldLayer implements CustomLayerInterface {
 		this.map?.triggerRepaint();
 	}
 
-	/** Replace the field's values (same grid). The texture is uploaded again on the next frame. */
-	setData(data: Float32Array): void {
+	setHatching(hatching: boolean): void {
+		this.hatching = hatching;
+		this.map?.triggerRepaint();
+	}
+
+	setRamp(ramp: Ramp): void {
+		if (ramp === this.ramp) return;
+		this.ramp = ramp;
+		this.rampDirty = true;
+		this.map?.triggerRepaint();
+	}
+
+	/** Replace the field's values, and the cells to hatch (same grid). The texture is uploaded with the next frame. */
+	setData(data: Float32Array, hatched?: Uint8Array): void {
 		if (data.length !== this.data.length) throw new Error('setData: the grid cannot change');
 		this.data = data;
+		this.hatched = hatched;
 		this.dataDirty = true;
 		this.map?.triggerRepaint();
 	}
 
 	render(gl: WebGL2RenderingContext, input: CustomRenderMethodInput): void {
+		if (Number.isNaN(this.delta)) return;
 		const { program, uniform } = this.program(gl, input.shaderData);
 		if (!this.vao) this.createMesh(gl);
-		if (!this.rampTexture) this.createRamp(gl);
+		if (this.rampDirty) this.uploadRamp(gl);
 		if (this.dataDirty) this.uploadField(gl);
 
 		gl.useProgram(program);
@@ -281,10 +320,11 @@ export class FieldLayer implements CustomLayerInterface {
 		const { grid } = this;
 		gl.uniform2i(uniform('u_size'), grid.nlon, grid.nlat);
 		gl.uniform4f(uniform('u_grid'), grid.lon0, grid.dlon, grid.lat0, grid.dlat);
-		gl.uniform2f(uniform('u_domain'), this.domain[0], this.domain[1]);
+		gl.uniform2f(uniform('u_domain'), this.ramp.domain[0], this.ramp.domain[1]);
 		gl.uniform1f(uniform('u_delta'), this.delta);
 		gl.uniform1f(uniform('u_opacity'), this.opacity);
 		gl.uniform1i(uniform('u_nearest'), this.nearest ? 1 : 0);
+		gl.uniform1f(uniform('u_hatch'), this.hatching ? HATCH_SPACING * devicePixelRatio : 0);
 
 		gl.activeTexture(gl.TEXTURE0);
 		gl.bindTexture(gl.TEXTURE_2D, this.fieldTexture);
@@ -345,33 +385,37 @@ export class FieldLayer implements CustomLayerInterface {
 		this.indexCount = lattice.indices.length;
 	}
 
-	private createRamp(gl: WebGL2RenderingContext): void {
-		this.rampTexture = gl.createTexture();
+	private uploadRamp(gl: WebGL2RenderingContext): void {
+		this.rampTexture ??= gl.createTexture();
 		gl.bindTexture(gl.TEXTURE_2D, this.rampTexture);
-		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, RAMP_SIZE, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, rampTexels(this.rampStops, RAMP_SIZE));
+		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, RAMP_SIZE, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, rampTexels(this.ramp.stops, RAMP_SIZE));
 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+		this.rampDirty = false;
 	}
 
 	private uploadField(gl: WebGL2RenderingContext): void {
 		const start = performance.now();
 		const { nlon, nlat } = this.grid;
-		let texels = this.data;
-		if (texels.some(Number.isNaN)) texels = texels.map((value) => (Number.isNaN(value) ? MISSING : value));
+		const texels = new Float32Array(2 * this.data.length);
+		this.data.forEach((value, k) => {
+			texels[2 * k] = Number.isNaN(value) ? MISSING : value;
+			texels[2 * k + 1] = this.hatched?.[k] ?? 0;
+		});
 		const first = !this.fieldTexture;
 		if (first) this.fieldTexture = gl.createTexture();
 		gl.bindTexture(gl.TEXTURE_2D, this.fieldTexture);
 		if (first) {
-			// R32F is core WebGL2 as long as it is not filtered, and the shader samples by hand.
-			gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R32F, nlon, nlat);
+			// RG32F is core WebGL2 as long as it is not filtered, and the shader samples by hand.
+			gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RG32F, nlon, nlat);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 		}
-		gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, nlon, nlat, gl.RED, gl.FLOAT, texels);
+		gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, nlon, nlat, gl.RG, gl.FLOAT, texels);
 		this.dataDirty = false;
 		this.uploads += 1;
 		this.lastUploadMs = performance.now() - start;

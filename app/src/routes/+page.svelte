@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { asset } from '$app/paths';
+	import { atlasSpec } from '../lib/globe/regions';
 	import { defaultStores, type Constellation, type ConstellationState, type QueryResult } from '../lib/runtime';
 	import { MEMORY_BUDGET, openStore, sharedConstellation, type StandingStore } from '../lib/runtime/shared';
 
@@ -43,7 +44,9 @@
 		void (async () => {
 			const bundle = bundled ? await knowledgeBundle() : undefined;
 			const specs = defaultStores((pack) => asset(`packs/${pack}/manifest.json`), bundle);
-			await Promise.all(specs.map((spec) => openStore(spec.name as StandingStore, spec)));
+			// The atlas with outlines and borders, which the warming map needs; the sample pack if that cannot be found.
+			const atlas = await atlasSpec().catch(() => undefined);
+			await Promise.all(specs.map((spec) => openStore(spec.name as StandingStore, spec.name === 'atlas' ? (atlas ?? spec) : spec)));
 			booted = true;
 		})();
 		// The stores stay open for the other pages.
@@ -77,8 +80,9 @@
 
 	const forkScenario = () =>
 		act('Fork', async (runtime) => {
-			const fork = await runtime.fork('atlas');
-			return `Forked atlas into ${fork.name}: ${fork.nodes} nodes, ${fork.relationships} relationships.`;
+			// Not the atlas: a fork copies rows as JSON, which cannot carry its points.
+			const fork = await runtime.fork('knowledge');
+			return `Forked knowledge into ${fork.name}: ${fork.nodes} nodes, ${fork.relationships} relationships.`;
 		});
 
 	const killWorker = () =>
