@@ -30,7 +30,8 @@ const OVERTURE =
   "release/2026-12-16.0/theme=places/type=place/part-00000-38f6937b-ac4b-59f2-ac5e-47ee3b5a3374-c000.zstd.parquet";
 
 // range: true sends "Range: bytes=0-99". Sources are grouped by what the app
-// would use them for.
+// would use them for. Berkeley Earth was here until 2027-01-01: a browser can
+// read it, but its data is CC BY-NC 4.0, which this project does not accept.
 const SOURCES = [
   { group: "reanalysis", name: "ERA5 Zarr, storage API route", url: gcsApi("gcp-public-data-arco-era5", ERA5), range: true },
   { group: "reanalysis", name: "ERA5 Zarr, plain bucket URL", url: `https://storage.googleapis.com/gcp-public-data-arco-era5/${ERA5}`, range: true },
@@ -43,7 +44,6 @@ const SOURCES = [
   { group: "terrain", name: "Terrarium elevation tile", url: "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/5/9/12.png", range: false },
   { group: "basemap", name: "Planet PMTiles (Source Cooperative)", url: "https://data.source.coop/protomaps/openstreetmap/v4.pmtiles", range: true },
   { group: "indicators", name: "NOAAGlobalTemp listing", url: "https://www.ncei.noaa.gov/data/noaa-global-surface-temperature/v6/access/", range: false },
-  { group: "indicators", name: "Berkeley Earth summary", url: "https://berkeley-earth-temperature.s3.us-west-1.amazonaws.com/Global/Land_and_Ocean_summary.txt", range: true },
   { group: "indicators", name: "NASA GISTEMP table", url: "https://data.giss.nasa.gov/gistemp/tabledata_v4/GLB.Ts+dSST.csv", range: false },
   { group: "indicators", name: "Our World in Data CO2 (GitHub raw)", url: "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv", range: true },
   { group: "indicators", name: "Climate indicators repo (GitHub raw)", url: "https://raw.githubusercontent.com/ClimateIndicator/data/main/README.md", range: true },

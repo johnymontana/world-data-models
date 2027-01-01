@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "type": "Model",
+  "id": "two-layer-ebm",
+  "name": "Two-layer energy balance model (Geoffroy/Held)",
+  "family": "energy-balance-models",
+  "summary": "Global mean surface temperature from forcing; separates the fast response from the slow one, and so transient climate response from equilibrium climate sensitivity.",
+  "structure": "Two coupled heat reservoirs, an upper and a deep layer.",
+  "takes": [
+    "erf"
+  ],
+  "computes": [
+    "gmst"
+  ],
+  "described_in": [
+    "geoffroy-2013-two-layer"
+  ]
+}

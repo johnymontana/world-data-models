@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "boardman-2026-emergent-constraints",
+  "kind": "journal-article",
+  "title": "Emergent constraints on climate sensitivity and recent record-breaking warm years",
+  "authors": [
+    "Patric J. L. Boardman",
+    "Joseph Clarke",
+    "Peter M. Cox",
+    "Chris Huntingford",
+    "Chris D. Jones",
+    "Mark S. Williamson"
+  ],
+  "year": 2026,
+  "container": "Earth System Dynamics",
+  "doi": "10.5194/esd-17-829-2026",
+  "peer_reviewed": "yes",
+  "peer_review_basis": "The journal describes public discussion and peer review of every paper on its review process page.",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "open_access": "open",
+  "as_of": "2027-01-01"
+}

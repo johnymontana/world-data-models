@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "type": "Scenario",
+  "id": "cmip7-h",
+  "code": "H",
+  "name": "High",
+  "design": "Emissions as high as judged plausible, with current mitigation policies rolled back; forcing is expected to stay below SSP5-8.5.",
+  "in_set": "cmip7-scenariomip",
+  "described_in": [
+    "cmip7-scenariomip-design"
+  ]
+}

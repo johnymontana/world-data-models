@@ -1,28 +1,124 @@
 {
 	"bundle": "knowledge.rl",
-	"bytes": 40960,
-	"sha256": "ab387d0dfdeadc8349302f31433c3c67de89e18edcfc08c75ac2b6040183003e",
-	"nodes": 25,
-	"relationships": 23,
+	"bytes": 69632,
+	"sha256": "a63c7c016073cb597ad59ff36deb32a4b155d3031c4195696cc2f7ca22fbf508",
+	"nodes": 53,
+	"relationships": 81,
 	"snapshot_format": "json",
 	"engine": "1.7.0",
 	"pack": {
 		"name": "knowledge",
-		"sha256": "7149af596a8ed47ddb13907ce1345ab2fda1c4963a768caa8257249cf04a5957",
-		"built": "2026-12-31",
+		"sha256": "99f95803beb84be7634d15b36fcfa3b4585224ae41278e03f19d5a1b410177e6",
+		"built": "2027-01-01",
 		"licence": "CC-BY-4.0",
 		"sources": [
 			{
-				"name": "Project research notes: climate science briefing, section 4 (scenarios)",
-				"url": "docs/research/01-climate-science-briefing.md",
+				"name": "Climate models with moderate climate sensitivity best simulate the magnitude of Earth's energy imbalance",
+				"url": "https://doi.org/10.5194/esd-17-877-2026",
+				"doi": "10.5194/esd-17-877-2026",
 				"licence": "CC-BY-4.0",
-				"retrieved": "2026-12-31"
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "Kyriaki Bimpiri, Thomas Hocking, Thorsten Mauritsen (2026). Climate models with moderate climate sensitivity best simulate the magnitude of Earth's energy imbalance. Earth System Dynamics. https://doi.org/10.5194/esd-17-877-2026",
+				"retrieved": "2027-01-01"
 			},
 			{
-				"name": "Project research notes: browser-runnable models survey",
-				"url": "docs/research/04-browser-runnable-models.md",
+				"name": "Emergent constraints on climate sensitivity and recent record-breaking warm years",
+				"url": "https://doi.org/10.5194/esd-17-829-2026",
+				"doi": "10.5194/esd-17-829-2026",
 				"licence": "CC-BY-4.0",
-				"retrieved": "2026-12-31"
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "Patric J. L. Boardman, Joseph Clarke, Peter M. Cox, Chris Huntingford, Chris D. Jones, Mark S. Williamson (2026). Emergent constraints on climate sensitivity and recent record-breaking warm years. Earth System Dynamics. https://doi.org/10.5194/esd-17-829-2026",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "The Scenario Model Intercomparison Project for CMIP7 (ScenarioMIP-CMIP7)",
+				"url": "https://gmd.copernicus.org/articles/19/2627/2026/",
+				"doi": "10.5194/gmd-19-2627-2026",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "Detlef P. Van Vuuren, Brian C. O'Neill, Claudia Tebaldi, Benjamin M. Sanderson, Louise P. Chini, Pierre Friedlingstein, Tomoko Hasegawa, Keywan Riahi, Bala Govindasamy, Nico Bauer, et al. (2026). The Scenario Model Intercomparison Project for CMIP7 (ScenarioMIP-CMIP7). Geoscientific Model Development. https://doi.org/10.5194/gmd-19-2627-2026",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "FaIR calibration data",
+				"url": "https://doi.org/10.5281/zenodo.10566813",
+				"doi": "10.5281/zenodo.10566813",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "Chris Smith (2024). FaIR calibration data. Zenodo. Version 1.4.1. https://doi.org/10.5281/zenodo.10566813",
+				"revision": "1.4.1",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "FaIRv2.0.0: a generalized impulse response model for climate uncertainty and future scenario exploration",
+				"url": "https://gmd.copernicus.org/articles/14/3007/2021/",
+				"doi": "10.5194/gmd-14-3007-2021",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "Nicholas J. Leach, Stuart Jenkins, Zebedee Nicholls, Christopher J. Smith, John Lynch, Michelle Cain, Tristram Walsh, Bill Wu, Junichi Tsutsui, Myles R. Allen (2021). FaIRv2.0.0: a generalized impulse response model for climate uncertainty and future scenario exploration. Geoscientific Model Development. https://doi.org/10.5194/gmd-14-3007-2021",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "fair-calibrate v1.4.1: calibration, constraining, and validation of the FaIR simple climate model for reliable future climate projections",
+				"url": "https://gmd.copernicus.org/articles/17/8569/2024/",
+				"doi": "10.5194/gmd-17-8569-2024",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "Chris Smith, Donald P. Cummins, Hege-Beate Fredriksen, Zebedee Nicholls, Malte Meinshausen, Myles Allen, Stuart Jenkins, Nicholas Leach, Camilla Mathison, Antti-Ilari Partanen (2024). fair-calibrate v1.4.1: calibration, constraining, and validation of the FaIR simple climate model for reliable future climate projections. Geoscientific Model Development. https://doi.org/10.5194/gmd-17-8569-2024",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "FaIR: Finite-amplitude Impulse Response simple climate model",
+				"url": "https://github.com/OMS-NetZero/FAIR",
+				"licence": "Apache-2.0",
+				"licence_url": "https://www.apache.org/licenses/LICENSE-2.0",
+				"attribution": "Chris Smith, Nicholas Leach, Stuart Jenkins, Richard Millar, Zeb Nicholls, Myles Allen (2026). FaIR: Finite-amplitude Impulse Response simple climate model. Version 2.2.5. https://github.com/OMS-NetZero/FAIR",
+				"revision": "2.2.5",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Transient Climate Response in a Two-Layer Energy-Balance Model. Part I: Analytical Solution and Parameter Calibration Using CMIP5 AOGCM Experiments",
+				"url": "https://doi.org/10.1175/jcli-d-12-00195.1",
+				"doi": "10.1175/jcli-d-12-00195.1",
+				"licence": "unknown",
+				"attribution": "O. Geoffroy, D. Saint-Martin, D. J. L. Olivié, A. Voldoire, G. Bellon, S. Tytéca (2013). Transient Climate Response in a Two-Layer Energy-Balance Model. Part I: Analytical Solution and Parameter Calibration Using CMIP5 AOGCM Experiments. Journal of Climate. https://doi.org/10.1175/jcli-d-12-00195.1",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Climate Change 2021 – The Physical Science Basis: Working Group I Contribution to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change",
+				"url": "https://www.ipcc.ch/report/ar6/wg1/",
+				"doi": "10.1017/9781009157896",
+				"licence": "publisher terms",
+				"licence_url": "https://www.cambridge.org/core/terms",
+				"attribution": "Intergovernmental Panel on Climate Change (IPCC) (2021). Climate Change 2021 – The Physical Science Basis: Working Group I Contribution to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change. Cambridge University Press. https://doi.org/10.1017/9781009157896",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "An Assessment of Earth's Climate Sensitivity Using Multiple Lines of Evidence",
+				"url": "https://doi.org/10.1029/2019rg000678",
+				"doi": "10.1029/2019rg000678",
+				"licence": "publisher terms",
+				"licence_url": "https://onlinelibrary.wiley.com/termsAndConditions",
+				"attribution": "S. C. Sherwood, M. J. Webb, J. D. Annan, K. C. Armour, P. M. Forster, J. C. Hargreaves, G. Hegerl, S. A. Klein, K. D. Marvel, E. J. Rohling, et al. (2020). An Assessment of Earth's Climate Sensitivity Using Multiple Lines of Evidence. Reviews of Geophysics. https://doi.org/10.1029/2019rg000678",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Failure to track a stable AMOC state under rapid climate change",
+				"url": "https://doi.org/10.1038/s41558-026-02730-w",
+				"doi": "10.1038/s41558-026-02730-w",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "René M. van Westen, Reyk Börner, Henk A. Dijkstra (2026). Failure to track a stable AMOC state under rapid climate change. Nature Climate Change. https://doi.org/10.1038/s41558-026-02730-w",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Failure to track a stable AMOC state under rapid climate change",
+				"url": "https://arxiv.org/abs/2602.09964",
+				"doi": "10.48550/arxiv.2602.09964",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "René M. van Westen, Reyk Börner, Henk A. Dijkstra (2026). Failure to track a stable AMOC state under rapid climate change. arXiv. https://doi.org/10.48550/arxiv.2602.09964",
+				"retrieved": "2027-01-01"
 			}
 		],
 		"placeholder": true
