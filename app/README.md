@@ -4,7 +4,10 @@ The web application: a static SvelteKit site with no backend. Today it has three
 pages: **FaIR**, which runs the climate model ensemble for a scenario (a minimal
 page that the explorer will replace); **Globe**, which draws a gridded field on
 a globe and scales it live; and **Stores**, which boots the multi-database
-runtime and shows its state.
+runtime and shows its state. **Experiments** lists open questions of climate
+science, each with a page of its own (`/experiments/<id>`) that runs the models,
+shows the claims of the knowledge graph behind it and says what is left out: see
+[how they work and how to add one](../docs/features/experiments.md).
 
 Building a feature? Read
 [the contracts](../docs/architecture/app-foundation.md) first: what to import
@@ -62,6 +65,7 @@ src/lib/models/      climate models: module lookup, ensemble percentiles
   fair/              the FaIR service: typed page API, worker, engine
 src/lib/session/     the current scenario and its run; the registry of runs
 src/lib/charts/      PlumeChart and SeriesChart, over Observable Plot
+src/lib/experiments/ one directory per experiment, found by its entry in ../knowledge/; their shared parts
 src/lib/shell/       page metadata for the navigation
 src/lib/styles/      the one global stylesheet, with the design tokens
 src/lib/globe/       the field on the globe: Zarr pack reader, grid lookup, colour ramp, map layer

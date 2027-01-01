@@ -59,3 +59,10 @@ test('the 2026 sensitivity synthesis is not presented as independent of the 2020
 	const { summary } = entries('OpenQuestion').find((entry) => entry.id === 'how-sensitive-is-the-climate');
 	assert.doesNotMatch(summary.replace(/not independent/g, ''), /independent/);
 });
+
+test('every experiment is the page of the same name in the app', () => {
+	const pages = readdirSync(join(import.meta.dirname, '..', '..', 'app', 'src', 'lib', 'experiments'), { withFileTypes: true }).filter((item) => item.isDirectory()).map((item) => item.name);
+	// An id names one entry, so an experiment cannot have that of its question; the address leaves the prefix out.
+	assert.deepEqual(entries('Experiment').map(({ id }) => id.replace(/^experiment-/, '')).sort(), pages.sort());
+	for (const { id } of entries('Experiment')) assert.match(id, /^experiment-/);
+});
