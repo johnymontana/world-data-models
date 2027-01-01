@@ -192,7 +192,7 @@ each file against the manifest, and draws `warming × pattern` in a shader.
 as a dev dependency for comparison only. Rebuild the pack with:
 
 ```sh
-uv venv .venv && uv pip install --python .venv/bin/python xarray zarr numpy fsspec aiohttp cftime cast-value-rs h5netcdf
+uv venv .venv && uv pip install --python .venv/bin/python xarray zarr numpy fsspec aiohttp cftime cast-value-rs h5netcdf h5py
 .venv/bin/python ../pipeline/build_pattern_pack.py static/packs/patterns
 ```
 

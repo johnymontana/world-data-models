@@ -7,7 +7,7 @@
 Needs (versions used for the shipped pack are recorded in its manifest):
 
     uv venv .venv && uv pip install --python .venv/bin/python \\
-        xarray zarr numpy fsspec aiohttp cftime cast-value-rs h5netcdf
+        xarray zarr numpy fsspec aiohttp cftime cast-value-rs h5netcdf h5py
 
 and, for the regional means, the Relate CLI 1.7.0 with spatially-relate's
 `geo-analyze` extension, built from the checkout SPATIAL_REPO and installed in a
@@ -98,6 +98,7 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
+import h5py  # noqa: F401  h5netcdf reads through it but does not install it: fail here, not after gigabytes of input
 import numpy as np
 import xarray as xr
 import zarr
