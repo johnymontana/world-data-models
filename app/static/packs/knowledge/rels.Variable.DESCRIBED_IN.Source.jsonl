@@ -1,0 +1,10 @@
+{"a":"concentrations","b":"igcc-2025-indicators","p":{}}
+{"a":"emissions","b":"ipcc-ar6-wg1","p":{}}
+{"a":"energy-imbalance","b":"ipcc-ar6-wg1","p":{}}
+{"a":"erf","b":"ipcc-ar6-wg1","p":{}}
+{"a":"gmst","b":"ipcc-ar6-wg1","p":{}}
+{"a":"local-temperature-change","b":"beusch-2020-mesmer","p":{}}
+{"a":"local-temperature-change","b":"lutjens-2024-emulators-preprint","p":{}}
+{"a":"sea-level","b":"ipcc-ar6-wg1","p":{}}
+{"a":"wet-bulb-temperature","b":"sherwood-huber-2010-heat-limit","p":{}}
+{"a":"wet-bulb-temperature","b":"vecellio-2022-wet-bulb","p":{}}

@@ -1,0 +1,444 @@
+{
+  "message": {
+    "total-results": 7758,
+    "items": [
+      {
+        "DOI": "10.5194/essd-2025-659",
+        "type": "posted-content",
+        "title": [
+          "Global Carbon Budget 2025"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              11,
+              13
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2025-11-13T00:01:29Z",
+          "date-parts": [
+            [
+              2025,
+              11,
+              13
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ]
+      },
+      {
+        "DOI": "10.5194/essd-18-3211-2026",
+        "type": "journal-article",
+        "title": [
+          "Global Carbon Budget 2025"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              5,
+              13
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-05-13T10:46:49Z",
+          "date-parts": [
+            [
+              2026,
+              5,
+              13
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ]
+      },
+      {
+        "DOI": "10.5194/essd-17-965-2025",
+        "type": "journal-article",
+        "title": [
+          "Global Carbon Budget 2024"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              3,
+              14
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2025-03-14T05:02:54Z",
+          "date-parts": [
+            [
+              2025,
+              3,
+              14
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ]
+      },
+      {
+        "DOI": "10.5194/essd-2026-895",
+        "type": "posted-content",
+        "title": [
+          "Global Carbon Budget 2026"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              11,
+              10
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-11-10T01:04:34Z",
+          "date-parts": [
+            [
+              2026,
+              11,
+              10
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ]
+      },
+      {
+        "DOI": "10.5194/essd-2026-895-supplement",
+        "type": "posted-content",
+        "title": [
+          "Supplementary material to \"Global Carbon Budget 2026\""
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              11,
+              10
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-11-10T01:04:34Z",
+          "date-parts": [
+            [
+              2026,
+              11,
+              10
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.5194/essd-2025-659-supplement",
+        "type": "posted-content",
+        "title": [
+          "Supplementary material to \"Global Carbon Budget 2025\""
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              11,
+              13
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2025-11-13T00:01:29Z",
+          "date-parts": [
+            [
+              2025,
+              11,
+              13
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.5194/egusphere-egu26-20906",
+        "type": "posted-content",
+        "title": [
+          "Global Disturbance Regimes: Patterns, Climatic Drivers, and Carbon Budget Implications"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              3,
+              14
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-03-14T05:28:02Z",
+          "date-parts": [
+            [
+              2026,
+              3,
+              14
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.5194/egusphere-egu24-12756",
+        "type": "posted-content",
+        "title": [
+          "Identifying the origins of the global carbon budget imbalance using oxygen"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              1,
+              20
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2024-03-08T23:32:02Z",
+          "date-parts": [
+            [
+              2024,
+              3,
+              8
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.5194/essd-2026-905",
+        "type": "posted-content",
+        "title": [
+          "Auditing the Global Carbon Budget: exploring the 2024–2025 vintage shift"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              11,
+              20
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-11-20T09:23:46Z",
+          "date-parts": [
+            [
+              2026,
+              11,
+              20
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ]
+      },
+      {
+        "DOI": "10.5194/essd-17-1873-2025",
+        "type": "journal-article",
+        "title": [
+          "Global Methane Budget 2000–2020"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              5,
+              9
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2025-05-09T02:26:33Z",
+          "date-parts": [
+            [
+              2025,
+              5,
+              9
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ]
+      },
+      {
+        "DOI": "10.5194/egusphere-egu26-3763",
+        "type": "posted-content",
+        "title": [
+          "Global Nitrogen budget 1980-2022"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              3,
+              13
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-03-13T20:54:38Z",
+          "date-parts": [
+            [
+              2026,
+              3,
+              13
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.5194/egusphere-2025-2913",
+        "type": "posted-content",
+        "title": [
+          "IASI Global Radiometric Uncertainty Budget"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              7,
+              22
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2025-07-22T09:44:32Z",
+          "date-parts": [
+            [
+              2025,
+              7,
+              22
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ]
+      },
+      {
+        "DOI": "10.5194/amt-18-6513-2025",
+        "type": "journal-article",
+        "title": [
+          "IASI global radiometric uncertainty budget"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              11,
+              13
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2025-11-13T12:41:02Z",
+          "date-parts": [
+            [
+              2025,
+              11,
+              13
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ]
+      },
+      {
+        "DOI": "10.5194/egusphere-egu24-8066",
+        "type": "posted-content",
+        "title": [
+          "What does the oxygen budget of a peatland tell us about global carbon budgets?"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              1,
+              20
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2024-03-08T18:18:58Z",
+          "date-parts": [
+            [
+              2024,
+              3,
+              8
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.5194/egusphere-egu26-17309",
+        "type": "posted-content",
+        "title": [
+          "The Global Methane Budget: the knowns and unknowns"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              3,
+              14
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-03-14T03:19:41Z",
+          "date-parts": [
+            [
+              2026,
+              3,
+              14
+            ]
+          ]
+        },
+        "license": []
+      }
+    ]
+  }
+}

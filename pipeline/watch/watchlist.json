@@ -1,0 +1,316 @@
+{
+  "verified": "2027-01-01",
+  "entries": [
+    {
+      "id": "fair-calibrate",
+      "class": "used",
+      "title": "FaIR calibration (fair-calibrate)",
+      "licence": "CC-BY-4.0",
+      "usedBy": [
+        "`packs/scenarios/`: the 841-member ensemble, the species table, and the emissions and forcing harmonised with it",
+        "`crates/wdm-fair` and `validation/fair/`: the golden files were made with this calibration",
+        "`docs/PLAN.md` section 11: the choice of v1.4.1 is a recorded decision"
+      ],
+      "nextStep": "Read the release notes, then decide whether to change the decision in `docs/PLAN.md` section 11. Adopting a new version means rebuilding the scenario pack and regenerating the golden files.",
+      "check": { "type": "zenodo", "concept": 7112539 },
+      "baseline": { "version": "1.4.1", "date": "2024-01-25", "record": 10566813, "doi": "10.5281/zenodo.10566813" }
+    },
+    {
+      "id": "fair-model",
+      "class": "used",
+      "title": "FaIR climate model (Python package fair)",
+      "licence": "Apache-2.0",
+      "usedBy": ["`crates/wdm-fair`: a Rust port checked against fair 2.2.5 and 2.3.0", "`validation/fair/`: reference runs and golden files"],
+      "nextStep": "Read the changelog. If the model equations or defaults changed, add golden files for the new version and compare the port with them.",
+      "covers": ["https://github.com/OMS-NetZero/FAIR"],
+      "check": { "type": "pypi-feed", "project": "fair" },
+      "baseline": { "version": "2.3.0", "date": "2026-12-30", "url": "https://pypi.org/project/fair/2.3.0/" }
+    },
+    {
+      "id": "fair-calibrate-paper",
+      "class": "used",
+      "title": "FaIR calibration paper (corrections, retraction)",
+      "licence": "CC-BY-4.0",
+      "usedBy": ["`crates/wdm-fair`, `packs/scenarios/`: the method and the calibration are described there"],
+      "nextStep": "Read the notice and check whether it touches anything the port or the pack relies on.",
+      "check": { "type": "doi-status", "doi": "10.5194/gmd-17-8569-2024" },
+      "baseline": { "version": "as published", "date": "2024-12-03", "doi": "10.5194/gmd-17-8569-2024" }
+    },
+    {
+      "id": "fair-model-paper",
+      "class": "used",
+      "title": "FaIR model description paper (corrections, retraction)",
+      "licence": "CC-BY-4.0",
+      "usedBy": ["`crates/wdm-fair`: equations of the gas cycle"],
+      "nextStep": "Read the notice and check the equations it touches against the port.",
+      "check": { "type": "doi-status", "doi": "10.5194/gmd-14-3007-2021" },
+      "baseline": { "version": "as published", "date": "2021-05-27", "doi": "10.5194/gmd-14-3007-2021" }
+    },
+    {
+      "id": "rcmip-protocol",
+      "class": "used",
+      "title": "RCMIP protocol (SSP emissions)",
+      "licence": "CC-BY-SA-4.0",
+      "usedBy": ["`packs/scenarios/emissions_*.csv`: the SSP emissions behind the harmonised scenarios"],
+      "nextStep": "The pack takes its emissions from fair-calibrate, so check whether a fair-calibrate release has adopted the new protocol before changing anything here.",
+      "check": { "type": "zenodo", "concept": 4589726 },
+      "baseline": { "version": "v5.1.0", "date": "2021-03-09", "record": 4589756, "doi": "10.5281/zenodo.4589756" }
+    },
+    {
+      "id": "ipcc-reference-regions",
+      "class": "used",
+      "title": "IPCC WGI reference regions (version 4 coordinates)",
+      "licence": "CC-BY-4.0",
+      "usedBy": ["`app/static/packs/atlas/` and `app/static/bundles/atlas*.rl`", "`app/seed/atlas/`: an identical copy of this file"],
+      "nextStep": "Compare the file with `app/seed/atlas/`. If a region moved, rebuild the atlas bundle with `pipeline/build_atlas.sh`.",
+      "covers": ["https://github.com/IPCC-WG1/Atlas"],
+      "check": {
+        "type": "file-digest",
+        "url": "https://raw.githubusercontent.com/IPCC-WG1/Atlas/main/reference-regions/IPCC-WGI-reference-regions-v4_coordinates.csv"
+      },
+      "baseline": {
+        "version": "v4, revision ed29da3",
+        "date": "2026-12-31",
+        "url": "https://github.com/IPCC-WG1/Atlas",
+        "value": "2f664c6d2aae07ea354641bc616bc138f4595cdae0445c5acd0aad59ec42b0b3"
+      }
+    },
+    {
+      "id": "ipcc-atlas-repository",
+      "class": "used",
+      "title": "IPCC WGI Atlas repository (archived release)",
+      "licence": "CC-BY-4.0",
+      "usedBy": ["`app/static/packs/atlas/`: the reference regions come from this repository"],
+      "nextStep": "Check whether the release holds a new version of the reference regions.",
+      "check": { "type": "zenodo", "concept": 3691645 },
+      "baseline": { "version": "v2.0-final", "date": "2021-08-09", "record": 5171760, "doi": "10.5281/zenodo.5171760" }
+    },
+    {
+      "id": "natural-earth-version",
+      "class": "used",
+      "title": "Natural Earth vector data",
+      "licence": "Public domain",
+      "usedBy": ["`app/static/basemap/`: land and coastline at 1:110m"],
+      "nextStep": "Compare the two 1:110m files with the copies in `app/static/basemap/` and replace them if they changed.",
+      "covers": ["https://github.com/nvkelso/natural-earth-vector"],
+      "check": { "type": "git-tags", "repository": "https://github.com/nvkelso/natural-earth-vector" },
+      "baseline": { "version": "5.1.2", "date": "2026-12-31", "url": "https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2" }
+    },
+    {
+      "id": "natural-earth-land-download",
+      "class": "used",
+      "title": "Natural Earth 1:110m land (published download)",
+      "licence": "Public domain",
+      "usedBy": ["`app/static/basemap/ne_110m_land.geojson`"],
+      "nextStep": "Compare the published 1:110m land layer with `app/static/basemap/ne_110m_land.geojson`.",
+      "check": { "type": "file-etag", "url": "https://naciscdn.org/naturalearth/110m/physical/ne_110m_land.zip" },
+      "baseline": {
+        "version": "file of 2021-09-04",
+        "date": "2021-09-04",
+        "url": "https://naciscdn.org/naturalearth/110m/physical/ne_110m_land.zip",
+        "value": "3a2fddac35adedc5095e23b9129d3cb3"
+      }
+    },
+    {
+      "id": "natural-earth-coastline-download",
+      "class": "used",
+      "title": "Natural Earth 1:110m coastline (published download)",
+      "licence": "Public domain",
+      "usedBy": ["`app/static/basemap/ne_110m_coastline.geojson`"],
+      "nextStep": "Compare the published 1:110m coastline layer with `app/static/basemap/ne_110m_coastline.geojson`.",
+      "check": { "type": "file-etag", "url": "https://naciscdn.org/naturalearth/110m/physical/ne_110m_coastline.zip" },
+      "baseline": {
+        "version": "file of 2021-09-04",
+        "date": "2021-09-04",
+        "url": "https://naciscdn.org/naturalearth/110m/physical/ne_110m_coastline.zip",
+        "value": "2defae9f229bf50e4f6d26ee8a8cca7d"
+      }
+    },
+    {
+      "id": "cmip7-scenario-data",
+      "class": "used",
+      "title": "CMIP7 ScenarioMIP scenario data (IIASA release)",
+      "licence": null,
+      "usedBy": ["`app/static/packs/knowledge/`: the seven CMIP7 marker scenarios, so far by name only", "`docs/PLAN.md` section 7: the scenario pack is meant to gain assessed scenarios"],
+      "nextStep": "The baseline is a pre-release whose record states no licence. Check the licence first, then whether the marker emissions can go into the scenario pack.",
+      "check": { "type": "zenodo", "concept": 22296050 },
+      "baseline": { "version": "v0.1", "date": "2026-09-01", "record": 22296051, "doi": "10.5281/zenodo.22296051" }
+    },
+    {
+      "id": "cmip7-scenario-ghg",
+      "class": "used",
+      "title": "CMIP7 ScenarioMIP greenhouse gas concentrations",
+      "licence": "CC-BY-4.0",
+      "usedBy": ["`app/static/packs/knowledge/`: the seven CMIP7 marker scenarios, so far by name only"],
+      "nextStep": "Read the change list in the record. Nothing in the app uses the numbers yet.",
+      "check": { "type": "zenodo", "concept": 18690744 },
+      "baseline": { "version": "1.1.0", "date": "2026-11-09", "record": 23968134, "doi": "10.5281/zenodo.23968134" }
+    },
+    {
+      "id": "cmip7-scenario-design",
+      "class": "used",
+      "title": "CMIP7 ScenarioMIP design paper (corrections, retraction)",
+      "licence": "CC-BY-4.0",
+      "usedBy": ["`app/static/packs/knowledge/`: names and order of the marker scenarios"],
+      "nextStep": "Read the notice and check the scenario names and descriptions in the knowledge pack against it.",
+      "check": { "type": "doi-status", "doi": "10.5194/gmd-19-2627-2026" },
+      "baseline": { "version": "as published", "date": "2026-04-07", "doi": "10.5194/gmd-19-2627-2026" }
+    },
+    {
+      "id": "igcc-paper",
+      "class": "flagship",
+      "title": "Indicators of Global Climate Change (annual paper)",
+      "licence": "CC-BY-4.0",
+      "usedBy": ["`docs/research/01-climate-science-briefing.md`: observed state and carbon budget", "the planned `indicators` pack (`docs/PLAN.md` section 7)"],
+      "nextStep": "Import the paper. Its updated indicators sit beside the AR6 assessed values and do not replace them.",
+      "check": { "type": "crossref-series", "query": "Indicators of Global Climate Change annual update", "filter": ["prefix:10.5194"], "doiPattern": "^10\\.5194/essd-", "titlePattern": "^Indicators of Global Climate Change (20\\d\\d)\\b" },
+      "baseline": { "edition": 2025, "date": "2026-06-11", "doi": "10.5194/essd-18-3889-2026" }
+    },
+    {
+      "id": "igcc-data",
+      "class": "flagship",
+      "title": "Indicators of Global Climate Change (data)",
+      "licence": "CC-BY-4.0",
+      "usedBy": ["the planned `indicators` pack (`docs/PLAN.md` section 7)"],
+      "nextStep": "Check which indicators changed and rebuild the pack that uses them.",
+      "check": { "type": "zenodo", "concept": 7883757 },
+      "baseline": { "version": "IGCC-2025a", "date": "2026-07-22", "record": 21494229, "doi": "10.5281/zenodo.21494229" }
+    },
+    {
+      "id": "gcb-paper",
+      "class": "flagship",
+      "title": "Global Carbon Budget (annual paper)",
+      "licence": "CC-BY-4.0",
+      "usedBy": ["`docs/research/01-climate-science-briefing.md`: emissions and sinks", "the planned carbon-budget page"],
+      "nextStep": "Import the paper. If it is the published version of a preprint already imported, compare the numbers and update the source.",
+      "check": { "type": "crossref-series", "query": "Global Carbon Budget", "filter": ["prefix:10.5194"], "doiPattern": "^10\\.5194/essd-", "titlePattern": "^Global Carbon Budget (20\\d\\d)$" },
+      "baseline": { "edition": 2026, "stage": "preprint", "date": "2026-11-10", "doi": "10.5194/essd-2026-895" }
+    },
+    {
+      "id": "gcb-data",
+      "class": "flagship",
+      "title": "Global Carbon Budget (data)",
+      "licence": "CC-BY-4.0",
+      "usedBy": ["the planned `emissions-energy` and `indicators` packs (`docs/PLAN.md` section 7)"],
+      "nextStep": "Rebuild the packs that hold carbon-budget series from the new files.",
+      "check": {
+        "type": "datacite-series",
+        "query": "prefix:10.18160 AND titles.title:\"Supplemental data of Global Carbon Budget\"",
+        "titlePattern": "^Supplemental data of Global Carbon Budget (20\\d\\d)$"
+      },
+      "baseline": { "edition": 2026, "date": "2026-11-09", "doi": "10.18160/gcp-2026" }
+    },
+    {
+      "id": "wmo-state-of-climate",
+      "class": "flagship",
+      "title": "WMO State of the Global Climate",
+      "licence": null,
+      "usedBy": ["`docs/research/01-climate-science-briefing.md`: consolidated global temperature"],
+      "nextStep": "Import the report. Check its terms before copying any table.",
+      "check": { "type": "crossref-series", "query": "State of the Global Climate", "filter": ["prefix:10.59327"], "titlePattern": "^State of the Global Climate (20\\d\\d)$" },
+      "baseline": { "edition": 2025, "date": "2026-03-23", "doi": "10.59327/wmo/s/cri/soc1" }
+    },
+    {
+      "id": "unep-emissions-gap",
+      "class": "flagship",
+      "title": "UNEP Emissions Gap Report",
+      "licence": null,
+      "usedBy": ["`docs/research/01-climate-science-briefing.md`: where current policies lead"],
+      "nextStep": "Import the report. Check its terms before copying any table.",
+      "check": { "type": "crossref-series", "query": "Emissions Gap Report", "filter": ["prefix:10.59117"], "titlePattern": "^Emissions Gap Report (20\\d\\d)\\b" },
+      "baseline": { "edition": 2026, "date": "2026-10-20", "doi": "10.59117/20.500.11822/50038" }
+    },
+    {
+      "id": "ipcc-reports",
+      "class": "flagship",
+      "title": "IPCC reports with an IPCC DOI",
+      "licence": null,
+      "usedBy": ["every assessed value in the app: AR6 stays the reference until the seventh assessment replaces it"],
+      "nextStep": "Import the report. A new assessment can replace an assessed value; that is a decision for the owner.",
+      "check": { "type": "crossref-prefix", "prefix": "10.59327", "doiPattern": "^10\\.59327/ipcc/", "excludeTitle": "workshop|expert meeting|scoping meeting" },
+      "baseline": { "version": "registrations up to 2026-12-31", "date": "2026-12-31", "doi": "10.59327/ipcc/ar7-9789291691715" }
+    },
+    {
+      "id": "ipcc-assessment-volumes",
+      "class": "flagship",
+      "title": "IPCC assessment volumes (Cambridge University Press)",
+      "licence": null,
+      "usedBy": ["every assessed value in the app: AR6 stays the reference until the seventh assessment replaces it"],
+      "nextStep": "Import the volume. A new assessment can replace an assessed value; that is a decision for the owner.",
+      "check": {
+        "type": "crossref-series",
+        "query": "Climate Change Physical Science Basis Impacts Adaptation Vulnerability Mitigation",
+        "filter": ["prefix:10.1017", "type:monograph", "type:edited-book", "type:book"],
+        "titlePattern": "^Climate Change (20\\d\\d)\\b.*(Physical Science|Impacts|Mitigation|Synthesis)"
+      },
+      "baseline": { "edition": 2022, "volumes": ["impacts", "mitigation"], "date": "2023-07-21", "doi": "10.1017/9781009157926" }
+    },
+    {
+      "id": "ipcc-news",
+      "class": "flagship",
+      "title": "IPCC announcements of approved reports",
+      "licence": null,
+      "usedBy": ["every assessed value in the app: AR6 stays the reference until the seventh assessment replaces it"],
+      "nextStep": "Read the announcement. When the report has a DOI, start paper intake for it by hand.",
+      "check": {
+        "type": "news-feed",
+        "url": "https://www.ipcc.ch/feed/",
+        "include": "(approv|accept|adopt|releas|publish|launch|finali[sz]).*(report|assessment|guidelines|summary for policymakers)|(report|assessment|guidelines).*(approved|accepted|adopted|released|published|launched|finali[sz]ed)",
+        "exclude": "draft|review|author|scoping|outline|nominat|vacanc|remarks|keynote"
+      },
+      "baseline": { "version": "announcements up to 2026-12-31", "date": "2026-12-31", "newest": "2026-12-04", "url": "https://www.ipcc.ch/news/" }
+    },
+    {
+      "id": "copernicus-highlights",
+      "class": "flagship",
+      "title": "Copernicus Global Climate Highlights",
+      "licence": null,
+      "usedBy": ["`docs/research/01-climate-science-briefing.md`: ERA5 annual temperature"],
+      "nextStep": "The report has no DOI, so paper intake cannot read it. Update the dated figures by hand, each with this page as its source.",
+      "check": { "type": "year-page", "url": "https://climate.copernicus.eu/global-climate-highlights-{year}", "titlePattern": "^Global Climate Highlights" },
+      "baseline": { "edition": 2025, "date": "2026-01", "url": "https://climate.copernicus.eu/global-climate-highlights-2025" }
+    },
+    {
+      "id": "copernicus-european-state",
+      "class": "flagship",
+      "title": "Copernicus European State of the Climate",
+      "licence": null,
+      "usedBy": ["nothing yet: followed as background for regional pages"],
+      "nextStep": "Read the report. If a DOI is printed in it, start paper intake for that DOI by hand.",
+      "check": { "type": "year-page", "url": "https://climate.copernicus.eu/ESOTC/{year}", "titlePattern": "^European State of the Climate" },
+      "baseline": { "edition": 2025, "date": "2026-04", "url": "https://climate.copernicus.eu/ESOTC/2025" }
+    },
+    {
+      "id": "bams-state-of-climate",
+      "class": "flagship",
+      "title": "BAMS State of the Climate",
+      "licence": null,
+      "usedBy": ["nothing yet: followed as a reference for the observed state"],
+      "nextStep": "Import the report. Check its terms before copying any table.",
+      "check": { "type": "crossref-series", "query": "State of the Climate in", "filter": ["issn:0003-0007"], "titlePattern": "^State of the Climate in (20\\d\\d)$" },
+      "baseline": { "edition": 2025, "date": "2026-08", "doi": "10.1175/2026bamsstateoftheclimate.1" }
+    }
+  ],
+  "manual": [
+    {
+      "title": "CMIP7 forcing delivery on ESGF (input4MIPs)",
+      "reason": "The CMIP office site answers automated clients with a browser challenge. The two Zenodo entries cover the scenario data and the greenhouse gas files; gridded emissions have no entry."
+    },
+    {
+      "title": "IIASA ScenarioMIP Explorer",
+      "reason": "A web application with no versioned public listing found. Its data release is watched through its Zenodo record."
+    },
+    {
+      "title": "IPCC report pages",
+      "reason": "The page tried here refused automated clients (403). Reports are watched through DOI registrations and the IPCC news feed."
+    },
+    {
+      "title": "New CMIP6 dataset versions on ESGF",
+      "reason": "The DOI of a CMIP6 dataset stays the same when files are replaced, and its version field dates the record and not the data. Only a registered successor DOI is noticed."
+    },
+    {
+      "title": "Fire emissions behind the historical emissions (GFED)",
+      "reason": "The scenario pack's manifest names it by its site only, with no DOI to check. PRIMAP-hist and CEDS are named there by DOI, so the manifest scan watches them."
+    }
+  ]
+}

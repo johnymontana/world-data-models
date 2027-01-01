@@ -2,5 +2,10 @@
   "format": 1,
   "type": "Variable",
   "id": "emissions",
-  "name": "Greenhouse gas and aerosol emissions"
+  "name": "Greenhouse gas and aerosol emissions",
+  "unit": "GtCO2 per year for CO2",
+  "definition": "The greenhouse gases, and the substances that form them or aerosols, that human activity releases in a year. CO2 is given in GtCO2; 1 GtC is 3.664 GtCO2.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
 }

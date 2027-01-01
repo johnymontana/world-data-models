@@ -1,0 +1,477 @@
+{
+ "meta": {
+  "count": 21
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W7251862817",
+   "doi": "https://doi.org/10.1515/9783111680521-007",
+   "display_name": "Managing Uncertainty: Storylines and the Treatment of Equilibrium Climate Sensitivity in AR6",
+   "type": "book-chapter",
+   "publication_date": "2026-12-01",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": false
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "De Gruyter eBooks",
+     "issn": null,
+     "type": "ebook platform",
+     "is_core": false
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Mathias Frisch"
+     }
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W3044698812"
+   ],
+   "referenced_works_count": 21
+  },
+  {
+   "id": "https://openalex.org/W7253464178",
+   "doi": "https://doi.org/10.5281/zenodo.25416943",
+   "display_name": "Data for \"The contribution of biogeophysical feedback to equilibrium climate sensitivity in CAS-ESM2.0\"",
+   "type": "dataset",
+   "publication_date": "2026-12-20",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+     "issn": null,
+     "type": "repository",
+     "is_core": false
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "吕欣宇"
+     }
+    }
+   ],
+   "referenced_works": [],
+   "referenced_works_count": 0
+  },
+  {
+   "id": "https://openalex.org/W7135094697",
+   "doi": "https://doi.org/10.1007/s00382-026-08486-5",
+   "display_name": "Earth system model ARTS-ESM-L: climate sensitivity, present-day climatology and historical climate changes",
+   "type": "article",
+   "publication_date": "2026-12-10",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Climate Dynamics",
+     "issn": [
+      "0930-7575",
+      "1432-0894"
+     ],
+     "type": "journal",
+     "is_core": true
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Evgeny M. Volodin"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Alexey Yu. Chernenkov"
+     }
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W3207732688",
+    "https://openalex.org/W4382358495",
+    "https://openalex.org/W4382358676"
+   ],
+   "referenced_works_count": 127
+  },
+  {
+   "id": "https://openalex.org/W7253034655",
+   "doi": "https://doi.org/10.5281/zenodo.25402801",
+   "display_name": "wschmelz/d18Ob_ECS_reanalysis: Data and Code for \"Comment on 'Constraints on past CO₂ and climate sensitivity from global temperature and sea level reconstructions across the Plio-Pleistocene' by Köhler and Clark\"",
+   "type": "software",
+   "publication_date": "2026-12-19",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+     "issn": null,
+     "type": "repository",
+     "is_core": false
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "William John Schmelz"
+     }
+    }
+   ],
+   "referenced_works": [],
+   "referenced_works_count": 0
+  },
+  {
+   "id": "https://openalex.org/W7253212046",
+   "doi": "https://doi.org/10.5281/zenodo.25466198",
+   "display_name": "Configurations and reported values for a study of energy-project impact estimates (anonymized for peer review)",
+   "type": "dataset",
+   "publication_date": "2026-12-20",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+     "issn": null,
+     "type": "repository",
+     "is_core": false
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Anonymous"
+     }
+    }
+   ],
+   "referenced_works": [],
+   "referenced_works_count": 0
+  },
+  {
+   "id": "https://openalex.org/W7202134846",
+   "doi": "https://doi.org/10.1103/nz6w-ysd5",
+   "display_name": "Finite-response complementarity in fluctuation constraints on climate sensitivity",
+   "type": "article",
+   "publication_date": "2026-12-17",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Physical Review Research",
+     "issn": [
+      "2643-1564"
+     ],
+     "type": "journal",
+     "is_core": true
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Zaibo Zhao"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Yongwen Zhang"
+     }
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W3044698812"
+   ],
+   "referenced_works_count": 24
+  },
+  {
+   "id": "https://openalex.org/W7223473157",
+   "doi": "https://doi.org/10.1038/s43247-026-04111-9",
+   "display_name": "Emulating absent land processes reduces carbon budgets in CMIP6 models",
+   "type": "article",
+   "publication_date": "2026-12-30",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Communications Earth & Environment",
+     "issn": [
+      "2662-4435"
+     ],
+     "type": "journal",
+     "is_core": true
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Spencer K. Liddicoat"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Chris D. Jones"
+     }
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W4388020336",
+    "https://openalex.org/W7161002510"
+   ],
+   "referenced_works_count": 34
+  },
+  {
+   "id": "https://openalex.org/W7154154612",
+   "doi": "https://doi.org/10.1029/2026ms005944",
+   "display_name": "Mechanisms for High Cloud Reduction With Warming in Global Climate Models",
+   "type": "article",
+   "publication_date": "2026-12-20",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Journal of Advances in Modeling Earth Systems",
+     "issn": [
+      "1942-2466"
+     ],
+     "type": "journal",
+     "is_core": true
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Harry Mutton"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Mark J. Webb"
+     }
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W3044698812"
+   ],
+   "referenced_works_count": 52
+  },
+  {
+   "id": "https://openalex.org/W4287099103",
+   "doi": "https://doi.org/10.1038/s41598-026-80580-4",
+   "display_name": "Learning as insurance for climate policy under extreme sensitivity tail risk",
+   "type": "article",
+   "publication_date": "2026-12-07",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Scientific Reports",
+     "issn": [
+      "2045-2322"
+     ],
+     "type": "journal",
+     "is_core": true
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Wonjun Chang"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jonghyun Yoo"
+     }
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W2073141004",
+    "https://openalex.org/W3044698812",
+    "https://openalex.org/W4294052458"
+   ],
+   "referenced_works_count": 85
+  },
+  {
+   "id": "https://openalex.org/W7252077345",
+   "doi": "https://doi.org/10.26599/trcn.2026.9550028",
+   "display_name": "New perspectives on old carbon: geological carbon dynamics inform climate urgency and inspire decarbonization solutions",
+   "type": "article",
+   "publication_date": "2026-12-14",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Technology Review for Carbon Neutrality",
+     "issn": [
+      "3007-3944",
+      "3007-6544"
+     ],
+     "type": "journal",
+     "is_core": true
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Hong Yang"
+     }
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W4295088938",
+    "https://openalex.org/W4406959556",
+    "https://openalex.org/W7161002510"
+   ],
+   "referenced_works_count": 160
+  },
+  {
+   "id": "https://openalex.org/W7252560600",
+   "doi": "https://doi.org/10.22541/essoar.15014119/v1",
+   "display_name": "Transient versus Equilibrium Response of the Equatorial Pacific East-West Temperature Gradient to Radiative Forcing",
+   "type": "other",
+   "publication_date": "2026-12-16",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": false
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "ESS Open Archive",
+     "issn": null,
+     "type": "repository",
+     "is_core": false
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Jelena Collins"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Alexey V. Fedorov"
+     }
+    }
+   ],
+   "referenced_works": [],
+   "referenced_works_count": 0
+  },
+  {
+   "id": "https://openalex.org/W7252687274",
+   "doi": "https://doi.org/10.22541/essoar.15014233/v1",
+   "display_name": "Climate Efficacy of Ocean Alkalinity Enhancement From an Earth System Perspective",
+   "type": "preprint",
+   "publication_date": "2026-12-17",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": false
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "ESS Open Archive",
+     "issn": null,
+     "type": "repository",
+     "is_core": false
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Kyung Min Noh"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Mengyang Zhou"
+     }
+    }
+   ],
+   "referenced_works": [],
+   "referenced_works_count": 0
+  },
+  {
+   "id": "https://openalex.org/W7249472499",
+   "doi": "https://doi.org/10.5194/egusphere-2026-6819",
+   "display_name": "A Process-Based Evaluation and Filtering of CMIP6 Models for Northern Canada",
+   "type": "preprint",
+   "publication_date": "2026-12-09",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true
+   },
+   "primary_location": {
+    "source": null
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Aslı Beşe"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Martin Leduc"
+     }
+    }
+   ],
+   "referenced_works": [],
+   "referenced_works_count": 66
+  },
+  {
+   "id": "https://openalex.org/W7252578351",
+   "doi": "https://doi.org/10.21203/rs.3.rs-12021239/v1",
+   "display_name": "How Individual Greenhouse Gases Shaped Historical Regional Climate Change",
+   "type": "preprint",
+   "publication_date": "2026-12-16",
+   "is_retracted": false,
+   "open_access": {
+    "is_oa": true
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Research Square",
+     "issn": null,
+     "type": "repository",
+     "is_core": false
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Masaki Toda"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Tiffany A. Shaw"
+     }
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W3207732688",
+    "https://openalex.org/W4382358731"
+   ],
+   "referenced_works_count": 66
+  }
+ ]
+}

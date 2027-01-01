@@ -1,7 +1,7 @@
 <!--
 	What every chart has around its drawing: a caption, a legend, a text
 	description for people who cannot see it, and the numbers as a table.
-	Internal to lib/charts; pages use PlumeChart and SeriesChart.
+	PlumeChart and SeriesChart bring it along; use it directly for a chart of another kind.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';

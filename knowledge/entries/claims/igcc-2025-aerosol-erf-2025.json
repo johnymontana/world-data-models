@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "igcc-2025-aerosol-erf-2025",
+  "statement": "Aerosol effective radiative forcing was -0.96 W m-2 in 2025 relative to 1750. Single years vary with fire emissions.",
+  "basis": "synthesis",
+  "quantity": {
+    "value": -0.96,
+    "ranges": [
+      {
+        "low": -1.58,
+        "high": -0.4,
+        "meaning": "5-95% range"
+      }
+    ],
+    "unit": "W m-2",
+    "baseline": "1750",
+    "period": "2025"
+  },
+  "status": "current",
+  "as_of": "2026-06",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "igcc-2025-indicators",
+      "locator": {
+        "section": "Section 5",
+        "page": "3899"
+      },
+      "evidence_basis": "full-text",
+      "quote": "for 1750–2025 is −0.96 [−1.58 to −0.40] W m−2"
+    }
+  ],
+  "about": [
+    "aerosol-forcing",
+    "erf"
+  ]
+}

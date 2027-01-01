@@ -117,6 +117,9 @@ read back.
   then at doubling intervals up to a minute. While another tab owns the store,
   `list` has `available: false` and a `reason`. `revision` is a store that
   changes when it is worth listing again.
+- `setPin(id, { label, state })` keeps a recorded run at hand and `setPin(id, null)`
+  lets go of it; `list({ pinned: true })` finds them. `state` is the page's own JSON,
+  such as what its editor needs to open the run again. `RecordedRun.pin` holds both.
 - `inputsHash` covers model, scenario, inputs and packs: equal hashes mean
   equal numbers.
 - Graph: `(:Run)-[:USED_MODEL]->(:ModelVersion)`, `-[:USED_PACK]->(:PackVersion)`,
@@ -138,6 +141,25 @@ engine, so open only what the page needs.
 read is checked against the manifest's SHA-256; do not fetch pack files any
 other way. Packs the app alone uses live in `static/packs/`. Packs a Rust crate
 also reads live in `../packs/` and are served at `asset('model-packs/<pack>/…')`.
+
+## Licences: `src/lib/packs/licence`
+
+Wherever a page shows third-party data, it shows the licence, with the one shared
+label. Pass the whole manifest entry (the file, source or manifest that has the
+`licence` key), and do not write your own wording:
+
+```svelte
+<LicenceLabel licence={manifest.sources[0]} source="Berkeley Earth" />  <!-- CC BY-NC 4.0 · non-commercial use only -->
+<LicenceLabel licence={{ licence: 'CC-BY-4.0', service_terms: 'non-commercial' }} source="Open-Meteo" />
+```
+
+The entry matters because `licence_status` and `service_terms` beside the licence
+can restrict it further; the licence string alone would lose that. Pass a bare
+string only where there is no entry. `describeLicence(entry)` returns
+`{ class, classes, label }` for a table or a filter, and throws on a licence or a
+field value it does not know. A new pack needs its rows
+in [data-licences.md](../features/data-licences.md): run
+`UPDATE_LICENCES=1 npm test`. The policy is on that page too.
 
 ## Models: a new crate
 
@@ -161,6 +183,9 @@ the pointer and a data table; reference series, each on its own x, are in all
 of them. Stacked bars keep the order of `x`. Give a thing the same `colour` in
 every chart (`seriesColour(n)`), and use `REFERENCE` for assessed or observed
 values.
+For a chart of another kind, draw a `PlotArea` inside a `ChartFrame`: they bring
+the caption, legend, description, table and resizing (`lib/fair-explorer/RangeChart.svelte`
+is an example).
 For dense daily or hourly series use uPlot in your own directory, with the same
 tokens, a description and a table.
 

@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "goessling-2025-unexplained-2023",
+  "statement": "Known drivers fall about 0.2 K short of explaining the temperature of 2023. A record-low planetary albedo, mostly from less low cloud, closes the gap.",
+  "basis": "single-study",
+  "quantity": {
+    "value": 0.2,
+    "unit": "K",
+    "period": "2023",
+    "conditions": "part of the 2023 temperature that earlier best guesses left unexplained"
+  },
+  "status": "current",
+  "as_of": "2025-01",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "goessling-2025-albedo",
+      "locator": {
+        "section": "Abstract"
+      },
+      "evidence_basis": "abstract",
+      "quote": "fall short by about 0.2 kelvin in explaining the temperature rise"
+    }
+  ],
+  "about": [
+    "cloud-feedback",
+    "gmst",
+    "planetary-albedo"
+  ]
+}

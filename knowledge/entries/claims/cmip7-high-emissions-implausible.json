@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "cmip7-high-emissions-implausible",
+  "statement": "The CMIP7 scenario design says that the high CMIP6 emission levels of SSP5-8.5 have become implausible, given renewable energy costs, climate policy and recent emissions. It calls plausibility a subjective judgment.",
+  "basis": "synthesis",
+  "status": "current",
+  "as_of": "2026-04",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "cmip7-scenariomip-design",
+      "locator": {
+        "section": "Section 2.2",
+        "page": "2631"
+      },
+      "evidence_basis": "full-text",
+      "quote": "the CMIP6 high emission levels (quantified by SSP5-8.5) have become implausible"
+    }
+  ],
+  "about": [
+    "cmip7-scenariomip",
+    "ssp585"
+  ]
+}

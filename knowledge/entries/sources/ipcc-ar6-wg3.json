@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "ipcc-ar6-wg3",
+  "kind": "assessment-report",
+  "title": "Climate Change 2022 - Mitigation of Climate Change: Working Group III Contribution to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change",
+  "authors": [
+    "Intergovernmental Panel on Climate Change (IPCC)"
+  ],
+  "year": 2022,
+  "container": "Cambridge University Press",
+  "doi": "10.1017/9781009157926",
+  "url": "https://www.ipcc.ch/report/ar6/wg3/",
+  "peer_reviewed": "yes",
+  "peer_review_basis": "The IPCC factsheet on its review process: drafts go through expert review, then expert and government review.",
+  "licence": "publisher terms",
+  "licence_url": "https://www.cambridge.org/core/terms",
+  "open_access": "open",
+  "as_of": "2027-01-01"
+}

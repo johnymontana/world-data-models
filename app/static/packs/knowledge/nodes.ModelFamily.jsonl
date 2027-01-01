@@ -1,3 +1,6 @@
-{"key":"energy-balance-models","name":"energy balance model"}
-{"key":"reduced-complexity-models","name":"reduced-complexity climate model"}
-{"key":"system-dynamics-models","name":"system dynamics"}
+{"key":"box-and-network-models","name":"conceptual box or network model","definition":"Small sets of equations for one mechanism, such as an overturning ocean or interacting tipping elements. They show what can happen and do not predict when."}
+{"key":"energy-balance-models","name":"energy balance model","definition":"Models that work out temperature from the balance between the energy the planet takes in and gives off. The simplest give one global value; others add layers of ocean or bands of latitude."}
+{"key":"integrated-assessment-models","name":"integrated assessment model","definition":"Models that join knowledge from two or more fields in one framework, for example the economy, emissions and climate."}
+{"key":"reduced-complexity-models","name":"reduced-complexity climate model","definition":"Fast models that turn emissions into concentrations, forcing and global temperature with few equations, tuned to observations and to complex models. They give global means and no weather."}
+{"key":"spatial-emulators","name":"spatial climate emulator","definition":"Models that turn global mean temperature into maps, trained on the output of Earth system models. They cannot be better than the models they learn from."}
+{"key":"system-dynamics-models","name":"system dynamics","definition":"Models built from stocks, flows and the feedback loops between them, here used for population, industry, resources and the environment of the whole world."}

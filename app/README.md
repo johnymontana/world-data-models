@@ -69,7 +69,7 @@ src/routes/          one directory per page, each with a page.meta.ts; Stores is
 e2e/                 browser checks, one file per feature; lib/ has the shared harness,
                      fixtures/ what a check bundles for itself
 scripts/             asset builds and the e2e runner
-static/packs/        seed packs (placeholder samples), built from seed/
+static/packs/        atlas (a placeholder sample, built from seed/) and knowledge (built from ../knowledge/entries/)
 static/packs/patterns/  one real gridded field as Zarr, built by ../pipeline/build_pattern_pack.py
 static/basemap/      Natural Earth land and coastline, served from this origin
 static/bundles/      a prebuilt read-only .rl bundle of the knowledge pack
@@ -133,12 +133,14 @@ What to rely on, and what to watch for:
 ## Data packs
 
 ```sh
-npm run packs      # rebuild static/packs/ from seed/
+npm run packs      # rebuild atlas from seed/ and knowledge from ../knowledge/entries/
 ```
 
-Both packs are small placeholder samples, marked `"placeholder": true` in their
-manifests, which also record source, licence and checksums. `atlas` holds the
-IPCC AR6 WGI reference regions (CC BY 4.0; attribution in the manifest).
+`atlas` is a small placeholder sample, marked `"placeholder": true` in its
+manifest. It holds the IPCC AR6 WGI reference regions (CC BY 4.0; attribution in
+the manifest). `knowledge` holds the project's sourced entries; see
+[../knowledge/README.md](../knowledge/README.md). Both manifests record source,
+licence and checksums.
 
 The `knowledge` store can also open from a prebuilt bundle. Build it with the
 `relate-db` Python wheel, pinned to the same engine version as the app:

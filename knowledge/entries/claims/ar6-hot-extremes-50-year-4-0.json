@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-hot-extremes-50-year-4-0",
+  "statement": "At 4 °C of global warming, a hot extreme over land that came once in 50 years without human influence will likely come 39.2 times as often.",
+  "basis": "assessed",
+  "quantity": {
+    "value": 39.2,
+    "ranges": [
+      {
+        "low": 27,
+        "high": 41.4,
+        "meaning": "5-95% range of the models; the value is their median"
+      }
+    ],
+    "unit": "times as frequent",
+    "baseline": "1850-1900",
+    "conditions": "4 °C of global warming, hot temperature extremes over land"
+  },
+  "confidence": [
+    "likely"
+  ],
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Summary for Policymakers",
+        "figure": "Figure SPM.6",
+        "page": "18"
+      },
+      "evidence_basis": "full-text"
+    }
+  ],
+  "about": [
+    "return-period",
+    "warming-level"
+  ]
+}

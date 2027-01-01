@@ -1,0 +1,181 @@
+# Data licences: what may be used and how it is labelled
+
+Decided by the repository owner on 2027-01-01 ([plan, section 11](../PLAN.md#11-decisions)).
+This page is the detail behind rule 2 of [AGENTS.md](../../AGENTS.md).
+
+## The policy
+
+| Data | Commit in a pack | Read live | Label |
+| --- | --- | --- | --- |
+| Open licence (CC BY, CC0, public domain, OGL and the like) | yes | yes | the licence |
+| Share-alike (CC BY-SA, ODbL) | yes; adapted files keep the licence | yes | share-alike |
+| Non-commercial (CC BY-NC, CC BY-NC-SA), redistribution allowed | yes | yes | non-commercial use only |
+| A service whose terms limit its use to non-commercial purposes | by the licence of the data | yes, within its limits | non-commercial, and that it is the service |
+| US Government work with no licence statement | yes for the series the owner named (NOAAGlobalTemp, NASA GISTEMP, the NOAA greenhouse gas records), with the citation the provider asks for; ask about any other | yes | US Government work, no licence statement |
+| No named licence found, and nothing found that forbids redistribution | only by decision of the owner, as for the scenario pack | yes | unresolved |
+| Cited numbers from a copyrighted report with no open licence (IPCC AR6, in `packs/ar6-budgets`) | the numbers only, each with its report and table; no text, table layout or figure | – | the publisher's terms, no open licence |
+| Redistribution not allowed (GADM, WorldClim) | **never** | only if its terms allow that use | the publisher's terms |
+| Paid | **never** | **never** | |
+
+A licence that forbids adapted versions (the ND family) allows a verbatim copy
+only. Regridding, averaging or converting units makes an adapted version, so
+such data is rarely of use in a pack.
+
+The label goes in three places: the manifest, the interface wherever the data is
+shown, and the docs. The [README](../../README.md#licences) warns anyone who
+wants to use the packs or run the site commercially.
+
+## Writing it in a manifest
+
+Every manifest gives a licence for what the pack holds, and one for each source.
+Use [SPDX identifiers](https://spdx.org/licenses/), as
+`packs/scenarios/manifest.json` does:
+
+```json
+"licence": { "spdx": "CC-BY-NC-4.0", "url": "https://creativecommons.org/licenses/by-nc/4.0/" }
+```
+
+**Graph packs and array packs** (`app/static/packs/`) write a plain string,
+`"licence": "CC-BY-NC-4.0"`, with the address in `licence_url`: their loaders
+read nothing else, and the worker refuses a graph pack whose own licence is an
+object. In other packs both forms mean the same. The spelling "CC BY 4.0" in older
+manifests is understood; write the identifier in new ones.
+
+One licence on the manifest covers everything in the pack. Without it, every file
+needs its own. Every entry under `sources` or `upstreams` needs one too. A file's
+`source` (singular) is the address the file was made from, and is under the file's
+licence. `npm test` fails on anything left out.
+
+| Case | Write |
+| --- | --- |
+| Parts under different licences | an expression, every part of which applies: `Apache-2.0 AND CC-BY-SA-4.0` |
+| US Government work, no licence statement | `LicenseRef-US-Government-no-statement`, and the requested citation in `attribution` |
+| US Government work its publisher calls public domain | `LicenseRef-US-public-domain` |
+| Cited numbers from an IPCC report | `LicenseRef-IPCC`, with the copyright notice found and where; `LicenseRef-IPCC AND CC-BY-4.0` if the file also holds open data |
+| A paper the knowledge pack cites, with no open licence | `publisher terms`; `publisher terms (accepted manuscript: CC-BY)` if that version alone is open; `arXiv non-exclusive distribution licence` for a preprint under it; `unknown` if its terms were not found |
+| No licence named | `NOASSERTION`, with the wording found, where and when |
+| The file's licence is known, an input's is not | the file's licence, and beside it `"licence_status": "unresolved"` |
+| The service restricts use, not the data | the data's licence, and beside it `"service_terms": "non-commercial"` and `"service_terms_url"` |
+
+The last case is Open-Meteo: its data is CC BY 4.0, and its free API is for
+non-commercial use. Both statements are true, so both are recorded.
+
+`licence_status` and `service_terms` take only the values shown. Any other value is
+an error, because it would hide a restriction.
+
+If sources disagree, use the stricter reading and say so in `licence_note`. Do
+not write a licence nobody has read. A share-alike or non-commercial input sets
+the licence of anything adapted from it, so look one level up from the file you
+downloaded.
+
+## Showing it on a page
+
+`describeLicence` in `app/src/lib/packs/licence.ts` turns a manifest entry into a class
+and a label, and `LicenceLabel.svelte` beside it shows the label; see
+[app foundation](../architecture/app-foundation.md#licences-srclibpackslicence).
+The classes, strictest first for a reuser: `non-commercial`, `restricted` (the
+publisher's own terms, or no adapted versions), `unresolved`, `share-alike`,
+`no-statement`, `open`. A string it does not know is an error, and a test fails:
+read the terms, then add it.
+
+## What is in the repository
+
+`npm test` compares both tables with the manifests and with the list in
+`pipeline/live-data-probe.mjs`, and fails if either is out of date. After adding
+a pack, run `UPDATE_LICENCES=1 npm test` in `app/` to rewrite the first. Edit the
+second by hand.
+
+### Packs
+
+"Contents" is what the pack holds. "Sources" are the datasets and inputs its
+manifest names; for the knowledge pack they are the papers and software it cites
+and quotes briefly, which it does not redistribute.
+
+<!-- packs:start -->
+| Pack | Of its | In the manifest | Class | Label |
+| --- | --- | --- | --- | --- |
+| `app/static/basemap` | contents | `Public domain` | open | Public domain |
+| `app/static/basemap` | sources | `Public domain (https://www.naturalearthdata.com/about/terms-of-use/)` | open | Public domain |
+| `app/static/packs/atlas` | contents | `CC BY 4.0` | open | CC BY 4.0 |
+| `app/static/packs/atlas` | sources | `CC BY 4.0` | open | CC BY 4.0 |
+| `app/static/packs/knowledge` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
+| `app/static/packs/knowledge` | sources | `Apache-2.0` | open | Apache-2.0 |
+| `app/static/packs/knowledge` | sources | `CC-BY-3.0` | open | CC BY 3.0 |
+| `app/static/packs/knowledge` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
+| `app/static/packs/knowledge` | sources | `CC-BY-NC-4.0` | non-commercial | CC BY-NC 4.0 · non-commercial use only |
+| `app/static/packs/knowledge` | sources | `CC-BY-NC-ND-4.0` | non-commercial, restricted | CC BY-NC-ND 4.0 · non-commercial use only, no adapted versions |
+| `app/static/packs/knowledge` | sources | `arXiv non-exclusive distribution licence` | restricted | arXiv distribution licence · no open licence |
+| `app/static/packs/knowledge` | sources | `publisher terms (accepted manuscript: CC-BY)` | restricted | Publisher’s terms, accepted manuscript CC BY · no open licence |
+| `app/static/packs/knowledge` | sources | `publisher terms` | restricted | Publisher’s terms · no open licence |
+| `app/static/packs/knowledge` | sources | `unknown` | unresolved | Licence unknown · unresolved |
+| `app/static/packs/patterns` | contents | `CC BY 4.0` | open | CC BY 4.0 |
+| `app/static/packs/patterns` | sources | `CC BY 4.0` | open | CC BY 4.0 |
+| `packs/ar6-budgets` | contents | `LicenseRef-IPCC AND CC-BY-4.0` | restricted | IPCC terms and CC BY 4.0 · no open licence |
+| `packs/ar6-budgets` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/ar6-budgets` | sources | `LicenseRef-IPCC` | restricted | IPCC terms · no open licence |
+| `packs/ar6-warming` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/emissions-history` | contents | `CC-BY-4.0 AND CC-BY-3.0-IGO AND LicenseRef-US-public-domain` | open | CC BY 4.0 and CC BY 3.0 IGO and US Government work, public domain |
+| `packs/emissions-history` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/emissions-history` | contents | `LicenseRef-US-public-domain` | open | US Government work, public domain |
+| `packs/emissions-history` | sources | `CC-BY-3.0-IGO` | open | CC BY 3.0 IGO |
+| `packs/emissions-history` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/emissions-history` | sources | `LicenseRef-US-public-domain` | open | US Government work, public domain |
+| `packs/scenarios` | contents | `Apache-2.0 AND CC-BY-SA-4.0` | share-alike | Apache-2.0 and CC BY-SA 4.0 · share-alike |
+| `packs/scenarios` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/scenarios` | contents | `CC-BY-SA-4.0` | unresolved, share-alike | CC BY-SA 4.0 · share-alike, some inputs have no named licence |
+| `packs/scenarios` | sources | `Apache-2.0` | open | Apache-2.0 |
+| `packs/scenarios` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/scenarios` | sources | `CC-BY-SA-4.0` | share-alike | CC BY-SA 4.0 · share-alike |
+| `packs/scenarios` | sources | `NOASSERTION` | unresolved | No named licence · unresolved |
+<!-- packs:end -->
+
+As of 2027-01-01 no committed file is limited to non-commercial use.
+The knowledge pack's `non-commercial` rows are papers it cites, not files in it.
+`packs/ar6-budgets/budgets.json` is the one committed data file marked `restricted`:
+it holds numbers cited from the IPCC's AR6 report beside open data. Of the
+twelve data files in `packs/scenarios`, eleven are share-alike and ten contain
+values from inputs with no named licence;
+[its README](../../packs/scenarios/README.md) says which.
+
+### Live sources
+
+Every source the [live-data probe](../spikes/05-live-data.md) reads, including two
+routes a browser refuses. No page reads any of them yet. "In a manifest" is what
+to write if data from it is baked into a pack.
+
+<!-- live:start -->
+| Source | In a manifest | Service terms | Class | Basis |
+| --- | --- | --- | --- | --- |
+| ERA5 Zarr, storage API route | `CC-BY-4.0` | – | open | Climate Data Store entry doi:10.24381/cds.adbb2d47; credit Copernicus |
+| ERA5 Zarr, plain bucket URL | `CC-BY-4.0` | – | open | The same data; the browser refuses this route |
+| CMIP6 Zarr catalogue (Google) | `NOASSERTION` | – | unresolved | Terms are set per model. Read those of each model used |
+| CMIP6 Zarr catalogue (AWS) | `NOASSERTION` | – | unresolved | As above |
+| AR6 sea-level Zarr, storage API route | `CC-BY-4.0` | – | open | doi:10.5281/zenodo.5914710 |
+| Overture places GeoParquet | `CDLA-Permissive-2.0` | – | open | Overture's attribution page, read 2027-01-01, for most providers of this theme; check the `sources` column of the rows used. Other themes include ODbL |
+| geoBoundaries API | `CC-BY-4.0 AND ODbL-1.0` | – | share-alike | Stated per boundary, compatible with one or the other; recorded as the stricter. Check each file |
+| IPCC reference regions (GitHub raw) | `CC-BY-4.0` | – | open | The Atlas repository |
+| Terrarium elevation tile | `NOASSERTION` | – | unresolved | A mosaic of national datasets under their own terms, with no licence for the whole; the attribution list is in tilezen/joerd, `docs/attribution.md` |
+| Planet PMTiles (Source Cooperative) | `ODbL-1.0` | – | share-alike | OpenStreetMap data |
+| NOAAGlobalTemp listing | `LicenseRef-US-Government-no-statement` | – | no-statement | No licence found; cite doi:10.25921/rzxg-p717 |
+| Berkeley Earth summary | `CC-BY-NC-4.0` | – | non-commercial | berkeleyearth.org/data, read 2027-01-01; credit Berkeley Earth with a reference to its site |
+| NASA GISTEMP table | `LicenseRef-US-Government-no-statement` | – | no-statement | No licence found; asks for citation. The browser refuses this route |
+| Our World in Data CO2 (GitHub raw) | `CC-BY-4.0` | – | open | For its own work. Third-party series keep their terms: check each column used |
+| Climate indicators repo (GitHub raw) | `CC-BY-4.0` | – | open | The repository's licence |
+| PRIMAP-hist 2.8 (Zenodo) | `CC-BY-NC-SA-4.0` | – | non-commercial, share-alike | doi:10.5281/zenodo.22876287, read 2027-01-01. Version 2.6.1 is CC BY 4.0 |
+| Climate TRACE API | `CC-BY-4.0` | – | open | Except the external datasets it lists |
+| Open-Meteo climate API | `CC-BY-4.0` | `non-commercial` | non-commercial | open-meteo.com/en/terms, read 2027-01-01: the free API is for non-commercial use, under 10,000 calls a day, 5,000 an hour and 600 a minute |
+| Earth Search STAC | `NOASSERTION` | – | unresolved | A catalogue; each collection states its own licence |
+<!-- live:end -->
+
+Unless a row says otherwise, the basis is the licence column of
+[research/05](../research/05-data-and-browser-stack.md).
+
+## If you want to use this commercially
+
+Leave out every pack file whose class above includes `non-commercial`, and do not
+read live from any source marked so; for Open-Meteo, its paid plan is the
+alternative. Then settle the `unresolved` and `restricted` rows with their
+publishers, keep `share-alike` files under their licence, and give the attribution
+in each manifest. `no-statement` rows are US Government works whose publisher states
+no licence: give the citation it asks for, and check what applies where you are.
+This page is a record of what was read, not legal advice.

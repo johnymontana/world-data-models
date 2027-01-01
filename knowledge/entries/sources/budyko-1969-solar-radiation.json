@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "budyko-1969-solar-radiation",
+  "kind": "journal-article",
+  "title": "The effect of solar radiation variations on the climate of the Earth",
+  "authors": [
+    "M. I. BUDYKO"
+  ],
+  "year": 1969,
+  "container": "Tellus",
+  "doi": "10.1111/j.2153-3490.1969.tb00466.x",
+  "url": "https://tellusjournal.org/articles/10.3402/tellusa.v21i5.10109",
+  "peer_reviewed": "unknown",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "open_access": "open",
+  "as_of": "2027-01-01"
+}

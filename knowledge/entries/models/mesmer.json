@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "type": "Model",
+  "id": "mesmer",
+  "name": "MESMER",
+  "family": "spatial-emulators",
+  "aliases": [
+    "Modular Earth System Model Emulator with spatially Resolved output"
+  ],
+  "summary": "Yearly land temperature maps from global mean temperature, with realistic natural variability, for one Earth system model at a time. It was calibrated on one run of each of 40 CMIP5 models and checked against that run and, for the 12 models that had them, against further runs it had not seen. It covers temperature on land only in the version described.",
+  "structure": "A global mean temperature module, a local response module and a module for local residual variability.",
+  "takes": [
+    "gmst"
+  ],
+  "computes": [
+    "local-temperature-change"
+  ],
+  "described_in": [
+    "beusch-2020-mesmer"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "lutjens-2025-linear-emulator",
+  "statement": "On a standard benchmark, a linear emulator akin to pattern scaling beat a large deep-learning model on 3 of 4 regional variables, temperature and rainfall included.",
+  "basis": "single-study",
+  "quantity": {
+    "value": 3,
+    "unit": "of 4 variables"
+  },
+  "status": "current",
+  "as_of": "2025-08",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "lutjens-2024-emulators-preprint",
+      "locator": {
+        "section": "Abstract"
+      },
+      "evidence_basis": "full-text",
+      "quote": "it outperforms the incumbent 100M-parameter deep learning foundation model, ClimaX, on 3 out of 4 regionally-resolved climate variables"
+    },
+    {
+      "source": "lutjens-2025-emulators",
+      "locator": {
+        "section": "Abstract"
+      },
+      "evidence_basis": "abstract",
+      "quote": "on 3 out of 4 regionally resolved climate variables, notably surface temperature and precipitation"
+    }
+  ],
+  "about": [
+    "climate-emulator",
+    "pattern-scaling"
+  ]
+}

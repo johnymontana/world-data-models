@@ -178,6 +178,14 @@ class ScenarioPack(unittest.TestCase):
             for key, value in lineage.provenance(links, note).items():
                 self.assertEqual(self.files[name].get(key), value, f"{name}: {key}")
 
+    def test_notes_do_not_state_the_withdrawn_licence_rule(self):
+        # Non-commercial data has been allowed, labelled, since 2027-01-01.
+        for ref, up in self.upstreams.items():
+            self.assertNotRegex(up.get("note", ""), r"project (?:does not|never) ", ref)
+        note = self.upstreams["primap-hist"]["note"]
+        self.assertIn("CC BY-NC-SA 4.0", note)
+        self.assertIn("labelled non-commercial", note)
+
     def test_fitted_factors_follow_from_the_emissions_named(self):
         # Scripts 15 and 16 of fair-calibrate. The land-use factor is a fit to the
         # Global Carbon Budget, the snow-albedo one to CEDS plus burning.
@@ -229,17 +237,26 @@ class Sources(unittest.TestCase):
         row = table_row(read(self.RESEARCH), "Berkeley Earth")
         self.assertIn("BY-NC 4.0", row)
         self.assertNotIn("| CC BY 4.0", row)
-        self.assertNotIn("LIVE", row)
+        self.assertIn("flagged non-commercial", row)
 
-    def test_berkeley_earth_is_on_no_list_of_usable_sources(self):
+    def test_non_commercial_live_sources_are_flagged_wherever_they_are_listed(self):
         live = read(self.RESEARCH).split("**Read live**")[1].split("**Bake everything")[0]
         listed = [line for line in live.splitlines() if line.startswith("- ")]
         self.assertTrue(listed)
-        self.assertFalse([line for line in listed if "Berkeley" in line])
-        probe = read("pipeline/live-data-probe.mjs")
-        self.assertFalse("berkeley-earth" in probe, "Berkeley Earth is still probed")
-        row = table_row(read("docs/spikes/05-live-data.md"), "indicators | Berkeley Earth")
-        self.assertIn("non-commercial", row)
+        probe = read("pipeline/live-data-probe.mjs").splitlines()
+        spike = read("docs/spikes/05-live-data.md")
+        for name, label in (
+            ("Berkeley Earth", "indicators | Berkeley Earth"),
+            ("Open-Meteo", "local series | Open-Meteo"),
+        ):
+            with self.subTest(name):
+                lines = [line for line in listed if name in line]
+                self.assertEqual(len(lines), 1)
+                self.assertIn("Non-commercial", lines[0])
+                sources = [line for line in probe if f'name: "{name}' in line]
+                self.assertEqual(len(sources), 1)
+                self.assertIn("nonCommercial: true", sources[0])
+                self.assertIn("**Non-commercial**", table_row(spike, label))
 
     def test_hazard_sources_state_what_was_found_about_their_licence(self):
         section = read(self.RESEARCH).split("### 2.5 Hazards")[1].split("\n### ")[0]
@@ -251,9 +268,28 @@ class Sources(unittest.TestCase):
         self.assertEqual(len(ibtracs), 1)
         self.assertIn("no licence found", ibtracs[0])
 
+    def test_us_government_series_follow_the_owners_decision(self):
+        text = read(self.RESEARCH)
+        legend = next(line for line in text.splitlines() if line.startswith("- **[L]**"))
+        for name in ("NOAAGlobalTemp", "NASA GISTEMP", "NOAA greenhouse gas records"):
+            self.assertIn(name, legend)
+        for label in ("NASA GISTEMP v4", "NOAAGlobalTemp v6", "NOAA GML CO2/CH4"):
+            with self.subTest(label):
+                self.assertIn("may be committed (section 0)", table_row(text, label))
+        # The decision does not name this one, so nothing may say it is cleared.
+        self.assertNotIn("may be committed", table_row(text, "Ocean heat content"))
+        self.assertIn("Ocean heat content is a NOAA series too, but the decision does not name it", text)
+
+    def test_readme_says_that_ci_runs_this_file(self):
+        self.assertIn("validation/fair/test_provenance.py", read(".github/workflows/ci.yml"))
+        readme = read("validation/fair/README.md")
+        self.assertIn("CI runs them", readme)
+        self.assertNotIn("not part\nof the CI", readme)
+
     def test_current_primap_hist_is_marked_non_commercial(self):
         row = table_row(read(self.RESEARCH), "CEDS, EDGAR 2026, PRIMAP-hist")
         self.assertIn("BY-NC-SA 4.0", row)
+        self.assertIn("flagged non-commercial", row)
         self.assertIn("2.6.1", row)
 
 

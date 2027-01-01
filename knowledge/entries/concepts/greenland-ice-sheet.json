@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "greenland-ice-sheet",
+  "name": "Greenland Ice Sheet",
+  "aliases": [
+    "GrIS"
+  ],
+  "definition": "The ice sheet that covers most of Greenland. Studies of tipping points treat its collapse as a process that takes thousands of years once started.",
+  "described_in": [
+    "armstrong-mckay-2022-tipping",
+    "ipcc-ar6-wg1"
+  ]
+}
