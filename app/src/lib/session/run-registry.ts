@@ -6,6 +6,9 @@
 //   (:Run)-[:OF_SCENARIO]->(:ScenarioRef)     key shared with `knowledge`
 //   (:Run)-[:PRODUCED]->(:RunResult)          one per summary number
 //
+// A run can be pinned, to keep it at hand: `pinned_at`, `pin_label` and
+// `pin_state` on the `Run`.
+//
 // Every node has a unique `key`, so writing a record twice changes nothing.
 // A run that cannot be stored now, because another tab owns the workspace or
 // its worker is being replaced, waits in memory and is written when the store
@@ -47,6 +50,15 @@ export interface NewRun {
 	summary: RunSummary[];
 }
 
+/** Why a run is kept at hand, in the visitor's words, and what a page needs to open it again. */
+export interface Pin {
+	label: string;
+	/** ISO 8601, UTC. */
+	pinnedAt: string;
+	/** The page's own: stored as JSON, never read by the registry. */
+	state: unknown;
+}
+
 export interface RecordedRun extends NewRun {
 	id: string;
 	/** ISO 8601, UTC. */
@@ -55,6 +67,8 @@ export interface RecordedRun extends NewRun {
 	inputsHash: string;
 	/** False while the run waits for the workspace store. */
 	stored: boolean;
+	/** Null unless the run is pinned. */
+	pin: Pin | null;
 }
 
 export interface RunList {
@@ -101,10 +115,13 @@ MATCH (r:Run)-[:USED_MODEL]->(m:ModelVersion) ${where}
 OPTIONAL MATCH (r)-[:OF_SCENARIO]->(s:ScenarioRef)
 WITH r, m, s ORDER BY r.recorded_at DESC, r.key LIMIT $limit
 RETURN r.key AS id, r.recorded_at AS recordedAt, r.inputs_hash AS inputsHash, r.inputs AS inputs,
+  r.pinned_at AS pinnedAt, r.pin_label AS pinLabel, r.pin_state AS pinState,
   m.crate AS crate, m.version AS version, m.sha256 AS moduleSha256, s.key AS scenario, r.scenario_label AS scenarioLabel,
   [(r)-[:USED_PACK]->(p:PackVersion) | {name: p.name, sha256: p.sha256}] AS packs,
   [(r)-[:PRODUCED]->(v:RunResult) | {position: v.position, name: v.name, value: v.value, unit: v.unit}] AS summary
 ORDER BY recordedAt DESC, id`;
+
+const PIN = `MATCH (r:Run {key: $id}) SET r.pinned_at = $pinned_at, r.pin_label = $pin_label, r.pin_state = $pin_state`;
 
 export class RunRegistry {
 	private readonly waiting = new Map<string, RecordedRun>();
@@ -132,15 +149,15 @@ export class RunRegistry {
 	 * step of a slider.
 	 */
 	async record(run: NewRun): Promise<RecordedRun> {
-		const record: RecordedRun = { ...run, id: crypto.randomUUID(), recordedAt: new Date().toISOString(), inputsHash: await inputsHash(run), stored: false };
+		const record: RecordedRun = { ...run, id: crypto.randomUUID(), recordedAt: new Date().toISOString(), inputsHash: await inputsHash(run), stored: false, pin: null };
 		return this.store(record);
 	}
 
 	/** Recorded runs, newest first (at most `limit`, 50 by default). */
-	async list(filter: { limit?: number; scenario?: string; crate?: string; inputsHash?: string } = {}): Promise<RunList> {
-		const { limit = 50, scenario = null, crate = null, inputsHash: hash = null } = filter;
+	async list(filter: { limit?: number; scenario?: string; crate?: string; inputsHash?: string; pinned?: boolean } = {}): Promise<RunList> {
+		const { limit = 50, scenario = null, crate = null, inputsHash: hash = null, pinned = false } = filter;
 		const mine = [...this.waiting.values()].filter(
-			(r) => (!scenario || r.scenario?.id === scenario) && (!crate || r.model.crate === crate) && (!hash || r.inputsHash === hash)
+			(r) => (!scenario || r.scenario?.id === scenario) && (!crate || r.model.crate === crate) && (!hash || r.inputsHash === hash) && (!pinned || r.pin)
 		);
 		const merge = (stored: RecordedRun[]) => {
 			const known = new Set(stored.map((r) => r.id));
@@ -150,8 +167,9 @@ export class RunRegistry {
 		try {
 			await this.open();
 			const where = `WHERE ($scenario IS NULL OR EXISTS { (r)-[:OF_SCENARIO]->(:ScenarioRef {key: $scenario}) })
-				AND ($crate IS NULL OR m.crate = $crate) AND ($hash IS NULL OR r.inputs_hash = $hash)`;
-			const { rows } = await this.runtime.query(STORE, READ(where), { limit, scenario, crate, hash });
+				AND ($crate IS NULL OR m.crate = $crate) AND ($hash IS NULL OR r.inputs_hash = $hash)
+				AND ($pinned = false OR r.pinned_at IS NOT NULL)`;
+			const { rows } = await this.runtime.query(STORE, READ(where), { limit, scenario, crate, hash, pinned });
 			return { runs: merge(rows.map(fromRow)), available: true, reason: '' };
 		} catch (err) {
 			if (!canWait(err)) throw err;
@@ -168,6 +186,20 @@ export class RunRegistry {
 		return rows[0] ? fromRow(rows[0]) : null;
 	}
 
+	/** Pin a recorded run, or change its pin; null takes the pin off. The run itself stays. Rejects if the run is stored and the store cannot be written. */
+	async setPin(id: string, pin: { label: string; state?: unknown } | null): Promise<void> {
+		const next: Pin | null = pin && { label: pin.label, state: pin.state ?? null, pinnedAt: new Date().toISOString() };
+		const waiting = this.waiting.get(id);
+		if (waiting) {
+			// A new object: a write of the old one that is under way notices, and writes again.
+			this.waiting.set(id, { ...waiting, pin: next });
+		} else {
+			await this.open();
+			await this.runtime.execute(STORE, PIN, { id, ...pinParams(next) });
+		}
+		this.changed();
+	}
+
 	// ---- internals -----------------------------------------------------------
 
 	private async store(record: RecordedRun): Promise<RecordedRun> {
@@ -182,11 +214,14 @@ export class RunRegistry {
 				throw err;
 			}
 			const known = this.waiting.has(record.id);
-			this.waiting.set(record.id, record);
+			// Unless it was pinned meanwhile.
+			if (!known) this.waiting.set(record.id, record);
 			this.watch();
 			if (!known) this.changed();
 			return record;
 		}
+		const latest = this.waiting.get(record.id);
+		if (latest && latest !== record) return this.store(latest);
 		this.waiting.delete(record.id);
 		this.retryDelay = RETRY_FIRST;
 		this.changed();
@@ -248,10 +283,16 @@ export class RunRegistry {
 /** True if the store is out of reach for now, as opposed to refusing the statement. */
 const canWait = (err: unknown): boolean => err instanceof RuntimeError && err.kind !== 'engine' && err.kind !== 'read-only';
 
+const pinParams = (pin: Pin | null) => ({
+	pinned_at: pin?.pinnedAt ?? null,
+	pin_label: pin?.label ?? null,
+	pin_state: pin ? JSON.stringify(pin.state) : null
+});
+
 function toParams(r: RecordedRun): Params {
 	const { crate, version, sha256 } = r.model;
 	return {
-		run: { key: r.id, recorded_at: r.recordedAt, inputs_hash: r.inputsHash, inputs: canonicalJson(r.inputs), scenario_label: r.scenario?.label ?? null },
+		run: { key: r.id, recorded_at: r.recordedAt, inputs_hash: r.inputsHash, inputs: canonicalJson(r.inputs), scenario_label: r.scenario?.label ?? null, ...pinParams(r.pin) },
 		model: { key: `${crate}@${version}:${sha256}`, crate, version, sha256 },
 		scenarios: r.scenario ? [{ key: r.scenario.id, name: r.scenario.label }] : [],
 		packs: r.packs.map((p) => ({ key: `${p.name}:${p.sha256}`, name: p.name, sha256: p.sha256 })),
@@ -271,6 +312,7 @@ function fromRow(row: Record<string, unknown>): RecordedRun {
 		inputs: JSON.parse(text('inputs')) as object,
 		packs: row.packs as PackIdentity[],
 		summary: summary.map(({ name, value, unit }) => ({ name, value, unit })),
-		stored: true
+		stored: true,
+		pin: row.pinnedAt ? { label: text('pinLabel'), pinnedAt: text('pinnedAt'), state: JSON.parse(text('pinState')) as unknown } : null
 	};
 }
