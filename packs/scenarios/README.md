@@ -61,6 +61,11 @@ reconstruction, and two stratospheric aerosol records behind the volcanic
 series. None was found to forbid redistribution. The files that contain them
 have `"licence_status": "unresolved"` in the manifest.
 
+**Decided.** On 2027-01-01 the repository owner decided to keep these labels: CC
+BY-SA 4.0 on every file that holds share-alike values, as the conservative
+reading, and the files built on inputs with no named licence kept in the pack
+and marked unresolved.
+
 **The historical emissions are not the published inventories.** fair-calibrate
 multiplies every gas except CO2, CH4 and the short-lived species by a factor of
 its own, fitted so that the emissions reproduce the observed 2019
