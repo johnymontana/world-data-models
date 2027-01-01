@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "geoffroy-2013-two-layer",
+  "kind": "journal-article",
+  "title": "Transient Climate Response in a Two-Layer Energy-Balance Model. Part I: Analytical Solution and Parameter Calibration Using CMIP5 AOGCM Experiments",
+  "authors": [
+    "O. Geoffroy",
+    "D. Saint-Martin",
+    "D. J. L. Olivié",
+    "A. Voldoire",
+    "G. Bellon",
+    "S. Tytéca"
+  ],
+  "year": 2013,
+  "container": "Journal of Climate",
+  "doi": "10.1175/jcli-d-12-00195.1",
+  "peer_reviewed": "unknown",
+  "licence": "unknown",
+  "open_access": "unknown",
+  "as_of": "2027-01-01"
+}

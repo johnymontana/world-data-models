@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "type": "ScenarioSet",
+  "id": "ssp-rcp",
+  "name": "SSP-RCP framework (CMIP6 / AR6)",
+  "summary": "Scenarios named SSPx-y: a Shared Socio-economic Pathway and the approximate radiative forcing it reaches in 2100, in W m-2.",
+  "as_of": "2021",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}
