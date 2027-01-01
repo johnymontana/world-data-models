@@ -22,6 +22,7 @@ const { articleHtml, DOI, fakeHost, modelClaim } = await fixtures('intake/test/c
 const { anthropicStream, lists, openaiStream, stream } = await fixtures('intake/test/streams.mjs');
 
 // The slowest takes 1.5 to 4.2 s at a load average of 17 to 33 on 4 cores, and 7 to 24 s at 27 to 55.
+// Three runs on otherwise idle Linux (5 logical CPUs, 4-CPU quota), 586 to 691 ms at a one-minute load of 1.31 to 1.47.
 vi.setConfig({ testTimeout: 90_000, hookTimeout: 90_000 });
 beforeEach(reset);
 

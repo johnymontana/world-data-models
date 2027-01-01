@@ -362,18 +362,21 @@ sessions of their own then press less at the same load average. A longer limit
 is for a slow machine, never for a wrong answer: do not raise the global limit,
 loosen a comparison or add retries.
 
-**How a browser check waits.** For a state the page shows, never for a length of
-time: `locator.waitFor`, or `page.waitForFunction` on a title, a text or an
-attribute that only the awaited state has. What was already true before the
-action proves nothing. Clicking the link of the page already open is the trap:
+**How tests wait.** In both a unit test and a browser check, first wait for the
+state that proves the action has taken effect. Then wait a fixed time only to
+show that nothing more happens. For example, after a read fails, check that
+there is no second read. Timers can also pace input, sample a state partway
+through an interaction or stop a worker during a write. Those times define
+the action under test. Never use elapsed time as evidence that a result is ready.
+
+In a unit test, `vi.waitFor` gives up after 1 s unless given a `timeout`.
+In a browser check, use `locator.waitFor` or `page.waitForFunction` on a title,
+text or attribute that only the awaited state has. What was already true before
+the action proves nothing. Clicking the link of the page already open is the trap:
 SvelteKit still navigates, but waits for a frame first, and only then takes the
 focus away, with nothing on the page to tell when. Go to another page and wait
 for its title, which changes after the focus is dropped, before pressing a key
 that moves it. There are no retries here either.
-
-The same holds for a unit test that waits: for a state (`vi.waitFor`, which
-gives up after 1 s unless given a `timeout`), and only then a fixed time if it
-must show that nothing more happens.
 
 ## Measured
 

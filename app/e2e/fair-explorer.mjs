@@ -443,21 +443,35 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		expect(Math.abs((await value()) - (before - 1)) < 0.01, `${before} to ${await value()}`);
 		await page.keyboard.press('Delete');
 		expect((await value()) === before, 'Delete does not restore the scenario');
+		await settled();
+		await page.locator('[data-testid=headline][data-edited=false]').waitFor();
 		await handle.scrollIntoViewIfNeeded();
 		const box = await handle.locator('.dot').boundingBox();
 		const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
 		await page.mouse.move(x, y);
-		await page.mouse.down();
-		// The numbers must change before the drag ends.
 		const first = await text(page.getByTestId('p50'));
-		let during = first;
-		for (let i = 1; i <= 60; i += 1) {
-			await page.mouse.move(x, y + i);
-			await page.waitForTimeout(25);
-			during = await text(page.getByTestId('p50'));
+		await page.mouse.down();
+		try {
+			let responding = false;
+			for (let i = 1; i <= 60; i += 1) {
+				await page.mouse.move(x, y + i);
+				await page.waitForTimeout(25); // pace the input
+				const status = await page.getByTestId('run-status').getAttribute('data-status');
+				const shown = await text(page.getByTestId('p50'));
+				if (i < 60 && (status === 'running' || shown !== first)) responding = true;
+			}
+			expect(responding, 'no run started while the pointer was moving');
+			// #196 requires the median itself to change with the pointer
+			// still down, even if the last move precedes the model's answer.
+			await page.waitForFunction((old) => {
+				const value = document.querySelector('[data-testid=p50]')?.textContent?.replaceAll('−', '-').trim();
+				return value && Number.isFinite(Number(value)) && value !== old;
+			}, first);
+			const during = await text(page.getByTestId('p50'));
+			expect(during !== first, `the median stayed at ${first} °C during the drag`);
+		} finally {
+			await page.mouse.up();
 		}
-		expect(during !== first, `the median stayed at ${first} °C during the drag`);
-		await page.mouse.up();
 		await settled();
 		expect((await value()) < before - 5, `${before} to ${await value()}`);
 		const inputs = await page.evaluate(() => globalThis.__wdm.session.current.get().run.inputs.edits[0].values[2060 - 2027]);
@@ -659,9 +673,20 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const context = await newContext({ viewport: { width: 375, height: 800 } });
 		const phone = await open('fair', { context });
 		await settled(phone);
-		for (const id of ['warming', 'concentrations', 'forcing', 'sensitivity', 'compare']) {
+		const panel = phone.getByRole('tabpanel');
+		// The tab changes before the view's own data arrives. Sensitivity adds its aerosol chart last.
+		const views = [
+			['warming', panel.getByTestId('ar6-note'), 2],
+			['concentrations', panel.locator('[data-testid=concentrations][data-stale=false]'), 4],
+			['forcing', panel.locator('[data-testid=forcing][data-stale=false]'), 2],
+			['sensitivity', panel.getByRole('img', { name: /Warming against aerosol forcing/ }), 4],
+			['compare', panel.getByTestId('no-pins'), 0]
+		];
+		for (const [id, ready, charts] of views) {
 			await phone.getByTestId(`tab-${id}`).click();
-			await phone.waitForTimeout(1500);
+			await ready.waitFor({ timeout: 60_000 });
+			// PlotArea loads the chart library and measures the width before drawing.
+			for (let i = 0; i < charts; i++) await panel.locator('figure').nth(i).getByRole('img').waitFor();
 			const over = await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 			expect(over <= 0, `${id}: ${over} px wider than the screen`);
 		}
