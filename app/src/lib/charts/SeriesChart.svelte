@@ -28,7 +28,7 @@ cooling aerosols reads correctly.
 		title: string;
 		/** Names the vertical axis. */
 		unit: string;
-		/** Numbers (years) for lines and areas; categories for bars. */
+		/** Numbers (years) for lines and areas; categories for bars, drawn in this order. */
 		x: ArrayLike<number | string>;
 		/** At most eight, each with one value per `x`. Order is stacking order and colour order. */
 		series: CategorySeries[];
@@ -65,7 +65,8 @@ cooling aerosols reads correctly.
 			// The gap between stacked parts is drawn in the surface colour.
 			const part = { x: 'x', y: 'value', z: 'series', fill: 'series', order, stroke: 'var(--surface)', strokeWidth: 1 };
 			return {
-				x: { label: null, ...(mode === 'stacked-bar' ? { type: 'band' as const, padding: 0.4 } : { tickFormat: (d: number) => String(d), ...(domain ? { domain } : {}) }) },
+				// Without a domain, Plot would sort the categories.
+				x: { label: null, ...(mode === 'stacked-bar' ? { type: 'band' as const, padding: 0.4, domain: tips.map((t) => t.x) } : { tickFormat: (d: number) => String(d), ...(domain ? { domain } : {}) }) },
 				y: { label: unit, grid: true, nice: true },
 				color: { domain: order, range: colours },
 				marks: [

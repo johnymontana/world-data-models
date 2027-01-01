@@ -78,20 +78,78 @@ export function plumeRows(x: ArrayLike<number>, median: ArrayLike<number>, bands
 	return rows;
 }
 
-export function plumeTable(rows: readonly PlumeRow[], bands: readonly Band[], xLabel: string, medianLabel: string, format: (value: number) => string): TableData {
+/** A reference series within the domain, as points by x. */
+export interface ReferencePoints {
+	label: string;
+	colour?: string;
+	points: { x: number; y: number }[];
+}
+
+export function referencePoints(series: readonly ReferenceSeries[], domain?: Domain): ReferencePoints[] {
+	return series.map(({ label, colour, x, y }) => {
+		sameLength(label, x.length, y);
+		const points = Array.from({ length: x.length }, (_, i) => ({ x: x[i]!, y: y[i]! }));
+		return { label, colour, points: domain ? points.filter((p) => p.x >= domain[0] && p.x <= domain[1]) : points };
+	});
+}
+
+/** The plume and the reference series at one x. Either may have no value there. */
+export interface PlumeReadout {
+	x: number;
+	plume: PlumeRow | undefined;
+	/** One per reference series. */
+	references: (number | undefined)[];
+}
+
+/** One readout for every x that the plume or a reference series has, in order of x. */
+export function plumeReadouts(rows: readonly PlumeRow[], references: readonly ReferencePoints[]): PlumeReadout[] {
+	const plume = new Map(rows.map((r) => [r.x, r]));
+	const values = references.map((s) => new Map(s.points.map((p) => [p.x, p.y])));
+	const at = new Set([...plume.keys(), ...values.flatMap((v) => [...v.keys()])]);
+	return [...at].sort((a, b) => a - b).map((x) => ({ x, plume: plume.get(x), references: values.map((v) => v.get(x)) }));
+}
+
+export function plumeTable(
+	rows: readonly PlumeRow[],
+	bands: readonly Band[],
+	references: readonly ReferencePoints[],
+	xLabel: string,
+	medianLabel: string,
+	format: (value: number) => string
+): TableData {
 	return {
-		columns: [xLabel, medianLabel, ...bands.map((b) => b.label)],
-		rows: rows.map((r) => [r.x, format(r.median), ...r.bands.map((b) => `${format(b.low)} to ${format(b.high)}`)])
+		columns: [xLabel, medianLabel, ...bands.map((b) => b.label), ...references.map((s) => s.label)],
+		rows: plumeReadouts(rows, references).map(({ x, plume, references: values }) => [
+			x,
+			format(plume?.median ?? NaN),
+			...bands.map((_, i) => (plume ? `${format(plume.bands[i]!.low)} to ${format(plume.bands[i]!.high)}` : format(NaN))),
+			...values.map((v) => format(v ?? NaN))
+		])
 	};
 }
 
-/** What the chart shows, in a sentence: the accessible description when the page gives none. */
-export function describePlume(rows: readonly PlumeRow[], bands: readonly Band[], unit: string, format: (value: number) => string): string {
+/** What the chart shows, in a few sentences: the accessible description when the page gives none. */
+export function describePlume(
+	rows: readonly PlumeRow[],
+	bands: readonly Band[],
+	references: readonly ReferencePoints[],
+	unit: string,
+	format: (value: number) => string
+): string {
+	const sentences: string[] = [];
 	const first = rows[0];
 	const last = rows.at(-1);
-	if (!first || !last) return 'No data.';
-	const ranges = bands.map((b, i) => `${b.label} range ${format(last.bands[i]!.low)} to ${format(last.bands[i]!.high)} ${unit}`);
-	return `The median goes from ${format(first.median)} ${unit} in ${first.x} to ${format(last.median)} ${unit} in ${last.x}${ranges.length > 0 ? `, ${ranges.join(', ')}` : ''}.`;
+	if (first && last) {
+		const ranges = bands.map((b, i) => `${b.label} range ${format(last.bands[i]!.low)} to ${format(last.bands[i]!.high)} ${unit}`);
+		sentences.push(`The median goes from ${format(first.median)} ${unit} in ${first.x} to ${format(last.median)} ${unit} in ${last.x}${ranges.length > 0 ? `, ${ranges.join(', ')}` : ''}.`);
+	}
+	for (const { label, points } of references) {
+		const known = points.filter((p) => Number.isFinite(p.y));
+		const from = known[0];
+		const to = known.at(-1);
+		if (from && to) sentences.push(`For comparison, ${label}: ${format(from.y)} ${unit} in ${from.x} to ${format(to.y)} ${unit} in ${to.x}.`);
+	}
+	return sentences.join(' ') || 'No data.';
 }
 
 export interface SeriesRow {

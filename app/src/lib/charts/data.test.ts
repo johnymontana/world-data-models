@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { describePlume, fixed, plumeRows, plumeTable, seriesRows, seriesTable } from './data';
+import { describePlume, fixed, plumeRows, plumeTable, referencePoints, seriesRows, seriesTable } from './data';
 import { seriesColour } from './palette';
 
 const x = [2000, 2001, 2002];
@@ -11,17 +11,40 @@ test('plume rows keep to the domain, ends included', () => {
 		{ x: 2001, median: 2, bands: [{ low: 1, high: 3 }] },
 		{ x: 2002, median: 3, bands: [{ low: 2, high: 4 }] }
 	]);
-	expect(plumeTable(rows, [band], 'Year', 'Median', fixed(1))).toEqual({
+	expect(plumeTable(rows, [band], [], 'Year', 'Median', fixed(1))).toEqual({
 		columns: ['Year', 'Median', '5–95%'],
 		rows: [[2001, '2.0', '1.0 to 3.0'], [2002, '3.0', '2.0 to 4.0']]
 	});
-	expect(describePlume(rows, [band], '°C', fixed(1))).toBe('The median goes from 2.0 °C in 2001 to 3.0 °C in 2002, 5–95% range 2.0 to 4.0 °C.');
-	expect(describePlume([], [], '°C', fixed(1))).toBe('No data.');
+	expect(describePlume(rows, [band], [], '°C', fixed(1))).toBe('The median goes from 2.0 °C in 2001 to 3.0 °C in 2002, 5–95% range 2.0 to 4.0 °C.');
+	expect(describePlume([], [], [], '°C', fixed(1))).toBe('No data.');
+});
+
+test('reference series, on their own x, are in the table and the description', () => {
+	const rows = plumeRows(x, [1, 2, 3], [band], [2001, 2002]);
+	const references = referencePoints(
+		[
+			{ label: 'Observed', x: [2000, 2001, 2001.5], y: [9, 1.5, -0.5] },
+			{ label: 'Gappy', x: [2001, 2002], y: [NaN, 4] }
+		],
+		[2001, 2002]
+	);
+	expect(plumeTable(rows, [band], references, 'Year', 'Median', fixed(1))).toEqual({
+		columns: ['Year', 'Median', '5–95%', 'Observed', 'Gappy'],
+		rows: [
+			[2001, '2.0', '1.0 to 3.0', '1.5', '–'],
+			[2001.5, '–', '–', '−0.5', '–'],
+			[2002, '3.0', '2.0 to 4.0', '–', '4.0']
+		]
+	});
+	expect(describePlume(rows, [], references, '°C', fixed(1))).toBe(
+		'The median goes from 2.0 °C in 2001 to 3.0 °C in 2002. For comparison, Observed: 1.5 °C in 2001 to −0.5 °C in 2001.5. For comparison, Gappy: 4.0 °C in 2002 to 4.0 °C in 2002.'
+	);
 });
 
 test('misaligned arrays are refused', () => {
 	expect(() => plumeRows(x, [1, 2], [])).toThrow('the median has 2 values for 3');
 	expect(() => plumeRows(x, [1, 2, 3], [{ ...band, high: [1] }])).toThrow('5–95% (high)');
+	expect(() => referencePoints([{ label: 'Observed', x, y: [1] }])).toThrow('Observed has 1 values for 3');
 	expect(() => seriesRows(x, [{ label: 'a', values: [1] }])).toThrow('a has 1 values for 3');
 });
 

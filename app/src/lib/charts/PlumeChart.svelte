@@ -20,7 +20,7 @@ optionally series and assessed ranges to compare with.
 -->
 <script lang="ts">
 	import ChartFrame from './ChartFrame.svelte';
-	import { describePlume, fixed, plumeRows, plumeTable, type Band, type Domain, type LegendItem, type ReferenceRange, type ReferenceSeries } from './data';
+	import { describePlume, fixed, plumeReadouts, plumeRows, plumeTable, referencePoints, type Band, type Domain, type LegendItem, type PlumeReadout, type ReferenceRange, type ReferenceSeries } from './data';
 	import { REFERENCE, seriesColour } from './palette';
 	import PlotArea from './PlotArea.svelte';
 
@@ -33,6 +33,7 @@ optionally series and assessed ranges to compare with.
 		median: ArrayLike<number>;
 		/** At most two, the wider first. */
 		bands?: Band[];
+		/** Each with its own x. They are in the table, the description and the readout too. */
 		series?: ReferenceSeries[];
 		ranges?: ReferenceRange[];
 		/** The part of `x` to show. Default: all. */
@@ -68,13 +69,8 @@ optionally series and assessed ranges to compare with.
 	const SEEN = [OPACITY[0]!, 1 - (1 - OPACITY[0]!) * (1 - OPACITY[1]!)];
 
 	const rows = $derived(plumeRows(x, median, bands.slice(0, 2), domain));
-	const text = $derived(description ?? describePlume(rows, bands, unit, format));
-	const references = $derived(
-		series.map((s) => ({
-			...s,
-			points: Array.from({ length: s.x.length }, (_, i) => ({ x: s.x[i]!, y: s.y[i]! })).filter((p) => !domain || (p.x >= domain[0] && p.x <= domain[1]))
-		}))
-	);
+	const references = $derived(referencePoints(series, domain));
+	const text = $derived(description ?? describePlume(rows, bands.slice(0, 2), references, unit, format));
 	const rangeLabel = (r: ReferenceRange) =>
 		`${r.label}, ${r.from}–${r.to}: ${r.mid === undefined ? '' : `${format(r.mid)} `}(${format(r.low)} to ${format(r.high)})`;
 	const legend = $derived<LegendItem[]>([
@@ -83,11 +79,20 @@ optionally series and assessed ranges to compare with.
 		...series.map((s): LegendItem => ({ label: s.label, colour: s.colour ?? REFERENCE, mark: s.colour ? 'line' : 'dashed' })),
 		...ranges.map((r): LegendItem => ({ label: rangeLabel(r), colour: REFERENCE, mark: 'outline' }))
 	]);
-	const tip = (r: (typeof rows)[number]) =>
-		[`${r.x}`, `${medianLabel}: ${format(r.median)}`, ...r.bands.map((b, i) => `${bands[i]!.label}: ${format(b.low)} to ${format(b.high)}`)].join('\n');
+	/** One readout per x that has a value, at the median or else at the first reference series there. */
+	const tip = ({ x: at, plume, references: values }: PlumeReadout) => ({
+		x: at,
+		y: [plume?.median, ...values].find((v) => v !== undefined && Number.isFinite(v)),
+		title: [
+			`${at}`,
+			...(plume ? [`${medianLabel}: ${format(plume.median)}`, ...plume.bands.map((b, i) => `${bands[i]!.label}: ${format(b.low)} to ${format(b.high)}`)] : []),
+			...values.flatMap((v, i) => (v === undefined ? [] : [`${references[i]!.label}: ${format(v)}`]))
+		].join('\n')
+	});
+	const tips = $derived(plumeReadouts(rows, references).map(tip).filter((t) => t.y !== undefined));
 </script>
 
-<ChartFrame {title} {legend} description={text} table={() => plumeTable(rows, bands.slice(0, 2), xLabel, medianLabel, format)}>
+<ChartFrame {title} {legend} description={text} table={() => plumeTable(rows, bands.slice(0, 2), references, xLabel, medianLabel, format)}>
 	<PlotArea
 		label="{title}. {text}"
 		{height}
@@ -104,8 +109,8 @@ optionally series and assessed ranges to compare with.
 				]),
 				...references.map((s) => Plot.lineY(s.points, { x: 'x', y: 'y', stroke: s.colour ?? REFERENCE, strokeWidth: 2, strokeDasharray: s.colour ? undefined : '5 4' })),
 				Plot.lineY(rows, { x: 'x', y: 'median', stroke: colour, strokeWidth: 2 }),
-				Plot.ruleX(rows, Plot.pointerX({ x: 'x', stroke: 'var(--border-control)' })),
-				Plot.tip(rows, Plot.pointerX({ x: 'x', y: 'median', title: tip }))
+				Plot.ruleX(tips, Plot.pointerX({ x: 'x', stroke: 'var(--border-control)' })),
+				Plot.tip(tips, Plot.pointerX({ x: 'x', y: 'y', title: 'title' }))
 			]
 		})}
 	/>

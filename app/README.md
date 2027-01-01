@@ -64,7 +64,8 @@ src/lib/shell/       page metadata for the navigation
 src/lib/styles/      the one global stylesheet, with the design tokens
 src/lib/globe/       the field on the globe: Zarr pack reader, grid lookup, colour ramp, map layer
 src/routes/          one directory per page, each with a page.meta.ts; Stores is at the root
-e2e/                 browser checks, one file per feature; lib/ has the shared harness
+e2e/                 browser checks, one file per feature; lib/ has the shared harness,
+                     fixtures/ what a check bundles for itself
 scripts/             asset builds and the e2e runner
 static/packs/        seed packs (placeholder samples), built from seed/
 static/packs/patterns/  one real gridded field as Zarr, built by ../pipeline/build_pattern_pack.py

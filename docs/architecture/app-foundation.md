@@ -113,8 +113,10 @@ read back.
 
 - If another tab owns the workspace, `record` resolves with `stored: false` and
   the run is written when this tab gets the store; it is lost if the tab closes
-  first. `list` then has `available: false` and a `reason`. `revision` is a
-  store that changes when it is worth listing again.
+  first. If the store is there but the write fails, it is retried after 1 s,
+  then at doubling intervals up to a minute. While another tab owns the store,
+  `list` has `available: false` and a `reason`. `revision` is a store that
+  changes when it is worth listing again.
 - `inputsHash` covers model, scenario, inputs and packs: equal hashes mean
   equal numbers.
 - Graph: `(:Run)-[:USED_MODEL]->(:ModelVersion)`, `-[:USED_PACK]->(:PackVersion)`,
@@ -155,8 +157,10 @@ also reads live in `../packs/` and are served at `asset('model-packs/<pack>/…'
 `PlumeChart` (median, up to two bands, reference series and assessed ranges)
 and `SeriesChart` (lines, stacked areas, stacked bars). Each has an example at
 the top of its file. Both bring a legend, a text description, a readout under
-the pointer and a data table. Give a thing the same `colour` in every chart
-(`seriesColour(n)`), and use `REFERENCE` for assessed or observed values.
+the pointer and a data table; reference series, each on its own x, are in all
+of them. Stacked bars keep the order of `x`. Give a thing the same `colour` in
+every chart (`seriesColour(n)`), and use `REFERENCE` for assessed or observed
+values.
 For dense daily or hourly series use uPlot in your own directory, with the same
 tokens, a description and a table.
 
@@ -168,6 +172,7 @@ tokens, a description and a table.
   `{ check, expect, open, newContext, … }`; see `scripts/e2e.mjs`. The runner
   also fails a file if a page throws or a request leaves the origin. Assert
   numbers against the model or the pack, not against the page's own code.
+- `e2e/charts.mjs` mounts the shared charts with made-up numbers, without a page.
 
 ## Measured
 
