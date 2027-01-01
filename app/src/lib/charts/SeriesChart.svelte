@@ -1,0 +1,84 @@
+<!--
+@component
+Several named series over years or categories: lines, or parts stacked to a
+total. In a stack, negative values go below zero, so a forcing breakdown with
+cooling aerosols reads correctly.
+
+```svelte
+<SeriesChart
+	title="Effective radiative forcing by cause"
+	unit="W m⁻²"
+	mode="stacked-area"
+	x={run.years}
+	series={[
+		{ label: 'CO₂', values: bandAt(run, 'speciesForcing:CO2', 50) },
+		{ label: 'Aerosols', values: bandAt(run, 'speciesForcing:Aerosol-radiation interactions+Aerosol-cloud interactions', 50) }
+	]}
+	domain={[1850, 2100]}
+/>
+```
+-->
+<script lang="ts">
+	import ChartFrame from './ChartFrame.svelte';
+	import { fixed, seriesRows, seriesTable, type CategorySeries, type Domain, type LegendItem } from './data';
+	import { seriesColour } from './palette';
+	import PlotArea from './PlotArea.svelte';
+
+	interface Props {
+		title: string;
+		/** Names the vertical axis. */
+		unit: string;
+		/** Numbers (years) for lines and areas; categories for bars, drawn in this order. */
+		x: ArrayLike<number | string>;
+		/** At most eight, each with one value per `x`. Order is stacking order and colour order. */
+		series: CategorySeries[];
+		mode?: 'line' | 'stacked-area' | 'stacked-bar';
+		/** The part of a numeric `x` to show. Default: all. */
+		domain?: Domain;
+		xLabel?: string;
+		height?: number;
+		format?: (value: number) => string;
+		/** What the chart shows, in a sentence. Default: names the series and says where the table is. */
+		description?: string;
+	}
+	let { title, unit, x, series, mode = 'line', domain, xLabel = 'Year', height = 360, format = fixed(2), description }: Props = $props();
+
+	const colours = $derived(series.map((s, i) => s.colour ?? seriesColour(i + 1)));
+	const rows = $derived(seriesRows(x, series, domain));
+	const text = $derived(description ?? `${series.map((s) => s.label).join(', ')}, in ${unit}. The values are in the data table.`);
+	const legend = $derived(series.map((s, i): LegendItem => ({ label: s.label, colour: colours[i]!, mark: mode === 'line' ? 'line' : 'area' })));
+	/** One readout per x, listing every series. */
+	const tips = $derived(
+		seriesTable(rows, series, xLabel, format).rows.map(([at, ...values]) => ({
+			x: at!,
+			title: [`${at}`, ...series.map((s, i) => `${s.label}: ${values[i]}`)].join('\n')
+		}))
+	);
+</script>
+
+<ChartFrame {title} {legend} description={text} table={() => seriesTable(rows, series, xLabel, format)}>
+	<PlotArea
+		label="{title}. {text}"
+		{height}
+		options={(Plot) => {
+			const order = series.map((s) => s.label);
+			// The gap between stacked parts is drawn in the surface colour.
+			const part = { x: 'x', y: 'value', z: 'series', fill: 'series', order, stroke: 'var(--surface)', strokeWidth: 1 };
+			return {
+				// Without a domain, Plot would sort the categories.
+				x: { label: null, ...(mode === 'stacked-bar' ? { type: 'band' as const, padding: 0.4, domain: tips.map((t) => t.x) } : { tickFormat: (d: number) => String(d), ...(domain ? { domain } : {}) }) },
+				y: { label: unit, grid: true, nice: true },
+				color: { domain: order, range: colours },
+				marks: [
+					Plot.gridY({ stroke: 'var(--chart-grid)', strokeOpacity: 1 }),
+					...(mode === 'line' ? [Plot.lineY(rows, { x: 'x', y: 'value', stroke: 'series', strokeWidth: 2 })] : []),
+					...(mode === 'stacked-area' ? [Plot.areaY(rows, part)] : []),
+					...(mode === 'stacked-bar' ? [Plot.barY(rows, part)] : []),
+					Plot.ruleY([0], { stroke: 'var(--border-control)' }),
+					Plot.ruleX(tips, Plot.pointerX({ x: 'x', stroke: 'var(--border-control)' })),
+					Plot.tip(tips, Plot.pointerX({ x: 'x', title: 'title', frameAnchor: 'top' }))
+				]
+			};
+		}}
+	/>
+</ChartFrame>

@@ -1,0 +1,192 @@
+# App foundation: the contracts feature branches follow
+
+Status: in place, 2027-01-01. This is what a page can rely on and what it must
+leave alone. Paths are relative to `app/`. Import by relative path, without an
+extension (`../../lib/charts` from `src/routes/<page>/+page.svelte`).
+
+## What a feature may edit
+
+| Freely | Its own new files | Only in a pull request of its own |
+| --- | --- | --- |
+| `src/routes/<page>/`, `src/lib/<feature>/` | `e2e/<feature>.mjs`, `static/packs/<pack>/` or `../packs/<pack>/`, `../crates/wdm-<model>/`, `src/lib/models/<model>/` | everything else listed in this document |
+
+Three shared files will still be touched, in one place each: a new crate adds
+itself to `members` in `../Cargo.toml` (and `Cargo.lock`), and a feature adds
+its lines to `README.md`. Merge main if they conflict. If a shared module
+lacks something, prefer a wrapper in your own directory and say so in the pull
+request.
+
+`package.json` already holds Observable Plot, uPlot and Vitest. Do not add a
+dependency without saying why in the pull request.
+
+## Pages
+
+`src/routes/<page>/page.meta.ts`, beside `+page.svelte`, is the whole
+registration. The layout builds the navigation, `<title>` and meta description
+from it, so a page sets no `<title>`.
+
+```ts
+import type { PageMeta } from '../../lib/shell/pages';
+export const meta: PageMeta = { title: 'Budget', order: 30, description: 'One sentence.' };
+```
+
+Order in use: FaIR 10, Globe 20, Stores 90. Each page has one `<main>` and one
+`<h1>`. Pages are never rendered on a server (`ssr = false`), and stay within
+one document, so module state outlives a page: undo what you subscribe to.
+
+## Styles
+
+`src/lib/styles/app.css` is the only global stylesheet. It styles plain
+elements and the classes `controls`, `field`, `hint`, `status`, `error`,
+`badge`, `num`, `scroll`, `primary` (button) and `visually-hidden`. Take every
+colour, gap and font size from its custom properties; never write a hex colour
+or a `:global` rule in a page. Do not remove focus outlines.
+
+## FaIR: `src/lib/models/fair`
+
+```ts
+import { bandAt, fairService, isAbort, periodSummary, valueAt, type FairRequest, type FairRun } from '../../lib/models/fair';
+
+const run = await fairService().run(
+	{
+		scenario: 'ssp245',
+		edits: [{ kind: 'scale', species: 'CO2 FFI', from: 2030, to: 2299, factor: 0.5 }],
+		outputs: ['warming', 'forcing', 'speciesForcing:CH4+N2O', 'concentration:CO2']
+	},
+	{ supersede: 'my-page' }
+);
+bandAt(run, 'warming', 50);                    // Float64Array aligned with run.years
+valueAt(run, 'warming', 2050, 95);             // one number
+periodSummary(run, 'warming', 2081, 2100)(50); // median of the members' period means
+```
+
+- One worker serves the app. `info()` gives scenarios, species, units and
+  ensemble size; `emissions()` gives the series behind a path, edits applied.
+  All types and defaults are documented in `fair/types.ts`.
+- **Edits** are `scale` (a factor over a range of years) or `replace` (one
+  value per year). Edit `CO2 FFI` and `CO2 AFOLU`; `CO2` is their sum. Years
+  run from 1750 to 2299. The calibration was constrained with the unedited
+  history, so an edit before 2022 leaves what it was calibrated for.
+- **Time.** Values are at the *start* of each year in `run.years`. A period
+  mean weights its first and last point by half, as fair-calibrate does.
+- **Percentiles** are taken across members, separately for each year and
+  output. Medians of parts do not add up to the median of the whole; to show a
+  group, ask for the sum (`speciesForcing:A+B`), which is added per member.
+- **Superseding.** With the same `supersede` key the latest run wins, and the
+  older promise rejects with an abort; test for it with `isAbort(err)` and show
+  nothing. Runs with different keys, or none, share the worker in slices of 64
+  members: compare scenarios with one key each.
+- `memberSeries` returns every member (3.7 MB per output for the full
+  ensemble). `run.ecs` and `run.tcr` are always there, in member order.
+- Pass plain objects. A Svelte `$state` proxy cannot be sent to a worker; use
+  `$state.raw` or `$state.snapshot`.
+
+## Session: `src/lib/session`
+
+```ts
+import { describeFairRun, runRegistry, session } from '../../lib/session';
+```
+
+`session().current` is a store holding `{ path, status, run, error }`, readable
+as `$current`. It is the one place that says which scenario is on screen.
+
+- **Writing** (the explorer): `await session().select(path, options)` makes
+  `path` current and runs it. The latest call wins. It resolves to null if the
+  run was overtaken or failed.
+- **Reading** (the map and others): subscribe to `current`, and call
+  `session().ensureRun()` once so there is a run when the page is opened first.
+  Do not call `select` from a page that only reads.
+- `run` always has `warming` relative to 1850–1900, unless the writer chose
+  another baseline: check `run.inputs.baseline`. Other outputs are there only
+  if the writer asked for them.
+- While `status` is `running` or `failed`, `run` is the *previous* path's
+  result. Label numbers with `run.scenario` and `run.inputs`, never `path`.
+- Runs that are not the current scenario (comparisons, sensitivity views) go to
+  `fairService()` directly.
+
+### Run registry
+
+`await runRegistry().record(describeFairRun(run))` writes a run into the
+`workspace` store; for another model, pass a `NewRun` yourself. Record when the
+user has settled, not on each step of a slider. `list(filter)` and `get(id)`
+read back.
+
+- If another tab owns the workspace, `record` resolves with `stored: false` and
+  the run is written when this tab gets the store; it is lost if the tab closes
+  first. If the store is there but the write fails, it is retried after 1 s,
+  then at doubling intervals up to a minute. While another tab owns the store,
+  `list` has `available: false` and a `reason`. `revision` is a store that
+  changes when it is worth listing again.
+- `inputsHash` covers model, scenario, inputs and packs: equal hashes mean
+  equal numbers.
+- Graph: `(:Run)-[:USED_MODEL]->(:ModelVersion)`, `-[:USED_PACK]->(:PackVersion)`,
+  `-[:OF_SCENARIO]->(:ScenarioRef)`, `-[:PRODUCED]->(:RunResult)`. Every node
+  has a unique `key`; `ScenarioRef.key` equals `Scenario.key` in `knowledge`.
+  All Cypher for these labels stays in `session/run-registry.ts`.
+
+## Stores: `src/lib/runtime/shared`
+
+`sharedConstellation()` is the app's only coordinator. Never construct a
+`Constellation` in a page: a second one finds `workspace` locked by the first.
+`await openStore('knowledge' | 'atlas' | 'workspace')` opens a store once per
+tab; check `status` on the result. Opening the first store loads the 17 MB
+engine, so open only what the page needs.
+
+## Packs: `src/lib/packs/verified`
+
+`VerifiedPack.open(manifestUrl)` then `.text(path)` or `.bytes(path)`. Every
+read is checked against the manifest's SHA-256; do not fetch pack files any
+other way. Packs the app alone uses live in `static/packs/`. Packs a Rust crate
+also reads live in `../packs/` and are served at `asset('model-packs/<pack>/…')`.
+
+## Models: a new crate
+
+1. `crates/wdm-<model>/` with `crate-type = ["cdylib", "rlib"]`, a C interface,
+   and `js/wdm-<model>.mjs` with `js/wdm-<model>.d.mts` (not `.d.ts`:
+   TypeScript would not find it). Add it to the workspace members.
+2. `npm run wasm` finds it. `modelModule('wdm-<model>')` from
+   `src/lib/models/wasm` gives its URL, version and checksum.
+3. Put the page side in `src/lib/models/<model>/`. Import the wrapper from
+   `../../../../../crates/…`, never copy it. Fetch the module with
+   `fetchVerified(url, sha256)`. Work over about 20 ms belongs in a worker;
+   `models/fair/` is the pattern.
+4. Ensemble statistics are in `src/lib/models/percentiles`.
+
+## Charts: `src/lib/charts`
+
+`PlumeChart` (median, up to two bands, reference series and assessed ranges)
+and `SeriesChart` (lines, stacked areas, stacked bars). Each has an example at
+the top of its file. Both bring a legend, a text description, a readout under
+the pointer and a data table; reference series, each on its own x, are in all
+of them. Stacked bars keep the order of `x`. Give a thing the same `colour` in
+every chart (`seriesColour(n)`), and use `REFERENCE` for assessed or observed
+values.
+For dense daily or hourly series use uPlot in your own directory, with the same
+tokens, a description and a table.
+
+## Tests
+
+- `src/**/*.test.ts`: `npm test` (Vitest, Node, no DOM). The FaIR tests use
+  the real module and the golden files.
+- `e2e/<feature>.mjs`: `npm run e2e -- <feature>`. The default export gets
+  `{ check, expect, open, newContext, … }`; see `scripts/e2e.mjs`. The runner
+  also fails a file if a page throws or a request leaves the origin. Assert
+  numbers against the model or the pack, not against the page's own code.
+- `e2e/charts.mjs` mounts the shared charts with made-up numbers, without a page.
+
+## Measured
+
+Chromium 159 headless, Linux x64, 4 virtual cores (Xeon, 2.1 GHz) shared with
+other work, SSP2-4.5, all 841 members, 551 points, median of 20 runs in the
+worker:
+
+| Request | Round trip | of which model | of which percentiles |
+| --- | --- | --- | --- |
+| `warming` (default) | 309 ms (243 to 485) | 270 ms | 35 ms |
+| the same with an edit | 349 ms | 307 ms | 34 ms |
+| warming, forcing, imbalance, ocean heat | 468 ms | 326 ms | 132 ms |
+| warming, five forcing groups, CO2 concentration | 648 ms | 407 ms | 221 ms |
+
+A run that supersedes another 100 ms after it started took 315 ms, the same as
+on an idle worker. From navigation to the first numbers on `/fair`, with an
+empty cache and a local server: 961 ms (one load).

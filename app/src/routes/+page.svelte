@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { asset } from '$app/paths';
-	import { Constellation, defaultStores, type ConstellationState, type QueryResult } from '../lib/runtime';
-	import { engineWasmUrl, spawnStoreHost } from '../lib/runtime/spawn';
+	import { defaultStores, type Constellation, type ConstellationState, type QueryResult } from '../lib/runtime';
+	import { MEMORY_BUDGET, openStore, sharedConstellation, type StandingStore } from '../lib/runtime/shared';
 
 	const MIB = 1024 * 1024;
-	const MEMORY_BUDGET = 1024 * MIB;
 
 	// The rows the "copy" button moves: scenarios from the reference graph become
 	// lightweight references in the user's workspace, joined only by `key`.
@@ -36,27 +35,19 @@
 		// `?knowledge=bundle` opens the knowledge store from the prebuilt .rl file
 		// instead of seeding it from its pack: the two routes Spike 4 compares.
 		const bundled = new URLSearchParams(location.search).get('knowledge') === 'bundle';
-		let runtime: Constellation | undefined;
-		let stop = () => {};
+		const runtime = sharedConstellation();
+		constellation = runtime;
+		// A handle for the browser console and for the spike harness.
+		((globalThis as { __wdm?: Record<string, unknown> }).__wdm ??= {}).constellation = runtime;
+		const stop = runtime.subscribe((state) => (view = state));
 		void (async () => {
 			const bundle = bundled ? await knowledgeBundle() : undefined;
-			runtime = new Constellation({
-				spawn: spawnStoreHost,
-				wasmUrl: engineWasmUrl,
-				stores: defaultStores((pack) => asset(`packs/${pack}/manifest.json`), bundle),
-				memoryBudgetBytes: MEMORY_BUDGET
-			});
-			constellation = runtime;
-			// A handle for the browser console and for the spike harness.
-			(globalThis as { __wdm?: unknown }).__wdm = { constellation: runtime };
-			stop = runtime.subscribe((state) => (view = state));
-			await runtime.boot();
+			const specs = defaultStores((pack) => asset(`packs/${pack}/manifest.json`), bundle);
+			await Promise.all(specs.map((spec) => openStore(spec.name as StandingStore, spec)));
 			booted = true;
 		})();
-		return () => {
-			stop();
-			runtime?.dispose();
-		};
+		// The stores stay open for the other pages.
+		return stop;
 	});
 
 	/** The bundle's URL and the checksum its build report states. */
@@ -128,10 +119,6 @@
 	const cell = (value: unknown) => (typeof value === 'string' ? value : JSON.stringify(value, (_k, v) => (typeof v === 'bigint' ? v.toString() : v)));
 	const time = (at: number) => new Date(at).toLocaleTimeString('en-GB');
 </script>
-
-<svelte:head>
-	<title>Stores · World data models</title>
-</svelte:head>
 
 <main>
 	<header>
@@ -226,7 +213,7 @@
 
 	<section aria-labelledby="actions-heading">
 		<h2 id="actions-heading">Try it</h2>
-		<div class="actions">
+		<div class="controls">
 			<button type="button" onclick={copyRows} disabled={!booted || busy !== ''} data-testid="copy">
 				Copy sample rows knowledge → workspace
 			</button>
@@ -235,9 +222,9 @@
 			</button>
 			<button type="button" onclick={refresh} disabled={!booted || busy !== ''}>Refresh counts</button>
 		</div>
-		<fieldset>
+		<fieldset class="controls">
 			<legend>Kill and restart a worker</legend>
-			<label>
+			<label class="field">
 				Worker
 				<select bind:value={victim} data-testid="victim">
 					{#each view.workers as worker (worker.id)}
@@ -245,7 +232,7 @@
 					{/each}
 				</select>
 			</label>
-			<label>
+			<label class="field">
 				How
 				<select bind:value={failure} data-testid="failure">
 					<option value="crash">uncaught error</option>
@@ -261,8 +248,8 @@
 	<section aria-labelledby="console-heading">
 		<h2 id="console-heading">Cypher console</h2>
 		<p class="hint">Read-only: the engine refuses a statement that would write.</p>
-		<form onsubmit={runQuery}>
-			<label>
+		<form class="controls" onsubmit={runQuery}>
+			<label class="field">
 				Store
 				<select bind:value={consoleStore} data-testid="console-store">
 					{#each view.stores as store (store.name)}
@@ -270,7 +257,7 @@
 					{/each}
 				</select>
 			</label>
-			<label class="wide">
+			<label class="field wide">
 				Query
 				<textarea bind:value={cypher} rows="3" spellcheck="false" data-testid="cypher"></textarea>
 			</label>
@@ -315,111 +302,31 @@
 </main>
 
 <style>
-	:global(html) {
-		color-scheme: light dark;
-		font-family: system-ui, sans-serif;
-		line-height: 1.5;
-	}
-	:global(body) {
-		margin: 0;
-	}
-	main {
-		max-width: 70rem;
-		margin: 0 auto;
-		padding: 1.5rem 1rem 4rem;
-	}
-	h1 {
-		margin: 0 0 0.25rem;
-	}
-	h2 {
-		margin: 2rem 0 0.5rem;
-		font-size: 1.15rem;
-	}
-	.scroll {
-		overflow-x: auto;
-	}
-	table {
-		border-collapse: collapse;
-		width: 100%;
-		font-size: 0.925rem;
-	}
-	th,
-	td {
-		text-align: left;
-		padding: 0.4rem 0.6rem;
-		border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-		vertical-align: top;
-	}
-	.num {
-		text-align: right;
-		font-variant-numeric: tabular-nums;
-	}
-	.hint,
-	.detail {
-		color: color-mix(in srgb, currentColor 70%, transparent);
-		font-size: 0.9rem;
-	}
 	.detail {
 		display: block;
+		color: var(--text-muted);
+		font-size: var(--text-sm);
 	}
-	.badge {
-		display: inline-block;
-		padding: 0 0.5rem;
-		border-radius: 1rem;
-		border: 1px solid currentColor;
-		font-size: 0.8rem;
-		white-space: nowrap;
-	}
-	/* Status is always spelled out in text; colour only reinforces it. */
 	.badge.ready {
-		color: light-dark(#1a6b3a, #7ad79b);
+		color: var(--good);
 	}
 	.badge.failed,
 	.badge.lost,
-	.error,
 	.log .error {
-		color: light-dark(#a3231b, #ff9a91);
+		color: var(--critical);
 	}
 	.badge.owned-elsewhere,
 	.badge.restarting,
 	.log .warn {
-		color: light-dark(#8a5a00, #f0c060);
-	}
-	.actions,
-	fieldset,
-	form {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem;
-		align-items: end;
+		color: var(--warning);
 	}
 	fieldset {
-		margin-top: 1rem;
-		border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
-		border-radius: 0.4rem;
+		margin-top: var(--space-4);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
 	}
-	label {
-		display: grid;
-		gap: 0.2rem;
-		font-size: 0.9rem;
-	}
-	label.wide {
+	.wide {
 		flex: 1 1 28rem;
-	}
-	button,
-	select,
-	textarea {
-		font: inherit;
-		padding: 0.35rem 0.7rem;
-	}
-	textarea {
-		font-family: ui-monospace, monospace;
-		font-size: 0.875rem;
-		width: 100%;
-		box-sizing: border-box;
-	}
-	.status {
-		min-height: 1.5rem;
 	}
 	meter {
 		width: 8rem;
@@ -431,10 +338,10 @@
 		margin: 0;
 		max-height: 16rem;
 		overflow-y: auto;
-		font-size: 0.875rem;
+		font-size: var(--text-sm);
 	}
 	.log time {
 		font-variant-numeric: tabular-nums;
-		color: color-mix(in srgb, currentColor 60%, transparent);
+		color: var(--text-muted);
 	}
 </style>
