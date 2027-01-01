@@ -31,7 +31,7 @@ The re-runnable CORS probe is `pipeline/cors-probe.sh` in this repo.
 | Source | What / format | Licence | Browser access |
 |---|---|---|---|
 | HadCRUT5 | Current version is 5.2.0.0 [S]; CSV and NetCDF, 5° grid; https://www.metoffice.gov.uk/hadobs/hadcrut5/ | Open Government Licence v3, attribution required [L] | No CORS [T]: BAKE |
-| Berkeley Earth | `berkeley-earth-temperature.s3.us-west-1.amazonaws.com/Global/Land_and_Ocean_summary.txt`; 1° gridded NetCDF | **CC BY-NC 4.0** [L]: "for non-commercial use only", https://berkeleyearth.org/data/ | **Do not use**: this project takes no non-commercial data. Use HadCRUT5 or ERA5 instead, or the blended IGCC series, which includes Berkeley Earth and is published under CC BY 4.0 |
+| Berkeley Earth | `berkeley-earth-temperature.s3.us-west-1.amazonaws.com/Global/Land_and_Ocean_summary.txt`; 1° gridded NetCDF | **CC BY-NC 4.0** [L]: "for non-commercial use only", https://berkeleyearth.org/data/ | LIVE (real browser, 2027-01-01, [spike 5](../spikes/05-live-data.md)). Usable, **flagged non-commercial**; credit Berkeley Earth. The blended IGCC series, which includes it, is CC BY 4.0 |
 | NASA GISTEMP v4 | `data.giss.nasa.gov/gistemp/tabledata_v4/*.csv`; 2° grid | Asks for citation; no licence found [L] | No CORS [T]: BAKE |
 | NOAAGlobalTemp v6 | `www.ncei.noaa.gov/data/noaa-global-surface-temperature/v6/access/` | Asks for citation (doi:10.25921/rzxg-p717); no licence found [L]. Version 6.0 is marked superseded | LIVE [T] |
 | ERA5 via ARCO-ERA5 | `gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3`; 0.25° hourly, 1940 onward, 277 arrays; https://github.com/google-research/arco-era5 | CC BY, per the Climate Data Store entry doi:10.24381/cds.adbb2d47; credit Copernicus [L] | LIVE through the JSON-API route [T] |
@@ -51,10 +51,10 @@ The re-runnable CORS probe is `pipeline/cors-probe.sh` in this repo.
 | OWID CO2 | `raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv`, 15.2 MB; grapher CSV endpoints; CC BY 4.0 for OWID's own work, while third-party series keep their original terms [L]: check each column used | LIVE [T]; still bake to Parquet |
 | Global Carbon Budget 2026 | Published November 2026 [S]; https://globalcarbonbudget.org/ (the old `…data.org` host redirects [T]); CC BY 4.0, doi:10.18160/GCP-2026 [L]. The 2023 edition has its own citation terms instead | BAKE (xlsx) |
 | Climate TRACE | `api.climatetrace.org/v6` and `/v7` return `ACAO: *` [T]; API is beta and low-volume; release 5.13.0 covers to September 2026; CC BY 4.0 except for the external datasets it lists, such as EDGAR and FAOSTAT [L]; https://climatetrace.org/data | LIVE for small queries; BAKE asset-level |
-| CEDS, EDGAR 2026, PRIMAP-hist | CEDS: CC BY 4.0 [L]. EDGAR: no licence found on its dataset pages [L]. PRIMAP-hist: 2.7 and 2.8 are **CC BY-NC-SA 4.0** and not usable here; 2.6.1 (doi:10.5281/zenodo.15016289) and 2.5 are CC BY 4.0 [L] | BAKE; pin PRIMAP-hist to 2.6.1 |
+| CEDS, EDGAR 2026, PRIMAP-hist | CEDS: CC BY 4.0 [L]. EDGAR: no licence found on its dataset pages [L]. PRIMAP-hist: 2.7 and 2.8 (doi:10.5281/zenodo.22876287, 2026-09-29) are **CC BY-NC-SA 4.0**, usable and **flagged non-commercial**, and anything adapted from them is share-alike; 2.6.1 (doi:10.5281/zenodo.15016289) and 2.5 are CC BY 4.0 [L] | BAKE, pinned to a version: the PRIMAP-hist 2.8 CSV files are 73 to 137 MB |
 | Ember; Energy Institute | Ember is CC BY 4.0 [L] and its API needs a key [M]; take EI via OWID `owid/energy-data` | BAKE |
 
-Zenodo returned 429 on every attempt today, so its CORS behaviour is UNVERIFIED. Treat Zenodo as an archive, not a CDN. JRC hosts (`jeodpp.jrc.ec.europa.eu`, GHSL download) redirected to a "temporary unavailability" page [T], which is one more reason to mirror.
+Zenodo returned 429 on every attempt on 2026-12-31. On 2027-01-01 a real browser read 100 bytes of one file by range request ([spike 5](../spikes/05-live-data.md)). Still treat Zenodo as an archive, not a CDN. JRC hosts (`jeodpp.jrc.ec.europa.eu`, GHSL download) redirected to a "temporary unavailability" page [T], which is one more reason to mirror.
 
 ### 2.3 Model output and scenarios
 
@@ -63,14 +63,14 @@ Zenodo returned 429 on every attempt today, so its CORS behaviour is UNVERIFIED.
 | CMIP6 Pangeo | `storage.googleapis.com/cmip6/`, `cmip6-pds.s3.amazonaws.com/`; the catalogue CSV is 82 MB [T] | CORS works; BAKE for chunking |
 | ESGF | ESGF-NG; the ORNL bridge search has no ACAO [T]; CMIP6 closed to new publication 2025-04-07 [S] | BAKE |
 | NEX-GDDP-CMIP6 | `nex-gddp-cmip6.s3.us-west-2.amazonaws.com`; 0.25° daily, 1950–2100; NetCDF4 about 245 MB per model, variable and year [T]; COG bucket `nex-gddp-cmip6-cog` [T]; CC0 since September 2022 [S]; https://registry.opendata.aws/nex-gddp-cmip6 | CORS `*` on both [T]; NetCDF needs offline references; BAKE indices |
-| Open-Meteo APIs | `climate-api`, `archive-api`; point time series, no key; `ACAO: *` [T] but 429 from a shared IP. The data are CC BY 4.0, but the free API is for non-commercial use only [L] | LIVE, technically. **Do not build on the free API** until that is decided |
+| Open-Meteo APIs | `climate-api`, `archive-api`; point time series, no key; `ACAO: *` [T] but at times 429 from a shared IP. The data are CC BY 4.0, but the free API is for non-commercial use only, under 10,000 calls a day [L] | LIVE for the climate API (real browser, 2027-01-01, [spike 5](../spikes/05-live-data.md)); `archive-api` not tested there. Usable, **flagged non-commercial**; it answered one run of three, so handle 429 and failed requests |
 | IPCC WGI Atlas | https://github.com/IPCC-WG1/Atlas: regional aggregate CSVs; `reference-regions/IPCC-WGI-reference-regions-v4.geojson`, 696 KB; CC BY 4.0 | LIVE [T]; bake anyway |
 | AR6 sea-level projections | `gs://ar6-lsl-simulations-public-standard` Zarr; CC BY 4.0, doi:10.5281/zenodo.5914710 [L] | LIVE via JSON API [T]; bake quantiles |
 | AR6 Scenario Explorer, SSP database | IIASA `data.ece.iiasa.ac.at`; registration; CC BY 4.0 [M] | BAKE |
 | RCMIP | `rcmip-protocols-au.s3-ap-southeast-2.amazonaws.com/v5.1.0/…csv`, 48 MB; **CC BY-SA 4.0**, doi:10.5281/zenodo.4589756 [L]: anything adapted from it is share-alike | No CORS [T]: BAKE |
 | FaIR calibration | Zenodo `fair-calibrate`, which states CC BY 4.0 but holds RCMIP and CMIP6 forcing values under CC BY-SA 4.0 [L], see `packs/scenarios/README.md`; `fair` 2.3.0 on PyPI (2026-12-30) [R] | BAKE (a few MB) |
 | CarbonPlan | `carbonplan-maps.s3.us-west-2.amazonaws.com` demo pyramids LIVE [T]; the Azure account now returns "Public access is not permitted" [T]; OSN path UNVERIFIED | Use as a format reference |
-| CHELSA, WorldClim, CORDEX | WorldClim has no CORS [T], is non-commercial and forbids redistribution [L]; CHELSA path changed (403) [T] | BAKE CHELSA; link out for WorldClim |
+| CHELSA, WorldClim, CORDEX | WorldClim has no CORS [T] and forbids redistribution, besides being non-commercial [L]; CHELSA path changed (403) [T] | BAKE CHELSA; link out for WorldClim |
 | Copernicus CDS, Destination Earth | Need an API key or auth | BAKE or skip |
 | ML weather weights | ACE2 has 450 M parameters; checkpoints on Hugging Face [S]. I found no browser or ONNX port of ACE2, NeuralGCM, GraphCast or Aurora [S] | Train small emulators instead |
 
@@ -80,17 +80,17 @@ Zenodo returned 429 on every attempt today, so its CORS behaviour is UNVERIFIED.
 |---|---|---|
 | Natural Earth | Public domain; `raw.githubusercontent.com/nvkelso/natural-earth-vector`, jsDelivr `world-atlas` | LIVE [T]; bundle it |
 | geoBoundaries | gbOpen is under licences compatible with CC BY 4.0 or ODbL, recorded per boundary [L]: check each file; `www.geoboundaries.org/api/current/gbOpen/<ISO>/<ADM>/` | LIVE [T] |
-| GADM | Non-commercial, no redistribution [L]; no CORS [T] | Avoid |
+| GADM | No redistribution [L], and non-commercial; no CORS [T] | Avoid |
 | Overture Maps | Release `2026-12-16.0` at `overturemaps-us-west-2.s3.amazonaws.com/release/…`; six themes [T]; schema v2.0.0 [S]; ODbL and CDLA-P 2.0 by theme [M] | LIVE: `ACAO: *` and exposes ETag, Content-Range, Accept-Ranges [T] |
 | OSM basemap | Protomaps daily planet `build.protomaps.com/20261231.pmtiles`, 140.7 GB, no CORS [T]. Source Cooperative mirror `data.source.coop/protomaps/openstreetmap/v4.pmtiles`, 134.8 GB, CORS `*` with range [T]. OpenFreeMap and VersaTiles public tiles have CORS [T] | Extract to your own bucket; the mirror works for development |
-| Elevation | Mapzen terrarium and GeoTIFF tiles `s3.amazonaws.com/elevation-tiles-prod/…` LIVE [T]; Mapterhorn `tiles.mapterhorn.com` LIVE [T]; Copernicus DEM S3 has no CORS [T]; FABDEM is BY-NC-SA [M] | Use terrarium or Mapterhorn |
+| Elevation | Mapzen terrarium and GeoTIFF tiles `s3.amazonaws.com/elevation-tiles-prod/…` LIVE [T]; Mapterhorn `tiles.mapterhorn.com` LIVE [T]; Copernicus DEM S3 has no CORS [T]; FABDEM is BY-NC-SA [M], so it may be used if flagged non-commercial, once its terms have been read | Use terrarium or Mapterhorn |
 | Population | WorldPop 1 km tif, 870 MB, CC BY 4.0 [L], no CORS [T]; GHSL (JRC outage); Kontur H3 on HDX, CC BY 4.0 [M] | BAKE to H3 |
 | Land cover, Köppen | WorldCover S3 no CORS [T]; Dynamic World is Earth Engine only [M]; Köppen (Beck 2023, CC BY 4.0 [L]) on figshare behind a WAF challenge [T] | BAKE |
 | Hydrology, plants, countries | HydroBASINS echoes Origin but ships zip [T]; WRI power plants CSV 12 MB LIVE on GitHub raw [T]; World Bank API LIVE [T]; WDPA is restricted [M] | BAKE except small CSVs |
 
 ### 2.5 Hazards
 
-- **IBTrACS v04r01:** NCEI, LIVE [T]; the last-three-years CSV is 12 MB. Asks for citation (doi:10.25921/82ty-9e16); no licence found [L]. Settle the terms before baking full tracks to GeoParquet.
+- **IBTrACS v04r01:** NCEI, LIVE [T]; the last-three-years CSV is 12 MB. Asks for citation (doi:10.25921/82ty-9e16); no licence found [L]. Settle the terms before baking full tracks to GeoParquet: it merges records from agencies of several countries, so it is not simply a US Government work.
 - **FIRMS:** 24-hour CSV is 852 KB with no CORS [T]. Licence not read: the NASA Earthdata pages refused the request. Settle the terms before mirroring it on a schedule.
 - **Aqueduct 4.0:** `files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip` is 261 MB with no CORS [T]; CC BY 4.0, per https://github.com/wri/Aqueduct40 [L]. BAKE.
 - **JRC flood maps:** licence not read, the JRC catalogue was unavailable. BAKE; current version UNVERIFIED.
@@ -220,17 +220,18 @@ Inference, not tested: interleaving deck.gl with MapLibre shares MapLibre's WebG
 - NCEI: NOAAGlobalTemp, ocean heat content, IBTrACS recent.
 - OWID and GitHub-raw CSVs.
 - Terrain tiles; Earth Search and Planetary Computer STAC; NEX-GDDP COGs.
+- **Non-commercial use only:** Berkeley Earth's summary series (CC BY-NC 4.0) and the free Open-Meteo climate API (data CC BY 4.0).
 
-No licence was found for the three NCEI sources (they ask for citation), so do not commit copies of them until the terms are settled.
+No licence was found for the three NCEI sources (they ask for citation). NOAA's own series, NOAAGlobalTemp and ocean heat content, may be committed as US Government works, labelled "US Government work, no licence statement", with the citation they ask for (decided 2027-01-01). Do not commit copies of IBTrACS until its terms are settled.
 
-Not on this list although a browser can read them: Berkeley Earth (CC BY-NC 4.0) and the free Open-Meteo API (non-commercial use only).
+How a licence is labelled, and the class of every source the probe reads, is in [features/data-licences.md](../features/data-licences.md).
 
 **Bake everything else.** The sizes below are my estimates, not measurements.
 
 | Pack | Contents | Format | Estimated size |
 |---|---|---|---|
-| `indicators` | Global temperature (several datasets, without Berkeley Earth, which is non-commercial), CO2/CH4/N2O, ocean heat, sea level, sea ice, IGCC, GCB global; nightly refresh | Parquet (zstd) plus JSON manifest | under 3 MB |
-| `emissions-energy` | OWID CO2 and energy, PRIMAP-hist 2.6.1 or earlier, Ember, Climate TRACE country and sector | Parquet, sorted by ISO3 and year | 10–25 MB |
+| `indicators` | Global temperature (several datasets; Berkeley Earth flagged non-commercial), CO2/CH4/N2O, ocean heat, sea level, sea ice, IGCC, GCB global; nightly refresh | Parquet (zstd) plus JSON manifest | under 3 MB |
+| `emissions-energy` | OWID CO2 and energy, PRIMAP-hist (2.8 flagged non-commercial, or 2.6.1 under CC BY 4.0), Ember, Climate TRACE country and sector | Parquet, sorted by ISO3 and year | 10–25 MB |
 | `scenarios-scm` | RCMIP SSP emissions, concentrations and forcing (CC BY-SA 4.0); FaIR posterior; AR6 scenario subset with categories | Parquet | 20–40 MB |
 | `cmip6-gwl` | Ensemble p10/p50/p90 and sign agreement for about six variables, by warming level (1.5, 2, 3, 4 °C) and season, 1° | Zarr v3, int16 scale/offset, zstd, sharded, 2-level multiscales, `proj:`/`spatial:` attributes | 30–60 MB |
 | `cmip6-time` | Annual anomalies 1850–2100 by SSP at 2°, written twice: map-chunked `[10,90,180]` and series-chunked `[251,15,15]` | Zarr v3 sharded | about 50 MB |
@@ -250,7 +251,7 @@ Chunk rules: keep compressed chunks at about 0.25–1 MB, use shards of 50–200
 | Cloudflare Pages plus R2 | R2 free tier is 10 GB with zero egress; `r2.dev` is rate-limited so use a custom domain [S]; Pages `_headers` and its 25 MiB per-file cap are from memory [M] | **Recommended.** Set COOP/COEP on the app; on R2 set CORS `*`, expose `Content-Range, ETag, Accept-Ranges, Content-Length`, and use immutable versioned paths |
 | Source Cooperative | CORS `*` with all headers exposed [T]; application-based | Good public mirror for the open packs |
 | Hugging Face datasets | Echoes Origin, range through a redirect [T]; quotas UNVERIFIED | Secondary mirror and model weights |
-| Zenodo | Rate-limited; CORS UNVERIFIED | DOI archive of each pack release only |
+| Zenodo | Rate-limited; one file read in a real browser on 2027-01-01 | DOI archive of each pack release only |
 
 ### 4.4 Preprocessing toolchain
 
@@ -278,7 +279,7 @@ These follow from the gaps in `docs/research/02-spatially-relate-audit.md`:
 
 ### 4.6 Still unverified
 
-- Zenodo and NOAA GML CORS.
+- NOAA GML CORS.
 - Current versions of CEDS, EDGAR, SPEIbase, GEBCO and GHSL.
 - Contents of the NEX-GDDP COG bucket.
 - CarbonPlan's OSN paths.

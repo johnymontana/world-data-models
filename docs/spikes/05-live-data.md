@@ -1,7 +1,10 @@
 # Spike 5: live data in a real browser
 
-Run on 2026-12-31 with `node pipeline/live-data-probe.mjs`, in headless
-Chromium, from a page served on a local http origin.
+First run on 2026-12-31 and again on 2027-01-01 with
+`node pipeline/live-data-probe.mjs`, in headless Chromium, from a page served on
+a local http origin. On 2027-01-01 it ran three times (03:14, 03:19 and 03:27
+UTC), with Berkeley Earth back and, from the second run, PRIMAP-hist added. The
+runs agree on every source except Open-Meteo.
 
 ## Question
 
@@ -11,7 +14,9 @@ browser, with its cross-origin rules, agree?
 ## Result
 
 Yes. Every source the header check called readable was readable from a page,
-and both sources it called blocked were blocked.
+and both sources it called blocked were blocked. Sources marked
+**non-commercial** may be read live, and are labelled so wherever they are used
+([data licences](../features/data-licences.md)).
 
 | Use | Source | Result | Status | Note |
 | --- | --- | --- | --- | --- |
@@ -26,12 +31,13 @@ and both sources it called blocked were blocked.
 | terrain | Terrarium elevation tile | readable | 200 |  |
 | basemap | Planet PMTiles (Source Cooperative) | readable, range + cache headers | 206 |  |
 | indicators | NOAAGlobalTemp listing | readable | 200 |  |
-| indicators | Berkeley Earth summary | readable, range | 206 | Not usable: CC BY-NC 4.0, non-commercial. Since removed from the probe |
+| indicators | Berkeley Earth summary | readable, range | 206 | **Non-commercial**: the data is CC BY-NC 4.0 |
 | indicators | NASA GISTEMP table | blocked | – | Refused by the browser: no cross-origin headers |
 | indicators | Our World in Data CO2 (GitHub raw) | readable, range | 206 |  |
 | indicators | Climate indicators repo (GitHub raw) | readable, range | 206 |  |
+| emissions | PRIMAP-hist 2.8 (Zenodo) | readable, range | 206 | **Non-commercial**: the data is CC BY-NC-SA 4.0. A 641-byte file was read; the data files are 30 to 137 MB and Zenodo limits request rates, so bake it |
 | emissions | Climate TRACE API | readable | 200 |  |
-| local series | Open-Meteo climate API | not determined | 429 | Rate limited from this shared address; not a cross-origin refusal. The free API is for non-commercial use only |
+| local series | Open-Meteo climate API | readable, not every time | 200, 429, – | **Non-commercial**: the data is CC BY 4.0, the free API is for non-commercial use only. Three runs: data at 03:14 UTC, its rate limit at 03:19, and a failed fetch with no detail at 03:27 |
 | catalogue | Earth Search STAC | readable | 200 |  |
 
 "Range" means the server answered a byte-range request with a partial
@@ -39,8 +45,9 @@ response. "Cache headers" means the page could also read `Content-Range` and
 `ETag`, which spatially-relate's range cache needs.
 
 "Readable" says what the browser allows, not what the licence allows. Licences
-are in [research/05](../research/05-data-and-browser-stack.md); two sources
-here fail on that ground, as noted in the table.
+are in [data licences](../features/data-licences.md), which lists every source
+here with its class. Until 2027-01-01 the project took no non-commercial data, and
+Berkeley Earth and Open-Meteo were struck from this list for that reason alone.
 
 ## What this settles
 
@@ -60,6 +67,9 @@ here fail on that ground, as noted in the table.
 
 - One browser engine, Chromium. Safari and Firefox were not tested.
 - Requests went through this build machine's network proxy.
-- The per-location climate API returned a rate-limit response, so its
-  browser behaviour is still undetermined.
+- The per-location climate API served data to the browser in one run of three.
+  The others met its rate limit (HTTP 429) and a failed fetch whose cause the
+  browser does not give. This address is shared, so a user's own may fare better;
+  a page that uses the API has to handle both. Its historical weather API,
+  `archive-api`, was not probed.
 - One small request per source. It does not test throughput or sustained use.

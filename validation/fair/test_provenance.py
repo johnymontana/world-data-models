@@ -229,17 +229,26 @@ class Sources(unittest.TestCase):
         row = table_row(read(self.RESEARCH), "Berkeley Earth")
         self.assertIn("BY-NC 4.0", row)
         self.assertNotIn("| CC BY 4.0", row)
-        self.assertNotIn("LIVE", row)
+        self.assertIn("flagged non-commercial", row)
 
-    def test_berkeley_earth_is_on_no_list_of_usable_sources(self):
+    def test_non_commercial_live_sources_are_flagged_wherever_they_are_listed(self):
         live = read(self.RESEARCH).split("**Read live**")[1].split("**Bake everything")[0]
         listed = [line for line in live.splitlines() if line.startswith("- ")]
         self.assertTrue(listed)
-        self.assertFalse([line for line in listed if "Berkeley" in line])
-        probe = read("pipeline/live-data-probe.mjs")
-        self.assertFalse("berkeley-earth" in probe, "Berkeley Earth is still probed")
-        row = table_row(read("docs/spikes/05-live-data.md"), "indicators | Berkeley Earth")
-        self.assertIn("non-commercial", row)
+        probe = read("pipeline/live-data-probe.mjs").splitlines()
+        spike = read("docs/spikes/05-live-data.md")
+        for name, label in (
+            ("Berkeley Earth", "indicators | Berkeley Earth"),
+            ("Open-Meteo", "local series | Open-Meteo"),
+        ):
+            with self.subTest(name):
+                lines = [line for line in listed if name in line]
+                self.assertEqual(len(lines), 1)
+                self.assertIn("Non-commercial", lines[0])
+                sources = [line for line in probe if f'name: "{name}' in line]
+                self.assertEqual(len(sources), 1)
+                self.assertIn("nonCommercial: true", sources[0])
+                self.assertIn("**Non-commercial**", table_row(spike, label))
 
     def test_hazard_sources_state_what_was_found_about_their_licence(self):
         section = read(self.RESEARCH).split("### 2.5 Hazards")[1].split("\n### ")[0]
@@ -254,6 +263,7 @@ class Sources(unittest.TestCase):
     def test_current_primap_hist_is_marked_non_commercial(self):
         row = table_row(read(self.RESEARCH), "CEDS, EDGAR 2026, PRIMAP-hist")
         self.assertIn("BY-NC-SA 4.0", row)
+        self.assertIn("flagged non-commercial", row)
         self.assertIn("2.6.1", row)
 
 
