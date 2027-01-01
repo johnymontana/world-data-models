@@ -268,6 +268,17 @@ test('a local import becomes rows with provenance, and points at the shared grap
 	assert.throws(() => toLibraryRows([...local, shared[0]], provenance, { reference: shared, library: [] }), /is already the id of a Source/);
 	assert.throws(() => toLibraryRows(local, { ...provenance, text_sha256: 'x' }, { reference: shared, library: [] }), /text_sha256/);
 	assert.equal(provenanceProblems({}).length, 9);
+	// Who checked is said only if it was another provider.
+	assert.deepEqual(provenanceProblems(provenance), []);
+	assert.ok(!('check_provider' in claim) && !('check_model' in claim));
+	const crossed = { ...provenance, check_provider: 'anthropic', check_model: 'another-model' };
+	assert.deepEqual(provenanceProblems(crossed), []);
+	for (const node of Object.values(toLibraryRows(local, crossed, { reference: shared, library: [] }).nodes).flat()) assert.deepEqual([node.provider, node.model, node.check_provider, node.check_model], ['openai', 'a-model', 'anthropic', 'another-model']);
+	for (const name of ['other', 'file', 'constructor', '', null, 7]) assert.match(provenanceProblems({ ...crossed, check_provider: name }).join(), /^check_provider must be left out or one of: anthropic, openai$/, String(name));
+	assert.match(provenanceProblems({ ...crossed, check_model: 'two\nlines' }).join(), /^check_model must/);
+	assert.match(provenanceProblems({ ...provenance, check_model: 'another-model' }).join(), /given together/);
+	assert.match(provenanceProblems({ ...provenance, check_provider: 'anthropic' }).join(), /given together/);
+	assert.throws(() => toLibraryRows(local, { ...crossed, check_provider: 'other' }, { reference: shared, library: [] }), /check_provider/);
 	// The rules that protect the shared graph hold for a local import too.
 	const bad = { ...local[1], updates: ['assessed'] };
 	assert.deepEqual(validateEntries([{ entry: local[0] }, { entry: bad }], { reference: shared }).map((problem) => problem.rule), ['assessed-protected']);
