@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "gcb-2026-carbon-budget-2-0",
+  "statement": "From the start of 2027, 1035 GtCO2 could still be emitted for an even chance of holding warming to 2 °C.",
+  "basis": "synthesis",
+  "quantity": {
+    "value": 1035,
+    "unit": "GtCO2",
+    "period": "from the start of 2027",
+    "conditions": "50% chance of holding warming to 2 °C; averages two earlier estimates brought forward"
+  },
+  "status": "current",
+  "as_of": "2026-11",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "global-carbon-budget-2026",
+      "locator": {
+        "section": "Executive Summary",
+        "page": "8"
+      },
+      "evidence_basis": "full-text",
+      "quote": "280 GtC (1035 GtCO2, 24 years)"
+    }
+  ],
+  "about": [
+    "remaining-carbon-budget"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "portmann-2026-amoc-weakening",
+  "statement": "Constrained by observations, the Atlantic overturning weakens by 51% by 2100 under SSP2-4.5, more than the 32% of the unconstrained models.",
+  "basis": "single-study",
+  "quantity": {
+    "value": 51,
+    "ranges": [
+      {
+        "low": 43,
+        "high": 59,
+        "meaning": "90% range, from the stated ± 8"
+      }
+    ],
+    "unit": "% weakening",
+    "period": "by 2100",
+    "conditions": "SSP2-4.5"
+  },
+  "status": "current",
+  "as_of": "2026-04",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "portmann-2026-amoc",
+      "locator": {
+        "section": "Abstract"
+      },
+      "evidence_basis": "abstract",
+      "quote": "It gives an estimate of the AMOC slowdown of 51 ± 8% (90% probability)"
+    }
+  ],
+  "about": [
+    "amoc",
+    "ssp245"
+  ]
+}

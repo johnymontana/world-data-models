@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "dice-2023-social-cost-of-carbon",
+  "statement": "The DICE-2023 model puts the social cost of carbon at 66 dollars per tonne of CO2 for 2020 in its baseline run, and at 50 dollars in its cost-benefit optimum.",
+  "basis": "model-result",
+  "quantity": {
+    "value": 66,
+    "unit": "2019 international dollars per tCO2",
+    "period": "2020",
+    "conditions": "baseline run of one model"
+  },
+  "status": "current",
+  "as_of": "2024-03",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "barrage-nordhaus-2024-dice",
+      "locator": {
+        "section": "Results, Table 2 and text"
+      },
+      "evidence_basis": "full-text",
+      "quote": "The SCC in the baseline run is $66/tCO 2 for the 2020 period (in 2019 international $)"
+    }
+  ],
+  "about": [
+    "dice",
+    "social-cost-of-carbon"
+  ]
+}

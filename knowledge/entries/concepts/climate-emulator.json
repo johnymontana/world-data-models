@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "climate-emulator",
+  "name": "Climate emulator",
+  "aliases": [
+    "emulator",
+    "simple climate model"
+  ],
+  "definition": "A simple or statistical model built to reproduce what a complex Earth system model would give, at a small part of the cost. It is mainly used to cover more emission scenarios.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

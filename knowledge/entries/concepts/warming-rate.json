@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "warming-rate",
+  "name": "Rate of warming",
+  "aliases": [
+    "acceleration of warming"
+  ],
+  "definition": "How fast global surface temperature rises, usually per decade. It is a separate question from how much it has risen, and one that single warm years do not settle.",
+  "described_in": [
+    "foster-rahmstorf-2026-acceleration",
+    "igcc-2025-indicators"
+  ]
+}

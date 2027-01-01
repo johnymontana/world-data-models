@@ -1,6 +1,6 @@
 <!--
 	Draws an Observable Plot at the width available and redraws when the
-	options or the width change. Internal to lib/charts. The library is loaded
+	options or the width change. Goes inside a ChartFrame. The library is loaded
 	when the first chart is, not with the page.
 -->
 <script lang="ts">

@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "type": "OpenQuestion",
+  "id": "is-warming-accelerating",
+  "question": "Is global warming accelerating?",
+  "summary": "One study finds acceleration with over 98% confidence after removing El Niño, volcanoes and the sun. The annual indicators put the rate of human-caused warming at 0.27 °C per decade. What stays open is how much of the faster rate is falling aerosol pollution, how much is natural, and whether it lasts.",
+  "about": [
+    "aerosol-forcing",
+    "gmst",
+    "internal-variability",
+    "warming-rate"
+  ],
+  "described_in": [
+    "foster-rahmstorf-2026-acceleration",
+    "igcc-2025-indicators"
+  ]
+}

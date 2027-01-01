@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-sea-level-ssp119-2100",
+  "statement": "Under SSP1-1.9, global mean sea level is projected to be 0.28 to 0.55 m higher in 2100 than in 1995-2014.",
+  "basis": "assessed",
+  "quantity": {
+    "ranges": [
+      {
+        "low": 0.28,
+        "high": 0.55,
+        "meaning": "likely range"
+      }
+    ],
+    "unit": "m",
+    "baseline": "1995-2014",
+    "period": "2100"
+  },
+  "confidence": [
+    "medium confidence"
+  ],
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Summary for Policymakers, B.5.3",
+        "page": "21"
+      },
+      "evidence_basis": "full-text",
+      "quote": "0.28–0.55 m under the very low GHG emissions scenario (SSP1-1.9)"
+    }
+  ],
+  "about": [
+    "sea-level",
+    "ssp119"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "gcb-2026-land-sink-climate-effect",
+  "statement": "Climate change and variability made the land carbon sink 19% smaller than it would have been, averaged over 2016-2025.",
+  "basis": "synthesis",
+  "quantity": {
+    "value": 19,
+    "unit": "% reduction of the land sink",
+    "period": "2016-2025"
+  },
+  "status": "current",
+  "as_of": "2026-11",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "global-carbon-budget-2026",
+      "locator": {
+        "section": "Executive Summary",
+        "page": "9"
+      },
+      "evidence_basis": "full-text",
+      "quote": "by 8% and 19% respectively, on average for the 2016-2025 period"
+    }
+  ],
+  "about": [
+    "carbon-sinks"
+  ]
+}

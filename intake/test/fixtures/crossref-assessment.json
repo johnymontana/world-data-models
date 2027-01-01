@@ -1,0 +1,182 @@
+{
+ "status": "ok",
+ "message": {
+  "DOI": "10.1017/9781009157896",
+  "type": "monograph",
+  "title": [
+   "Climate Change 2021 – The Physical Science Basis"
+  ],
+  "subtitle": [
+   "Working Group I Contribution to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change"
+  ],
+  "published": {
+   "date-parts": [
+    [
+     2023,
+     6,
+     29
+    ]
+   ]
+  },
+  "issued": {
+   "date-parts": [
+    [
+     2023,
+     6,
+     29
+    ]
+   ]
+  },
+  "container-title": [],
+  "publisher": "Cambridge University Press",
+  "license": [
+   {
+    "start": {
+     "date-parts": [
+      [
+       2023,
+       6,
+       29
+      ]
+     ],
+     "date-time": "2023-06-29T00:00:00Z",
+     "timestamp": 1687996800000
+    },
+    "content-version": "unspecified",
+    "delay-in-days": 0,
+    "URL": "https://www.cambridge.org/core/terms"
+   }
+  ],
+  "relation": {
+   "has-part": [
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.014",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.023",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.018",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.022",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.019",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.006",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.020",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.017",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.015",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.005",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.016",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.008",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.007",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.013",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.004",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.021",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.012",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.001",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.009",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.011",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.003",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.002",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1017/9781009157896.010",
+     "asserted-by": "subject"
+    }
+   ]
+  },
+  "resource": {
+   "primary": {
+    "URL": "https://www.cambridge.org/core/product/identifier/9781009157896/type/book"
+   }
+  },
+  "author": [
+   {
+    "family": "FamilyA",
+    "sequence": "first",
+    "given": "Given"
+   }
+  ]
+ }
+}

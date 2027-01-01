@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "earth-system-model",
+  "name": "Earth system model",
+  "aliases": [
+    "ESM"
+  ],
+  "definition": "A coupled model of atmosphere and ocean circulation that also represents the carbon cycle, so that it can work out atmospheric CO2 from emissions.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

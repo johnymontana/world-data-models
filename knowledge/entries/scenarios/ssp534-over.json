@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "Scenario",
+  "id": "ssp534-over",
+  "code": "SSP5-3.4-OS",
+  "name": "SSP5-3.4-OS",
+  "design": "Follows SSP5-8.5 through 2040, then cuts emissions hard to reach zero by about 2070.",
+  "framing": "For studying a large overshoot and what follows it. Its first decades share the cautions about SSP5-8.5.",
+  "in_set": "ssp-rcp",
+  "described_in": [
+    "scenariomip-cmip6-design"
+  ]
+}

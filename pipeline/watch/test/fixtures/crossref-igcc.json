@@ -1,0 +1,355 @@
+{
+  "message": {
+    "total-results": 14263,
+    "items": [
+      {
+        "DOI": "10.5194/essd-17-2641-2025",
+        "type": "journal-article",
+        "title": [
+          "Indicators of Global Climate Change 2024: annual update of key indicators of the state of the climate system and human influence"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              6,
+              19
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2025-06-17T04:19:32Z",
+          "date-parts": [
+            [
+              2025,
+              6,
+              17
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ]
+      },
+      {
+        "DOI": "10.5194/essd-2026-287",
+        "type": "posted-content",
+        "title": [
+          "Indicators of Global Climate Change 2025: annual update of key indicators of the state of the climate system and human influence"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              4,
+              23
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-04-23T09:23:48Z",
+          "date-parts": [
+            [
+              2026,
+              4,
+              23
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ]
+      },
+      {
+        "DOI": "10.5194/essd-2024-149",
+        "type": "posted-content",
+        "title": [
+          "Indicators of Global Climate Change 2023: annual update of key indicators of the state of the climate system and human influence"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2024,
+              5,
+              8
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2024-05-08T03:29:51Z",
+          "date-parts": [
+            [
+              2024,
+              5,
+              8
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ]
+      },
+      {
+        "DOI": "10.5194/essd-2025-250",
+        "type": "posted-content",
+        "title": [
+          "Indicators of Global Climate Change 2024: annual update of key indicators of the state of the climate system and human influence"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              5,
+              5
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2025-05-05T08:55:36Z",
+          "date-parts": [
+            [
+              2025,
+              5,
+              5
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ]
+      },
+      {
+        "DOI": "10.5194/essd-16-2625-2024",
+        "type": "journal-article",
+        "title": [
+          "Indicators of Global Climate Change 2023: annual update of key indicators of the state of the climate system and human influence"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2024,
+              6,
+              5
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2024-06-04T03:19:42Z",
+          "date-parts": [
+            [
+              2024,
+              6,
+              4
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ]
+      },
+      {
+        "DOI": "10.5194/essd-18-3889-2026",
+        "type": "journal-article",
+        "title": [
+          "Indicators of Global Climate Change 2025:  annual update of key indicators of the state   of the climate system and human influence"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              6,
+              11
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-06-05T07:13:31Z",
+          "date-parts": [
+            [
+              2026,
+              6,
+              5
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ]
+      },
+      {
+        "DOI": "10.5194/essd-2025-250-supplement",
+        "type": "posted-content",
+        "title": [
+          "Supplementary material to \"Indicators of Global Climate Change 2024: annual update of key indicators of the state of the climate system and human influence\""
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              5,
+              5
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2025-05-05T08:55:36Z",
+          "date-parts": [
+            [
+              2025,
+              5,
+              5
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.5194/essd-2024-149-supplement",
+        "type": "posted-content",
+        "title": [
+          "Supplementary material to \"Indicators of Global Climate Change 2023: annual update of key indicators of the state of the climate system and human influence\""
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2024,
+              5,
+              8
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2024-05-08T03:29:51Z",
+          "date-parts": [
+            [
+              2024,
+              5,
+              8
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.5194/essd-2026-287-supplement",
+        "type": "posted-content",
+        "title": [
+          "Supplementary material to \"Indicators of Global Climate Change 2025: annual update of key indicators of the state of the climate system and human influence\""
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              4,
+              23
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-04-23T09:23:48Z",
+          "date-parts": [
+            [
+              2026,
+              4,
+              23
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.5194/ems2026-458",
+        "type": "posted-content",
+        "title": [
+          "AMAP’s Arctic Climate Change Update reports"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              6,
+              22
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-06-22T18:49:28Z",
+          "date-parts": [
+            [
+              2026,
+              6,
+              22
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.5194/egusphere-egu24-17462",
+        "type": "posted-content",
+        "title": [
+          "Update of Climate Change Functions and comparison with algorithmic Climate Change Functions"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              1,
+              20
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2024-03-11T09:04:59Z",
+          "date-parts": [
+            [
+              2024,
+              3,
+              11
+            ]
+          ]
+        },
+        "license": []
+      },
+      {
+        "DOI": "10.5194/ems2024-330",
+        "type": "posted-content",
+        "title": [
+          "Informing about climate change evidence to society: the Annual Bulletin of Climate Indicators in Catalonia (Meteorological Service of Catalonia)"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2024,
+              8,
+              16
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2024-07-05T08:06:31Z",
+          "date-parts": [
+            [
+              2024,
+              7,
+              5
+            ]
+          ]
+        },
+        "license": []
+      }
+    ]
+  }
+}

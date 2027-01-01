@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-sea-level-2000-years-1-5",
+  "statement": "If warming is held to 1.5 °C, global mean sea level rises by about 2 to 3 m over the next 2000 years.",
+  "basis": "assessed",
+  "quantity": {
+    "ranges": [
+      {
+        "low": 2,
+        "high": 3,
+        "meaning": "assessed range"
+      }
+    ],
+    "unit": "m",
+    "period": "the next 2000 years"
+  },
+  "confidence": [
+    "low confidence"
+  ],
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Summary for Policymakers, B.5.4",
+        "page": "21"
+      },
+      "evidence_basis": "full-text",
+      "quote": "about 2 to 3 m if warming is limited to 1.5°C"
+    }
+  ],
+  "about": [
+    "irreversibility",
+    "sea-level"
+  ]
+}

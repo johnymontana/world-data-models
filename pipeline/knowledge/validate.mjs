@@ -9,11 +9,13 @@
 //
 // Exit codes:
 //    0   valid; with --against, nothing changed or only new entries were added
-//        (and the pack and bundle built from them)
+//        (and the pack and bundle built from them), none of them an assessed
+//        claim, a claim that rests on assessment reports alone, or an assessment
+//        report. What 0 does not say is in docs/features/knowledge-format.md.
 //    1   not valid
 //    2   the command was called wrongly, or git failed
 //   10   valid, but existing entries or any other file of the repository is changed
-//   11   valid, but assessed claims or their sources are touched
+//   11   valid, but assessed claims or their sources are touched or added
 
 import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -22,9 +24,9 @@ import { changedPaths, classifyTree, mergeBase, parseOptions, readCommit, readMa
 
 export const EXIT = { ok: 0, invalid: 1, usage: 2, editing: 10, protected: 11 };
 
-export function check(root = repoRoot, against) {
+export function check(root = repoRoot, against, today = new Date().toISOString().slice(0, 10)) {
 	const tree = readTree(root);
-	const problems = validateEntries(tree.entries, { retired: tree.retired, manifests: readManifests(tree.entries, root) });
+	const problems = validateEntries(tree.entries, { retired: tree.retired, manifests: readManifests(tree.entries, root), today });
 	const result = { valid: problems.length === 0, entries: tree.entries.length, problems };
 	if (against !== undefined) {
 		const base = mergeBase(against, root);

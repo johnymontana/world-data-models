@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-energy-imbalance-2006-2018",
+  "statement": "The climate system took up heat at 0.79 W m-2 on average in 2006-2018, up from 0.50 W m-2 in 1971-2006.",
+  "basis": "assessed",
+  "quantity": {
+    "value": 0.79,
+    "ranges": [
+      {
+        "low": 0.52,
+        "high": 1.06,
+        "meaning": "very likely range"
+      }
+    ],
+    "unit": "W m-2",
+    "period": "2006-2018"
+  },
+  "confidence": [
+    "high confidence"
+  ],
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Summary for Policymakers, A.4.2",
+        "page": "11"
+      },
+      "evidence_basis": "full-text",
+      "quote": "0.79 [0.52 to 1.06] W m–2 for the period 2006–2018"
+    }
+  ],
+  "about": [
+    "energy-imbalance"
+  ]
+}

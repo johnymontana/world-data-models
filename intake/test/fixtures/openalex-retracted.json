@@ -1,0 +1,47 @@
+{
+ "id": "https://openalex.org/W4409202223",
+ "doi": "https://doi.org/10.1016/j.crm.2025.100703",
+ "title": "RETRACTED: A comprehensive review of disruptive technologies in disaster risk management of smart cities",
+ "type": "article",
+ "publication_year": 2025,
+ "publication_date": "2025-01-01",
+ "is_retracted": true,
+ "open_access": {
+  "is_oa": true,
+  "oa_status": "gold",
+  "oa_url": "https://www.sciencedirect.com/science/article/pii/S2212096325000178/pdf",
+  "any_repository_has_fulltext": false
+ },
+ "locations": [
+  {
+   "is_oa": true,
+   "landing_page_url": "https://doi.org/10.1016/j.crm.2025.100703",
+   "pdf_url": "https://www.sciencedirect.com/science/article/pii/S2212096325000178/pdf",
+   "license": "cc-by-nc-nd",
+   "version": "publishedVersion",
+   "source": {
+    "display_name": "Climate Risk Management"
+   }
+  },
+  {
+   "is_oa": false,
+   "landing_page_url": "https://doaj.org/article/bccafbe03fcc4f9a9d4e6e0165e93530",
+   "pdf_url": null,
+   "license": null,
+   "version": "publishedVersion",
+   "source": {
+    "display_name": "DOAJ (DOAJ: Directory of Open Access Journals)"
+   }
+  }
+ ],
+ "primary_location": {
+  "is_oa": true,
+  "landing_page_url": "https://doi.org/10.1016/j.crm.2025.100703",
+  "pdf_url": "https://www.sciencedirect.com/science/article/pii/S2212096325000178/pdf",
+  "license": "cc-by-nc-nd",
+  "version": "publishedVersion",
+  "source": {
+   "display_name": "Climate Risk Management"
+  }
+ }
+}

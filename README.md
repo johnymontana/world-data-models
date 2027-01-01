@@ -16,6 +16,7 @@ pattern drawn on a globe.
 - [App foundation](docs/architecture/app-foundation.md): the contracts feature branches follow
 - [The FaIR model crate](crates/wdm-fair/README.md) and [how it is validated](validation/fair/README.md)
 - Spikes: [multi-store runtime](docs/spikes/02-multi-store.md), [a field on the globe](docs/spikes/03-globe-field.md), [prebuilt bundles](docs/spikes/04-bundle.md), [live data](docs/spikes/05-live-data.md)
+- [The knowledge graph](knowledge/README.md): entries, their schema and the shared core, and [what it holds](docs/features/knowledge-content.md)
 - [Working in this repository](AGENTS.md)
 - [Feature proposals for spatially-relate](docs/spatially-relate-feature-proposals.md)
 - Research

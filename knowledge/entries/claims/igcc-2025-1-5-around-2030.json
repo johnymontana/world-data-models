@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "igcc-2025-1-5-around-2030",
+  "statement": "At the current rate, human-caused warming reaches 1.5 °C around 2030.",
+  "basis": "synthesis",
+  "quantity": {
+    "value": 2030,
+    "unit": "calendar year",
+    "conditions": "human-caused warming, at the rate of 2016-2025"
+  },
+  "status": "current",
+  "as_of": "2026-06",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "igcc-2025-indicators",
+      "locator": {
+        "section": "Section 8.2",
+        "page": "3907"
+      },
+      "evidence_basis": "full-text",
+      "quote": "warming will reach 1.5 °C around the year 2030"
+    }
+  ],
+  "about": [
+    "gmst",
+    "warming-level"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "type": "Model",
+  "id": "tipping-network",
+  "name": "Tipping-element interaction network",
+  "family": "box-and-network-models",
+  "summary": "How tipping of the Greenland and West Antarctic ice sheets, the Atlantic overturning and the Amazon could set each other off at a given warming. Thresholds and interaction strengths are uncertain and are drawn at random many times. It does not model the physics of any element. Thresholds come from a review of the literature and the links from an expert survey; the time each element takes is calibrated at 4 °C. Its authors see it as a generator of hypotheses, and no check against observations is recorded here.",
+  "structure": "One simple nonlinear equation for each of four elements, linked by linear interactions, run as a large Monte Carlo ensemble to equilibrium.",
+  "described_in": [
+    "wunderling-2021-tipping-network"
+  ]
+}

@@ -127,6 +127,8 @@ export function escapeMarkdown(text) {
 	return String(text)
 		.replace(/[\\`*_{}[\]()<>#+!|~$&-]/g, (character) => (character === '<' ? '&lt;' : character === '>' ? '&gt;' : character === '&' ? '&amp;' : `\\${character}`))
 		.replace(/@/g, '@<!-- -->')
+		// GitHub makes a link of a bare address, and an issue of its own pages a reference.
+		.replace(/:(?=\/\/)/g, ':<!-- -->')
 		.replace(/\b(GH|www)(?=[-\\.])/gi, '$1<!-- -->');
 }
 

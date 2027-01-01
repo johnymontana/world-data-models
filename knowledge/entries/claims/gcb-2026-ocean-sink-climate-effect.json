@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "gcb-2026-ocean-sink-climate-effect",
+  "statement": "Climate change and variability made the ocean carbon sink 8% smaller than it would have been, averaged over 2016-2025.",
+  "basis": "synthesis",
+  "quantity": {
+    "value": 8,
+    "unit": "% reduction of the ocean sink",
+    "period": "2016-2025"
+  },
+  "status": "current",
+  "as_of": "2026-11",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "global-carbon-budget-2026",
+      "locator": {
+        "section": "Executive Summary",
+        "page": "9"
+      },
+      "evidence_basis": "full-text",
+      "quote": "by 8% and 19% respectively, on average for the 2016-2025 period"
+    }
+  ],
+  "about": [
+    "carbon-sinks"
+  ]
+}
