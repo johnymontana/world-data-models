@@ -36,7 +36,7 @@ jobs:
       - name: Check the FaIR pack and golden files against their checksums
         run: |
           python3 validation/fair/verify_checksums.py
-          python3 -m unittest discover -s validation/fair
+          python3 validation/fair/test_verify_checksums.py
       - run: cargo fmt --all -- --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       # Includes the comparison against the Python FaIR golden files.

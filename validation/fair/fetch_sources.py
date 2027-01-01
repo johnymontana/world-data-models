@@ -2,7 +2,9 @@
 """Download the upstream inputs that the scenario pack is built from.
 
 Everything comes from one Zenodo record, the fair-calibrate v1.4.1 release
-(https://doi.org/10.5281/zenodo.10566813, CC BY 4.0):
+(https://doi.org/10.5281/zenodo.10566813). The record states CC BY 4.0, but
+some of the datasets it was compiled from state CC BY-SA 4.0; see
+``upstreams.py``. The files are:
 
 * four small CSV files published next to the archive, fetched whole;
 * four files that only exist inside the 3.8 GB ``fair_calibrate.zip`` (three

@@ -1,6 +1,6 @@
 """Tests of verify_checksums.py: it passes on the repository and notices damage.
 
-    python3 -m unittest discover -s validation/fair
+    python3 validation/fair/test_verify_checksums.py
 """
 
 import pathlib
