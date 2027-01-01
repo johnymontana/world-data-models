@@ -902,7 +902,7 @@
       "unit": "°C",
       "baseline": "1850–1900 mean",
       "baselineYears": null,
-      "uncertainty": "5% to 95% range, as assessed",
+      "uncertainty": "Likely range, as assessed: the smallest range, to 0.1 °C, that holds the 5% to 95% range of each of three attribution methods",
       "source": [
         {
           "url": "https://raw.githubusercontent.com/ClimateIndicator/data/IGCC-2025a/data/base/anthropogenic_warming/Assessment-Update-2025_GMST_headlines.csv",
