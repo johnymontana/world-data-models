@@ -24,6 +24,7 @@ knowledge/      entries of the knowledge graph, their schema and the shared core
 pipeline/       offline builders for packs and bundles, and the scripts workflows run
 validation/     reference implementations, golden files and how to rebuild them
 docs/           plan, research, spike write-ups
+  audits/       audit method, records and open items: docs/audits/README.md
   architecture/app-foundation.md   read before building a page or a model
   architecture/automation.md       read before adding a workflow
 ```
@@ -44,6 +45,10 @@ node --test knowledge/test/*.test.mjs pipeline/knowledge/test/*.test.mjs
 node pipeline/knowledge/build.mjs --check --python .venv/bin/python
 node pipeline/knowledge/check-browser.mjs
 node pipeline/knowledge/check-bundle.mjs     # after npm ci in app/
+
+# docs/audits/
+node docs/audits/check.mjs
+node --test docs/audits/*.test.mjs
 
 # .github/workflows/ and pipeline/github/
 node --test pipeline/github/test/*.test.mjs
@@ -104,6 +109,8 @@ npm run spike:globe-field
   edit a shared list to add one.
 - Tests come with the change: Rust tests for models, a browser check for
   pages that asserts numbers against the model or the pack.
+- What a change leaves undone goes into the list of open items, as
+  [docs/audits/README.md](docs/audits/README.md) describes, with an issue or a reason.
 - Update the docs a change makes stale, including the README of the directory
   you touched.
 - Write measured numbers with what they were measured on, and keep measured

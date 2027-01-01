@@ -36,6 +36,10 @@ jobs:
           node-version: 22
       - name: Test the script that starts the checks of automated branches
         run: node --test pipeline/github/test/*.test.mjs
+      - name: Check the audit records, their status lists and the open items
+        run: |
+          node docs/audits/check.mjs
+          node --test docs/audits/*.test.mjs
       # Every byte of the scenario pack and the golden files; the tests read only some.
       - name: Check the FaIR pack and golden files against their checksums
         run: |
