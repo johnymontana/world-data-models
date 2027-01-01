@@ -51,10 +51,12 @@ src/lib/runtime/     the runtime: framework-independent TypeScript
   host.worker.ts     a store host: one engine instance and its Relate handles
   rpc.ts             typed calls to a host, with a watchdog
   protocol.ts        the message contract between the two
+  carry.ts           rows from one store to another without changing a value
   locks.ts           one owner per durable store across tabs (Web Locks)
   pack.ts            pack format 1: manifest types and load statements
   spawn.ts           the two bundler-specific lines (worker and .wasm URLs)
   shared.ts          the app's one coordinator; pages open stores through it
+  testing/           a faked browser around the real engine, for the unit tests
 src/lib/packs/       fetching pack files with their checksums verified
 src/lib/models/      climate models: module lookup, ensemble percentiles
   fair/              the FaIR service: typed page API, worker, engine
@@ -106,6 +108,27 @@ worker, `workspace` (durable, OPFS) has its own, and scenario forks (in memory)
 go to a third. Stores share stable keys and nothing else: `transfer` reads rows
 in one store and writes them into another. From the browser console,
 `__wdm.constellation` is the live coordinator.
+
+What to rely on, and what to watch for:
+
+- `transfer` writes every row or none, and reads one state of its source: both
+  stores are held until it ends. `fork` does the same for a whole store. The
+  source can be read meanwhile. A write to it waits for the copy, and a read
+  asked for after that write waits for the write.
+- Numbers, strings, booleans, and lists and maps of them cross unchanged, and a
+  node or relationship crosses as the map a query returns for it. NaN,
+  infinities, dates, times, durations, UUIDs, points and vectors are refused:
+  return them as text or parts, and rebuild them in the write. To check types,
+  the read may be run a second time as a subquery, `CALL () { … }`.
+- As a parameter, a whole JavaScript number becomes INTEGER, because 2.0 and 2
+  are the same number there. Write `toFloat($x)` where FLOAT matters. NaN and
+  infinite parameters are refused.
+- `query` and `execute` round integers beyond 2^53 unless called with
+  `{ bigint: true }`.
+- `StoreInfo.placeholder` is true if the pack's manifest says so; a page that
+  shows the store's contents must label them. A durable store keeps the mark of
+  the pack it was filled from, in `localStorage`. If that record is gone the mark
+  is `'unknown'`, which needs a label too.
 
 ## Data packs
 

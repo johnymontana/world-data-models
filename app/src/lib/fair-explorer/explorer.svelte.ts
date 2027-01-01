@@ -70,6 +70,8 @@ class Explorer {
 	readonly edited = $derived(this.base && isEdited(this.pathway) && !pathwayProblem(this.base, this.pathway) ? applyPathway(this.base, this.pathway) : this.base);
 
 	private readonly emissions = new Map<string, Promise<Emissions>>();
+	/** Scenarios whose read failed, and that are read again only when chosen again. */
+	private readonly unread = new Set<string>();
 	private readonly references = new Map<string, FairRun>();
 	private readonly queue = new Coalescer<Pathway>((pathway) => this.run(pathway));
 	private issued: object | undefined;
@@ -110,11 +112,16 @@ class Explorer {
 		this.pathway = pathway;
 		this.error = '';
 		this.baseError = '';
+		if (this.unread.delete(pathway.scenario)) this.emissions.delete(pathway.scenario);
 		void this.readBase(pathway.scenario);
 		this.queue.request(pathway);
 	}
 
-	/** The scenario's emissions, read once. */
+	/**
+	 * The scenario's emissions, read once. A failure stands until `set`, so that
+	 * the run, which starts after the editor's read, does not quietly try again
+	 * while the editor says they could not be read.
+	 */
 	baseOf(scenario: string): Promise<Emissions> {
 		let base = this.emissions.get(scenario);
 		if (!base) {
@@ -124,7 +131,7 @@ class Explorer {
 			this.emissions.set(scenario, base);
 			base.then(
 				(emissions) => (this.loaded = new Map(this.loaded).set(scenario, emissions)),
-				() => this.emissions.delete(scenario)
+				() => this.unread.add(scenario)
 			);
 		}
 		return base;
