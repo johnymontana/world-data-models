@@ -20,6 +20,7 @@ pattern drawn on a globe.
 - [The knowledge graph](knowledge/README.md): entries, their schema and the shared core, and [what it holds](docs/features/knowledge-content.md)
 - [The knowledge page](docs/features/knowledge-page.md), at `/knowledge`: search and read that graph, with the source of every claim
 - [Experiments](docs/features/experiments.md): open questions to try in the app, on the page `/experiments`
+- [Degree days](docs/features/degree-days.md): the page `/degree-days` and the reader for the Open-Meteo climate API
 - [Working in this repository](AGENTS.md)
 - [Feature proposals for spatially-relate](docs/spatially-relate-feature-proposals.md)
 - Research

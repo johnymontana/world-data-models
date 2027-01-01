@@ -14,6 +14,11 @@
 //   t.browser, t.url, t.base, t.appDir
 // Each file gets its own profile. After a file's checks the runner adds one of
 // its own: no page threw, and nothing was requested from another origin.
+//
+// A page that reads a live source needs that source's origin. Its check file names
+// it, `export const liveOrigins = ['https://api.example.org']`, and answers every
+// request to it with a route of its own. Nothing ever reaches the source: a request
+// the file did not answer is stopped here, and fails the file.
 
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -43,19 +48,30 @@ try {
 		console.log(`\n${name}`);
 		const contexts = [];
 		const problems = [];
+		const liveOrigins = [];
 		const newContext = async (options) => {
 			const context = await browser.newContext(options);
 			contexts.push(context);
 			context.on('weberror', (err) => problems.push(`uncaught: ${err.error().message}`));
 			context.on('request', (request) => {
-				if (!/^(data|blob):/.test(request.url()) && new URL(request.url()).origin !== server.origin) problems.push(`left the origin: ${request.url()}`);
+				if (/^(data|blob):/.test(request.url())) return;
+				const { origin } = new URL(request.url());
+				if (origin !== server.origin && !liveOrigins.includes(origin)) problems.push(`left the origin: ${request.url()}`);
 			});
+			// Routes added later go first, so this one sees only what the check file did not answer.
+			for (const origin of liveOrigins) {
+				await context.route(`${origin}/**`, async (route) => {
+					problems.push(`not answered by the check: ${route.request().url()}`);
+					await route.abort();
+				});
+			}
 			return context;
 		};
-		const shared = await newContext();
 		const check = createCheck(entries);
 		try {
-			const { default: run } = await import(pathToFileURL(join(appDir, 'e2e', `${name}.mjs`)).href);
+			const { default: run, liveOrigins: named = [] } = await import(pathToFileURL(join(appDir, 'e2e', `${name}.mjs`)).href);
+			liveOrigins.push(...named);
+			const shared = await newContext();
 			await run({
 				browser,
 				url: server.url,
@@ -74,7 +90,7 @@ try {
 			// Thrown outside a check: the file itself is broken.
 			await check(`${name}:file`, 'the check file runs to its end', () => Promise.reject(err));
 		}
-		await check(`${name}:clean`, 'no page threw, and every request went to the app’s own origin', async () => expect(problems.length === 0, problems.slice(0, 5).join('; ')));
+		await check(`${name}:clean`, `no page threw, and every request went to the app’s own origin${liveOrigins.length > 0 ? ' or was answered by the check' : ''}`, async () => expect(problems.length === 0, problems.slice(0, 5).join('; ')));
 		for (const context of contexts) await context.close();
 	}
 } finally {

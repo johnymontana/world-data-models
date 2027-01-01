@@ -100,6 +100,8 @@ and quotes briefly, which it does not redistribute.
 | `app/static/basemap` | sources | `Public domain (https://www.naturalearthdata.com/about/terms-of-use/)` | open | Public domain |
 | `app/static/packs/atlas` | contents | `CC BY 4.0` | open | CC BY 4.0 |
 | `app/static/packs/atlas` | sources | `CC BY 4.0` | open | CC BY 4.0 |
+| `app/static/packs/cities` | contents | `Public domain` | open | Public domain |
+| `app/static/packs/cities` | sources | `Public domain (https://www.naturalearthdata.com/about/terms-of-use/)` | open | Public domain |
 | `app/static/packs/knowledge` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
 | `app/static/packs/knowledge` | sources | `Apache-2.0` | open | Apache-2.0 |
 | `app/static/packs/knowledge` | sources | `CC-BY-3.0` | open | CC BY 3.0 |

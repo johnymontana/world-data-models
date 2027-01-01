@@ -13,6 +13,7 @@ app/            SvelteKit static app (Svelte 5, TypeScript, Vite)
   src/lib/session/   current scenario and run, registry of runs
   src/lib/charts/    shared chart components
   src/lib/packs/     fetching pack files with checksums verified
+  src/lib/live/      readers of live sources, which ask only when the visitor does
   src/lib/globe/     map layer and array-pack reader
   src/routes/        one directory per page
   static/packs/      small data packs served with the app, each with a manifest

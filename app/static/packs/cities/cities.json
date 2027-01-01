@@ -1,0 +1,90 @@
+[
+	{
+		"id": 1159151603,
+		"name": "Cairo",
+		"region": "Al Qahirah",
+		"country": "Egypt",
+		"latitude": 30.051906,
+		"longitude": 31.248022
+	},
+	{
+		"id": 1159147433,
+		"name": "Charleston",
+		"region": "South Carolina",
+		"country": "United States of America",
+		"latitude": 32.792377,
+		"longitude": -79.992105
+	},
+	{
+		"id": 1159151405,
+		"name": "Delhi",
+		"region": "Delhi",
+		"country": "India",
+		"latitude": 28.671939,
+		"longitude": 77.228058
+	},
+	{
+		"id": 1159151591,
+		"name": "Lagos",
+		"region": "Lagos",
+		"country": "Nigeria",
+		"latitude": 6.445208,
+		"longitude": 3.389585
+	},
+	{
+		"id": 1159151577,
+		"name": "London",
+		"region": "Westminster",
+		"country": "United Kingdom",
+		"latitude": 51.501941,
+		"longitude": -0.118668
+	},
+	{
+		"id": 1159151585,
+		"name": "Moscow",
+		"region": "Moskva",
+		"country": "Russia",
+		"latitude": 55.75411,
+		"longitude": 37.613577
+	},
+	{
+		"id": 1159151225,
+		"name": "Phoenix",
+		"region": "Arizona",
+		"country": "United States of America",
+		"latitude": 33.541926,
+		"longitude": -112.071938
+	},
+	{
+		"id": 1159151627,
+		"name": "Singapore",
+		"region": null,
+		"country": "Singapore",
+		"latitude": 1.294979,
+		"longitude": 103.853875
+	},
+	{
+		"id": 1159151623,
+		"name": "Sydney",
+		"region": "New South Wales",
+		"country": "Australia",
+		"latitude": -33.918065,
+		"longitude": 151.183234
+	},
+	{
+		"id": 1159151621,
+		"name": "São Paulo",
+		"region": "São Paulo",
+		"country": "Brazil",
+		"latitude": -23.556734,
+		"longitude": -46.626966
+	},
+	{
+		"id": 1159151609,
+		"name": "Tokyo",
+		"region": "Tokyo",
+		"country": "Japan",
+		"latitude": 35.686963,
+		"longitude": 139.749462
+	}
+]
