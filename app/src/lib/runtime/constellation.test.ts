@@ -605,7 +605,7 @@ describe('tabs', () => {
 		one.takeOver('w');
 		await until(() => owner()[0]!);
 		other.takeOver('w');
-		await until(() => !owner()[0]);
+		await until(() => owner()[1]!);
 		await new Promise((resolve) => setTimeout(resolve, 200));
 		expect(owner()).toEqual([false, true]);
 	});
@@ -627,6 +627,8 @@ describe('tabs', () => {
 		for (const t of all) await t.addStore(durable('w'));
 		all[1]!.takeOver('w');
 		all[2]!.takeOver('w');
+		await until(() => all.slice(1).some((t) => status(t, 'w') === 'ready'));
+		// Time for the other one to take it too, if it could.
 		await new Promise((resolve) => setTimeout(resolve, 300));
 		const states = all.map((t) => status(t, 'w'));
 		expect(states[0]).toBe('owned-elsewhere');
@@ -647,10 +649,12 @@ describe('tabs', () => {
 			all[2]!.takeOver('w');
 			await until(() => owners().length === 1 && owners()[0] !== 0);
 			for (const asker of [3, 0, 1, 3, 0, 3, 2, 3]) {
-				if (owners()[0] === asker) continue;
+				const before = owners()[0];
+				if (before === asker) continue;
 				await new Promise((resolve) => setTimeout(resolve, 30));
 				all[asker]!.takeOver('w');
-				await until(() => owners().length === 1 && owners()[0] !== undefined);
+				// The old owner shows "ready" until its store is closed, which takes a while on a busy machine.
+				await until(() => owners().length === 1 && owners()[0] !== before);
 				await new Promise((resolve) => setTimeout(resolve, 60));
 				await until(() => owners().length === 1);
 				expect(owners(), `ids ${ids}`).toEqual([asker]);

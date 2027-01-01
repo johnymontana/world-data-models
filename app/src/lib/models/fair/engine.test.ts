@@ -7,6 +7,10 @@ import { sha256Hex, VerifiedPack } from '../../packs/verified';
 import { FairEngine, type ScenarioManifest } from './engine';
 import { bandAt, periodSummary, valueAt } from './read';
 
+// For the tests that run all 841 members. The slowest took 0.5 to 1.2 s on an idle machine of 4 cores and 3.6 s at a load
+// average of 35; busier machines have passed the default limit of 5 s.
+const FULL_ENSEMBLE = 30_000;
+
 const app = process.cwd();
 const golden = join(app, '../validation/fair/golden/fair-2.3');
 const index = JSON.parse(readFileSync(join(golden, 'index.json'), 'utf8'));
@@ -75,7 +79,7 @@ test.each([
 ])('end-of-century warming for %s is the number the crate prints', async (scenario, ...want) => {
 	const warming = periodSummary(await engine.run({ scenario }), 'warming', 2081, 2100);
 	expect([50, 5, 95].map((p) => warming(p).toFixed(2))).toEqual(want);
-});
+}, FULL_ENSEMBLE);
 
 test('a run is on 551 yearly points, relative to each member\'s own baseline', async () => {
 	const run = await engine.run({ scenario: 'ssp245' });
@@ -87,14 +91,14 @@ test('a run is on 551 yearly points, relative to each member\'s own baseline', a
 	expect(Math.abs(median.slice(100, 151).reduce((a, b) => a + b) / 51)).toBeLessThan(0.02);
 	expect(valueAt(run, 'warming', 2100)).toBe(median[350]);
 	expect(valueAt(run, 'warming', 2400)).toBeNaN();
-});
+}, FULL_ENSEMBLE);
 
 test('chunks and subsets join up: members 60–69 are the same alone and in the whole', async () => {
 	const all = await engine.run({ scenario: 'ssp126', memberSeries: ['warming'] });
 	const some = await engine.run({ scenario: 'ssp126', memberSeries: ['warming'], members: { start: 60, count: 10 } });
 	expect(some.series.warming!.members).toEqual(all.series.warming!.members!.slice(60 * 551, 70 * 551));
 	expect(some.ecs).toEqual(all.ecs.slice(60, 70));
-});
+}, FULL_ENSEMBLE);
 
 test('a sum of species is added up member by member', async () => {
 	const ids = ['speciesForcing:CH4', 'speciesForcing:N2O', 'speciesForcing:CH4+N2O'] as const;

@@ -4,8 +4,9 @@ export default async ({ check, expect, open }) => {
 	const page = await open();
 	const links = page.getByRole('navigation', { name: 'Pages' }).getByRole('link');
 
-	// Open a page other than the current one. Its title changes as the new page is drawn, which is after SvelteKit has
-	// blurred whatever had focus; a click on the current page's own link blurs too, with nothing on the page to wait for.
+	// Open a page other than the current one. After a click SvelteKit first waits for a frame, up to 100 ms, then blurs
+	// whatever has focus, then draws the new page and its title: so once the title has changed, a Tab keeps its focus.
+	// A click on the current page's own link blurs as late, with nothing on the page to wait for.
 	const goTo = async (name) => {
 		const title = `${name} · World data models`;
 		expect((await page.title()) !== title, `already on ${name}`);
