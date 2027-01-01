@@ -70,3 +70,23 @@ The ensemble in packs/scenarios is the fair-calibrate v1.4.1 constrained
 posterior: Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set].
 Zenodo. https://doi.org/10.5281/zenodo.10566813. Creative Commons
 Attribution 4.0 International.
+
+The emissions, the solar forcing and some 1750 baseline emissions in the same
+pack come from that record too, but hold values adapted from datasets published
+under Creative Commons Attribution-ShareAlike 4.0 International, and are
+labelled with that licence:
+
+  Nicholls, Z. et al. RCMIP protocol v5.1.0.
+  https://doi.org/10.5281/zenodo.4589756
+
+  Meinshausen, M. and Vogel, E. Historical greenhouse gas concentrations for
+  CMIP6 (UoM-CMIP-1-2-0). https://doi.org/10.22033/ESGF/input4MIPs.1118
+
+  van Marle, M. J. E. et al. Biomass burning emissions for CMIP6 v1.2.
+  https://doi.org/10.22033/ESGF/input4MIPs.1117
+
+  Matthes, K. et al. SOLARIS-HEPPA solar forcing for CMIP6 v3.2.
+  https://doi.org/10.22033/ESGF/input4MIPs.1122
+
+packs/scenarios/README.md and manifest.json say which file holds what, and list
+the inputs for which no named licence was found.

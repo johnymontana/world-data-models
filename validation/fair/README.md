@@ -8,6 +8,8 @@ holds what is needed to check it against the Python package
 | --- | --- |
 | `fetch_sources.py` | Downloads the upstream inputs (fair-calibrate v1.4.1, Zenodo) into `.sources/`, checking pinned SHA-256 hashes |
 | `build_pack.py` | Builds `packs/scenarios/` from them: the inputs both implementations read |
+| `upstreams.py` | The datasets behind fair-calibrate, their licences and which pack file holds their values; `build_pack.py` writes them into the manifest |
+| `test_provenance.py` | Checks the pack's checksums and licence labels, the sources the docs call usable, and the spike write-ups against their results files |
 | `make_golden.py` | Runs Python FaIR on the pack and writes reference outputs |
 | `golden/fair-2.2/`, `golden/fair-2.3/` | Committed reference outputs for a subset of the ensemble (1.9 MB) |
 | `requirements-fair-*.txt` | The exact package versions the committed outputs were made with |
@@ -16,6 +18,14 @@ The Rust tests read the pack and the golden files and need no Python:
 
 ```sh
 cargo test -p wdm-fair --release
+```
+
+The provenance checks need only the Python standard library. They are not part
+of the CI workflow, so run them after touching the pack, its licences or the
+spike write-ups:
+
+```sh
+python validation/fair/test_provenance.py
 ```
 
 ## What is compared, and how closely
@@ -193,6 +203,9 @@ with and the SHA-256 of the scenario pack it read.
   Smith et al. (2024), <https://doi.org/10.5194/gmd-17-8569-2024>;
   <https://github.com/OMS-NetZero/FAIR>, Apache-2.0.
 * Calibration and scenarios: Smith, C. (2024), *FaIR calibration data*
-  (v1.4.1), Zenodo, <https://doi.org/10.5281/zenodo.10566813>, CC BY 4.0.
-  Per-file details are in `packs/scenarios/manifest.json`.
+  (v1.4.1), Zenodo, <https://doi.org/10.5281/zenodo.10566813>, which states
+  CC BY 4.0. The emissions, the forcing and part of the species table hold
+  values from datasets under CC BY-SA 4.0 (RCMIP v5.1.0,
+  <https://doi.org/10.5281/zenodo.4589756>, and three CMIP6 forcing datasets) and
+  carry that label. Per-file details are in `packs/scenarios/manifest.json`.
 * The golden files are outputs of FaIR run on those inputs.
