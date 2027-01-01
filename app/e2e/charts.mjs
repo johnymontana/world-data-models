@@ -101,4 +101,15 @@ export default async ({ appDir, check, expect, open }) => {
 		same(await readout(2 / 3), ['2001', 'Median: 2.00', '5–95%: 1.00 to 3.00', 'Observed: 1.75']);
 		same(await readout(0), ['1999', 'Observed: 0.25']);
 	});
+
+	await check('charts-plume-bands', 'a plume draws two bands, and refuses a third instead of leaving it out', async () => {
+		const bands = ['5–95%', '17–83%', '33–67%'].map((label, i) => ({ label, low: [0, 1, 2].map((v) => v + i / 4), high: [2, 3, 4].map((v) => v - i / 4) }));
+		const props = { title: 'Bands', unit: '°C', x: [2000, 2001, 2002], median: [1, 2, 3] };
+		await show('PlumeChart', { ...props, bands: bands.slice(0, 2) });
+		const areas = await page.getByRole('img').locator('[aria-label=area] path').count();
+		expect(areas === 2, `${areas} areas`);
+		same((await table())[1], ['2000', '1.00', '0.00 to 2.00', '0.25 to 1.75']);
+		const message = await show('PlumeChart', { ...props, bands }).then(() => 'drawn', (err) => err.message);
+		expect(message.includes('at most 2 bands, not 3: 5–95%, 17–83%, 33–67%'), message);
+	});
 };
