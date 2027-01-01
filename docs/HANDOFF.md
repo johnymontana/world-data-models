@@ -513,7 +513,7 @@ and a scheduled watch run is never a dry run. If one runs all the same, main doe
 | #29 | Add the Climate Data Store key, then start the workflow that builds the pack | #30, #50, #85, #102, #97: see above |
 | #60 | Allow workflows to open pull requests (a setting), enable `observations.yml` again if it is disabled, then supervise one refresh | #61, #64 |
 | #51 | Set the variable `MAX_AUTO_INTAKES` to `0`, enable `watch.yml` again if it is disabled, then run it by hand | #61 |
-| #150 | Name a laptop and a phone. Run the measurements once `npm run perf` is built | #50 |
+| #150 | Name a laptop and a phone. Run the measurements once `npm run perf` is built | Its own results. #50 does not wait: see "How the work is organised" |
 | #194 | On GitHub choose New issue, then New model, and note whether the form shows its seven questions | one criterion |
 | #196 | Tell the authors of PRIMAP-hist that the project uses their dataset, as its Zenodo record asks | one criterion |
 | #177, #178 | Look at map lines on a real graphics card; start `ci.yml` by hand on a branch | one criterion each |
