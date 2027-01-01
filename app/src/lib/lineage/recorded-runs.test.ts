@@ -22,6 +22,9 @@ import { describeSketchRun } from '../budget/describe';
 import { parseGlobal } from '../budget/packs';
 import { differenceOf, RUN_MODELS, soleModel } from './models';
 
+// Loading the models and the engine takes longest: the slowest test took 2.2 s at a load average of 26 on 4 cores.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
+
 const app = process.cwd();
 const wasm = (crate: string) => readFileSync(join(app, `src/lib/models/wasm/${crate}.wasm`));
 const inKnowledge = new Set(

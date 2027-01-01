@@ -445,7 +445,9 @@ level, who is exposed and which facilities lose road access, with ranges.
 - **Against references.** FaIR against Python FaIR and the RCMIP protocol
   scenarios; ensemble percentiles against published assessed ranges; indices
   against established reference libraries; flood solvers against analytic
-  cases.
+  cases. Each model's reference, tolerances, golden files and tests are recorded
+  in `validation/<family>/validation.json`, which CI checks
+  ([validation/README.md](../validation/README.md)).
 - **Determinism.** Seeded random number generators per ensemble member and our
   own math functions in WebAssembly, so runs repeat across browsers. GPU results
   are labelled approximate.
@@ -455,6 +457,8 @@ level, who is exposed and which facilities lose road access, with ranges.
 - **Scenario framing.** The old top-end scenario, SSP5-8.5, is presented as a
   stress test and not as business as usual, in line with the CMIP7 design.
 - **Dates.** Every scientific claim shows its source and its "as of" date.
+- **Audits.** Independent audits try to break what the code and documents claim. The
+  method, the records and the list of open items are in [audits/](audits/README.md).
 
 ## 10. Risks
 

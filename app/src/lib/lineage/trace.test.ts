@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { initSync, RelateDb } from '@relate/relate-wasm';
-import { beforeAll, expect, test } from 'vitest';
+import { beforeAll, expect, test, vi } from 'vitest';
 import { describeLicence, type LicenceEntry } from '../packs/licence';
 import type { Params } from '../runtime';
 import type { RecordedRun } from '../session/run-registry';
@@ -14,6 +14,9 @@ import { exportRun } from './export';
 import { inputLines } from './inputs';
 import { narrow, packFacts, upstreamsOf, type SourceFact } from './pack-facts';
 import { NO_ENTRIES, readEntries, traceRun } from './trace';
+
+// `beforeAll` and the first query wait for the engine to start.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const root = join(process.cwd(), '..');
 const facts = (path: string) => {

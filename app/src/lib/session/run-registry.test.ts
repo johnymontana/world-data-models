@@ -7,6 +7,11 @@ import { beforeAll, expect, test, vi } from 'vitest';
 import { RuntimeError, type ConstellationState, type Params } from '../runtime';
 import { canonicalJson, inputsHash, RunRegistry, type NewRun, type RegistryRuntime } from './run-registry';
 
+// Whichever test asks the engine first also waits for it to start: 0.2 s on an idle machine of 4 cores, and 1 to
+// 13 s at a load average of 27 to 55.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
+/** For `vi.waitFor`, which gives up after 1 s unless told otherwise. */
+const WAIT = { timeout: 10_000 };
 beforeAll(() => {
 	initSync({ module: readFileSync(createRequire(import.meta.url).resolve('@relate/relate-wasm/relate_bg.wasm')) });
 });
@@ -124,8 +129,8 @@ test('a run waits while another tab owns the workspace, and is stored once it is
 	expect(await registry.list()).toEqual({ runs: [record], available: false, reason: 'store "workspace" is owned-elsewhere' });
 	expect(await registry.get(record.id)).toEqual(record);
 	become('ready');
-	await vi.waitFor(async () => expect((await run('MATCH (r:Run) RETURN count(r) AS n')).rows).toEqual([{ n: 1 }]));
-	await vi.waitFor(async () => expect((await registry.list()).runs).toEqual([{ ...record, stored: true }]));
+	await vi.waitFor(async () => expect((await run('MATCH (r:Run) RETURN count(r) AS n')).rows).toEqual([{ n: 1 }]), WAIT);
+	await vi.waitFor(async () => expect((await registry.list()).runs).toEqual([{ ...record, stored: true }]), WAIT);
 });
 
 test('while writes fail on a ready store, retries back off one timer at a time', async () => {
@@ -216,7 +221,7 @@ test('a run pinned while it waits for the store is stored with its pin', async (
 	await registry.setPin(record.id, { label: 'Later' });
 	expect((await registry.list({ pinned: true })).runs.map((r) => r.pin!.label)).toEqual(['Later']);
 	become('ready');
-	await vi.waitFor(async () => expect((await registry.get(record.id))!.stored).toBe(true));
+	await vi.waitFor(async () => expect((await registry.get(record.id))!.stored).toBe(true), WAIT);
 	expect((await registry.get(record.id))!.pin).toMatchObject({ label: 'Later', state: null });
 });
 
@@ -249,7 +254,7 @@ test('a run removed while it waits is never stored', async () => {
 	expect((await registry.list()).runs.map((r) => r.id)).toEqual([kept.id]);
 	await expect(registry.remove('stored elsewhere')).rejects.toThrow('owned-elsewhere');
 	become('ready');
-	await vi.waitFor(async () => expect((await registry.list()).runs.map((r) => r.stored)).toEqual([true]));
+	await vi.waitFor(async () => expect((await registry.list()).runs.map((r) => r.stored)).toEqual([true]), WAIT);
 	expect((await run('MATCH (r:Run) RETURN collect(r.key) AS ids')).rows).toEqual([{ ids: [kept.id] }]);
 });
 
@@ -306,7 +311,7 @@ test('a run that waited to be recorded once is dropped for the same run from ano
 	const knownToo = (await owner.recordOnce(example({ inputs: { pinned: true } })))!;
 
 	become('ready');
-	await vi.waitFor(async () => expect((await registry.list()).runs.every((r) => r.stored)).toBe(true));
+	await vi.waitFor(async () => expect((await registry.list()).runs.every((r) => r.stored)).toBe(true), WAIT);
 	// `record` always writes, and a pin is never lost.
 	expect((await registry.list()).runs.map((r) => r.id).sort()).toEqual([known.id, knownToo.id, pinned.id, fresh.id, asked.id].sort());
 	expect(await registry.get(waiting.id)).toEqual(known);

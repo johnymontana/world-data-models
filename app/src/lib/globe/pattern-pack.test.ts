@@ -51,7 +51,8 @@ test('every pattern has an area-weighted mean of 1, and mean, sd and agreement f
 	expect(worst.mean).toBeLessThan(5.01e-4);
 	expect(worst.sd).toBeLessThan(5.01e-4);
 	expect([worst.agree, worst.disagree]).toEqual([0, 0]);
-});
+	// It takes 1.2 to 1.6 s at a load average of 17 to 33 on 4 cores, and 4 to 16 s at 27 to 55.
+}, 60_000);
 
 test('a chunk missing from the manifest is an error, not a field of zeros', async () => {
 	const without = (part: string) => (manifest.files = manifest.files.filter((f) => !f.file.includes(part)));

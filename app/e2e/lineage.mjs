@@ -370,7 +370,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		return `${all} runs, ${left.length} of ${options[1]}`;
 	});
 
-	await check('lineage-kaya', '/kaya leads to its two packs, without a run and without the graph engine', async () => {
+	await check('lineage-kaya', '/kaya leads to its packs, those of the section on emissions by gas included, without a run and without the graph engine', async () => {
 		const own = await newContext();
 		const p = await open('kaya', { context: own });
 		let engine = false;
@@ -382,7 +382,14 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 			await pack.waitFor({ timeout: 30_000 });
 			expect((await pack.getByTestId('pack-hash').textContent()) === sha(read(`packs/${name}/manifest.json`)), `checksum of ${name}`);
 		}
-		expect((await panel.getByTestId('run-id').count()) === 0 && !engine, 'a run or the engine');
+		await p.getByText(/^Show emissions by gas for/).click();
+		const gases = p.getByTestId('lineage-gases');
+		await gases.locator('summary').first().click();
+		const pack = gases.locator('[data-pack="emissions-by-gas"]');
+		await pack.waitFor({ timeout: 30_000 });
+		expect((await pack.getByTestId('pack-hash').textContent()) === sha(read('packs/emissions-by-gas/manifest.json')), 'checksum of emissions-by-gas');
+		expect(/non-commercial/.test(await textOf(pack)), 'the pack’s restriction is not shown');
+		expect((await panel.getByTestId('run-id').count()) === 0 && (await gases.getByTestId('run-id').count()) === 0 && !engine, 'a run or the engine');
 		await own.close();
 	});
 };

@@ -44,11 +44,13 @@ fn step_forcing_matches_the_closed_form() {
             let part = |k: usize| g.a[k] * (-t / g.tau[k]).exp();
             let surface = forcing / p.feedback * (1.0 - part(0) - part(1));
             let deep = forcing / p.feedback * (1.0 - g.phi[0] * part(0) - g.phi[1] * part(1));
+            // tolerance ebm/step-solution: 1e-12
             assert!(
                 (run.surface[i] - surface).abs() < 1e-12,
                 "{t}: {}",
                 run.surface[i] - surface
             );
+            // tolerance ebm/step-solution: 1e-12
             assert!(
                 (run.deep[i] - deep).abs() < 1e-12,
                 "{t}: {}",
@@ -64,6 +66,7 @@ fn step_forcing_matches_the_closed_form() {
         (m.fast_share, g.a[0]),
         (m.slow_share, g.a[1]),
     ] {
+        // tolerance ebm/step-solution: 1e-12
         assert!((got / want - 1.0).abs() < 1e-12, "{got} against {want}");
     }
     println!("{m:?}");
@@ -98,6 +101,7 @@ fn matches_an_independent_integrator() {
         ] {
             let worst = largest_difference(got, get(name));
             println!("{case} {name}: {worst:.1e}");
+            // tolerance ebm/integrator: 1e-10
             assert!(worst < 1e-10, "{case} {name}: {worst:e}");
         }
     }
@@ -240,6 +244,7 @@ fn fair_forcing_gives_warming_near_fairs() {
             println!(
                 "{scenario} {from}-{to}: two-layer {mine:.2}, FaIR {fair:.2}, ratio {ratio:.3}"
             );
+            // tolerance ebm/fair-forcing: 0.2
             assert!(
                 (ratio - 1.0).abs() < 0.2,
                 "{scenario} {from}-{to}: {mine} against {fair}"

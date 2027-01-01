@@ -10,6 +10,7 @@ holds what is needed to check it against the Python package
 | `build_pack.py` | Builds `packs/scenarios/` from them: the inputs both implementations read |
 | `upstreams.py` | The datasets behind fair-calibrate, their licences and which pack file holds their values; `build_pack.py` writes them into the manifest |
 | `test_provenance.py` | Checks the pack's checksums and licence labels, the sources the docs call usable, and the spike write-ups against their results files |
+| `validation.json` | The comparisons below as data, checked by `node validation/check.mjs` ([format](../README.md)) |
 | `make_golden.py` | Runs Python FaIR on the pack and writes reference outputs |
 | `verify_checksums.py` | Checks every file of the pack and of the golden sets against its recorded SHA-256; `test_verify_checksums.py` tests it |
 | `golden/fair-2.2/`, `golden/fair-2.3/` | Committed reference outputs for a subset of the ensemble (1.9 MB) |

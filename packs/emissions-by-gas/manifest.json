@@ -1,0 +1,102 @@
+{
+  "pack": "emissions-by-gas",
+  "format": 1,
+  "description": "National emissions of CO2, CH4, N2O and the fluorinated gases, 1750-2025, without land use: the gas section of the Kaya page. Non-commercial and share-alike; never merge it into packs/emissions-history.",
+  "built_by": "pipeline/build_gases_pack.py",
+  "files": [
+    {
+      "path": "emissions.csv",
+      "bytes": 3161386,
+      "sha256": "8db3021bd554a6317c8ac488386a31f7a6d178408f8a5bf676cc5839263f03f6",
+      "title": "Emissions of the Kyoto gases by country, 1750-2025",
+      "description": "One row per country and year, 1750-2025. Codes are ISO 3166-1 alpha-3; WLD is the dataset's EARTH and EU27 its EU27BX. All columns are kilotonnes a year. co2_kt, ch4_kt, n2o_kt, sf6_kt and nf3_kt are the mass of each gas. Columns ending in _co2e are CO2 equivalents by GWP100 of the IPCC's AR6. HFCs and PFCs are baskets of gases, which the dataset gives only as CO2 equivalents. ch4_kt_co2e and n2o_kt_co2e are computed here (mass x 27.9 and x 273), not rounded; every other value is as published, in three significant digits. fgases_kt_co2e is the dataset's own sum of HFCs, PFCs, SF6 and NF3, and total_kt_co2e its own total. co2_kt, ch4_kt_co2e, n2o_kt_co2e and fgases_kt_co2e add up to it within that rounding. Empty: the dataset has no series.",
+      "areas": 208,
+      "choices": {
+        "file": "The main file: gaps filled and series extended to 2025 by the authors, three significant digits. They advise against reading more into the version with eleven.",
+        "source_priority": "HISTCR: what countries report first, third-party data in the gaps. The other priority (HISTTP) is no longer maintained by the authors, who ask not to use it without checks.",
+        "category": "M.0.EL, national total excluding land use",
+        "land_use": "Left out. The authors give it only in another file, not harmonised, to be used with extra care.",
+        "metric": "AR6GWP100: global warming potential over 100 years, IPCC AR6. The dataset also has SAR, AR4 and AR5.",
+        "years": "All of them: the whole range is 3 MB. The page starts its chart in 1980, like the rest of /kaya.",
+        "areas_left_out": "Annex I, non-Annex I, AOSIS, BASIC, LDC and Umbrella Group, which are groups; and Antarctica, which has no CH4 or N2O."
+      },
+      "source": {
+        "url": "https://zenodo.org/api/records/22876287/files/Guetschow_et_al_2026-PRIMAP-hist_v2.8_final_22-Sep-2026.csv/content",
+        "retrieved": "2027-01-01",
+        "upstream_sha256": "e9e48cf9977ca034507e5fb163e47c7f8b4dc14980df43a6fe1c28ad16bded7f",
+        "doi": "10.5281/zenodo.22876287",
+        "version": "v2.8, published 2026-09-29",
+        "description_sha256": "2c3cba229f30068aee2e50f6af861a38dbb75406dcee805c62e9940b5a1da85c"
+      },
+      "licence": {
+        "spdx": "CC-BY-NC-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "text_found": "PRIMAP-hist is published under a non-commercial license (CC BY-NC-SA)",
+        "text_found_in": {
+          "url": "https://doi.org/10.5281/zenodo.22876287",
+          "retrieved": "2027-01-01",
+          "where": "the record's description, section License, and its licence field"
+        }
+      },
+      "attribution": "Gütschow, J.; Pflüger, M. (2026): The PRIMAP-hist national historical emissions time series v2.8 (1750-2025). Zenodo. https://doi.org/10.5281/zenodo.22876287; Gütschow, J., et al. (2016): The PRIMAP-hist national historical emissions time series. Earth Syst. Sci. Data, 8, 571-603, https://doi.org/10.5194/essd-8-571-2016",
+      "modified": true
+    },
+    {
+      "path": "context.json",
+      "bytes": 1243,
+      "sha256": "a37514c1392263305005b8c708e63ffdf85ec6331903d2b3197b96c90d23013e",
+      "title": "Global warming potentials of CH4 and N2O, and the uncertainty of emissions by gas",
+      "description": "Numbers the page quotes beside the emissions. Each part names the `sources` entry it comes from.",
+      "sources": {
+        "ipcc-ar6-wg1-7sm": {
+          "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Chapter07_SM.pdf",
+          "retrieved": "2027-01-01",
+          "upstream_sha256": "4290518ef9418a4157ddb9481e589131eeb110614c3aa7b62641d3241d39ce58",
+          "where": "Table 7.SM.7, methane and nitrous oxide, GWP-20 and GWP-100",
+          "licence": {
+            "spdx": "LicenseRef-IPCC",
+            "text_found": "© 2021 Intergovernmental Panel on Climate Change. Electronic copies of this report are available from the IPCC website www.ipcc.ch",
+            "text_found_in": {
+              "url": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_FrontMatter.pdf",
+              "retrieved": "2027-01-01",
+              "upstream_sha256": "e564ba9b82f9661a955e30108be2b66f19e2b2d2bcafe541147f3aa3016809e6",
+              "where": "Front Matter of the full report, imprint page"
+            },
+            "note": "As recorded in packs/ar6-budgets. The supplementary PDF states no licence. Four numbers are cited, as facts: no text, table layout or figure is copied."
+          },
+          "attribution": "Smith, C., et al. (2021): The Earth's Energy Budget, Climate Feedbacks, and Climate Sensitivity Supplementary Material. In: Climate Change 2021: The Physical Science Basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change"
+        },
+        "minx-2021": {
+          "url": "https://essd.copernicus.org/articles/13/5213/2021/essd-13-5213-2021.pdf",
+          "retrieved": "2027-01-01",
+          "upstream_sha256": "f7e6d5addfdc7a0e7424bf74396b7dbea07072842283ca62dc4e53e94a9286d3",
+          "doi": "10.5194/essd-13-5213-2021",
+          "where": "sections 3.1 to 3.5",
+          "licence": {
+            "spdx": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "attribution": "Minx, J. C., et al. (2021): A comprehensive and synthetic dataset for global, regional, and national greenhouse gas emissions by sector 1970-2018 with an extension to 2019. Earth Syst. Sci. Data, 13, 5213-5252, https://doi.org/10.5194/essd-13-5213-2021"
+        },
+        "guetschow-2016": {
+          "url": "https://essd.copernicus.org/articles/8/571/2016/essd-8-571-2016.pdf",
+          "retrieved": "2027-01-01",
+          "upstream_sha256": "5ebec20dd4f96b169b526adf56eabffc22dc8fda425e1e156fc8ede15f433ebd",
+          "doi": "10.5194/essd-8-571-2016",
+          "where": "section 7 and Table 10, row 0EL",
+          "licence": {
+            "spdx": "CC-BY-3.0",
+            "url": "https://creativecommons.org/licenses/by/3.0/"
+          },
+          "attribution": "Gütschow, J., et al. (2016): The PRIMAP-hist national historical emissions time series. Earth Syst. Sci. Data, 8, 571-603, https://doi.org/10.5194/essd-8-571-2016"
+        }
+      },
+      "licence": {
+        "spdx": "LicenseRef-IPCC AND CC-BY-4.0 AND CC-BY-3.0",
+        "note": "By source; see `sources`."
+      },
+      "attribution": "Smith, C., et al. (2021): The Earth's Energy Budget, Climate Feedbacks, and Climate Sensitivity Supplementary Material. In: Climate Change 2021: The Physical Science Basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change; Minx, J. C., et al. (2021): A comprehensive and synthetic dataset for global, regional, and national greenhouse gas emissions by sector 1970-2018 with an extension to 2019. Earth Syst. Sci. Data, 13, 5213-5252, https://doi.org/10.5194/essd-13-5213-2021; Gütschow, J., et al. (2016): The PRIMAP-hist national historical emissions time series. Earth Syst. Sci. Data, 8, 571-603, https://doi.org/10.5194/essd-8-571-2016",
+      "modified": true
+    }
+  ]
+}

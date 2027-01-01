@@ -109,6 +109,7 @@ test('the WebAssembly two-layer model equals the SciPy reference within 1e-10', 
 		const run = ebm.twoLayer({ params: { surfaceCapacity, deepCapacity, feedback, exchange, efficacy }, forcing: want.get(`${name}/forcing`)! });
 		for (const key of ['surface', 'deep', 'imbalance'] as const) {
 			const worst = Math.max(...want.get(`${name}/${key}`)!.map((v, i) => Math.abs(v - run[key][i]!)));
+			// tolerance ebm/integrator: 1e-10
 			expect(worst, `${name} ${key}`).toBeLessThan(1e-10);
 		}
 	}
@@ -119,6 +120,7 @@ test('the WebAssembly latitude model agrees with climlab away from an ice edge, 
 	const want = golden('climlab.txt');
 	for (const [name, solarConstant, start] of [['warm', 1365.2, 'hot'], ['frozen', 1365.2, 'snowball'], ['melted-1845', 1845, 'snowball']] as const) {
 		const got = ebm.equilibrium({ params: { solarConstant }, start }).globalMean;
+		// tolerance ebm/default-numerics: 0.006
 		expect(Math.abs(got - want.get(`${name}/global_mean`)![0]!), name).toBeLessThan(0.006);
 	}
 });
@@ -151,7 +153,8 @@ test('the run in time lasts until the climate is the equilibrium, however long a
 		expect(run.settledAfter, name).toBeGreaterThanOrEqual(least);
 		expect(run.settledAfter, name).toBeLessThanOrEqual(most);
 	}
-});
+	// 0.1 to 0.2 s on an idle machine of 4 cores, 2 to 10 s at a load average of 27 to 55.
+}, 30_000);
 
 test('a run in time that is not there at the longest length says so', () => {
 	const state = (globalMean: number) => ({ globalMean, temperature: [globalMean] });

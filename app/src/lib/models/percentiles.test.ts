@@ -27,7 +27,9 @@ test('agrees with a definition-based reference on a seeded ensemble', () => {
 			expect(bands[k]![t]).toBeCloseTo(low * (1 - (h % 1)) + high * (h % 1), 12);
 		});
 	}
-});
+	// Counting ranks is quadratic in the members: 0.5 to 0.6 s on an idle machine of 4 cores, 7 to 38 s at a load
+	// average of 27 to 55.
+}, 180_000);
 
 test('one member is its own every percentile; NaN is not hidden', () => {
 	expect(percentileBands(new Float64Array([1, 2]), 1, 2, [5, 95]).map((b) => [...b])).toEqual([[1, 2], [1, 2]]);
@@ -40,4 +42,6 @@ test('a period mean averages years, not samples', () => {
 	const data = new Float64Array([0, 1, 2, 3, 0, 0, 10, 99]);
 	expect([...periodMeans(data, 2, 4, 2000, 2000, 2001)]).toEqual([1, 2.5]);
 	expect(() => periodMeans(data, 2, 4, 2000, 2000, 2003)).toThrow('outside 2000–2002');
+	// Half a year on would read between the samples.
+	expect(() => periodMeans(data, 2, 4, 2000, 2000.5, 2001.5)).toThrow('whole years');
 });

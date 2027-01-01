@@ -9,8 +9,9 @@ import type { StoreSpec } from './types';
 import { files, hold, kept, onDisk, ORIGIN, requests, reset, soon, status, tab, until, worker, workers } from './testing/rig';
 import { addPack } from './testing/packs';
 
-// The engine is slow to start on a busy machine; no test depends on being quick.
-vi.setConfig({ testTimeout: 30_000 });
+// The engine is slow to start on a busy machine; no test depends on being quick. The first test takes 0.4 s on an idle
+// machine of 4 cores, and 5 to 24 s at a load average of 27 to 55.
+vi.setConfig({ testTimeout: 90_000, hookTimeout: 90_000 });
 beforeEach(reset);
 
 const memory = (name: string, id = name): StoreSpec => ({ name, kind: 'memory', worker: id });
@@ -721,7 +722,7 @@ describe('tabs', () => {
 		one.takeOver('w');
 		await until(() => owner()[0]!);
 		other.takeOver('w');
-		await until(() => !owner()[0]);
+		await until(() => owner()[1]!);
 		await new Promise((resolve) => setTimeout(resolve, 200));
 		expect(owner()).toEqual([false, true]);
 	});
@@ -743,34 +744,36 @@ describe('tabs', () => {
 		for (const t of all) await t.addStore(durable('w'));
 		all[1]!.takeOver('w');
 		all[2]!.takeOver('w');
+		await until(() => all.slice(1).some((t) => status(t, 'w') === 'ready'));
+		// Time for the other one to take it too, if it could.
 		await new Promise((resolve) => setTimeout(resolve, 300));
 		const states = all.map((t) => status(t, 'w'));
 		expect(states[0]).toBe('owned-elsewhere');
 		expect(states.filter((s) => s === 'ready')).toHaveLength(1);
 	});
 
-	it('forgets a request that lost to another (takeover-three-tabs-wrong-tab)', async () => {
-		// Every order of the tabs' ids, which are random, and every pair that asks at once.
-		for (const ids of ['azyb', 'bzya', 'zayb', 'yabz', 'abyz', 'zyba']) {
-			reset();
-			const next = [...ids];
-			const random = vi.spyOn(crypto, 'randomUUID').mockImplementation(() => next.shift() as ReturnType<Crypto['randomUUID']>);
-			const all = [tab(), tab(), tab(), tab()];
-			for (const t of all) await t.addStore(durable('w'));
-			random.mockRestore();
-			const owners = () => all.flatMap((t, i) => (status(t, 'w') === 'ready' ? [i] : []));
-			all[1]!.takeOver('w');
-			all[2]!.takeOver('w');
-			await until(() => owners().length === 1 && owners()[0] !== 0);
-			for (const asker of [3, 0, 1, 3, 0, 3, 2, 3]) {
-				if (owners()[0] === asker) continue;
-				await new Promise((resolve) => setTimeout(resolve, 30));
-				all[asker]!.takeOver('w');
-				await until(() => owners().length === 1 && owners()[0] !== undefined);
-				await new Promise((resolve) => setTimeout(resolve, 60));
-				await until(() => owners().length === 1);
-				expect(owners(), `ids ${ids}`).toEqual([asker]);
-			}
+	// Every order of the tabs' ids, which are random, and every pair that asks at once. Each order starts four engines,
+	// so each is a test of its own, with a time limit of its own.
+	it.each(['azyb', 'bzya', 'zayb', 'yabz', 'abyz', 'zyba'])('forgets a request that lost to another, ids %s (takeover-three-tabs-wrong-tab)', async (ids) => {
+		const next = [...ids];
+		const random = vi.spyOn(crypto, 'randomUUID').mockImplementation(() => next.shift() as ReturnType<Crypto['randomUUID']>);
+		const all = [tab(), tab(), tab(), tab()];
+		for (const t of all) await t.addStore(durable('w'));
+		random.mockRestore();
+		const owners = () => all.flatMap((t, i) => (status(t, 'w') === 'ready' ? [i] : []));
+		all[1]!.takeOver('w');
+		all[2]!.takeOver('w');
+		await until(() => owners().length === 1 && owners()[0] !== 0);
+		for (const asker of [3, 0, 1, 3, 0, 3, 2, 3]) {
+			const before = owners()[0];
+			if (before === asker) continue;
+			await new Promise((resolve) => setTimeout(resolve, 30));
+			all[asker]!.takeOver('w');
+			// The old owner shows "ready" until its store is closed, which takes a while on a busy machine.
+			await until(() => owners().length === 1 && owners()[0] !== before);
+			await new Promise((resolve) => setTimeout(resolve, 60));
+			await until(() => owners().length === 1);
+			expect(owners(), `ids ${ids}`).toEqual([asker]);
 		}
 	});
 });

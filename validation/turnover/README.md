@@ -8,6 +8,9 @@ tables from SciPy; `requirements.txt` has the versions they were made with.
 | `weibull.csv` | `weibull_min.sf` for 30 curves at up to 12 ages | 1e-10, relative | 4.4e-16 |
 | `moments.csv` | mean and standard deviation of those curves; the test finds the curve back from them | 1e-10, relative | 4.7e-14 |
 
+`validation.json` records these and the two exact solutions below; `node validation/check.mjs`
+checks it ([format](../README.md)).
+
 Rows where the share is below 1e-300 are left out. Measured with Node on x86-64 Linux.
 
 ```sh

@@ -4,8 +4,8 @@ import { bandAt } from '../models/fair/read';
 import { COMPONENTS, FORCING_OUTPUTS, forcingOf, GROUPS, SUM_OF_PARTS, SUM_TOLERANCE, WITHOUT_FORCING } from './forcing';
 import { loadEngine, staticFetch } from './testing';
 
-/** These run the real ensemble, which takes seconds on a busy machine. */
-const SLOW = 60_000;
+/** These run the real ensemble. The slowest takes 1.9 to 2.2 s on an idle machine of 4 cores, and 17 to 86 s at a load average of 27 to 55. */
+const SLOW = 360_000;
 let engine: FairEngine;
 beforeAll(async () => {
 	vi.stubGlobal('fetch', staticFetch);

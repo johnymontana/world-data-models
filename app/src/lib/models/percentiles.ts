@@ -41,9 +41,11 @@ function sortedPercentile(sorted: Float64Array, p: number): number {
  * Mean of each member over calendar years `from`..`to`, for a series sampled
  * at the start of each year. A year's mean is the average of its two ends, so
  * the samples from `from` to `to + 1` are averaged with half weight on the
- * first and last, as fair-calibrate does.
+ * first and last, as fair-calibrate does. `startYear`, `from` and `to` are
+ * whole years.
  */
 export function periodMeans(data: Float64Array, members: number, steps: number, startYear: number, from: number, to: number): Float64Array<ArrayBuffer> {
+	if (![startYear, from, to].every(Number.isInteger)) throw new Error(`a period is in whole years, not ${from}–${to} of a series from ${startYear}`);
 	const first = from - startYear;
 	const last = to + 1 - startYear;
 	if (!(first >= 0 && last > first && last < steps)) throw new Error(`the period ${from}–${to} is outside ${startYear}–${startYear + steps - 2}`);

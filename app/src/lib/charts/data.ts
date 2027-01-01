@@ -62,8 +62,12 @@ function sameLength(what: string, expected: number, values: ArrayLike<number>): 
 	if (values.length !== expected) throw new Error(`${what} has ${values.length} values for ${expected} x positions`);
 }
 
-/** Join a plume's arrays into rows within the domain. Arrays of different length are a mistake, not a gap. */
+/** What a plume has room for: the fills of more bands, one over the other, cannot be told apart. */
+export const MAX_BANDS = 2;
+
+/** Join a plume's arrays into rows within the domain. Arrays of different length are a mistake, not a gap, and so are too many bands. */
 export function plumeRows(x: ArrayLike<number>, median: ArrayLike<number>, bands: readonly Band[], domain?: Domain): PlumeRow[] {
+	if (bands.length > MAX_BANDS) throw new Error(`a plume has at most ${MAX_BANDS} bands, not ${bands.length}: ${bands.map((b) => b.label).join(', ')}`);
 	sameLength('the median', x.length, median);
 	for (const band of bands) {
 		sameLength(`${band.label} (low)`, x.length, band.low);
