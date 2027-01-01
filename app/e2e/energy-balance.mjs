@@ -9,8 +9,10 @@ import { instantiate as instantiateFair } from '../../crates/wdm-fair/js/wdm-fai
 const module = (appDir, name) => readFileSync(join(appDir, 'src', 'lib', 'models', 'wasm', `${name}.wasm`));
 const number = (text) => Number(text.replace('−', '-').replaceAll(',', ''));
 const DOUBLING = 3.93;
+/** Per doubling, in the CMIP5 models that the default parameters come from. */
+const CMIP5_DOUBLING = 3.45;
 
-/** FaIR's total forcing and warming, median over the members year by year, written out apart from the app's own statistics. */
+/** FaIR's total forcing, median over the members year by year, and its median TCR and warming in 2081–2100, written out apart from the app's own statistics. */
 async function fairMedians(appDir, scenario) {
 	const pack = (name) => readFileSync(join(appDir, '..', 'packs', 'scenarios', name), 'utf8');
 	const ensemble = (await instantiateFair(module(appDir, 'wdm-fair'))).createEnsemble(pack('species_configs_properties.csv'), pack('calibrated_constrained_parameters.csv'));
@@ -22,10 +24,17 @@ async function fairMedians(appDir, scenario) {
 		return (sorted[Math.floor(h)] + sorted[Math.ceil(h)]) / 2;
 	};
 	const over = (values) => values.slice().sort()[(out.members - 1) / 2];
-	return { tcr: over(out.tcr), forcing: Array.from({ length: out.timebounds }, (_, t) => middle((m) => out.forcingSum[m * out.timebounds + t])) };
+	/** One member's mean over calendar years, each the average of its two ends. */
+	const mean = (m, from, to) => {
+		let sum = 0;
+		for (let y = from; y <= to; y += 1) for (const end of [y, y + 1]) sum += out.temperature[(m * out.timebounds + end - 1750) * LAYERS] / 2;
+		return sum / (to - from + 1);
+	};
+	const LAYERS = out.temperature.length / (out.members * out.timebounds);
+	return { tcr: over(out.tcr), late: middle((m) => mean(m, 2081, 2100) - mean(m, 1850, 1900)), forcing: Array.from({ length: out.timebounds }, (_, t) => middle((m) => out.forcingSum[m * out.timebounds + t])) };
 }
 
-export default async ({ appDir, check, expect, open }) => {
+export default async ({ appDir, check, expect, open, newContext }) => {
 	const ebm = await instantiate(module(appDir, 'wdm-ebm'));
 	const page = await open('energy-balance');
 	const shown = async (p, id) => number(await p.getByTestId(id).textContent());
@@ -94,6 +103,28 @@ export default async ({ appDir, check, expect, open }) => {
 		await showsClimate(ebm.equilibrium({ start: 'snowball' }), 'after the Sun is restored');
 	});
 
+	await check('ebm-passage', 'the run in time goes on until it reaches the climate shown, also just past a tipping point', async () => {
+		await page.getByTestId('reset').click();
+		const chart = page.locator('figure').filter({ hasText: 'How fast it gets there' });
+		const took = [];
+		// Within years, and after two centuries of creeping ice.
+		for (const [sun, least, most] of [[1300, 5, 20], [1258, 100, 320]]) {
+			await slide(page, 'solar', sun);
+			const want = ebm.equilibrium({ params: { solarConstant: sun }, start: today.temperature });
+			await showsClimate(want, `sunlight ${sun}`);
+			const text = (await chart.textContent()).replaceAll('−', '-');
+			const [, end, years] = text.match(/to (-?[\d.]+) °C after (\d+) years/) ?? [];
+			expect(Math.abs(Number(end) - want.globalMean) < 0.1001, `at ${sun} the chart ends at ${end} °C, the climate shown is ${want.globalMean}`);
+			const settled = Number(await page.getByTestId('passage').getAttribute('data-settled'));
+			expect(settled > least && settled <= most && settled <= Number(years), `at ${sun} settled after ${settled} of ${years} years`);
+			const direct = ebm.transient({ params: { solarConstant: sun }, start: today.temperature, stepYears: 0.05, steps: Number(years) * 20 }).history;
+			expect(Math.abs(direct.globalMean[Math.round(settled * 20)] - want.globalMean) < 0.05, 'a direct run is not there yet');
+			expect(Math.abs(direct.globalMean[Math.round(settled * 20) - 1] - want.globalMean) >= 0.05, 'a direct run is there sooner');
+			took.push(`${settled.toFixed(1)} years at ${sun}`);
+		}
+		return took.join(', ');
+	});
+
 	const sweepDone = () => page.locator('[data-testid=sweep-status][data-state=ready]').waitFor({ timeout: 60_000 });
 	const tippings = () => page.getByTestId('tippings').locator('tbody tr').evaluateAll((rows) => rows.map((r) => ({ at: Number(r.dataset.at), text: r.innerText })));
 	const sameTippings = async (want) => {
@@ -156,6 +187,9 @@ export default async ({ appDir, check, expect, open }) => {
 		});
 		equals(await shown(layers, 'ecs'), want.ecs, `${what}, ECS`);
 		equals(await shown(layers, 'tcr'), want.tcr, `${what}, TCR`);
+		// Both are proportional to the forcing of a doubling.
+		equals(await shown(layers, 'ecs-cmip5'), (want.ecs * CMIP5_DOUBLING) / DOUBLING, `${what}, ECS with the forcing of CMIP5`);
+		equals(await shown(layers, 'tcr-cmip5'), (want.tcr * CMIP5_DOUBLING) / DOUBLING, `${what}, TCR with the forcing of CMIP5`);
 		equals(await shown(layers, 'fast-time'), want.fastTime, `${what}, fast time`, 1);
 		equals(await shown(layers, 'slow-time'), want.slowTime, `${what}, slow time`, 0);
 		for (const key of ['surface', 'deep', 'fast', 'slow', 'imbalance']) equals(await shown(layers, `at-${key}`), want[key][index], `${what}, ${key}`);
@@ -168,6 +202,8 @@ export default async ({ appDir, check, expect, open }) => {
 		await showsRun(want, forcing, 100, 1.13, 'step');
 		const closed = (DOUBLING / 1.13) * (1 - want.fastShare * Math.exp(-100 / want.fastTime) - want.slowShare * Math.exp(-100 / want.slowTime));
 		expect(Math.abs(want.surface[100] - closed) < 1e-12, `closed form ${closed}`);
+		// What the crate's test expects of the CMIP5 mean with its own forcing.
+		expect((await shown(layers, 'ecs-cmip5')) === 3.05 && (await shown(layers, 'tcr-cmip5')) === 1.88, 'not the ECS and TCR of the CMIP5 mean');
 		return `ECS ${want.ecs.toFixed(2)}, TCR ${want.tcr.toFixed(2)}`;
 	});
 
@@ -187,13 +223,14 @@ export default async ({ appDir, check, expect, open }) => {
 	await check('two-layer-fair', 'with FaIR’s forcing of the session’s scenario it equals a direct run on the median, and is within 20% of FaIR', async () => {
 		await layers.getByTestId('scenario-fair').check();
 		await layers.locator('[data-testid=status][data-scenario=fair]').waitFor({ timeout: 60_000 });
-		const { forcing, tcr } = await fairMedians(appDir, 'ssp245');
+		const { forcing, tcr, late } = await fairMedians(appDir, 'ssp245');
 		await showsRun(ebm.twoLayer({ forcing, doublingForcing: DOUBLING }), forcing, 350, 1.13, 'FaIR forcing');
 		expect((await layers.getByTestId('fair-line').getAttribute('data-path')) === 'ssp245', 'not the session’s scenario');
 		// The slider itself, not only its label: its range changes with the scenario.
 		expect((await layers.getByTestId('inspect').inputValue()) === '2100', 'the year slider is not at 2100');
 		const [mine, theirs] = [await shown(layers, 'mine'), await shown(layers, 'theirs')];
 		equals(await shown(layers, 'fair-tcr'), tcr, 'FaIR’s median TCR');
+		equals(theirs, late, 'FaIR’s median warming');
 		// 2.53 °C is what the FaIR crate prints for SSP2-4.5 in 2081–2100.
 		expect(theirs === 2.53, `FaIR shows ${theirs}`);
 		expect(Math.abs(mine / theirs - 1) < 0.2, `${mine} against ${theirs}`);
@@ -207,5 +244,51 @@ export default async ({ appDir, check, expect, open }) => {
 		await layers.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: 'Two-layer' }).click();
 		await layers.getByTestId('scenario-fair').check();
 		await layers.locator('[data-testid=fair-line][data-path=ssp126]').waitFor({ timeout: 60_000 });
+	});
+
+	await check('two-layer-same-median', 'FaIR’s warming is the number the FaIR page shows, also where the mean of yearly medians rounds differently', async () => {
+		await layers.getByRole('link', { name: 'FaIR page' }).click();
+		await layers.getByTestId('scenario').selectOption('ssp585');
+		await layers.locator('[data-testid=headline][data-scenario=ssp585]').waitFor({ timeout: 60_000 });
+		const there = await shown(layers, 'p50');
+		await layers.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: 'Two-layer' }).click();
+		await layers.getByTestId('scenario-fair').check();
+		await layers.locator('[data-testid=fair-line][data-path=ssp585]').waitFor({ timeout: 60_000 });
+		const here = await shown(layers, 'theirs');
+		expect(here === there, `${here} here, ${there} on the FaIR page`);
+		equals(here, (await fairMedians(appDir, 'ssp585')).late, 'FaIR’s median warming');
+		return `${here} °C`;
+	});
+
+	await check('two-layer-fair-fails', 'while FaIR runs the results stay whole and are marked as the earlier ones; if it fails they go, and choosing it again retries', async () => {
+		const context = await newContext();
+		let answer;
+		const asked = new Promise((resolve) => {
+			void context.route(/wdm-fair.*\.wasm/, async (route) => {
+				resolve();
+				await new Promise((go) => (answer = go));
+				await route.fulfill({ status: 500, body: 'no' });
+			});
+		});
+		const page = await open('two-layer', { context });
+		const status = page.getByTestId('status');
+		await page.locator('[data-testid=status][data-scenario=step]').waitFor({ timeout: 60_000 });
+		await page.getByTestId('scenario-fair').check();
+		await asked;
+		expect(/Running FaIR.*forcing chosen before/s.test(await status.textContent()), `status while waiting: ${await status.textContent()}`);
+		const year = async () => [await page.getByTestId('inspect').inputValue(), await page.getByTestId('inspect').getAttribute('aria-valuetext'), (await page.getByTestId('detail').locator('caption').textContent()).match(/\d+/)[0]];
+		expect((await year()).join() === '100,100,100', `years while waiting: ${await year()}`);
+		answer();
+		await page.getByTestId('failure').waitFor({ timeout: 60_000 });
+		expect((await page.getByRole('alert').textContent()).includes('FaIR could not run'), 'the failure is not announced');
+		expect((await status.textContent()).trim() === '', `status after the failure: ${await status.textContent()}`);
+		expect((await page.getByTestId('results').count()) === 0, 'results of the step are shown as FaIR’s');
+		await page.getByTestId('scenario-step').check();
+		await page.getByTestId('results').waitFor();
+		expect((await year()).join() === '100,100,100', `years after going back: ${await year()}`);
+		await context.unroute(/wdm-fair.*\.wasm/);
+		await page.getByTestId('scenario-fair').check();
+		await page.getByTestId('fair-line').waitFor({ timeout: 60_000 });
+		expect((await year()).join() === '2100,2100,2100', `years with FaIR’s forcing: ${await year()}`);
 	});
 };

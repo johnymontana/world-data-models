@@ -3,6 +3,7 @@
 
 import { instantiate, type Ebm } from '../../../../../crates/wdm-ebm/js/wdm-ebm.mjs';
 import { fetchVerified } from '../../packs/verified';
+import { passage } from './passage';
 import type { FromWorker, Ops, ToWorker } from './protocol';
 
 // Typed by hand: the page's `dom` lib and the `webworker` lib cannot both be loaded.
@@ -16,7 +17,7 @@ let model: Promise<Ebm> | undefined;
 const run: { [K in keyof Ops]: (ebm: Ebm, args: Ops[K]['args']) => Ops[K]['result'] } = {
 	defaults: (ebm) => ({ ...ebm.defaults }),
 	equilibrium: (ebm, args) => ebm.equilibrium(args),
-	transient: (ebm, args) => ebm.transient(args),
+	passage,
 	sweep: (ebm, args) => ebm.sweep(args),
 	twoLayer: (ebm, args) => ebm.twoLayer(args)
 };

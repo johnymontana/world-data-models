@@ -125,6 +125,18 @@ fn tcr_and_ecs_are_what_the_runs_show() {
     }
 }
 
+/// The default parameters with the forcing of a doubling they were fitted
+/// with, half of 6.9 W m⁻², and with the one of IPCC AR6. The CMIP5 mean is the
+/// first pair; the second is 14% higher because 3.93 / 3.45 is 1.14.
+#[test]
+fn the_forcing_of_a_doubling_sets_ecs_and_tcr() {
+    let p = TwoLayer::default();
+    for (doubling, ecs, tcr) in [(6.9 / 2.0, 3.053, 1.878), (3.93, 3.478, 2.139)] {
+        assert!((p.ecs(doubling) - ecs).abs() < 5e-4, "{}", p.ecs(doubling));
+        assert!((p.tcr(doubling) - tcr).abs() < 5e-4, "{}", p.tcr(doubling));
+    }
+}
+
 /// What enters at the top is what the two layers store.
 #[test]
 fn conserves_energy() {

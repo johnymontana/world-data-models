@@ -11,7 +11,9 @@ WebAssembly.
   ice-free climate, ice caps and a snowball, with its tipping points.
 * **Two-layer model** (`two_layer`): global mean temperature of the surface and
   the deep ocean under any forcing series, solved exactly, split into its fast
-  and slow parts, with ECS and TCR.
+  and slow parts, with ECS and TCR. The default parameters are the CMIP5 mean;
+  its own forcing for a doubling of CO₂ is 3.45 W m⁻² (ECS 3.05 K, TCR 1.88 K),
+  where AR6 has 3.93 (3.48 and 2.14 K).
 
 Each item's rustdoc gives the equation and its source: `cargo doc -p wdm-ebm --open`.
 

@@ -1,11 +1,13 @@
 // Messages between the page and the energy balance worker.
 
-import type { LatitudeParams, LatitudeRequest, LatitudeState, SweepRequest, SweepRun, TransientRequest, TransientRun, TwoLayerRequest, TwoLayerRun } from '../../../../../crates/wdm-ebm/js/wdm-ebm.mjs';
+import type { LatitudeParams, LatitudeRequest, LatitudeState, SweepRequest, SweepRun, TwoLayerRequest, TwoLayerRun } from '../../../../../crates/wdm-ebm/js/wdm-ebm.mjs';
+import type { Passage } from './passage';
 
 export interface Ops {
 	defaults: { args: null; result: LatitudeParams };
 	equilibrium: { args: LatitudeRequest; result: LatitudeState };
-	transient: { args: TransientRequest; result: TransientRun };
+	/** The equilibrium together with the run in time towards it. */
+	passage: { args: LatitudeRequest; result: Passage };
 	sweep: { args: SweepRequest; result: SweepRun };
 	twoLayer: { args: TwoLayerRequest; result: TwoLayerRun };
 }

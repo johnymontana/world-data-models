@@ -6,6 +6,7 @@ import { expect, test } from 'vitest';
 import { instantiate } from '../../../../../crates/wdm-ebm/js/wdm-ebm.mjs';
 import { isAbort } from '../fair/service';
 import type { FromWorker, ToWorker } from './protocol';
+import { passage, SETTLED_WITHIN } from './passage';
 import { EbmService } from './service';
 
 class FakeWorker {
@@ -128,4 +129,41 @@ test('the wrapper refuses names it does not know', async () => {
 	expect(() => ebm.equilibrium({ start: 'warm' as never })).toThrow('unknown start');
 	expect(() => ebm.twoLayer({ params: { lambda: 1 } as never, forcing: [1] })).toThrow('unknown parameter');
 	expect(() => ebm.equilibrium({ params: { albedoIce: 0.1 } })).toThrow('ice must reflect');
+});
+
+test('the run in time lasts until the climate is the equilibrium, however long a tipping point delays it', async () => {
+	const ebm = await load();
+	const start = ebm.equilibrium({ start: 'today' }).temperature;
+	const cases = [
+		[{}, 20, 0, 0],
+		[{ co2: 560 }, 20, 1, 20],
+		[{ solarConstant: 1258 }, 320, 160, 320],
+		[{ solarConstant: 1255 }, 40, 20, 40],
+		[{ co2: 12.4 }, 40, 20, 40]
+	] as const;
+	for (const [params, length, least, most] of cases) {
+		const run = passage(ebm, { params, start });
+		const name = JSON.stringify(params);
+		expect(run.climate.globalMean, name).toBe(ebm.equilibrium({ params, start }).globalMean);
+		expect(run.years, name).toHaveLength(401);
+		expect(run.years.at(-1), name).toBeCloseTo(length, 9);
+		expect(Math.abs(run.globalMean.at(-1)! - run.climate.globalMean), name).toBeLessThan(SETTLED_WITHIN);
+		expect(run.settledAfter, name).toBeGreaterThanOrEqual(least);
+		expect(run.settledAfter, name).toBeLessThanOrEqual(most);
+	}
+});
+
+test('a run in time that is not there at the longest length says so', () => {
+	const state = (globalMean: number) => ({ globalMean, temperature: [globalMean] });
+	const stuck = {
+		equilibrium: () => state(-45),
+		transient: ({ steps, stepYears }: { steps: number; stepYears: number }) => ({
+			...state(-8),
+			history: { years: Array.from({ length: steps + 1 }, (_, i) => i * stepYears), globalMean: new Array(steps + 1).fill(-8) }
+		})
+	} as unknown as Parameters<typeof passage>[0];
+	const run = passage(stuck, {});
+	expect(run.settledAfter).toBeNull();
+	expect(run.years.at(-1)).toBe(1280);
+	expect(run.globalMean.at(-1)).toBe(-8);
 });

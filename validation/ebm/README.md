@@ -92,6 +92,15 @@ be opened from the build machine. Its closed-form solution in `two_layer.rs` is
 written out from memory of the standard form, which is why the independent
 integrator checks the same runs.
 
+The same row has a forcing of 6.9 W m⁻² for four times the CO₂, 3.45 for a
+doubling. ECS and TCR are proportional to that forcing, so they depend on which
+value is used with these parameters (`the_forcing_of_a_doubling_sets_ecs_and_tcr`):
+
+| Forcing of a doubling, W m⁻² | ECS, K | TCR, K |
+| --- | --- | --- |
+| 3.45, fitted together with the parameters: the CMIP5 mean | 3.05 | 1.88 |
+| 3.93, IPCC AR6: what the page uses, close to FaIR's | 3.48 | 2.14 |
+
 ### Against FaIR
 
 FaIR's total forcing drives the two-layer model with those parameters as they
@@ -111,5 +120,5 @@ temperature of a median; the test allows the same size again for those.
 
 These six members are warmer than the ensemble they come from. The two-layer
 page uses FaIR's full 841 members, whose median TCR is 1.79 °C where this
-model's is 2.14, 19% more; for ssp245 in 2081–2100 it shows 2.90 °C against
+model's is 2.14 with the 3.93 W m⁻² of AR6, 19% more; for ssp245 in 2081–2100 it shows 2.90 °C against
 FaIR's 2.53, 15% more. The page prints both TCRs beside the comparison.

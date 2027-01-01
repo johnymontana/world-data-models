@@ -15,7 +15,7 @@ Status: in place, 2027-01-01. Pages `/energy-balance` and `/two-layer`, crate
 | `app/src/routes/energy-balance/`, `app/src/routes/two-layer/` | The pages |
 | `app/e2e/energy-balance.mjs` | Browser check for both |
 
-`ebmService().run(op, request, key)` runs `equilibrium`, `transient`, `sweep`
+`ebmService().run(op, request, key)` runs `equilibrium`, `passage`, `sweep`
 or `twoLayer` in one worker. With a key the latest call wins and older ones
 reject with an abort (`isAbort` from `models/fair`).
 
@@ -25,6 +25,13 @@ reject with an abort (`isAbort` from `models/fair`).
 three climates are stable: ice-free at 15.74 °C, ice caps down to 72.9° at
 14.75 °C, and a snowball at −40.14 °C. A visitor picks which to start from, or
 starts from the climate on screen, and then the order of changes matters.
+
+**The run in time** (`passage`) goes from the chosen start towards the
+equilibrium in steps of 0.05 years. It lasts 20 years, doubled until every
+latitude is within 0.05 °C of the equilibrium, and at most 1280. That matters
+just past a tipping point: at 1258 W m⁻² the ice creeps for two centuries before
+it runs to the equator. The page says after how many years the global mean has
+arrived, or that it has not.
 
 **Doubling CO₂** warms the ice-cap climate by 2.84 °C: 1.85 °C is 5.35 ln 2 / B,
 and the rest is ice lost, because the cap disappears altogether. Without ice, or
@@ -56,7 +63,16 @@ never changes the session.
 It is not what follows from ending emissions.
 
 ECS and TCR use 3.93 W m⁻² for a doubling of CO₂ (IPCC AR6 WG1, section 7.3.2).
+That is not the value the default parameters were fitted with: the CMIP5 models
+had 3.45 on average, which gives an ECS of 3.05 and a TCR of 1.88 °C instead of
+3.48 and 2.14. The page shows both pairs. It uses AR6's because FaIR's own
+doubling is close to it, so that the two TCRs can be compared.
 The latitude model uses the older 5.35 ln 2 = 3.71, which its CO₂ formula gives.
+
+FaIR's warming for 2081–2100 is the median of the members' means
+(`periodSummary`), the number the FaIR page shows. While FaIR runs, the
+results of the earlier forcing stay and are marked as such; if it fails they
+are taken away.
 
 ## Left out
 

@@ -3,7 +3,7 @@
 	import { onMount, untrack } from 'svelte';
 	import { fixed, REFERENCE, SeriesChart, seriesColour } from '../../lib/charts';
 	import Slider from '../../lib/energy-balance/Slider.svelte';
-	import { ebmService, type Climate, type LatitudeParams, type LatitudeState, type StartName, type SweepRun, type SweepVariable, type TransientRun } from '../../lib/models/ebm';
+	import { ebmService, SETTLED_WITHIN, type Climate, type LatitudeParams, type LatitudeState, type Passage, type StartName, type SweepRun, type SweepVariable } from '../../lib/models/ebm';
 	import { isAbort } from '../../lib/models/fair';
 
 	const ebm = ebmService();
@@ -25,7 +25,7 @@
 	let settings = $state<Settings>({ solarConstant: 0, albedoIce: 0, albedoMean: 0, diffusivity: 0, doublings: 0 });
 	let origin = $state<Origin>('today');
 	let climate = $state.raw<LatitudeState | null>(null);
-	let passage = $state.raw<TransientRun | null>(null);
+	let passage = $state.raw<Passage | null>(null);
 	let error = $state('');
 	let busy = $state(true);
 
@@ -49,12 +49,8 @@
 		busy = true;
 		const start = (from === 'carry-on' ? (climate ?? references.today) : references[from]).temperature;
 		try {
-			const [next, run] = await Promise.all([
-				ebm.run('equilibrium', { params: request, start }, 'climate'),
-				ebm.run('transient', { params: request, start, stepYears: 0.05, steps: 400 }, 'passage')
-			]);
-			climate = next;
-			passage = run;
+			passage = await ebm.run('passage', { params: request, start }, 'climate');
+			climate = passage.climate;
 			error = '';
 			busy = false;
 		} catch (err) {
@@ -262,15 +258,26 @@
 				<SeriesChart
 					title="How fast it gets there"
 					unit="°C, global mean"
-					x={passage.history.years}
+					x={passage.years}
 					xLabel="Years after the change"
 					height={240}
-					series={[{ label: 'Global mean temperature', values: passage.history.globalMean, colour: seriesColour(1) }]}
-					description="The global mean after the settings change at year 0: from {one(passage.history.globalMean[0]!)} °C to {one(passage.history.globalMean.at(-1)!)} °C after 20 years."
+					series={[{ label: 'Global mean temperature', values: passage.globalMean, colour: seriesColour(1) }]}
+					description="The global mean after the settings change at year 0: from {one(passage.globalMean[0]!)} °C to {one(passage.globalMean.at(-1)!)} °C after {passage.years.at(-1)} years."
 				/>
+				<p data-testid="passage" data-settled={passage.settledAfter ?? 'no'}>
+					{#if passage.settledAfter === null}
+						After {passage.years.at(-1)} years it has not settled: the global mean is still {two(Math.abs(climate.globalMean - passage.globalMean.at(-1)!))} °C
+						from the {two(climate.globalMean)} °C it ends at.
+					{:else if passage.settledAfter === 0}
+						The global mean is within {SETTLED_WITHIN} °C of its final {two(climate.globalMean)} °C from the start.
+					{:else}
+						The global mean is within {SETTLED_WITHIN} °C of its final {two(climate.globalMean)} °C after {one(passage.settledAfter)} years.
+					{/if}
+				</p>
 				<p class="hint">
-					Heat is stored in a layer of water {defaults!.waterDepth} m deep and nothing else, so the model settles within years. The real ocean
-					takes centuries: see the <a href="./two-layer">two-layer model</a>.
+					Heat is stored in a layer of water {defaults!.waterDepth} m deep and nothing else, so the model mostly settles within years. Just past a tipping
+					point it can take centuries: what comes in and what goes out nearly cancel, and the ice creeps before it runs. The real ocean is slow
+					everywhere: see the <a href="./two-layer">two-layer model</a>.
 				</p>
 			{:else if !error}
 				<p role="status">Starting the model…</p>

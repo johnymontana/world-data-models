@@ -4,7 +4,7 @@
 	import { fixed, REFERENCE, SeriesChart, seriesColour } from '../../lib/charts';
 	import Slider from '../../lib/energy-balance/Slider.svelte';
 	import { ebmService, type TwoLayerRun } from '../../lib/models/ebm';
-	import { bandAt, fairService, isAbort, type FairRun } from '../../lib/models/fair';
+	import { bandAt, fairService, isAbort, periodSummary, type FairRun } from '../../lib/models/fair';
 	import { percentilesOf } from '../../lib/models/percentiles';
 	import { session } from '../../lib/session';
 	import { TWO_LAYER_DEFAULTS } from '../../../../crates/wdm-ebm/js/wdm-ebm.mjs';
@@ -15,6 +15,12 @@
 
 	/** Forcing of a doubling of CO₂, W m⁻²: IPCC AR6 WG1, section 7.3.2. */
 	const DOUBLING = 3.93;
+	/**
+	 * The same for the 16 CMIP5 models the default parameters were fitted to:
+	 * half their mean for four times the CO₂, 6.9 (Geoffroy et al. 2013, read
+	 * from Table 2 of arXiv:2411.10768).
+	 */
+	const CMIP5_DOUBLING = 6.9 / 2;
 	const YEARS = 300;
 	const RAMP = 70;
 
@@ -26,7 +32,9 @@
 	let efficacy = $state(TWO_LAYER_DEFAULTS.efficacy);
 	let scenario = $state<Scenario>('step');
 	let level = $state(DOUBLING);
-	let inspect = $state(100);
+	/** The year in the detail table: years since the start, and a calendar year with FaIR's forcing. */
+	let yearSince = $state(100);
+	let calendarYear = $state(2100);
 
 	let fair = $state.raw<FairRun | null>(null);
 	let fairError = $state('');
@@ -50,6 +58,7 @@
 	/** The median FaIR forcing of the path that is current in the session. Asked for when it is wanted. */
 	async function loadFair(path: typeof $current.path) {
 		fairError = '';
+		fair = null;
 		try {
 			fair = await fairService().run({ ...path, outputs: ['warming', 'forcing'] }, { supersede: 'two-layer' });
 		} catch (err) {
@@ -83,14 +92,18 @@
 		);
 	});
 
-	// With FaIR's forcing, years are calendar years; otherwise they count from the start of the forcing.
-	function choose(next: Scenario) {
-		scenario = next;
-		inspect = next === 'fair' ? 2100 : 100;
-	}
-
 	const run = $derived(shown?.run);
 	const source = $derived(shown?.fair);
+	/** Why there is nothing to show for the chosen forcing. Results of an earlier one are then taken away. */
+	const failure = $derived(error ? `The model could not run: ${error}` : scenario === 'fair' && fairError ? `FaIR could not run: ${fairError}` : '');
+	/** The results on screen are not yet those of the chosen forcing. */
+	const waiting = $derived(!shown || shown.scenario !== scenario || (scenario === 'fair' && shown.fair !== fair));
+	// Follows the run on screen and not the radio button, so that it always fits the charts.
+	const inspect = $derived(shown?.fair ? calendarYear : yearSince);
+	function setInspect(year: number) {
+		if (shown?.fair) calendarYear = year;
+		else yearSince = year;
+	}
 	const domain = $derived<[number, number]>(shown?.fair ? [1850, 2300] : [0, YEARS]);
 	const at = $derived.by(() => {
 		if (!shown) return null;
@@ -124,9 +137,11 @@
 		const base = mean(run.surface, from, from + 50);
 		const mine = run.surface.map((v) => v - base);
 		const theirs = bandAt(fair, 'warming', 50);
-		const late = (v: Float64Array) => mean(v, 2081 - years[0]!, 2100 - years[0]!);
+		const mineLate = mean(mine, 2081 - years[0]!, 2100 - years[0]!);
+		// The median of the members' means, as on the FaIR page, not the mean of each year's median.
+		const theirsLate = periodSummary(fair, 'warming', 2081, 2100)(50);
 		const tcr = percentilesOf(fair.tcr, [50])[0]!;
-		return { tcr, mine, theirs, mineLate: late(mine), theirsLate: late(theirs) };
+		return { tcr, mine, theirs, mineLate, theirsLate };
 	});
 
 	onMount(() => {
@@ -150,7 +165,7 @@
 			<fieldset>
 				<legend>Forcing</legend>
 				{#each [['step', 'All at once'], ['ramp', `Rising for ${RAMP} years, then held`], ['fair', 'From the FaIR model’s scenario']] as const as [id, label] (id)}
-					<label><input type="radio" name="scenario" checked={scenario === id} onchange={() => choose(id)} data-testid="scenario-{id}" /> {label}</label>
+					<label><input type="radio" name="scenario" checked={scenario === id} onchange={() => (scenario = id)} data-testid="scenario-{id}" /> {label}</label>
 				{/each}
 				{#if scenario === 'fair'}
 					<p class="hint">The scenario chosen on the <a href="./fair">FaIR page</a>, with any edits made there.</p>
@@ -165,99 +180,108 @@
 			<Slider label="Heat capacity, deep ocean C₀" bind:value={deepCapacity} min={20} max={300} step={1} show={(v) => `${v} W yr m⁻² K⁻¹`} testid="deep-capacity" />
 			<Slider label="Efficacy ε of ocean uptake" bind:value={efficacy} min={0.8} max={2} step={0.01} show={two} hint="Above 1, heat going into the deep ocean cools the surface more than its watts alone would. 1 leaves this out." testid="efficacy" />
 			<button type="button" onclick={reset} data-testid="reset">Back to the CMIP5 mean</button>
-			<p class="hint">It starts with the mean of 16 CMIP5 climate models (Geoffroy et al. 2013).</p>
+			<p class="hint">λ, γ, C and C₀ start at the mean of 16 CMIP5 climate models (Geoffroy et al. 2013). The forcing of a doubling is the newer AR6 value, not theirs.</p>
 		</form>
 
 		<div>
-			{#if error}<p class="error" role="alert">The model could not run: {error}</p>{/if}
-			{#if scenario === 'fair' && fairError}<p class="error" role="alert">FaIR could not run: {fairError}</p>{/if}
-			<p class="status" role="status" data-testid="status" data-scenario={shown?.scenario}>
-				{#if !shown || shown.scenario !== scenario}{scenario === 'fair' ? 'Running FaIR for its forcing…' : 'Starting the model…'}{/if}
+			{#if failure}<p class="error" role="alert" data-testid="failure">{failure}. There are no results for this forcing. Choose another one, or this one again to retry.</p>{/if}
+			<p class="status" role="status" data-testid="status" data-scenario={failure ? undefined : shown?.scenario}>
+				{#if waiting && !failure}
+					{scenario === 'fair' ? 'Running FaIR for its forcing…' : 'Running the model…'}
+					{#if shown}Until then, the results below are for the forcing chosen before.{/if}
+				{/if}
 			</p>
-			{#if shown && run && at}
-				<dl class="tiles">
-					<div><dt>Climate sensitivity (ECS)</dt><dd><span data-testid="ecs">{two(run.ecs)}</span> °C</dd></div>
-					<div><dt>Transient response (TCR)</dt><dd><span data-testid="tcr">{two(run.tcr)}</span> °C</dd></div>
-					<div><dt>Fast time scale</dt><dd><span data-testid="fast-time">{run.fastTime.toFixed(1)}</span> years</dd></div>
-					<div><dt>Slow time scale</dt><dd><span data-testid="slow-time">{run.slowTime.toFixed(0)}</span> years</dd></div>
-				</dl>
-
-				{#if source && comparison}
-					<p class="headline" data-testid="fair-line" data-path={source.inputs.scenario}>
-						{source.scenario.label}{source.inputs.edits.length > 0 ? ' with your edits' : ''}: in 2081–2100 this model warms by
-						<strong><span data-testid="mine">{two(comparison.mineLate)}</span> °C</strong> above 1850–1900, and the median of FaIR by
-						<strong><span data-testid="theirs">{two(comparison.theirsLate)}</span> °C</strong>, under the same forcing.
+			{#if shown && run && at && !failure}
+				<div class={{ stale: waiting }} data-testid="results">
+					<dl class="tiles">
+						<div><dt>Climate sensitivity (ECS)</dt><dd><span data-testid="ecs">{two(run.ecs)}</span> °C</dd></div>
+						<div><dt>Transient response (TCR)</dt><dd><span data-testid="tcr">{two(run.tcr)}</span> °C</dd></div>
+						<div><dt>Fast time scale</dt><dd><span data-testid="fast-time">{run.fastTime.toFixed(1)}</span> years</dd></div>
+						<div><dt>Slow time scale</dt><dd><span data-testid="slow-time">{run.slowTime.toFixed(0)}</span> years</dd></div>
+					</dl>
+					<p class="hint">
+						ECS and TCR are for {two(DOUBLING)} W m⁻² per doubling of CO₂ (IPCC AR6). The CMIP5 models behind the starting values had {two(CMIP5_DOUBLING)}
+						on average. With that, these settings have an ECS of <span data-testid="ecs-cmip5">{two((run.ecs / DOUBLING) * CMIP5_DOUBLING)}</span> °C and a TCR
+						of <span data-testid="tcr-cmip5">{two((run.tcr / DOUBLING) * CMIP5_DOUBLING)}</span> °C.
 					</p>
+
+					{#if source && comparison}
+						<p class="headline" data-testid="fair-line" data-path={source.inputs.scenario}>
+							{source.scenario.label}{source.inputs.edits.length > 0 ? ' with your edits' : ''}: in 2081–2100 this model warms by
+							<strong><span data-testid="mine">{two(comparison.mineLate)}</span> °C</strong> above 1850–1900, and the median of FaIR by
+							<strong><span data-testid="theirs">{two(comparison.theirsLate)}</span> °C</strong>, under the same forcing.
+						</p>
+						<SeriesChart
+							title="Two layers against FaIR, {source.scenario.label}"
+							unit="°C above 1850–1900"
+							x={shown.years}
+							{domain}
+							height={300}
+							series={[
+								{ label: 'Two-layer model', values: comparison.mine, colour: seriesColour(1) },
+								{ label: 'FaIR, median of its ensemble', values: comparison.theirs, colour: REFERENCE }
+							]}
+						/>
+						<p class="hint">
+							They should not agree exactly, and nothing is tuned to make them. The main reason is sensitivity: this model’s TCR is {two(run.tcr)} °C,
+							{Math.abs(Math.round((run.tcr / comparison.tcr - 1) * 100))}% {run.tcr < comparison.tcr ? 'below' : 'above'} the median of FaIR’s members,
+							<span data-testid="fair-tcr">{two(comparison.tcr)}</span> °C, so expect a difference of about that size. FaIR also has a third layer, and the
+							median of many runs is not one run.
+						</p>
+					{/if}
+
 					<SeriesChart
-						title="Two layers against FaIR, {source.scenario.label}"
-						unit="°C above 1850–1900"
+						title="Temperature change"
+						unit="°C"
 						x={shown.years}
 						{domain}
-						height={300}
+						xLabel="Year"
 						series={[
-							{ label: 'Two-layer model', values: comparison.mine, colour: seriesColour(1) },
-							{ label: 'FaIR, median of its ensemble', values: comparison.theirs, colour: REFERENCE }
+							{ label: 'Surface', values: run.surface, colour: seriesColour(1) },
+							{ label: 'Deep ocean', values: run.deep, colour: seriesColour(7) },
+							{ label: 'Surface, fast part', values: run.fast, colour: seriesColour(2) },
+							{ label: 'Surface, slow part', values: run.slow, colour: seriesColour(3) }
 						]}
+						description="Warming of the surface and the deep ocean since the forcing began. The fast and the slow part add up to the surface."
 					/>
+					<SeriesChart
+						title="Forcing and what is left of it"
+						unit="W m⁻²"
+						x={shown.years}
+						{domain}
+						xLabel="Year"
+						height={260}
+						series={[
+							{ label: 'Forcing', values: shown.forcing, colour: seriesColour(4) },
+							{ label: 'Imbalance at the top of the atmosphere', values: run.imbalance, colour: seriesColour(8) }
+						]}
+						description="The imbalance is the forcing that warming has not yet offset. It is the heat going into the two layers."
+					/>
+
+					<h2>One year in detail, and what is still to come</h2>
+					<!-- Made anew when the range changes: a browser clamps a value to the old range for good. -->
+					{#key domain[0]}
+						<Slider label="Year" bind:value={() => inspect, setInspect} min={domain[0]} max={domain[1]} step={1} show={(v) => `${v}`} testid="inspect" />
+					{/key}
+					<div class="scroll">
+						<table data-testid="detail">
+							<caption class="visually-hidden">The model in year {at.year}</caption>
+							<tbody>
+								{#each [['forcing', 'Forcing', 'W m⁻²', 'The push.'], ['surface', 'Surface warming', '°C', 'So far.'], ['fast', 'of which fast', '°C', 'Keeps up with the forcing within years.'], ['slow', 'of which slow', '°C', 'Grows as the deep ocean warms.'], ['deep', 'Deep-ocean warming', '°C', 'So far.'], ['imbalance', 'Imbalance', 'W m⁻²', 'Heat still going in.'], ['equilibrium', 'Warming this forcing ends in', '°C', 'Forcing divided by λ.'], ['committed', 'Still to come at this forcing', '°C', 'The difference: committed warming if the forcing stayed as it is.']] as const as [key, label, unit, text] (key)}
+									<tr>
+										<th scope="row">{label}</th>
+										<td class="num"><span data-testid="at-{key}">{two(at[key])}</span> {unit}</td>
+										<td>{text}</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
 					<p class="hint">
-						They should not agree exactly, and nothing is tuned to make them. The main reason is sensitivity: this model’s TCR is {two(run.tcr)} °C,
-						{Math.abs(Math.round((run.tcr / comparison.tcr - 1) * 100))}% {run.tcr < comparison.tcr ? 'below' : 'above'} the median of FaIR’s members,
-						<span data-testid="fair-tcr">{two(comparison.tcr)}</span> °C, so expect a difference of about that size. FaIR also has a third layer, and the
-						median of many runs is not one run.
+						Holding the forcing constant is not the same as ending emissions. If emissions stop, CO₂ falls as oceans and plants take it up, which roughly
+						offsets the warming still to come.
 					</p>
-				{/if}
-
-				<SeriesChart
-					title="Temperature change"
-					unit="°C"
-					x={shown.years}
-					{domain}
-					xLabel="Year"
-					series={[
-						{ label: 'Surface', values: run.surface, colour: seriesColour(1) },
-						{ label: 'Deep ocean', values: run.deep, colour: seriesColour(7) },
-						{ label: 'Surface, fast part', values: run.fast, colour: seriesColour(2) },
-						{ label: 'Surface, slow part', values: run.slow, colour: seriesColour(3) }
-					]}
-					description="Warming of the surface and the deep ocean since the forcing began. The fast and the slow part add up to the surface."
-				/>
-				<SeriesChart
-					title="Forcing and what is left of it"
-					unit="W m⁻²"
-					x={shown.years}
-					{domain}
-					xLabel="Year"
-					height={260}
-					series={[
-						{ label: 'Forcing', values: shown.forcing, colour: seriesColour(4) },
-						{ label: 'Imbalance at the top of the atmosphere', values: run.imbalance, colour: seriesColour(8) }
-					]}
-					description="The imbalance is the forcing that warming has not yet offset. It is the heat going into the two layers."
-				/>
-
-				<h2>One year in detail, and what is still to come</h2>
-				<!-- Made anew when the range changes: a browser clamps a value to the old range for good. -->
-				{#key domain[0]}
-					<Slider label="Year" bind:value={inspect} min={domain[0]} max={domain[1]} step={1} show={(v) => `${v}`} testid="inspect" />
-				{/key}
-				<div class="scroll">
-					<table data-testid="detail">
-						<caption class="visually-hidden">The model in year {at.year}</caption>
-						<tbody>
-							{#each [['forcing', 'Forcing', 'W m⁻²', 'The push.'], ['surface', 'Surface warming', '°C', 'So far.'], ['fast', 'of which fast', '°C', 'Keeps up with the forcing within years.'], ['slow', 'of which slow', '°C', 'Grows as the deep ocean warms.'], ['deep', 'Deep-ocean warming', '°C', 'So far.'], ['imbalance', 'Imbalance', 'W m⁻²', 'Heat still going in.'], ['equilibrium', 'Warming this forcing ends in', '°C', 'Forcing divided by λ.'], ['committed', 'Still to come at this forcing', '°C', 'The difference: committed warming if the forcing stayed as it is.']] as const as [key, label, unit, text] (key)}
-								<tr>
-									<th scope="row">{label}</th>
-									<td class="num"><span data-testid="at-{key}">{two(at[key])}</span> {unit}</td>
-									<td>{text}</td>
-								</tr>
-							{/each}
-						</tbody>
-					</table>
 				</div>
-				<p class="hint">
-					Holding the forcing constant is not the same as ending emissions. If emissions stop, CO₂ falls as oceans and plants take it up, which roughly
-					offsets the warming still to come.
-				</p>
 			{/if}
 		</div>
 	</div>
@@ -344,6 +368,9 @@
 	}
 	.num {
 		white-space: nowrap;
+	}
+	.stale {
+		opacity: 0.55;
 	}
 	@media (max-width: 50rem) {
 		.layout {

@@ -16,6 +16,7 @@ export function ebmService(): EbmService {
 	));
 }
 
+export { SETTLED_WITHIN, type Passage } from './passage';
 export type { EbmService } from './service';
 export type {
 	Climate,
@@ -25,7 +26,6 @@ export type {
 	SweepRun,
 	SweepVariable,
 	Tipping,
-	TransientRun,
 	TwoLayerParams,
 	TwoLayerRun
 } from '../../../../../crates/wdm-ebm/js/wdm-ebm.mjs';

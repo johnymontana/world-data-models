@@ -155,7 +155,7 @@ export interface TwoLayerRequest {
   forcing: ArrayLike<number>;
   /** Default 1. */
   stepYears?: number;
-  /** Forcing of a doubling of CO₂, for `ecs` and `tcr`. Default 3.93 W m⁻² (IPCC AR6). */
+  /** Forcing of a doubling of CO₂, for `ecs` and `tcr`. Default 3.93 W m⁻² (IPCC AR6); the CMIP5 models behind the default parameters had 3.45. */
   doublingForcing?: number;
 }
 

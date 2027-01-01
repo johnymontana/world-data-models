@@ -44,6 +44,11 @@ impl Default for TwoLayer {
     /// The mean of 16 CMIP5 models fitted by Geoffroy et al. (2013a, Table 3),
     /// without efficacy. Read from the copy in Table 2 of
     /// <https://arxiv.org/abs/2411.10768>.
+    ///
+    /// The same row has 6.9 W m⁻² for four times the CO₂, so 3.45 for a
+    /// doubling. With that, [`ecs`](Self::ecs) is 3.05 K and
+    /// [`tcr`](Self::tcr) 1.88 K. With 3.93, the value of IPCC AR6, the same
+    /// parameters give 3.48 and 2.14, which are not the CMIP5 mean.
     fn default() -> Self {
         TwoLayer {
             surface_capacity: 7.3,
