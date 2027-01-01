@@ -85,21 +85,30 @@ const OPEN_COLUMNS = 'Item | Stated in | State';
 const CLOSED_COLUMNS = 'Item | Stated in | How';
 const STATUS_COLUMNS = 'Finding | Severity | State | What shows it';
 
-/** The tables of a Markdown text: the column names as one string, and the body rows as arrays of cells. */
+/**
+ * The tables of a Markdown text: the column names as one string, and the body rows as arrays of cells.
+ * GitHub also shows a row without its outer pipes, an indented one, and any line directly below a
+ * table. Such lines are problems here, so that no row is left out without a word.
+ */
 function readTables(markdown) {
 	const tables = [];
+	const problems = [];
 	let table = null;
-	for (const line of markdown.split('\n')) {
-		if (!line.startsWith('|')) {
-			table = null;
+	for (const raw of markdown.split('\n')) {
+		const line = raw.trimEnd();
+		// A pipe inside a cell is written \|.
+		const parts = line.split(/(?<!\\)\|/);
+		if (!/^\|.*(?<!\\)\|$/.test(line)) {
+			if (parts.length > 1 || (table && line !== '')) problems.push(`not a table row that starts and ends with "|": "${line.trim()}"`);
+			// The table goes on below such a line, as it does on GitHub.
+			if (line === '') table = null;
 			continue;
 		}
-		// A pipe inside a cell is written \|.
-		const cells = line.split(/(?<!\\)\|/).slice(1, -1).map((cell) => cell.trim());
-		if (!table) tables.push((table = { columns: cells.join(' | '), rows: [] }));
-		else if (!cells.every((cell) => /^:?-+:?$/.test(cell))) table.rows.push(cells);
+		const cells = parts.slice(1, -1).map((cell) => cell.trim());
+		if (!table) tables.push((table = { columns: cells.join(' | '), rows: [], lines: 1 }));
+		else if (++table.lines > 2 || !cells.every((cell) => /^:?-+:?$/.test(cell))) table.rows.push(cells);
 	}
-	return tables;
+	return { tables, problems };
 }
 
 const rowsOf = (tables, columns) => tables.filter((table) => table.columns === columns).flatMap((table) => table.rows);
@@ -119,8 +128,8 @@ const countStates = (names) => Object.fromEntries(Object.keys(STATES).map((state
 
 /** Every confirmed finding of the record has one row, with a state that says enough. */
 export function checkStatus(markdown, record) {
-	const tables = readTables(markdown);
-	const problems = strangeTables(tables, [STATUS_COLUMNS]);
+	const { tables, problems } = readTables(markdown);
+	problems.push(...strangeTables(tables, [STATUS_COLUMNS]));
 	const confirmed = new Map(verified(record).filter((f) => f.verdict === 'confirmed').map((f) => [f.id, f.severity]));
 	const seen = new Set();
 	const states = [];
@@ -145,8 +154,8 @@ export function checkStatus(markdown, record) {
 
 /** Every open item says where it was stated, and is open with an issue or accepted with a reason. */
 export function checkOpenItems(markdown) {
-	const tables = readTables(markdown);
-	const problems = strangeTables(tables, [OPEN_COLUMNS, CLOSED_COLUMNS]);
+	const { tables, problems } = readTables(markdown);
+	problems.push(...strangeTables(tables, [OPEN_COLUMNS, CLOSED_COLUMNS]));
 	const states = [];
 	for (const [item, stated, state] of rowsOf(tables, OPEN_COLUMNS)) {
 		if (!isText(item) || !isText(stated)) problems.push(`"${item}": no item, or not where it was stated`);

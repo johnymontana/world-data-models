@@ -135,6 +135,27 @@ test('an open item has an issue or a reason, and no table goes unchecked', (t) =
 	assert.match(add('| Item | State |\n| --- | --- |\n| A gap | |'), /a table has the columns "Item \| State"/);
 });
 
+test('a row that GitHub would show is never skipped', (t) => {
+	const last = (text, heading) => text.slice(0, text.indexOf(heading)).trimEnd().split('\n').at(-1);
+	const below = (row) => problemsAfter(t, (read, write) => {
+		const text = read('open-items.md');
+		const line = last(text, '\n## Closed');
+		assert.ok(line.startsWith('| '), line);
+		write('open-items.md', replace(text, line, `${line}\n${row}`));
+	}).join('\n');
+	const message = /open-items\.md: not a table row that starts and ends with "\|": "/;
+	for (const row of ['A forgotten gap | #2 | soon |', '| A forgotten gap | #2 | soon', ' | A forgotten gap | #2 | soon |', 'A forgotten gap']) assert.match(below(row), message, row);
+	assert.match(below('| - | - | - |'), /"-": its state does not start with/);
+
+	const append = (file, lines) => problemsAfter(t, (read, write) => write(file, `${read(file)}\n${lines}\n`)).join('\n');
+	const open = ['| Item | Stated in | State |', '| --- | --- | --- |', '| A gap | #2 | Open: soon |'];
+	assert.match(append('open-items.md', open.map((line) => line.slice(2, -2)).join('\n')), message);
+	assert.match(append('open-items.md', open.map((line) => ` ${line}`).join('\n')), message);
+	assert.match(append(STATUS, 'Finding | Severity | State | What shows it\n--- | --- | --- | ---\n`x` | low | Done | nothing'), /status\.md: not a table row/);
+	// Windows line ends are not a fault.
+	assert.deepEqual(problemsAfter(t, (read, write) => write('open-items.md', read('open-items.md').replaceAll('\n', '\r\n'))), []);
+});
+
 test('a record needs its status list, and a status list its record', (t) => {
 	const problems = problemsAfter(t, (read, write) => {
 		const record = first();

@@ -2,15 +2,24 @@
 
 What the fixes of the first audit, and the first pull requests of Phase 1, left
 open: everything that the descriptions of #2 to #15 give as not done, not run, not
-verified or as a limit, and what later reviews found. Nothing is fixed here.
+verified or as a limit, and a few findings of later reviews that were written down
+nowhere else. Nothing is fixed here.
+
+**This is not the whole list of known faults.** What the reviews of merged pull
+requests left open is in issues of their own, and is repeated here only where a
+description names it too: [#165](https://github.com/johnymontana/world-data-models/issues/165) (store runtime), [#166](https://github.com/johnymontana/world-data-models/issues/166) (energy balance and
+two-layer), [#167](https://github.com/johnymontana/world-data-models/issues/167) (observations), [#177](https://github.com/johnymontana/world-data-models/issues/177) (warming map), [#178](https://github.com/johnymontana/world-data-models/issues/178) (checks on
+automated branches), [#179](https://github.com/johnymontana/world-data-models/issues/179) (paper intake), [#180](https://github.com/johnymontana/world-data-models/issues/180) and [#181](https://github.com/johnymontana/world-data-models/issues/181) (calculators),
+[#182](https://github.com/johnymontana/world-data-models/issues/182) (local library) and [#183](https://github.com/johnymontana/world-data-models/issues/183) (experiments). Read those of your area as well.
 
 State of 2027-01-01, compared with main at 85c5b21. A row is **open**, with the
 issue that tracks it, or **accepted**, with the reason. Accepted means that no work
-is planned; anyone may question a reason by opening an issue. An audit takes up the
+is planned, and the row says so where that is only because nobody has opened an
+issue; anyone may question a reason by opening one. An audit takes up the
 open items of its areas. How to change the list is in the
 [README](README.md#open-items).
 
-"Later review" is a review whose finding was not written down on GitHub before.
+"Later review" is a review whose finding was not written down on GitHub before #151.
 
 ## Store runtime
 
@@ -26,7 +35,8 @@ open items of its areas. How to change the list is in the
 | The check of value types makes a fork slower: 9.8 to 20.0 s against 7.5 to 15.8 s for 20,000 nodes and 40,000 relationships, in Node on a busy machine | [#9](https://github.com/johnymontana/world-data-models/pull/9) | Accepted: it is the price of not changing a type silently |
 | A bundle source without a checksum passes the type check and fails only when it is opened | [#9](https://github.com/johnymontana/world-data-models/pull/9) | Accepted: it fails with a clear message before any byte is used |
 | The browser check `stores-durable-mark` was not run on the code from before its fix | [#9](https://github.com/johnymontana/world-data-models/pull/9) | Accepted: it passes on main; only the proof that it would have failed is missing |
-| The measurements in the spike documents are from before the fixes; reruns were not committed because the machine was busy | [#2](https://github.com/johnymontana/world-data-models/pull/2), [#9](https://github.com/johnymontana/world-data-models/pull/9), [#10](https://github.com/johnymontana/world-data-models/pull/10) | Open: [#150](https://github.com/johnymontana/world-data-models/issues/150) |
+| The measurements of the globe spike (`docs/spikes/03-globe-field.md`) are from before the fixes; reruns were not committed because the machine was busy | [#2](https://github.com/johnymontana/world-data-models/pull/2), [#9](https://github.com/johnymontana/world-data-models/pull/9), [#10](https://github.com/johnymontana/world-data-models/pull/10) | Open: [#150](https://github.com/johnymontana/world-data-models/issues/150) |
+| The same for the multi-store spike and the bundle numbers taken with it (`docs/spikes/02-multi-store.results.json`) | [#2](https://github.com/johnymontana/world-data-models/pull/2), [#9](https://github.com/johnymontana/world-data-models/pull/9), [#10](https://github.com/johnymontana/world-data-models/pull/10) | Accepted: no issue plans a new measurement. `docs/spikes/02-multi-store.md` says that its numbers are from before the fixes and lists what changed, and the checks pass on the new code |
 
 ## FaIR crate and its service
 
@@ -35,12 +45,13 @@ open items of its areas. How to change the list is in the
 | No page reads `nonphysicalFrom`, so a run that leaves the model's range is shown without a warning | [#7](https://github.com/johnymontana/world-data-models/pull/7) | Open: [#18](https://github.com/johnymontana/world-data-models/issues/18) |
 | `nonphysicalFrom` has no test for N2O (`crates/wdm-fair/tests/nonphysical.rs`) | Later review | Open: [#18](https://github.com/johnymontana/world-data-models/issues/18) |
 | Loading an ensemble checks the species properties for the default CH4 method only (`crates/wdm-fair/src/ensemble.rs`); what only another method needs is checked at the run | Later review | Open: [#18](https://github.com/johnymontana/world-data-models/issues/18) |
-| Per-species outputs are accepted for species that do not have that quantity, for example the concentration of an aerosol (`app/src/lib/models/fair/engine.ts`) | Later review | Open: [#152](https://github.com/johnymontana/world-data-models/issues/152) |
+| Per-species outputs are accepted for species that do not have that quantity, for example the concentration of an aerosol (`app/src/lib/models/fair/engine.ts`) | Later review | Accepted: no issue plans a fix. Pages ask for concentrations of CO₂, CH₄ and N₂O only. For sulphur the module gives NaN as the concentration, which is loud, but 0 as the airborne amount, which is not |
 | Small allocations in the WebAssembly module can still trap when memory runs out | [#7](https://github.com/johnymontana/world-data-models/pull/7) | Accepted: the trap is loud, and `crates/wdm-fair/src/ffi.rs` says to discard the instance |
 | Only Leach et al. (2021) and one table of Meinshausen et al. (2020) were checked against their text; the crate's other papers were not opened | [#7](https://github.com/johnymontana/world-data-models/pull/7) | Open: [#152](https://github.com/johnymontana/world-data-models/issues/152) |
 | The run is about 5% slower than before the fixes, and the final module was timed only on a busy machine | [#7](https://github.com/johnymontana/world-data-models/pull/7) | Open: [#150](https://github.com/johnymontana/world-data-models/issues/150) |
 | The concentration of CH2Cl2 is held to 1e-10 of its own range and not of each value | [#7](https://github.com/johnymontana/world-data-models/pull/7) | Accepted: it ends at −1.6e-5 ppt, next to zero, where its relative error is 1.1e-10 |
 | Stochastic runs of the WebAssembly module are not compared with Python | [#7](https://github.com/johnymontana/world-data-models/pull/7) | Accepted: the interface takes no noise from outside; the native tests do compare them, with the reference's noise |
+| The comparison of the whole ensemble with Python FaIR does not run in CI, because its reference output is not committed | [#2](https://github.com/johnymontana/world-data-models/pull/2), [#5](https://github.com/johnymontana/world-data-models/pull/5), [#7](https://github.com/johnymontana/world-data-models/pull/7) | Open: [#146](https://github.com/johnymontana/world-data-models/issues/146) |
 | A view kept from `emissions()`, or from a result made with `copy: false`, is emptied when the module's memory grows | [#7](https://github.com/johnymontana/world-data-models/pull/7) | Accepted: the typings and the README warn, and `editEmissions` does not have the problem |
 
 ## FaIR explorer
@@ -65,6 +76,7 @@ open items of its areas. How to change the list is in the
 | The budget packs were rebuilt from files already downloaded, not from a fresh download | [#6](https://github.com/johnymontana/world-data-models/pull/6) | Open: [#64](https://github.com/johnymontana/world-data-models/issues/64), [#152](https://github.com/johnymontana/world-data-models/issues/152) |
 | FaIR runs from `/carbon-budget` and runs from `/energy-balance` and `/two-layer` are not in the run registry | [#6](https://github.com/johnymontana/world-data-models/pull/6), [#13](https://github.com/johnymontana/world-data-models/pull/13) | Open: [#23](https://github.com/johnymontana/world-data-models/issues/23) |
 | The papers of Geoffroy et al. and North were not opened; the two-layer defaults come from a table in another paper | [#13](https://github.com/johnymontana/world-data-models/pull/13) | Open: [#166](https://github.com/johnymontana/world-data-models/issues/166) |
+| The two-layer page uses 3.93 W/m² for a doubling of CO₂, its default parameters were fitted with 3.45, and the latitude model uses 3.71 | [#13](https://github.com/johnymontana/world-data-models/pull/13) | Open: [#166](https://github.com/johnymontana/world-data-models/issues/166) |
 
 ## Warming map
 
@@ -73,13 +85,20 @@ open items of its areas. How to change the list is in the
 | Two knowledge entries still say that the map comes from one model | [#15](https://github.com/johnymontana/world-data-models/pull/15) | Open: [#177](https://github.com/johnymontana/world-data-models/issues/177) |
 | Coastlines and outlines can sit 4 to 5 device pixels from the field at zoom 8, measured with a software rasteriser only | [#15](https://github.com/johnymontana/world-data-models/pull/15) | Open: [#177](https://github.com/johnymontana/world-data-models/issues/177) |
 | No frame rate was measured on a graphics card, and the spike's timings were not repeated | [#15](https://github.com/johnymontana/world-data-models/pull/15) | Open: [#150](https://github.com/johnymontana/world-data-models/issues/150) |
+| IPSL-CM6A-LR and CNRM-ESM2-1 are left out of the pattern pack, because their files say non-commercial | [#15](https://github.com/johnymontana/world-data-models/pull/15) | Open: [#177](https://github.com/johnymontana/world-data-models/issues/177) |
+| The source files of the pattern pack carry an older share-alike text, and the pack is labelled CC BY 4.0 after the CMIP6 vocabulary and the DOI records | [#15](https://github.com/johnymontana/world-data-models/pull/15) | Open: [#177](https://github.com/johnymontana/world-data-models/issues/177) |
+| The threshold of 25% in the agreement rule is this project's choice | [#15](https://github.com/johnymontana/world-data-models/pull/15) | Open: [#177](https://github.com/johnymontana/world-data-models/issues/177) |
+| The pattern pack was rebuilt from a local cache of the earlier download, not from a fresh one | [#15](https://github.com/johnymontana/world-data-models/pull/15) | Open: [#152](https://github.com/johnymontana/world-data-models/issues/152) |
+| The basemap is still two coarse files marked as a placeholder | [#15](https://github.com/johnymontana/world-data-models/pull/15) | Open: [#47](https://github.com/johnymontana/world-data-models/issues/47) |
+| There is one run per model, so some of its natural variability is in the pattern | [#15](https://github.com/johnymontana/world-data-models/pull/15) | Accepted: the page and `docs/features/warming-map.md` say so |
+| The first page to open the `atlas` store decides for the tab whether it has outlines and borders | [#15](https://github.com/johnymontana/world-data-models/pull/15) | Accepted: `docs/architecture/app-foundation.md` tells every page to open it with `atlasSpec()` |
 | The checks for the fifteen globe findings were not all run against the old code; ten symptoms were reproduced by a separate script | [#15](https://github.com/johnymontana/world-data-models/pull/15) | Accepted: they pass on main; only the proof that each would have failed is missing |
 
 ## Charts and pages
 
 | Item | Stated in | State |
 | --- | --- | --- |
-| A chart's reference series with two points at the same x keeps only the last in the table and the readout (`app/src/lib/charts/data.ts`) | Later review | Open: [#153](https://github.com/johnymontana/world-data-models/issues/153) |
+| A chart's reference series with two points at the same x keeps only the last in the table and the readout (`app/src/lib/charts/data.ts`) | Later review | Accepted: no issue plans a fix. No page has such a series today: x is the year, or on `/carbon-budget` the total CO₂ since 1850, which grows by more than 2 GtCO₂ a year |
 | uPlot is installed and nothing imports it | [#2](https://github.com/johnymontana/world-data-models/pull/2) | Open: [#17](https://github.com/johnymontana/world-data-models/issues/17) |
 | No page was tried with a screen reader | [#8](https://github.com/johnymontana/world-data-models/pull/8), [#13](https://github.com/johnymontana/world-data-models/pull/13) | Open: [#158](https://github.com/johnymontana/world-data-models/issues/158) |
 | Only Chromium was tested | [#2](https://github.com/johnymontana/world-data-models/pull/2), [#8](https://github.com/johnymontana/world-data-models/pull/8), [#13](https://github.com/johnymontana/world-data-models/pull/13) | Open: [#162](https://github.com/johnymontana/world-data-models/issues/162), [#163](https://github.com/johnymontana/world-data-models/issues/163) |
@@ -92,6 +111,7 @@ open items of its areas. How to change the list is in the
 | Berkeley Earth, NOAAGlobalTemp and GISTEMP are allowed and not included | [#14](https://github.com/johnymontana/world-data-models/pull/14) | Open: [#22](https://github.com/johnymontana/world-data-models/issues/22) |
 | NCEI ocean heat states no licence, and the decision on US Government series does not name it | [#12](https://github.com/johnymontana/world-data-models/pull/12), [#14](https://github.com/johnymontana/world-data-models/pull/14) | Open: [#22](https://github.com/johnymontana/world-data-models/issues/22) |
 | NSIDC sea ice states no licence | [#14](https://github.com/johnymontana/world-data-models/pull/14) | Open: [#167](https://github.com/johnymontana/world-data-models/issues/167) |
+| NOAA's greenhouse gas records are marked public domain, while the decision in the plan expected no licence statement | [#14](https://github.com/johnymontana/world-data-models/pull/14) | Open: [#167](https://github.com/johnymontana/world-data-models/issues/167) |
 | There is no ice-sheet series, because the IMBIE data page answered 404 | [#14](https://github.com/johnymontana/world-data-models/pull/14) | Open: [#167](https://github.com/johnymontana/world-data-models/issues/167) |
 | The refresh overwrites commits added by hand to its branch | [#14](https://github.com/johnymontana/world-data-models/pull/14) | Open: [#167](https://github.com/johnymontana/world-data-models/issues/167) |
 | Sea ice and glaciers have one dataset each, so no spread | [#14](https://github.com/johnymontana/world-data-models/pull/14) | Accepted: the page says so; a second sea ice series waits for the NSIDC question above |
@@ -103,6 +123,7 @@ open items of its areas. How to change the list is in the
 | Item | Stated in | State |
 | --- | --- | --- |
 | Five inputs of the scenario pack have no named licence | [#5](https://github.com/johnymontana/world-data-models/pull/5) | Accepted: the owner decided on 2027-01-01 to keep the files, marked unresolved (docs/PLAN.md section 11) |
+| Whether parameters fitted to a dataset carry its terms is undecided. `calibrated_constrained_parameters.csv` was fitted to data built from fifteen datasets, four of them share-alike and five with no named licence | [#5](https://github.com/johnymontana/world-data-models/pull/5) | Accepted: no issue asks the owner yet. Until there is an answer the file stays CC BY 4.0, as its publisher states; the manifest lists the datasets as `fitted`, and `packs/scenarios/README.md` says that the question is undecided |
 | Terms of AVISO's altimetry were not read | [#5](https://github.com/johnymontana/world-data-models/pull/5) | Open: [#167](https://github.com/johnymontana/world-data-models/issues/167) |
 | Terms of FIRMS, the JRC flood maps, the NSIDC policy page, the NASA Earthdata catalogue and the NOAA sea-level-rise viewer were not read | [#5](https://github.com/johnymontana/world-data-models/pull/5) | Accepted: nothing in the repository uses them; whoever adds one reads its terms first (AGENTS.md rule 2) |
 | IBTrACS joins records of several countries and its terms are unsettled | [#12](https://github.com/johnymontana/world-data-models/pull/12) | Open: [#105](https://github.com/johnymontana/world-data-models/issues/105) |
@@ -129,6 +150,7 @@ open items of its areas. How to change the list is in the
 | --- | --- | --- |
 | The watch has never run on GitHub: not its schedule, its labels and issues, nor its start of an intake | [#4](https://github.com/johnymontana/world-data-models/pull/4) | Open: [#51](https://github.com/johnymontana/world-data-models/issues/51) |
 | Whether OpenAlex's free allowance is enough on GitHub's shared addresses is not known | [#4](https://github.com/johnymontana/world-data-models/pull/4) | Open: [#51](https://github.com/johnymontana/world-data-models/issues/51) |
+| One source failed in one of eight trial runs, and which one was not recorded | [#4](https://github.com/johnymontana/world-data-models/pull/4) | Accepted: it worked on the next run, and a run now names a source that fails |
 | Six addresses in manifests have neither a DOI nor an entry and are not watched | [#4](https://github.com/johnymontana/world-data-models/pull/4) | Accepted: each run's summary lists them |
 | Five kinds of source are not watched automatically, among them CMIP7 emissions on ESGF | [#4](https://github.com/johnymontana/world-data-models/pull/4) | Accepted: `docs/features/source-watch.md` lists them with reasons |
 | "Peer-reviewed" is inferred from the journal and the number of references, and can be wrong | [#4](https://github.com/johnymontana/world-data-models/pull/4) | Accepted: it only sorts a reading list; the intake decides the status of what enters the graph |
@@ -144,7 +166,7 @@ open items of its areas. How to change the list is in the
 | Whether a provider bills an answer that fails half way is not documented; the intake assumes so | [#11](https://github.com/johnymontana/world-data-models/pull/11) | Open: [#61](https://github.com/johnymontana/world-data-models/issues/61) |
 | The workflow that opens pull requests and the import page do not exist | [#11](https://github.com/johnymontana/world-data-models/pull/11) | Open: [#55](https://github.com/johnymontana/world-data-models/issues/55), [#57](https://github.com/johnymontana/world-data-models/issues/57) |
 | Figures and supplements are not read, and a PDF gives pages as places, without sections | [#11](https://github.com/johnymontana/world-data-models/pull/11) | Accepted: `docs/features/paper-intake.md` says so, and a claim is still tied to its page |
-| Text hidden through a style sheet class is not noticed | [#11](https://github.com/johnymontana/world-data-models/pull/11) | Open: [#155](https://github.com/johnymontana/world-data-models/issues/155) |
+| Text hidden through a style sheet class is not noticed | [#11](https://github.com/johnymontana/world-data-models/pull/11) | Accepted: no issue plans a fix. `docs/features/paper-intake.md` says so, the text is treated as material and not as instruction, and the owner reviews every intake pull request |
 | A short letter without headings is read as an abstract | [#11](https://github.com/johnymontana/world-data-models/pull/11) | Accepted: the claim is then marked as resting on an abstract, which errs on the careful side |
 
 ## Checks and documents
@@ -155,6 +177,7 @@ open items of its areas. How to change the list is in the
 | The browser check `shell-focus` failed again after #4 had changed it, and the cause is not known | [#3](https://github.com/johnymontana/world-data-models/pull/3), [#9](https://github.com/johnymontana/world-data-models/pull/9) | Open: [#17](https://github.com/johnymontana/world-data-models/issues/17) |
 | `actionlint` is run by hand | [#3](https://github.com/johnymontana/world-data-models/pull/3), [#4](https://github.com/johnymontana/world-data-models/pull/4), [#11](https://github.com/johnymontana/world-data-models/pull/11) | Open: [#146](https://github.com/johnymontana/world-data-models/issues/146) |
 | README.md, app/README.md and docs/PLAN.md do not describe everything that is merged | [#13](https://github.com/johnymontana/world-data-models/pull/13), [#15](https://github.com/johnymontana/world-data-models/pull/15) | Open: [#20](https://github.com/johnymontana/world-data-models/issues/20) |
+| The layout in docs/PLAN.md section 12 lists `runtime/` and `gpu/` at the top level, which do not exist | [#5](https://github.com/johnymontana/world-data-models/pull/5) | Open: [#20](https://github.com/johnymontana/world-data-models/issues/20) |
 
 ## Closed
 
@@ -173,7 +196,7 @@ Named in the same descriptions, and settled since.
 | The provenance tests were not in CI | [#5](https://github.com/johnymontana/world-data-models/pull/5) | Added in [#12](https://github.com/johnymontana/world-data-models/pull/12) |
 | The browser spikes were not run with the corrected licences | [#5](https://github.com/johnymontana/world-data-models/pull/5) | They were run for later pull requests, and no runtime code had changed |
 | The terms of NOAA's greenhouse gas records were not read | [#5](https://github.com/johnymontana/world-data-models/pull/5) | Read for [#14](https://github.com/johnymontana/world-data-models/pull/14) |
-| Owner decisions: share-alike labels, files with unresolved inputs, Berkeley Earth, numbers cited from IPCC reports | [#5](https://github.com/johnymontana/world-data-models/pull/5), [#6](https://github.com/johnymontana/world-data-models/pull/6), [#8](https://github.com/johnymontana/world-data-models/pull/8) | Made on 2027-01-01 and recorded in [#12](https://github.com/johnymontana/world-data-models/pull/12) |
+| Owner decisions, except the one on fitted parameters above: share-alike labels, files with unresolved inputs, Berkeley Earth, numbers cited from IPCC reports | [#5](https://github.com/johnymontana/world-data-models/pull/5), [#6](https://github.com/johnymontana/world-data-models/pull/6), [#8](https://github.com/johnymontana/world-data-models/pull/8) | Made on 2027-01-01 and recorded in [#12](https://github.com/johnymontana/world-data-models/pull/12) |
 | `AGENTS.md` rule 2 and the plan did not mention numbers cited from IPCC reports | [#12](https://github.com/johnymontana/world-data-models/pull/12) | Both do now |
 | Some checks were not run locally on the final commit: under a base path, for Rust, for the app, or for the knowledge pack | [#6](https://github.com/johnymontana/world-data-models/pull/6), [#11](https://github.com/johnymontana/world-data-models/pull/11), [#12](https://github.com/johnymontana/world-data-models/pull/12) | CI runs them on main, and passed on 85c5b21 |
 | The label's tests had not been tried on the final form of the observations and energy balance branches | [#12](https://github.com/johnymontana/world-data-models/pull/12) | Both are merged, and the tests pass |

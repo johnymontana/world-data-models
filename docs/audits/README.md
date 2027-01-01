@@ -8,7 +8,7 @@ claim. It is not a review of a change: it looks at what is already on main.
 | --- | --- |
 | `<date>-<topic>.json` | A record: written once, kept as it was |
 | `<date>-<topic>.status.md` | Its status list: what became of each confirmed finding |
-| [open-items.md](open-items.md) | One list of everything known and not done, from audits, reviews and pull requests |
+| [open-items.md](open-items.md) | What the first pull requests left undone, and what no issue of its own records. It names the issues that hold the rest |
 | [check.mjs](check.mjs) | Checks the form of all three, and counts |
 
 ## Records
@@ -105,9 +105,11 @@ request that changes the state.
 
 ## Open items
 
-[open-items.md](open-items.md) has a row for each thing that is known and not done:
-`Open: ` with a link to its issue, or `Accepted: ` with the reason. Add a row when a
-pull request leaves something undone that nobody would find otherwise. When it is
+[open-items.md](open-items.md) has a row for each thing left undone, in one of two states:
+`Open: ` with a link to its issue, or `Accepted: ` with the reason. Link an issue
+only if its text covers the item, so that closing the issue settles it. If none does,
+open one, or accept the item and say that no issue plans it. Add a row when a pull
+request leaves something undone that nobody would find otherwise. When it is
 done, move the row to "Closed" and say how.
 
 ## The check
@@ -120,7 +122,9 @@ node --test docs/audits/*.test.mjs
 Both run in CI. The check fails if a record lacks a field, if a confirmed finding is
 missing from the status list or has a state without its link or reason, if an open
 item has neither an issue nor a reason, or if a file here holds a path of the
-machine it was made on. It cannot tell whether a statement is true.
+machine it was made on. In the two kinds of list, a row starts and ends with `|` at
+the margin, and a blank line follows each table; anything else that could be a row is
+a problem, so that none is skipped. It cannot tell whether a statement is true.
 
 ## The first record
 
