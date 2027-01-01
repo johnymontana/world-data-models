@@ -5,10 +5,10 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { initSync, RelateDb } from '@relate/relate-wasm';
 import { beforeAll, expect, test } from 'vitest';
-import { GONE, LIBRARY_COUNTS, SHARED_SOURCE, libraryStatements, sharedEntries } from '../../../e2e/fixtures/library.mjs';
-import { CONFIDENCE_TERMS, TYPES, entryTitle, type Claim, type Entry, type OpenQuestion } from '../../../../knowledge/core/index.mjs';
+import { GONE, LIBRARY_COUNTS, SHARED_SOURCE, libraryStatements, sharedEntries } from '../../../e2e/fixtures/visitor-library.mjs';
+import { CONFIDENCE_TERMS, TYPES, entryTitle, type Claim, type Entry, type Experiment, type OpenQuestion } from '../../../../knowledge/core/index.mjs';
 import { readAddress, writeAddress } from './address';
-import { LINK_TYPES, cautions, facts, groups, provenance, summary } from './present';
+import { LINK_TYPES, cautions, experimentSlug, facts, groups, provenance, summary } from './present';
 import { ENTRY_TYPES, KnowledgeQueries, isAssessed, searchWords, type EntryDetail, type Origin, type Reader } from './queries';
 
 const entries = sharedEntries() as Entry[];
@@ -180,7 +180,10 @@ test('a library entry links to the shared graph and is found from there; a missi
 	expect(group(local, 'Contrasts with')).toMatchObject([{ id: 'ar6-ecs', item: { origin: 'knowledge' } }]);
 	expect(group(local, 'Updated by')).toMatchObject([{ id: 'fixture-update', item: { origin: 'library' } }]);
 	expect(cautions(local.item)).toEqual(['Superseded by a later claim']);
-	expect(provenance(local.item).map((f) => f.field)).toEqual(['imported_at', 'model', 'check_result', 'user_confirmed']);
+	expect(provenance(local.item).map((f) => f.field)).toEqual(['imported_at', 'model', 'check_result', 'check_model', 'user_confirmed']);
+	expect(provenance(local.item).find((f) => f.field === 'check_model')!.text).toBe('fixture-checker (anthropic)');
+	// One provider did both steps.
+	expect(provenance((await open('fixture-update')).item).map((f) => f.field)).toEqual(['imported_at', 'model', 'check_result', 'user_confirmed']);
 	expect(group(await open('ar6-ecs'), 'These results contrast with it').map((l) => l.id)).toContain('fixture-sensitivity');
 	expect(group(await open('fixture-dangling'), 'About')).toEqual([{ rel: 'ABOUT', direction: 'out', id: GONE, item: null }]);
 
@@ -192,6 +195,27 @@ test('a library entry links to the shared graph and is found from there; a missi
 	expect(cited).toMatchObject(place);
 	expect(cited.item!.sources.map((s) => s.id)).toEqual([SHARED_SOURCE]);
 });
+
+test('an experiment says what it leaves out, leads to its page and is found from its question, its claims and what it uses', async () => {
+	const experiments = entries.filter((e): e is Experiment => e.type === 'Experiment');
+	expect(experiments.length).toBeGreaterThan(0);
+	for (const experiment of experiments) {
+		const detail = await open(experiment.id);
+		expect(`experiment-${experimentSlug(detail.item)}`).toBe(experiment.id);
+		const left = facts(detail.item).find((f) => f.field === 'leaves_out')!.text;
+		for (const sentence of experiment.leaves_out) expect(left).toContain(sentence);
+		expect(ids(group(detail, 'Claims it shows'))).toEqual([...experiment.shows].sort());
+		expect(ids(group(detail, 'Uses'))).toEqual([...experiment.uses_models, ...(experiment.uses_scenarios ?? []), ...(experiment.uses_datasets ?? [])].sort());
+		expect(ids(group(await open(experiment.addresses), 'Experiments on this question'))).toContain(experiment.id);
+		expect(ids(group(await open(experiment.shows[0]!), 'Experiments that show it'))).toContain(experiment.id);
+		expect(ids(group(await open(experiment.uses_models[0]!), 'Experiments that use it'))).toContain(experiment.id);
+		for (const words of [experiment.name, experiment.summary, experiment.leaves_out.at(-1)!]) expect(ids(await shared().search(words, 'Experiment')), words).toContain(experiment.id);
+	}
+	// Only the project's own have a page, and nothing else does.
+	const { item } = await open(experiments[0]!.id);
+	expect(experimentSlug({ ...item, origin: 'library' })).toBeUndefined();
+	expect(experimentSlug((await open(experiments[0]!.addresses)).item)).toBeUndefined();
+}, 60_000);
 
 test('without the library nothing of it is read', async () => {
 	const queries = shared();

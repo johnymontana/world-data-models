@@ -30,7 +30,7 @@ import type { PageMeta } from '../../lib/shell/pages';
 export const meta: PageMeta = { title: 'Budget', order: 30, description: 'One sentence.' };
 ```
 
-Order in use: Observations 5, FaIR 10, Globe 20, Experiments 30, Carbon budget
+Order in use: Observations 5, FaIR 10, Warming map 20, Experiments 30, Carbon budget
 and Energy balance 40, Kaya 41, Stock turnover 42, Two-layer 50, Knowledge 70,
 Stores 90. Each page has one `<main>` and one
 `<h1>`. Pages are never rendered on a server (`ssr = false`), and stay within
@@ -186,7 +186,11 @@ await library().delete();                       // the store and its files
   only on a page that imports; `import` calls it by itself.
 - Show `label` with every local entry. Never pass a provider's key: only the
   named provenance fields are kept, but text inside an entry is stored as it is.
-- All Cypher for the store stays in `library/library.ts`.
+- All Cypher that writes the store stays in `library/library.ts`. The knowledge
+  page lists its entries beside those of the shared graph, with the same
+  statements for both, in `knowledge/queries.ts`. They only read.
+- A page that stays open while the library changes hands follows its status with
+  `watchLibrary` from `knowledge/library-state.ts`.
 
 ## Packs: `src/lib/packs/verified`
 

@@ -10,7 +10,8 @@ shows the claims of the knowledge graph behind it and says what is left out: see
 [how they work and how to add one](../docs/features/experiments.md).
 
 **Knowledge**, at `/knowledge`, searches and shows the entries of the knowledge
-graph with their sources, and those of a visitor's own library beside them:
+graph with their sources, experiments among them, and those of a visitor's own
+library beside them:
 [docs/features/knowledge-page.md](../docs/features/knowledge-page.md).
 
 Building a feature? Read
@@ -79,8 +80,8 @@ src/lib/styles/      the one global stylesheet, with the design tokens
 src/lib/knowledge/   the knowledge page: all its Cypher, its addresses, what it says about an entry
 src/lib/globe/       the field on the globe: Zarr pack reader, grid lookup, colour ramp, map layer
 src/routes/          one directory per page, each with a page.meta.ts; Stores is at the root
-e2e/                 browser checks, one file per feature; lib/ has the shared harness,
-                     fixtures/ what a check bundles for itself
+e2e/                 browser checks, one file per feature; lib/ has the shared harness and the library
+                     bundled for a check, fixtures/ what the checks bundle or import
 scripts/             asset builds and the e2e runner
 static/packs/        atlas (a placeholder sample, built from seed/) and knowledge (built from ../knowledge/entries/)
 static/packs/patterns/  one real gridded field as Zarr, built by ../pipeline/build_pattern_pack.py

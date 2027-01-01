@@ -6,7 +6,7 @@
 	import { readAddress, writeAddress, type Address } from '../../lib/knowledge/address';
 	import EntryLink from '../../lib/knowledge/EntryLink.svelte';
 	import EntryView from '../../lib/knowledge/EntryView.svelte';
-	import { openLibrary, type LibraryState } from '../../lib/knowledge/library-store';
+	import { watchLibrary, type LibraryState } from '../../lib/knowledge/library-state';
 	import { LIBRARY_LABEL, TYPE_NAMES } from '../../lib/knowledge/present';
 	import { ENTRY_TYPES, KnowledgeQueries, type Asked, type EntryDetail, type Item, type TypeCount } from '../../lib/knowledge/queries';
 	import Statements from '../../lib/knowledge/Statements.svelte';
@@ -23,6 +23,9 @@
 	);
 
 	const address = $derived(readAddress(page.url.searchParams));
+	/** The `knowledge` store can be asked. */
+	let opened = $state(false);
+	/** Null until it was looked for. */
 	let library = $state.raw<LibraryState | null>(null);
 	let view = $state.raw<View | null>(null);
 	let error = $state('');
@@ -38,6 +41,8 @@
 	const reader = { query: (...args: Parameters<ReturnType<typeof sharedConstellation>['query']>) => sharedConstellation().query(...args) };
 	const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
+	const watch = watchLibrary(sharedConstellation(), () => openStore('library'), (state) => void showLibrary(state));
+
 	onMount(() => {
 		void start();
 		VerifiedPack.open<PackManifest>(asset('packs/knowledge/manifest.json')).then(
@@ -45,37 +50,43 @@
 			// The store reads the same file and says so if it cannot.
 			() => {}
 		);
+		return watch.stop;
 	});
 
 	/** Open the stores, or open them again. */
 	async function start() {
 		error = '';
-		library = null;
+		opened = false;
 		try {
-			const [knowledge, found] = await Promise.all([openStore('knowledge'), openLibrary(sharedConstellation())]);
+			const [knowledge] = await Promise.all([openStore('knowledge'), watch.look()]);
 			if (knowledge.status !== 'ready') await sharedConstellation().restartWorker(knowledge.worker);
 			if (knowledge.status !== 'ready') throw new Error(knowledge.detail);
-			library = found;
+			opened = true;
 		} catch (err) {
 			error = `The knowledge graph could not be opened: ${message(err)}`;
 		}
 	}
 
+	/** The switch or the note changes, on request or because another tab let go of the library. What is on screen stays until it was read again. */
+	async function showLibrary(state: LibraryState) {
+		const focused = document.activeElement;
+		library = state;
+		await tick();
+		// If the control that had the focus is gone, the one that took its place gets it.
+		if (focused && !focused.isConnected) main?.querySelector<HTMLElement>('[data-testid=hide-library], [data-testid=library-note] button, [data-focus]')?.focus();
+	}
+
 	let lookingAgain = $state(false);
 
-	/** Only the library: what is on screen stays, and so does the button until there is an answer. */
 	async function lookAgain() {
 		if (lookingAgain) return;
 		lookingAgain = true;
-		library = await openLibrary(sharedConstellation());
+		await watch.look();
 		lookingAgain = false;
-		await tick();
-		// If the button is gone, its focus goes to the control that took its place.
-		if (document.activeElement === document.body) main?.querySelector<HTMLElement>('[data-testid=hide-library], [data-focus]')?.focus();
 	}
 
 	$effect(() => {
-		if (library) void show(address, library.status === 'ready' && !address.hideLibrary);
+		if (opened && library) void show(address, library.status === 'ready' && !address.hideLibrary);
 	});
 
 	async function show(wanted: Address, withLibrary: boolean) {
@@ -138,7 +149,7 @@
 	const heading = ({ q, type: t }: Address) => (q ? `Results for “${q}”${t ? ` in ${TYPE_NAMES[t].many.toLowerCase()}` : ''}` : t ? TYPE_NAMES[t].many : '');
 	const localCount = (items: Item[]) => items.filter((item) => item.origin === 'library').length;
 	const libraryNote = $derived.by(() => {
-		if (library?.status === 'elsewhere') return 'another tab has your library open, and only one can. Close it there first.';
+		if (library?.status === 'elsewhere') return 'another tab has your library open, and only one can. Close that tab, and they appear here.';
 		return library?.status === 'failed' ? `your library could not be opened (${library.detail}).` : '';
 	});
 	const status = $derived.by(() => {

@@ -2,8 +2,9 @@
 
 Status: in place, 2027-01-01. Page `/knowledge`. It shows what the
 [knowledge graph](knowledge-content.md) holds: open questions, claims with their
-confidence and date, sources, concepts, variables, models, scenarios and
-datasets. Each claim leads to its source and the place in it.
+confidence and date, sources, concepts, variables, models, scenarios, datasets
+and [experiments](experiments.md). Each claim leads to its source and the place
+in it, and each experiment to the page where it can be tried.
 
 ## Where things are
 
@@ -13,9 +14,9 @@ datasets. Each claim leads to its source and the place in it.
 | `app/src/lib/knowledge/queries.ts` | All of its Cypher, and the joins between the two stores |
 | `app/src/lib/knowledge/present.ts` | What is said about an entry: fields, warnings, headings of links |
 | `app/src/lib/knowledge/address.ts` | The address of each view |
-| `app/src/lib/knowledge/library-store.ts` | Sees the visitor's library if there is one |
+| `app/src/lib/knowledge/library-state.ts` | Follows whether the visitor's library is there, missing or out of reach |
 | `app/e2e/knowledge.mjs` | Browser check against the entry files and the manifest |
-| `app/e2e/fixtures/library.mjs` | An invented library, for both kinds of test |
+| `app/e2e/fixtures/visitor-library.mjs` | An invented library, for both kinds of test |
 
 Labels and quantities come from `knowledge/core/index.mjs`. The page has no
 formatter of its own, so it says the same as the importers and the reports.
@@ -42,7 +43,8 @@ Every word has to occur in the same entry. Searched are:
   whether it was peer reviewed; year; date; and the warnings below
 - what its own view adds: other names, authors, where it was published, DOI,
   version, licence, the recorded confidence terms, the place in the source, the
-  descriptions of concepts, models, scenarios and datasets, and its id.
+  descriptions of concepts, models, scenarios and datasets, what an experiment
+  leaves out, and its id.
 
 Not searched are web addresses, whether a source is open access, and how a
 library entry was imported. A claim's source is an entry of its own, so a word
@@ -70,27 +72,42 @@ in the title or statement stand before the rest.
 - **Warnings** stand in lists as well as in the entry: a claim still to be
   verified, one that rests on an abstract only, a superseded or contested one.
 
+## Experiments
+
+An experiment is an entry like the others. Its own view has the question it is
+about, the claims it shows, the models, scenarios and datasets it uses, and what
+it leaves out; each of those leads back to it. "Try it" beside it, in lists and
+in its view, opens its page, `/experiments/<id>`. That address comes from the
+[catalogue](experiments.md#adding-one) of the app, so a new experiment needs no
+change here. An experiment in a library would have no page in the app, and gets
+no such link.
+
 ## The visitor's library
 
 The [`library` store](knowledge-format.md#the-local-library) holds what a visitor
-imported in this browser. The page reads it and never creates it: opening an
-OPFS store makes it, so the page first looks for its directory,
-`relate/wdm-library`. Without one there is no sign of a library on the page.
+imported in this browser. The page opens it with `openStore('library')`, as
+[app foundation](../architecture/app-foundation.md#stores-srclibruntimeshared)
+describes, which never creates it. Without one there is no sign of a library on
+the page, and no worker is started for it.
 
 Its entries stand in the same lists, marked "Imported by you, not reviewed by
 the project" inside the link and the heading, so that the mark is part of the
 name a screen reader says. A switch hides them. A claim from the library never
 stands under "assessed", whatever it calls itself.
 
+The view of a local entry ends with how it was imported: when, the model and
+provider that read it, the result of the check against the text, and whether the
+visitor confirmed it. If another provider did the check, its model is named too.
+
 Relate has no query across stores. From a library entry, the page reads the
 `ref_` lists and asks `knowledge` for those ids; an id that is not there is
 shown as missing. From an entry of the shared graph, it asks `library` which
 entries name its id.
 
-Only one tab can have the library open. A second one says so, shows the shared
-graph, and looks again on request. It does not wait in the queue for the store,
-because a tab that waits would open it, and so make it again, after the other
-tab had deleted it.
+Only one tab can have the library open. A second one says so and shows the
+shared graph. It waits in line like every tab that opens a durable store, so its
+visitor's entries appear when the other tab is closed. If the other tab deletes
+the library instead, it does not come back. "Look again" asks for it anew.
 
 If the library cannot be opened, the page says why, gives its name back so that
 another tab can try, and opens it anew on request.
@@ -100,7 +117,8 @@ another tab can try, and opens it anew on request.
 - The search matches words as they are written. It knows no synonyms beyond the
   other names an entry lists, and has no ranking beyond the order above.
 - Quotations from sources are in the entry files and not in the app.
-- Importing a paper, editing entries, experiments and the lineage of runs are
-  other features.
+- Importing a paper, editing entries and the lineage of runs are other features.
+- A page that is open while another tab makes the first import does not notice.
+  It looks for a library when it is opened.
 - Nothing says yet when the shared graph has come to hold a paper that is also
   in the library. Both are shown.

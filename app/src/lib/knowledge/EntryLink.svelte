@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
 	import type { Address } from './address';
+	import ExperimentLink from './ExperimentLink.svelte';
 	import { LIBRARY_LABEL, cautions, evidenceText, sourceKind, summary } from './present';
 	import type { Item, Link } from './queries';
 
@@ -24,6 +25,7 @@
 <li data-entry={item.id} data-type={item.type} data-origin={item.origin}>
 	<a href={href(address)}>{item.title}{#if local}{' '}<span class="badge local">{LIBRARY_LABEL}</span>{/if}</a>
 	{#if details.length > 0}<span class="line">{details.join(' · ')}</span>{/if}
+	<ExperimentLink {item} />
 	{#each cautions(item) as caution (caution)}<span class="badge caution">{caution}</span>{' '}{/each}
 	{#each item.sources as source (source.origin + source.id)}
 		<span class="line hint">{source.title} ({source.p.year}), {sourceKind(source)}</span>

@@ -8,7 +8,7 @@
 <details data-testid="cypher">
 	<summary>Cypher behind this view</summary>
 	<p class="hint">
-		Each statement ran in one store. The Stores page has a console for both, without parameters: put the values in the text there.
+		Each statement ran in one store. The console on the Stores page takes any store that is open in this tab. It has no parameters: put the values in the text there.
 	</p>
 	{#each asked as { store, cypher, params }, i (i)}
 		<p class="store">Store <code>{store}</code></p>

@@ -3,7 +3,8 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { GONE, LIBRARY_COUNTS, SHARED_SOURCE, libraryStatements, sharedEntries } from './fixtures/library.mjs';
+import { GONE, IMPORTS, LIBRARY_COUNTS, SHARED_SOURCE, earlierReference, sharedEntries } from './fixtures/visitor-library.mjs';
+import { QUIET_PAGE, bundleLibrary, callLibrary, mountLibrary } from './lib/library.mjs';
 
 const NOT_REVIEWED = 'Imported by you, not reviewed by the project';
 
@@ -61,11 +62,13 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 	const page = await open('knowledge');
 	await page.getByTestId('questions').waitFor({ timeout: 60_000 });
 
-	await check('knowledge-fresh', 'the page opens in a fresh profile without making a library, and shows no control for one', async () => {
+	await check('knowledge-fresh', 'the page opens in a fresh profile without making a library or starting a worker for one, and shows no control for one', async () => {
 		const stores = await page.evaluate(() => navigator.locks.query().then((l) => [...l.held, ...l.pending].map((x) => x.name)));
 		const names = await storage(page);
 		expect(!names.some((n) => /library/.test(n)) && !stores.some((n) => /library/.test(n)), `${names} ${stores}`);
 		expect((await page.getByTestId('hide-library').count()) + (await page.getByTestId('library-note').count()) === 0, 'a library control is shown');
+		// The one that serves `knowledge`.
+		expect(page.workers().length === 1, `${page.workers().length} workers`);
 		return `private storage holds: ${names.join(', ') || 'nothing'}`;
 	});
 
@@ -169,6 +172,28 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		same(await ids(group(page, 'Open questions about it')), wanted([...entries.values()].filter((e) => e.type === 'OpenQuestion'), 'about', 'equilibrium-climate-sensitivity'), 'questions of the concept');
 	});
 
+	await check('knowledge-experiments', 'every experiment is listed with a link to its page, is found by its words, and stands with its question', async () => {
+		const experiments = [...entries.values()].filter((e) => e.type === 'Experiment');
+		const origin = new URL(page.url()).origin;
+		const tryIt = (within, name) => within.getByRole('link', { name: `Try it: ${name}`, exact: true });
+		for (const { id, name, summary, addresses } of experiments) {
+			await page.goto(`${origin}${base}/knowledge?type=Experiment`);
+			await results(page).first().waitFor({ timeout: 60_000 });
+			await tryIt(row(page, id), name).click();
+			await page.locator(`main[data-experiment="${id}"]`).waitFor({ timeout: 60_000 });
+			expect(page.url() === `${origin}${base}/experiments/${id.replace(/^experiment-/, '')}`, page.url());
+			expect((await page.getByRole('heading', { level: 1 }).textContent()) === name, `${id}: the page has another heading`);
+			await page.goto(`${origin}${base}/knowledge?q=${encodeURIComponent(summary)}`);
+			await results(page).first().waitFor({ timeout: 60_000 });
+			expect((await row(page, id).count()) === 1, `${id} is not found by its summary`);
+			await visit(page, addresses);
+			expect((await tryIt(group(page, 'Experiments on this question').locator(`li[data-entry="${id}"]`), name).count()) === 1, `${id} is not with its question`);
+			await visit(page, id);
+			expect((await tryIt(entry(page, id), name).count()) === 1, `${id}: its own view has no link to its page`);
+		}
+		return experiments.map((e) => e.id).join(', ');
+	});
+
 	await check('knowledge-addresses', 'every kind of view is there again after a reload, and an unknown id gives a message', async () => {
 		const origin = new URL(page.url()).origin;
 		const views = { '': '[data-testid=questions]', '?type=Model': '[data-testid=results]', '?q=aerosol&type=Claim': '[data-testid=results]' };
@@ -219,16 +244,19 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		expect((await page.getByTestId('search').inputValue()) === 'remaining carbon budget', 'the search field does not follow the address');
 	});
 
-	// A second profile, with a library in it. The stores page brings a handle to the coordinator.
+	// A second profile, with a library in it: written by the app's own import, when the shared graph still had one entry more.
 	const visitor = await newContext();
-	const local = await open('', { context: visitor });
-	await local.getByTestId('boot-status').filter({ hasText: 'Runtime ready.' }).waitFor({ timeout: 60_000 });
-	await local.evaluate(async (statements) => {
-		const { constellation } = globalThis.__wdm;
-		await constellation.addStore({ name: 'library', kind: 'opfs', worker: 'workspace' });
-		for (const { cypher, params } of statements) await constellation.execute('library', cypher, params);
-		await constellation.removeStore('library');
-	}, libraryStatements());
+	const library = await bundleLibrary(appDir, base);
+	const reference = (file) => readFileSync(join(appDir, 'build', 'knowledge-entries', file), 'utf8');
+	const earlier = earlierReference(reference('manifest.json'), reference('entries.json'));
+	await visitor.route(/knowledge-entries\/manifest\.json$/, (route) => route.fulfill({ contentType: 'application/json', body: earlier.manifest }));
+	await visitor.route(/knowledge-entries\/entries\.json$/, (route) => route.fulfill({ contentType: 'application/json', body: earlier.entries }));
+	const local = await mountLibrary(await open(QUIET_PAGE, { context: visitor }), library);
+	for (const [given, provenance] of IMPORTS) {
+		const { value, error } = await callLibrary(local, 'import', given, provenance);
+		expect(value?.written.length === given.length, `import of ${provenance.source_id}: ${error ?? JSON.stringify(value)}`);
+	}
+	await visitor.unrouteAll();
 
 	await check('knowledge-library', 'entries of a library stand in the same lists, marked in text and in the accessible name; hiding them gives the first counts', async () => {
 		await local.goto(`${new URL(local.url()).origin}${base}/knowledge`);
@@ -245,7 +273,8 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		expect((await results(local).filter({ hasText: NOT_REVIEWED }).count()) === LIBRARY_COUNTS.Claim, 'a reviewed claim is marked');
 		await row(local, 'fixture-sensitivity').getByRole('link').click();
 		await entry(local, 'fixture-sensitivity').getByRole('heading', { level: 2, name: NOT_REVIEWED }).waitFor();
-		expect((await local.getByTestId('provenance').textContent()).includes('fixture-model'), 'no provenance');
+		const how = await local.getByTestId('provenance').innerText();
+		expect(how.includes('fixture-model (openai)') && how.includes('fixture-checker (anthropic)'), `provenance: ${how}`);
 
 		await local.goto(`${new URL(local.url()).origin}${base}/knowledge`);
 		await local.getByRole('checkbox', { name: 'Hide the entries I imported' }).check();
@@ -323,15 +352,35 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		return why.replace(/\s+/g, ' ').trim();
 	});
 
-	await check('knowledge-library-elsewhere', 'a second tab shows the shared graph, says why the library is missing, and finds it once it is free', async () => {
+	await check('knowledge-library-elsewhere', 'a second tab shows the shared graph, says why the library is missing, also when it looks again, and has it once it is free', async () => {
 		const other = await open('knowledge', { context: visitor });
-		await other.getByTestId('library-note').filter({ hasText: 'another tab has your library open' }).waitFor({ timeout: 60_000 });
+		const note = other.getByTestId('library-note').filter({ hasText: 'another tab has your library open' });
+		await note.waitFor({ timeout: 60_000 });
 		await other.getByTestId('questions').waitFor();
+		await other.getByRole('button', { name: 'Look again' }).press('Enter');
+		await other.waitForFunction(() => document.activeElement.textContent === 'Look again');
+		expect((await note.count()) === 1 && (await other.getByTestId('hide-library').count()) === 0, 'the second tab took the library');
 		await local.close();
-		// The browser frees a closed tab's lock a moment later, and a look before that finds the library taken.
-		await other.waitForFunction(async () => !(await navigator.locks.query()).held.some((lock) => lock.name === 'wdm:store:library'));
-		await other.getByRole('button', { name: 'Look again' }).click();
+		// Without a click: the tab was next in line. The focus was on the button that is gone.
 		await other.getByTestId('hide-library').waitFor({ timeout: 30_000 });
+		await other.waitForFunction(() => document.activeElement.dataset.testid === 'hide-library');
 		await other.locator('li[data-entry="fixture-question"]').waitFor();
+		await other.close();
+	});
+
+	await check('knowledge-library-deleted', 'a tab that waits for a library its owner deletes does not bring it back, and shows no control for one', async () => {
+		const owner = await mountLibrary(await open(QUIET_PAGE, { context: visitor }), library);
+		await owner.waitForFunction(async () => (await globalThis.__library.library.list()).available, undefined, { timeout: 60_000 });
+		const other = await open('knowledge', { context: visitor });
+		await other.getByTestId('library-note').waitFor({ timeout: 60_000 });
+		const { error } = await callLibrary(owner, 'delete');
+		expect(!error, error);
+		await other.getByTestId('library-note').waitFor({ state: 'detached', timeout: 30_000 });
+		await other.getByTestId('questions').waitFor();
+		await other.reload();
+		await other.getByTestId('questions').waitFor({ timeout: 60_000 });
+		expect((await other.getByTestId('hide-library').count()) + (await other.getByTestId('library-note').count()) === 0, 'a library control is shown');
+		const names = await storage(other);
+		expect(!names.includes('relate/wdm-library'), `private storage holds: ${names}`);
 	});
 };

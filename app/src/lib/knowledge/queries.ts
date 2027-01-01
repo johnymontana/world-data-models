@@ -92,7 +92,7 @@ WITH n, replace(toLower(normalize(reduce(text = '', part IN [
   n.statement, n.question, n.title, n.name, n.code, n.definition, n.summary, n.design, n.framing, n.structure,
   n.container, n.doi, n.quantity_text, n.quantity_context, n.unit, n.basis_label, n.locator, n.as_of,
   n.kind_label, n.year, n.version, n.licence, n.peer_review_basis, n.family, n.manifest, n.key, replace(n.key, '-', ' ')
-] + coalesce(n.aliases, []) + coalesce(n.authors, []) + coalesce(n.licences, []) + coalesce(n.confidence, [])
+] + coalesce(n.aliases, []) + coalesce(n.authors, []) + coalesce(n.licences, []) + coalesce(n.confidence, []) + coalesce(n.leaves_out, [])
   + [state IN [n.status, n.verification, n.evidence_basis] WHERE NOT state IN ['current', 'checked', 'full-text']]
   | text + ' ' + coalesce(toString(part), '')), NFKC)), '\u2212', '-') AS text
 WHERE all(word IN $words WHERE text CONTAINS word)

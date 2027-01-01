@@ -17,6 +17,7 @@ import {
 	type Quantity,
 	type Source
 } from '../../../../knowledge/core/index.mjs';
+import { experiments } from '../experiments/catalogue';
 import { byStanding, isAssessed, type EntryDetail, type Item, type Link } from './queries';
 
 export { LIBRARY_LABEL };
@@ -31,12 +32,17 @@ export const TYPE_NAMES: Record<EntryType, { one: string; many: string }> = {
 	ScenarioSet: { one: 'Scenario set', many: 'Scenario sets' },
 	Scenario: { one: 'Scenario', many: 'Scenarios' },
 	Dataset: { one: 'Dataset', many: 'Datasets' },
-	OpenQuestion: { one: 'Open question', many: 'Open questions' }
+	OpenQuestion: { one: 'Open question', many: 'Open questions' },
+	Experiment: { one: 'Experiment', many: 'Experiments' }
 };
 
-const text = (item: Item, name: string): string => {
+/** The last part of an experiment's address, `/experiments/<slug>`. A library entry has no page in the app. */
+export const experimentSlug = (item: Item): string | undefined =>
+	item.type === 'Experiment' && item.origin === 'knowledge' ? experiments.find(({ entry }) => entry.id === item.id)?.slug : undefined;
+
+const text = (item: Item, name: string, between = ', '): string => {
 	const value = item.p[name];
-	return value === undefined ? '' : Array.isArray(value) ? value.join(', ') : String(value);
+	return value === undefined ? '' : Array.isArray(value) ? value.join(between) : String(value);
 };
 const quantityOf = (claim: Item): Quantity | undefined => (claim.p.quantity_json ? (JSON.parse(String(claim.p.quantity_json)) as Quantity) : undefined);
 
@@ -157,6 +163,7 @@ const DESCRIPTIONS: [field: string, label: string][] = [
 	['structure', 'Structure'],
 	['design', 'Design'],
 	['framing', 'How to read it'],
+	['leaves_out', 'What it leaves out'],
 	['aliases', 'Also called'],
 	['as_of', 'As of'],
 	['manifest', 'Manifest'],
@@ -173,7 +180,7 @@ export function facts(item: Item): Fact[] {
 			? claimFacts(item)
 			: item.type === 'Source'
 				? sourceFacts(item)
-				: DESCRIPTIONS.map(([field, label]): Fact => ({ field, label, text: text(item, field), href: field === 'url' ? safe(text(item, field)) : undefined }));
+				: DESCRIPTIONS.map(([field, label]): Fact => ({ field, label, text: text(item, field, field === 'leaves_out' ? ' ' : undefined), href: field === 'url' ? safe(text(item, field)) : undefined }));
 	return all.filter((fact) => fact.text !== '');
 }
 
@@ -186,6 +193,8 @@ export function provenance(item: Item): Fact[] {
 		{ field: 'imported_at', label: 'Imported at', text: text(item, 'imported_at') },
 		{ field: 'model', label: 'Read by', text: `${text(item, 'model')} (${text(item, 'provider')}), import tool ${text(item, 'tool_version')}` },
 		{ field: 'check_result', label: 'Check against the text', text: CHECKS[text(item, 'check_result')] ?? '' },
+		// Recorded only if another provider than the one that read it did the check.
+		{ field: 'check_model', label: 'Checked by', text: item.p.check_model ? `${text(item, 'check_model')} (${text(item, 'check_provider')})` : '' },
 		{ field: 'user_confirmed', label: 'Confirmed by you', text: item.p.user_confirmed === true ? 'Yes' : 'No' }
 	].filter((fact) => fact.text !== '');
 }
@@ -196,6 +205,9 @@ const HEADINGS: Record<string, { out: string; in: string }> = {
 	SUPPORTS: { out: 'Supports', in: 'Supported by these results' },
 	CONTRASTS_WITH: { out: 'Contrasts with', in: 'These results contrast with it' },
 	ABOUT: { out: 'About', in: 'Claims about it' },
+	ADDRESSES: { out: 'The question it is about', in: 'Experiments on this question' },
+	SHOWS: { out: 'Claims it shows', in: 'Experiments that show it' },
+	USES: { out: 'Uses', in: 'Experiments that use it' },
 	DESCRIBED_IN: { out: 'Described in', in: 'Entries it describes' },
 	IN_FAMILY: { out: 'Model family', in: 'Models in this family' },
 	TAKES: { out: 'Takes', in: 'Models that take it' },

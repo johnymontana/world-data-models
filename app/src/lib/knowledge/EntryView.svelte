@@ -4,6 +4,7 @@
 	import LicenceLabel from '../packs/LicenceLabel.svelte';
 	import type { Address } from './address';
 	import EntryLink from './EntryLink.svelte';
+	import ExperimentLink from './ExperimentLink.svelte';
 	import Facts from './Facts.svelte';
 	import { LIBRARY_LABEL, TYPE_NAMES, cautions, facts, groups, provenance } from './present';
 	import type { EntryDetail } from './queries';
@@ -23,6 +24,7 @@
 	<p class="hint kind">{TYPE_NAMES[item.type].one}</p>
 	<h2 tabindex="-1" data-focus>{item.title}{#if local}{' '}<span class="badge local">{LIBRARY_LABEL}</span>{/if}</h2>
 	{#each cautions(item) as caution (caution)}<p class="caution">{caution}.</p>{/each}
+	<ExperimentLink {item} />
 	<Facts facts={facts(item)} />
 	{#if item.type === 'Source'}
 		<p><LicenceLabel licence={String(item.p.licence)} source={item.title} /></p>
