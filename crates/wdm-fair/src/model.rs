@@ -88,7 +88,7 @@ pub enum Ch4Method {
     Thornhill2021,
 }
 
-/// Lifetime scaling `α` of a greenhouse gas (Leach et al. 2021, eqs. 5–7).
+/// Lifetime scaling `α` of a greenhouse gas (Leach et al. 2021, eqs. 4 and 5).
 ///
 /// The 100-year time-integrated airborne fraction is taken to vary linearly
 /// with the gas already taken up by land and ocean, with warming, and with
@@ -100,7 +100,7 @@ pub enum Ch4Method {
 /// ```
 ///
 /// `g₀` and `g₁` are constants chosen so that `α = 1` in the unperturbed
-/// state. `iIRF₁₀₀` is capped at 100 years; FaIR's cap sets a value that
+/// state (defined below eq. 5 in the paper). `iIRF₁₀₀` is capped at 100 years; FaIR's cap sets a value that
 /// reaches the cap exactly to zero, and so does this. A species whose
 /// `g₀ exp(…)` is undefined (CF₄, which is treated as inert) has `α = 1`.
 #[inline]
@@ -166,7 +166,7 @@ pub fn methane_log_term(excess: f64, sensitivity: f64) -> f64 {
 }
 
 /// Advance the atmospheric boxes of one gas by a year (Leach et al. 2021,
-/// eq. 4) and return the new airborne burden.
+/// eq. 2) and return the new airborne burden.
 ///
 /// Box `b` receives the share `a_b` of the emissions `E` above
 /// pre-industrial and decays with lifetime `α τ_b`. With the emission rate
@@ -384,6 +384,126 @@ impl Layout {
         }
         Ok(layout)
     }
+
+    /// Every `(property, species)` a run reads and has no meaning without.
+    ///
+    /// The species table marks what does not apply to a species with `nan`.
+    /// Where a value does apply, the reference arithmetic would drop the term
+    /// it belongs to, so [`crate::Ensemble`] refuses to run without it. The
+    /// calibration may supply a value that the table lacks.
+    pub(crate) fn required_properties(
+        &self,
+        species: &SpeciesTable,
+        ch4_method: Ch4Method,
+    ) -> Vec<(P, usize)> {
+        let mut out = Vec::new();
+        let mut need = |s: usize, list: &[P]| out.extend(list.iter().map(|&p| (p, s)));
+        let chemical_methane = ch4_method == Ch4Method::Thornhill2021 && self.ch4.is_some();
+        for s in 0..self.n {
+            let kind = species.kinds()[s];
+            if self.gases.contains(&s) {
+                need(
+                    s,
+                    &[
+                        P::PartitionFraction0,
+                        P::PartitionFraction1,
+                        P::PartitionFraction2,
+                        P::PartitionFraction3,
+                        P::UnperturbedLifetime0,
+                        P::UnperturbedLifetime1,
+                        P::UnperturbedLifetime2,
+                        P::UnperturbedLifetime3,
+                        P::MolecularWeight,
+                        P::BaselineConcentration,
+                        P::BaselineEmissions,
+                        P::ForcingReferenceConcentration,
+                    ],
+                );
+                if chemical_methane && Some(s) == self.ch4 {
+                    need(s, &[P::LifetimeTemperatureSensitivity]);
+                } else {
+                    need(
+                        s,
+                        &[
+                            P::Iirf0,
+                            P::IirfAirborne,
+                            P::IirfUptake,
+                            P::IirfTemperature,
+                            P::G0,
+                            P::G1,
+                        ],
+                    );
+                }
+                if kind.is_minor_greenhouse_gas() {
+                    need(s, &[P::GreenhouseGasRadiativeEfficiency]);
+                }
+            }
+            if self.eesc.is_some() && self.halogens.contains(&s) {
+                need(s, &[P::ClAtoms, P::BrAtoms, P::FractionalRelease]);
+            }
+
+            // contributions to the forcing of other species
+            let emitted = self.chem_emis.contains(&s);
+            if emitted {
+                need(s, &[P::BaselineEmissions]);
+                if self.lapsi.is_some() {
+                    need(s, &[P::LapsiRadiativeEfficiency]);
+                }
+            }
+            if self.chem_conc.contains(&s) {
+                need(s, &[P::BaselineConcentration]);
+                if self.h2o.is_some() && Some(s) != self.eesc {
+                    need(s, &[P::H2oStratosphericFactor]);
+                }
+            }
+            if emitted || self.chem_conc.contains(&s) {
+                if chemical_methane {
+                    need(s, &[P::Ch4LifetimeChemicalSensitivity]);
+                }
+                if self.ozone.is_some() {
+                    need(s, &[P::OzoneRadiativeEfficiency]);
+                }
+                // stratospheric chlorine takes no part in aerosol forcing
+                if self.ari.is_some() && Some(s) != self.eesc {
+                    need(s, &[P::ErfariRadiativeEfficiency]);
+                }
+                if self.aci.is_some() && Some(s) != self.eesc {
+                    need(s, &[P::AciShape]);
+                }
+            }
+            if self.contrails.is_some() && (emitted || kind == SpeciesKind::NoxAviation) {
+                need(s, &[P::ContrailsRadiativeEfficiency]);
+            }
+            if self.land_use.is_some()
+                && matches!(kind, SpeciesKind::Co2Ffi | SpeciesKind::Co2Afolu)
+            {
+                need(s, &[P::LandUseCumulativeEmissionsToForcing]);
+            }
+
+            // the species' own forcing
+            let calculated = self.gases.contains(&s)
+                || [
+                    self.ari,
+                    self.aci,
+                    self.ozone,
+                    self.lapsi,
+                    self.h2o,
+                    self.land_use,
+                    self.contrails,
+                ]
+                .contains(&Some(s));
+            if calculated {
+                need(s, &[P::ForcingScale, P::TroposphericAdjustment]);
+            }
+            if calculated || species.input_modes()[s] == InputMode::Forcing {
+                need(s, &[P::ForcingEfficacy, P::ForcingTemperatureFeedback]);
+            }
+            if Some(s) == self.aci {
+                need(s, &[P::AciScale]);
+            }
+        }
+        out
+    }
 }
 
 /// How a gas's lifetime scaling is found each step.
@@ -481,6 +601,14 @@ struct Minor {
     offset: f64,
 }
 
+/// Concentration below which a halogenated gas counts as used up, in ppt.
+///
+/// Zero would be too strict: where emissions stop, a baseline concentration
+/// and baseline emissions that do not quite match leave a trace below zero.
+/// It is at most 1.6e-5 ppt in the published scenarios (CH₂Cl₂) and 2.1e-5
+/// ppt with every halogenated emission set to zero from 1750 on (SO₂F₂).
+pub(crate) const MINOR_GAS_USED_UP: f64 = -1e-3;
+
 impl Minor {
     #[inline]
     fn forcing(&self, concentration: f64) -> f64 {
@@ -553,6 +681,9 @@ pub(crate) struct FixedTrajectories {
     /// Equivalent effective stratospheric chlorine per timebound, when every
     /// halogenated gas is among the fixed ones.
     eesc: Option<Vec<f64>>,
+    /// The first timebound at which one of the halogenated gases among them
+    /// is used up; see [`MINOR_GAS_USED_UP`].
+    used_up_from: Option<usize>,
 }
 
 impl FixedTrajectories {
@@ -612,12 +743,18 @@ impl FixedTrajectories {
         } else {
             None
         };
+        let used_up_from = (1..timebounds).find(|&t| {
+            c.minor_fixed
+                .iter()
+                .any(|gas| concentration[t * nf + gas.column] < MINOR_GAS_USED_UP)
+        });
         Self {
             key: c.fixed_key.clone(),
             species,
             concentration,
             airborne,
             eesc,
+            used_up_from,
         }
     }
 }
@@ -957,6 +1094,10 @@ fn record(list: &[usize], out: &mut [f64], t: usize, values: &[f64]) {
 }
 
 /// Run one member through one scenario.
+///
+/// Returns the first timebound at which the run left the model's domain, if
+/// it did; see [`crate::Outputs::nonphysical_from`]. Nothing is changed in
+/// that case: the arithmetic goes on as in the reference.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn run_member(
     layout: &Layout,
@@ -970,7 +1111,7 @@ pub(crate) fn run_member(
     reference: Reference,
     w: &mut Workspace,
     sink: &mut MemberSink,
-) {
+) -> Option<usize> {
     let n = layout.n;
     let n_state = ebm.n_state();
     let n_layers = n_state - 1;
@@ -1010,6 +1151,7 @@ pub(crate) fn run_member(
     let toa_0 = imbalance_v22(0.0, &w.state);
     let mut toa_running = toa_0;
     let mut heat_change_previous = 0.0;
+    let mut nonphysical_from: Option<usize> = None;
 
     // outputs at the first timebound
     if !sink.temperature.is_empty() {
@@ -1164,6 +1306,11 @@ pub(crate) fn run_member(
         }
         let conc = &mut w.concentration;
 
+        // Whether the forcings with a logarithm or a square root are defined
+        // this year, and no halogenated gas is used up. An undefined forcing
+        // would be counted as zero in the total.
+        let mut defined = true;
+
         // 3. greenhouse gas forcing
         if let (Some(co2), Some(ch4), Some(n2o)) = (layout.co2, layout.ch4, layout.n2o) {
             let [r0, r1, r2] = c.reference_concentration;
@@ -1171,12 +1318,14 @@ pub(crate) fn run_member(
             f[co2] = f0 * c.forcing_scale[co2] - c.ghg_offset[co2];
             f[ch4] = f1 * c.forcing_scale[ch4] - c.ghg_offset[ch4];
             f[n2o] = f2 * c.forcing_scale[n2o] - c.ghg_offset[n2o];
+            defined &= f[co2].is_finite() && f[ch4].is_finite() && f[n2o].is_finite();
             // halogenated gases: linear in concentration (ppt to ppb is the 0.001)
             for minor in &c.minor_fixed {
                 f[minor.s] = minor.forcing(fixed_row[minor.column]);
             }
             for minor in &c.minor_dynamic {
                 f[minor.s] = minor.forcing(conc[minor.s]);
+                defined &= conc[minor.s] >= MINOR_GAS_USED_UP;
             }
         }
 
@@ -1217,6 +1366,7 @@ pub(crate) fn run_member(
             };
             let effect = c.aci_scale * (1.0 + from_emissions + from_concentration).ln();
             f[aci] = (effect - c.aci_baseline) * c.aci_forcing_scale;
+            defined &= f[aci].is_finite();
         }
 
         // 6. equivalent effective stratospheric chlorine
@@ -1307,6 +1457,10 @@ pub(crate) fn run_member(
 
         // outputs at the end of the year
         let tb = t + 1;
+        defined &= forcing_sum.is_finite() && w.state[1].is_finite();
+        if nonphysical_from.is_none() && !defined {
+            nonphysical_from = Some(tb);
+        }
         if !sink.temperature.is_empty() {
             sink.temperature[tb * n_layers..(tb + 1) * n_layers].copy_from_slice(&w.state[1..]);
         }
@@ -1366,5 +1520,9 @@ pub(crate) fn run_member(
                 *slot = w.airborne[s] / cumulative_new[s];
             }
         }
+    }
+    match (nonphysical_from, fixed.used_up_from) {
+        (Some(a), Some(b)) => Some(a.min(b)),
+        (a, b) => a.or(b),
     }
 }
