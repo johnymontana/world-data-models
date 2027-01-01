@@ -1,0 +1,88 @@
+name: Observations mirror
+
+# Refreshes packs/observations from the publishers once a week and proposes the
+# result in one pull request. It never pushes to main. See
+# pipeline/observations/README.md.
+#
+# Needs "Allow GitHub Actions to create and approve pull requests" in the
+# repository's Actions settings. No secret beyond the built-in token.
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'pipeline/observations/**'
+      - 'packs/observations/**'
+      - '.github/workflows/observations.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  self-test:
+    name: Self-test (offline)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s pipeline/observations
+      - run: python3 pipeline/observations/mirror.py --check
+
+  refresh:
+    name: Refresh
+    needs: self-test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: observations-refresh
+      cancel-in-progress: false
+    env:
+      # This workflow's own branch: every run rebuilds it from main, so do not commit to it by hand.
+      BRANCH: automation/observations-refresh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch, convert and check
+        id: mirror
+        run: python3 pipeline/observations/mirror.py --github-output --summary "$RUNNER_TEMP/summary.md"
+      - name: Verify the pack
+        run: python3 pipeline/observations/mirror.py --check
+      - name: Show the result
+        run: cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Open or update the pull request
+        if: steps.mirror.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          lease=""
+          if git fetch --depth 1 origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"; then
+            lease=$(git rev-parse "refs/remotes/origin/$BRANCH")
+          fi
+          open=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')
+          git add packs/observations
+          if [ -n "$open" ] && [ -n "$lease" ] && git diff --cached --quiet "$lease" -- packs/observations/data; then
+            echo "Pull request #$open already has this data."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$BRANCH"
+          git commit -m 'Refresh the observations pack' -m 'From the scheduled mirror, pipeline/observations/mirror.py.'
+          # An empty lease means: only if the branch does not exist.
+          git push --force-with-lease="refs/heads/$BRANCH:$lease" origin "$BRANCH"
+          {
+            cat "$RUNNER_TEMP/summary.md"
+            echo
+            echo 'Pull requests opened with the built-in token do not start the other checks. Close and reopen this one to run them.'
+          } > "$RUNNER_TEMP/body.md"
+          if [ -n "$open" ]; then
+            gh pr edit "$open" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --head "$BRANCH" --base main --title 'Refresh the observations pack' --body-file "$RUNNER_TEMP/body.md"
+          fi

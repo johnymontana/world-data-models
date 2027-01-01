@@ -1,0 +1,984 @@
+{
+  "pack": "observations",
+  "format": 1,
+  "description": "Observed global climate indicators, several datasets each where their licences allow it, as annual series on the publishers' own baselines. Built by pipeline/observations/mirror.py.",
+  "columns": {
+    "year": "Calendar year. For sea ice, the year of the month the dataset is about; for glaciers, the year in which the balance year ends",
+    "value": "In `unit`, relative to `baseline`",
+    "lower, upper": "The published range, if any; `uncertainty` in this manifest says what it is",
+    "status": "complete, or partial if the year (for sea ice, the month) was not finished when the file was retrieved",
+    "months": "How many months of the year the value covers: 1 for sea ice, which is one month's mean; empty if the publisher does not say"
+  },
+  "files": [
+    {
+      "path": "data/temperature-hadcrut5.csv",
+      "bytes": 10786,
+      "sha256": "1593be41c24b93dc6cea0bf9080d2b35ad87dd63a7fb6dcdccee754001344e27",
+      "id": "temperature-hadcrut5",
+      "indicator": "temperature",
+      "title": "HadCRUT5 analysis",
+      "publisher": "Met Office Hadley Centre and Climatic Research Unit",
+      "homepage": "https://www.metoffice.gov.uk/hadobs/hadcrut5/",
+      "version": "5.2.0.0",
+      "retrieved": "2027-01-01",
+      "rows": 177,
+      "first": 1850,
+      "last": 2026,
+      "lastComplete": 2025,
+      "unit": "°C",
+      "baseline": "1961–1990 mean",
+      "baselineYears": [
+        1961,
+        1990
+      ],
+      "uncertainty": "95% confidence limits, as published",
+      "source": [
+        {
+          "url": "https://www.metoffice.gov.uk/hadobs/hadcrut5/data/HadCRUT.5.2.0.0/analysis/diagnostics/HadCRUT.5.2.0.0.analysis.summary_series.global.annual.csv",
+          "sha256": "3a244a88d0d545826f0381d4d84ac3edb985aad45d92fd232450706361af93a3",
+          "bytes": 7046
+        },
+        {
+          "url": "https://www.metoffice.gov.uk/hadobs/hadcrut5/data/HadCRUT.5.2.0.0/analysis/diagnostics/HadCRUT.5.2.0.0.analysis.summary_series.global.monthly.csv",
+          "sha256": "22c9e8a3339f85f4b6e6e1ada7a8d91a66e0587376f802247abfc239e9e9e067",
+          "bytes": 89710
+        }
+      ],
+      "licence": {
+        "spdx": "OGL-UK-3.0",
+        "name": "Open Government Licence v3.0",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+        "found": "\"HadCRUT5 is subject to Crown copyright protection and is provided under the Open Government License v3.\" An acknowledgement is required.",
+        "foundAt": "https://www.metoffice.gov.uk/hadobs/hadcrut5/terms_and_conditions.html",
+        "checked": "2027-01-01"
+      },
+      "citation": "HadCRUT.5.2.0.0 data were obtained from http://www.metoffice.gov.uk/hadobs/hadcrut5 on 2027-01-01 and are © British Crown Copyright, Met Office 2026, provided under an Open Government License, http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/. Morice, C. P. et al. (2021). An updated assessment of near-surface temperature change from 1850: the HadCRUT5 dataset. J. Geophys. Res. Atmospheres, https://doi.org/10.1029/2019JD032361",
+      "modified": true,
+      "transformation": "Annual means and limits copied, rounded to 4 decimals. The monthly file is used only to count the months in the running year.",
+      "note": "",
+      "check": {
+        "state": "current",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "path": "data/temperature-igcc.csv",
+      "bytes": 7838,
+      "sha256": "8d97e34f6c47941a4be767f2607b2d11bfbb515869364e70cb38f3b765eacf2e",
+      "id": "temperature-igcc",
+      "indicator": "temperature",
+      "title": "IGCC multi-dataset mean",
+      "publisher": "Indicators of Global Climate Change",
+      "homepage": "https://github.com/ClimateIndicator/data",
+      "version": "IGCC-2025a",
+      "retrieved": "2027-01-01",
+      "rows": 176,
+      "first": 1850,
+      "last": 2025,
+      "lastComplete": 2025,
+      "unit": "°C",
+      "baseline": "1850–1900 mean",
+      "baselineYears": [
+        1850,
+        1900
+      ],
+      "uncertainty": "None in this file",
+      "source": [
+        {
+          "url": "https://raw.githubusercontent.com/ClimateIndicator/data/IGCC-2025a/data/base/global_mean_temperatures/annual_averages.csv",
+          "sha256": "21e5f15fedd8c24e2fc39c9c486132b8246ef4666a62e7a1a41410273131d971",
+          "bytes": 4133
+        }
+      ],
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "found": "The repository's LICENSE file is the text of Creative Commons Attribution 4.0 International.",
+        "foundAt": "https://github.com/ClimateIndicator/data/blob/IGCC-2025a/LICENSE",
+        "checked": "2027-01-01"
+      },
+      "citation": "Forster, P. M. et al. (2026). Indicators of Global Climate Change 2025. Earth System Science Data, 18, 3889. Data: Smith, C. et al., https://doi.org/10.5281/zenodo.7883757",
+      "modified": true,
+      "transformation": "Annual means copied.",
+      "note": "An average of several published datasets, HadCRUT5 among them, so it is not a further independent estimate.",
+      "check": {
+        "state": "current",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "path": "data/temperature-era5.csv",
+      "bytes": 4191,
+      "sha256": "41e599832a19832abb2033c1ab28e10159f7e536452b9539c0609ab99946e640",
+      "id": "temperature-era5",
+      "indicator": "temperature",
+      "title": "ERA5",
+      "publisher": "Copernicus Climate Change Service, implemented by ECMWF",
+      "homepage": "https://pulse.climate.copernicus.eu/",
+      "version": "ERA5, Climate Pulse daily series of 31 Dec 2026",
+      "retrieved": "2027-01-01",
+      "rows": 87,
+      "first": 1940,
+      "last": 2026,
+      "lastComplete": 2025,
+      "unit": "°C",
+      "baseline": "1991–2020 mean",
+      "baselineYears": [
+        1991,
+        2020
+      ],
+      "uncertainty": "None in this file",
+      "source": [
+        {
+          "url": "https://sites.ecmwf.int/data/climatepulse/data/series/era5_daily_series_2t_global.csv",
+          "sha256": "8e0184746d73dbccafec0629cc18b52bfd7bccc9ed034ad136c05ce56ade27c7",
+          "bytes": 1200926
+        }
+      ],
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "found": "The ERA5 dataset page gives the licence as \"CC-BY licence\" and its metadata as CC-BY-4.0. Climate Pulse requires \"clear and visible attribution to the Copernicus programme\".",
+        "foundAt": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels",
+        "checked": "2027-01-01"
+      },
+      "citation": "Contains modified Copernicus Climate Change Service information 2027: ERA5 global mean 2 m temperature from Climate Pulse, C3S/ECMWF, retrieved 2027-01-01. Hersbach, H. et al., ERA5 hourly data on single levels from 1940 to present, https://doi.org/10.24381/cds.adbb2d47",
+      "modified": true,
+      "transformation": "Annual mean of the published daily anomalies (not the temperatures). Only complete months with final values are used.",
+      "note": "",
+      "check": {
+        "state": "current",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "path": "data/temperature-jma.csv",
+      "bytes": 6267,
+      "sha256": "4e38bf09662ad74f13f7484e002b0ba8e3c889d66b84e68c8a039cb7c3341632",
+      "id": "temperature-jma",
+      "indicator": "temperature",
+      "title": "JMA global temperature",
+      "publisher": "Japan Meteorological Agency",
+      "homepage": "https://ds.data.jma.go.jp/tcc/tcc/products/gwp/temp/ann_wld.html",
+      "version": "No release number; taken as retrieved",
+      "retrieved": "2027-01-01",
+      "rows": 136,
+      "first": 1891,
+      "last": 2026,
+      "lastComplete": 2025,
+      "unit": "°C",
+      "baseline": "1991–2020 mean",
+      "baselineYears": [
+        1991,
+        2020
+      ],
+      "uncertainty": "None in this file",
+      "source": [
+        {
+          "url": "https://ds.data.jma.go.jp/tcc/tcc/products/gwp/temp/list/csv/year_wld.csv",
+          "sha256": "2e18e6040a85b9f80cc1d8c4f38ae0dbb8d92d7a3754fa961058e93511b6bfdc",
+          "bytes": 3145
+        }
+      ],
+      "licence": {
+        "spdx": "LicenseRef-Japan-PDL-1.0",
+        "name": "Public Data License (Version 1.0), Japan",
+        "url": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
+        "found": "Website content \"may be used in accordance with the terms and conditions of use stipulated in Public Data License (Version 1.0)\"; the source must be cited and edits stated. The notice says the terms are compatible with CC BY 4.0.",
+        "foundAt": "https://www.jma.go.jp/jma/en/copyright.html",
+        "checked": "2027-01-01"
+      },
+      "citation": "Based on \"Annual Anomalies of Global Average Surface Temperature\" (Japan Meteorological Agency), https://ds.data.jma.go.jp/tcc/tcc/products/gwp/temp/ann_wld.html, retrieved 2027-01-01, edited.",
+      "modified": true,
+      "transformation": "Global column copied (published to 2 decimals). A value marked * is JMA's preliminary one and is kept as incomplete.",
+      "note": "",
+      "check": {
+        "state": "current",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "path": "data/co2-noaa-global.csv",
+      "bytes": 4303,
+      "sha256": "80bb323d1421ce8eefd70693a888679eccbdc22d90ca133ca75b43a48d4a24ff",
+      "id": "co2-noaa-global",
+      "indicator": "co2",
+      "title": "NOAA global mean",
+      "publisher": "NOAA Global Monitoring Laboratory",
+      "homepage": "https://gml.noaa.gov/ccgg/trends/global.html",
+      "version": "File of Wed Dec 16 14:30:57 2026",
+      "retrieved": "2027-01-01",
+      "rows": 47,
+      "first": 1979,
+      "last": 2025,
+      "lastComplete": 2025,
+      "unit": "ppm",
+      "baseline": "None: mole fraction in dry air (WMO X2019 scale)",
+      "baselineYears": null,
+      "uncertainty": "One standard deviation, as published",
+      "source": [
+        {
+          "url": "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_gl.csv",
+          "sha256": "7b40c6d4f208baa44259e6baafaaa3f878c6e51db3dd77b08055379f35ad0d7c",
+          "bytes": 2541
+        }
+      ],
+      "licence": {
+        "spdx": "LicenseRef-US-public-domain",
+        "name": "Public domain (United States government work)",
+        "url": "https://gml.noaa.gov/about/disclaimer.html",
+        "found": "NOAA's disclaimer: \"The information on government servers are in the public domain, unless specifically annotated otherwise, and may be used freely by the public\", provided it is not claimed as one's own, does not imply endorsement, and is not modified and then presented as official government material. The file itself says the data are \"made freely available to the public and the scientific community\".",
+        "foundAt": "https://gml.noaa.gov/about/disclaimer.html",
+        "checked": "2027-01-01"
+      },
+      "citation": "Lan, X., NOAA/GML, Trends in atmospheric carbon dioxide, global annual means (gml.noaa.gov/ccgg/trends/). Accessed 2027-01-01.",
+      "modified": true,
+      "transformation": "Annual means copied; the range is the mean plus and minus the published uncertainty.",
+      "note": "",
+      "check": {
+        "state": "current",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "path": "data/co2-noaa-mauna-loa.csv",
+      "bytes": 6124,
+      "sha256": "f4221fcbaa773a5c343c3bda7a24d6ad20fba8779ea34aaba74f3b6f9c129946",
+      "id": "co2-noaa-mauna-loa",
+      "indicator": "co2",
+      "title": "NOAA Mauna Loa",
+      "publisher": "NOAA Global Monitoring Laboratory",
+      "homepage": "https://gml.noaa.gov/ccgg/trends/",
+      "version": "File of Wed Dec 16 14:31:08 2026",
+      "retrieved": "2027-01-01",
+      "rows": 67,
+      "first": 1959,
+      "last": 2025,
+      "lastComplete": 2025,
+      "unit": "ppm",
+      "baseline": "None: mole fraction in dry air (WMO X2019 scale)",
+      "baselineYears": null,
+      "uncertainty": "One standard deviation, as published",
+      "source": [
+        {
+          "url": "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_mlo.csv",
+          "sha256": "bd0b3939dcc4c523258d1d3d82efd3bde015497c26b733f2113573148706b80e",
+          "bytes": 3162
+        }
+      ],
+      "licence": {
+        "spdx": "LicenseRef-US-public-domain AND CC-BY-4.0",
+        "name": "Public domain (United States government work); values to April 1974 CC BY 4.0 (Scripps)",
+        "url": "https://gml.noaa.gov/about/disclaimer.html",
+        "found": "NOAA's disclaimer: \"The information on government servers are in the public domain, unless specifically annotated otherwise, and may be used freely by the public\", provided it is not claimed as one's own, does not imply endorsement, and is not modified and then presented as official government material. The file itself says the data are \"made freely available to the public and the scientific community\", and that those from March 1958 through April 1974 \"were obtained from the Scripps website (scrippsco2.ucsd.edu)\". Scripps licenses the data on that website under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), with credit to the Scripps Institution of Oceanography at UC San Diego.",
+        "foundAt": "https://gml.noaa.gov/about/disclaimer.html",
+        "checked": "2027-01-01"
+      },
+      "citation": "Lan, X., NOAA/GML (gml.noaa.gov/ccgg/trends/) and Keeling, R., Scripps Institution of Oceanography (scrippsco2.ucsd.edu/). Accessed 2027-01-01.",
+      "modified": true,
+      "transformation": "Annual means copied; the range is the mean plus and minus the published uncertainty.",
+      "note": "One site, not a global mean. Values to April 1974 are from Scripps, so the two Mauna Loa records are not independent before then.",
+      "check": {
+        "state": "current",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "path": "data/co2-scripps-mauna-loa.csv",
+      "bytes": 5663,
+      "sha256": "d19a0d165365ab673698af78781f957c2bc7ae9dd4aa05882bd03ec71fda8701",
+      "id": "co2-scripps-mauna-loa",
+      "indicator": "co2",
+      "title": "Scripps Mauna Loa",
+      "publisher": "Scripps Institution of Oceanography, UC San Diego",
+      "homepage": "https://scrippsco2.ucsd.edu/data/atmospheric-co2-data/sampling-station-records/mauna-loa-observatory-hawaii/",
+      "version": "Archive of 07-Dec-2026",
+      "retrieved": "2027-01-01",
+      "rows": 67,
+      "first": 1959,
+      "last": 2025,
+      "lastComplete": 2025,
+      "unit": "ppm",
+      "baseline": "None: mole fraction in dry air (Scripps 2012 scale)",
+      "baselineYears": null,
+      "uncertainty": "None in this file",
+      "source": [
+        {
+          "url": "https://keelinglabsites.ucsd.edu/websitedataco2/monthly_in_situ_co2_mlo.csv",
+          "sha256": "52b5b70d7bf6970efbe35de0edac1f3f8c714d0addd7f64e34b842b795d928c9",
+          "bytes": 87054
+        }
+      ],
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "found": "\"Scripps CO2 program data and graphics on scrippsco2.ucsd.edu are licensed under a CC BY license, Creative Commons Attribution 4.0 International License\", with credit to the Scripps Institution of Oceanography at UC San Diego.",
+        "foundAt": "https://scrippsco2.ucsd.edu/data/atmospheric-co2-data/sampling-station-records/mauna-loa-observatory-hawaii/",
+        "checked": "2027-01-01"
+      },
+      "citation": "Keeling, C. D. et al. (2001). Exchanges of atmospheric CO2 and 13CO2 with the terrestrial biosphere and oceans from 1978 to 2000. I. Global aspects, SIO Reference Series, No. 01-06, Scripps Institution of Oceanography, San Diego. Scripps CO2 Program, retrieved 2027-01-01.",
+      "modified": true,
+      "transformation": "Annual mean of the twelve monthly values in the publisher's gap-filled column, for years that have all twelve.",
+      "note": "One site, not a global mean, on a different calibration scale from NOAA's. A gap from December 2022 is filled with measurements from nearby Maunakea.",
+      "check": {
+        "state": "current",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "path": "data/co2-igcc.csv",
+      "bytes": 10734,
+      "sha256": "bf9f8a5b5cf90f9ef7b1a05f21ac99cd415c2174745a6cc00c87e4f023d7baf6",
+      "id": "co2-igcc",
+      "indicator": "co2",
+      "title": "IGCC assessment, global",
+      "publisher": "Indicators of Global Climate Change",
+      "homepage": "https://github.com/ClimateIndicator/data",
+      "version": "IGCC-2025a",
+      "retrieved": "2027-01-01",
+      "rows": 177,
+      "first": 1750,
+      "last": 2025,
+      "lastComplete": 2025,
+      "unit": "ppm",
+      "baseline": "None: mole fraction in dry air",
+      "baselineYears": null,
+      "uncertainty": "None in this file",
+      "source": [
+        {
+          "url": "https://raw.githubusercontent.com/ClimateIndicator/data/IGCC-2025a/data/base/greenhouse_gas_concentrations/ghg_concentrations.csv",
+          "sha256": "62ddaeca1fa87a2044e341ef2580c08a97f5911f9148650e768246408c1a7aa5",
+          "bytes": 64820
+        }
+      ],
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "found": "The repository's LICENSE file is the text of Creative Commons Attribution 4.0 International.",
+        "foundAt": "https://github.com/ClimateIndicator/data/blob/IGCC-2025a/LICENSE",
+        "checked": "2027-01-01"
+      },
+      "citation": "Forster, P. M. et al. (2026). Indicators of Global Climate Change 2025. Earth System Science Data, 18, 3889. Data: Smith, C. et al., https://doi.org/10.5281/zenodo.7883757",
+      "modified": true,
+      "transformation": "CO2 column copied, rounded to 4 decimals. The file has 1750 and then every year from 1850.",
+      "note": "Ice cores and firn air before the station networks. For recent years it combines networks, NOAA's among them, so it is not independent of the NOAA line.",
+      "check": {
+        "state": "current",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "path": "data/ch4-igcc.csv",
+      "bytes": 10902,
+      "sha256": "737e1b62f1742d761cadb4cd7f3239565befb8c9103ac96fe1f5124e152c02fc",
+      "id": "ch4-igcc",
+      "indicator": "ch4",
+      "title": "IGCC assessment, global",
+      "publisher": "Indicators of Global Climate Change",
+      "homepage": "https://github.com/ClimateIndicator/data",
+      "version": "IGCC-2025a",
+      "retrieved": "2027-01-01",
+      "rows": 177,
+      "first": 1750,
+      "last": 2025,
+      "lastComplete": 2025,
+      "unit": "ppb",
+      "baseline": "None: mole fraction in dry air",
+      "baselineYears": null,
+      "uncertainty": "None in this file",
+      "source": [
+        {
+          "url": "https://raw.githubusercontent.com/ClimateIndicator/data/IGCC-2025a/data/base/greenhouse_gas_concentrations/ghg_concentrations.csv",
+          "sha256": "62ddaeca1fa87a2044e341ef2580c08a97f5911f9148650e768246408c1a7aa5",
+          "bytes": 64820
+        }
+      ],
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "found": "The repository's LICENSE file is the text of Creative Commons Attribution 4.0 International.",
+        "foundAt": "https://github.com/ClimateIndicator/data/blob/IGCC-2025a/LICENSE",
+        "checked": "2027-01-01"
+      },
+      "citation": "Forster, P. M. et al. (2026). Indicators of Global Climate Change 2025. Earth System Science Data, 18, 3889. Data: Smith, C. et al., https://doi.org/10.5281/zenodo.7883757",
+      "modified": true,
+      "transformation": "CH4 column copied, rounded to 4 decimals. The file has 1750 and then every year from 1850.",
+      "note": "Ice cores and firn air before the station networks. For recent years it combines networks, NOAA's among them, so it is not independent of the NOAA line.",
+      "check": {
+        "state": "current",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "path": "data/n2o-igcc.csv",
+      "bytes": 10805,
+      "sha256": "7474da5c3a342525a181818a7fb7034f99d381b36603c0bc722b9ee5d9ea9c81",
+      "id": "n2o-igcc",
+      "indicator": "n2o",
+      "title": "IGCC assessment, global",
+      "publisher": "Indicators of Global Climate Change",
+      "homepage": "https://github.com/ClimateIndicator/data",
+      "version": "IGCC-2025a",
+      "retrieved": "2027-01-01",
+      "rows": 177,
+      "first": 1750,
+      "last": 2025,
+      "lastComplete": 2025,
+      "unit": "ppb",
+      "baseline": "None: mole fraction in dry air",
+      "baselineYears": null,
+      "uncertainty": "None in this file",
+      "source": [
+        {
+          "url": "https://raw.githubusercontent.com/ClimateIndicator/data/IGCC-2025a/data/base/greenhouse_gas_concentrations/ghg_concentrations.csv",
+          "sha256": "62ddaeca1fa87a2044e341ef2580c08a97f5911f9148650e768246408c1a7aa5",
+          "bytes": 64820
+        }
+      ],
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "found": "The repository's LICENSE file is the text of Creative Commons Attribution 4.0 International.",
+        "foundAt": "https://github.com/ClimateIndicator/data/blob/IGCC-2025a/LICENSE",
+        "checked": "2027-01-01"
+      },
+      "citation": "Forster, P. M. et al. (2026). Indicators of Global Climate Change 2025. Earth System Science Data, 18, 3889. Data: Smith, C. et al., https://doi.org/10.5281/zenodo.7883757",
+      "modified": true,
+      "transformation": "N2O column copied, rounded to 4 decimals. The file has 1750 and then every year from 1850.",
+      "note": "Ice cores and firn air before the station networks. For recent years it combines networks, NOAA's among them, so it is not independent of the NOAA line.",
+      "check": {
+        "state": "current",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "path": "data/ch4-noaa-global.csv",
+      "bytes": 3229,
+      "sha256": "6fbf3bd6817b5872d3f64f42371aa21025d24208b5ceca78d91c439751f4e014",
+      "id": "ch4-noaa-global",
+      "indicator": "ch4",
+      "title": "NOAA global mean",
+      "publisher": "NOAA Global Monitoring Laboratory",
+      "homepage": "https://gml.noaa.gov/ccgg/trends_ch4/",
+      "version": "File of Wed Dec 16 14:34:37 2026",
+      "retrieved": "2027-01-01",
+      "rows": 42,
+      "first": 1984,
+      "last": 2025,
+      "lastComplete": 2025,
+      "unit": "ppb",
+      "baseline": "None: mole fraction in dry air",
+      "baselineYears": null,
+      "uncertainty": "One standard deviation, as published",
+      "source": [
+        {
+          "url": "https://gml.noaa.gov/webdata/ccgg/trends/ch4/ch4_annmean_gl.csv",
+          "sha256": "75698e92140bbf9bbfa7076cc04ff51b72336288906ab20cf25942cf1a1392fd",
+          "bytes": 2814
+        }
+      ],
+      "licence": {
+        "spdx": "LicenseRef-US-public-domain",
+        "name": "Public domain (United States government work)",
+        "url": "https://gml.noaa.gov/about/disclaimer.html",
+        "found": "NOAA's disclaimer: \"The information on government servers are in the public domain, unless specifically annotated otherwise, and may be used freely by the public\", provided it is not claimed as one's own, does not imply endorsement, and is not modified and then presented as official government material. The file itself says the data are \"made freely available to the public and the scientific community\".",
+        "foundAt": "https://gml.noaa.gov/about/disclaimer.html",
+        "checked": "2027-01-01"
+      },
+      "citation": "Thoning, K., Dlugokencky, E., Lan, X. and NOAA Global Monitoring Laboratory (2022). Trends in globally-averaged CH4, N2O, and SF6 (CH4 annual means). NOAA GML. https://doi.org/10.15138/P8XG-AA10. Accessed 2027-01-01.",
+      "modified": true,
+      "transformation": "Annual means copied; the range is the mean plus and minus the published uncertainty.",
+      "note": "",
+      "check": {
+        "state": "current",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "path": "data/n2o-noaa-global.csv",
+      "bytes": 1867,
+      "sha256": "1aed6213c7e634f370bbcedce94d8dc1a2064076dcfd8dbeed0280b38c058b11",
+      "id": "n2o-noaa-global",
+      "indicator": "n2o",
+      "title": "NOAA global mean",
+      "publisher": "NOAA Global Monitoring Laboratory",
+      "homepage": "https://gml.noaa.gov/ccgg/trends_n2o/",
+      "version": "File of Wed Dec 16 14:37:02 2026",
+      "retrieved": "2027-01-01",
+      "rows": 25,
+      "first": 2001,
+      "last": 2025,
+      "lastComplete": 2025,
+      "unit": "ppb",
+      "baseline": "None: mole fraction in dry air",
+      "baselineYears": null,
+      "uncertainty": "One standard deviation, as published",
+      "source": [
+        {
+          "url": "https://gml.noaa.gov/webdata/ccgg/trends/n2o/n2o_annmean_gl.csv",
+          "sha256": "215d52365e03d2773b8851632e5d7660174b5c6a5651e9519e9370d4a90cf125",
+          "bytes": 2483
+        }
+      ],
+      "licence": {
+        "spdx": "LicenseRef-US-public-domain",
+        "name": "Public domain (United States government work)",
+        "url": "https://gml.noaa.gov/about/disclaimer.html",
+        "found": "NOAA's disclaimer: \"The information on government servers are in the public domain, unless specifically annotated otherwise, and may be used freely by the public\", provided it is not claimed as one's own, does not imply endorsement, and is not modified and then presented as official government material. The file itself says the data are \"made freely available to the public and the scientific community\".",
+        "foundAt": "https://gml.noaa.gov/about/disclaimer.html",
+        "checked": "2027-01-01"
+      },
+      "citation": "Thoning, K., Dlugokencky, E., Lan, X. and NOAA Global Monitoring Laboratory (2022). Trends in globally-averaged CH4, N2O, and SF6 (N2O annual means). NOAA GML. https://doi.org/10.15138/P8XG-AA10. Accessed 2027-01-01.",
+      "modified": true,
+      "transformation": "Annual means copied; the range is the mean plus and minus the published uncertainty.",
+      "note": "",
+      "check": {
+        "state": "current",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "path": "data/sea-level-tide-gauges.csv",
+      "bytes": 13773,
+      "sha256": "f7617cf5f803b6d20fb32b26b1a17f7402d2dae29e7c64570ced641d4ea58cf8",
+      "id": "sea-level-tide-gauges",
+      "indicator": "sea-level",
+      "title": "Tide-gauge ensemble (AR6)",
+      "publisher": "IPCC AR6 ensemble, distributed by Indicators of Global Climate Change",
+      "homepage": "https://github.com/ClimateIndicator/data",
+      "version": "IGCC-2025a",
+      "retrieved": "2027-01-01",
+      "rows": 111,
+      "first": 1900,
+      "last": 2010,
+      "lastComplete": 2010,
+      "unit": "mm",
+      "baseline": "1995–2014 mean, as rebased by the publisher (the series ends before 2014)",
+      "baselineYears": null,
+      "uncertainty": "The central estimate plus and minus the published total uncertainty; the file does not state its level",
+      "source": [
+        {
+          "url": "https://raw.githubusercontent.com/ClimateIndicator/data/IGCC-2025a/data/base/sea_level_rise/AR6_GMSL_TG_ensemble_FGD.csv",
+          "sha256": "76c6fa2491604e3529bb76cfff1ccbde92ff7931846a9f634034ba03aabec58d",
+          "bytes": 6666
+        }
+      ],
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "found": "The repository's LICENSE file is the text of Creative Commons Attribution 4.0 International.",
+        "foundAt": "https://github.com/ClimateIndicator/data/blob/IGCC-2025a/LICENSE",
+        "checked": "2027-01-01"
+      },
+      "citation": "Forster, P. M. et al. (2026). Indicators of Global Climate Change 2025. Earth System Science Data, 18, 3889. Data: Smith, C. et al., https://doi.org/10.5281/zenodo.7883757. The ensemble of reconstructions is described in Palmer, M. D. et al. (2021), https://doi.org/10.1088/1748-9326/abdaec",
+      "modified": true,
+      "transformation": "Central estimate copied, rounded to 4 decimals.",
+      "note": "An average of several published reconstructions, frozen as assessed in AR6.",
+      "check": {
+        "state": "current",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "path": "data/sea-level-altimetry-igcc.csv",
+      "bytes": 2000,
+      "sha256": "e1b5839f51d6fbac2777fbb73876ec286d7512f68e242b0fc6e67fc5cc7bd406",
+      "id": "sea-level-altimetry-igcc",
+      "indicator": "sea-level",
+      "title": "Satellite altimetry ensemble (IGCC)",
+      "publisher": "Indicators of Global Climate Change",
+      "homepage": "https://github.com/ClimateIndicator/data",
+      "version": "IGCC-2025a",
+      "retrieved": "2027-01-01",
+      "rows": 33,
+      "first": 1993,
+      "last": 2025,
+      "lastComplete": 2025,
+      "unit": "mm",
+      "baseline": "1995–2014 mean",
+      "baselineYears": null,
+      "uncertainty": "One standard deviation across the altimetry products averaged",
+      "source": [
+        {
+          "url": "https://raw.githubusercontent.com/ClimateIndicator/data/IGCC-2025a/data/base/sea_level_rise/altimetry_ens.csv",
+          "sha256": "1731d335b6939965dc82c2d46ccff7d14e0232a9ce881cd622d2371370470a1f",
+          "bytes": 1400
+        }
+      ],
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "found": "The repository's LICENSE file is the text of Creative Commons Attribution 4.0 International.",
+        "foundAt": "https://github.com/ClimateIndicator/data/blob/IGCC-2025a/LICENSE",
+        "checked": "2027-01-01"
+      },
+      "citation": "Forster, P. M. et al. (2026). Indicators of Global Climate Change 2025. Earth System Science Data, 18, 3889. Data: Smith, C. et al., https://doi.org/10.5281/zenodo.7883757",
+      "modified": true,
+      "transformation": "Mean copied, rounded to 4 decimals.",
+      "note": "",
+      "check": {
+        "state": "current",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "path": "data/sea-level-altimetry-noaa.csv",
+      "bytes": 2065,
+      "sha256": "24a57177c87e67668cc1a553b69eb8a639a53117e11a6e3a86a41846c77af5e6",
+      "id": "sea-level-altimetry-noaa",
+      "indicator": "sea-level",
+      "title": "NOAA satellite altimetry",
+      "publisher": "NOAA Laboratory for Satellite Altimetry",
+      "homepage": "https://www.star.nesdis.noaa.gov/socd/lsa/SeaLevelRise/LSA_SLR_timeseries_global.php",
+      "version": "No release number; taken as retrieved",
+      "retrieved": "2027-01-01",
+      "rows": 32,
+      "first": 1993,
+      "last": 2024,
+      "lastComplete": 2024,
+      "unit": "mm",
+      "baseline": "The publisher's mean sea surface",
+      "baselineYears": null,
+      "uncertainty": "None in this file",
+      "source": [
+        {
+          "url": "https://www.star.nesdis.noaa.gov/socd/lsa/SeaLevelRise/slr/slr_sla_gbl_free_all_66.csv",
+          "sha256": "5158a989a58320564588848bf22037ab9ce773a31d6bb9fb12ff1f902ade425d",
+          "bytes": 38762
+        }
+      ],
+      "licence": {
+        "spdx": "LicenseRef-NOAA-STAR",
+        "name": "NOAA STAR terms: free use with credit",
+        "url": "https://www.star.nesdis.noaa.gov/star/productdisclaimer.php",
+        "found": "\"Users are free to use the images or information hosted on this site as they wish, as long as credit is given to the NOAA / NESDIS Center for Satellite Applications and Research.\"",
+        "foundAt": "https://www.star.nesdis.noaa.gov/star/productdisclaimer.php",
+        "checked": "2027-01-01"
+      },
+      "citation": "Altimetry data are provided by NOAA Laboratory for Satellite Altimetry. NOAA / NESDIS Center for Satellite Applications and Research, retrieved 2027-01-01.",
+      "modified": true,
+      "transformation": "Seasonal signal already removed by the publisher. Mean of all missions in each calendar month, then the mean of twelve months, for years that have all twelve.",
+      "note": "66°S to 66°N, and without the correction for glacial isostatic adjustment, which the publisher puts at +0.2 to +0.5 mm a year. An experimental product, not an operational one.",
+      "check": {
+        "state": "current",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "path": "data/ocean-heat-jma.csv",
+      "bytes": 2862,
+      "sha256": "f41028f60144ede58d163ccacfd5c7816863b2cc5754412dfda604a2e8c28361",
+      "id": "ocean-heat-jma",
+      "indicator": "ocean-heat",
+      "title": "JMA",
+      "publisher": "Japan Meteorological Agency",
+      "homepage": "https://www.data.jma.go.jp/kaiyou/english/ohc/ohc_global_en.html",
+      "version": "Updated on 20 Feb. 2026",
+      "retrieved": "2027-01-01",
+      "rows": 71,
+      "first": 1955,
+      "last": 2025,
+      "lastComplete": 2025,
+      "unit": "ZJ",
+      "baseline": "1955",
+      "baselineYears": null,
+      "uncertainty": "95% confidence interval of the analysis, as published",
+      "source": [
+        {
+          "url": "https://www.data.jma.go.jp/kaiyou/data/english/ohc/ohc_global_1955.txt",
+          "sha256": "c83df61f4e28c3d02a73b626c6a52c9a05b93b2f94387d2c4b51762b7675dee9",
+          "bytes": 4147
+        }
+      ],
+      "licence": {
+        "spdx": "LicenseRef-Japan-PDL-1.0",
+        "name": "Public Data License (Version 1.0), Japan",
+        "url": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
+        "found": "Website content \"may be used in accordance with the terms and conditions of use stipulated in Public Data License (Version 1.0)\"; the source must be cited and edits stated. The notice says the terms are compatible with CC BY 4.0.",
+        "foundAt": "https://www.jma.go.jp/jma/en/copyright.html",
+        "checked": "2027-01-01"
+      },
+      "citation": "Based on \"Global ocean heat content\" (Japan Meteorological Agency), https://www.data.jma.go.jp/kaiyou/english/ohc/ohc_global_en.html, retrieved 2027-01-01, edited. Updated from Ishii, M. et al. (2017), Accuracy of global upper ocean heat content estimation expected from present observational data sets, SOLA, 13, 163–167, https://doi.org/10.2151/sola.2017-030",
+      "modified": true,
+      "transformation": "0–2000 m column converted from 10²² J to ZJ (×10).",
+      "note": "",
+      "check": {
+        "state": "current",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "path": "data/ocean-heat-igcc.csv",
+      "bytes": 1855,
+      "sha256": "1fca75678c0f55c07fbc2953c9d46e1a59a953b53a44ce8be8e2a8c1611b1255",
+      "id": "ocean-heat-igcc",
+      "indicator": "ocean-heat",
+      "title": "IGCC assessment",
+      "publisher": "Indicators of Global Climate Change",
+      "homepage": "https://github.com/ClimateIndicator/data",
+      "version": "IGCC-2025a",
+      "retrieved": "2027-01-01",
+      "rows": 54,
+      "first": 1971,
+      "last": 2024,
+      "lastComplete": 2024,
+      "unit": "ZJ",
+      "baseline": "1971",
+      "baselineYears": null,
+      "uncertainty": "Not given: the two layers have separate errors, and how they are correlated is not published",
+      "source": [
+        {
+          "url": "https://raw.githubusercontent.com/ClimateIndicator/data/IGCC-2025a/data/base/earth_energy_imbalance/earth_energy_imbalance.csv",
+          "sha256": "d36900fe0e791338a95ddb5b2fa648f5eefb1f7828b32361c03f7b1095434838",
+          "bytes": 7602
+        }
+      ],
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "found": "The repository's LICENSE file is the text of Creative Commons Attribution 4.0 International.",
+        "foundAt": "https://github.com/ClimateIndicator/data/blob/IGCC-2025a/LICENSE",
+        "checked": "2027-01-01"
+      },
+      "citation": "Forster, P. M. et al. (2026). Indicators of Global Climate Change 2025. Earth System Science Data, 18, 3889. Data: Smith, C. et al., https://doi.org/10.5281/zenodo.7883757",
+      "modified": true,
+      "transformation": "Sum of the 0–700 m and 700–2000 m columns. The file's last row has values but no year, so it is left out.",
+      "note": "An average of several ocean analyses, so it may share data with the other two.",
+      "check": {
+        "state": "current",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "path": "data/arctic-sea-ice-osisaf.csv",
+      "bytes": 3357,
+      "sha256": "20a5c6ab75cda33d65b89870c61ab68ae4a8774485aa8ffe3308da5e859a4708",
+      "id": "arctic-sea-ice-osisaf",
+      "indicator": "arctic-sea-ice",
+      "title": "OSI SAF Sea Ice Index",
+      "publisher": "EUMETSAT OSI SAF, Norwegian Meteorological Institute",
+      "homepage": "https://osi-saf.eumetsat.int/products/osi-420-a",
+      "version": "3.0 (OSI-420-a), file of 2026-12-31",
+      "retrieved": "2027-01-01",
+      "rows": 48,
+      "first": 1979,
+      "last": 2026,
+      "lastComplete": 2026,
+      "unit": "million km²",
+      "baseline": "None: mean extent in September",
+      "baselineYears": null,
+      "uncertainty": "None in this file",
+      "source": [
+        {
+          "url": "https://osisaf-hl.met.no/archive/osisaf/sea-ice-index/v3p0/timeseries/nh/ice_extent_nh_sii-v3p0_monthly.txt",
+          "sha256": "3a5966a35f1b578a311e732c65b2ae193e9eff9e76e726c956f70a65a7230b75",
+          "bytes": 17949
+        }
+      ],
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "found": "The product page: \"Licensed under CC BY 4.0 by EUMETSAT\"; \"You must include attribution to EUMETSAT OSI SAF\".",
+        "foundAt": "https://osi-saf.eumetsat.int/products/osi-420-a",
+        "checked": "2027-01-01"
+      },
+      "citation": "EUMETSAT OSI SAF, Sea-Ice Index (2026), OSI-420-a, https://doi.org/10.15770/EUM_SAF_OSI_0026. Retrieved 2027-01-01.",
+      "modified": true,
+      "transformation": "September monthly means taken from the monthly file and converted from km² to million km².",
+      "note": "",
+      "check": {
+        "state": "current",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "path": "data/antarctic-sea-ice-osisaf.csv",
+      "bytes": 3309,
+      "sha256": "8348ea1b09256614a08be00594b6dbb904a5310fce1629cf4b5b718421b5905b",
+      "id": "antarctic-sea-ice-osisaf",
+      "indicator": "antarctic-sea-ice",
+      "title": "OSI SAF Sea Ice Index",
+      "publisher": "EUMETSAT OSI SAF, Norwegian Meteorological Institute",
+      "homepage": "https://osi-saf.eumetsat.int/products/osi-420-a",
+      "version": "3.0 (OSI-420-a), file of 2026-12-31",
+      "retrieved": "2027-01-01",
+      "rows": 48,
+      "first": 1979,
+      "last": 2026,
+      "lastComplete": 2026,
+      "unit": "million km²",
+      "baseline": "None: mean extent in February",
+      "baselineYears": null,
+      "uncertainty": "None in this file",
+      "source": [
+        {
+          "url": "https://osisaf-hl.met.no/archive/osisaf/sea-ice-index/v3p0/timeseries/sh/ice_extent_sh_sii-v3p0_monthly.txt",
+          "sha256": "27e65651a0b70cbbfdd36845343371ab7e5935163e786ebab865a727963c3b0e",
+          "bytes": 17926
+        }
+      ],
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "found": "The product page: \"Licensed under CC BY 4.0 by EUMETSAT\"; \"You must include attribution to EUMETSAT OSI SAF\".",
+        "foundAt": "https://osi-saf.eumetsat.int/products/osi-420-a",
+        "checked": "2027-01-01"
+      },
+      "citation": "EUMETSAT OSI SAF, Sea-Ice Index (2026), OSI-420-a, https://doi.org/10.15770/EUM_SAF_OSI_0026. Retrieved 2027-01-01.",
+      "modified": true,
+      "transformation": "February monthly means taken from the monthly file and converted from km² to million km².",
+      "note": "",
+      "check": {
+        "state": "current",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "path": "data/glaciers-wgms.csv",
+      "bytes": 3685,
+      "sha256": "c062cea5784a36a8e222d194aa48901b935e3c8116e5b4be4938f0804aa5bb0e",
+      "id": "glaciers-wgms",
+      "indicator": "glaciers",
+      "title": "WGMS reference glaciers",
+      "publisher": "World Glacier Monitoring Service",
+      "homepage": "https://wgms.ch/global-glacier-state/",
+      "version": "FoG database of 2026-02-10",
+      "retrieved": "2027-01-01",
+      "rows": 76,
+      "first": 1950,
+      "last": 2025,
+      "lastComplete": 2025,
+      "unit": "m water equivalent",
+      "baseline": "1970",
+      "baselineYears": null,
+      "uncertainty": "None in this file",
+      "source": [
+        {
+          "url": "https://wgms.ch/data/faq/mb_ref.csv?db=2026-02-10",
+          "sha256": "24d8c4922199360102c616eac565f2aa9beccc93dfbbeed0877526c9c76e14e7",
+          "bytes": 1482
+        }
+      ],
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "found": "\"WGMS data are open access under the requirement of correct citation (see database version), which corresponds to a CC BY 4.0 license by Creative Commons.\"",
+        "foundAt": "https://wgms.ch/data_policy/",
+        "checked": "2027-01-01"
+      },
+      "citation": "WGMS (2026). Fluctuations of Glaciers (FoG) Database. World Glacier Monitoring Service, Zurich, Switzerland. https://doi.org/10.5904/wgms-fog-2026-02-10. Series as retrieved 2027-01-01.",
+      "modified": true,
+      "transformation": "Cumulative mean of the regional averages converted from mm to m water equivalent.",
+      "note": "About 60 well-observed glaciers, averaged by mountain region: an index, not the mass of all glaciers. A year is the glaciers' balance year that ends in it: 1950 is 1949/50. The publisher advises caution before 1960 and for the last years.",
+      "check": {
+        "state": "current",
+        "date": "2027-01-01"
+      }
+    },
+    {
+      "path": "data/human-induced-warming-igcc.csv",
+      "bytes": 152,
+      "sha256": "b71e371b4d19d2e6db90fc89487f8b72de2e1076b8863336c8a59a82b947ff81",
+      "id": "human-induced-warming-igcc",
+      "indicator": "human-induced-warming",
+      "title": "Human-induced warming (IGCC assessment)",
+      "publisher": "Indicators of Global Climate Change",
+      "homepage": "https://github.com/ClimateIndicator/data",
+      "version": "IGCC-2025a",
+      "retrieved": "2027-01-01",
+      "rows": 2,
+      "unit": "°C",
+      "baseline": "1850–1900 mean",
+      "baselineYears": null,
+      "uncertainty": "5% to 95% range, as assessed",
+      "source": [
+        {
+          "url": "https://raw.githubusercontent.com/ClimateIndicator/data/IGCC-2025a/data/base/anthropogenic_warming/Assessment-Update-2025_GMST_headlines.csv",
+          "sha256": "d419c3f7d513b42052f5635454853610739d8b5f1749f55b5df03862dfe28879",
+          "bytes": 683
+        }
+      ],
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "found": "The repository's LICENSE file is the text of Creative Commons Attribution 4.0 International.",
+        "foundAt": "https://github.com/ClimateIndicator/data/blob/IGCC-2025a/LICENSE",
+        "checked": "2027-01-01"
+      },
+      "citation": "Forster, P. M. et al. (2026). Indicators of Global Climate Change 2025. Earth System Science Data, 18, 3889. Data: Smith, C. et al., https://doi.org/10.5281/zenodo.7883757",
+      "modified": true,
+      "transformation": "The anthropogenic columns of two rows: the newest ten-year mean and the newest single year by the SR1.5 definition.",
+      "note": "",
+      "check": {
+        "state": "current",
+        "date": "2027-01-01"
+      }
+    }
+  ],
+  "missing": [],
+  "excluded": [
+    {
+      "name": "Berkeley Earth global temperature",
+      "reason": "Not yet included. CC BY-NC 4.0, for non-commercial use only: allowed here if labelled so.",
+      "url": "https://berkeleyearth.org/data/"
+    },
+    {
+      "name": "NSIDC Sea Ice Index (G02135, version 4)",
+      "reason": "The dataset page requires citation but states no licence, and NSIDC is a university centre, not a federal agency. Terms unclear. Sea ice therefore has one dataset.",
+      "url": "https://nsidc.org/data/g02135/versions/4"
+    },
+    {
+      "name": "Frederikse et al. 2020 sea-level reconstruction",
+      "reason": "The Zenodo record gives a closed licence (\"All Rights Reserved\").",
+      "url": "https://zenodo.org/records/3862995"
+    },
+    {
+      "name": "Church and White 2011 sea-level reconstruction (CSIRO)",
+      "reason": "The download page asks for acknowledgement but states no licence. Terms unclear.",
+      "url": "https://www.cmar.csiro.au/sealevel/sl_data_cmar.html"
+    },
+    {
+      "name": "Jevrejeva et al. 2014 sea-level reconstruction (PSMSL)",
+      "reason": "The page states no licence. Terms unclear.",
+      "url": "https://psmsl.org/products/reconstructions/jevrejevaetal2014.php"
+    },
+    {
+      "name": "Single altimetry products of AVISO, NASA and the University of Colorado",
+      "reason": "IGCC republishes their annual means, but the publishers' own terms were not checked. Only IGCC's ensemble mean is used.",
+      "url": "https://github.com/ClimateIndicator/data"
+    },
+    {
+      "name": "Ice-sheet mass balance (IMBIE)",
+      "reason": "The data page did not load (HTTP 404), so neither the terms nor the files could be read.",
+      "url": "https://imbie.org/"
+    },
+    {
+      "name": "NOAAGlobalTemp (NOAA NCEI)",
+      "reason": "Not yet included. A US Government work whose metadata asks for citation but states no licence: allowed here if labelled so.",
+      "url": "https://www.ncei.noaa.gov/products/land-based-station/noaa-global-temp"
+    },
+    {
+      "name": "GISTEMP v4 (NASA GISS)",
+      "reason": "Not yet included. A US Government work whose page asks for citation but states no licence: allowed here if labelled so.",
+      "url": "https://data.giss.nasa.gov/gistemp/"
+    },
+    {
+      "name": "Ocean heat content of NOAA NCEI",
+      "reason": "Not yet included. A US Government work whose metadata asks for citation but states no licence. Whether to include it has not been decided.",
+      "url": "https://www.ncei.noaa.gov/access/global-ocean-heat-content/"
+    }
+  ]
+}

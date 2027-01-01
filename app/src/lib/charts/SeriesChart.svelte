@@ -38,10 +38,12 @@ cooling aerosols reads correctly.
 		xLabel?: string;
 		height?: number;
 		format?: (value: number) => string;
+		/** Whether the vertical axis must include zero. Set false for lines far from it, such as a concentration; stacks need it. */
+		zero?: boolean;
 		/** What the chart shows, in a sentence. Default: names the series and says where the table is. */
 		description?: string;
 	}
-	let { title, unit, x, series, mode = 'line', domain, xLabel = 'Year', height = 360, format = fixed(2), description }: Props = $props();
+	let { title, unit, x, series, mode = 'line', domain, xLabel = 'Year', height = 360, format = fixed(2), zero = true, description }: Props = $props();
 
 	const colours = $derived(series.map((s, i) => s.colour ?? seriesColour(i + 1)));
 	const rows = $derived(seriesRows(x, series, domain));
@@ -75,7 +77,7 @@ cooling aerosols reads correctly.
 					// Above and below zero as two areas: as one, a part that changes sign would be joined across the stack.
 					...(mode === 'stacked-area' ? [Math.max, Math.min].map((side) => Plot.areaY(rows.map((r) => ({ ...r, value: side(r.value, 0) })), part)) : []),
 					...(mode === 'stacked-bar' ? [Plot.barY(rows, part)] : []),
-					Plot.ruleY([0], { stroke: 'var(--border-control)' }),
+					...(zero ? [Plot.ruleY([0], { stroke: 'var(--border-control)' })] : []),
 					Plot.ruleX(tips, Plot.pointerX({ x: 'x', stroke: 'var(--border-control)' })),
 					Plot.tip(tips, Plot.pointerX({ x: 'x', title: 'title', frameAnchor: 'top' }))
 				]
