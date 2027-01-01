@@ -39,31 +39,94 @@ test('Crossref series: a preprint baseline is followed to the published paper', 
   ]);
 });
 
+test('Crossref series: only the named journal counts, and look-alikes are never started', () => {
+  const { message } = json('crossref-igcc.json');
+  const title = ['Indicators of Global Climate Change 2026: annual update'];
+  const preprint = (DOI, day) => ({ DOI, type: 'posted-content', title, published: { 'date-parts': [[2027, 1, day]] } });
+  const parse = (...extra) => c.parseCrossrefSeries({ items: [...extra, ...message.items] }, { ...entries['igcc-paper'].check, baseline: entries['igcc-paper'].baseline }).items;
+  const alone = parse(preprint('10.5194/essd-2027-100', 1), preprint('10.5194/egusphere-2027-666', 4));
+  assert.deepEqual(alone.map(({ doi, hold }) => [doi, hold]), [['10.5194/essd-2027-100', undefined]]);
+  const two = parse(preprint('10.5194/essd-2027-100', 1), preprint('10.5194/essd-2027-666', 4));
+  assert.deepEqual(two.map(({ doi }) => doi), ['10.5194/essd-2027-100', '10.5194/essd-2027-666']);
+  assert.ok(two.every(({ hold }) => /2 works carry this title/.test(hold)));
+});
+
+test('IPCC volumes: each volume counts, also two of one year and one registered as an edited book', async () => {
+  const entry = entries['ipcc-assessment-volumes'];
+  const { message } = json('crossref-ipcc-volumes.json');
+  const parse = (items, baseline) => c.parseCrossrefSeries({ items }, { ...entry.check, baseline: { ...entry.baseline, ...baseline } }).items;
+  assert.deepEqual(parse(message.items), []);
+  assert.deepEqual(parse(message.items, { edition: 2021, volumes: ['physical science'] }).map(({ doi, version }) => [doi, version]), [
+    ['10.1017/9781009325844', '2022 edition, impacts'],
+    ['10.1017/9781009157926', '2022 edition, mitigation']
+  ]);
+  assert.deepEqual(parse(message.items, { volumes: ['impacts'] }).map(({ doi }) => doi), ['10.1017/9781009157926'], 'a second volume of the baseline year');
+  assert.throws(() => parse(message.items.filter(({ type }) => type !== 'edited-book')), /2022 edition \(mitigation\)/);
+  const client = fakeClient([['api.crossref.org', { message }]]);
+  await c.CHECKS['crossref-series'](entry, { client });
+  assert.match(new URL(client.calls[0]).searchParams.get('filter'), /type:edited-book/);
+});
+
 test('a channel that lost its baseline fails instead of staying silent', () => {
   assert.throws(() => series('igcc-paper', 'crossref-bams.json'), /no longer finds the 2025 edition/);
   assert.throws(() => c.parseDataciteSeries({ data: [] }, { ...entries['gcb-data'].check, baseline: { edition: 2026 } }), /no longer finds/);
-  assert.throws(() => c.parseCrossrefPrefix({ items: [] }, { ...entries['ipcc-reports'].check, baseline: { date: '2026-01-01' } }), /no DOI matches/);
+  assert.throws(() => c.parseCrossrefPrefix({ items: [] }, { ...entries['ipcc-reports'].check, baseline: entries['ipcc-reports'].baseline }), /no longer holds 10\.59327/);
   assert.throws(() => c.parseFeed('<html></html>'), /no entries/);
-  assert.throws(() => c.parseVersionFile('<html>', { ...entries['natural-earth-version'].check, baseline: { version: '5.1.2' } }), /no longer holds/);
+  const old = '<item><title>1.0.0</title><pubDate>Fri, 19 Mar 2021 09:00:00 +0000</pubDate></item>';
+  assert.throws(() => c.parsePypiFeed(old, { project: 'fair', baseline: { version: '2.3.0' } }), /older than the 2\.3\.0/);
+  const news = entries['ipcc-news'];
+  const feed = text('ipcc-feed.xml');
+  const parse = (xml) => c.parseNewsFeed(xml, { ...news.check, baseline: news.baseline });
+  assert.deepEqual(parse(feed).items, []);
+  assert.throws(() => parse(feed.replaceAll('pubDate', 'when')), /without a date/);
+  assert.throws(() => parse(feed.replaceAll(/20\d\d (?=\d\d:)/g, '2020 ')), /nothing as recent as 2026-12-04/);
+  assert.equal(c.parseFeed('<item><title>t</title><dc:date>2027-03-19T09:00:00Z</dc:date></item>')[0].date, '2027-03-19');
 });
 
 test('IPCC registrations: workshop reports, parts and WMO reports are left out', () => {
   const { check } = entries['ipcc-reports'];
   const { message } = json('crossref-ipcc.json');
-  assert.deepEqual(c.parseCrossrefPrefix(message, { ...check, baseline: { date: '2026-01-01' } }).items, []);
+  const { doi } = entries['ipcc-reports'].baseline;
+  assert.deepEqual(c.parseCrossrefPrefix(message, { ...check, baseline: { date: '2026-01-01', doi } }).items, []);
   const report = { DOI: '10.59327/IPCC/AR7-TEST', type: 'report', title: ['Climate Change and Cities'], created: { 'date-time': '2027-03-20T00:00:00Z' } };
-  const { items } = c.parseCrossrefPrefix({ items: [report, { ...report, DOI: '10.59327/IPCC/AR7-TEST.001', type: 'report-component' }, ...message.items] }, { ...check, baseline: { date: '2026-12-31' } });
-  assert.deepEqual(items.map(({ doi }) => doi), ['10.59327/ipcc/ar7-test']);
+  const { items } = c.parseCrossrefPrefix({ items: [report, { ...report, DOI: '10.59327/IPCC/AR7-TEST.001', type: 'report-component' }, ...message.items] }, { ...check, baseline: { date: '2026-12-31', doi } });
+  assert.deepEqual(items.map((item) => item.doi), ['10.59327/ipcc/ar7-test']);
 });
 
 test('DOI status: correction and retraction once each, and never started as papers', () => {
   const { items } = c.parseCrossrefStatus(json('crossref-status-retracted.json').message);
   assert.deepEqual(items.map(({ version, doi, intake }) => [version, doi, intake]), [
-    ['correction', '10.1038/s41586-024-07732-2', false],
-    ['retraction', '10.1038/s41586-025-09726-0', false]
+    ['retraction', '10.1038/s41586-025-09726-0', false],
+    ['correction', '10.1038/s41586-024-07732-2', false]
   ]);
-  assert.equal(c.parseCrossrefStatus(json('crossref-status-retracted.json').message, { known: ['10.1038/s41586-024-07732-2'] }).items.length, 1);
+  assert.equal(c.parseCrossrefStatus(json('crossref-status-retracted.json').message, { known: [{ doi: '10.1038/s41586-024-07732-2', type: 'correction' }] }).items.length, 1);
   assert.deepEqual(c.parseCrossrefStatus(json('crossref-status-clean.json').message).items, []);
+});
+
+test('DOI status: one notice DOI with two types gives two items, the graver first', () => {
+  const { message } = json('crossref-status-shared-notice.json');
+  const { items } = c.parseCrossrefStatus(message);
+  const shared = items.filter(({ doi }) => doi === '10.1016/j.frl.2026.111203');
+  assert.deepEqual(shared.map(({ version }) => version), ['retraction', 'erratum']);
+  assert.equal(new Set(items.map(({ key }) => key)).size, items.length);
+  const known = [{ doi: '10.1016/j.frl.2026.111203', type: 'erratum' }];
+  assert.ok(c.parseCrossrefStatus(message, { known }).items.some(({ doi, version }) => doi === known[0].doi && version === 'retraction'), 'ignoring the erratum keeps the retraction');
+});
+
+test("DOI status: a successor only another publisher claims waits for a person", () => {
+  const work = (...targets) => ({ DOI: '10.5194/gmd-17-8569-2024', title: ['t'], relation: { 'is-replaced-by': targets.map(([id, by]) => ({ 'id-type': 'doi', id, 'asserted-by': by })) } });
+  const holds = (...targets) => c.parseCrossrefStatus(work(...targets)).items.map(({ hold }) => Boolean(hold));
+  assert.deepEqual(holds(['10.99999/other.paper', 'object']), [true]);
+  assert.deepEqual(holds(['10.99999/other.paper', 'object'], ['10.99999/other.paper', 'subject']), [false]);
+  assert.deepEqual(holds(['10.5194/gmd-20-1-2027', 'object']), [false]);
+});
+
+test('DOI status: an answer about another DOI, or about none, fails', async () => {
+  const entry = entries['fair-model-paper'];
+  const ask = (message) => c.CHECKS['doi-status'](entry, { client: fakeClient([['doiRA', [{ RA: 'Crossref' }]], ['api.crossref.org', { message }]]) });
+  await assert.rejects(ask(json('crossref-status-clean.json').message), /another DOI/);
+  await assert.rejects(ask({}), /another DOI/);
+  assert.deepEqual((await ask({ ...json('crossref-status-clean.json').message, DOI: entry.check.doi })).items, []);
 });
 
 test('DOI status: a preprint leads to its published version', () => {
@@ -92,7 +155,7 @@ test('PyPI feed: newest final release after the baseline', () => {
 test('IPCC news: only announcements of finished reports, and only links on the same host', () => {
   const { check } = entries['ipcc-news'];
   const feed = text('ipcc-feed.xml');
-  const parse = (xml) => c.parseNewsFeed(xml, { ...check, baseline: { date: '2026-01-01' } }).items;
+  const parse = (xml) => c.parseNewsFeed(xml, { ...check, baseline: { date: '2026-01-01', newest: '2026-12-04' } }).items;
   assert.deepEqual(parse(feed), []);
   const extra = (title, link) => feed.replace('<item>', `<item><title>${title}</title><link>${link}</link><pubDate>Fri, 19 Mar 2027 09:00:00 +0000</pubDate></item><item>`);
   const [ours] = parse(extra('IPCC approves Special Report on Climate Change and Cities', 'https://www.ipcc.ch/2027/03/19/cities/'));
@@ -101,11 +164,20 @@ test('IPCC news: only announcements of finished reports, and only links on the s
   assert.equal(moved.url, check.url);
 });
 
-test('version file: a pre-release is not news, a final release is', () => {
-  const { check, baseline, title } = entries['natural-earth-version'];
-  assert.equal(text('natural-earth-VERSION.txt').trim(), '5.2.0-pre');
-  assert.deepEqual(c.parseVersionFile(text('natural-earth-VERSION.txt'), { ...check, title, baseline }).items, []);
-  assert.equal(c.parseVersionFile('5.2.0 \n', { ...check, title, baseline }).items[0].version, '5.2.0');
+test('git tags: a patch release is found whatever the main branch says, and a lost tag fails', () => {
+  const entry = entries['natural-earth-version'];
+  const parse = (refs, baseline = entry.baseline) => c.parseGitTags(refs, { ...entry.check, title: entry.title, baseline });
+  const refs = text('natural-earth-refs.txt');
+  assert.deepEqual(parse(refs).items, []);
+  const [item] = parse(`${refs}003ef1890d9f152c896d250a77557a5751a93d494776 refs/tags/v5.1.3\n`).items;
+  assert.deepEqual([item.version, item.url], ['5.1.3', 'https://github.com/nvkelso/natural-earth-vector/tree/v5.1.3']);
+  assert.deepEqual(parse(`${refs}003ef1890d9f152c896d250a77557a5751a93d494776 refs/tags/v5.2.0-pre\n`).items, []);
+  assert.throws(() => parse(refs.replace('v5.1.2', 'v0.0.1')), /no longer lists the tag v5\.1\.2/);
+});
+
+test('every basemap file the app ships has its published download watched', () => {
+  const watched = Object.values(entries).flatMap(({ usedBy }) => usedBy).join();
+  for (const file of ['ne_110m_land.geojson', 'ne_110m_coastline.geojson']) assert.ok(watched.includes(`app/static/basemap/${file}`), file);
 });
 
 test('files are compared by digest or validator', () => {

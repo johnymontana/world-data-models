@@ -3,9 +3,10 @@
 /**
  * The DOIs this tool will act on. Narrower than the DOI syntax allows: some old
  * identifiers contain angle brackets or spaces, and those are never started or
- * printed as a command.
+ * printed as a command. `.` and `..` as path segments are refused too: a browser
+ * resolves them, so the link would open another DOI than the one on the command.
  */
-const DOI = /^10\.\d{4,9}\/[a-z0-9][a-z0-9._;()/:-]{0,180}$/;
+const DOI = /^10\.\d{4,9}\/(?!(?:.*\/)?\.{1,2}(?:\/|$))[a-z0-9][a-z0-9._;()/:-]{0,180}$/;
 
 /** Lower-case bare DOI, or null when the value is not one we accept. */
 export function normaliseDoi(value) {

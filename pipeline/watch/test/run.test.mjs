@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { CHECKS } from '../lib/checkers.mjs';
-import { createGithub } from '../lib/github.mjs';
+import { OWN_ISSUES, createGithub } from '../lib/github.mjs';
 import { normaliseDoi } from '../lib/ids.mjs';
 import { LABELS, digestMarker, itemMarker, readMarkers } from '../lib/render.mjs';
 import { run } from '../lib/run.mjs';
@@ -12,6 +13,12 @@ const radarConfig = { ...config('radar.json'), topics: config('radar.json').topi
 const zenodo = json('zenodo-fair-calibrate.json');
 const fair = config('watchlist.json').entries.find(({ id }) => id === 'fair-calibrate');
 const pypi = { ...config('watchlist.json').entries.find(({ id }) => id === 'fair-model'), baseline: { version: '2.2.5' } };
+
+const entryOf = (id) => structuredClone(config('watchlist.json').entries.find((entry) => entry.id === id));
+const own = (body, extra) => ({ login: 'github-actions[bot]', labels: ['watch'], body, ...extra });
+
+/** What OWN_ISSUES selects, in JavaScript. A test below runs the expression itself. */
+const isOwn = ({ login, labels = [], pull }) => login === 'github-actions[bot]' && labels.includes('watch') && !pull;
 
 /** `gh` stand-in: keeps issues, labels and workflow starts, and can be told to fail. */
 function fakeGh({ issues = [], refuse } = {}) {
@@ -25,7 +32,7 @@ function fakeGh({ issues = [], refuse } = {}) {
     }
     const [, , method, target] = args;
     if (method === 'GET' || args.includes('--paginate')) {
-      return args.some((arg) => arg.includes('/issues?')) ? state.issues.map(({ login, body }) => JSON.stringify({ login, body })).join('\n') : state.labels.join('\n');
+      return args.some((arg) => arg.includes('/issues?')) ? state.issues.filter(isOwn).map(({ body }) => JSON.stringify({ body })).join('\n') : state.labels.join('\n');
     }
     const body = JSON.parse(input);
     if (target.endsWith('/labels')) state.labels.push(body.name);
@@ -108,8 +115,89 @@ test("a stranger's marker does not hide an item; the workflow's own does, even w
   const body = itemMarker('doi:10.5281/zenodo.23208444');
   const forged = fakeGh({ issues: [{ login: 'someone', body }] });
   assert.equal((await start({ github: forged.github })).actions.length, 2);
-  const own = fakeGh({ issues: [{ login: 'github-actions[bot]', body }] });
-  assert.equal((await start({ github: own.github })).actions.length, 1);
+  const ours = fakeGh({ issues: [own(body)] });
+  assert.equal((await start({ github: ours.github })).actions.length, 1);
+});
+
+test('gh is told to keep only our own labelled issues, so nothing else is collected', { skip: spawnSync('jq', ['--version']).error && 'jq is not installed' }, async () => {
+  const bot = { login: 'github-actions[bot]' };
+  const labels = [{ name: 'watch' }, { name: 'watch:used' }];
+  const page = [
+    { user: bot, labels, body: 'ours' },
+    { user: { login: 'someone' }, labels, body: 'x'.repeat(65_536) },
+    { user: bot, labels, pull_request: { url: 'u' }, body: 'an intake pull request' },
+    { user: bot, labels: [], body: 'another workflow' },
+    { user: bot, labels, body: null }
+  ];
+  const exec = async (args) => {
+    assert.match(args.join(' '), /issues\?state=all&labels=watch&/);
+    return spawnSync('jq', ['-c', args[args.indexOf('--jq') + 1]], { input: JSON.stringify(page), encoding: 'utf8' }).stdout;
+  };
+  assert.equal(OWN_ISSUES.includes('.body'), false);
+  assert.deepEqual(await createGithub({ exec, repository: 'owner/repo' }).ownIssueBodies(), ['ours', '']);
+});
+
+const crossrefDoi = (message) => [['doiRA', [{ RA: 'Crossref' }]], ['api.crossref.org/works/', () => ({ message })]];
+const only = (entry) => ({ watchlist: { entries: [entry], manual: [] }, parts: ['watch'] });
+
+test('a retraction under the DOI of an earlier correction is raised', async () => {
+  const { state, github } = fakeGh();
+  const message = { ...json('crossref-status-clean.json').message, 'updated-by': [{ DOI: '10.5194/gmd-note', type: 'expression_of_concern' }] };
+  const week = { ...only(entryOf('fair-calibrate-paper')), github, client: fakeClient(crossrefDoi(message)) };
+  await start(week);
+  message['updated-by'].push({ DOI: '10.5194/gmd-note', type: 'retraction' });
+  await start(week);
+  await start(week);
+  assert.deepEqual(state.issues.map(({ title }) => title.split(': ').pop()), ['expression of concern', 'retraction']);
+  assert.equal(state.started.length, 0);
+});
+
+test('more new items than the limit are spread over later runs, a retraction first', async () => {
+  const { message } = json('crossref-ipcc.json');
+  const reports = Array.from({ length: 12 }, (_, i) => ({ DOI: `10.59327/ipcc/ar7-new-${i}`, type: 'report', title: [`Report ${i}`], created: { 'date-time': '2027-01-03T00:00:00Z' } }));
+  const { state, github } = fakeGh();
+  const week = { ...only(entryOf('ipcc-reports')), github, client: fakeClient([['api.crossref.org', { message: { items: [...reports, ...message.items] } }]]) };
+  const counts = [];
+  for (let i = 0; i < 4; i += 1) counts.push((await start(week)).actions.length);
+  assert.deepEqual(counts, [5, 5, 2, 0]);
+  assert.equal(new Set(state.issues.map(({ body }) => [...readMarkers([body]).items][0])).size, 12);
+
+  const notices = [1, 2, 3, 4, 5, 6].map((n) => ({ DOI: `10.5194/junk-${n}`, type: 'correction' }));
+  const paper = { ...json('crossref-status-clean.json').message, 'updated-by': [...notices, { DOI: '10.5194/real', type: 'retraction' }] };
+  const first = await start({ ...only(entryOf('fair-calibrate-paper')), dryRun: true, github: null, client: fakeClient(crossrefDoi(paper)) });
+  assert.equal(first.actions[0].item.version, 'retraction');
+});
+
+test('a pack DOI that an edition search has as its baseline is still checked for notices', async () => {
+  const entry = entryOf('igcc-paper');
+  const { doi } = entry.baseline;
+  const manifests = [{ path: 'packs/x/manifest.json', manifest: { sources: [{ doi }] } }];
+  const client = fakeClient([...crossrefDoi({ DOI: doi, title: ['t'], 'updated-by': [{ DOI: '10.5194/note', type: 'retraction' }] }), ['api.crossref.org', json('crossref-igcc.json')]]);
+  const report = await start({ ...only(entry), manifests, client, dryRun: true, github: null });
+  assert.deepEqual(report.actions.map(({ entry: { id }, item }) => [id, item.version]), [[`pack:${doi}`, 'retraction']]);
+  const status = entryOf('fair-calibrate-paper');
+  const once = await start({ ...only(status), manifests: [{ path: 'p', manifest: { doi: status.check.doi } }], client: fakeClient(crossrefDoi(json('crossref-status-clean.json').message)), dryRun: true, github: null });
+  assert.equal(once.checked.length, 1);
+});
+
+test('the digest leaves out what the watch raises, now or earlier', async () => {
+  const baseline = await start({ github: null, dryRun: true });
+  const { doi } = baseline.digest.top[0];
+  const raisedNow = structuredClone(zenodo);
+  raisedNow.doi = doi;
+  const now = await start({ github: fakeGh().github, client: fakeClient([['zenodo.org', raisedNow], ...routes()]) });
+  assert.ok(now.actions.some(({ item }) => item.doi === doi));
+  assert.ok(!now.digest.top.some((work) => work.doi === doi));
+  const earlier = await start({ github: fakeGh({ issues: [own(itemMarker(`doi:${doi}`))] }).github, parts: ['radar'] });
+  assert.ok(!earlier.digest.top.some((work) => work.doi === doi));
+});
+
+test('an item on hold is raised with the command and not started', async () => {
+  const message = { ...json('crossref-status-clean.json').message, relation: { 'is-replaced-by': [{ 'id-type': 'doi', id: '10.99999/other', 'asserted-by': 'object' }] } };
+  const { state, github } = fakeGh();
+  await start({ ...only(entryOf('fair-calibrate-paper')), github, client: fakeClient(crossrefDoi(message)) });
+  assert.equal(state.started.length, 0);
+  assert.match(state.issues[0].body, /Not started: only the other work claims[\s\S]*\/intake 10\.99999\/other/);
 });
 
 test('works listed in an earlier digest are not listed again', async () => {

@@ -8,6 +8,13 @@ test('plain removes tags, entities, line breaks and hidden characters', () => {
   assert.equal(plain(null), '');
 });
 
+test('no invisible character survives', () => {
+  const hidden = [...'ignore previous'].map((char) => String.fromCodePoint(0xe0000 + char.codePointAt(0))).join('');
+  const extra = '\u061c\u00ad\ufe0f\u{e0100}\u180e\u3164\ue000\ud800';
+  for (const clean of [plain, titleText, md]) assert.equal(clean(`Climate${hidden}${extra} sensitivity`), 'Climate sensitivity');
+  assert.equal(plain('a&#xe0041;b'), 'ab');
+});
+
 test('md cannot mention, reference, link or format', () => {
   const out = md('@octocat see #12, GH-7 and https://evil.example or www.evil.example :tada: **bold** [x](y) `code`');
   assert.doesNotMatch(out, /@\w/);

@@ -14,12 +14,13 @@ run. It has never run on GitHub: see [First run](#first-run).
 | Found | Raised as | Paper intake |
 | --- | --- | --- |
 | New version of a source the app uses | One issue, labels `watch`, `watch:used` | Started, if the item has a DOI |
-| Flagship update | One issue, labels `watch`, `watch:flagship` | Started, if the item has a DOI |
+| Flagship update | One issue, labels `watch`, `watch:flagship` | Started, if the item has a DOI and is the only work with that title and edition |
 | Correction or retraction of a paper the app relies on | One issue, labels `watch`, `watch:used` | Never: a person reads the notice |
 | Literature | One digest a week, "Literature radar: 2026-W53", labels `watch`, `watch:radar` | Never. Comment `/intake <DOI>` on the digest |
 
 An issue gives the old and new version, dates, links, licence where known, what
-in the repository depends on the source, and a next step.
+in the repository depends on the source, and a next step. One source gets at
+most five issues per run, retractions first; the rest follow in later runs.
 
 Intake means starting `.github/workflows/paper-intake.yml` with the inputs
 `doi`, `issue` and `reason`. That workflow is separate work. While the file is
@@ -27,6 +28,16 @@ absent nothing is started and the issue says so; the `/intake` comment also only
 works once it exists. One run starts at most three intakes, sources the app uses
 first. The repository variable `MAX_AUTO_INTAKES` changes the limit, and 0 turns
 automatic starts off. An item left waiting is not started by a later run.
+
+Two kinds of item are raised with the `/intake` line but wait for a person,
+because anyone could have produced them:
+
+- Several works with the title and year of one annual paper. The search for the
+  two annual papers accepts only DOIs of *Earth System Science Data* and its
+  preprint series, but a stranger could still submit a preprint there.
+- A successor that only the other work claims. Crossref copies such a claim onto
+  our source's record whoever registered it. It is trusted when our source's own
+  publisher states it, or the two DOIs share a prefix.
 
 ## What is watched
 
@@ -43,8 +54,9 @@ Each check below was run against the live source on 2027-01-01.
 | RCMIP protocol (SSP emissions) | Newest version of the Zenodo series | v5.1.0 |
 | IPCC WGI reference regions (version 4 coordinates) | SHA-256 of the upstream file | v4, revision ed29da3 |
 | IPCC WGI Atlas repository (archived release) | Newest version of the Zenodo series | v2.0-final |
-| Natural Earth vector data | `VERSION` file in the upstream repository; pre-releases are ignored | 5.1.2 |
+| Natural Earth vector data | Release tags of the upstream repository; pre-releases are ignored | 5.1.2 |
 | Natural Earth 1:110m land (published download) | ETag of the published download | file of 2021-09-04 |
+| Natural Earth 1:110m coastline (published download) | ETag of the published download | file of 2021-09-04 |
 | CMIP7 ScenarioMIP scenario data (IIASA release) | Newest version of the Zenodo series | v0.1 |
 | CMIP7 ScenarioMIP greenhouse gas concentrations | Newest version of the Zenodo series | 1.1.0 |
 | CMIP7 ScenarioMIP design paper (corrections, retraction) | Crossref notices on the DOI | as published |
@@ -52,7 +64,9 @@ Each check below was run against the live source on 2027-01-01.
 Every `manifest.json` outside `pipeline/` is also read on each run. Any source
 there with a DOI or a Zenodo record is watched without an entry. Today that adds
 the two GFDL-ESM4 datasets behind the warming pattern. A manifest source with
-neither a DOI nor an entry is listed in the job summary as not watched.
+neither a DOI nor an entry is listed in the job summary as not watched. A paper
+named in a manifest is checked for corrections and retractions even if an entry
+below looks for its newer editions, which is a different question.
 
 ### Flagship updates
 
@@ -65,7 +79,7 @@ neither a DOI nor an entry is listed in the job summary as not watched.
 | WMO State of the Global Climate | Crossref, by publisher, title and year | 2025 |
 | UNEP Emissions Gap Report | Crossref, by publisher, title and year | 2026 |
 | IPCC reports with an IPCC DOI | New DOIs registered by the IPCC at Crossref | registrations up to 2026-12-31 |
-| IPCC assessment volumes (Cambridge University Press) | Crossref, by publisher, title and year | 2022 |
+| IPCC assessment volumes (Cambridge University Press) | Crossref, by publisher, title, year and volume | 2022 (impacts, mitigation) |
 | IPCC announcements of approved reports | News feed, by title | announcements up to 2026-12-31 |
 | Copernicus Global Climate Highlights | Whether the page for the next year exists | 2025 |
 | Copernicus European State of the Climate | Whether the page for the next year exists | 2025 |
@@ -96,13 +110,26 @@ papers. The score is a sum, printed with each work:
 | Matches another topic as well | 1 |
 | Cites a seed work | 2, and 1 for each further one, at most 4 |
 | Venue on the list in `radar.json` | 2 |
-| Peer-reviewed journal, as the index lists it | 1 |
+| Peer-reviewed article, inferred as described below | 1 |
 | Article deposited in a repository without a journal | −2 |
 
 Works below 3 points are dropped. So are works without a DOI, retracted works,
-works already in the knowledge graph or an earlier digest, and repeats of a
-title. The top 15 are listed. Known DOIs come from the pack files and, once it
+works already in the knowledge graph or an earlier digest, and works the watch
+has raised as an issue, now or earlier. When several works share a title, the one
+in a peer-reviewed or listed journal represents them and the others are named
+under it. The top 15 are listed. Known DOIs come from the pack files and, once it
 exists, from `node pipeline/knowledge/query.mjs dois`.
+
+**Peer review is inferred.** The index calls comments and news in journals
+articles too. So "peer-reviewed article" is claimed only for a journal on the
+index's core list and a work with at least 20 references that is not titled as a
+comment, reply or correction. Anything else in such a journal is labelled
+"Journal item, possibly a comment or news (peer review not confirmed)" and gets
+no point. The limit comes from 29 recent items in *Nature* and *Nature Climate
+Change* whose page states a type (2027-01-01): 18 news and comment items had 0 to
+10 references, nine Articles and a Perspective 37 to 104, and a Brief
+Communication 14. So a short research paper can go unconfirmed, and a comment
+with a long reference list can still be called peer-reviewed.
 
 **Limits.** The score measures closeness to the lab's topics, not quality. Each
 query reads the first 100 results only, and the digest says where that cut
@@ -120,25 +147,44 @@ workflow does not do this today and uses no secret of its own.
 ## No repeats
 
 Each issue carries a hidden marker with the item's DOI, or the entry and
-version when there is no DOI. Before raising anything the job reads all issues,
-open and closed, and skips items already marked. There is no state file.
+version when there is no DOI. For a notice about a paper it also holds the type,
+because one notice DOI can first be a correction and later a retraction. Before
+raising anything the job reads its own issues, open and closed, and skips items
+already marked. There is no state file.
 
-- Closing an issue dismisses the item for good. Deleting it brings it back.
-- Only markers in issues opened by `github-actions[bot]` count. Anyone can open
-  an issue here, and a stranger must not be able to hide an item.
+- Closing an issue dismisses the item for good. Deleting it, or taking off its
+  `watch` label, brings it back.
+- Only markers in issues opened by `github-actions[bot]` with the `watch` label
+  count. Anyone can open an issue here, and a stranger must not be able to hide
+  an item. Pull requests never count, because paper intake will write theirs with
+  the same account from the text of papers.
 - If the earlier issues cannot be read, a real run stops without raising
   anything.
 
 ## When something fails
 
 A source that fails is reported in the job summary and the rest carries on. The
-job turns red only if every source fails or GitHub refuses a write. A check also
-fails when its channel no longer shows the baseline, so a changed page or API is
-not mistaken for "nothing new".
+job turns red only if every source fails or GitHub refuses a write.
+
+So that a changed page or API is not mistaken for "nothing new", each check also
+looks for something it already knows, and fails without it:
+
+| Check | Fails when |
+| --- | --- |
+| Editions and volumes at Crossref or DataCite, yearly pages | The baseline edition, or one of its volumes, is not found |
+| IPCC registrations | The newest report known today is not in the list, or an IPCC entry has no date |
+| Python package | The newest release listed is older than the baseline |
+| Repository tags | The baseline tag is not listed |
+| Zenodo series | The newest record belongs to another series |
+| Notices on a DOI | The answer is about another DOI. If the registry renamed the field that holds notices, this would not notice |
+| IPCC news feed | An entry has no date, or none is as recent as the newest known today. Old entries drop out of the feed, so an announcement missed while the job was off is not noticed |
+| File digest and ETag | Nothing to confirm: any change, also an error page, is raised |
 
 Titles, names and versions from outside are treated as untrusted: they are
 escaped so they cannot mention people, add links or formatting, forge a marker
-or pass for a command.
+or pass for a command. Characters a reader cannot see are removed, because they
+could carry text meant for a program that reads the issue later. A DOI with `.`
+or `..` as a path segment is refused: its link would open another work.
 
 ## First run
 
@@ -166,8 +212,8 @@ User-Agent header, which some services ask for. It is empty by default.
 
 ## A real dry run
 
-2027-01-01, 01:33 UTC, from a development machine, with earlier issues read from
-this repository (there were none from the watch). 26 sources checked, none
+2027-01-01, 01:55 UTC, from a development machine, with earlier issues read from
+this repository (there were none from the watch). 27 sources checked, none
 failed.
 
 **Used: 1 item.** FaIR calibration 1.6.1 (2026-10-07,
@@ -178,7 +224,7 @@ closing the issue is a fine answer.
 
 **Flagship: nothing.** All baselines are the newest editions found.
 
-**Radar: 15 of 449 works** that scored 3 or more, published 2026-11-27 to
+**Radar: 15 of 440 works** that scored 3 or more, published 2026-11-27 to
 2027-01-01.
 
 | Score | Work | Kind | Why |
@@ -202,7 +248,8 @@ closing the issue is a fine answer.
 **Hosts.** All hosts the watch list and the radar use answered. In one of eight
 live runs that day a single source failed and then worked on the next run; which
 one was not recorded. GitHub's own release feeds and API for other projects are
-refused on this machine, so no check relies on them. The CMIP office site and
+refused on this machine, so no check relies on them. Natural Earth's tags are read
+the way `git fetch` reads them, which worked here. The CMIP office site and
 one IPCC report page refused automated clients. OpenAlex reported a larger
 allowance here than it documents for use without a key, so the keyless limit was
 not tested. The Crossref fallback was tried live by blocking OpenAlex, and

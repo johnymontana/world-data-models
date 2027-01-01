@@ -38,7 +38,8 @@
    ],
    "referenced_works": [
     "https://openalex.org/W4382358731"
-   ]
+   ],
+   "referenced_works_count": 71
   },
   {
    "id": "https://openalex.org/W7154296847",
@@ -75,7 +76,8 @@
    ],
    "referenced_works": [
     "https://openalex.org/W4382358731"
-   ]
+   ],
+   "referenced_works_count": 91
   },
   {
    "id": "https://openalex.org/W4408136043",
@@ -111,7 +113,8 @@
    ],
    "referenced_works": [
     "https://openalex.org/W4382358731"
-   ]
+   ],
+   "referenced_works_count": 87
   },
   {
    "id": "https://openalex.org/W7203760271",
@@ -149,7 +152,8 @@
    ],
    "referenced_works": [
     "https://openalex.org/W3044698812"
-   ]
+   ],
+   "referenced_works_count": 186
   },
   {
    "id": "https://openalex.org/W4406627347",
@@ -185,7 +189,8 @@
    ],
    "referenced_works": [
     "https://openalex.org/W4382358731"
-   ]
+   ],
+   "referenced_works_count": 76
   },
   {
    "id": "https://openalex.org/W7170693501",
@@ -222,7 +227,8 @@
    ],
    "referenced_works": [
     "https://openalex.org/W4382358731"
-   ]
+   ],
+   "referenced_works_count": 52
   },
   {
    "id": "https://openalex.org/W7240215219",
@@ -259,7 +265,8 @@
    ],
    "referenced_works": [
     "https://openalex.org/W4382358731"
-   ]
+   ],
+   "referenced_works_count": 39
   },
   {
    "id": "https://openalex.org/W7255098531",
@@ -288,7 +295,8 @@
    ],
    "referenced_works": [
     "https://openalex.org/W4382358731"
-   ]
+   ],
+   "referenced_works_count": 6
   },
   {
    "id": "https://openalex.org/W7254831393",
@@ -319,7 +327,8 @@
    ],
    "referenced_works": [
     "https://openalex.org/W4382358731"
-   ]
+   ],
+   "referenced_works_count": 268
   },
   {
    "id": "https://openalex.org/W7165187114",
@@ -356,7 +365,8 @@
    ],
    "referenced_works": [
     "https://openalex.org/W3044698812"
-   ]
+   ],
+   "referenced_works_count": 42
   }
  ]
 }

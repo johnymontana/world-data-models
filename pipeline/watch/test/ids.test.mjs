@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { compareVersions, findDois, isoWeek, normaliseDoi, zenodoRecord } from '../lib/ids.mjs';
+import { compareVersions, doiUrl, findDois, isoWeek, normaliseDoi, zenodoRecord } from '../lib/ids.mjs';
 
 test('normaliseDoi accepts the usual spellings and nothing that could be a command', () => {
   assert.equal(normaliseDoi('https://doi.org/10.5194/GMD-17-8569-2024'), '10.5194/gmd-17-8569-2024');
   assert.equal(normaliseDoi('doi: 10.59117/20.500.11822/50038'), '10.59117/20.500.11822/50038');
   for (const bad of ['10.1234/a b', '10.1234/a\nb', '10.1234/$(id)', '10.1234/a;b`c`', '10.1234/--flag', '10.1234/<x>', 'x10.1234/a', '', null]) assert.equal(normaliseDoi(bad), null, String(bad));
+});
+
+test('a DOI a browser would resolve to another one is refused', () => {
+  for (const bad of ['10.1234/x/../../10.1038/s41586-026-00001-1', '10.1234/x/./y', '10.1234/x/..']) assert.equal(normaliseDoi(bad), null, bad);
+  for (const good of ['10.1234/x...y/z', '10.1234/a/.b', '10.1016/s0140-6736(05)17704-5']) assert.equal(new URL(doiUrl(normaliseDoi(good))).pathname, `/${good}`);
 });
 
 test('zenodoRecord reads DOIs and addresses', () => {

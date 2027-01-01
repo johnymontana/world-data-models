@@ -3,6 +3,13 @@
 // resolves to its standard output, so tests can stand in for it.
 
 const BOT = 'github-actions[bot]';
+const LABEL = 'watch';
+
+/**
+ * Applied by gh as the pages arrive, so text from strangers is never collected:
+ * enough large issues would otherwise exceed the output limit and stop the watch.
+ */
+export const OWN_ISSUES = `.[] | select(.user.login == "${BOT}" and .pull_request == null and any(.labels[]; .name == "${LABEL}")) | {body}`;
 
 export function createGithub({ exec, repository }) {
   if (!/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/.test(repository ?? '')) throw new Error('GITHUB_REPOSITORY is not an owner/name');
@@ -14,17 +21,17 @@ export function createGithub({ exec, repository }) {
   return {
     /**
      * Bodies of every issue this workflow opened, open or closed. Anyone can
-     * open an issue on a public repository, so a marker counts only when the
-     * workflow's own account wrote it: a stranger cannot hide an item.
+     * open an issue on a public repository, so a marker counts only in an issue
+     * by the workflow's own account that carries the watch label, which only
+     * people with access can set. Pull requests are on the same list and never
+     * count: paper intake writes them from the text of papers.
      */
     async ownIssueBodies() {
-      const output = await exec(['api', '--method', 'GET', '--paginate', `repos/${repository}/issues?state=all&per_page=100`, '--jq', '.[] | {login: .user.login, body}']);
+      const output = await exec(['api', '--method', 'GET', '--paginate', `repos/${repository}/issues?state=all&labels=${LABEL}&per_page=100`, '--jq', OWN_ISSUES]);
       return output
         .split('\n')
         .filter(Boolean)
-        .map((line) => JSON.parse(line))
-        .filter(({ login }) => login === BOT)
-        .map(({ body }) => body ?? '');
+        .map((line) => JSON.parse(line).body ?? '');
     },
 
     async ensureLabels(labels) {

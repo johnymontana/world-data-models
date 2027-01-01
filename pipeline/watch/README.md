@@ -60,13 +60,13 @@ is a series, or to say what depends on it:
 | `check.type` | Settings | Baseline needs |
 | --- | --- | --- |
 | `zenodo` | `concept` (the number shared by all versions) | `record`, `version`, `doi` |
-| `crossref-series` | `query`, `filter`, `titlePattern` whose first group is the year | `edition`, and `stage: "preprint"` if only the preprint is out |
-| `crossref-prefix` | `prefix`, `doiPattern`, `excludeTitle` | `date` |
+| `crossref-series` | `query`, `filter`, `titlePattern` whose first group is the year and optional second group the volume, `doiPattern` to accept one journal only | `edition`; `stage: "preprint"` if only the preprint is out; `volumes` (lower case) if the pattern has a volume |
+| `crossref-prefix` | `prefix`, `doiPattern`, `excludeTitle` | `date`, and the `doi` of a registration that must be in the list |
 | `datacite-series` | `query`, `titlePattern` | `edition` |
-| `doi-status` | `doi`. Finds corrections, retractions and successors | none; `known` lists notices to ignore |
+| `doi-status` | `doi`. Finds corrections, retractions and successors | none; `known` lists notices to ignore, as `{ "doi", "type" }` |
 | `pypi-feed` | `project` | `version` |
-| `news-feed` | `url`, `include`, `exclude` | `date` |
-| `version-file` | `url`, `pattern` with groups for version and pre-release suffix | `version` |
+| `news-feed` | `url`, `include`, `exclude` | `date`, and `newest`: the date of the newest entry seen |
+| `git-tags` | `repository`, whose release tags look like `v1.2.3` | `version` |
 | `file-digest`, `file-etag` | `url` | `value` |
 | `year-page` | `url` with `{year}`, `titlePattern` | `edition` |
 
@@ -74,5 +74,10 @@ Then run a dry run with the baseline set one version back and check that the
 item is found. If a source offers no channel a program can rely on, add it to
 `manual` with the reason. Do not scrape a page whose layout may change.
 
-After adopting a new version, move the baseline. For a Zenodo series the pack's
+If anyone can publish under the title and prefix a `crossref-series` entry looks
+for, give it a `doiPattern`: a match can start a paper intake by itself.
+
+After adopting a new version, move the baseline. For a series with volumes, list
+in `volumes` the ones of the baseline year that are known; the others still count
+as new. For a Zenodo series the pack's
 own manifest does this.

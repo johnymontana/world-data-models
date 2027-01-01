@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fromCrossref, fromOpenalex, openalexUrls, rank, runRadar } from '../lib/radar.mjs';
+import { normaliseDoi } from '../lib/ids.mjs';
+import { digestBody } from '../lib/render.mjs';
 import { config, fakeClient, json } from './helpers.mjs';
 
 const radar = config('radar.json');
@@ -16,6 +18,30 @@ test('kinds are labelled from the index, and peer review is claimed only for lis
   assert.equal(kinds.get('10.1515/9783111680521-007'), 'Book chapter');
   const deposit = fromOpenalex({ doi: '10.5281/zenodo.1', display_name: 'x', type: 'article', primary_location: { source: { type: 'repository' } } });
   assert.match(deposit.kind, /not known/);
+});
+
+test('comments and news in listed journals are not called peer-reviewed', () => {
+  const works = new Map(json('openalex-comments.json').results.map((work) => [normaliseDoi(work.doi), fromOpenalex(work)]));
+  for (const comment of ['10.1038/s41558-026-02827-2', '10.1038/s44168-026-00470-3']) {
+    assert.match(works.get(comment).kind, /peer review not confirmed/, comment);
+    assert.ok(!works.get(comment).reviewed);
+  }
+  assert.equal(works.get('10.1038/s41558-026-02810-x').kind, 'Peer-reviewed article');
+  const research = json('openalex-comments.json').results.find(({ referenced_works_count: n }) => n > 20);
+  assert.ok(!fromOpenalex({ ...research, display_name: 'Reply to: a critique' }).reviewed);
+  assert.ok(!fromOpenalex({ ...research, referenced_works_count: undefined }).reviewed, 'no count, no claim');
+});
+
+test('a deposit with the title of a reviewed article does not take its place', () => {
+  const title = 'Equilibrium climate sensitivity today';
+  const article = { doi: '10.1038/real', type: 'article', title, date: '2026-12-01', issns: ['0028-0836'], cites: ['W4382358731'], reviewed: true, kind: 'Peer-reviewed article' };
+  const copy = { doi: '10.5281/zenodo.99999999', type: 'preprint', title, date: '2026-12-11', issns: [], cites: radar.topics.flatMap(({ seeds }) => seeds).slice(0, 3).map(({ openalex }) => openalex), kind: 'Preprint (not peer reviewed)' };
+  const result = rank([{ candidate: copy, topic: 'sensitivity' }, { candidate: copy, topic: 'tipping' }, { candidate: article, topic: 'sensitivity' }], radar);
+  assert.deepEqual(result.ranked.map(({ doi }) => doi), ['10.1038/real']);
+  assert.deepEqual(result.ranked[0].sameTitle, [{ doi: copy.doi, kind: copy.kind }]);
+  const body = digestBody('2026-W53', { ...result, range: { from: 'a', to: 'b' }, index: 'OpenAlex', notes: [] }, result.ranked);
+  assert.match(body, /Same title at: <https:\/\/doi\.org\/10\.5281\/zenodo\.99999999>/);
+  assert.doesNotMatch(body, /\/intake 10\.5281/);
 });
 
 test('every point of a score is explained', () => {

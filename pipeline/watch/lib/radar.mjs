@@ -6,10 +6,21 @@ import { plain } from './text.mjs';
 
 const WEIGHTS = { topicInTitle: 3, topicInAbstract: 1, moreTopics: 1, seed: 2, moreSeeds: 1, mostSeeds: 4, venue: 2, reviewed: 1, selfDeposited: -2 };
 
+/**
+ * Journals also print comments, news and interviews, and the index calls most of
+ * them articles. They cite little. Of 29 recent items in Nature and Nature
+ * Climate Change whose own page states a type (2027-01-01), 18 news and comment
+ * items had 0 to 10 references, a Brief Communication 14, and nine Articles and a
+ * Perspective 37 to 104; two more Comments checked separately had 11 and 14.
+ * Below this count peer review is not claimed.
+ */
+const RESEARCH_REFERENCES = 20;
+const COMMENTARY = /^(comments? on|reply to|response to|correction|corrigendum|erratum|editorial)\b/i;
+
 /** Kinds that are not new knowledge in their own right. */
 const SKIPPED = new Set(['paratext', 'peer-review', 'erratum', 'retraction', 'supplementary-materials', 'editorial', 'letter', 'grant', 'libguides', 'reference-entry']);
 
-const SELECT = 'id,doi,display_name,type,publication_date,primary_location,open_access,is_retracted,authorships,referenced_works';
+const SELECT = 'id,doi,display_name,type,publication_date,primary_location,open_access,is_retracted,authorships,referenced_works,referenced_works_count';
 
 export const openalexId = (value) => /W\d+$/.exec(String(value))?.[0] ?? null;
 
@@ -35,7 +46,7 @@ export function crossrefUrl(topic, { from, to }) {
   })}`;
 }
 
-function kindOf({ type, primary_location: location }) {
+function kindOf({ type, display_name: title, primary_location: location, referenced_works_count: references }) {
   const source = location?.source ?? {};
   const repository = source.type === 'repository';
   if (type === 'dataset') return { kind: 'Dataset' };
@@ -46,7 +57,11 @@ function kindOf({ type, primary_location: location }) {
   if (type === 'dissertation') return { kind: 'Dissertation' };
   if (type === 'article' || type === 'review' || type === 'data-paper') {
     if (repository) return { kind: 'Repository deposit (peer review not known)', selfDeposited: true };
-    if (source.type === 'journal') return source.is_core ? { kind: type === 'review' ? 'Peer-reviewed review article' : 'Peer-reviewed article', reviewed: true } : { kind: 'Journal article (peer review not confirmed)' };
+    if (source.type === 'journal' && source.is_core) {
+      if (!(references >= RESEARCH_REFERENCES) || COMMENTARY.test(plain(title))) return { kind: 'Journal item, possibly a comment or news (peer review not confirmed)' };
+      return { kind: type === 'review' ? 'Peer-reviewed review article' : 'Peer-reviewed article', reviewed: true };
+    }
+    if (source.type === 'journal') return { kind: 'Journal article (peer review not confirmed)' };
   }
   return { kind: `${plain(type, 40) || 'Work'} (peer review not known)` };
 }
@@ -139,15 +154,18 @@ export function rank(found, config, known = new Set()) {
   const scored = [...byDoi.values()].map((candidate) => score(candidate, config));
   const relevant = scored.filter((candidate) => candidate.score >= config.minimumScore);
   dropped.belowScore = scored.length - relevant.length;
-  relevant.sort((a, b) => b.score - a.score || String(b.date).localeCompare(String(a.date)) || a.doi.localeCompare(b.doi));
+  const byScore = (a, b) => b.score - a.score || String(b.date).localeCompare(String(a.date)) || a.doi.localeCompare(b.doi);
   // A preprint and its article, or several versions of a deposit, share a title.
-  const titles = new Set();
-  const ranked = relevant.filter((candidate) => {
-    const key = fold(candidate.title);
-    if (titles.has(key)) return false;
-    titles.add(key);
-    return true;
-  });
+  // So can a stranger's deposit, so the work with the best standing represents
+  // the title whatever its score, and the others are named beside it.
+  const standing = ({ reviewed, issns }) => (reviewed ? 2 : 0) + (issns.some((issn) => issn in config.venues) ? 1 : 0);
+  const titles = Map.groupBy(scored, ({ title }) => fold(title));
+  const ranked = [...Map.groupBy(relevant, ({ title }) => fold(title))]
+    .map(([title, group]) => {
+      const [best] = group.sort((a, b) => standing(b) - standing(a) || byScore(a, b));
+      return { ...best, sameTitle: titles.get(title).filter(({ doi }) => doi !== best.doi).map(({ doi, kind }) => ({ doi, kind })) };
+    })
+    .sort(byScore);
   dropped.duplicate = relevant.length - ranked.length;
   return { ranked, dropped };
 }

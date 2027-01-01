@@ -6,7 +6,7 @@ import { collectSources } from './manifests.mjs';
 import { runRadar } from './radar.mjs';
 import { LABELS, digestBody, digestTitle, issueBody, issueTitle, itemKey, readMarkers, summary } from './render.mjs';
 
-/** More new items than this from one source in one week means something is wrong. */
+/** At most this many issues per source and run. The rest wait for the next run. */
 const MAX_PER_SOURCE = 5;
 
 const coveredBy = (entries, url) => entries.some((entry) => (entry.covers ?? []).some((prefix) => url.startsWith(prefix)));
@@ -19,7 +19,10 @@ const coveredBy = (entries, url) => entries.some((entry) => (entry.covers ?? [])
 async function manifestEntries(sources, entries, client) {
   const added = [];
   const concepts = new Map(entries.filter(({ check }) => check.type === 'zenodo').map((entry) => [entry.check.concept, entry]));
-  const listed = new Set(entries.flatMap(({ check, baseline }) => [check.doi, baseline.doi]).map(normaliseDoi).filter(Boolean));
+  // Only these entries look for corrections and retractions. An entry that finds
+  // newer editions of a paper says nothing about the paper the pack was built from.
+  const statusChecked = new Set(entries.filter(({ check }) => check.type === 'doi-status').map(({ check }) => normaliseDoi(check.doi)));
+  const seriesBaselines = new Set([...concepts.values()].map(({ baseline }) => normaliseDoi(baseline.doi)));
   for (const { doi, record, version, name, paths } of sources) {
     if (!doi) continue;
     const entry = {
@@ -33,7 +36,7 @@ async function manifestEntries(sources, entries, client) {
       check: record ? { type: 'zenodo' } : { type: 'doi-status', doi }
     };
     if (!record) {
-      if (!listed.has(doi)) added.push(entry);
+      if (!statusChecked.has(doi)) added.push(entry);
       continue;
     }
     try {
@@ -43,7 +46,7 @@ async function manifestEntries(sources, entries, client) {
       else if (record !== concept && record > series.baseline.record) series.baseline = { version, doi, record };
     } catch {
       // Keep the entry: its own check reports the failure. A listed series does not need it.
-      if (!listed.has(doi)) added.push(entry);
+      if (!seriesBaselines.has(doi)) added.push(entry);
     }
   }
   return added;
@@ -72,8 +75,7 @@ export async function run({ watchlist, radarConfig, manifests, knownDois, client
     for (const entry of [...entries, ...(await manifestEntries(sources, entries, client))]) {
       try {
         const { current, items } = await CHECKS[entry.check.type](entry, { client, now });
-        if (items.length > MAX_PER_SOURCE) notes.push(`${entry.id}: ${items.length} newer items, only the first ${MAX_PER_SOURCE} are raised`);
-        checked.push({ entry, current, items: items.slice(0, MAX_PER_SOURCE) });
+        checked.push({ entry, current, items });
       } catch (error) {
         checked.push({ entry, items: [], error: error.message });
         failures.push({ id: entry.id, message: error.message });
@@ -84,9 +86,10 @@ export async function run({ watchlist, radarConfig, manifests, knownDois, client
   const actions = [];
   const raised = new Set(seen.items);
   for (const { entry, items } of checked) {
-    for (const item of items) {
-      const key = itemKey(entry, item);
-      if (raised.has(key)) continue;
+    // Raised items go first, then the limit: what does not fit now comes up again.
+    const fresh = new Map(items.map((item) => [itemKey(entry, item), item]).filter(([key]) => !raised.has(key)));
+    if (fresh.size > MAX_PER_SOURCE) notes.push(`${entry.id}: ${fresh.size} new items, ${MAX_PER_SOURCE} raised now and the rest in later runs`);
+    for (const [key, item] of [...fresh].slice(0, MAX_PER_SOURCE)) {
       raised.add(key);
       actions.push({ entry, item, title: issueTitle(entry, item) });
     }
@@ -97,7 +100,10 @@ export async function run({ watchlist, radarConfig, manifests, knownDois, client
   let digest = null;
   if (parts.includes('radar')) {
     const week = isoWeek(now);
-    const radar = await runRadar(radarConfig, { client, now, known: new Set([...knownDois, ...seen.dois]), openalexKey });
+    // What the watch has raised, now or earlier, is not offered a second time.
+    const watched = [...seen.items].filter((key) => key.startsWith('doi:')).map((key) => key.slice(4));
+    const known = new Set([...knownDois, ...seen.dois, ...watched, ...checked.flatMap(({ items }) => items.map(({ doi }) => doi)).filter(Boolean)]);
+    const radar = await runRadar(radarConfig, { client, now, known, openalexKey });
     failures.push(...radar.failures);
     const top = radar.ranked.slice(0, radarConfig.digestSize);
     digest = { title: digestTitle(week), body: digestBody(week, radar, top), top, dropped: radar.dropped, outcome: 'Would open one digest issue' };
@@ -116,6 +122,7 @@ export async function run({ watchlist, radarConfig, manifests, knownDois, client
     let plan;
     if (!item.doi) plan = intake('none', 'the item has no DOI');
     else if (item.intake === false) plan = intake('none', 'a notice about a source, to be read by a person');
+    else if (item.hold) plan = intake('waiting', item.hold);
     else if (!intakeWorkflow) plan = { ...intake('waiting', 'this repository has no paper-intake workflow yet'), absent: true };
     else if (intakes >= maxIntakes) plan = intake('waiting', `this run had already started its limit of ${maxIntakes}`);
     else plan = intake('started');

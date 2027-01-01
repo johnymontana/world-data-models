@@ -20,14 +20,16 @@ export function decodeEntities(text) {
 }
 
 /**
- * One line of plain text: tags removed, entities decoded, control, zero-width
- * and direction-changing characters removed, white space collapsed, length
- * capped. Not yet safe for Markdown: see `md`.
+ * One line of plain text: tags removed, entities decoded, white space collapsed,
+ * length capped. Characters a reader cannot see (format and tag characters,
+ * direction marks, variation selectors, private use, lone surrogates) are
+ * removed, so a title cannot carry text that only a program would notice. Not
+ * yet safe for Markdown: see `md`.
  */
 export function plain(value, max = 300) {
   const text = decodeEntities(String(value ?? '').replace(/<\/?[a-z][^<>]{0,200}>/gi, ''))
     .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, ' ')
-    .replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '')
+    .replace(/[\p{Cf}\p{Co}\p{Cs}\p{Default_Ignorable_Code_Point}]/gu, '')
     .replace(/\s+/g, ' ')
     .trim();
   const chars = [...text];

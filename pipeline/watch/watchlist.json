@@ -93,19 +93,15 @@
       "usedBy": ["`app/static/basemap/`: land and coastline at 1:110m"],
       "nextStep": "Compare the two 1:110m files with the copies in `app/static/basemap/` and replace them if they changed.",
       "covers": ["https://github.com/nvkelso/natural-earth-vector"],
-      "check": {
-        "type": "version-file",
-        "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/VERSION",
-        "pattern": "^\\s*v?(\\d+\\.\\d+\\.\\d+)([-+][\\w.-]+)?\\s*$"
-      },
+      "check": { "type": "git-tags", "repository": "https://github.com/nvkelso/natural-earth-vector" },
       "baseline": { "version": "5.1.2", "date": "2026-12-31", "url": "https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2" }
     },
     {
-      "id": "natural-earth-download",
+      "id": "natural-earth-land-download",
       "class": "used",
       "title": "Natural Earth 1:110m land (published download)",
       "licence": "Public domain",
-      "usedBy": ["`app/static/basemap/`: land and coastline at 1:110m"],
+      "usedBy": ["`app/static/basemap/ne_110m_land.geojson`"],
       "nextStep": "Compare the published 1:110m land layer with `app/static/basemap/ne_110m_land.geojson`.",
       "check": { "type": "file-etag", "url": "https://naciscdn.org/naturalearth/110m/physical/ne_110m_land.zip" },
       "baseline": {
@@ -113,6 +109,21 @@
         "date": "2021-09-04",
         "url": "https://naciscdn.org/naturalearth/110m/physical/ne_110m_land.zip",
         "value": "3a2fddac35adedc5095e23b9129d3cb3"
+      }
+    },
+    {
+      "id": "natural-earth-coastline-download",
+      "class": "used",
+      "title": "Natural Earth 1:110m coastline (published download)",
+      "licence": "Public domain",
+      "usedBy": ["`app/static/basemap/ne_110m_coastline.geojson`"],
+      "nextStep": "Compare the published 1:110m coastline layer with `app/static/basemap/ne_110m_coastline.geojson`.",
+      "check": { "type": "file-etag", "url": "https://naciscdn.org/naturalearth/110m/physical/ne_110m_coastline.zip" },
+      "baseline": {
+        "version": "file of 2021-09-04",
+        "date": "2021-09-04",
+        "url": "https://naciscdn.org/naturalearth/110m/physical/ne_110m_coastline.zip",
+        "value": "2defae9f229bf50e4f6d26ee8a8cca7d"
       }
     },
     {
@@ -152,7 +163,7 @@
       "licence": "CC-BY-4.0",
       "usedBy": ["`docs/research/01-climate-science-briefing.md`: observed state and carbon budget", "the planned `indicators` pack (`docs/PLAN.md` section 7)"],
       "nextStep": "Import the paper. Its updated indicators sit beside the AR6 assessed values and do not replace them.",
-      "check": { "type": "crossref-series", "query": "Indicators of Global Climate Change annual update", "filter": ["prefix:10.5194"], "titlePattern": "^Indicators of Global Climate Change (20\\d\\d)\\b" },
+      "check": { "type": "crossref-series", "query": "Indicators of Global Climate Change annual update", "filter": ["prefix:10.5194"], "doiPattern": "^10\\.5194/essd-", "titlePattern": "^Indicators of Global Climate Change (20\\d\\d)\\b" },
       "baseline": { "edition": 2025, "date": "2026-06-11", "doi": "10.5194/essd-18-3889-2026" }
     },
     {
@@ -172,7 +183,7 @@
       "licence": "CC-BY-4.0",
       "usedBy": ["`docs/research/01-climate-science-briefing.md`: emissions and sinks", "the planned carbon-budget page"],
       "nextStep": "Import the paper. If it is the published version of a preprint already imported, compare the numbers and update the source.",
-      "check": { "type": "crossref-series", "query": "Global Carbon Budget", "filter": ["prefix:10.5194"], "titlePattern": "^Global Carbon Budget (20\\d\\d)$" },
+      "check": { "type": "crossref-series", "query": "Global Carbon Budget", "filter": ["prefix:10.5194"], "doiPattern": "^10\\.5194/essd-", "titlePattern": "^Global Carbon Budget (20\\d\\d)$" },
       "baseline": { "edition": 2026, "stage": "preprint", "date": "2026-11-10", "doi": "10.5194/essd-2026-895" }
     },
     {
@@ -217,7 +228,7 @@
       "usedBy": ["every assessed value in the app: AR6 stays the reference until the seventh assessment replaces it"],
       "nextStep": "Import the report. A new assessment can replace an assessed value; that is a decision for the owner.",
       "check": { "type": "crossref-prefix", "prefix": "10.59327", "doiPattern": "^10\\.59327/ipcc/", "excludeTitle": "workshop|expert meeting|scoping meeting" },
-      "baseline": { "version": "registrations up to 2026-12-31", "date": "2026-12-31" }
+      "baseline": { "version": "registrations up to 2026-12-31", "date": "2026-12-31", "doi": "10.59327/ipcc/ar7-9789291691715" }
     },
     {
       "id": "ipcc-assessment-volumes",
@@ -229,10 +240,10 @@
       "check": {
         "type": "crossref-series",
         "query": "Climate Change Physical Science Basis Impacts Adaptation Vulnerability Mitigation",
-        "filter": ["prefix:10.1017", "type:monograph"],
+        "filter": ["prefix:10.1017", "type:monograph", "type:edited-book", "type:book"],
         "titlePattern": "^Climate Change (20\\d\\d)\\b.*(Physical Science|Impacts|Mitigation|Synthesis)"
       },
-      "baseline": { "edition": 2022, "date": "2023-06-22", "doi": "10.1017/9781009325844" }
+      "baseline": { "edition": 2022, "volumes": ["impacts", "mitigation"], "date": "2023-07-21", "doi": "10.1017/9781009157926" }
     },
     {
       "id": "ipcc-news",
@@ -247,7 +258,7 @@
         "include": "(approv|accept|adopt|releas|publish|launch|finali[sz]).*(report|assessment|guidelines|summary for policymakers)|(report|assessment|guidelines).*(approved|accepted|adopted|released|published|launched|finali[sz]ed)",
         "exclude": "draft|review|author|scoping|outline|nominat|vacanc|remarks|keynote"
       },
-      "baseline": { "version": "announcements up to 2026-12-31", "date": "2026-12-31", "url": "https://www.ipcc.ch/news/" }
+      "baseline": { "version": "announcements up to 2026-12-31", "date": "2026-12-31", "newest": "2026-12-04", "url": "https://www.ipcc.ch/news/" }
     },
     {
       "id": "copernicus-highlights",
