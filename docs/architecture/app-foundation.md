@@ -16,7 +16,7 @@ its lines to `README.md`. Merge main if they conflict. If a shared module
 lacks something, prefer a wrapper in your own directory and say so in the pull
 request.
 
-`package.json` already holds Observable Plot, uPlot and Vitest. Do not add a
+`package.json` already holds Observable Plot and Vitest. Do not add a
 dependency without saying why in the pull request.
 
 ## Pages
@@ -62,7 +62,7 @@ const run = await fairService().run(
 	{ supersede: 'my-page' }
 );
 bandAt(run, 'warming', 50);                    // Float64Array aligned with run.years
-valueAt(run, 'warming', 2050, 95);             // one number
+valueAt(run, 'warming', 2050, 95);             // one number; 2050.5 is halfway to 2051
 periodSummary(run, 'warming', 2081, 2100)(50); // median of the members' period means
 ```
 
@@ -73,8 +73,10 @@ periodSummary(run, 'warming', 2081, 2100)(50); // median of the members' period 
   value per year). Edit `CO2 FFI` and `CO2 AFOLU`; `CO2` is their sum. Years
   run from 1750 to 2299. The calibration was constrained with the unedited
   history, so an edit before 2022 leaves what it was calibrated for.
-- **Time.** Values are at the *start* of each year in `run.years`. A period
-  mean weights its first and last point by half, as fair-calibrate does.
+- **Time.** Values are at the *start* of each year in `run.years`. `valueAt`
+  interpolates linearly within a year, and gives NaN before the first year start
+  and after the last. A period mean takes whole years and weights its first and
+  last point by half, as fair-calibrate does.
 - **Percentiles** are taken across members, separately for each year and
   output. Medians of parts do not add up to the median of the whole; to show a
   group, ask for the sum (`speciesForcing:A+B`), which is added per member.
@@ -239,9 +241,15 @@ in [data-licences.md](../features/data-licences.md): run
    `models/fair/` is the pattern.
 4. Ensemble statistics are in `src/lib/models/percentiles`.
 
+The whole route, from the issue to the docs, is in
+[Adding a model](../features/adding-a-model.md). CI refuses a crate or a directory
+under `src/lib/models/` without a validation record:
+[validation/README.md](../../validation/README.md).
+
 ## Charts: `src/lib/charts`
 
-`PlumeChart` (median, up to two bands, reference series and assessed ranges)
+`PlumeChart` (median, up to two bands, reference series and assessed ranges; a
+third band is an error)
 and `SeriesChart` (lines, stacked areas, stacked bars). Each has an example at
 the top of its file. Both bring a legend, a text description, a readout under
 the pointer and a data table; reference series, each on its own x, are in all
@@ -251,8 +259,9 @@ values.
 For a chart of another kind, draw a `PlotArea` inside a `ChartFrame`: they bring
 the caption, legend, description, table and resizing (`lib/fair-explorer/RangeChart.svelte`
 is an example).
-For dense daily or hourly series use uPlot in your own directory, with the same
-tokens, a description and a table.
+Dense daily or hourly series go through `PlotArea` too. If one is measured to be
+too slow, bring a canvas library in that page's own pull request, with the
+measurement, the same tokens, a description and a table.
 
 ## Tests
 
@@ -265,6 +274,36 @@ tokens, a description and a table.
   runner lets none through to the source. Assert
   numbers against the model or the pack, not against the page's own code.
 - `e2e/charts.mjs` mounts the shared charts with made-up numbers, without a page.
+
+**When a unit test sets its own time limit.** When it takes more than about half
+a second on an idle machine: in practice, when it runs all 841 members, drives
+several stores, or waits on a real timer. The first test of a file that asks the
+Relate engine something also waits for the engine to start, so a file that loads
+it sets a limit whatever its tests do. Vitest's default of 5 s stays for every
+other test, so that a hang shows soon. Give the limit to the test (`test(name,
+fn, 30_000)`), or to the file if all of it is heavy (`vi.setConfig`, with
+`hookTimeout` too if a `beforeAll` loads a model or an engine: hooks have a
+limit of 10 s). If a test loops over cases that are each slow, make each case a
+test (`test.each`), so that the limit covers one. Time the test idle and at a
+load average of 25 or more, write both figures beside the limit, and choose at
+least three times the loaded one. Start the busy loops in the same session as
+the tests: Linux may share the processor out by session first, and loops in
+sessions of their own then press less at the same load average. A longer limit
+is for a slow machine, never for a wrong answer: do not raise the global limit,
+loosen a comparison or add retries.
+
+**How a browser check waits.** For a state the page shows, never for a length of
+time: `locator.waitFor`, or `page.waitForFunction` on a title, a text or an
+attribute that only the awaited state has. What was already true before the
+action proves nothing. Clicking the link of the page already open is the trap:
+SvelteKit still navigates, but waits for a frame first, and only then takes the
+focus away, with nothing on the page to tell when. Go to another page and wait
+for its title, which changes after the focus is dropped, before pressing a key
+that moves it. There are no retries here either.
+
+The same holds for a unit test that waits: for a state (`vi.waitFor`, which
+gives up after 1 s unless given a `timeout`), and only then a fixed time if it
+must show that nothing more happens.
 
 ## Measured
 

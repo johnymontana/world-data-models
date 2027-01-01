@@ -21,7 +21,8 @@ const { failingCases, validGraph } = await fixtures('knowledge/test/cases.mjs');
 const { articleHtml, DOI, fakeHost, modelClaim } = await fixtures('intake/test/cases.mjs');
 const { anthropicStream, lists, openaiStream, stream } = await fixtures('intake/test/streams.mjs');
 
-vi.setConfig({ testTimeout: 30_000 });
+// The slowest takes 1.5 to 4.2 s at a load average of 17 to 33 on 4 cores, and 7 to 24 s at 27 to 55.
+vi.setConfig({ testTimeout: 90_000, hookTimeout: 90_000 });
 beforeEach(reset);
 
 const shared = validGraph() as Entry[];

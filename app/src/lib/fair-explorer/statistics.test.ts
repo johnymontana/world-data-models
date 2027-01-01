@@ -81,4 +81,4 @@ test('on the real ensemble, crossing years agree with a search written out by ha
 	expect(c!.median).toBe(want);
 	expect(c!.earliest!).toBeLessThan(want);
 	expect(c!.latest!).toBeGreaterThan(want);
-}, 60_000); // The real ensemble: seconds on a busy machine.
+}, 180_000); // The real ensemble: 0.6 s on an idle machine of 4 cores, 14 to 47 s at a load average of 27 to 55.

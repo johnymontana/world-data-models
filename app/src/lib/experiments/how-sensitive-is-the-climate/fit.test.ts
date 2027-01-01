@@ -7,6 +7,9 @@ import { bandAt } from '../../models/fair/read';
 import { loadObservations } from '../../observations/pack';
 import { AEROSOL, annualMeans, decadesTo, DOUBLING, errorOf, judge, readRecord, SENSITIVITY, stops, warmingOf, type ObservedRecord, type Responses } from './fit';
 
+// Opening the record and running the whole ensemble, before the tests, is the slow part: as in models/fair/engine.test.ts.
+vi.setConfig({ hookTimeout: 210_000 });
+
 const AEROSOLS = 'speciesForcing:Aerosol-radiation interactions+Aerosol-cloud interactions' as const;
 
 test('the sliders stop at round numbers', () => {
