@@ -30,7 +30,11 @@ What is written:
     the linear ramp that the calibration multiplies by its solar trend factor.
 
 ``manifest.json``
-    Source, version, licence, attribution and SHA-256 for every file.
+    Source, version, licence, attribution and SHA-256 for every file, and the
+    datasets behind fair-calibrate with their own licences (``upstreams.py``).
+    A file is labelled with the strictest licence among the datasets whose
+    values it contains, which for most files is stricter than the CC BY 4.0
+    that fair-calibrate states.
 
 Usage::
 
@@ -51,6 +55,16 @@ import sys
 import numpy as np
 import pandas as pd
 import xarray as xr
+
+from upstreams import (
+    FORCING,
+    HISTORY,
+    POSTERIOR,
+    SCENARIO,
+    SPECIES_TABLE,
+    UPSTREAMS,
+    provenance,
+)
 
 START_YEAR = 1750
 END_YEAR = 2300  # last timebound kept; emissions run to END_YEAR - 0.5
@@ -107,9 +121,24 @@ ZENODO_ATTRIBUTION = (
     "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. "
     "https://doi.org/10.5281/zenodo.10566813"
 )
+BURNING_ATTRIBUTION = (
+    "Biomass burning before 1997: van Marle et al. (2017), "
+    "https://doi.org/10.5194/gmd-10-3329-2017, data "
+    "https://doi.org/10.22033/ESGF/input4MIPs.1117."
+)
+SOLAR_ATTRIBUTION = (
+    "Solar forcing: Matthes et al. (2017), "
+    "https://doi.org/10.5194/gmd-10-2247-2017, data "
+    "https://doi.org/10.22033/ESGF/input4MIPs.1122, as used in IPCC AR6. Volcanic "
+    "forcing: Forster et al. (2023), https://doi.org/10.5194/essd-15-2295-2023."
+)
 CC_BY = {
     "spdx": "CC-BY-4.0",
     "url": "https://creativecommons.org/licenses/by/4.0/",
+}
+CC_BY_SA = {
+    "spdx": "CC-BY-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/",
 }
 APACHE = {
     "spdx": "Apache-2.0",
@@ -228,6 +257,7 @@ def main() -> int:
             "upstream_sha256": sha256(sources / name),
         },
         licence=CC_BY,
+        **provenance(POSTERIOR, "posterior"),
         attribution=ZENODO_ATTRIBUTION,
         modified=False,
     )
@@ -272,14 +302,15 @@ def main() -> int:
             },
         ],
         licence={
-            "spdx": "Apache-2.0 AND CC-BY-4.0",
-            "note": "Table structure and defaults: FaIR, Apache-2.0. Calibrated "
-            "values: fair-calibrate v1.4.1, CC BY 4.0.",
+            "spdx": "Apache-2.0 AND CC-BY-SA-4.0",
+            "url": CC_BY_SA["url"],
         },
+        **provenance(SPECIES_TABLE, "species"),
         attribution=(
             "FaIR default species configuration: Smith, C. et al., FaIR "
             "(https://github.com/OMS-NetZero/FAIR), Apache-2.0. Calibrated values: "
             + ZENODO_ATTRIBUTION
+            + " " + BURNING_ATTRIBUTION
         ),
         modified=True,
     )
@@ -313,8 +344,10 @@ def main() -> int:
         ZENODO_ATTRIBUTION
         + " Historical emissions there are compiled from the Global Carbon "
         "Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs "
-        "of the RCMIP protocol (Nicholls et al. 2020, "
-        "https://doi.org/10.5194/gmd-13-5175-2020), harmonised to 2022."
+        "of the RCMIP protocol v5.1.0 (Nicholls et al. 2020, "
+        "https://doi.org/10.5194/gmd-13-5175-2020, data "
+        "https://doi.org/10.5281/zenodo.4589756), harmonised to 2022. "
+        + BURNING_ATTRIBUTION
     )
     name = "emissions_historical.csv"
     write_series(pack / name, "year", timepoints[:split], emitted_names, values[:split, 0])
@@ -329,7 +362,8 @@ def main() -> int:
             "file; extracted without changing any value."
         ),
         source=emissions_source,
-        licence=CC_BY,
+        licence=CC_BY_SA,
+        **provenance(HISTORY, "emissions"),
         attribution=emissions_attribution,
         modified=True,
         modification="Subset: one scenario's history, species with emissions only.",
@@ -347,7 +381,8 @@ def main() -> int:
             ),
             scenario=scenario,
             source=emissions_source,
-            licence=CC_BY,
+            licence=CC_BY_SA,
+            **provenance(SCENARIO, "emissions"),
             attribution=emissions_attribution,
             modified=True,
             modification=(
@@ -402,8 +437,9 @@ def main() -> int:
                 ),
             },
         },
-        licence=CC_BY,
-        attribution=ZENODO_ATTRIBUTION,
+        licence=CC_BY_SA,
+        **provenance(FORCING, "forcing"),
+        attribution=ZENODO_ATTRIBUTION + " " + SOLAR_ATTRIBUTION,
         modified=True,
         modification=(
             "Two series joined on one time axis, trimmed to "
@@ -432,6 +468,7 @@ def main() -> int:
             "timestep_years": 1,
         },
         "built_by": "validation/fair/build_pack.py",
+        "upstreams": UPSTREAMS,
         "files": files,
     }
     (pack / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")

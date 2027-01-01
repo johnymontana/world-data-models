@@ -10,7 +10,7 @@ and the eight SSP emissions scenarios it is meant to be run with. 2.8 MB.
 | `emissions_historical.csv` | Annual emissions of 51 species, 1750–2021 (shared by all scenarios) |
 | `emissions_<scenario>.csv` | Annual emissions 2022–2299 for ssp119, ssp126, ssp245, ssp370, ssp434, ssp460, ssp534-over, ssp585 |
 | `forcing_solar_volcanic.csv` | Solar and volcanic effective radiative forcing, 1750–2300 |
-| `manifest.json` | For every file: source URL, version and DOI, licence, attribution, SHA-256 |
+| `manifest.json` | For every file: source URL, version and DOI, licence, the datasets behind it, attribution, SHA-256 |
 
 Emissions are on mid-year timepoints (1750.5 is the year 1750) in FaIR's
 units: Gt CO2/yr for CO2, Mt/yr for CH4, N2O (as N2O) and the short-lived
@@ -32,21 +32,45 @@ forcers, kt/yr for the halogenated gases. Forcing is on year boundaries.
 
 ## Licence and attribution
 
-Everything here is redistributable. The data are from
+| File | Licence |
+| --- | --- |
+| `emissions_historical.csv`, `emissions_<scenario>.csv`, `forcing_solar_volcanic.csv` | CC BY-SA 4.0 (share-alike) |
+| `species_configs_properties.csv` | Structure and defaults Apache-2.0; calibrated values CC BY-SA 4.0 |
+| `calibrated_constrained_parameters.csv` | CC BY 4.0 |
+
+The direct source of all the data is
 
 > Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo.
 > <https://doi.org/10.5281/zenodo.10566813>
 
-under the Creative Commons Attribution 4.0 International licence (CC BY 4.0),
-described in Smith et al. (2024), <https://doi.org/10.5194/gmd-17-8569-2024>.
-The structure and default values of `species_configs_properties.csv` come
-from the FaIR Python package (<https://github.com/OMS-NetZero/FAIR>,
-Apache-2.0). The emissions are the CMIP6 SSP scenarios of the RCMIP protocol
-(Nicholls et al. 2020, <https://doi.org/10.5194/gmd-13-5175-2020>) and
-historical inventories (Global Carbon Project, PRIMAP-hist, GFED, CEDS) as
-compiled and harmonised by fair-calibrate. `manifest.json` has the details
-per file. If you use the pack, cite the Zenodo record and Smith et al.
-(2024).
+which states CC BY 4.0. That record contains values adapted from three datasets
+that state CC BY-SA 4.0, so the files that hold those values are labelled here
+with the stricter licence. Which licence finally applies has not been
+settled with the authors.
+
+| Dataset under CC BY-SA 4.0 | What it supplies |
+| --- | --- |
+| RCMIP protocol v5.1.0, <https://doi.org/10.5281/zenodo.4589756> | The eight scenarios, and the split of historical HFC and PFC totals into 20 species |
+| Biomass burning emissions for CMIP6 v1.2, <https://doi.org/10.22033/ESGF/input4MIPs.1117> | Burning emissions before 1997, and with them nine 1750 baselines in the species table |
+| SOLARIS-HEPPA solar forcing for CMIP6 v3.2, <https://doi.org/10.22033/ESGF/input4MIPs.1122> | Solar forcing, by way of IPCC AR6 |
+
+**Unresolved.** No named licence was found for five inputs: GFED4.1s and the
+Global Carbon Budget 2023 (both ask to be cited), the PMIP4 solar
+reconstruction, and two stratospheric aerosol records behind the volcanic
+series. None was found to forbid redistribution. The files that contain them
+have `"licence_status": "unresolved"` in the manifest.
+
+`manifest.json` lists every dataset under `upstreams`, with its version, DOI,
+licence wording and the date it was read, and says for each file what was taken
+from where. The other datasets (PRIMAP-hist v2.5, CEDS, IGCC 2022 and the rest)
+state CC BY 4.0. The structure and default values of
+`species_configs_properties.csv` come from the FaIR Python package
+(<https://github.com/OMS-NetZero/FAIR>).
+
+If you use the pack, cite the Zenodo record, Smith et al. (2024),
+<https://doi.org/10.5194/gmd-17-8569-2024>, and for the scenarios Nicholls et
+al. (2020), <https://doi.org/10.5194/gmd-13-5175-2020>. If you share an adapted
+version of a share-alike file, share it under CC BY-SA 4.0.
 
 The pack is rebuilt byte for byte by `validation/fair/fetch_sources.py` and
 `validation/fair/build_pack.py`; see `validation/fair/README.md`.
