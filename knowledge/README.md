@@ -61,7 +61,10 @@ numbers were checked and what is missing is in
      "basis": "single-study",
      "quantity": {
        "value": 1.81,
-       "ranges": [{ "low": 1.28, "high": 2.33, "meaning": "very likely range" }],
+       "ranges": [
+         { "low": 1.49, "high": 2.12, "meaning": "likely range" },
+         { "low": 1.28, "high": 2.33, "meaning": "very likely range" }
+       ],
        "unit": "K",
        "conditions": "at the time CO2 doubles, rising 1% a year"
      },
@@ -71,9 +74,8 @@ numbers were checked and what is missing is in
      "supported_by": [
        {
          "source": "boardman-2026-emergent-constraints",
-         "locator": { "section": "Abstract" },
-         "evidence_basis": "abstract",
-         "quote": "We estimate a TCR of 1.81 K with a very likely range of 1.28 to 2.33 K"
+         "locator": { "section": "Results", "table": "Table 2", "page": "834" },
+         "evidence_basis": "full-text"
        }
      ],
      "about": ["transient-climate-response"],
