@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "type": "Scenario",
+  "id": "cmip7-vl",
+  "code": "VL",
+  "name": "Very Low",
+  "design": "Warming as low as is plausible: peak warming as close to 1.5 °C as is plausible, and 1.5 °C by the end of the century.",
+  "in_set": "cmip7-scenariomip",
+  "described_in": [
+    "cmip7-scenariomip-design"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "cmip7-warming-span-2100",
+  "statement": "The CMIP7 scenarios are expected to span about 1.5 to almost 3.5 °C of warming in 2100.",
+  "basis": "model-result",
+  "quantity": {
+    "ranges": [
+      {
+        "low": 1.5,
+        "high": 3.5,
+        "meaning": "expected span of the set, not an uncertainty range"
+      }
+    ],
+    "unit": "°C",
+    "baseline": "1850-1900",
+    "period": "2100"
+  },
+  "status": "current",
+  "as_of": "2026-04",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "cmip7-scenariomip-design",
+      "locator": {
+        "section": "Section 2.3"
+      },
+      "evidence_basis": "full-text",
+      "quote": "the temperature results from the scenarios range from around 1.5 to almost 3.5 °C increase in 2100 over the 1850–1900 level"
+    }
+  ],
+  "about": [
+    "cmip7-scenariomip",
+    "gmst"
+  ]
+}

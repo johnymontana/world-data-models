@@ -1,2 +1,2 @@
-{"key":"ssp-rcp","name":"SSP-RCP framework (CMIP6 / AR6)","summary":"Five socioeconomic storylines combined with 2100 forcing levels.","as_of":"2021"}
-{"key":"cmip7-scenariomip","name":"CMIP7 ScenarioMIP marker scenarios","summary":"Seven marker scenarios chosen from about 90 candidates. The set spans about 1.5 to nearly 3.5 °C in 2100; most runs are driven by CO2 emissions; runs extend to at least 2150.","as_of":"2026-04"}
+{"key":"cmip7-scenariomip","name":"CMIP7 ScenarioMIP marker scenarios","summary":"Seven scenarios named after their emission trends, most of them driven by emissions. Models are asked to run them to at least 2150.","as_of":"2026-04"}
+{"key":"ssp-rcp","name":"SSP-RCP framework (CMIP6 / AR6)","summary":"Scenarios named SSPx-y: a Shared Socio-economic Pathway and the approximate radiative forcing it reaches in 2100, in W m-2.","as_of":"2021"}

@@ -1,4 +1,4 @@
-{"key":"emissions","name":"Greenhouse gas and aerosol emissions"}
 {"key":"concentrations","name":"Atmospheric concentrations"}
-{"key":"erf","name":"Effective radiative forcing","unit":"W m-2"}
-{"key":"gmst","name":"Global mean surface temperature","unit":"degC"}
+{"key":"emissions","name":"Greenhouse gas and aerosol emissions"}
+{"key":"erf","name":"Effective radiative forcing","aliases":["ERF"],"unit":"W m-2"}
+{"key":"gmst","name":"Global mean surface temperature","aliases":["GMST","global warming"],"unit":"degC"}

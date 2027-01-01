@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "fair-calibration-data-1-4-1",
+  "kind": "dataset",
+  "title": "FaIR calibration data",
+  "authors": [
+    "Chris Smith"
+  ],
+  "year": 2024,
+  "container": "Zenodo",
+  "doi": "10.5281/zenodo.10566813",
+  "version": "1.4.1",
+  "peer_reviewed": "unknown",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "open_access": "open",
+  "as_of": "2027-01-01"
+}

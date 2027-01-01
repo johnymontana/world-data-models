@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "type": "Scenario",
+  "id": "cmip7-ml",
+  "code": "ML",
+  "name": "Medium-to-Low",
+  "design": "Mitigation increases after a delay; net-zero CO2 by the end of the century and net negative after it.",
+  "in_set": "cmip7-scenariomip",
+  "described_in": [
+    "cmip7-scenariomip-design"
+  ]
+}
