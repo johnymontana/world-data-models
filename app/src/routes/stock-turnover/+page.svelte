@@ -82,6 +82,7 @@
 		const gt = (mt: readonly number[]) => mt.map((v) => v / 1000);
 		const late = result.emissions.map((e, i) => e - result.fromToday[i]!);
 		const at = (year: number) => result.emissions[year - BASE_YEAR]! / 1000;
+		const avoided = cumulative(gt(unchanged.emissions)).at(-1)! - cumulative(gt(result.emissions)).at(-1)!;
 		return {
 			years,
 			groups: vintageGroups(result),
@@ -93,7 +94,9 @@
 			// Rounding can leave a difference just below zero.
 			fromLater: cumulative(gt(late.map((v) => Math.max(0, v)))),
 			committed: result.committed / 1000,
-			avoided: cumulative(gt(unchanged.emissions)).at(-1)! - cumulative(gt(result.emissions)).at(-1)!,
+			avoided,
+			/** More is emitted with the change than without, by an amount that shows. */
+			adds: avoided <= -0.05,
 			half: staysBelow(years, fossilStock, 0.5),
 			tenth: staysBelow(years, fossilStock, 0.1),
 			today: at(BASE_YEAR),
@@ -263,7 +266,7 @@
 					{#if view.half === null}Fossil units remain more than half of the stock until {LAST_YEAR}.{:else}Fossil units are down to half of the stock in
 						<strong data-testid="half">{view.half}</strong>{view.tenth === null ? '.' : ` and to a tenth in ${view.tenth}.`}{/if}
 					{#if becomesClean || retiresEarly}
-						Up to {LAST_YEAR} the change avoids <span data-testid="avoided">{one(view.avoided)}</span> GtCO₂.
+						Up to {LAST_YEAR} the change {view.adds ? 'adds' : 'avoids'} <span data-testid="avoided">{one(Math.abs(view.avoided))}</span> GtCO₂.
 					{/if}
 				</p>
 				{#if view.surplus}
@@ -322,8 +325,12 @@
 				{#if retiresEarly}
 					<p>
 						With early retirement at {retireAt}, today’s stock emits <span data-testid="committed-early">{one(view.fromToday.at(-1)!)}</span> GtCO₂ up to {LAST_YEAR}. A
-						retired unit is replaced by what is sold in that year. While sales are still fossil, retiring early only swaps one fossil unit for another: units here
-						emit the same whatever their age.
+						retired unit is replaced by what is sold in that year. While sales are still fossil, that only swaps one fossil unit for another, and units here emit
+						the same whatever their age. So it saves nothing, as long as no more units are in use than wanted.
+					</p>
+					<p data-testid="early-surplus">
+						A fast fall in the number wanted is different, because it leaves surplus units. Retiring early takes some of them away, which avoids emissions. It also leaves
+						a younger stock that wears out more slowly, so more can be in surplus later, which adds emissions. Either effect can be the larger one.
 					</p>
 				{/if}
 			</section>
@@ -332,7 +339,7 @@
 				<h2 id="warming">What it does to warming</h2>
 				<p>
 					The FaIR climate model runs twice in this tab for every member of its ensemble: a scenario as it is, and the same scenario with the
-					change in yearly emissions above taken from its fossil CO₂. What is shown is the difference.
+					change in yearly emissions above applied to its fossil CO₂. What is shown is the difference.
 				</p>
 				<div class="controls">
 					<label class="field">

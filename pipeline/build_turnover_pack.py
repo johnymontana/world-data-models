@@ -157,7 +157,9 @@ def source(name: str, **extra) -> dict:
 HELD = "Held, M., Rosat, N., Georges, G., Pengg, H., Boulouchos, K. (2021): Lifespans of passenger cars in Europe: empirical modelling of fleet turnover dynamics. European Transport Research Review 13, 9, https://doi.org/10.1186/s12544-020-00464-0"
 YAN = "Yan, L., et al. (2024): Modeling fuel-, vehicle-type-, and age-specific CO2 emissions from global on-road vehicles in 1970-2020. Earth System Science Data 16, 4497-4509, https://doi.org/10.5194/essd-16-4497-2024"
 CUI = "Cui, R. Y., et al. (2019): Quantifying operational lifetimes for coal power plants under the Paris goals. Nature Communications 10, 4759, https://doi.org/10.1038/s41467-019-12618-3"
-PUDL = "Catalyst Cooperative (2026): The Public Utility Data Liberation (PUDL) Project, version 2026.12.0, https://doi.org/10.5281/zenodo.3404014, from U.S. Energy Information Administration, Form EIA-860M"
+# The DOI of the data release used. The PUDL software has another one, and another licence (MIT).
+PUDL_DOI = "10.5281/zenodo.25027267"
+PUDL = f"Catalyst Cooperative (2026): The Public Utility Data Liberation (PUDL) Project, version 2026.12.0, https://doi.org/{PUDL_DOI}, from U.S. Energy Information Administration, Form EIA-860M"
 
 
 def main() -> None:
@@ -226,7 +228,7 @@ def main() -> None:
                     "held-2021": source("held.pdf", title="Held et al. (2021)", doi="10.1186/s12544-020-00464-0", where="section 3.1 and Table 1", licence=CC_BY, attribution=HELD),
                     "yan-2024": source("yan.pdf", title="Yan et al. (2024)", doi="10.5194/essd-16-4497-2024", where="sections 3.1 and 3.2", licence=CC_BY, attribution=YAN),
                     "cui-2019": source("cui-source-data.xlsx", title="Cui et al. (2019)", doi="10.1038/s41467-019-12618-3", where="section 'Lifetime limits for coal power plants', and the source data of Figures 2a and S2", paper_sha256=SOURCES["cui.pdf"][1], licence=CC_BY, attribution=CUI),
-                    "pudl-eia860m": source("eia860m.parquet", title="PUDL, from Form EIA-860M", doi="10.5281/zenodo.3404014", version="v2026.12.0", where="coal-retirements.csv in this pack", licence=CC_BY, attribution=PUDL),
+                    "pudl-eia860m": source("eia860m.parquet", title="PUDL, from Form EIA-860M", doi=PUDL_DOI, version="v2026.12.0", where="coal-retirements.csv in this pack", licence=CC_BY, attribution=PUDL),
                 },
                 "licence": CC_BY,
                 "attribution": f"{HELD}; {YAN}; {CUI}; {PUDL}",
@@ -249,7 +251,7 @@ def main() -> None:
             {
                 "title": "Coal units retired in the United States, 2002-2025",
                 "description": "Month a generating unit opened, month it retired, and its nameplate capacity in MW. Each unit's latest record with status 'retired' and a coal technology.",
-                "source": source("eia860m.parquet", doi="10.5281/zenodo.3404014", version="v2026.12.0"),
+                "source": source("eia860m.parquet", doi=PUDL_DOI, version="v2026.12.0"),
                 "sources": {
                     "eia": {
                         "title": "Form EIA-860M, the survey behind the table",

@@ -150,6 +150,23 @@ describe('the stock', () => {
 		for (const e of r.emissions) expect(relative(e, 2000)).toBeLessThan(1e-12);
 	});
 
+	test('with fossil sales, retiring early changes emissions only where one of the stocks is in surplus, and then either way', () => {
+		const coal: Equipment = { meanLifetime: 46, spread: 10.4, stock: 2050, intensity: 4.99, growth: 0 };
+		const avoided = (growth: number, retireAt: number) => {
+			const plain = simulate({ ...coal, growth });
+			const early = simulate({ ...coal, growth }, { clean: null, retireAt });
+			plain.years.forEach((_, i) => {
+				if (!plain.surplus[i] && !early.surplus[i]) expect(relative(early.emissions[i]!, plain.emissions[i]!)).toBeLessThan(1e-11);
+			});
+			return (cumulative(plain.emissions).at(-1)! - cumulative(early.emissions).at(-1)!) / 1000;
+		};
+		expect(Math.abs(avoided(0, 30))).toBeLessThan(1e-9);
+		expect(Math.abs(avoided(2, 30))).toBeLessThan(1e-9);
+		// A younger stock outlasts a falling demand; taking surplus units away saves their emissions.
+		expect(avoided(-3, 30)).toBeLessThan(-30);
+		expect(avoided(-10, 1)).toBeGreaterThan(150);
+	});
+
 	test('a fast decline in demand leaves surplus stock, which is marked', () => {
 		const r = simulate({ ...cars, spread: 0, growth: -10 });
 		// 1/20 retires in the first year, and a tenth is no longer wanted.
@@ -174,6 +191,17 @@ describe('the pieces', () => {
 		const groups = vintageGroups(r);
 		expect(groups.map((g) => g.label)).toEqual(['Sold up to 2006', 'Sold 2007–2016', 'Sold 2017–2026', 'Sold 2027–2036', 'Sold 2037–2046', 'Sold 2047–2056', 'Sold 2057–2100']);
 		r.years.forEach((_, i) => expect(groups.reduce((t, g) => t + g.values[i]!, 0)).toBeCloseTo(r.demand[i]!, 8));
+	});
+
+	test('groups of vintages, worked by hand for a fixed lifetime of 20 years: 50 sold each year', () => {
+		const groups = vintageGroups(simulate({ ...cars, spread: 0 }));
+		const at = (year: number) => groups.map((g) => g.values[year - BASE_YEAR]);
+		const close = (values: number[]) => values.map((v) => expect.closeTo(v, 8));
+		// In use are the units sold in the last 20 years, this one included.
+		expect(at(2026)).toEqual(close([0, 500, 500, 0, 0, 0, 0]));
+		expect(at(2030)).toEqual(close([0, 300, 500, 200, 0, 0, 0]));
+		expect(at(2049)).toEqual(close([0, 0, 0, 350, 500, 150, 0]));
+		expect(at(2100)).toEqual(close([0, 0, 0, 0, 0, 0, 1000]));
 	});
 
 	test('spans and thresholds', () => {

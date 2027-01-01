@@ -38,6 +38,9 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const scale = mean / moments(low).mean;
 		return (a) => Math.exp(-((a / scale) ** low));
 	}
+	/** The last year of sale in each colour of the first chart; the first also holds everything older. */
+	const GROUP_ENDS = [2006, 2016, 2026, 2036, 2046, 2056, 2100];
+	const GROUP_LABELS = ['Sold up to 2006', 'Sold 2007–2016', 'Sold 2017–2026', 'Sold 2027–2036', 'Sold 2037–2046', 'Sold 2047–2056', 'Sold 2057–2100'];
 	function model({ mean, sd, stock, intensity, growth = 0, share = () => 0, retireAt = Infinity }) {
 		const phi = survival(mean, sd);
 		const BACK = 400;
@@ -53,11 +56,14 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const rows = [];
 		for (let t = 2026; t <= 2100; t += 1) {
 			let [fossil, clean, today] = [0, 0, 0];
+			const groups = GROUP_ENDS.map(() => 0);
+			const group = (v) => GROUP_ENDS.findIndex((end) => v <= end);
 			for (const v of sold.keys()) {
 				if (v === t && t > 2026) continue;
 				const [f, c] = inUse(t, v);
 				fossil += f;
 				clean += c;
+				groups[group(v)] += f + c;
 				if (v <= 2026) today += f;
 			}
 			const wanted = stock * (1 + growth / 100) ** (t - 2026);
@@ -67,8 +73,9 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 				sold.set(t, [n, share(t)]);
 				fossil += n * (1 - share(t));
 				clean += n * share(t);
+				groups[group(t)] += n;
 			}
-			rows.push({ t, fossil, clean, surplus, share: t > 2026 ? share(t) : 0, e: (fossil * intensity) / 1000, today: (today * intensity) / 1000 });
+			rows.push({ t, groups, fossil, clean, surplus, share: t > 2026 ? share(t) : 0, e: (fossil * intensity) / 1000, today: (today * intensity) / 1000 });
 		}
 		let committed = 0;
 		for (let j = 1; j < BACK; j += 1) for (let a = j; a < BACK + j; a += 1) committed += ((stock / life) * phi(a) * intensity) / 1000;
@@ -106,12 +113,14 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		near(await shown('committed'), committed, 1, 'committed');
 		const [vintages, shares, yearly, total] = [await table(0), await table(1), await table(2), await table(3)];
 		for (const t of [vintages, shares, yearly, total]) expect(t.length === 75, `${t.length} rows`);
+		const heads = await page.getByRole('figure').nth(0).locator('thead th').allTextContents();
+		GROUP_LABELS.forEach((label, g) => expect(heads[g + 1]?.includes(label), `column ${g + 1} is "${heads[g + 1]}", not "${label}"`));
 		let [today, later] = [0, 0];
 		rows.forEach((r, i) => {
 			const all = r.fossil + r.clean;
 			expect(vintages[i][0] === r.t, `row ${i} is ${vintages[i][0]}`);
-			const grouped = vintages[i].slice(1).reduce((a, b) => a + b, 0);
-			expect(Math.abs(grouped - all) <= 3.6, `${r.t}: groups add up to ${grouped}, not ${all}`);
+			expect(vintages[i].length === 1 + GROUP_ENDS.length, `${vintages[i].length - 1} groups in ${r.t}`);
+			r.groups.forEach((n, g) => near(vintages[i][g + 1], n, 0, `${r.t} in use, ${GROUP_LABELS[g]}`));
 			near(shares[i][1], 100 * r.share, 1, `${r.t} share of sales`);
 			near(shares[i][2], (100 * r.clean) / all, 1, `${r.t} share of stock`);
 			near(yearly[i][1], r.e, 2, `${r.t} emissions`);
@@ -286,6 +295,31 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const spans = [...text.matchAll(/(20\d\d|2100)(?:–(2\d\d\d))?/g)].flatMap(([, a, b]) => Array.from({ length: Number(b ?? a) - Number(a) + 1 }, (_, i) => Number(a) + i));
 		expect(spans.join() === marked.join(), `marked ${spans}, expected ${marked}`);
 		return text.trim().slice(0, 40);
+	});
+
+	await check('turnover-adds', 'retiring early with fossil sales and falling demand is called what it is, added or avoided emissions', async () => {
+		await page.getByLabel('Cars', { exact: true }).check();
+		await page.getByLabel('Coal power plants', { exact: true }).check();
+		await page.getByTestId('retires-early').check();
+		const total = (rows) => rows.slice(1).reduce((a, r) => a + r.e, 0);
+		const said = [];
+		for (const [growth, retireAt, word] of [
+			[-3, 30, 'adds'],
+			[-10, 1, 'avoids'],
+			[0, 30, 'avoids']
+		]) {
+			await slide('growth', growth);
+			await slide('retire-at', retireAt);
+			const less = total(model({ ...coal, growth }).rows) - total(model({ ...coal, growth, retireAt }).rows);
+			expect(growth === 0 ? Math.abs(less) < 1e-6 : word === 'adds' ? less < -1 : less > 1, `the separate calculation avoids ${less}`);
+			near(await shown('avoided'), Math.abs(less), 1, `growth ${growth}, retiring at ${retireAt}`);
+			const text = (await page.getByTestId('summary').textContent()).replace(/\s+/g, ' ');
+			expect(text.includes(`the change ${word} ${Math.abs(less).toFixed(1)} GtCO₂`), text);
+			said.push(`${word} ${Math.abs(less).toFixed(1)}`);
+		}
+		const main = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+		expect(/saves nothing, as long as no more units are in use than wanted/.test(main) && /Either effect can be the larger one/.test(main), 'the page does not say when early retirement matters');
+		return said.join(', ');
 	});
 
 	await check('turnover-numbers', 'a missing or impossible number is refused with a message, and nothing is calculated', async () => {

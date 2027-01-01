@@ -29,6 +29,21 @@ test('every default names a source with a licence', () => {
 	}
 });
 
+test('the coal units are cited by the DOI of the PUDL data release, not of its software, which has another licence', () => {
+	// DataCite: 10.5281/zenodo.25027267 is a dataset, version v2026.12.0, CC-BY-4.0.
+	const doi = '10.5281/zenodo.25027267';
+	const { files } = JSON.parse(text('manifest.json'));
+	const entry = (path: string) => files.find((f: { path: string }) => f.path === path);
+	const table = entry('coal-retirements.csv');
+	const inCases = entry('cases.json').sources['pudl-eia860m'];
+	expect([table.source.doi, inCases.doi]).toEqual([doi, doi]);
+	for (const { url, version } of [table.source, inCases]) {
+		expect(version).toBe('v2026.12.0');
+		expect(url).toContain(`/${version}/`);
+	}
+	for (const { attribution } of [table, inCases, entry('cases.json')]) expect(attribution).toContain(`https://doi.org/${doi},`);
+});
+
 test('car lifetimes are the averages of the table of 31 countries', () => {
 	const fits = rows('car-lifetimes.csv').map(([, mean, shape]) => [Number(mean), Number(shape)] as const);
 	expect(fits).toHaveLength(31);

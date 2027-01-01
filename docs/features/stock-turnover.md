@@ -33,7 +33,13 @@ smooth curve it is in use for about half a year more than the mean lifetime.
 
 **Early retirement** is an addition to the equations: from 2027 on, φ is zero for
 fossil units of the chosen age or older. Clean units are left alone. Replacements
-are as clean as that year's sales, so retiring early while sales are fossil saves nothing.
+are as clean as that year's sales, so while sales are fossil, retiring early changes
+no emissions, as long as neither stock, with or without the change, is in surplus.
+If demand falls fast it can go either way. Retiring surplus units avoids emissions.
+A younger stock wears out more slowly, so it can be in surplus later, which adds them.
+With fossil sales up to 2100, retiring coal plants at 30 while demand falls 3 % a year
+adds 34.7 GtCO₂; retiring them at 1 while it falls 10 % a year avoids 152.6. The page then
+says that the change adds, or avoids, that much.
 
 **Surplus.** If demand falls faster than units retire, nothing is sold and the stock
 is above demand. The page names those years.
