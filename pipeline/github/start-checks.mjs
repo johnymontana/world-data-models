@@ -42,10 +42,13 @@ export function checkBranch(branch) {
   return branch;
 }
 
-/** A workflow path filter as a regular expression. Only `*` and `**` are known; anything else special is refused. */
+// A workflow path filter as a regular expression. Only `*` and `**` are known;
+// anything else special is refused. As in GitHub, a `**` between slashes or at
+// the start also stands for no directory: `docs/**/*.md` matches `docs/README.md`.
 export function pathPattern(filter) {
   if (/[?+[\]!\\]/.test(filter)) throw new Error(`Path filter not supported: ${filter}`);
-  const source = filter.replace(/\*\*|\*|[.^${}()|]/g, (found) => (found === '**' ? '.*' : found === '*' ? '[^/]*' : `\\${found}`));
+  const wildcards = { '**/': '(?:.*/)?', '**': '.*', '*': '[^/]*' };
+  const source = filter.replace(/(?<![^/])\*\*\/|\*\*|\*|[.^${}()|]/g, (found) => wildcards[found] ?? `\\${found}`);
   return new RegExp(`^${source}$`, 's');
 }
 

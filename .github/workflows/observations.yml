@@ -56,6 +56,9 @@ jobs:
         run: python3 pipeline/observations/mirror.py --check
       - name: Show the result
         run: cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+      # The self-test job read the old pack. This workflow is not started again for the pull request.
+      - name: Test the refreshed pack
+        run: python3 -m unittest discover -s pipeline/observations
       - name: Open or update the pull request
         id: propose
         if: steps.mirror.outputs.changed == 'true'

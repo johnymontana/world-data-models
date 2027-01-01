@@ -42,9 +42,11 @@ opened by a person is tested as merged into main. Automated branches are made
 from the tip of main, so when they are pushed the two are the same. If main
 moves on, the run says nothing about the newer main.
 
-**Left out on purpose.** The self-test in `observations.yml` is not started
-again. The `refresh` job runs only after it, on the same code, and starting that
-workflow by hand would refresh a second time.
+**Left out on purpose.** `observations.yml` is not started again, because
+starting it by hand would refresh a second time. Its self-test job runs before
+the refresh, so it has seen the same code but the old pack. The `refresh` job
+therefore runs the same two commands on the new pack before it pushes. If one
+fails, nothing is pushed and the run fails.
 
 ## Calling the script from a workflow
 
