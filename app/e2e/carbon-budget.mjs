@@ -135,6 +135,8 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		expect((await page.getByRole('img').count()) === 4, `${await page.getByRole('img').count()} charts`);
 		const figure = page.getByRole('figure').nth(1);
 		await figure.locator('summary').click();
+		// The table is built only once it is opened.
+		await figure.getByRole('table').waitFor();
 		const cells = await figure.getByRole('row').last().getByRole('cell').allTextContents();
 		equal(number(cells[0]), await shown(page, 'path-total'), 0, 'last row');
 	});
