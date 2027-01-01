@@ -1,6 +1,6 @@
 # Build plan: an in-browser climate modelling lab
 
-Status: proposal, 2026-12-31. Nothing is built yet. This plan rests on five
+Status, 2027-01-01: Phase 0 is merged and Phase 1 is being built. This plan rests on five
 research reports in [research/](research/) and on a companion list of
 [feature proposals for spatially-relate](spatially-relate-feature-proposals.md).
 

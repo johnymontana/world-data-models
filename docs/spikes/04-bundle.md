@@ -72,7 +72,7 @@ Tiny graphs, in the browser, cold start in a fresh profile:
 | --- | --- | --- |
 | `knowledge` (48 elements), bytes | 40,960 | 4,908 |
 | `knowledge`, gzip -9 | 2,946 | 1,701 |
-| `knowledge`, from fetch to queryable | 39–120 ms | 266–411 ms |
+| `knowledge`, from fetch to queryable | 38–120 ms | 266–411 ms |
 | `atlas` (130 elements), bytes | 53,248 | 13,753 |
 | `atlas`, gzip -9 | 3,738 | 2,383 |
 | `atlas`, from fetch to queryable | 6–8 ms (second store in the worker) | 22–56 ms (second store in the worker) |
@@ -170,12 +170,19 @@ five runs:
 | Elements | 72 nodes, 207 relationships | 72 nodes, 58 relationships |
 | Geometry | 21,590 vertices, 349 kB of WKT | corner points only |
 | Bytes | 430,080 | 53,248 |
-| gzip -9 | 112,738 | 3,738 |
+| gzip -9, command line | 112,738 | 3,738 |
 | `openBundle`, first open | 44–99 ms | |
 | First query after it | 39–66 ms | |
 | Open plus a lookup, engine warm (median of 20) | 3.5–13.7 ms | |
 | Engine memory, before and after opening | 18.13 → 20.38 MiB | |
-| Point in region, per point | 0.4–0.7 ms | |
+| Point in region, 5,000 random points after the 12 below, average per point | 0.4–0.7 ms | |
+| Point in region, first 12 named points, average per point | 8.3 ms (one run) | |
+
+The two point-in-region rows are `randomPointMs` and `pointInRegionMsPerProbe`
+in the results file. The second covers the first calls of the test, so it
+includes planning the query and reading the outlines. That file holds one run,
+and its `gzip9` (111,464) is smaller than the figure above because Node's zlib
+made it, not the `gzip` command.
 
 For scale, the source GeoJSON is 695,765 bytes, 126,161 with gzip -9, so the
 bundle costs less on the wire than the file it was made from.
