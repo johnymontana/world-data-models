@@ -9,8 +9,10 @@
 // read. Importing that work again replaces them.
 
 import {
+	formatEntry,
 	LIBRARY_STORE,
 	linksOf,
+	MAX_ENTRY_BYTES,
 	parseEntry,
 	provenanceProblems,
 	shownStatus,
@@ -306,11 +308,21 @@ export class Library {
 		const today = this.host.today?.() ?? new Date().toISOString().slice(0, 10);
 		const broken = validateEntries(entries.map((entry) => ({ entry })), { reference: reference.entries, retired: reference.retired, today, local: { source: source_id, library, replaces } });
 		if (broken.length > 0) throw new ImportRefused(broken);
+		// `parseEntry` refuses a longer text, so the library could not be read again.
+		const long = entries.filter((entry) => formatEntry(entry).length > MAX_ENTRY_BYTES);
+		if (long.length > 0) throw new ImportRefused(long.map((entry) => problem('size', entry.id, `is larger than ${MAX_ENTRY_BYTES} bytes`)));
 
 		// An id that comes back as another type is another node, and links to it would be lost.
 		const types = new Map(entries.map((entry) => [entry.id, entry.type]));
 		const retyped = earlier.filter((entry) => types.has(entry.id) && types.get(entry.id) !== entry.type).map((entry) => entry.id);
-		const lost = linksInto(library.filter((entry) => !replaces.includes(entry.id)), new Set(retyped), 'which would become another type of entry');
+		// Validation lets another import link to an id that does not come back if the
+		// shared graph has it by now. Its relationship is to the local node all the same.
+		const dropped = replaces.filter((id) => !types.has(id));
+		const kept = library.filter((entry) => !replaces.includes(entry.id));
+		const lost = [
+			...linksInto(kept, new Set(retyped), 'which would become another type of entry'),
+			...linksInto(kept, new Set(dropped), 'which this import no longer has because the shared graph has it now. Remove the import with that link first')
+		];
 		if (lost.length > 0) throw new ImportRefused(lost);
 
 		// This validates again: the contract is that nothing unchecked gets rows.

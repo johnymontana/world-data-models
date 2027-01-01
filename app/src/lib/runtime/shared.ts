@@ -5,6 +5,7 @@
 
 import { asset } from '$app/paths';
 import { Constellation, defaultStores } from './constellation';
+import { storeOpener } from './opener';
 import { engineWasmUrl, spawnStoreHost } from './spawn';
 import type { StoreInfo, StoreSpec } from './types';
 
@@ -21,7 +22,7 @@ export type StandingStore = 'knowledge' | 'atlas' | 'workspace' | 'library';
 export const LIBRARY: StoreSpec = { name: 'library', kind: 'opfs', worker: 'workspace', create: 'never' };
 
 let constellation: Constellation | undefined;
-const opened = new Map<string, Promise<StoreInfo>>();
+let open: ReturnType<typeof storeOpener> | undefined;
 
 /** The coordinator, with no stores open until `openStore` is called. */
 export function sharedConstellation(): Constellation {
@@ -37,15 +38,11 @@ export function sharedConstellation(): Constellation {
  * Stores page to open `knowledge` from a bundle).
  *
  * `library` is opened only if it exists: otherwise its status is `absent` and
- * nothing is created. Only an import creates it, through src/lib/library.
+ * nothing is created. Only an import creates it, through src/lib/library, also
+ * while such a look is under way.
  */
 export function openStore(name: StandingStore, spec?: StoreSpec): Promise<StoreInfo> {
-	let store = opened.get(name);
-	// One that was absent, removed or deleted is no longer there, and is opened anew.
-	if (!store || !sharedConstellation().has(name)) {
-		const standard = [...defaultStores((pack) => asset(`packs/${pack}/manifest.json`)), LIBRARY].find((s) => s.name === name)!;
-		store = sharedConstellation().addStore(spec ?? standard);
-		opened.set(name, store);
-	}
-	return store;
+	open ??= storeOpener(sharedConstellation());
+	const standard = [...defaultStores((pack) => asset(`packs/${pack}/manifest.json`)), LIBRARY].find((s) => s.name === name)!;
+	return open(spec ?? standard);
 }

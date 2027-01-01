@@ -7,9 +7,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { formatEntry, LIBRARY_LABEL, type Claim, type Concept, type Entry, type Item, type Provenance, type Source } from '../../../../knowledge/core/index.mjs';
+import { formatEntry, LIBRARY_LABEL, MAX_ENTRY_BYTES, type Claim, type Concept, type Entry, type Item, type Provenance, type Source } from '../../../../knowledge/core/index.mjs';
 import { createProvider, runIntake } from '../../../../intake/core/index.mjs';
-import { durableStoreExists, type Constellation, type StoreInfo } from '../runtime';
+import { durableStoreExists, type Constellation } from '../runtime';
+import { storeOpener } from '../runtime/opener';
 import { files, hold, onDisk, ORIGIN, requests, reset, tab, until, worker, workers } from '../runtime/testing/rig';
 import { ImportRefused, Library } from './library';
 import { loadReference } from './reference';
@@ -42,16 +43,11 @@ const provenance = (source_id: string, more: Partial<Provenance> = {}): Provenan
 /** One tab: a coordinator, its library, and a small `knowledge` store. */
 function setup({ retired = [] as Item[], reference = shared } = {}) {
 	const c: Constellation = tab();
-	const opened = new Map<string, Promise<StoreInfo>>();
-	// As openStore in runtime/shared.ts.
-	const open = (create: boolean) => {
-		if (!opened.has('library') || !c.has('library')) opened.set('library', c.addStore({ name: 'library', kind: 'opfs', worker: 'workspace', create: create ? 'now' : 'never' }));
-		return opened.get('library')!;
-	};
+	const openStore = storeOpener(c);
 	const library = new Library({
 		runtime: c,
 		exists: () => durableStoreExists('library'),
-		open,
+		open: (create) => openStore({ name: 'library', kind: 'opfs', worker: 'workspace', create: create ? 'now' : 'never' }),
 		openKnowledge: async () => {
 			if (c.has('knowledge')) return;
 			await c.addStore({ name: 'knowledge', kind: 'memory', worker: 'reference' });
@@ -61,7 +57,7 @@ function setup({ retired = [] as Item[], reference = shared } = {}) {
 		today: () => TODAY
 	});
 	const rows = async (cypher: string) => (await c.query('library', cypher)).rows;
-	return { c, library, rows };
+	return { c, library, rows, openStore };
 }
 
 /** Everything in the store, in an order of its own. */
@@ -138,6 +134,20 @@ describe('importing', () => {
 		expect(await dump(rows)).toBe(before);
 	});
 
+	it('creates the library also while a component is looking for it', async () => {
+		const { library, openStore } = setup();
+		const look = { name: 'library', kind: 'opfs', worker: 'workspace', create: 'never' } as const;
+		const looking = openStore(look);
+		const importing = library.import(first(), provenance('mine'));
+		// The import waits behind a look of its own making and one that started later.
+		const later = looking.then(() => openStore(look));
+		expect((await looking).status).toBe('absent');
+		expect((await importing).written).toHaveLength(3);
+		await later;
+		expect((await openStore(look)).status).toBe('ready');
+		expect(await library.entries()).toHaveLength(3);
+	});
+
 	it('runs imports that were started together one after the other', async () => {
 		const { library } = setup();
 		const [a, b, c] = await Promise.allSettled([library.import(first(), provenance('mine')), library.import(second(), provenance('next')), library.import([paper('other', { doi: '10.1234/local-mine' })], provenance('other'))]);
@@ -170,17 +180,23 @@ describe('refusing', () => {
 		expect(await dump(rows)).toBe(before);
 	});
 
-	it('every failing example of the format is refused and writes nothing', async () => {
-		type Case = { rule: string; name: string; entries?: (graph: Entry[]) => unknown; items?: (items: Item[]) => Item[] };
-		// Those that change one entry of the valid graph, tried as an import of that entry.
-		const cases = (failingCases as Case[]).filter((c) => c.entries && c.rule === 'schema');
-		expect(cases.length).toBeGreaterThan(5);
+	it('failing examples of the format are refused under their rule, and write nothing', async () => {
+		type Case = { rule: string; name: string; entries?: (graph: Entry[]) => Entry[] };
+		// Left out: what needs an assessment report in the shared graph (tried above), and a rule that needs a repository.
+		const elsewhere = ['assessed-basis', 'assessed-protected', 'dataset-manifest'];
+		const cases = (failingCases as Case[]).filter((c) => c.entries && !elsewhere.includes(c.rule));
+		expect(new Set(cases.map((c) => c.rule)).size).toBeGreaterThan(10);
+		expect(cases.filter((c) => c.rule === 'schema').length).toBeGreaterThan(15);
+		// The valid graph as one import: every claim is from the paper that was read.
+		const graph = () =>
+			(validGraph() as Entry[]).map((entry): Entry => (entry.type === 'Claim' ? { ...entry, basis: 'single-study', supported_by: entry.supported_by.map((support) => ({ ...support, source: 'paper' })) } : entry));
 		const { library } = setup({ reference: [] });
-		for (const { name, entries } of cases) {
-			const graph = entries!(validGraph() as Entry[]) as Entry[];
-			await expect(library.import(graph, provenance('paper')), name).rejects.toBeInstanceOf(ImportRefused);
+		for (const { rule, name, entries } of cases) {
+			expect((await refusal(library.import(entries!(graph()), provenance('paper')))).map((p) => p.rule), name).toContain(rule);
+			expect(onDisk(), name).toEqual([]);
 		}
-		expect(onDisk()).toEqual([]);
+		// Without the change it is accepted, so the change is why each was refused.
+		expect((await library.import(graph(), provenance('paper'))).written).toHaveLength(graph().length);
 	});
 
 	it('a paper whose dropped entry another import links to is refused', async () => {
@@ -190,6 +206,46 @@ describe('refusing', () => {
 		const before = await dump(rows);
 		expect(await refusal(library.import([paper('mine')], provenance('mine')))).toMatchObject([{ rule: 'link', id: 'next-claim' }, { rule: 'link', id: 'next-claim' }]);
 		expect(await dump(rows)).toBe(before);
+	});
+
+	// What the shared graph gains after an import is found in the list `setup` was given.
+	it('a paper whose dropped entry the shared graph has by now is refused while another import links to it', async () => {
+		const reference = [...shared];
+		const { library, rows } = setup({ reference });
+		await library.import(first(), provenance('mine'));
+		await library.import(second(), provenance('next'));
+		const before = await dump(rows);
+		reference.push(concept('mine-term'));
+		expect((await refusal(library.import(first(), provenance('mine')))).map((p) => p.rule)).toContain('id-unique');
+		const without = first().slice(0, 2);
+		const problems = await refusal(library.import(without, provenance('mine')));
+		expect(problems).toMatchObject([{ rule: 'link', id: 'next-claim', field: 'about' }]);
+		expect(problems[0]!.message).toMatch(/mine-term.*shared graph has it now/);
+		expect(await dump(rows)).toBe(before);
+		// What the message says to do works, and both then link to the shared entry.
+		await library.remove('next');
+		expect((await library.import(without, provenance('mine'))).removed).toEqual(['mine-term']);
+		await library.import(second(), provenance('next'));
+		expect((await library.sharedLinks()).filter((link) => link.id === 'mine-term').map((link) => link.from)).toEqual(['mine-claim', 'next-claim']);
+	});
+
+	it('refuses an entry too long to be read back, and keeps the library readable', async () => {
+		const { library } = setup();
+		// Within every limit of the schema, for an entry of just the longest text and one of a character more.
+		const authors = Array.from({ length: 2900 }, () => 'A'.repeat(50));
+		let room = MAX_ENTRY_BYTES - formatEntry(paper('mine', { authors })).length;
+		for (let i = 0; room > 0; i += 1) {
+			const more = Math.min(room, 149);
+			authors[i] += 'A'.repeat(more);
+			room -= more;
+		}
+		const longest = paper('mine', { authors });
+		expect(formatEntry(longest)).toHaveLength(MAX_ENTRY_BYTES);
+		const tooLong = paper('mine', { authors: authors.with(-1, `${authors.at(-1)}A`) });
+		expect(await refusal(library.import([tooLong], provenance('mine')))).toMatchObject([{ rule: 'size', id: 'mine' }]);
+		expect(onDisk()).toEqual([]);
+		await library.import([longest], provenance('mine'));
+		expect(await library.entries()).toEqual([longest]);
 	});
 });
 

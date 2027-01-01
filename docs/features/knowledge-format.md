@@ -152,6 +152,8 @@ more than a pull request is:
 
 The `dataset-manifest` rule is left out, since a browser has no repository. The
 library also passes the retired ids and today's date, so those rules apply too.
+It refuses an entry whose file would exceed `MAX_ENTRY_BYTES` (rule `size`),
+since `parseEntry` could not read it back.
 
 `reference` needs the shared graph as entries, and the pack holds flattened rows.
 `app/scripts/sync-knowledge.mjs` therefore writes every entry, without its
@@ -181,7 +183,10 @@ of a pack's parts. Write all of one import in one transaction:
    earlier local one.
 
 An id that comes back as another type of entry is a new node: the old one is
-deleted in step 2, and the import is refused if another one links to it.
+deleted in step 2, and the import is refused if another one links to it. The
+same holds for an id that does not come back because the shared graph has it by
+now: remove the import that links to it, import the paper, then import the other
+again, and both link to the shared entry.
 
 If the worker stops on the way, the store holds the whole import or none of it.
 Measured with an import of 401 entries (a write of about 0.8 s) in headless

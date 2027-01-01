@@ -274,6 +274,21 @@ export default async ({ appDir, base, check, expect, open, newContext }) => {
 		return `knowledge: ${start.nodes} nodes, ${start.relationships} relationships, ${start.bookmark}; workspace: ${start.runs.length} run`;
 	});
 
+	await check('library-look-and-import', 'an import that starts while a component looks for the library creates it', async () => {
+		// With the reference entries downloaded, nothing but the look is waited for.
+		expect((await call(page, 'import', ...FIRST)).value, 'first import');
+		await call(page, 'delete');
+		const outcome = await page.evaluate(async (args) => {
+			const { library, openStore } = globalThis.__library;
+			const looking = openStore('library');
+			const importing = library.import(...args).then((report) => report.written.length, (err) => err.message);
+			return [(await looking).status, await importing];
+		}, FIRST);
+		same(outcome, ['absent', 3], 'what the component and the import got');
+		same(await storesOnDisk(page), ['wdm-library', 'wdm-workspace'], 'stores on disk');
+		await call(page, 'delete');
+	});
+
 	await check('library-reference-size', 'the reference entries are as large as their manifest says', async () => {
 		const answer = await page.evaluate(async (root) => {
 			const manifest = await (await fetch(`${root}/knowledge-entries/manifest.json`)).json();

@@ -143,7 +143,8 @@ once per tab; check `status` on the result. Opening the first store loads the
 
 `library` is not among `defaultStores`, which the Stores page opens. If nothing
 was imported, `openStore('library')` gives the status `absent`, creates nothing
-and loads no engine.
+and loads no engine. An import that starts meanwhile waits for that look and then
+creates the store; call `openStore` again to get it.
 
 On the coordinator: `transaction(store, statements)` writes several statements or
 none. `deleteStore(store)` closes a durable store, removes its files and frees its
