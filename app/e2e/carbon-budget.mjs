@@ -133,6 +133,53 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 	await check('budget-fair', 'peak warming by TCRE and by FaIR for the default path equal a direct calculation and a direct run', () =>
 		compare('ssp126', (y) => Math.max(0, (total(2026) * (2050 - y)) / 24)));
 
+	await check('budget-warming-headline', 'the yearly series is named for what it is, and the paper’s headline is beside it with its range, under the name the observations page uses', async () => {
+		const pageText = (p) => p.locator('main').evaluate((main) => main.textContent.replace(/\s+/g, ' '));
+		const headline = JSON.parse(pack('emissions-history/warming-headline.json'));
+		equal(await shown(page, 'headline-best'), headline.best, 2, 'headline');
+		const range = (await page.getByTestId('headline-range').textContent()).split(' to ').map(number);
+		expect(range.join() === headline.likely.join(), `range ${range}, expected ${headline.likely}`);
+		const said = (await page.getByTestId('warming-headline').textContent()).replace(/\s+/g, ' ');
+		expect(said.includes(headline.definition) && said.includes(`${warmingNow.toFixed(2)} °C in 2025`), said);
+		// Both charts that draw the series. The FaIR one is there once the ensemble has run.
+		await settled();
+		const named = await page.getByRole('figure').filter({ hasText: 'Human-induced warming, mean of three attribution methods' }).count();
+		expect(named === 2, `${named} charts name the series`);
+
+		const observations = await open('observations');
+		const quoted = observations.getByTestId('human-induced');
+		await quoted.waitFor({ timeout: 30_000 });
+		const there = (await quoted.textContent()).replace(/\s+/g, ' ');
+		for (const text of ['Human-induced warming', headline.definition, `${headline.best.toFixed(2)} °C`]) {
+			expect(there.includes(text), `/observations does not say "${text}": ${there}`);
+			expect((await pageText(page)).includes(text), `/carbon-budget does not say "${text}"`);
+		}
+		await observations.close();
+		return `${headline.best} °C [${range}], beside ${warmingNow.toFixed(2)} °C`;
+	});
+
+	/** Every sentence, label and description in the page that gives the value of the series, or names it. */
+	const aboutTheSeries = (p) =>
+		p.locator('main').evaluate((main, value) => {
+			const texts = [...main.querySelectorAll('p, li, td, th, caption, figure, figure *, [aria-label]')].flatMap((el) => [el.textContent, el.getAttribute('aria-label') ?? '']);
+			const sentences = texts.flatMap((t) => t.replace(/\s+/g, ' ').split(/[.:;] /));
+			return [...new Set(sentences.filter((s) => s.includes(value) || /human-induced warming/i.test(s)))];
+		}, warmingNow.toFixed(2));
+	await check('budget-not-assessed', 'no text on either page calls the mean of the three methods assessed', async () => {
+		const kaya = await open('kaya');
+		await kaya.getByTestId('change').waitFor();
+		const found = { 'carbon-budget': await aboutTheSeries(page), kaya: await aboutTheSeries(kaya) };
+		await kaya.close();
+		// The check must have something to read.
+		expect(found['carbon-budget'].some((s) => s.includes(warmingNow.toFixed(2))), 'the value of the series is not on the page');
+		for (const [name, sentences] of Object.entries(found)) {
+			const wrong = sentences.filter((s) => /assess/i.test(s));
+			expect(wrong.length === 0, `/${name}: ${wrong.join(' | ')}`);
+		}
+		expect(!/the assessed one/.test(await page.locator('main').textContent()), 'the page speaks of "the assessed one"');
+		return `${found['carbon-budget'].length} and ${found.kaya.length} sentences or labels read`;
+	});
+
 	await check('budget-fair-edited', 'the same for an exponential path that starts in 2030 and ends in 2070, with other gases from SSP2-4.5', async () => {
 		await page.getByLabel('Equal percentages (exponential)').check();
 		await slide('net-zero', 2070);
@@ -284,7 +331,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		expect((await message.textContent()).trim() === '', await message.textContent());
 	});
 
-	await check('kaya-every-country', 'every country in the pack can be chosen, none shows a missing number in the table, and CO2 per energy beyond any coal is flagged', async () => {
+	await check('kaya-every-country', 'every country in the pack can be chosen, none shows a missing number in the table, and CO2 per energy above that of coke is flagged', async () => {
 		const coal = Math.max(...table('emissions-history/coal.csv').map((r) => Number(r[2])));
 		let flagged = 0;
 		// An earlier check asked for 2000; ask for 1990 again, which every country then starts from or near.
@@ -305,6 +352,12 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 			await kaya.getByTestId('country').selectOption(code);
 			expect((await kaya.getByTestId('suspect').count()) === 1, `${code} is not flagged`);
 		}
+		const [fuel] = table('emissions-history/coal.csv').find((r) => Number(r[2]) === coal);
+		const warning = (await kaya.getByTestId('suspect').textContent()).replace(/\s+/g, ' ');
+		expect(fuel === 'coke' && warning.includes(`above ${coal} g per MJ`) && warning.includes(`figure for ${fuel}`) && /EIA/.test(warning), warning);
+		const source = JSON.parse(pack('emissions-history/manifest.json')).files.find((f) => f.path === 'coal.csv').source.url;
+		expect((await kaya.getByTestId('suspect').getByRole('link').getAttribute('href')) === source, 'the warning does not link to the source in the manifest');
+		expect(!/cannot do that|any coal/.test(await kaya.locator('main').textContent()), 'the page still says that burning fuel cannot do it');
 		return `${codes.length} countries, ${flagged} flagged`;
 	});
 

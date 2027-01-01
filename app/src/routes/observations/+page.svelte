@@ -79,7 +79,7 @@
 					{#if data.humanInduced}
 						{const info = $derived(data.humanInduced.info)}
 						<p data-testid="human-induced">
-							How much of it is caused by people is assessed, not observed.
+							Human-induced warming, the part of it caused by people, is assessed, not observed.
 							{#each data.humanInduced.rows as r (r.definition)}
 								For {span(r)} ({r.definition}): <strong>{two(r.value)} °C</strong>, 5–95% range {two(r.lower)} to {two(r.upper)} °C.{' '}
 							{/each}
