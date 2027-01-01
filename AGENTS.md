@@ -54,13 +54,19 @@ npm run spike:globe-field
 2. **Every pack has a manifest**: source URL, version or DOI, licence,
    attribution and a SHA-256 per file. The app verifies checksums before use,
    through `app/src/lib/packs/verified.ts` and nowhere else.
-   Only data whose licence allows redistribution is committed. No
-   non-commercial or paid data.
+   Only data whose licence allows redistribution is committed. No paid data.
+   Non-commercial and share-alike data is allowed, and labelled as such in the
+   manifest, in the interface wherever it is shown, and in the docs. Write the
+   licence as an SPDX identifier, and a missing licence statement as what it
+   is, never as an open licence:
+   [docs/features/data-licences.md](docs/features/data-licences.md) has the
+   markers and the list of what is in the repository.
 3. **Models are validated against a reference** before they are shown: golden
    files from the reference implementation, or published numbers, with the
    tolerance stated in the test. Never loosen a tolerance to make a test pass.
 4. **The app loads everything from its own origin** at run time, except data
-   sources listed as live-readable in [docs/spikes/05-live-data.md](docs/spikes/05-live-data.md).
+   sources listed as live-readable in [docs/spikes/05-live-data.md](docs/spikes/05-live-data.md),
+   within each service's terms.
    No analytics, no font or script CDNs.
 5. **All Relate work runs in workers** through the runtime in
    `app/src/lib/runtime/`. Stores cooperate through shared keys and the
@@ -71,7 +77,7 @@ npm run spike:globe-field
 7. **Explain the science where it is used.** Public Rust items carry the
    equation and its source. Pages say what a model leaves out.
 8. **Licences.** Code is Apache-2.0. Data and text written for the project are
-   CC BY 4.0. Third-party data keeps its own licence.
+   CC BY 4.0. Third-party data keeps its own licence (rule 2).
 9. **Browsers.** Chromium is the tested target for now.
 
 ## Changes

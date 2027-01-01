@@ -303,7 +303,8 @@ were header checks, not runs in a real browser.
   cross-origin headers, but the storage API route does, so this needs a small
   custom reader.
 - Small series: several observed-temperature and ocean datasets, boundaries,
-  an emissions API, and per-location climate series.
+  an emissions API, and per-location climate series. Two of them, Berkeley Earth
+  and the free Open-Meteo API, are for non-commercial use only and labelled so.
 
 **Baked offline** into packs, because the source is unreadable from a browser
 or badly chunked for maps:
@@ -340,8 +341,10 @@ Rules:
 
 - Every pack has a manifest with its sources, licences, build date and a hash.
   The `knowledge` store holds the same facts as `Dataset` nodes.
-- No data under a non-commercial or paid licence. That excludes some popular
-  elevation products; the models survey names open alternatives.
+- No paid data, and nothing committed whose licence forbids redistribution.
+  Non-commercial and share-alike data is allowed and labelled in the manifest,
+  the interface and the docs
+  ([features/data-licences.md](features/data-licences.md)).
 - A preprocessing pipeline in `pipeline/` builds every pack from primary
   sources, so a pack can be rebuilt and audited.
 
@@ -361,6 +364,10 @@ the other three, so every thread is exercised end to end early:
 - **Physics:** a latitude-band energy balance model with ice-albedo hysteresis.
 
 Phases 2 to 4 then deepen each thread as written below.
+
+**What comes next** (decided 2027-01-01). When the current wave of Phase 1 work
+has landed, the next wave is Phase 2 (place), a second audit round, and Phase 3
+(systems). Firefox and Safari stay for later.
 
 ### Phase 0: foundations and five spikes (2–3 weeks)
 
@@ -460,7 +467,7 @@ level, who is exposed and which facilities lose road access, with ranges.
 | A public bucket lacks the headers a browser needs | Test each source in Phase 0; prebuild a pack for any that fails |
 | WebGPU is missing in Firefox on Linux and Android | CPU fallback for per-pixel kernels; GPU-only models are marked as such |
 | Threads in WebAssembly need headers some hosts cannot set, and Safari lacks the lenient mode | Start single-threaded with a worker pool; add a threaded build later behind detection |
-| Data licences: per-model terms in CMIP6, non-commercial elevation data | A licence field on every pack; open alternatives only |
+| Data licences: per-model terms in CMIP6, non-commercial elevation data | A licence field on every pack, checked by a test; a label wherever the data is shown; a warning to commercial reusers in the README |
 | False precision on local maps | Ensemble spread, agreement hatching and plain-language caveats by default |
 | Scope: 18 models is a lot | Phases end usable; Phase 1 alone meets the core goal |
 | Scientific content goes stale | Dated, versioned packs with a rebuild pipeline |
@@ -472,7 +479,7 @@ Made on 2026-12-31, in four rounds.
 | Decision | Choice |
 | --- | --- |
 | Next step | Start Phase 0 |
-| Audience | Public and open source. No non-commercial or paid data. |
+| Audience | Public and open source. No paid data. ("No non-commercial data" was part of this choice until it was replaced on 2027-01-01: see "Non-commercial data" below.) |
 | Emphasis | All four threads matter: global science, local impacts, systems and economics, spatial physics. See the note under section 8. |
 | Front end | SvelteKit with its static adapter, Vite and TypeScript |
 | FaIR route | Clean port in our own Rust crate, validated against Python FaIR |
@@ -486,7 +493,7 @@ Made on 2026-12-31, in four rounds.
 | Licences | Code Apache-2.0. Data and text written for the project CC BY 4.0. Third-party data keeps its own licence. |
 | After Phase 0 | Continue into Phase 1 without a check-in, FaIR explorer first |
 | Deployment | A workflow publishes to GitHub Pages on every push to main |
-| Browsers | Chromium first. Firefox and Safari testing and fallbacks in Phase 2. |
+| Browsers | Chromium first. Firefox and Safari testing and fallbacks in Phase 2. (The timing was replaced on 2027-01-01: see "Next wave" below.) |
 | FaIR calibration | fair-calibrate v1.4.1, the full 841 members. The explorer draws the AR6 assessed ranges beside each scenario and explains why they differ. |
 | FaIR explorer, first version | Editable emissions, forcing breakdown, sensitivity view and scenario comparison |
 | FaIR test bar | Strict on Linux and in CI. A documented allowance on platforms whose math library rounds differently. |
@@ -509,6 +516,21 @@ Made on 2027-01-01, about how new knowledge gets in (section 5.1).
 | Import in the browser (2027-01-01) | A user can run the same import with their own OpenAI or Anthropic API key. It updates only the `library` store in that browser. It ships alongside the intake in GitHub Actions. |
 | One pipeline, two hosts (2027-01-01) | Intake logic is written once, as dependency-free ES modules for Node and the browser, calling either provider's HTTP API with fetch. The model gets no tools; code checks every statement against the source text. |
 | Observations refresh (2027-01-01) | Weekly, arriving as a pull request (the plan said nightly) |
+
+Made on 2027-01-01, about data licences, the next wave and spatially-relate.
+
+| Decision | Choice |
+| --- | --- |
+| Non-commercial data (2027-01-01) | Allowed everywhere, labelled. Replaces "no non-commercial data". It may be committed where its licence allows redistribution, and services limited to non-commercial use may be read live. The manifest, the interface and the docs label it, and the README warns commercial reusers. Paid data stays out, and data that may not be redistributed is never committed. |
+| Sources this brings back (2027-01-01) | Berkeley Earth (CC BY-NC 4.0) may join the observations pack, PRIMAP-hist may use its current version (CC BY-NC-SA 4.0), and Open-Meteo's free API (data CC BY 4.0, service non-commercial) is an allowed live source |
+| US Government series with no licence statement (2027-01-01) | NOAAGlobalTemp, NASA GISTEMP and the NOAA greenhouse gas records are included, labelled "US Government work, no licence statement", with the citation the provider asks for |
+| Scenario pack licences (2027-01-01) | Keep the CC BY-SA 4.0 labels, the conservative reading of the conflict between fair-calibrate's CC BY 4.0 and its share-alike inputs. Keep the files built on inputs with no named licence, marked unresolved. |
+| Built knowledge pack (2027-01-01) | The built pack and bundle stay committed. A workflow the owner can start on a conflicted branch merges main and rebuilds them; it is built with the intake workflows. |
+| Model providers for paper intake (2027-01-01) | An Anthropic key or an OpenAI key alone is enough. With both, one provider extracts and the other checks. |
+| Next wave (2027-01-01) | Phase 2 (place), a second audit round, and Phase 3 (systems). Firefox and Safari stay for later. |
+| spatially-relate joins (2027-01-01) | Keep refusing a single edge from 180° to −180° away from a pole |
+| spatially-relate decision records (2027-01-01) | ADR 0080, 0081 and 0082 stay proposed until the owner accepts them |
+| spatially-relate follow-ups (2027-01-01) | zstd and blosc decoding for the Zarr reader, the count of steps above a threshold, belts closed on a meridian other than ±180°, and rebuilding the borders demo store |
 
 ## 12. Repository layout
 

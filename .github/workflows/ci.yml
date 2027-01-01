@@ -34,6 +34,8 @@ jobs:
       # Includes the comparison against the Python FaIR golden files.
       - run: cargo test --locked --workspace
       - run: cargo build --locked --workspace --release --target wasm32-unknown-unknown
+      # What the repository says about its data, licences and measurements.
+      - run: python3 validation/fair/test_provenance.py
 
   app:
     name: Web app
