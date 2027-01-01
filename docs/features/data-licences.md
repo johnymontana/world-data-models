@@ -125,6 +125,7 @@ and quotes briefly, which it does not redistribute.
 | `packs/observations` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
 | `packs/observations` | contents | `LicenseRef-Japan-PDL-1.0` | open | Public Data License 1.0 (Japan) |
 | `packs/observations` | contents | `LicenseRef-NOAA-STAR` | open | NOAA STAR terms, free use with credit |
+| `packs/observations` | contents | `LicenseRef-US-public-domain AND CC-BY-4.0` | open | US Government work, public domain and CC BY 4.0 |
 | `packs/observations` | contents | `LicenseRef-US-public-domain` | open | US Government work, public domain |
 | `packs/observations` | contents | `OGL-UK-3.0` | open | Open Government Licence 3.0 (UK) |
 | `packs/scenarios` | contents | `Apache-2.0 AND CC-BY-SA-4.0` | share-alike | Apache-2.0 and CC BY-SA 4.0 · share-alike |
@@ -138,6 +139,9 @@ and quotes briefly, which it does not redistribute.
 
 NOAA's greenhouse gas records in `packs/observations` are marked public domain, not
 `no-statement`: the laboratory's disclaimer, read on 2027-01-01, says so.
+Its Mauna Loa record is `LicenseRef-US-public-domain AND CC-BY-4.0`, because its
+header says the values to April 1974 come from the Scripps website, whose data is
+CC BY 4.0.
 
 As of 2027-01-01 no committed file is limited to non-commercial use.
 The knowledge pack's `non-commercial` rows are papers it cites, not files in it.

@@ -25,6 +25,7 @@ and what has never been retrieved (`missing`).
 source or its file failed a check, such as being out of date. The previous file is then kept.
 
 **Licences.** Each file keeps its publisher's licence, given in the manifest.
+NOAA's Mauna Loa file also carries that of Scripps, whose values it has to April 1974.
 Cite the publishers, not this pack. `licence.spdx` is written as
 [Data licences](../../docs/features/data-licences.md) says. No file here is
 limited to non-commercial use or without terms of use. Such datasets may be added,

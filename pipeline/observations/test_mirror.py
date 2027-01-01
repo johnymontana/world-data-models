@@ -353,9 +353,14 @@ class ShippedPack(unittest.TestCase):
 
     def test_no_dataset_with_a_non_commercial_licence(self):
         manifest = json.loads((mirror.PACK / "manifest.json").read_text())
-        allowed = {"CC-BY-4.0", "OGL-UK-3.0", "LicenseRef-Japan-PDL-1.0", "LicenseRef-US-public-domain", "LicenseRef-NOAA-STAR"}
+        allowed = {"CC-BY-4.0", "OGL-UK-3.0", "LicenseRef-Japan-PDL-1.0", "LicenseRef-US-public-domain", "LicenseRef-NOAA-STAR", "LicenseRef-US-public-domain AND CC-BY-4.0"}
         self.assertEqual({f["licence"]["spdx"] for f in manifest["files"]} - allowed, set())
         self.assertFalse([f["id"] for f in manifest["files"] if "berkeley" in json.dumps(f).lower()])
+
+    def test_noaa_mauna_loa_carries_the_licence_of_its_scripps_values(self):
+        manifest = json.loads((mirror.PACK / "manifest.json").read_text())
+        licence = {f["id"]: f["licence"]["spdx"] for f in manifest["files"]}
+        self.assertEqual(licence["co2-noaa-mauna-loa"], f"{licence['co2-noaa-global']} AND {licence['co2-scripps-mauna-loa']}")
 
 
 if __name__ == "__main__":

@@ -269,10 +269,10 @@
         }
       ],
       "licence": {
-        "spdx": "LicenseRef-US-public-domain",
-        "name": "Public domain (United States government work)",
+        "spdx": "LicenseRef-US-public-domain AND CC-BY-4.0",
+        "name": "Public domain (United States government work); values to April 1974 CC BY 4.0 (Scripps)",
         "url": "https://gml.noaa.gov/about/disclaimer.html",
-        "found": "NOAA's disclaimer: \"The information on government servers are in the public domain, unless specifically annotated otherwise, and may be used freely by the public\", provided it is not claimed as one's own, does not imply endorsement, and is not modified and then presented as official government material. The file itself says the data are \"made freely available to the public and the scientific community\".",
+        "found": "NOAA's disclaimer: \"The information on government servers are in the public domain, unless specifically annotated otherwise, and may be used freely by the public\", provided it is not claimed as one's own, does not imply endorsement, and is not modified and then presented as official government material. The file itself says the data are \"made freely available to the public and the scientific community\", and that those from March 1958 through April 1974 \"were obtained from the Scripps website (scrippsco2.ucsd.edu)\". Scripps licenses the data on that website under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), with credit to the Scripps Institution of Oceanography at UC San Diego.",
         "foundAt": "https://gml.noaa.gov/about/disclaimer.html",
         "checked": "2027-01-01"
       },

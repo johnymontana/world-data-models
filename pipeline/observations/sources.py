@@ -233,7 +233,17 @@ SOURCES: list[Source] = [
         unit="ppm",
         baseline="None: mole fraction in dry air (WMO X2019 scale)",
         uncertainty="One standard deviation, as published",
-        licence=US_GOV | {"found": NOAA_SERVERS + " The file itself says the data are \"made freely available to the public and the scientific community\".", "foundAt": "https://gml.noaa.gov/about/disclaimer.html"},
+        # Scripps's terms are quoted under co2-scripps-mauna-loa.
+        licence={
+            "spdx": "LicenseRef-US-public-domain AND CC-BY-4.0",
+            "name": "Public domain (United States government work); values to April 1974 CC BY 4.0 (Scripps)",
+            "url": "https://gml.noaa.gov/about/disclaimer.html",
+            "found": NOAA_SERVERS
+            + " The file itself says the data are \"made freely available to the public and the scientific community\", and that those from March 1958 "
+            "through April 1974 \"were obtained from the Scripps website (scrippsco2.ucsd.edu)\". Scripps licenses the data on that website under "
+            "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), with credit to the Scripps Institution of Oceanography at UC San Diego.",
+            "foundAt": "https://gml.noaa.gov/about/disclaimer.html",
+        },
         citation="Lan, X., NOAA/GML (gml.noaa.gov/ccgg/trends/) and Keeling, R., Scripps Institution of Oceanography (scrippsco2.ucsd.edu/). Accessed {retrieved}.",
         transformation="Annual means copied; the range is the mean plus and minus the published uncertainty.",
         limits={"first": 1959, "minimum": 300, "maximum": 600},
