@@ -36,9 +36,15 @@ export default async ({ check, expect, open, newContext }) => {
 		await page.getByTestId('fork').click();
 		await ready(page, 'scenario-1');
 		const marked = await page.evaluate(async () => {
-			const out = {};
-			for (const name of ['knowledge', 'atlas']) out[name] = (await (await fetch(`packs/${name}/manifest.json`)).json()).placeholder;
-			return { ...out, 'scenario-1': out.atlas, workspace: false };
+			const json = async (url) => (await fetch(url)).json();
+			const knowledge = (await json('packs/knowledge/manifest.json')).placeholder;
+			const atlas = (await json('bundles/atlas-native.json')).build.placeholder;
+			// The page opens no placeholder of its own any more, so bring the sample pack.
+			const c = globalThis.__wdm.constellation;
+			await c.addStore({ name: 'sample', kind: 'memory', worker: 'scenarios', source: { type: 'pack', url: 'packs/atlas/manifest.json' } });
+			await c.fork('sample', 'sample-fork');
+			const sample = (await json('packs/atlas/manifest.json')).placeholder;
+			return { knowledge, atlas, 'scenario-1': knowledge, workspace: false, sample, 'sample-fork': sample };
 		});
 		for (const [name, placeholder] of Object.entries(marked)) {
 			const label = await row(page, name).getByText('contains placeholders').count();
@@ -46,6 +52,8 @@ export default async ({ check, expect, open, newContext }) => {
 			const option = await page.getByTestId('console-store').locator(`option[value="${name}"]`).textContent();
 			expect(/contains placeholders/.test(option) === placeholder, `${name} in the console: ${option}`);
 		}
+		expect(marked.sample && !marked.atlas, JSON.stringify(marked));
+		for (const name of ['sample-fork', 'sample']) await rt(page, 'removeStore', name);
 		return JSON.stringify(marked);
 	});
 
@@ -153,7 +161,7 @@ export default async ({ check, expect, open, newContext }) => {
 
 	await check('stores-stalled-pack', 'a download that stalls holds up its own store only', async () => {
 		const context = await newContext();
-		const gate = await stall(context, /packs\/atlas\/nodes\.Region\.jsonl$/);
+		const gate = await stall(context, /bundles\/atlas-native\.rl$/);
 		const p = await open('', { context });
 		await gate.reached;
 		await ready(p, 'knowledge');
@@ -162,10 +170,20 @@ export default async ({ check, expect, open, newContext }) => {
 		await p.getByTestId('notice').filter({ hasText: /Copied \d+ rows/ }).waitFor();
 		await ask(p, 'knowledge', 'MATCH (s:Scenario) RETURN count(s) AS n');
 		await p.getByTestId('result').waitFor();
-		expect(await p.getByTestId('fork').isDisabled(), 'atlas can be forked before it is there');
+		expect(await p.getByTestId('fork').isEnabled(), 'the atlas holds up a fork of knowledge');
 		gate.release();
 		await ready(p, 'atlas');
 		await booted(p);
+
+		const other = await newContext();
+		const second = await stall(other, /packs\/knowledge\/nodes\.Scenario\.jsonl$/);
+		const q = await open('', { context: other });
+		await second.reached;
+		await ready(q, 'atlas');
+		expect(await q.getByTestId('fork').isDisabled(), 'knowledge can be forked before it is there');
+		second.release();
+		await ready(q, 'knowledge');
+		await q.locator('[data-testid=fork]:enabled').waitFor();
 	});
 
 	await check('stores-bundle-report', 'without a readable build report the page says so and opens knowledge from its pack', async () => {

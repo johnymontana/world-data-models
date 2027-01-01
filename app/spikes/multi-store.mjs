@@ -129,7 +129,7 @@ try {
 		const start = performance.now();
 		await page.getByTestId('fork').click();
 		await storeRow(page, 'scenario-1').and(page.locator('[data-status=ready]')).waitFor({ timeout: 30_000 });
-		results.timings.forkAtlasMs = round(performance.now() - start);
+		results.timings.forkKnowledgeMs = round(performance.now() - start);
 		const state = await snapshot(page);
 		const ready = state.stores.filter((s) => s.status === 'ready');
 		const names = ready.map((s) => s.name).sort();
@@ -139,10 +139,10 @@ try {
 		const kinds = Object.fromEntries(ready.map((s) => [s.name, s.kind]));
 		expect(kinds.workspace === 'opfs' && kinds['scenario-1'] === 'memory' && kinds.knowledge === 'bundle-readonly', JSON.stringify(kinds));
 		const fork = ready.find((s) => s.name === 'scenario-1');
-		const atlas = ready.find((s) => s.name === 'atlas');
-		expect(fork.nodes === atlas.nodes && fork.relationships === atlas.relationships, 'fork does not match atlas');
+		const knowledge = ready.find((s) => s.name === 'knowledge');
+		expect(fork.nodes === knowledge.nodes && fork.relationships === knowledge.relationships, 'fork does not match knowledge');
 		results.memory.afterBootAndForkMiB = await memoryByWorker(page);
-		return `${ready.length} stores ready in workers ${[...workers].join(', ')}; fork of atlas has ${fork.nodes} nodes, ${fork.relationships} relationships`;
+		return `${ready.length} stores ready in workers ${[...workers].join(', ')}; fork of knowledge has ${fork.nodes} nodes, ${fork.relationships} relationships`;
 	});
 
 	await check('a2', 'reference stores refuse writes, and the read path refuses a write on any store', async () => {
@@ -248,7 +248,7 @@ try {
 		return `recovered in ${round(ms)} ms; ${after} rows intact; UI: "${row.replace(/\s+/g, ' ').trim().slice(0, 110)}"`;
 	});
 
-	await check('d2', 'a WebAssembly trap is detected (isWasmTrap); reference stores are seeded again', async () => {
+	await check('d2', 'a WebAssembly trap is detected (isWasmTrap); reference stores are opened again', async () => {
 		const ms = await killFromUi(page, 'reference', 'trap');
 		results.timings.recoverReferenceTrapMs = round(ms);
 		const knowledge = await store(page, 'knowledge');
@@ -258,7 +258,7 @@ try {
 		expect(knowledge.epoch === 2, `epoch ${knowledge.epoch}`);
 		const failure = (await worker(page, 'reference')).lastFailure;
 		expect(/unreachable/i.test(failure), failure);
-		return `recovered in ${round(ms)} ms; failure "${failure}"; knowledge and atlas re-seeded (epoch ${knowledge.epoch})`;
+		return `recovered in ${round(ms)} ms; failure "${failure}"; knowledge and atlas reopened (epoch ${knowledge.epoch})`;
 	});
 
 	await check('d3', 'a hung worker is detected by the call watchdog; its in-memory fork is reported lost', async () => {

@@ -53,6 +53,7 @@ jobs:
           node --test crates/wdm-fair/js/wdm-fair.test.mjs
       # What the repository says about its data, licences and measurements.
       - run: python3 validation/fair/test_provenance.py
+      - run: python3 pipeline/test_pack_dir.py
 
   app:
     name: Web app

@@ -5,7 +5,8 @@ without the Relate CLI, and both reference stores open from one in the tab.
 `atlas` has since also been built natively *with spatially-relate*, on a
 Relate CLI built from source, republished and opened in the browser engine:
 see [Native atlas build](#native-atlas-build). That part was checked in Node,
-not in a browser, and the app does not use the native bundle yet.
+not in a browser. The app has used the native bundle since the
+[warming map](../features/warming-map.md).
 
 - Builder: [`pipeline/build_bundle.py`](../../pipeline/build_bundle.py)
 - Bundles: `app/static/bundles/knowledge.rl`, `app/static/bundles/atlas.rl`, each with a `.json` build report
@@ -111,6 +112,15 @@ quarter lower in memory, for about 40 % more compressed bytes on the wire.
    report before handing the bytes to the engine.
 
 ## Native atlas build
+
+> **Update, 2027-01-01.** The bundle in the repository is newer than the one
+> measured below. spatially-relate f7724ad joins regions that circle the globe, so
+> all 58 take part. The build also links nine pairs whose published outlines overlap
+> by a sliver, for which `touches` is false. The bundle now has 174 `TOUCHES`, 232
+> relationships in all, and the same size (430,080 bytes; 112,984 with gzip -9). Two
+> builds gave the same sha256, and all ten checks pass. Item 2 under "What did
+> not work" is resolved. The report records the spatially-relate commit and no
+> longer calls the bundle a placeholder: it holds the published regions.
 
 Added 2026-12-31, once a Relate CLI was available. The plan's wording for this
 spike is to build `atlas` natively with spatially-relate and then convert it.
@@ -228,8 +238,6 @@ bundle costs less on the wire than the file it was made from.
 
 ## Not done, and why
 
-- **The native bundle in the app.** `atlas-native.rl` sits next to `atlas.rl`
-  and nothing loads it yet. Its checks ran in Node, not in a browser.
 - **Points and temporal values in a pack.** `build_bundle.py` loads property
   maps as JSON, so a pack that needs `point()` or `date()` values needs a
   rebuild step in the loader, the same gap the in-browser loader has. The
