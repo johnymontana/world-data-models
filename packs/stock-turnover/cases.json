@@ -1,0 +1,65 @@
+{
+ "cases": [
+  {
+   "id": "cars",
+   "label": "Cars",
+   "thing": "cars",
+   "unit": "million cars",
+   "intensity_unit": "t CO₂ a year per car",
+   "mean_lifetime": {
+    "value": 21.8,
+    "source": "held-2021",
+    "note": "Mean over 31 European countries of the average lifetime in Table 1; 21.8 years is also in the text. It counts a car that is exported as gone."
+   },
+   "spread": {
+    "value": 5.3,
+    "source": "held-2021",
+    "note": "Our calculation: the standard deviation of each country's Weibull fit in Table 1, averaged over the 31 countries."
+   },
+   "stock": {
+    "value": 1150,
+    "source": "yan-2024",
+    "note": "50 % of 2.3 billion road vehicles in the world in 2020 were passenger cars. About 10 million of them were electric, counted here as fossil."
+   },
+   "intensity": {
+    "value": 2.26,
+    "source": "yan-2024",
+    "note": "2.6 Gt CO₂ from passenger cars in 2020, divided by the number of cars. Tailpipe CO₂ only. Traffic was low in 2020."
+   }
+  },
+  {
+   "id": "coal",
+   "label": "Coal power plants",
+   "thing": "coal power",
+   "unit": "GW",
+   "intensity_unit": "Mt CO₂ a year per GW",
+   "mean_lifetime": {
+    "value": 46,
+    "source": "cui-2019",
+    "note": "Average lifetime of retired coal units in the world, in the text."
+   },
+   "spread": {
+    "value": 10.4,
+    "source": "pudl-eia860m",
+    "note": "Our calculation, for the United States only: the standard deviation of the age at retirement of 910 coal units retired in 2002–2025, weighted by capacity. No openly licensed table of retirements for the world was found."
+   },
+   "stock": {
+    "value": 2050,
+    "source": "cui-2019",
+    "note": "World coal power in use when the paper was written: source data of Supplementary Figure 2, the units staying to 2030 and those retiring before."
+   },
+   "intensity": {
+    "value": 4.99,
+    "source": "cui-2019",
+    "note": "10.2 Gt CO₂-equivalent from coal power in 2017 (source data of Figure 2a, modelled by the authors), divided by the capacity in use, and treated here as CO₂."
+   }
+  }
+ ],
+ "starting_choices": {
+  "note": "Where the controls start. These are not data and not a forecast: they are there to be changed.",
+  "clean_by": 2035,
+  "shape": "s-curve",
+  "growth": 0,
+  "retire_at": 30
+ }
+}
