@@ -1,9 +1,9 @@
 {
-	"format": 2,
+	"format": 3,
 	"kind": "array",
 	"name": "patterns",
-	"title": "Warming patterns per degree of global warming, 10 CMIP6 models",
-	"description": "Near-surface air temperature change per degree of global-mean warming from 10 CMIP6 models, one member each: the mean of 2081-2100 under SSP5-8.5 minus the mean of 1995-2014 (historical), divided by the area-weighted global mean of that difference, remapped conservatively to one 1.25 x 1 degree grid. With their mean, standard deviation and agreement, and area-weighted means over the IPCC AR6 reference regions. Ten models are a sample of opportunity, not a probability distribution, and one member each still carries some of that run's internal variability.",
+	"title": "Temperature and precipitation change per degree of global warming, 10 CMIP6 models",
+	"description": "Change in near-surface air temperature and in precipitation per degree of global-mean warming, for the year and the four seasons, from 10 CMIP6 models, one member each: the mean of 2081-2100 under SSP5-8.5 minus the mean of 1995-2014 (historical), divided by the area-weighted global mean of the annual temperature difference, remapped conservatively to one 1.25 x 1 degree grid. Precipitation is in percent of each model's own 1995-2014 mean for the season. With their mean, standard deviation and agreement, and means over the IPCC AR6 reference regions. Ten models are a sample of opportunity, not a probability distribution, and one member each still carries some of that run's internal variability.",
 	"placeholder": false,
 	"synthetic": false,
 	"built": "2027-01-01",
@@ -38,6 +38,19 @@
 			"member": "r1i1p1f1",
 			"native_grid": "T63L49 native atmosphere, T63 Linear Gaussian Grid; 128 x 64 longitude/latitude; 49 levels; top level 1 hPa",
 			"warming_between_periods_degC": 5.7384,
+			"seasonal_warming_between_periods_degC": {
+				"djf": 6.0005,
+				"mam": 5.5918,
+				"jja": 5.537,
+				"son": 5.8312
+			},
+			"at_2_degrees": {
+				"window": [
+					2013,
+					2032
+				],
+				"global_warming_degC": 2.0052
+			},
 			"statistics": {
 				"area_weighted_mean": 1.000002,
 				"min": 0.304,
@@ -49,6 +62,19 @@
 			"member": "r1i1p1f1",
 			"native_grid": "T159L62-ORCA1L75",
 			"warming_between_periods_degC": 4.2406,
+			"seasonal_warming_between_periods_degC": {
+				"djf": 4.3792,
+				"mam": 3.9371,
+				"jja": 4.118,
+				"son": 4.533
+			},
+			"at_2_degrees": {
+				"window": [
+					2032,
+					2051
+				],
+				"global_warming_degC": 2.0132
+			},
 			"statistics": {
 				"area_weighted_mean": 1.000001,
 				"min": 0.189,
@@ -60,6 +86,19 @@
 			"member": "r1i1p1f1",
 			"native_grid": "atmos data regridded from Cubed-sphere (c96) to 180,288; interpolation method: conserve_order2",
 			"warming_between_periods_degC": 3.1093,
+			"seasonal_warming_between_periods_degC": {
+				"djf": 3.2772,
+				"mam": 2.9411,
+				"jja": 3.026,
+				"son": 3.1975
+			},
+			"at_2_degrees": {
+				"window": [
+					2043,
+					2062
+				],
+				"global_warming_degC": 2.004
+			},
 			"statistics": {
 				"area_weighted_mean": 1.000001,
 				"min": -0.286,
@@ -71,6 +110,19 @@
 			"member": "r1i1p3f1",
 			"native_grid": "atmospheric grid: 144x90, ocean grid: 288x180",
 			"warming_between_periods_degC": 3.4011,
+			"seasonal_warming_between_periods_degC": {
+				"djf": 3.4781,
+				"mam": 3.3123,
+				"jja": 3.3793,
+				"son": 3.4366
+			},
+			"at_2_degrees": {
+				"window": [
+					2033,
+					2052
+				],
+				"global_warming_degC": 2.0336
+			},
 			"statistics": {
 				"area_weighted_mean": 0.999997,
 				"min": -1.299,
@@ -82,6 +134,19 @@
 			"member": "r1i1p1f1",
 			"native_grid": "gs2x1.5",
 			"warming_between_periods_degC": 2.8135,
+			"seasonal_warming_between_periods_degC": {
+				"djf": 3.0051,
+				"mam": 2.6942,
+				"jja": 2.685,
+				"son": 2.8744
+			},
+			"at_2_degrees": {
+				"window": [
+					2036,
+					2055
+				],
+				"global_warming_degC": 2.0002
+			},
 			"statistics": {
 				"area_weighted_mean": 1.000002,
 				"min": 0.167,
@@ -93,6 +158,19 @@
 			"member": "r1i1p1f1",
 			"native_grid": "native atmosphere T85 Gaussian grid",
 			"warming_between_periods_degC": 3.1922,
+			"seasonal_warming_between_periods_degC": {
+				"djf": 3.419,
+				"mam": 3.1389,
+				"jja": 2.9532,
+				"son": 3.2617
+			},
+			"at_2_degrees": {
+				"window": [
+					2044,
+					2063
+				],
+				"global_warming_degC": 2.0529
+			},
 			"statistics": {
 				"area_weighted_mean": 1.000003,
 				"min": -1.103,
@@ -104,6 +182,19 @@
 			"member": "r1i1p1f1",
 			"native_grid": "gn",
 			"warming_between_periods_degC": 3.0675,
+			"seasonal_warming_between_periods_degC": {
+				"djf": 3.2623,
+				"mam": 2.9374,
+				"jja": 2.9651,
+				"son": 3.1087
+			},
+			"at_2_degrees": {
+				"window": [
+					2039,
+					2058
+				],
+				"global_warming_degC": 2.0056
+			},
 			"statistics": {
 				"area_weighted_mean": 1.000001,
 				"min": 0.071,
@@ -115,6 +206,19 @@
 			"member": "r1i1p1f1",
 			"native_grid": "native atmosphere TL159 gaussian grid (160x320 latxlon)",
 			"warming_between_periods_degC": 3.6853,
+			"seasonal_warming_between_periods_degC": {
+				"djf": 3.8074,
+				"mam": 3.4779,
+				"jja": 3.6895,
+				"son": 3.769
+			},
+			"at_2_degrees": {
+				"window": [
+					2029,
+					2048
+				],
+				"global_warming_degC": 2.0331
+			},
 			"statistics": {
 				"area_weighted_mean": 0.999999,
 				"min": -0.244,
@@ -126,6 +230,19 @@
 			"member": "r1i1p1f1",
 			"native_grid": "finite-volume grid with 1.9x2.5 degree lat/lon resolution",
 			"warming_between_periods_degC": 3.121,
+			"seasonal_warming_between_periods_degC": {
+				"djf": 3.199,
+				"mam": 2.8896,
+				"jja": 3.2207,
+				"son": 3.1771
+			},
+			"at_2_degrees": {
+				"window": [
+					2047,
+					2066
+				],
+				"global_warming_degC": 2.0068
+			},
 			"statistics": {
 				"area_weighted_mean": 1.0,
 				"min": -0.404,
@@ -137,6 +254,19 @@
 			"member": "r1i1p1f2",
 			"native_grid": "Native N96 grid; 192 x 144 longitude/latitude",
 			"warming_between_periods_degC": 5.8303,
+			"seasonal_warming_between_periods_degC": {
+				"djf": 6.0947,
+				"mam": 5.5565,
+				"jja": 5.7548,
+				"son": 5.9152
+			},
+			"at_2_degrees": {
+				"window": [
+					2022,
+					2041
+				],
+				"global_warming_degC": 2.0185
+			},
 			"statistics": {
 				"area_weighted_mean": 0.999999,
 				"min": 0.335,
@@ -144,21 +274,575 @@
 			}
 		}
 	],
-	"agreement": {
-		"within": 0.25,
-		"share": 0.8,
-		"rule": "Models agree in a cell if at least 80% of them have a pattern within 25% of the multi-model mean there. Hatched elsewhere.",
-		"disagreeing_area_share": 0.1751
+	"dry": {
+		"threshold_mm_per_day": 0.25,
+		"rule": "No percentage, in any layer, where the 1995-2014 precipitation of any of the 10 models is under 0.25 mm/day in that season. The same for a region's mean.",
+		"source": {
+			"text": "IPCC AR6 WGI, Atlas, Figure Atlas.20 (page 1988), which masks seasonally dry regions, under 0.25 mm/day, on its maps of rainfall trends in percent",
+			"url": "https://doi.org/10.1017/9781009157896.021"
+		}
 	},
+	"fields": [
+		{
+			"variable": "tas",
+			"season": "annual",
+			"store": "tas-patterns.zarr",
+			"regions": "regions.json",
+			"units": "degC degC-1",
+			"agreement": {
+				"within": 0.25,
+				"share": 0.8,
+				"rule": "Models agree in a cell if at least 80% of them have a pattern within 25% of the multi-model mean there. Hatched elsewhere.",
+				"disagreeing_area_share": 0.1751
+			},
+			"statistics": {
+				"mean": {
+					"area_weighted_mean": 1.000001,
+					"min": 0.281,
+					"max": 3.4474
+				},
+				"sd": {
+					"area_weighted_mean": 0.157531,
+					"min": 0.036,
+					"max": 0.9977
+				}
+			},
+			"scaling_error": {
+				"units": "degC",
+				"regions": 58,
+				"one_model": {
+					"error": 0.3533,
+					"change": 2.5596
+				},
+				"mean_of_models": {
+					"error": 0.1742,
+					"change": 2.5327
+				},
+				"largest": {
+					"region": "GIC",
+					"error": -0.5511
+				}
+			}
+		},
+		{
+			"variable": "tas",
+			"season": "djf",
+			"store": "tas-djf-patterns.zarr",
+			"regions": "regions-tas-djf.json",
+			"units": "degC degC-1",
+			"agreement": {
+				"within": 0.25,
+				"share": 0.8,
+				"rule": "Models agree in a cell if at least 80% of them have a pattern within 25% of the multi-model mean there. Hatched elsewhere.",
+				"disagreeing_area_share": 0.2615
+			},
+			"statistics": {
+				"mean": {
+					"area_weighted_mean": 1.046109,
+					"min": 0.1634,
+					"max": 5.5354
+				},
+				"sd": {
+					"area_weighted_mean": 0.187862,
+					"min": 0.0311,
+					"max": 1.4195
+				}
+			},
+			"scaling_error": {
+				"units": "degC",
+				"regions": 58,
+				"one_model": {
+					"error": 0.5631,
+					"change": 2.9645
+				},
+				"mean_of_models": {
+					"error": 0.2296,
+					"change": 2.9126
+				},
+				"largest": {
+					"region": "NEU",
+					"error": -0.7997
+				}
+			}
+		},
+		{
+			"variable": "tas",
+			"season": "mam",
+			"store": "tas-mam-patterns.zarr",
+			"regions": "regions-tas-mam.json",
+			"units": "degC degC-1",
+			"agreement": {
+				"within": 0.25,
+				"share": 0.8,
+				"rule": "Models agree in a cell if at least 80% of them have a pattern within 25% of the multi-model mean there. Hatched elsewhere.",
+				"disagreeing_area_share": 0.2534
+			},
+			"statistics": {
+				"mean": {
+					"area_weighted_mean": 0.954371,
+					"min": 0.0782,
+					"max": 3.3262
+				},
+				"sd": {
+					"area_weighted_mean": 0.178172,
+					"min": 0.035,
+					"max": 1.3269
+				}
+			},
+			"scaling_error": {
+				"units": "degC",
+				"regions": 58,
+				"one_model": {
+					"error": 0.4015,
+					"change": 2.3655
+				},
+				"mean_of_models": {
+					"error": 0.1851,
+					"change": 2.3299
+				},
+				"largest": {
+					"region": "SAS",
+					"error": 0.5457
+				}
+			}
+		},
+		{
+			"variable": "tas",
+			"season": "jja",
+			"store": "tas-jja-patterns.zarr",
+			"regions": "regions-tas-jja.json",
+			"units": "degC degC-1",
+			"agreement": {
+				"within": 0.25,
+				"share": 0.8,
+				"rule": "Models agree in a cell if at least 80% of them have a pattern within 25% of the multi-model mean there. Hatched elsewhere.",
+				"disagreeing_area_share": 0.2369
+			},
+			"statistics": {
+				"mean": {
+					"area_weighted_mean": 0.976903,
+					"min": 0.34,
+					"max": 2.1565
+				},
+				"sd": {
+					"area_weighted_mean": 0.190512,
+					"min": 0.0349,
+					"max": 1.3238
+				}
+			},
+			"scaling_error": {
+				"units": "degC",
+				"regions": 58,
+				"one_model": {
+					"error": 0.383,
+					"change": 2.3018
+				},
+				"mean_of_models": {
+					"error": 0.1914,
+					"change": 2.2679
+				},
+				"largest": {
+					"region": "WSB",
+					"error": 0.5128
+				}
+			}
+		},
+		{
+			"variable": "tas",
+			"season": "son",
+			"store": "tas-son-patterns.zarr",
+			"regions": "regions-tas-son.json",
+			"units": "degC degC-1",
+			"agreement": {
+				"within": 0.25,
+				"share": 0.8,
+				"rule": "Models agree in a cell if at least 80% of them have a pattern within 25% of the multi-model mean there. Hatched elsewhere.",
+				"disagreeing_area_share": 0.2154
+			},
+			"statistics": {
+				"mean": {
+					"area_weighted_mean": 1.023602,
+					"min": 0.3135,
+					"max": 4.2899
+				},
+				"sd": {
+					"area_weighted_mean": 0.174868,
+					"min": 0.0329,
+					"max": 0.9916
+				}
+			},
+			"scaling_error": {
+				"units": "degC",
+				"regions": 58,
+				"one_model": {
+					"error": 0.4896,
+					"change": 2.8368
+				},
+				"mean_of_models": {
+					"error": 0.3402,
+					"change": 2.8023
+				},
+				"largest": {
+					"region": "ARO",
+					"error": -1.7022
+				}
+			}
+		},
+		{
+			"variable": "pr",
+			"season": "annual",
+			"store": "pr-annual-patterns.zarr",
+			"regions": "regions-pr-annual.json",
+			"units": "% degC-1",
+			"agreement": {
+				"sign": true,
+				"share": 0.8,
+				"rule": "Models agree in a cell if at least 80% of them have a change of the same sign there, the simple approach of IPCC AR6 (WGI, Cross-Chapter Box Atlas.1). Hatched elsewhere.",
+				"disagreeing_area_share": 0.3676
+			},
+			"dry_area_share": 0.0879,
+			"statistics": {
+				"mean_min": -12.36,
+				"mean_max": 59.28,
+				"sd_max": 39.47
+			},
+			"scaling_error": {
+				"units": "%",
+				"regions": 56,
+				"one_model": {
+					"error": 5.3555,
+					"change": 9.5211
+				},
+				"mean_of_models": {
+					"error": 2.6397,
+					"change": 8.2438
+				},
+				"largest": {
+					"region": "SAS",
+					"error": 9.1354
+				}
+			}
+		},
+		{
+			"variable": "pr",
+			"season": "djf",
+			"store": "pr-djf-patterns.zarr",
+			"regions": "regions-pr-djf.json",
+			"units": "% degC-1",
+			"agreement": {
+				"sign": true,
+				"share": 0.8,
+				"rule": "Models agree in a cell if at least 80% of them have a change of the same sign there, the simple approach of IPCC AR6 (WGI, Cross-Chapter Box Atlas.1). Hatched elsewhere.",
+				"disagreeing_area_share": 0.4055
+			},
+			"dry_area_share": 0.155,
+			"statistics": {
+				"mean_min": -12.96,
+				"mean_max": 55.54,
+				"sd_max": 37.51
+			},
+			"scaling_error": {
+				"units": "%",
+				"regions": 53,
+				"one_model": {
+					"error": 8.9739,
+					"change": 13.1091
+				},
+				"mean_of_models": {
+					"error": 4.4561,
+					"change": 10.6459
+				},
+				"largest": {
+					"region": "ARS",
+					"error": 18.9018
+				}
+			}
+		},
+		{
+			"variable": "pr",
+			"season": "mam",
+			"store": "pr-mam-patterns.zarr",
+			"regions": "regions-pr-mam.json",
+			"units": "% degC-1",
+			"agreement": {
+				"sign": true,
+				"share": 0.8,
+				"rule": "Models agree in a cell if at least 80% of them have a change of the same sign there, the simple approach of IPCC AR6 (WGI, Cross-Chapter Box Atlas.1). Hatched elsewhere.",
+				"disagreeing_area_share": 0.4346
+			},
+			"dry_area_share": 0.116,
+			"statistics": {
+				"mean_min": -12.78,
+				"mean_max": 102.24,
+				"sd_max": 93.03
+			},
+			"scaling_error": {
+				"units": "%",
+				"regions": 55,
+				"one_model": {
+					"error": 7.4744,
+					"change": 11.2565
+				},
+				"mean_of_models": {
+					"error": 2.8733,
+					"change": 9.0096
+				},
+				"largest": {
+					"region": "SAS",
+					"error": 7.8007
+				}
+			}
+		},
+		{
+			"variable": "pr",
+			"season": "jja",
+			"store": "pr-jja-patterns.zarr",
+			"regions": "regions-pr-jja.json",
+			"units": "% degC-1",
+			"agreement": {
+				"sign": true,
+				"share": 0.8,
+				"rule": "Models agree in a cell if at least 80% of them have a change of the same sign there, the simple approach of IPCC AR6 (WGI, Cross-Chapter Box Atlas.1). Hatched elsewhere.",
+				"disagreeing_area_share": 0.3459
+			},
+			"dry_area_share": 0.1826,
+			"statistics": {
+				"mean_min": -15.99,
+				"mean_max": 109.09,
+				"sd_max": 108.84
+			},
+			"scaling_error": {
+				"units": "%",
+				"regions": 53,
+				"one_model": {
+					"error": 7.624,
+					"change": 11.5922
+				},
+				"mean_of_models": {
+					"error": 3.929,
+					"change": 9.2898
+				},
+				"largest": {
+					"region": "NES",
+					"error": 12.5607
+				}
+			}
+		},
+		{
+			"variable": "pr",
+			"season": "son",
+			"store": "pr-son-patterns.zarr",
+			"regions": "regions-pr-son.json",
+			"units": "% degC-1",
+			"agreement": {
+				"sign": true,
+				"share": 0.8,
+				"rule": "Models agree in a cell if at least 80% of them have a change of the same sign there, the simple approach of IPCC AR6 (WGI, Cross-Chapter Box Atlas.1). Hatched elsewhere.",
+				"disagreeing_area_share": 0.339
+			},
+			"dry_area_share": 0.1547,
+			"statistics": {
+				"mean_min": -14.56,
+				"mean_max": 50.65,
+				"sd_max": 42.66
+			},
+			"scaling_error": {
+				"units": "%",
+				"regions": 55,
+				"one_model": {
+					"error": 8.7439,
+					"change": 15.0076
+				},
+				"mean_of_models": {
+					"error": 4.3877,
+					"change": 12.4809
+				},
+				"largest": {
+					"region": "NES",
+					"error": 15.1458
+				}
+			}
+		}
+	],
+	"scaling_check": {
+		"file": "scaling-check.json",
+		"level_degC": 2,
+		"method": "For each model, the change from 1850-1900 to its own first 20-year window at 2 degC, averaged over each reference region, against the region's pattern times the model's global warming in that window. Root mean squares over the regions, each counting once: for one_model over every model and region, for mean_of_models after averaging the models. 'change' is the root mean square of the simulated change itself. The error includes the natural variability of one run per model, and the pattern comes from the same runs, later in the century.",
+		"crossing_years": {
+			"scenario": "ssp585",
+			"above": [
+				1850,
+				1900
+			],
+			"window": "The first 20-year window [n-9, n+10] whose mean is at least the level above; the year is n.",
+			"tolerance_years": 1,
+			"tolerance_reason": "A window of 20 years has no middle year: its centre lies between n and n+1.",
+			"models": [
+				{
+					"model": "CanESM5",
+					"member": "r1i1p1f1",
+					"ours": {
+						"1.5": 2012,
+						"2": 2022,
+						"3": 2040,
+						"4": 2054
+					},
+					"atlas": {
+						"1.5": 2011,
+						"2": 2022,
+						"3": 2040,
+						"4": 2054
+					}
+				},
+				{
+					"model": "EC-Earth3-Veg-LR",
+					"member": "r1i1p1f1",
+					"ours": {
+						"1.5": 2028,
+						"2": 2041,
+						"3": 2061,
+						"4": 2075
+					},
+					"not_compared": "the table reads 9999: no data for SSP5-8.5"
+				},
+				{
+					"model": "GFDL-ESM4",
+					"member": "r1i1p1f1",
+					"ours": {
+						"1.5": 2039,
+						"2": 2052,
+						"3": 2075,
+						"4": null
+					},
+					"atlas": {
+						"1.5": 2039,
+						"2": 2052,
+						"3": 2075,
+						"4": null
+					}
+				},
+				{
+					"model": "GISS-E2-1-G",
+					"member": "r1i1p3f1",
+					"ours": {
+						"1.5": 2031,
+						"2": 2042,
+						"3": 2066,
+						"4": 2088
+					},
+					"not_compared": "no row for this member in the table"
+				},
+				{
+					"model": "INM-CM5-0",
+					"member": "r1i1p1f1",
+					"ours": {
+						"1.5": 2030,
+						"2": 2045,
+						"3": 2074,
+						"4": null
+					},
+					"atlas": {
+						"1.5": 2030,
+						"2": 2045,
+						"3": 2074,
+						"4": null
+					}
+				},
+				{
+					"model": "MIROC6",
+					"member": "r1i1p1f1",
+					"ours": {
+						"1.5": 2040,
+						"2": 2053,
+						"3": 2076,
+						"4": null
+					},
+					"atlas": {
+						"1.5": 2040,
+						"2": 2053,
+						"3": 2076,
+						"4": null
+					}
+				},
+				{
+					"model": "MPI-ESM1-2-LR",
+					"member": "r1i1p1f1",
+					"ours": {
+						"1.5": 2034,
+						"2": 2048,
+						"3": 2071,
+						"4": null
+					},
+					"atlas": {
+						"1.5": 2034,
+						"2": 2048,
+						"3": 2071,
+						"4": null
+					}
+				},
+				{
+					"model": "MRI-ESM2-0",
+					"member": "r1i1p1f1",
+					"ours": {
+						"1.5": 2026,
+						"2": 2038,
+						"3": 2064,
+						"4": 2083
+					},
+					"atlas": {
+						"1.5": 2026,
+						"2": 2038,
+						"3": 2064,
+						"4": 2083
+					}
+				},
+				{
+					"model": "NorESM2-LM",
+					"member": "r1i1p1f1",
+					"ours": {
+						"1.5": 2042,
+						"2": 2056,
+						"3": 2077,
+						"4": null
+					},
+					"atlas": {
+						"1.5": 2042,
+						"2": 2056,
+						"3": 2077,
+						"4": null
+					}
+				},
+				{
+					"model": "UKESM1-0-LL",
+					"member": "r1i1p1f2",
+					"ours": {
+						"1.5": 2023,
+						"2": 2031,
+						"3": 2046,
+						"4": 2060
+					},
+					"atlas": {
+						"1.5": 2023,
+						"2": 2031,
+						"3": 2046,
+						"4": 2060
+					}
+				}
+			]
+		}
+	},
+	"input_checksums": "SHA-256 of a CMIP6 source is over the values read: every month of its years in calendar order, then south to north and eastward as in the file, as little-endian float32.",
 	"sources": [
 		{
 			"model": "CanESM5",
+			"member": "r1i1p1f1",
 			"experiment": "historical",
+			"variable": "tas",
 			"years": [
-				1995,
+				1850,
 				2014
 			],
-			"name": "CMIP6 CanESM5 historical r1i1p1f1 Amon tas gn, 1995-2014",
+			"name": "CMIP6 CanESM5 historical r1i1p1f1 Amon tas gn, 1850-2014",
 			"url": "https://storage.googleapis.com/cmip6/CMIP6/CMIP/CCCma/CanESM5/historical/r1i1p1f1/Amon/tas/gn/v20190429/",
 			"version": "v20190429",
 			"doi": "10.22033/ESGF/CMIP6.3610",
@@ -166,6 +850,7 @@
 			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for CanESM5: \"2019-03-06: initially published under CC BY-SA 4.0; 2022-09-27: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
 			"attribution": "Swart, Neil Cameron; Cole, Jason N.S.; Kharin, Viatcheslav V.; et al. (2019). CCCma CanESM5 model output prepared for CMIP6 CMIP historical. Version 20190429. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.3610",
+			"sha256": "468a292eede92ccb0ec2f6c8a886d780db477e0be6a51d5fe05a44cdcf9dd1fa",
 			"tracking_id": [
 				"hdl:21.14100/872062df-acae-499b-aa0f-9eaca7681abc"
 			],
@@ -175,12 +860,39 @@
 		},
 		{
 			"model": "CanESM5",
-			"experiment": "ssp585",
+			"member": "r1i1p1f1",
+			"experiment": "historical",
+			"variable": "pr",
 			"years": [
-				2081,
+				1850,
+				2014
+			],
+			"name": "CMIP6 CanESM5 historical r1i1p1f1 Amon pr gn, 1850-2014",
+			"url": "https://storage.googleapis.com/cmip6/CMIP6/CMIP/CCCma/CanESM5/historical/r1i1p1f1/Amon/pr/gn/v20190429/",
+			"version": "v20190429",
+			"doi": "10.22033/ESGF/CMIP6.3610",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for CanESM5: \"2019-03-06: initially published under CC BY-SA 4.0; 2022-09-27: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
+			"attribution": "Swart, Neil Cameron; Cole, Jason N.S.; Kharin, Viatcheslav V.; et al. (2019). CCCma CanESM5 model output prepared for CMIP6 CMIP historical. Version 20190429. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.3610",
+			"sha256": "87920559b9ea6d0f41e86e4058639f4a6ccd8a15741164a57dafe674d57df9b2",
+			"tracking_id": [
+				"hdl:21.14100/363e1ebe-46e7-43dc-9feb-a7a4a0c9517b"
+			],
+			"further_info_url": "https://furtherinfo.es-doc.org/CMIP6.CCCma.CanESM5.historical.none.r1i1p1f1",
+			"licence_in_file": "CMIP6 model data produced by The Government of Canada (Canadian Centre for Climate Modelling and Analysis, Environment and Climate Change Canada) is licensed under a Creative Commons Attribution ShareAlike 4.0 International License (https://creativecommons.org/licenses). Consult https://pcmdi.llnl.gov/CMIP6/TermsOfUse for terms of use governing CMIP6 output, including citation requirements and proper acknowledgment. Further information about this data, including some limitations, can be found via the further_info_url (recorded as a global attribute in this file) and at https:///pcmdi.llnl.gov/. The data producers and data providers make no warranty, either express or implied, including, but not limited to, warranties of merchantability and fitness for a particular purpose. All liabilities arising from the supply of the information (including any liability arising in negligence) are excluded to the fullest extent permitted by law.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"model": "CanESM5",
+			"member": "r1i1p1f1",
+			"experiment": "ssp585",
+			"variable": "tas",
+			"years": [
+				2015,
 				2100
 			],
-			"name": "CMIP6 CanESM5 ssp585 r1i1p1f1 Amon tas gn, 2081-2100",
+			"name": "CMIP6 CanESM5 ssp585 r1i1p1f1 Amon tas gn, 2015-2100",
 			"url": "https://storage.googleapis.com/cmip6/CMIP6/ScenarioMIP/CCCma/CanESM5/ssp585/r1i1p1f1/Amon/tas/gn/v20190429/",
 			"version": "v20190429",
 			"doi": "10.22033/ESGF/CMIP6.3696",
@@ -188,6 +900,7 @@
 			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for CanESM5: \"2019-03-06: initially published under CC BY-SA 4.0; 2022-09-27: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
 			"attribution": "Swart, Neil Cameron; Cole, Jason N.S.; Kharin, Viatcheslav V.; et al. (2019). CCCma CanESM5 model output prepared for CMIP6 ScenarioMIP ssp585. Version 20190429. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.3696",
+			"sha256": "c54e1017f6b6cb58d5ef95818694cc91ab0ecbe38550faac47b5e63593d55018",
 			"tracking_id": [
 				"hdl:21.14100/fd4cec7c-a59e-475b-9d4f-5c04ce24dab7",
 				"hdl:21.14100/0a8ed2c5-9bf6-4e21-8960-c20885f86791",
@@ -198,13 +911,42 @@
 			"retrieved": "2027-01-01"
 		},
 		{
-			"model": "EC-Earth3-Veg-LR",
-			"experiment": "historical",
+			"model": "CanESM5",
+			"member": "r1i1p1f1",
+			"experiment": "ssp585",
+			"variable": "pr",
 			"years": [
-				1995,
+				2015,
+				2100
+			],
+			"name": "CMIP6 CanESM5 ssp585 r1i1p1f1 Amon pr gn, 2015-2100",
+			"url": "https://storage.googleapis.com/cmip6/CMIP6/ScenarioMIP/CCCma/CanESM5/ssp585/r1i1p1f1/Amon/pr/gn/v20190429/",
+			"version": "v20190429",
+			"doi": "10.22033/ESGF/CMIP6.3696",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for CanESM5: \"2019-03-06: initially published under CC BY-SA 4.0; 2022-09-27: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
+			"attribution": "Swart, Neil Cameron; Cole, Jason N.S.; Kharin, Viatcheslav V.; et al. (2019). CCCma CanESM5 model output prepared for CMIP6 ScenarioMIP ssp585. Version 20190429. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.3696",
+			"sha256": "33ea3033b1314768083905e2aea7561ce57371825e61764a86dc0c845017d5a1",
+			"tracking_id": [
+				"hdl:21.14100/e49ad1a1-c51f-4179-88be-829637e877fb",
+				"hdl:21.14100/81d7d5a5-01f1-4532-b0a3-30d4a3d68a02",
+				"hdl:21.14100/cd1fb070-2a06-4d40-b804-bc1279e410e7"
+			],
+			"further_info_url": "https://furtherinfo.es-doc.org/CMIP6.CCCma.CanESM5.ssp585.none.r1i1p1f1",
+			"licence_in_file": "CMIP6 model data produced by The Government of Canada (Canadian Centre for Climate Modelling and Analysis, Environment and Climate Change Canada) is licensed under a Creative Commons Attribution ShareAlike 4.0 International License (https://creativecommons.org/licenses). Consult https://pcmdi.llnl.gov/CMIP6/TermsOfUse for terms of use governing CMIP6 output, including citation requirements and proper acknowledgment. Further information about this data, including some limitations, can be found via the further_info_url (recorded as a global attribute in this file) and at https:///pcmdi.llnl.gov/. The data producers and data providers make no warranty, either express or implied, including, but not limited to, warranties of merchantability and fitness for a particular purpose. All liabilities arising from the supply of the information (including any liability arising in negligence) are excluded to the fullest extent permitted by law.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"model": "EC-Earth3-Veg-LR",
+			"member": "r1i1p1f1",
+			"experiment": "historical",
+			"variable": "tas",
+			"years": [
+				1850,
 				2014
 			],
-			"name": "CMIP6 EC-Earth3-Veg-LR historical r1i1p1f1 Amon tas gr, 1995-2014",
+			"name": "CMIP6 EC-Earth3-Veg-LR historical r1i1p1f1 Amon tas gr, 1850-2014",
 			"url": "https://storage.googleapis.com/cmip6/CMIP6/CMIP/EC-Earth-Consortium/EC-Earth3-Veg-LR/historical/r1i1p1f1/Amon/tas/gr/v20200217/",
 			"version": "v20200217",
 			"doi": "10.22033/ESGF/CMIP6.4707",
@@ -212,6 +954,7 @@
 			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for EC-Earth3-Veg-LR: \"2020-02-13: initially published under CC BY-SA 4.0; 2022-06-02: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
 			"attribution": "EC-Earth Consortium (EC-Earth) (2020). EC-Earth-Consortium EC-Earth3-Veg-LR model output prepared for CMIP6 CMIP historical. Version 20200217. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.4707",
+			"sha256": "4eb697dc5f2cd2b2112aaf58bbcd0697156b56b55aa4ff651e09262cfbccd6d0",
 			"tracking_id": [
 				"hdl:21.14100/6c09483e-fbd7-4ea4-818a-f12b6fcba5b4",
 				"hdl:21.14100/d8be7de9-6008-49bf-b513-49404d3ea5a0",
@@ -385,12 +1128,203 @@
 		},
 		{
 			"model": "EC-Earth3-Veg-LR",
-			"experiment": "ssp585",
+			"member": "r1i1p1f1",
+			"experiment": "historical",
+			"variable": "pr",
 			"years": [
-				2081,
+				1850,
+				2014
+			],
+			"name": "CMIP6 EC-Earth3-Veg-LR historical r1i1p1f1 Amon pr gr, 1850-2014",
+			"url": "https://storage.googleapis.com/cmip6/CMIP6/CMIP/EC-Earth-Consortium/EC-Earth3-Veg-LR/historical/r1i1p1f1/Amon/pr/gr/v20200217/",
+			"version": "v20200217",
+			"doi": "10.22033/ESGF/CMIP6.4707",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for EC-Earth3-Veg-LR: \"2020-02-13: initially published under CC BY-SA 4.0; 2022-06-02: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
+			"attribution": "EC-Earth Consortium (EC-Earth) (2020). EC-Earth-Consortium EC-Earth3-Veg-LR model output prepared for CMIP6 CMIP historical. Version 20200217. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.4707",
+			"sha256": "b79e476d120a93994b1d71a65829acd53fe9e498fb17dd561163ddc291538848",
+			"tracking_id": [
+				"hdl:21.14100/bd0335fb-5084-4bda-8fec-4915594a2442",
+				"hdl:21.14100/07bbbb14-10e5-42f3-afc2-ea9cc607e470",
+				"hdl:21.14100/be830006-052e-4f64-9b59-1074dc500439",
+				"hdl:21.14100/87ae9294-a62d-4887-b0ec-606204ebad19",
+				"hdl:21.14100/8b44ffaf-bfba-48f7-991c-325af8b26c17",
+				"hdl:21.14100/68fa805e-f527-49d5-8281-bd8fc79c140b",
+				"hdl:21.14100/9a765c0e-56f3-44bb-9f91-cfd4e4e01c84",
+				"hdl:21.14100/431d9e9e-e154-4b12-a099-ab2b593d63c8",
+				"hdl:21.14100/106446ad-83d0-4887-b02b-79dbef729ae3",
+				"hdl:21.14100/2ad8e20c-3e6f-41c2-b853-56bbc99c672a",
+				"hdl:21.14100/74d9de8b-743e-4cc9-b933-ba728758b18a",
+				"hdl:21.14100/ebcbf1df-ecb8-4699-9adc-d15d52e882ae",
+				"hdl:21.14100/915c9e23-e879-41d6-84cf-afc22928b694",
+				"hdl:21.14100/51299b2d-39b2-4fa7-a3ad-b6828f6c1b00",
+				"hdl:21.14100/3ce3bf89-3ccc-43f1-be86-c42daa68cebc",
+				"hdl:21.14100/2f29f4cb-f2b5-4e9f-9952-972ae0342e51",
+				"hdl:21.14100/bee879d7-a2d0-4aa4-bd39-f0ae4740a1f7",
+				"hdl:21.14100/43e464b0-4197-48eb-9b24-9dcb2f92223b",
+				"hdl:21.14100/b9723023-7b20-4c86-9264-94897df718ec",
+				"hdl:21.14100/66fa6f26-29b1-47ea-afd8-79ca30a69fc0",
+				"hdl:21.14100/a954220c-0581-4e84-bf3a-750cf9e5eac8",
+				"hdl:21.14100/93624c51-1050-4993-ac97-7c79c05e84f4",
+				"hdl:21.14100/83973364-fb97-4cc1-af80-7a00bd8ce335",
+				"hdl:21.14100/b978548b-51b5-44b7-9534-e070de5b8fe5",
+				"hdl:21.14100/7b198f96-9001-4453-a2b8-6a6de8fd6d21",
+				"hdl:21.14100/45fee7b1-1f70-476a-a9ee-2f9e28340ca9",
+				"hdl:21.14100/8c759839-1929-407d-a471-52ff9e8a26fa",
+				"hdl:21.14100/7d4f0907-b48b-49fc-95b7-f1b57399c6df",
+				"hdl:21.14100/af8cc9b5-752a-48f6-9ee7-831d23650313",
+				"hdl:21.14100/51b88447-ba0f-4375-868e-3dcb19370b6c",
+				"hdl:21.14100/db9dc69c-7d40-4e92-bbc8-fec6222834fe",
+				"hdl:21.14100/cd4b06d8-5ad7-4af4-8162-a0952464789a",
+				"hdl:21.14100/992ffe58-a086-4bde-80cf-e88dd430234b",
+				"hdl:21.14100/c254c288-d564-48fb-9eb8-a80a9d42a0e0",
+				"hdl:21.14100/8d644ccf-dcab-4612-8759-191850207fae",
+				"hdl:21.14100/de7bf3d5-1cd5-4edb-8562-604b6387260a",
+				"hdl:21.14100/65624710-7db9-4bd9-880f-e11cdd9a9e04",
+				"hdl:21.14100/6f4bd2cb-e4e7-4386-a80f-b4774bc1c1a7",
+				"hdl:21.14100/7c02a733-9cdf-4f34-bb47-0f4a4cabd667",
+				"hdl:21.14100/2c2bf639-bfd4-4be2-ba99-4e68f11c3603",
+				"hdl:21.14100/322e738c-a1dd-4b92-948c-d9efb10410c6",
+				"hdl:21.14100/19849466-03c0-4eb9-b4dc-a8da2a9c19ed",
+				"hdl:21.14100/709f31b0-34ef-43d9-986a-a35c3a7018ad",
+				"hdl:21.14100/38edb44d-947a-49c0-a56e-2a10bb5d8e60",
+				"hdl:21.14100/a47d9d3d-f1c2-465c-9221-5630c282f470",
+				"hdl:21.14100/878e7518-a006-4d3a-b0ac-269876952263",
+				"hdl:21.14100/737f22f2-6f11-4ae6-9fff-06234d2b5906",
+				"hdl:21.14100/b2ee28f7-0187-47aa-bbc2-c81ea9302fd3",
+				"hdl:21.14100/c5ec7e16-8a02-4700-bebd-d7b996823150",
+				"hdl:21.14100/4e05b693-3ea4-4af5-b5ec-118ec44c1f07",
+				"hdl:21.14100/b7126420-2301-4384-a584-152dec10110a",
+				"hdl:21.14100/2bf8801a-7210-4b57-92a8-c4c29c079bc4",
+				"hdl:21.14100/0657895d-a10e-493e-a5dc-8a68ef69ea83",
+				"hdl:21.14100/77eb8833-f6f5-4109-b016-9d3486b2c847",
+				"hdl:21.14100/6a2670c6-b595-4571-a61b-dab228802bcd",
+				"hdl:21.14100/e64f8c7f-b476-4028-bbf9-cbc137da7e70",
+				"hdl:21.14100/0005d311-4374-40b8-82ab-35e8b2946069",
+				"hdl:21.14100/922e7d56-465e-499c-88db-96cc48beee0b",
+				"hdl:21.14100/6c0dba47-1867-4a1d-9d6a-752e2a353e56",
+				"hdl:21.14100/fee36a9f-c452-4631-97e1-abbf34c155f6",
+				"hdl:21.14100/a0951935-9647-460e-9fdc-8a013e2f16cf",
+				"hdl:21.14100/f446e2c5-ba2c-4c74-bab4-58245575721f",
+				"hdl:21.14100/e8b776be-caf4-46ad-b842-c3965b882305",
+				"hdl:21.14100/4e3e34c5-ef52-4bcd-b1bd-1486674476d1",
+				"hdl:21.14100/22582365-81bc-4a2e-87bd-e2c8441daeca",
+				"hdl:21.14100/edb84fa6-0a17-4bfa-ad33-b3c3f06a0d57",
+				"hdl:21.14100/54632e89-b6dc-4c84-b1a5-e0cf231611e0",
+				"hdl:21.14100/2c418b8c-dce7-49ba-b60a-20cb629c4dbe",
+				"hdl:21.14100/947583ec-5d27-4eb1-9b72-caa3ed462ec1",
+				"hdl:21.14100/35f2fd9d-78fe-4f98-bbad-9f95c2b6fae5",
+				"hdl:21.14100/ea50449d-acba-438f-a11b-517742023280",
+				"hdl:21.14100/8d438dae-b008-43bd-be92-6388897ce893",
+				"hdl:21.14100/b0f5c2bb-68d2-47b8-8aee-24ef637ecec3",
+				"hdl:21.14100/d160db63-c970-44a3-9558-b2fb09074000",
+				"hdl:21.14100/d520a3c1-b54e-4c8f-ac10-8fa2abbf6c02",
+				"hdl:21.14100/db5e5b00-a9fa-42ae-bf63-992e0334415c",
+				"hdl:21.14100/b31a7e43-d807-4455-a98e-ec23a9b3814c",
+				"hdl:21.14100/1424309a-81eb-4d39-91b8-cfc127736685",
+				"hdl:21.14100/08c66995-bb30-4999-8eb9-3c75fd35b3c7",
+				"hdl:21.14100/dfc61267-ed42-4363-a172-e438cad79d75",
+				"hdl:21.14100/4e8732ae-90b4-4a1c-b2f8-f8f798004bc8",
+				"hdl:21.14100/084ca86d-6e21-49f6-b89a-1f73d4f49486",
+				"hdl:21.14100/9ff4a309-a4e2-475c-995e-630da538a2a5",
+				"hdl:21.14100/99214138-2900-45b6-8031-37bdfe637300",
+				"hdl:21.14100/824655b3-a656-4602-a092-1c56845dc7e2",
+				"hdl:21.14100/0df8acc8-1be2-42f8-bcaa-8aa93ed75b05",
+				"hdl:21.14100/f99fa60e-e24d-4ff5-b96c-4ee7c24533af",
+				"hdl:21.14100/f214eb52-e19f-4d12-a7c7-4c67d600cb02",
+				"hdl:21.14100/f1504e73-8513-436c-9540-a8135c045c01",
+				"hdl:21.14100/5e37d177-f35e-44c2-bfe1-4a664d56bd91",
+				"hdl:21.14100/322d17b5-b812-4d9d-be3c-5274ffdb28ff",
+				"hdl:21.14100/55e245ea-91a3-4170-815f-69717384616f",
+				"hdl:21.14100/2feac2a9-0380-4d6c-96d1-c3d61f69abf6",
+				"hdl:21.14100/259c5ae1-ab1b-4f77-b328-018ffa04f05d",
+				"hdl:21.14100/69c9ccb8-fa16-43b9-9a0f-23ce5ceddf2f",
+				"hdl:21.14100/2a08210e-dcbb-4446-b098-fad5fdaab556",
+				"hdl:21.14100/82175b04-a0e8-435d-b153-aac70d4b8a61",
+				"hdl:21.14100/dcb03592-a921-419d-8ae7-f3eab9c7b604",
+				"hdl:21.14100/91fb3348-8e96-4ce9-a74b-96626ac67ea4",
+				"hdl:21.14100/01bfedd3-6249-44bc-b378-3471d0894464",
+				"hdl:21.14100/24756198-7d5a-401b-b69a-92ca94a5904f",
+				"hdl:21.14100/2d94e51d-91fd-483e-b32e-53c36ce1af28",
+				"hdl:21.14100/2eebd79e-22a6-49b3-adb0-702f1f654628",
+				"hdl:21.14100/b533a709-8bfe-4dcc-b04b-c4a23feb1ea7",
+				"hdl:21.14100/398b07db-c8f2-4cd2-b629-ebabc1c1367f",
+				"hdl:21.14100/f04bb50d-8405-47bc-b7d0-a901ca09ea36",
+				"hdl:21.14100/28eb2435-4712-431a-9c56-89ff7d08c459",
+				"hdl:21.14100/8ad59f46-5348-41a7-a1db-ce9a1f4a241e",
+				"hdl:21.14100/3f86ea93-b035-41d4-ad57-9cdea521ac99",
+				"hdl:21.14100/9e5b3341-a7e0-460e-a7fa-1514026d4870",
+				"hdl:21.14100/e0f560b1-0dca-4d93-b9d3-c1c881d1a5f5",
+				"hdl:21.14100/42ea74af-e9da-4f3a-86d6-f9f010471fae",
+				"hdl:21.14100/f04f8afd-ef76-4736-8428-280cb645b52b",
+				"hdl:21.14100/0cc2497b-21f4-4dfd-b5d2-698b43c50952",
+				"hdl:21.14100/0689ddb4-8d40-4029-bcd8-9ec908a82039",
+				"hdl:21.14100/ed9001f8-a478-4fbc-b1a6-180ec72d109c",
+				"hdl:21.14100/107b003d-da14-4495-be88-785c791bf9f4",
+				"hdl:21.14100/bacbbe7f-a15c-48c7-9d8b-732721180f78",
+				"hdl:21.14100/4cf297e7-195f-4c41-a5bf-e3f3312d0d81",
+				"hdl:21.14100/eecdfa98-770f-4522-b032-d21a795cb325",
+				"hdl:21.14100/9a58ee98-c165-47f2-8c7d-a64c83347025",
+				"hdl:21.14100/451421c8-48ce-42d6-9220-6d4bf30b8bae",
+				"hdl:21.14100/a8e297f8-8eec-419b-81a8-5dd6756ade83",
+				"hdl:21.14100/cd78678e-b770-424f-b2e1-743a0bee1f5d",
+				"hdl:21.14100/920b527c-7a6a-4c1a-86f9-abed2e44c71b",
+				"hdl:21.14100/abdbaad2-4d0d-499e-b4eb-aadb8cba690e",
+				"hdl:21.14100/6d4f3783-15ff-4b6a-8000-27cffc0d72aa",
+				"hdl:21.14100/ed67a093-8c0c-4916-8597-42f21377d8c9",
+				"hdl:21.14100/2c99bd07-bab3-48d5-899f-75262eef4d9f",
+				"hdl:21.14100/f2534e6d-3e78-46ab-85e0-d52d897313a2",
+				"hdl:21.14100/b4a10ae2-f2c7-481a-8562-2e6d2114c003",
+				"hdl:21.14100/d02bb457-2733-4902-bd79-55cd37bca088",
+				"hdl:21.14100/1587d1fb-1e09-4512-926b-889c6bf5a74f",
+				"hdl:21.14100/778f2d6d-3704-408b-9ab6-8e2b7725758c",
+				"hdl:21.14100/f331cf64-1280-4214-9088-594814dedab3",
+				"hdl:21.14100/d7dd3588-6e9d-4c09-bdca-c17e2b1a2c6e",
+				"hdl:21.14100/fbe0da7d-31df-4840-b7c4-87fbbc9010a2",
+				"hdl:21.14100/d5ef2376-1e83-40a0-a405-620a176cdd7b",
+				"hdl:21.14100/c2298fff-0c3d-4c64-8757-b74b310b687c",
+				"hdl:21.14100/78b05b4d-ca44-42e1-9ae9-c4fbb9aa3b08",
+				"hdl:21.14100/57f4f980-f307-4b9f-be8b-f82fb1dcda4d",
+				"hdl:21.14100/b6633fb8-45f5-49f2-8f75-6370980b40e5",
+				"hdl:21.14100/47ce3bd6-f280-4d0a-b2ee-11ee694c44be",
+				"hdl:21.14100/8ead8916-960a-4569-b933-a70ca9364a1e",
+				"hdl:21.14100/674bb360-fb58-439d-834a-ee7596702691",
+				"hdl:21.14100/e8fa958b-759b-40f2-9812-76669242c15e",
+				"hdl:21.14100/60cbf2fa-cc32-4da3-9da5-d3c0c09d2c90",
+				"hdl:21.14100/cb7d0b33-1874-471c-ab37-ff1d6f5697b0",
+				"hdl:21.14100/42880137-9453-4cc3-93f4-a56dd8e65f01",
+				"hdl:21.14100/1cc951b4-a5a4-465a-837e-bf305c3e44f3",
+				"hdl:21.14100/40dce47b-cfbf-4fd1-81bd-8ee42b527809",
+				"hdl:21.14100/9a442fc0-6c5c-4b17-854f-d1ac8233d2d7",
+				"hdl:21.14100/e167c00f-fd99-4107-bb91-c6c9d669d3b1",
+				"hdl:21.14100/f25f1c77-4755-4c1d-a623-7ff3b16877d5",
+				"hdl:21.14100/6d894a80-b209-4c41-80fe-91b900d044ed",
+				"hdl:21.14100/03fd5efa-1db1-48e3-9252-2d5f99d2b681",
+				"hdl:21.14100/49169f26-7e29-4bdf-901f-f351fc731a4e",
+				"hdl:21.14100/077a9730-d7a8-40a4-a1bd-dd51f2b4b3e6",
+				"hdl:21.14100/d6034105-8a57-4619-86ef-73cdf4f56823",
+				"hdl:21.14100/98e0f9c2-6e50-46d2-a562-501473e7812c",
+				"hdl:21.14100/a9268138-5a82-4d2a-9c1c-925dfcdb5a9d",
+				"hdl:21.14100/4a65c674-1553-433a-9888-3f85de8c6cde",
+				"hdl:21.14100/e180ac08-8bdd-4b7e-8fcf-2b7ca146f26c",
+				"hdl:21.14100/9537462a-2e3c-4406-8fee-7bf27806aa58",
+				"hdl:21.14100/7a8698cf-2ed0-4ef9-b373-32a17c7f1ef3"
+			],
+			"further_info_url": "https://furtherinfo.es-doc.org/CMIP6.EC-Earth-Consortium.EC-Earth3-Veg-LR.historical.none.r1i1p1f1",
+			"licence_in_file": "CMIP6 model data produced by EC-Earth-Consortium is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses). Consult https://pcmdi.llnl.gov/CMIP6/TermsOfUse for terms of use governing CMIP6 output, including citation requirements and proper acknowledgment. Further information about this data, including some limitations, can be found via the further_info_url (recorded as a global attribute in this file) and at http://www.ec-earth.org. The data producers and data providers make no warranty, either express or implied, including, but not limited to, warranties of merchantability and fitness for a particular purpose. All liabilities arising from the supply of the information (including any liability arising in negligence) are excluded to the fullest extent permitted by law.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"model": "EC-Earth3-Veg-LR",
+			"member": "r1i1p1f1",
+			"experiment": "ssp585",
+			"variable": "tas",
+			"years": [
+				2015,
 				2100
 			],
-			"name": "CMIP6 EC-Earth3-Veg-LR ssp585 r1i1p1f1 Amon tas gr, 2081-2100",
+			"name": "CMIP6 EC-Earth3-Veg-LR ssp585 r1i1p1f1 Amon tas gr, 2015-2100",
 			"url": "https://storage.googleapis.com/cmip6/CMIP6/ScenarioMIP/EC-Earth-Consortium/EC-Earth3-Veg-LR/ssp585/r1i1p1f1/Amon/tas/gr/v20201201/",
 			"version": "v20201201",
 			"doi": "10.22033/ESGF/CMIP6.4915",
@@ -398,6 +1332,7 @@
 			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for EC-Earth3-Veg-LR: \"2020-02-13: initially published under CC BY-SA 4.0; 2022-06-02: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
 			"attribution": "EC-Earth Consortium (EC-Earth) (2020). EC-Earth-Consortium EC-Earth3-Veg-LR model output prepared for CMIP6 ScenarioMIP ssp585. Version 20201201. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.4915",
+			"sha256": "0d3cff7dbbfe91d7230a7dff7f365487547bf5a02627f66f288d516c01ecb9bc",
 			"tracking_id": [
 				"hdl:21.14100/71d65545-8a00-48b1-a53d-e6d5d4f9f9df",
 				"hdl:21.14100/348ffca6-64c6-4311-85e6-3efc7d6f215b",
@@ -491,13 +1426,125 @@
 			"retrieved": "2027-01-01"
 		},
 		{
-			"model": "GFDL-ESM4",
-			"experiment": "historical",
+			"model": "EC-Earth3-Veg-LR",
+			"member": "r1i1p1f1",
+			"experiment": "ssp585",
+			"variable": "pr",
 			"years": [
-				1995,
+				2015,
+				2100
+			],
+			"name": "CMIP6 EC-Earth3-Veg-LR ssp585 r1i1p1f1 Amon pr gr, 2015-2100",
+			"url": "https://storage.googleapis.com/cmip6/CMIP6/ScenarioMIP/EC-Earth-Consortium/EC-Earth3-Veg-LR/ssp585/r1i1p1f1/Amon/pr/gr/v20201201/",
+			"version": "v20201201",
+			"doi": "10.22033/ESGF/CMIP6.4915",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for EC-Earth3-Veg-LR: \"2020-02-13: initially published under CC BY-SA 4.0; 2022-06-02: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
+			"attribution": "EC-Earth Consortium (EC-Earth) (2020). EC-Earth-Consortium EC-Earth3-Veg-LR model output prepared for CMIP6 ScenarioMIP ssp585. Version 20201201. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.4915",
+			"sha256": "f1081fecd3d4ffad1b8b6aa13b7a183dd0884f1eb7dc6bfeffb7536802f4bef9",
+			"tracking_id": [
+				"hdl:21.14100/71f28d71-ec5a-41ec-85b6-716f33b67e81",
+				"hdl:21.14100/d9b822d5-6fe2-44c6-a9a7-d00781d435c0",
+				"hdl:21.14100/1c8e8011-e08f-4143-a3d3-5f0068828284",
+				"hdl:21.14100/d67847cc-9775-4d9a-b262-2065f01c2c2e",
+				"hdl:21.14100/b44a4145-272a-4612-a083-b53bb1a9f90f",
+				"hdl:21.14100/9b4c7887-ba47-4777-be4c-f4c07fa8383e",
+				"hdl:21.14100/2ed4b07c-1a7c-4fa2-a228-8cdda95a3e32",
+				"hdl:21.14100/86af9554-ae37-4cc8-a63d-8066b2773125",
+				"hdl:21.14100/08c12b3c-44a4-4b91-af18-21937f19ba1e",
+				"hdl:21.14100/d30dc43b-53fe-4809-b369-56dcd025a17a",
+				"hdl:21.14100/60130e61-fc91-4d30-90fb-1feeec0253ee",
+				"hdl:21.14100/6da66753-0988-4cf1-9b7d-662d4fa886cb",
+				"hdl:21.14100/d7c9e69e-3210-42f0-8510-14eff2ba5b2c",
+				"hdl:21.14100/7cc43b30-a3d3-45a7-a018-99d1845b5cb0",
+				"hdl:21.14100/53947622-adc7-4380-a1ea-e7d3e015c8f0",
+				"hdl:21.14100/3ff82213-e53b-4d64-a10b-460b08d7946f",
+				"hdl:21.14100/f2f9e547-6b01-49dd-bda4-26f90c967fbc",
+				"hdl:21.14100/aea60dc8-d4e3-4403-a530-e2ae5e1c6b0f",
+				"hdl:21.14100/16d4ff03-7f30-4f39-9e21-2233f228cea5",
+				"hdl:21.14100/c80b1f0e-1fe8-48c5-b74a-af08fcf4b4cb",
+				"hdl:21.14100/48d50e5f-dcf0-47dd-b9c1-deded0e54a79",
+				"hdl:21.14100/ff7e4f8d-81ef-46ec-b3d2-0a37bdce095f",
+				"hdl:21.14100/d2bf5232-0fc7-4fe6-8de2-f429ba5fa5b6",
+				"hdl:21.14100/5a6f4d53-ab8d-4006-8f8a-44cc02f85af1",
+				"hdl:21.14100/913e7d60-4dbe-42e0-b0f8-6213bd4abbd8",
+				"hdl:21.14100/4c1329bb-aa8d-4d7a-a132-a9e551145cc6",
+				"hdl:21.14100/8c226ef9-b37c-4732-b32c-99f8ac29238e",
+				"hdl:21.14100/d694014e-99d6-4f39-8c56-3a60ad972cf8",
+				"hdl:21.14100/24e68f33-eadd-4bc7-b7c9-309328734ec3",
+				"hdl:21.14100/ce49193c-7418-46bf-ad5e-0a8189948979",
+				"hdl:21.14100/fe2f76d8-f3b0-4792-94ec-08bb6ba438d0",
+				"hdl:21.14100/b3db77d6-2d94-4bb7-8455-3f2cb4e71e6c",
+				"hdl:21.14100/08188903-d77f-4bea-9278-a1385a54bf63",
+				"hdl:21.14100/8e8f1212-724d-4e96-a777-1715adeedc54",
+				"hdl:21.14100/21072042-c9af-4804-bcee-77be2ad78af1",
+				"hdl:21.14100/c14e08c0-f67f-445d-a8ef-d5a4e3b2091d",
+				"hdl:21.14100/e6d80c85-b019-44d3-95a9-245b545c5d8b",
+				"hdl:21.14100/46516a04-fa3a-4c19-b539-1aeaa0bc39c0",
+				"hdl:21.14100/b7c2807d-153c-40db-9540-4611153e0c7f",
+				"hdl:21.14100/82530140-8d4f-436e-a340-c8b7958fcf8d",
+				"hdl:21.14100/a8b1a72c-174d-430c-b50a-d87a70d6da24",
+				"hdl:21.14100/9e64505b-ddb4-4c92-aaf5-fe13c829f74d",
+				"hdl:21.14100/83782be9-7233-46d9-9389-975bfcadd19a",
+				"hdl:21.14100/f5bd6cea-9220-4880-936c-caf379ec6c86",
+				"hdl:21.14100/5c71458e-0de3-4ab7-99a1-9dd0e996a1b6",
+				"hdl:21.14100/e08abf21-118d-4fa7-8e47-f55afa5fe6b2",
+				"hdl:21.14100/857e1543-c830-4121-823d-56197b423e97",
+				"hdl:21.14100/f1396b90-dfcc-4d64-9954-6668ee99c34c",
+				"hdl:21.14100/7557243a-63e5-4965-826f-40230389ec5e",
+				"hdl:21.14100/b80eb186-203f-4e59-a547-75256ce04b28",
+				"hdl:21.14100/5a30f5f6-740c-4010-8a91-69dede7892c9",
+				"hdl:21.14100/02c62cc4-a296-42e8-9e6a-63e62c2cc187",
+				"hdl:21.14100/0dfee9ba-695f-46b7-9eee-fe21185e562c",
+				"hdl:21.14100/7a454762-7ac8-4c5a-84b6-aa1fe60a9dd3",
+				"hdl:21.14100/44d02beb-b068-4e7e-98f2-4e76acb6812c",
+				"hdl:21.14100/d411a13d-d154-44fe-a19e-346ab3b330dd",
+				"hdl:21.14100/5ce16ad6-dd7f-4656-85e1-2845f36f8c12",
+				"hdl:21.14100/9a71c4d3-c029-4853-8430-2e4b85a90cf7",
+				"hdl:21.14100/bf30ad89-3ba5-4c2a-aa5b-6e1ad963137d",
+				"hdl:21.14100/7290a7dd-e7e9-4ea5-8594-4612f75cae61",
+				"hdl:21.14100/37dc00d9-52ad-4c79-b2f3-1f67918640b2",
+				"hdl:21.14100/41f768ce-ac0a-4931-bea7-09141a3bf51e",
+				"hdl:21.14100/d565bc35-bd07-42b5-a6bb-06cce381d248",
+				"hdl:21.14100/9fb44f05-19c5-4228-afb2-cf5ee936f1c3",
+				"hdl:21.14100/257d0ce3-a96f-49d5-94df-4815a6ed4f71",
+				"hdl:21.14100/0966904e-122d-43d9-9fd4-41cd92099a6f",
+				"hdl:21.14100/30b08b8c-0155-4172-9432-6c98d79576d6",
+				"hdl:21.14100/c9f89193-d155-43bb-b175-d05fe6d26b5e",
+				"hdl:21.14100/02be0981-9291-4ef8-b02a-3d6bfc17441b",
+				"hdl:21.14100/892ba8c3-3139-443a-b40a-3722d88a2281",
+				"hdl:21.14100/77e08d95-3362-4ce7-a1d6-ea29298c0502",
+				"hdl:21.14100/84857986-7182-4e45-90c2-3c643a471ba7",
+				"hdl:21.14100/558e1447-11ae-4254-8e10-857dfeecf342",
+				"hdl:21.14100/e4b727cb-a130-41b9-a437-06c5a58048c8",
+				"hdl:21.14100/2ba560cd-8d0b-4357-82a8-b1e0af4c1c6a",
+				"hdl:21.14100/c0f9b476-1937-4140-98e2-7501b5509135",
+				"hdl:21.14100/d45b1c00-d2df-4b66-bd5f-1af4b3515b76",
+				"hdl:21.14100/ff63e539-2b56-4c9b-90de-3ddd027b4cc6",
+				"hdl:21.14100/c558ca24-ef14-448a-8c75-02264d36fa91",
+				"hdl:21.14100/f53921ac-83e4-4250-a10b-ffc2b385c6a0",
+				"hdl:21.14100/9c237427-a510-4997-8017-00182ae6a85f",
+				"hdl:21.14100/60c6214c-3428-44b3-b327-fc5441388974",
+				"hdl:21.14100/04ecb525-f281-4f92-94d7-7888ec36dd79",
+				"hdl:21.14100/bfd3d690-2ff6-4020-b9b7-ad4c4ff826ba",
+				"hdl:21.14100/dbe0df8f-0000-4f46-a1b1-e6115ab52f2d",
+				"hdl:21.14100/60b98c86-ceb6-4051-b1c7-6414a946ff23"
+			],
+			"further_info_url": "https://furtherinfo.es-doc.org/CMIP6.EC-Earth-Consortium.EC-Earth3-Veg-LR.ssp585.none.r1i1p1f1",
+			"licence_in_file": "CMIP6 model data produced by EC-Earth-Consortium is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses). Consult https://pcmdi.llnl.gov/CMIP6/TermsOfUse for terms of use governing CMIP6 output, including citation requirements and proper acknowledgment. Further information about this data, including some limitations, can be found via the further_info_url (recorded as a global attribute in this file) and at http://www.ec-earth.org. The data producers and data providers make no warranty, either express or implied, including, but not limited to, warranties of merchantability and fitness for a particular purpose. All liabilities arising from the supply of the information (including any liability arising in negligence) are excluded to the fullest extent permitted by law.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"model": "GFDL-ESM4",
+			"member": "r1i1p1f1",
+			"experiment": "historical",
+			"variable": "tas",
+			"years": [
+				1850,
 				2014
 			],
-			"name": "CMIP6 GFDL-ESM4 historical r1i1p1f1 Amon tas gr1, 1995-2014",
+			"name": "CMIP6 GFDL-ESM4 historical r1i1p1f1 Amon tas gr1, 1850-2014",
 			"url": "https://storage.googleapis.com/cmip6/CMIP6/CMIP/NOAA-GFDL/GFDL-ESM4/historical/r1i1p1f1/Amon/tas/gr1/v20190726/",
 			"version": "v20190726",
 			"doi": "10.22033/ESGF/CMIP6.8597",
@@ -505,6 +1552,7 @@
 			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for GFDL-ESM4: \"2018-07-01: initially published under CC BY-SA 4.0; 2022-06-08: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
 			"attribution": "Krasting, John P.; John, Jasmin G; Blanton, Chris; et al. (2018). NOAA-GFDL GFDL-ESM4 model output prepared for CMIP6 CMIP historical. Version 20190726. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.8597",
+			"sha256": "9e1acee0eed3624d1b71340303b0cc778fc42605b2ea2a8d99d1a4515aa5ddc2",
 			"tracking_id": [
 				"hdl:21.14100/75e5c5a7-d7c4-4860-beb1-db454f25f13a",
 				"hdl:21.14100/a54fe2f4-0a68-4420-8702-36750bde9b05"
@@ -515,12 +1563,40 @@
 		},
 		{
 			"model": "GFDL-ESM4",
-			"experiment": "ssp585",
+			"member": "r1i1p1f1",
+			"experiment": "historical",
+			"variable": "pr",
 			"years": [
-				2081,
+				1850,
+				2014
+			],
+			"name": "CMIP6 GFDL-ESM4 historical r1i1p1f1 Amon pr gr1, 1850-2014",
+			"url": "https://storage.googleapis.com/cmip6/CMIP6/CMIP/NOAA-GFDL/GFDL-ESM4/historical/r1i1p1f1/Amon/pr/gr1/v20190726/",
+			"version": "v20190726",
+			"doi": "10.22033/ESGF/CMIP6.8597",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for GFDL-ESM4: \"2018-07-01: initially published under CC BY-SA 4.0; 2022-06-08: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
+			"attribution": "Krasting, John P.; John, Jasmin G; Blanton, Chris; et al. (2018). NOAA-GFDL GFDL-ESM4 model output prepared for CMIP6 CMIP historical. Version 20190726. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.8597",
+			"sha256": "b789d5134022602c48c45e83bb0341224431731f2b2c3529458eec60b4a15866",
+			"tracking_id": [
+				"hdl:21.14100/29468e1c-b66b-40d6-92aa-9851fba964ee",
+				"hdl:21.14100/b8bebd0c-d8d3-40cc-ba07-9b6aea04df76"
+			],
+			"further_info_url": "https://furtherinfo.es-doc.org/CMIP6.NOAA-GFDL.GFDL-ESM4.historical.none.r1i1p1f1",
+			"licence_in_file": "CMIP6 model data produced by NOAA-GFDL is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/). Consult https://pcmdi.llnl.gov/CMIP6/TermsOfUse for terms of use governing CMIP6 output, including citation requirements and proper acknowledgment. Further information about this data, including some limitations, can be found via the further_info_url (recorded as a global attribute in this file). The data producers and data providers make no warranty, either express or implied, including, but not limited to, warranties of merchantability and fitness for a particular purpose. All liabilities arising from the supply of the information (including any liability arising in negligence) are excluded to the fullest extent permitted by law.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"model": "GFDL-ESM4",
+			"member": "r1i1p1f1",
+			"experiment": "ssp585",
+			"variable": "tas",
+			"years": [
+				2015,
 				2100
 			],
-			"name": "CMIP6 GFDL-ESM4 ssp585 r1i1p1f1 Amon tas gr1, 2081-2100",
+			"name": "CMIP6 GFDL-ESM4 ssp585 r1i1p1f1 Amon tas gr1, 2015-2100",
 			"url": "https://storage.googleapis.com/cmip6/CMIP6/ScenarioMIP/NOAA-GFDL/GFDL-ESM4/ssp585/r1i1p1f1/Amon/tas/gr1/v20180701/",
 			"version": "v20180701",
 			"doi": "10.22033/ESGF/CMIP6.8706",
@@ -528,6 +1604,7 @@
 			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for GFDL-ESM4: \"2018-07-01: initially published under CC BY-SA 4.0; 2022-06-08: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
 			"attribution": "John, Jasmin G; Blanton, Chris; McHugh, Colleen; et al. (2018). NOAA-GFDL GFDL-ESM4 model output prepared for CMIP6 ScenarioMIP ssp585. Version 20180701. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.8706",
+			"sha256": "cd4c0a3c4d09ab00f99c8b6512d800274e4db7ecd0087993c91299889589db0c",
 			"tracking_id": [
 				"hdl:21.14100/b57955a9-7926-4a7e-b5cc-6c65c3c1949f"
 			],
@@ -536,13 +1613,40 @@
 			"retrieved": "2027-01-01"
 		},
 		{
-			"model": "GISS-E2-1-G",
-			"experiment": "historical",
+			"model": "GFDL-ESM4",
+			"member": "r1i1p1f1",
+			"experiment": "ssp585",
+			"variable": "pr",
 			"years": [
-				1995,
+				2015,
+				2100
+			],
+			"name": "CMIP6 GFDL-ESM4 ssp585 r1i1p1f1 Amon pr gr1, 2015-2100",
+			"url": "https://storage.googleapis.com/cmip6/CMIP6/ScenarioMIP/NOAA-GFDL/GFDL-ESM4/ssp585/r1i1p1f1/Amon/pr/gr1/v20180701/",
+			"version": "v20180701",
+			"doi": "10.22033/ESGF/CMIP6.8706",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for GFDL-ESM4: \"2018-07-01: initially published under CC BY-SA 4.0; 2022-06-08: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
+			"attribution": "John, Jasmin G; Blanton, Chris; McHugh, Colleen; et al. (2018). NOAA-GFDL GFDL-ESM4 model output prepared for CMIP6 ScenarioMIP ssp585. Version 20180701. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.8706",
+			"sha256": "0c230df51c0e1c252a46b0d407d54ac0950689629eb17c8b919c9a0383ee575f",
+			"tracking_id": [
+				"hdl:21.14100/f0170c19-0300-497d-a8d3-9699e4a0f88e"
+			],
+			"further_info_url": "https://furtherinfo.es-doc.org/CMIP6.NOAA-GFDL.GFDL-ESM4.ssp585.none.r1i1p1f1",
+			"licence_in_file": "CMIP6 model data produced by NOAA-GFDL is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/). Consult https://pcmdi.llnl.gov/CMIP6/TermsOfUse for terms of use governing CMIP6 output, including citation requirements and proper acknowledgment. Further information about this data, including some limitations, can be found via the further_info_url (recorded as a global attribute in this file). The data producers and data providers make no warranty, either express or implied, including, but not limited to, warranties of merchantability and fitness for a particular purpose. All liabilities arising from the supply of the information (including any liability arising in negligence) are excluded to the fullest extent permitted by law.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"model": "GISS-E2-1-G",
+			"member": "r1i1p3f1",
+			"experiment": "historical",
+			"variable": "tas",
+			"years": [
+				1850,
 				2014
 			],
-			"name": "CMIP6 GISS-E2-1-G historical r1i1p3f1 Amon tas gn, 1995-2014",
+			"name": "CMIP6 GISS-E2-1-G historical r1i1p3f1 Amon tas gn, 1850-2014",
 			"url": "https://storage.googleapis.com/cmip6/CMIP6/CMIP/NASA-GISS/GISS-E2-1-G/historical/r1i1p3f1/Amon/tas/gn/v20190702/",
 			"version": "v20190702",
 			"doi": "10.22033/ESGF/CMIP6.7127",
@@ -550,6 +1654,7 @@
 			"licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
 			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for GISS-E2-1-G: \"2018-08-21: initially published under CC BY-SA 4.0; 2021-12-01: relaxed to CC0 1.0\". The DOI record also states CC0 1.0.",
 			"attribution": "NASA Goddard Institute For Space Studies (NASA/GISS) (2018). NASA-GISS GISS-E2.1G model output prepared for CMIP6 CMIP historical. Version 20190702. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.7127",
+			"sha256": "cba1fa4a9e517eb4792522f2a945ca622a784a8c2d8655c585ae8037c2f68c93",
 			"tracking_id": [
 				"hdl:21.14100/03921dfe-b850-4b14-9bfc-2c3d57f9cca1",
 				"hdl:21.14100/46f2b93e-61c8-472f-94b0-e825f9c1e449",
@@ -562,12 +1667,42 @@
 		},
 		{
 			"model": "GISS-E2-1-G",
-			"experiment": "ssp585",
+			"member": "r1i1p3f1",
+			"experiment": "historical",
+			"variable": "pr",
 			"years": [
-				2081,
+				1850,
+				2014
+			],
+			"name": "CMIP6 GISS-E2-1-G historical r1i1p3f1 Amon pr gn, 1850-2014",
+			"url": "https://storage.googleapis.com/cmip6/CMIP6/CMIP/NASA-GISS/GISS-E2-1-G/historical/r1i1p3f1/Amon/pr/gn/v20190702/",
+			"version": "v20190702",
+			"doi": "10.22033/ESGF/CMIP6.7127",
+			"licence": "CC0-1.0",
+			"licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for GISS-E2-1-G: \"2018-08-21: initially published under CC BY-SA 4.0; 2021-12-01: relaxed to CC0 1.0\". The DOI record also states CC0 1.0.",
+			"attribution": "NASA Goddard Institute For Space Studies (NASA/GISS) (2018). NASA-GISS GISS-E2.1G model output prepared for CMIP6 CMIP historical. Version 20190702. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.7127",
+			"sha256": "31c5e69c1e7600c71dcd4cb383aeebce9033a48dc37f6f256928d4c6ea931854",
+			"tracking_id": [
+				"hdl:21.14100/f9fe01a1-908a-4594-8fc3-ce2a1ee6ebb0",
+				"hdl:21.14100/8ccb9b9d-58f7-4a45-b200-3c7ba4f8bdfe",
+				"hdl:21.14100/81f8d14c-a8c6-4da9-9d8d-60834d347675",
+				"hdl:21.14100/578c2fa3-40ae-4d55-a941-53925e09bdf6"
+			],
+			"further_info_url": "https://furtherinfo.es-doc.org/CMIP6.NASA-GISS.GISS-E2-1-G.historical.none.r1i1p3f1",
+			"licence_in_file": "CMIP6 model data produced by NASA Goddard Institute for Space Studies is licensed under a Creative Commons Attribution ShareAlike 4.0 International License (https://creativecommons.org/licenses). Consult https://pcmdi.llnl.gov/CMIP6/TermsOfUse for terms of use governing CMIP6 output, including citation requirements and proper acknowledgment. Further information about this data, including some limitations, can be found via the further_info_url (recorded as a global attribute in this file) and at https:///pcmdi.llnl.gov/. The data producers and data providers make no warranty, either express or implied, including, but not limited to, warranties of merchantability and fitness for a particular purpose. All liabilities arising from the supply of the information (including any liability arising in negligence) are excluded to the fullest extent permitted by law.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"model": "GISS-E2-1-G",
+			"member": "r1i1p3f1",
+			"experiment": "ssp585",
+			"variable": "tas",
+			"years": [
+				2015,
 				2100
 			],
-			"name": "CMIP6 GISS-E2-1-G ssp585 r1i1p3f1 Amon tas gn, 2081-2100",
+			"name": "CMIP6 GISS-E2-1-G ssp585 r1i1p3f1 Amon tas gn, 2015-2100",
 			"url": "https://storage.googleapis.com/cmip6/CMIP6/ScenarioMIP/NASA-GISS/GISS-E2-1-G/ssp585/r1i1p3f1/Amon/tas/gn/v20200115/",
 			"version": "v20200115",
 			"doi": "10.22033/ESGF/CMIP6.7460",
@@ -575,6 +1710,7 @@
 			"licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
 			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for GISS-E2-1-G: \"2018-08-21: initially published under CC BY-SA 4.0; 2021-12-01: relaxed to CC0 1.0\". The DOI record also states CC0 1.0.",
 			"attribution": "NASA Goddard Institute For Space Studies (NASA/GISS) (2020). NASA-GISS GISS-E2.1G model output prepared for CMIP6 ScenarioMIP ssp585. Version 20200115. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.7460",
+			"sha256": "61fac39dc04cc927040962ecb0b8b997869cc0f193eb771b5094c1e5ab6897b4",
 			"tracking_id": [
 				"hdl:21.14100/606a60da-c654-4769-bfd8-bc6f41782a34",
 				"hdl:21.14100/81f6e801-f86e-4349-8a6e-45279d5bb17f"
@@ -584,13 +1720,41 @@
 			"retrieved": "2027-01-01"
 		},
 		{
-			"model": "INM-CM5-0",
-			"experiment": "historical",
+			"model": "GISS-E2-1-G",
+			"member": "r1i1p3f1",
+			"experiment": "ssp585",
+			"variable": "pr",
 			"years": [
-				1995,
+				2015,
+				2100
+			],
+			"name": "CMIP6 GISS-E2-1-G ssp585 r1i1p3f1 Amon pr gn, 2015-2100",
+			"url": "https://storage.googleapis.com/cmip6/CMIP6/ScenarioMIP/NASA-GISS/GISS-E2-1-G/ssp585/r1i1p3f1/Amon/pr/gn/v20200115/",
+			"version": "v20200115",
+			"doi": "10.22033/ESGF/CMIP6.7460",
+			"licence": "CC0-1.0",
+			"licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for GISS-E2-1-G: \"2018-08-21: initially published under CC BY-SA 4.0; 2021-12-01: relaxed to CC0 1.0\". The DOI record also states CC0 1.0.",
+			"attribution": "NASA Goddard Institute For Space Studies (NASA/GISS) (2020). NASA-GISS GISS-E2.1G model output prepared for CMIP6 ScenarioMIP ssp585. Version 20200115. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.7460",
+			"sha256": "9f82d77e33b8bfe93084983b483049431dc4c4c03ec26b5760ee7701b7350c80",
+			"tracking_id": [
+				"hdl:21.14100/46cea55f-666b-48b0-af46-05782fc17a87",
+				"hdl:21.14100/41428500-4502-40be-a367-24fbeceef345"
+			],
+			"further_info_url": "https://furtherinfo.es-doc.org/CMIP6.NASA-GISS.GISS-E2-1-G.ssp585.none.r1i1p3f1",
+			"licence_in_file": "CMIP6 model data produced by NASA Goddard Institute for Space Studies is licensed under a Creative Commons Attribution ShareAlike 4.0 International License (https://creativecommons.org/licenses). Consult https://pcmdi.llnl.gov/CMIP6/TermsOfUse for terms of use governing CMIP6 output, including citation requirements and proper acknowledgment. Further information about this data, including some limitations, can be found via the further_info_url (recorded as a global attribute in this file) and at https:///pcmdi.llnl.gov/. The data producers and data providers make no warranty, either express or implied, including, but not limited to, warranties of merchantability and fitness for a particular purpose. All liabilities arising from the supply of the information (including any liability arising in negligence) are excluded to the fullest extent permitted by law.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"model": "INM-CM5-0",
+			"member": "r1i1p1f1",
+			"experiment": "historical",
+			"variable": "tas",
+			"years": [
+				1850,
 				2014
 			],
-			"name": "CMIP6 INM-CM5-0 historical r1i1p1f1 Amon tas gr1, 1995-2014",
+			"name": "CMIP6 INM-CM5-0 historical r1i1p1f1 Amon tas gr1, 1850-2014",
 			"url": "https://storage.googleapis.com/cmip6/CMIP6/CMIP/INM/INM-CM5-0/historical/r1i1p1f1/Amon/tas/gr1/v20190610/",
 			"version": "v20190610",
 			"doi": "10.22033/ESGF/CMIP6.5070",
@@ -598,6 +1762,7 @@
 			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for INM-CM5-0: \"2019-06-10: initially published under CC BY-SA 4.0; 2022-09-27: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
 			"attribution": "Volodin, Evgeny; Mortikov, Evgeny; Gritsun, Andrey; et al. (2019). INM INM-CM5-0 model output prepared for CMIP6 CMIP historical. Version 20190610. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.5070",
+			"sha256": "2911f811a1b512195a4c46474a2cf9c2cd0a77479187f7bed85f8b3f716f14a6",
 			"tracking_id": [
 				"hdl:21.14100/9c1079b2-e3af-496d-ba21-a0de6f5c38c3",
 				"hdl:21.14100/4e3aa211-f53f-4c7a-aec1-cbaacf63824d"
@@ -608,12 +1773,40 @@
 		},
 		{
 			"model": "INM-CM5-0",
-			"experiment": "ssp585",
+			"member": "r1i1p1f1",
+			"experiment": "historical",
+			"variable": "pr",
 			"years": [
-				2081,
+				1850,
+				2014
+			],
+			"name": "CMIP6 INM-CM5-0 historical r1i1p1f1 Amon pr gr1, 1850-2014",
+			"url": "https://storage.googleapis.com/cmip6/CMIP6/CMIP/INM/INM-CM5-0/historical/r1i1p1f1/Amon/pr/gr1/v20190610/",
+			"version": "v20190610",
+			"doi": "10.22033/ESGF/CMIP6.5070",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for INM-CM5-0: \"2019-06-10: initially published under CC BY-SA 4.0; 2022-09-27: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
+			"attribution": "Volodin, Evgeny; Mortikov, Evgeny; Gritsun, Andrey; et al. (2019). INM INM-CM5-0 model output prepared for CMIP6 CMIP historical. Version 20190610. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.5070",
+			"sha256": "ed53ee62eb182dc2e826734f6cdd364e0571bff635f52ccbe2d940316518ec0e",
+			"tracking_id": [
+				"hdl:21.14100/97f6019a-5478-4971-b016-aaf326b63d98",
+				"hdl:21.14100/0fcec414-3054-43ea-8719-bab88f092b57"
+			],
+			"further_info_url": "https://furtherinfo.es-doc.org/CMIP6.INM.INM-CM5-0.historical.none.r1i1p1f1",
+			"licence_in_file": "CMIP6 model data produced by Lawrence Livermore PCMDI is licensed under a Creative Commons Attribution ShareAlike 4.0 International License (https://creativecommons.org/licenses). Consult https://pcmdi.llnl.gov/CMIP6/TermsOfUse for terms of use governing CMIP6 output, including citation requirements and proper acknowledgment. Further information about this data, including some limitations, can be found via the further_info_url (recorded as a global attribute in this file) and at https:///pcmdi.llnl.gov/. The data producers and data providers make no warranty, either express or implied, including, but not limited to, warranties of merchantability and fitness for a particular purpose. All liabilities arising from the supply of the information (including any liability arising in negligence) are excluded to the fullest extent permitted by law.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"model": "INM-CM5-0",
+			"member": "r1i1p1f1",
+			"experiment": "ssp585",
+			"variable": "tas",
+			"years": [
+				2015,
 				2100
 			],
-			"name": "CMIP6 INM-CM5-0 ssp585 r1i1p1f1 Amon tas gr1, 2081-2100",
+			"name": "CMIP6 INM-CM5-0 ssp585 r1i1p1f1 Amon tas gr1, 2015-2100",
 			"url": "https://storage.googleapis.com/cmip6/CMIP6/ScenarioMIP/INM/INM-CM5-0/ssp585/r1i1p1f1/Amon/tas/gr1/v20190724/",
 			"version": "v20190724",
 			"doi": "10.22033/ESGF/CMIP6.12338",
@@ -621,6 +1814,7 @@
 			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for INM-CM5-0: \"2019-06-10: initially published under CC BY-SA 4.0; 2022-09-27: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
 			"attribution": "Volodin, Evgeny; Mortikov, Evgeny; Gritsun, Andrey; et al. (2019). INM INM-CM5-0 model output prepared for CMIP6 ScenarioMIP ssp585. Version 20190724. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.12338",
+			"sha256": "3ef27a9c44eaae43edbfccb0a900055ed12f48e48fe199746cec13c16e68c59b",
 			"tracking_id": [
 				"hdl:21.14100/70254b08-57e5-420b-b8db-c8cc62a4e202"
 			],
@@ -629,13 +1823,40 @@
 			"retrieved": "2027-01-01"
 		},
 		{
-			"model": "MIROC6",
-			"experiment": "historical",
+			"model": "INM-CM5-0",
+			"member": "r1i1p1f1",
+			"experiment": "ssp585",
+			"variable": "pr",
 			"years": [
-				1995,
+				2015,
+				2100
+			],
+			"name": "CMIP6 INM-CM5-0 ssp585 r1i1p1f1 Amon pr gr1, 2015-2100",
+			"url": "https://storage.googleapis.com/cmip6/CMIP6/ScenarioMIP/INM/INM-CM5-0/ssp585/r1i1p1f1/Amon/pr/gr1/v20190724/",
+			"version": "v20190724",
+			"doi": "10.22033/ESGF/CMIP6.12338",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for INM-CM5-0: \"2019-06-10: initially published under CC BY-SA 4.0; 2022-09-27: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
+			"attribution": "Volodin, Evgeny; Mortikov, Evgeny; Gritsun, Andrey; et al. (2019). INM INM-CM5-0 model output prepared for CMIP6 ScenarioMIP ssp585. Version 20190724. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.12338",
+			"sha256": "d05dc1ed550c594c357ca6cf965f000752c71795ce3281eed9baeee50052f63e",
+			"tracking_id": [
+				"hdl:21.14100/d63db96c-5bf3-4231-9172-170c3e9ea177"
+			],
+			"further_info_url": "https://furtherinfo.es-doc.org/CMIP6.INM.INM-CM5-0.ssp585.none.r1i1p1f1",
+			"licence_in_file": "CMIP6 model data produced by Lawrence Livermore PCMDI is licensed under a Creative Commons Attribution ShareAlike 4.0 International License (https://creativecommons.org/licenses). Consult https://pcmdi.llnl.gov/CMIP6/TermsOfUse for terms of use governing CMIP6 output, including citation requirements and proper acknowledgment. Further information about this data, including some limitations, can be found via the further_info_url (recorded as a global attribute in this file) and at https:///pcmdi.llnl.gov/. The data producers and data providers make no warranty, either express or implied, including, but not limited to, warranties of merchantability and fitness for a particular purpose. All liabilities arising from the supply of the information (including any liability arising in negligence) are excluded to the fullest extent permitted by law.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"model": "MIROC6",
+			"member": "r1i1p1f1",
+			"experiment": "historical",
+			"variable": "tas",
+			"years": [
+				1850,
 				2014
 			],
-			"name": "CMIP6 MIROC6 historical r1i1p1f1 Amon tas gn, 1995-2014",
+			"name": "CMIP6 MIROC6 historical r1i1p1f1 Amon tas gn, 1850-2014",
 			"url": "https://storage.googleapis.com/cmip6/CMIP6/CMIP/MIROC/MIROC6/historical/r1i1p1f1/Amon/tas/gn/v20181212/",
 			"version": "v20181212",
 			"doi": "10.22033/ESGF/CMIP6.5603",
@@ -643,6 +1864,7 @@
 			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for MIROC6: \"2018-12-12: initially published under CC BY-SA 4.0; 2022-06-10: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
 			"attribution": "Tatebe, Hiroaki; Watanabe, Masahiro (2018). MIROC MIROC6 model output prepared for CMIP6 CMIP historical. Version 20181212. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.5603",
+			"sha256": "a4d26ad7191c62ce13eacbcfb1082fdd60422c11eb650a2da5564deb7127da46",
 			"tracking_id": [
 				"hdl:21.14100/861a07b8-a8b2-414b-91c8-b557bac73bd2",
 				"hdl:21.14100/8eafad89-f8c0-4266-b1eb-b5c103293111"
@@ -653,12 +1875,40 @@
 		},
 		{
 			"model": "MIROC6",
-			"experiment": "ssp585",
+			"member": "r1i1p1f1",
+			"experiment": "historical",
+			"variable": "pr",
 			"years": [
-				2081,
+				1850,
+				2014
+			],
+			"name": "CMIP6 MIROC6 historical r1i1p1f1 Amon pr gn, 1850-2014",
+			"url": "https://storage.googleapis.com/cmip6/CMIP6/CMIP/MIROC/MIROC6/historical/r1i1p1f1/Amon/pr/gn/v20181212/",
+			"version": "v20181212",
+			"doi": "10.22033/ESGF/CMIP6.5603",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for MIROC6: \"2018-12-12: initially published under CC BY-SA 4.0; 2022-06-10: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
+			"attribution": "Tatebe, Hiroaki; Watanabe, Masahiro (2018). MIROC MIROC6 model output prepared for CMIP6 CMIP historical. Version 20181212. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.5603",
+			"sha256": "dc1976f9a1ebcaf0b66264caab93755b61262f00315980e8d3873b18c468d025",
+			"tracking_id": [
+				"hdl:21.14100/61fa8b6b-e74c-4e86-9344-8ba946ee8a8d",
+				"hdl:21.14100/0d1ca495-0657-44c3-acbc-5eadc7557030"
+			],
+			"further_info_url": "https://furtherinfo.es-doc.org/CMIP6.MIROC.MIROC6.historical.none.r1i1p1f1",
+			"licence_in_file": "CMIP6 model data produced by MIROC is licensed under a Creative Commons Attribution ShareAlike 4.0 International License (https://creativecommons.org/licenses/). Consult https://pcmdi.llnl.gov/CMIP6/TermsOfUse for terms of use governing CMIP6 output, including citation requirements and proper acknowledgment. Further information about this data, including some limitations, can be found via the further_info_url (recorded as a global attribute in this file). The data producers and data providers make no warranty, either express or implied, including, but not limited to, warranties of merchantability and fitness for a particular purpose. All liabilities arising from the supply of the information (including any liability arising in negligence) are excluded to the fullest extent permitted by law.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"model": "MIROC6",
+			"member": "r1i1p1f1",
+			"experiment": "ssp585",
+			"variable": "tas",
+			"years": [
+				2015,
 				2100
 			],
-			"name": "CMIP6 MIROC6 ssp585 r1i1p1f1 Amon tas gn, 2081-2100",
+			"name": "CMIP6 MIROC6 ssp585 r1i1p1f1 Amon tas gn, 2015-2100",
 			"url": "https://storage.googleapis.com/cmip6/CMIP6/ScenarioMIP/MIROC/MIROC6/ssp585/r1i1p1f1/Amon/tas/gn/v20190627/",
 			"version": "v20190627",
 			"doi": "10.22033/ESGF/CMIP6.5771",
@@ -666,6 +1916,7 @@
 			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for MIROC6: \"2018-12-12: initially published under CC BY-SA 4.0; 2022-06-10: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
 			"attribution": "Shiogama, Hideo; Abe, Manabu; Tatebe, Hiroaki (2019). MIROC MIROC6 model output prepared for CMIP6 ScenarioMIP ssp585. Version 20190627. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.5771",
+			"sha256": "1e31e5c83846577709062c3aedf7ce4c5059e9fc908f78de167158c678d1006b",
 			"tracking_id": [
 				"hdl:21.14100/e3a0e7fa-9092-4a6f-b839-8c2227217926"
 			],
@@ -674,13 +1925,40 @@
 			"retrieved": "2027-01-01"
 		},
 		{
-			"model": "MPI-ESM1-2-LR",
-			"experiment": "historical",
+			"model": "MIROC6",
+			"member": "r1i1p1f1",
+			"experiment": "ssp585",
+			"variable": "pr",
 			"years": [
-				1995,
+				2015,
+				2100
+			],
+			"name": "CMIP6 MIROC6 ssp585 r1i1p1f1 Amon pr gn, 2015-2100",
+			"url": "https://storage.googleapis.com/cmip6/CMIP6/ScenarioMIP/MIROC/MIROC6/ssp585/r1i1p1f1/Amon/pr/gn/v20190627/",
+			"version": "v20190627",
+			"doi": "10.22033/ESGF/CMIP6.5771",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for MIROC6: \"2018-12-12: initially published under CC BY-SA 4.0; 2022-06-10: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
+			"attribution": "Shiogama, Hideo; Abe, Manabu; Tatebe, Hiroaki (2019). MIROC MIROC6 model output prepared for CMIP6 ScenarioMIP ssp585. Version 20190627. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.5771",
+			"sha256": "ae9d837abdd04cef7e8186104c3ee10ca9d1f038b7daf9fcf48d72ac614c2180",
+			"tracking_id": [
+				"hdl:21.14100/8edc21bd-911c-4e35-afc2-1b7bd6f7a139"
+			],
+			"further_info_url": "https://furtherinfo.es-doc.org/CMIP6.MIROC.MIROC6.ssp585.none.r1i1p1f1",
+			"licence_in_file": "CMIP6 model data produced by MIROC is licensed under a Creative Commons Attribution ShareAlike 4.0 International License (https://creativecommons.org/licenses/). Consult https://pcmdi.llnl.gov/CMIP6/TermsOfUse for terms of use governing CMIP6 output, including citation requirements and proper acknowledgment. Further information about this data, including some limitations, can be found via the further_info_url (recorded as a global attribute in this file). The data producers and data providers make no warranty, either express or implied, including, but not limited to, warranties of merchantability and fitness for a particular purpose. All liabilities arising from the supply of the information (including any liability arising in negligence) are excluded to the fullest extent permitted by law.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"model": "MPI-ESM1-2-LR",
+			"member": "r1i1p1f1",
+			"experiment": "historical",
+			"variable": "tas",
+			"years": [
+				1850,
 				2014
 			],
-			"name": "CMIP6 MPI-ESM1-2-LR historical r1i1p1f1 Amon tas gn, 1995-2014",
+			"name": "CMIP6 MPI-ESM1-2-LR historical r1i1p1f1 Amon tas gn, 1850-2014",
 			"url": "https://storage.googleapis.com/cmip6/CMIP6/CMIP/MPI-M/MPI-ESM1-2-LR/historical/r1i1p1f1/Amon/tas/gn/v20190710/",
 			"version": "v20190710",
 			"doi": "10.22033/ESGF/CMIP6.6595",
@@ -688,6 +1966,7 @@
 			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for MPI-ESM1-2-LR: \"2019-07-10: initially published under CC BY-SA 4.0; 2022-06-16: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
 			"attribution": "Wieners, Karl-Hermann; Giorgetta, Marco; Jungclaus, Johann; et al. (2019). MPI-M MPI-ESM1.2-LR model output prepared for CMIP6 CMIP historical. Version 20190710. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.6595",
+			"sha256": "933017213bdaee3a0b5c200e651963989f1b6d56d22016d50eb97e70beedd5dc",
 			"tracking_id": [
 				"hdl:21.14100/5026a155-3fbd-4232-b32f-37f5576f86eb",
 				"hdl:21.14100/b36dee81-e841-4203-a62a-4ff0dfa3c3df",
@@ -705,12 +1984,47 @@
 		},
 		{
 			"model": "MPI-ESM1-2-LR",
-			"experiment": "ssp585",
+			"member": "r1i1p1f1",
+			"experiment": "historical",
+			"variable": "pr",
 			"years": [
-				2081,
+				1850,
+				2014
+			],
+			"name": "CMIP6 MPI-ESM1-2-LR historical r1i1p1f1 Amon pr gn, 1850-2014",
+			"url": "https://storage.googleapis.com/cmip6/CMIP6/CMIP/MPI-M/MPI-ESM1-2-LR/historical/r1i1p1f1/Amon/pr/gn/v20190710/",
+			"version": "v20190710",
+			"doi": "10.22033/ESGF/CMIP6.6595",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for MPI-ESM1-2-LR: \"2019-07-10: initially published under CC BY-SA 4.0; 2022-06-16: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
+			"attribution": "Wieners, Karl-Hermann; Giorgetta, Marco; Jungclaus, Johann; et al. (2019). MPI-M MPI-ESM1.2-LR model output prepared for CMIP6 CMIP historical. Version 20190710. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.6595",
+			"sha256": "acd4dbc610b1fa0a95adc4624dc1287499d677022973a9cdd63d4d7ae955cc79",
+			"tracking_id": [
+				"hdl:21.14100/63a418ca-fb43-418a-affc-a6000c95aa9c",
+				"hdl:21.14100/a4592389-50d2-4c0c-814f-1d7ca26bf373",
+				"hdl:21.14100/cf82b318-2b45-4d29-ab80-ee8a08841147",
+				"hdl:21.14100/bb2fa75c-1961-426b-9284-d9c49c023301",
+				"hdl:21.14100/3f2ba7a6-d165-458e-9caf-9dc1db615c6e",
+				"hdl:21.14100/e0f61474-e195-4840-99b6-72323f791044",
+				"hdl:21.14100/0db96c03-0896-4295-8c64-5bcae6d51fbd",
+				"hdl:21.14100/09392905-ec0b-44a5-b057-03dd00eb385f",
+				"hdl:21.14100/11574760-d9ab-46f5-b547-0fa3cae46d43"
+			],
+			"further_info_url": "https://furtherinfo.es-doc.org/CMIP6.MPI-M.MPI-ESM1-2-LR.historical.none.r1i1p1f1",
+			"licence_in_file": "CMIP6 model data produced by MPI-M is licensed under a Creative Commons Attribution ShareAlike 4.0 International License (https://creativecommons.org/licenses). Consult https://pcmdi.llnl.gov/CMIP6/TermsOfUse for terms of use governing CMIP6 output, including citation requirements and proper acknowledgment. Further information about this data, including some limitations, can be found via the further_info_url (recorded as a global attribute in this file) and. The data producers and data providers make no warranty, either express or implied, including, but not limited to, warranties of merchantability and fitness for a particular purpose. All liabilities arising from the supply of the information (including any liability arising in negligence) are excluded to the fullest extent permitted by law.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"model": "MPI-ESM1-2-LR",
+			"member": "r1i1p1f1",
+			"experiment": "ssp585",
+			"variable": "tas",
+			"years": [
+				2015,
 				2100
 			],
-			"name": "CMIP6 MPI-ESM1-2-LR ssp585 r1i1p1f1 Amon tas gn, 2081-2100",
+			"name": "CMIP6 MPI-ESM1-2-LR ssp585 r1i1p1f1 Amon tas gn, 2015-2100",
 			"url": "https://storage.googleapis.com/cmip6/CMIP6/ScenarioMIP/MPI-M/MPI-ESM1-2-LR/ssp585/r1i1p1f1/Amon/tas/gn/v20190710/",
 			"version": "v20190710",
 			"doi": "10.22033/ESGF/CMIP6.6705",
@@ -718,6 +2032,7 @@
 			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for MPI-ESM1-2-LR: \"2019-07-10: initially published under CC BY-SA 4.0; 2022-06-16: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
 			"attribution": "Wieners, Karl-Hermann; Giorgetta, Marco; Jungclaus, Johann; et al. (2019). MPI-M MPI-ESM1.2-LR model output prepared for CMIP6 ScenarioMIP ssp585. Version 20190710. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.6705",
+			"sha256": "b882c80be54598e932eba4d3fee7f2974aefc7d01ec89e3fadb825ffd6aaa3dc",
 			"tracking_id": [
 				"hdl:21.14100/6e450195-bd31-4ffa-9887-479288eaea90",
 				"hdl:21.14100/19924134-6045-47c2-bf9f-ae084a240656",
@@ -730,13 +2045,44 @@
 			"retrieved": "2027-01-01"
 		},
 		{
-			"model": "MRI-ESM2-0",
-			"experiment": "historical",
+			"model": "MPI-ESM1-2-LR",
+			"member": "r1i1p1f1",
+			"experiment": "ssp585",
+			"variable": "pr",
 			"years": [
-				1995,
+				2015,
+				2100
+			],
+			"name": "CMIP6 MPI-ESM1-2-LR ssp585 r1i1p1f1 Amon pr gn, 2015-2100",
+			"url": "https://storage.googleapis.com/cmip6/CMIP6/ScenarioMIP/MPI-M/MPI-ESM1-2-LR/ssp585/r1i1p1f1/Amon/pr/gn/v20190710/",
+			"version": "v20190710",
+			"doi": "10.22033/ESGF/CMIP6.6705",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for MPI-ESM1-2-LR: \"2019-07-10: initially published under CC BY-SA 4.0; 2022-06-16: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
+			"attribution": "Wieners, Karl-Hermann; Giorgetta, Marco; Jungclaus, Johann; et al. (2019). MPI-M MPI-ESM1.2-LR model output prepared for CMIP6 ScenarioMIP ssp585. Version 20190710. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.6705",
+			"sha256": "ead3eb69e3a12222bdc08ec873884432e98e411f05b4367c57e0cc653c168f7e",
+			"tracking_id": [
+				"hdl:21.14100/49abe1f8-c72f-4114-8918-b0bbfcdd17da",
+				"hdl:21.14100/fd82339a-0048-40da-978a-71ef94f9014b",
+				"hdl:21.14100/6dd47ab9-fe4c-4044-8558-4dedaba41b12",
+				"hdl:21.14100/3360e61a-cf86-4ddc-9b79-93abd52691d8",
+				"hdl:21.14100/359973cb-f389-4423-9d05-d0703370a641"
+			],
+			"further_info_url": "https://furtherinfo.es-doc.org/CMIP6.MPI-M.MPI-ESM1-2-LR.ssp585.none.r1i1p1f1",
+			"licence_in_file": "CMIP6 model data produced by MPI-M is licensed under a Creative Commons Attribution ShareAlike 4.0 International License (https://creativecommons.org/licenses). Consult https://pcmdi.llnl.gov/CMIP6/TermsOfUse for terms of use governing CMIP6 output, including citation requirements and proper acknowledgment. Further information about this data, including some limitations, can be found via the further_info_url (recorded as a global attribute in this file) and. The data producers and data providers make no warranty, either express or implied, including, but not limited to, warranties of merchantability and fitness for a particular purpose. All liabilities arising from the supply of the information (including any liability arising in negligence) are excluded to the fullest extent permitted by law.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"model": "MRI-ESM2-0",
+			"member": "r1i1p1f1",
+			"experiment": "historical",
+			"variable": "tas",
+			"years": [
+				1850,
 				2014
 			],
-			"name": "CMIP6 MRI-ESM2-0 historical r1i1p1f1 Amon tas gn, 1995-2014",
+			"name": "CMIP6 MRI-ESM2-0 historical r1i1p1f1 Amon tas gn, 1850-2014",
 			"url": "https://storage.googleapis.com/cmip6/CMIP6/CMIP/MRI/MRI-ESM2-0/historical/r1i1p1f1/Amon/tas/gn/v20190222/",
 			"version": "v20190222",
 			"doi": "10.22033/ESGF/CMIP6.6842",
@@ -744,6 +2090,7 @@
 			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for MRI-ESM2-0: \"2019-02-22: initially published under CC BY-SA 4.0; 2022-08-07: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
 			"attribution": "Yukimoto, Seiji; Koshiro, Tsuyoshi; Kawai, Hideaki; et al. (2019). MRI MRI-ESM2.0 model output prepared for CMIP6 CMIP historical. Version 20190222. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.6842",
+			"sha256": "f9310296b5ba507a41ba41539f4cc9f89225d50346865ca264d943d8f4b84c3b",
 			"tracking_id": [
 				"hdl:21.14100/c881548e-03d5-43e1-82f3-568eee6494a2"
 			],
@@ -753,12 +2100,39 @@
 		},
 		{
 			"model": "MRI-ESM2-0",
-			"experiment": "ssp585",
+			"member": "r1i1p1f1",
+			"experiment": "historical",
+			"variable": "pr",
 			"years": [
-				2081,
+				1850,
+				2014
+			],
+			"name": "CMIP6 MRI-ESM2-0 historical r1i1p1f1 Amon pr gn, 1850-2014",
+			"url": "https://storage.googleapis.com/cmip6/CMIP6/CMIP/MRI/MRI-ESM2-0/historical/r1i1p1f1/Amon/pr/gn/v20190222/",
+			"version": "v20190222",
+			"doi": "10.22033/ESGF/CMIP6.6842",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for MRI-ESM2-0: \"2019-02-22: initially published under CC BY-SA 4.0; 2022-08-07: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
+			"attribution": "Yukimoto, Seiji; Koshiro, Tsuyoshi; Kawai, Hideaki; et al. (2019). MRI MRI-ESM2.0 model output prepared for CMIP6 CMIP historical. Version 20190222. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.6842",
+			"sha256": "ec1e7d34cec4c63f8a62c1c3d794dd208beab32128a216f25e77fc5c7c6d4e83",
+			"tracking_id": [
+				"hdl:21.14100/e0027ff7-360d-4529-b7cb-410dc63dc920"
+			],
+			"further_info_url": "https://furtherinfo.es-doc.org/CMIP6.MRI.MRI-ESM2-0.historical.none.r1i1p1f1",
+			"licence_in_file": "CMIP6 model data produced by MRI is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/). Consult https://pcmdi.llnl.gov/CMIP6/TermsOfUse for terms of use governing CMIP6 output, including citation requirements and proper acknowledgment. Further information about this data, including some limitations, can be found via the further_info_url (recorded as a global attribute in this file). The data producers and data providers make no warranty, either express or implied, including, but not limited to, warranties of merchantability and fitness for a particular purpose. All liabilities arising from the supply of the information (including any liability arising in negligence) are excluded to the fullest extent permitted by law.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"model": "MRI-ESM2-0",
+			"member": "r1i1p1f1",
+			"experiment": "ssp585",
+			"variable": "tas",
+			"years": [
+				2015,
 				2100
 			],
-			"name": "CMIP6 MRI-ESM2-0 ssp585 r1i1p1f1 Amon tas gn, 2081-2100",
+			"name": "CMIP6 MRI-ESM2-0 ssp585 r1i1p1f1 Amon tas gn, 2015-2100",
 			"url": "https://storage.googleapis.com/cmip6/CMIP6/ScenarioMIP/MRI/MRI-ESM2-0/ssp585/r1i1p1f1/Amon/tas/gn/v20191108/",
 			"version": "v20191108",
 			"doi": "10.22033/ESGF/CMIP6.6929",
@@ -766,6 +2140,7 @@
 			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for MRI-ESM2-0: \"2019-02-22: initially published under CC BY-SA 4.0; 2022-08-07: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
 			"attribution": "Yukimoto, Seiji; Koshiro, Tsuyoshi; Kawai, Hideaki; et al. (2019). MRI MRI-ESM2.0 model output prepared for CMIP6 ScenarioMIP ssp585. Version 20191108. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.6929",
+			"sha256": "3512d7e54778aa405f2506a000c595b5b044a2bbbc382cd725bf3dd28c6f2a5d",
 			"tracking_id": [
 				"hdl:21.14100/ded074cb-9cb8-48d5-99ac-ce44186fbe3d"
 			],
@@ -774,13 +2149,40 @@
 			"retrieved": "2027-01-01"
 		},
 		{
-			"model": "NorESM2-LM",
-			"experiment": "historical",
+			"model": "MRI-ESM2-0",
+			"member": "r1i1p1f1",
+			"experiment": "ssp585",
+			"variable": "pr",
 			"years": [
-				1995,
+				2015,
+				2100
+			],
+			"name": "CMIP6 MRI-ESM2-0 ssp585 r1i1p1f1 Amon pr gn, 2015-2100",
+			"url": "https://storage.googleapis.com/cmip6/CMIP6/ScenarioMIP/MRI/MRI-ESM2-0/ssp585/r1i1p1f1/Amon/pr/gn/v20191108/",
+			"version": "v20191108",
+			"doi": "10.22033/ESGF/CMIP6.6929",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for MRI-ESM2-0: \"2019-02-22: initially published under CC BY-SA 4.0; 2022-08-07: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
+			"attribution": "Yukimoto, Seiji; Koshiro, Tsuyoshi; Kawai, Hideaki; et al. (2019). MRI MRI-ESM2.0 model output prepared for CMIP6 ScenarioMIP ssp585. Version 20191108. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.6929",
+			"sha256": "425f612fe23ecaf35f0c01b23cdabb3af0372a0950557a501a664be0b59712c9",
+			"tracking_id": [
+				"hdl:21.14100/995c2d7f-3246-4567-8d18-0e23bc7d5b37"
+			],
+			"further_info_url": "https://furtherinfo.es-doc.org/CMIP6.MRI.MRI-ESM2-0.ssp585.none.r1i1p1f1",
+			"licence_in_file": "CMIP6 model data produced by MRI is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/). Consult https://pcmdi.llnl.gov/CMIP6/TermsOfUse for terms of use governing CMIP6 output, including citation requirements and proper acknowledgment. Further information about this data, including some limitations, can be found via the further_info_url (recorded as a global attribute in this file). The data producers and data providers make no warranty, either express or implied, including, but not limited to, warranties of merchantability and fitness for a particular purpose. All liabilities arising from the supply of the information (including any liability arising in negligence) are excluded to the fullest extent permitted by law.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"model": "NorESM2-LM",
+			"member": "r1i1p1f1",
+			"experiment": "historical",
+			"variable": "tas",
+			"years": [
+				1850,
 				2014
 			],
-			"name": "CMIP6 NorESM2-LM historical r1i1p1f1 Amon tas gn, 1995-2014",
+			"name": "CMIP6 NorESM2-LM historical r1i1p1f1 Amon tas gn, 1850-2014",
 			"url": "https://storage.googleapis.com/cmip6/CMIP6/CMIP/NCC/NorESM2-LM/historical/r1i1p1f1/Amon/tas/gn/v20190815/",
 			"version": "v20190815",
 			"doi": "10.22033/ESGF/CMIP6.8036",
@@ -788,6 +2190,7 @@
 			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for NorESM2-LM: \"2019-08-15: initially published under CC BY-SA 4.0; 2022-06-03: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
 			"attribution": "Seland, Øyvind; Bentsen, Mats; Oliviè, Dirk Jan Leo; et al. (2019). NCC NorESM2-LM model output prepared for CMIP6 CMIP historical. Version 20190815. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.8036",
+			"sha256": "5f2dca749484ceeb549f056b5f62dba533fda970086274701f822c82a37ba8dc",
 			"tracking_id": [
 				"hdl:21.14100/2486cf87-033c-4848-ab3e-e828c3b7c759",
 				"hdl:21.14100/8d2ec216-30d3-4f90-8664-7cf75e29780b",
@@ -813,12 +2216,55 @@
 		},
 		{
 			"model": "NorESM2-LM",
-			"experiment": "ssp585",
+			"member": "r1i1p1f1",
+			"experiment": "historical",
+			"variable": "pr",
 			"years": [
-				2081,
+				1850,
+				2014
+			],
+			"name": "CMIP6 NorESM2-LM historical r1i1p1f1 Amon pr gn, 1850-2014",
+			"url": "https://noresg.nird.sigma2.no/thredds/fileServer/esg_dataroot/cmor/CMIP6/CMIP/NCC/NorESM2-LM/historical/r1i1p1f1/Amon/pr/gn/v20190815/",
+			"version": "v20190815",
+			"doi": "10.22033/ESGF/CMIP6.8036",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for NorESM2-LM: \"2019-08-15: initially published under CC BY-SA 4.0; 2022-06-03: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
+			"attribution": "Seland, Øyvind; Bentsen, Mats; Oliviè, Dirk Jan Leo; et al. (2019). NCC NorESM2-LM model output prepared for CMIP6 CMIP historical. Version 20190815. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.8036",
+			"sha256": "472a22e36791cce3ff5a55955e80bc03d9ba853c99b970f15177ebcefb5d1b4f",
+			"tracking_id": [
+				"hdl:21.14100/47a21b9f-4f4c-425f-a9fb-decaa95fb722",
+				"hdl:21.14100/312c696d-46cf-48f1-8494-65107ce50d0b",
+				"hdl:21.14100/8e866b53-5df4-484b-af8c-b0ceb43a7840",
+				"hdl:21.14100/e5b7b250-6cbb-4ce3-8f84-3979951ae02a",
+				"hdl:21.14100/19001ed7-ca20-464a-8f67-a7d0ee0c13bc",
+				"hdl:21.14100/d43fd0c8-0f6b-4aa0-b2f2-e4a0b00d9d9f",
+				"hdl:21.14100/6c6d8266-aba5-4a22-9fdb-aa2eb9434e1d",
+				"hdl:21.14100/0c5078d2-ea99-47ea-80c9-3ad189a10ac3",
+				"hdl:21.14100/b9b232df-6114-4d5c-889d-427d195488ca",
+				"hdl:21.14100/ef643198-638a-401b-b81a-c11f936a6b12",
+				"hdl:21.14100/f52130d5-e0e6-4dcc-bd7c-d804e60c913e",
+				"hdl:21.14100/0d93c655-e44b-4100-9aec-00732b70bc62",
+				"hdl:21.14100/22d5beff-bfe1-4884-ab12-3b7e5d3005e1",
+				"hdl:21.14100/79786b6b-5815-4e99-94ff-e20d7ac75b11",
+				"hdl:21.14100/90e45ea9-5bbc-4573-a806-9a0fdae40fa2",
+				"hdl:21.14100/446c3a1e-24b7-41ca-bf04-d7f3d5e1e6fd",
+				"hdl:21.14100/95724a8b-35de-4172-8e1f-82ef1a4927b4"
+			],
+			"further_info_url": "https://furtherinfo.es-doc.org/CMIP6.NCC.NorESM2-LM.historical.none.r1i1p1f1",
+			"licence_in_file": "CMIP6 model data produced by NCC is licensed under a Creative Commons Attribution ShareAlike 4.0 International License (https://creativecommons.org/licenses). Consult https://pcmdi.llnl.gov/CMIP6/TermsOfUse for terms of use governing CMIP6 output, including citation requirements and proper acknowledgment. Further information about this data, including some limitations, can be found via the further_info_url (recorded as a global attribute in this file) and at https:///pcmdi.llnl.gov/. The data producers and data providers make no warranty, either express or implied, including, but not limited to, warranties of merchantability and fitness for a particular purpose. All liabilities arising from the supply of the information (including any liability arising in negligence) are excluded to the fullest extent permitted by law.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"model": "NorESM2-LM",
+			"member": "r1i1p1f1",
+			"experiment": "ssp585",
+			"variable": "tas",
+			"years": [
+				2015,
 				2100
 			],
-			"name": "CMIP6 NorESM2-LM ssp585 r1i1p1f1 Amon tas gn, 2081-2100",
+			"name": "CMIP6 NorESM2-LM ssp585 r1i1p1f1 Amon tas gn, 2015-2100",
 			"url": "https://storage.googleapis.com/cmip6/CMIP6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/Amon/tas/gn/v20191108/",
 			"version": "v20191108",
 			"doi": "10.22033/ESGF/CMIP6.8319",
@@ -826,6 +2272,7 @@
 			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for NorESM2-LM: \"2019-08-15: initially published under CC BY-SA 4.0; 2022-06-03: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
 			"attribution": "Seland, Øyvind; Bentsen, Mats; Oliviè, Dirk Jan Leo; et al. (2019). NCC NorESM2-LM model output prepared for CMIP6 ScenarioMIP ssp585. Version 20191108. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.8319",
+			"sha256": "6a9d0a870c8780e830611d1f2ca1cd20425780434c6b07baca9802c2c4c82647",
 			"tracking_id": [
 				"hdl:21.14100/67c1b06a-9dd3-4075-882c-47c159724b38",
 				"hdl:21.14100/75153724-724d-4b8f-85f5-5e9f9e50a0b5",
@@ -842,13 +2289,48 @@
 			"retrieved": "2027-01-01"
 		},
 		{
-			"model": "UKESM1-0-LL",
-			"experiment": "historical",
+			"model": "NorESM2-LM",
+			"member": "r1i1p1f1",
+			"experiment": "ssp585",
+			"variable": "pr",
 			"years": [
-				1995,
+				2015,
+				2100
+			],
+			"name": "CMIP6 NorESM2-LM ssp585 r1i1p1f1 Amon pr gn, 2015-2100",
+			"url": "https://storage.googleapis.com/cmip6/CMIP6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/Amon/pr/gn/v20191108/",
+			"version": "v20191108",
+			"doi": "10.22033/ESGF/CMIP6.8319",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for NorESM2-LM: \"2019-08-15: initially published under CC BY-SA 4.0; 2022-06-03: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
+			"attribution": "Seland, Øyvind; Bentsen, Mats; Oliviè, Dirk Jan Leo; et al. (2019). NCC NorESM2-LM model output prepared for CMIP6 ScenarioMIP ssp585. Version 20191108. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.8319",
+			"sha256": "974d6f0e1d77a935c3607d80987b9d057408199020e76e16ac7346c38e1a40ff",
+			"tracking_id": [
+				"hdl:21.14100/7997c8c8-e58d-47a2-9e11-0374d34a0cf4",
+				"hdl:21.14100/297c1dc8-9722-475b-9fcc-8c403b3e6e35",
+				"hdl:21.14100/fd047f45-7b86-4e20-8a2c-5e76eae8ef3c",
+				"hdl:21.14100/7639c42d-90c0-4dab-8e89-ef7d2f1710a7",
+				"hdl:21.14100/bce306c7-6840-48c7-8f1b-5b0995e2fbb1",
+				"hdl:21.14100/026a4f49-2c6e-4d6d-9660-3cab280ee8b7",
+				"hdl:21.14100/0b7ed870-49e7-4c98-a4d5-6a6765ef340f",
+				"hdl:21.14100/c4bb89fc-68ab-4046-b1c5-8da062169a9b",
+				"hdl:21.14100/1c7e568f-7aef-4d77-900a-7f062384eba5"
+			],
+			"further_info_url": "https://furtherinfo.es-doc.org/CMIP6.NCC.NorESM2-LM.ssp585.none.r1i1p1f1",
+			"licence_in_file": "CMIP6 model data produced by NCC is licensed under a Creative Commons Attribution ShareAlike 4.0 International License (https://creativecommons.org/licenses). Consult https://pcmdi.llnl.gov/CMIP6/TermsOfUse for terms of use governing CMIP6 output, including citation requirements and proper acknowledgment. Further information about this data, including some limitations, can be found via the further_info_url (recorded as a global attribute in this file) and at https:///pcmdi.llnl.gov/. The data producers and data providers make no warranty, either express or implied, including, but not limited to, warranties of merchantability and fitness for a particular purpose. All liabilities arising from the supply of the information (including any liability arising in negligence) are excluded to the fullest extent permitted by law.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"model": "UKESM1-0-LL",
+			"member": "r1i1p1f2",
+			"experiment": "historical",
+			"variable": "tas",
+			"years": [
+				1850,
 				2014
 			],
-			"name": "CMIP6 UKESM1-0-LL historical r1i1p1f2 Amon tas gn, 1995-2014",
+			"name": "CMIP6 UKESM1-0-LL historical r1i1p1f2 Amon tas gn, 1850-2014",
 			"url": "https://storage.googleapis.com/cmip6/CMIP6/CMIP/MOHC/UKESM1-0-LL/historical/r1i1p1f2/Amon/tas/gn/v20190406/",
 			"version": "v20190406",
 			"doi": "10.22033/ESGF/CMIP6.6113",
@@ -856,6 +2338,7 @@
 			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for UKESM1-0-LL: \"2019-04-04: initially published under CC BY-SA 4.0; 2021-11-15: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
 			"attribution": "Tang, Yongming; Rumbold, Steve; Ellis, Rich; et al. (2019). MOHC UKESM1.0-LL model output prepared for CMIP6 CMIP historical. Version 20190406. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.6113",
+			"sha256": "154498f3147b313f64ad91a35f567d4b17b1d990ca4e03268d68550d6c14701e",
 			"tracking_id": [
 				"hdl:21.14100/255d149c-12fc-41f1-878d-0344c8b797f4",
 				"hdl:21.14100/be06a059-363d-47a4-97a2-d5253190fd15"
@@ -866,12 +2349,40 @@
 		},
 		{
 			"model": "UKESM1-0-LL",
-			"experiment": "ssp585",
+			"member": "r1i1p1f2",
+			"experiment": "historical",
+			"variable": "pr",
 			"years": [
-				2081,
+				1850,
+				2014
+			],
+			"name": "CMIP6 UKESM1-0-LL historical r1i1p1f2 Amon pr gn, 1850-2014",
+			"url": "https://storage.googleapis.com/cmip6/CMIP6/CMIP/MOHC/UKESM1-0-LL/historical/r1i1p1f2/Amon/pr/gn/v20190406/",
+			"version": "v20190406",
+			"doi": "10.22033/ESGF/CMIP6.6113",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for UKESM1-0-LL: \"2019-04-04: initially published under CC BY-SA 4.0; 2021-11-15: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
+			"attribution": "Tang, Yongming; Rumbold, Steve; Ellis, Rich; et al. (2019). MOHC UKESM1.0-LL model output prepared for CMIP6 CMIP historical. Version 20190406. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.6113",
+			"sha256": "74913843a71f28c25aa6122488ef6d9b63d708c308465373445e018607f18511",
+			"tracking_id": [
+				"hdl:21.14100/f35b8979-27a3-4e33-9708-43fb5001fb91",
+				"hdl:21.14100/60553104-3b5e-4751-b3c4-3295d71b6fb9"
+			],
+			"further_info_url": "https://furtherinfo.es-doc.org/CMIP6.MOHC.UKESM1-0-LL.historical.none.r1i1p1f2",
+			"licence_in_file": "CMIP6 model data produced by the Met Office Hadley Centre is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses). Consult https://pcmdi.llnl.gov/CMIP6/TermsOfUse for terms of use governing CMIP6 output, including citation requirements and proper acknowledgment. Further information about this data, including some limitations, can be found via the further_info_url (recorded as a global attribute in this file) and at https://ukesm.ac.uk/cmip6. The data producers and data providers make no warranty, either express or implied, including, but not limited to, warranties of merchantability and fitness for a particular purpose. All liabilities arising from the supply of the information (including any liability arising in negligence) are excluded to the fullest extent permitted by law.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"model": "UKESM1-0-LL",
+			"member": "r1i1p1f2",
+			"experiment": "ssp585",
+			"variable": "tas",
+			"years": [
+				2015,
 				2100
 			],
-			"name": "CMIP6 UKESM1-0-LL ssp585 r1i1p1f2 Amon tas gn, 2081-2100",
+			"name": "CMIP6 UKESM1-0-LL ssp585 r1i1p1f2 Amon tas gn, 2015-2100",
 			"url": "https://storage.googleapis.com/cmip6/CMIP6/ScenarioMIP/MOHC/UKESM1-0-LL/ssp585/r1i1p1f2/Amon/tas/gn/v20190507/",
 			"version": "v20190507",
 			"doi": "10.22033/ESGF/CMIP6.6405",
@@ -879,9 +2390,36 @@
 			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for UKESM1-0-LL: \"2019-04-04: initially published under CC BY-SA 4.0; 2021-11-15: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
 			"attribution": "Good, Peter; Sellar, Alistair; Tang, Yongming; et al. (2019). MOHC UKESM1.0-LL model output prepared for CMIP6 ScenarioMIP ssp585. Version 20190507. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.6405",
+			"sha256": "ea793c779e60da3526836b6cf7978543bee91ff873ff0c0cf37298b0e770171d",
 			"tracking_id": [
 				"hdl:21.14100/99449bbe-e9f9-4da7-aff6-b0e95a6e51ac",
 				"hdl:21.14100/542545ca-f8aa-49bf-abf5-b6b0e97dbaec"
+			],
+			"further_info_url": "https://furtherinfo.es-doc.org/CMIP6.MOHC.UKESM1-0-LL.ssp585.none.r1i1p1f2",
+			"licence_in_file": "CMIP6 model data produced by the Met Office Hadley Centre is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses). Consult https://pcmdi.llnl.gov/CMIP6/TermsOfUse for terms of use governing CMIP6 output, including citation requirements and proper acknowledgment. Further information about this data, including some limitations, can be found via the further_info_url (recorded as a global attribute in this file) and at https://ukesm.ac.uk/cmip6. The data producers and data providers make no warranty, either express or implied, including, but not limited to, warranties of merchantability and fitness for a particular purpose. All liabilities arising from the supply of the information (including any liability arising in negligence) are excluded to the fullest extent permitted by law.",
+			"retrieved": "2027-01-01"
+		},
+		{
+			"model": "UKESM1-0-LL",
+			"member": "r1i1p1f2",
+			"experiment": "ssp585",
+			"variable": "pr",
+			"years": [
+				2015,
+				2100
+			],
+			"name": "CMIP6 UKESM1-0-LL ssp585 r1i1p1f2 Amon pr gn, 2015-2100",
+			"url": "https://storage.googleapis.com/cmip6/CMIP6/ScenarioMIP/MOHC/UKESM1-0-LL/ssp585/r1i1p1f2/Amon/pr/gn/v20190507/",
+			"version": "v20190507",
+			"doi": "10.22033/ESGF/CMIP6.6405",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"licence_note": "From the CMIP6 controlled vocabulary (https://raw.githubusercontent.com/WCRP-CMIP/CMIP6_CVs/main/CMIP6_source_id.json), which records for UKESM1-0-LL: \"2019-04-04: initially published under CC BY-SA 4.0; 2021-11-15: relaxed to CC BY 4.0\". The DOI record also states CC BY 4.0.",
+			"attribution": "Good, Peter; Sellar, Alistair; Tang, Yongming; et al. (2019). MOHC UKESM1.0-LL model output prepared for CMIP6 ScenarioMIP ssp585. Version 20190507. Earth System Grid Federation. https://doi.org/10.22033/ESGF/CMIP6.6405",
+			"sha256": "6e6145e8b3c89b76596e0b017192a9508b42073898fef047d80f8743f421ad93",
+			"tracking_id": [
+				"hdl:21.14100/281f0581-93c2-4df3-88f2-ed22a81fc5b3",
+				"hdl:21.14100/6aeb40bd-911c-4483-83b0-5f5cef2ac5a0"
 			],
 			"further_info_url": "https://furtherinfo.es-doc.org/CMIP6.MOHC.UKESM1-0-LL.ssp585.none.r1i1p1f2",
 			"licence_in_file": "CMIP6 model data produced by the Met Office Hadley Centre is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses). Consult https://pcmdi.llnl.gov/CMIP6/TermsOfUse for terms of use governing CMIP6 output, including citation requirements and proper acknowledgment. Further information about this data, including some limitations, can be found via the further_info_url (recorded as a global attribute in this file) and at https://ukesm.ac.uk/cmip6. The data producers and data providers make no warranty, either express or implied, including, but not limited to, warranties of merchantability and fitness for a particular purpose. All liabilities arising from the supply of the information (including any liability arising in negligence) are excluded to the fullest extent permitted by law.",
@@ -896,106 +2434,20 @@
 			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 			"attribution": "Iturbide, M., Fernández, J., Gutiérrez, J.M. et al. Implementation of FAIR principles in the IPCC: the WGI AR6 Atlas repository. Scientific Data 9, 629 (2022). https://doi.org/10.1038/s41597-022-01739-y. Regions defined in Iturbide et al. (2020), https://doi.org/10.5194/essd-12-2959-2020.",
 			"retrieved": "2026-12-31"
+		},
+		{
+			"name": "IPCC-WG1/Atlas repository: warming-levels/CMIP6_Atlas_WarmingLevels.csv",
+			"url": "https://raw.githubusercontent.com/IPCC-WG1/Atlas/ed29da33d38ae767d19caafd4cde06042cbe00f4/warming-levels/CMIP6_Atlas_WarmingLevels.csv",
+			"version": "ed29da33d38ae767d19caafd4cde06042cbe00f4",
+			"sha256": "a67383222252dbc9955a5cba961a698ae6d772e9e989f2d352812a3abfd8edc9",
+			"licence": "CC-BY-4.0",
+			"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+			"attribution": "Iturbide, M., Fernández, J., Gutiérrez, J.M. et al. Implementation of FAIR principles in the IPCC: the WGI AR6 Atlas repository. Scientific Data 9, 629 (2022). https://doi.org/10.1038/s41597-022-01739-y. Regions defined in Iturbide et al. (2020), https://doi.org/10.5194/essd-12-2959-2020.",
+			"retrieved": "2027-01-01"
 		}
 	],
-	"store": "tas-patterns.zarr",
 	"zarr_format": 3,
-	"arrays": [
-		{
-			"array": "pattern",
-			"dtype": "float32",
-			"shape": [
-				10,
-				180,
-				288
-			],
-			"chunks": [
-				1,
-				180,
-				288
-			],
-			"dimensions": [
-				"model",
-				"lat",
-				"lon"
-			],
-			"units": "degC degC-1",
-			"layers": [
-				"CanESM5",
-				"EC-Earth3-Veg-LR",
-				"GFDL-ESM4",
-				"GISS-E2-1-G",
-				"INM-CM5-0",
-				"MIROC6",
-				"MPI-ESM1-2-LR",
-				"MRI-ESM2-0",
-				"NorESM2-LM",
-				"UKESM1-0-LL"
-			]
-		},
-		{
-			"array": "mean",
-			"dtype": "float32",
-			"shape": [
-				180,
-				288
-			],
-			"chunks": [
-				180,
-				288
-			],
-			"dimensions": [
-				"lat",
-				"lon"
-			],
-			"units": "degC degC-1",
-			"statistics": {
-				"area_weighted_mean": 1.000001,
-				"min": 0.281,
-				"max": 3.4474
-			}
-		},
-		{
-			"array": "sd",
-			"dtype": "float32",
-			"shape": [
-				180,
-				288
-			],
-			"chunks": [
-				180,
-				288
-			],
-			"dimensions": [
-				"lat",
-				"lon"
-			],
-			"units": "degC degC-1",
-			"statistics": {
-				"area_weighted_mean": 0.157531,
-				"min": 0.036,
-				"max": 0.9977
-			}
-		},
-		{
-			"array": "agree",
-			"dtype": "uint8",
-			"shape": [
-				180,
-				288
-			],
-			"chunks": [
-				180,
-				288
-			],
-			"dimensions": [
-				"lat",
-				"lon"
-			],
-			"units": "1"
-		}
-	],
-	"encoding": "Real numbers are int16 steps of 0.001 (codecs scale_offset and cast_value), so each is within 0.0005 of its value; gzip level 9, one chunk per layer.",
+	"encoding": "Real numbers are integer steps (codecs scale_offset and cast_value), each within half a step of its value: 0.001, but 0.0002 mm/day per degC for a change in precipitation, 0.002 mm/day for its baseline and 0.01 for percentages, where the lowest integer stands for NaN, no percentage. gzip level 9, one chunk per layer.",
 	"grid": {
 		"type": "regular_lonlat",
 		"registration": "cell_centre",
@@ -1008,14 +2460,1223 @@
 		"remapping": "first-order conservative, on the sphere"
 	},
 	"regions": {
-		"file": "regions.json",
-		"method": "spatially-relate geo-analyze zones, weights: area. Cells whose centre is strictly inside the outline, weighted by cell area on the WGS 84 ellipsoid, between the cell's two parallels and two meridians."
+		"method": "spatially-relate geo-analyze zones, weights: area. Cells whose centre is strictly inside the outline, weighted by cell area on the WGS 84 ellipsoid, between the cell's two parallels and two meridians. For precipitation, the mean change over the region as a percentage of the region's mean precipitation, dry cells included."
 	},
 	"files": [
+		{
+			"file": "README.md",
+			"bytes": 3184,
+			"sha256": "90f2374dc144744a2a2f8c01f3c6d66cb1f07b4c3ae041493031ceeb09364935"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/agree/c/0/0",
+			"bytes": 7578,
+			"sha256": "17b96139fbc08bf5126a2f8acc69513d0fb51fe4f1fda5ae91eaedef31d236f7"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/agree/zarr.json",
+			"bytes": 694,
+			"sha256": "5ea08cd93d1cd63e7e72c602f4095647cb9cd96a668e29bce1b3b25bc1f5cf7e"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/baseline/c/0/0/0",
+			"bytes": 52863,
+			"sha256": "15bdce53fdb45d73f1bdf6f18bafe754bd766b18bfb07a23a6486cb296cf326f"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/baseline/c/1/0/0",
+			"bytes": 75426,
+			"sha256": "623c357ef9b3271a9001346c3099c17893899f219afaf7cbf8494a831b19379b"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/baseline/c/2/0/0",
+			"bytes": 74933,
+			"sha256": "8c5273956de191bddadc261441fc773aa681f21bb7f25a05b7302e5e2dd5ffc5"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/baseline/c/3/0/0",
+			"bytes": 28643,
+			"sha256": "4a0b8321cdf66f8af6ed19034befae94a6447be76beebd4c601aaab010686efc"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/baseline/c/4/0/0",
+			"bytes": 77020,
+			"sha256": "6ba23371c5651054060cc26ef99a4958d6193c2a258cc617782ee143f197ba68"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/baseline/c/5/0/0",
+			"bytes": 75941,
+			"sha256": "4d37b2411816281a65fb1e0640643135a6037a6b9a7b246d88ee7a3357fb7a67"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/baseline/c/6/0/0",
+			"bytes": 76344,
+			"sha256": "1aefb1ff4423226a68c9c958dd000cccd60a1aea382eb7891964f763bb502f43"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/baseline/c/7/0/0",
+			"bytes": 75848,
+			"sha256": "8b13136424fb04f18a7134bdb8260b80ef91b82af4171130a97579a4c8508dcb"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/baseline/c/8/0/0",
+			"bytes": 50946,
+			"sha256": "37330fd7e3847acea57bbebb97725b39c0c351e9a9dd17776bb5e51e4e696f0c"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/baseline/c/9/0/0",
+			"bytes": 75871,
+			"sha256": "3d4e092f811c72bff66a6105e4bee221ac710ac9c67b1e10d2550988a0a15eee"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/baseline/zarr.json",
+			"bytes": 1196,
+			"sha256": "d276f36a3e3f8bc0f7156d90bf5f71c43e38d8c99702ed694417c1bc62da169f"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/change/c/0/0/0",
+			"bytes": 52412,
+			"sha256": "551298043bd9440d37962471c870742fbeeb8251558c1568123b2c051ca76bb2"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/change/c/1/0/0",
+			"bytes": 74993,
+			"sha256": "b0ae73751cff7e9850db5e4ab80ebd05ece7c830995f268a4bc9ce6846549b94"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/change/c/2/0/0",
+			"bytes": 75748,
+			"sha256": "cf7378f9a4a0d0ccdef6b6a209294e7f91d57ca0fd1bc97bece16c255004054d"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/change/c/3/0/0",
+			"bytes": 28840,
+			"sha256": "b2e79aa60bc0704e2f6c315fafd406b0141d0691763e7f0b84f033a78e3fc2f7"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/change/c/4/0/0",
+			"bytes": 78085,
+			"sha256": "737016c7aff1f9515eda4d365a23a50225b2e6b811a0532f35a754a3fd66d15b"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/change/c/5/0/0",
+			"bytes": 78237,
+			"sha256": "ce7dc0c7d63273cf9de6cd5dd7e97d712817ebf581b105870c2a31a9cc07cf07"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/change/c/6/0/0",
+			"bytes": 77521,
+			"sha256": "30bacdd00ffc706b1d8fae7397352fe498e572aa80d33f8661e3fe5e46df5b39"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/change/c/7/0/0",
+			"bytes": 77074,
+			"sha256": "4a8ac278e58ac194a002907ccffe999cec5037fc9cca2274f0dd8820e1f5d091"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/change/c/8/0/0",
+			"bytes": 53031,
+			"sha256": "e4c0bb51cb3bf64492eb38bfde4453c53e27b4531d8997b9b138161a5fd7c80d"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/change/c/9/0/0",
+			"bytes": 75437,
+			"sha256": "242e3fccaee0ac4d4c61060d89763799cb5b62808ad6c0455f273aa6674ca223"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/change/zarr.json",
+			"bytes": 1233,
+			"sha256": "cd5e0635492daa0d4295d0bf7fb81bce6f8db68f3c0faf5ce9fd2826e6e4b797"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/lat/c/0",
+			"bytes": 322,
+			"sha256": "120355df30a221ad722809529738facd0dd915e20e0ee8d4b9a0f2f85b6b1925"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/lat/zarr.json",
+			"bytes": 664,
+			"sha256": "74e1cffd1b3cb4167d160e78b2ac8a1cf8dbd5d79b8c917ce810d79f04c2cb7a"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/lon/c/0",
+			"bytes": 598,
+			"sha256": "13146496a3ecb74a31e6af0e75163361d5e6958c623ffeaa3a01933c035ac7c1"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/lon/zarr.json",
+			"bytes": 663,
+			"sha256": "1042d5d92beddaf299f6fe01db18740f73c529ab77cd48d187575cf3d8898ed2"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/mean/c/0/0",
+			"bytes": 66639,
+			"sha256": "f98f746b20b12a5b0a25a411c2f3ba3d59a311e7674684f3d105f57b0a0ce407"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/mean/zarr.json",
+			"bytes": 1190,
+			"sha256": "88afb001ffd0ba9cbd7271ba5327e82fe6020191830f47794e0cb09b5bc07784"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/sd/c/0/0",
+			"bytes": 60662,
+			"sha256": "0c966454983e355fc2e2738c44b71e58af34a60ef0f868eb6b204ef71c268c20"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/sd/zarr.json",
+			"bytes": 1204,
+			"sha256": "22c3b7567060a20b98ac831f402f2d969cfe5463803e1a057960fc8a1d1abafb"
+		},
+		{
+			"file": "pr-annual-patterns.zarr/zarr.json",
+			"bytes": 165,
+			"sha256": "84bfde25eb7474e98f31ba27fe9f39268d6faf8dc5bc2de237a5281d1f9e16a9"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/agree/c/0/0",
+			"bytes": 8739,
+			"sha256": "2dad6f7a4a8c435f0f7d31ec2148b49e115f1c8627c638e17982dbf8fb5952a5"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/agree/zarr.json",
+			"bytes": 694,
+			"sha256": "5ea08cd93d1cd63e7e72c602f4095647cb9cd96a668e29bce1b3b25bc1f5cf7e"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/baseline/c/0/0/0",
+			"bytes": 53058,
+			"sha256": "c81aa3f2e01c6e456964b48c1b1486f2ddc3043fb303084bb39c983b40d21b6d"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/baseline/c/1/0/0",
+			"bytes": 74912,
+			"sha256": "a6137e15d8f241814aa93c2890df06ea7dac59f48d337f76a36a6a8e810b9834"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/baseline/c/2/0/0",
+			"bytes": 74567,
+			"sha256": "d9a9d04da3fd13beb8c01c89fe105f970e4a5431133a6285cd90f874ed362540"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/baseline/c/3/0/0",
+			"bytes": 29512,
+			"sha256": "b9090f0817a542c8240920bc88ab48634f8a3a40fabc2d568e897b7d1059edc5"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/baseline/c/4/0/0",
+			"bytes": 77798,
+			"sha256": "604042c339931129f322722d4468cea398566247b93714b49229ab868adb5927"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/baseline/c/5/0/0",
+			"bytes": 76318,
+			"sha256": "04a03251d8f4cfaf53a00dadb74a9fc0777a4d70b3a8205d09109545caab303b"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/baseline/c/6/0/0",
+			"bytes": 76471,
+			"sha256": "55b9f53e5b917c5ecaaaa77dbb70879352891351fe5976553036a54119da70c2"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/baseline/c/7/0/0",
+			"bytes": 76177,
+			"sha256": "a42f1406d6058aa42b1978e9680b04f574d6ea141f32b5d4be7240877ca472bb"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/baseline/c/8/0/0",
+			"bytes": 52230,
+			"sha256": "fa85a47b18a1785bc7732919a39708c4e129873829937217d53bb6a9d65cdecc"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/baseline/c/9/0/0",
+			"bytes": 75827,
+			"sha256": "14247e8cfef7f221ff101dcc13306c5fad9e0616a89023226b8370690afaa144"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/baseline/zarr.json",
+			"bytes": 1196,
+			"sha256": "d276f36a3e3f8bc0f7156d90bf5f71c43e38d8c99702ed694417c1bc62da169f"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/change/c/0/0/0",
+			"bytes": 54155,
+			"sha256": "a6f12df14fdaf127914742f63eec00950ae2cc9eb915e98afbffda5a02091eeb"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/change/c/1/0/0",
+			"bytes": 77532,
+			"sha256": "8592a1df73126f45a0cb8051609d1660a96f9f876aa73e778fac0e356c3dd7c5"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/change/c/2/0/0",
+			"bytes": 78604,
+			"sha256": "b39ce3bb18f7feb9e588e0622973e9c6c75b2255849889f64351cedc84807ef1"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/change/c/3/0/0",
+			"bytes": 30939,
+			"sha256": "f298a1d946f5868e00040884397740acac1584b18ff1437c6d920e8e36289042"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/change/c/4/0/0",
+			"bytes": 81568,
+			"sha256": "2c1fc0ef197798abebe42a11ae0880eee7f99a9e015893335c087e6d0c74d9fd"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/change/c/5/0/0",
+			"bytes": 80797,
+			"sha256": "f5be7d263fa53614d4dfe0ecd670429672d094281277eb19a3e36afd0004c7eb"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/change/c/6/0/0",
+			"bytes": 79935,
+			"sha256": "6092f1ec836327af56bd389392a576e97b1f8b3f3cadaec7a0fe4886a08627bc"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/change/c/7/0/0",
+			"bytes": 79419,
+			"sha256": "33d7329ac931e898e6d1c2b93bd76e90feb9d251e0837d02ea82adfcbe0e0564"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/change/c/8/0/0",
+			"bytes": 56713,
+			"sha256": "7eb20a09794874ff249428f8f62eb04f39406edee34da2510f302d7fdbbbbfca"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/change/c/9/0/0",
+			"bytes": 78407,
+			"sha256": "d43f1f29930d4f96e20db624c3813b3f4edb5bf98108493f7a6e38d92e8b0b70"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/change/zarr.json",
+			"bytes": 1233,
+			"sha256": "cd5e0635492daa0d4295d0bf7fb81bce6f8db68f3c0faf5ce9fd2826e6e4b797"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/lat/c/0",
+			"bytes": 322,
+			"sha256": "120355df30a221ad722809529738facd0dd915e20e0ee8d4b9a0f2f85b6b1925"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/lat/zarr.json",
+			"bytes": 664,
+			"sha256": "74e1cffd1b3cb4167d160e78b2ac8a1cf8dbd5d79b8c917ce810d79f04c2cb7a"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/lon/c/0",
+			"bytes": 598,
+			"sha256": "13146496a3ecb74a31e6af0e75163361d5e6958c623ffeaa3a01933c035ac7c1"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/lon/zarr.json",
+			"bytes": 663,
+			"sha256": "1042d5d92beddaf299f6fe01db18740f73c529ab77cd48d187575cf3d8898ed2"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/mean/c/0/0",
+			"bytes": 65426,
+			"sha256": "189bfa0b851bd4bd8bf2e0d3ce80562b00f1bda0b903d978055ed12440a9105c"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/mean/zarr.json",
+			"bytes": 1190,
+			"sha256": "88afb001ffd0ba9cbd7271ba5327e82fe6020191830f47794e0cb09b5bc07784"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/sd/c/0/0",
+			"bytes": 60693,
+			"sha256": "b96242c0ad17ec03121e1760a19a2bc7ab3e8104833829d97c31e7a0ba10ee50"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/sd/zarr.json",
+			"bytes": 1204,
+			"sha256": "22c3b7567060a20b98ac831f402f2d969cfe5463803e1a057960fc8a1d1abafb"
+		},
+		{
+			"file": "pr-djf-patterns.zarr/zarr.json",
+			"bytes": 171,
+			"sha256": "fe6e2d1ba7ca29d4c5055dd8d018f43409a8702f3483eab84eb7ee085cc64318"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/agree/c/0/0",
+			"bytes": 8607,
+			"sha256": "797718625a997e57d4d7fdcaacf596f5055d45aea300d2d6552058039a3b19be"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/agree/zarr.json",
+			"bytes": 694,
+			"sha256": "5ea08cd93d1cd63e7e72c602f4095647cb9cd96a668e29bce1b3b25bc1f5cf7e"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/baseline/c/0/0/0",
+			"bytes": 53548,
+			"sha256": "47b686b4eb78ef16b8abc9f11616b1c45df587f79ab5daf5f1da4937bce62cfa"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/baseline/c/1/0/0",
+			"bytes": 76388,
+			"sha256": "a2afbb83406ca6318a6536e85843da95bcf67863e9a3f3c3b63b6efdbab961fa"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/baseline/c/2/0/0",
+			"bytes": 75936,
+			"sha256": "65dac17f0446142407a892ea62ce7969f4db58d29acd6047f53de9ad79cc5b77"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/baseline/c/3/0/0",
+			"bytes": 29071,
+			"sha256": "f39349e57b4efed02a0362aef9027634f3e6df012921e7cd4fa50d0659fc56ac"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/baseline/c/4/0/0",
+			"bytes": 78071,
+			"sha256": "f3f6c95f3a11ac54c34f8bde04f008f860e74c333a3fd6240332a77539576452"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/baseline/c/5/0/0",
+			"bytes": 77801,
+			"sha256": "c9d65d10bffd6726679c219c663beb2936b214490240b25eee6dc0bedacc03da"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/baseline/c/6/0/0",
+			"bytes": 76359,
+			"sha256": "1798199f9b086707c286833fe2e3c3bd6a077d15ed56427b2958696714e847ae"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/baseline/c/7/0/0",
+			"bytes": 76802,
+			"sha256": "58b0dac88c41a0fcec20f4ad4245d528907ca104ff801cdaf68827115110f2f3"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/baseline/c/8/0/0",
+			"bytes": 52435,
+			"sha256": "1d3d7abe7896d5447815dfa7b52b999c0c929add867bcf5d3621de289598e2b5"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/baseline/c/9/0/0",
+			"bytes": 77122,
+			"sha256": "0cf9252847ae6e75f3de2248c56b3bfbd20a9ee48d67eab477a0dfca86b67e81"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/baseline/zarr.json",
+			"bytes": 1196,
+			"sha256": "d276f36a3e3f8bc0f7156d90bf5f71c43e38d8c99702ed694417c1bc62da169f"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/change/c/0/0/0",
+			"bytes": 54833,
+			"sha256": "5e1392784908b61abfc15c2b91aeb8b5bed02d694cbb8b9e1cd2588deeb9b043"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/change/c/1/0/0",
+			"bytes": 78127,
+			"sha256": "434361c44fd3a66ffe03ff11604d7d0799c044f0709b53f6cfe9a296ec436677"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/change/c/2/0/0",
+			"bytes": 78784,
+			"sha256": "b31fbcbbe7fda2bef1fcef9a603f689fb06ce167b660945e2ef6b9c3d1b75b95"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/change/c/3/0/0",
+			"bytes": 30774,
+			"sha256": "8e1c69e51bc194e1dba06618c6bd85b4b21c7998348e04107fd9f19b4a483723"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/change/c/4/0/0",
+			"bytes": 81080,
+			"sha256": "a169bdbc6d3acd161460fb68dd667b9c641786f058ff81a10ec8b793480d0c75"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/change/c/5/0/0",
+			"bytes": 80954,
+			"sha256": "b26399a6e6c9bb3528cd7823300e3c4fa52115867acae2131288a77c2eb2a87f"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/change/c/6/0/0",
+			"bytes": 80382,
+			"sha256": "7c9c9c8f96cf0a31a006f01ff39ff2c64d18f20083f546393a190c7995c3e8a0"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/change/c/7/0/0",
+			"bytes": 80398,
+			"sha256": "3e1aee7158f9877bce35b368c587be63ada659cc6fd79595543d84c2c8a0371e"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/change/c/8/0/0",
+			"bytes": 56872,
+			"sha256": "8ffe842014986a142cef0290f901a5a20a65f76c43fab484181ca1a85019b9ab"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/change/c/9/0/0",
+			"bytes": 78724,
+			"sha256": "29146fac5a001fc7e19899e91321d3d1865c20a11e6d0c28ce06a5ca7b01bc82"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/change/zarr.json",
+			"bytes": 1233,
+			"sha256": "cd5e0635492daa0d4295d0bf7fb81bce6f8db68f3c0faf5ce9fd2826e6e4b797"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/lat/c/0",
+			"bytes": 322,
+			"sha256": "120355df30a221ad722809529738facd0dd915e20e0ee8d4b9a0f2f85b6b1925"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/lat/zarr.json",
+			"bytes": 664,
+			"sha256": "74e1cffd1b3cb4167d160e78b2ac8a1cf8dbd5d79b8c917ce810d79f04c2cb7a"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/lon/c/0",
+			"bytes": 598,
+			"sha256": "13146496a3ecb74a31e6af0e75163361d5e6958c623ffeaa3a01933c035ac7c1"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/lon/zarr.json",
+			"bytes": 663,
+			"sha256": "1042d5d92beddaf299f6fe01db18740f73c529ab77cd48d187575cf3d8898ed2"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/mean/c/0/0",
+			"bytes": 63911,
+			"sha256": "aca78303663fa78e2ef6c1877b5d37bc26a91d445d5bc13c188016ed5d6d0a17"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/mean/zarr.json",
+			"bytes": 1190,
+			"sha256": "88afb001ffd0ba9cbd7271ba5327e82fe6020191830f47794e0cb09b5bc07784"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/sd/c/0/0",
+			"bytes": 60062,
+			"sha256": "1019acbca86d4526264049ad5f52cedc14f7d2f0b98ccd864fb47a59271bcccc"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/sd/zarr.json",
+			"bytes": 1204,
+			"sha256": "22c3b7567060a20b98ac831f402f2d969cfe5463803e1a057960fc8a1d1abafb"
+		},
+		{
+			"file": "pr-jja-patterns.zarr/zarr.json",
+			"bytes": 165,
+			"sha256": "53a322578932f3e62c854637c29e2253b80c030f53bebadf0d266eef3a4aef94"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/agree/c/0/0",
+			"bytes": 8463,
+			"sha256": "a400b314bc9ff7c29badf7d41764c34e9ed4ac0a18cfac6fb1f770a434a065d2"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/agree/zarr.json",
+			"bytes": 694,
+			"sha256": "5ea08cd93d1cd63e7e72c602f4095647cb9cd96a668e29bce1b3b25bc1f5cf7e"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/baseline/c/0/0/0",
+			"bytes": 53083,
+			"sha256": "b1e1a82aa101f9ce28f2eda3142007ae653cd8f9163da5dda97369dd18d0118e"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/baseline/c/1/0/0",
+			"bytes": 75295,
+			"sha256": "492dedc28d24daead5755d5828dbb9cfa4b5a0103aab355564af45426b457363"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/baseline/c/2/0/0",
+			"bytes": 75043,
+			"sha256": "cd22d8e0fec3ca7b7c4d0353577f8db34982adb65b4e4d21e5e98b29766f7fb8"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/baseline/c/3/0/0",
+			"bytes": 28995,
+			"sha256": "87432443c8903f1d54045978b0397dcf921a99fc8ee1572ebcdbefb7de66418a"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/baseline/c/4/0/0",
+			"bytes": 77612,
+			"sha256": "6e67aceb1a38b2024177c59eb7a61f348d074e6e4b56834b6a933fe7442524f3"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/baseline/c/5/0/0",
+			"bytes": 76200,
+			"sha256": "429b955c95634625198154e96d4f67eb5b184d506ab3d39bf0de74c8b1a5f014"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/baseline/c/6/0/0",
+			"bytes": 76276,
+			"sha256": "a345cc8b7042523a5c81f75df8850a3b6c0950b7a7309b16bae6bc4841dc8a31"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/baseline/c/7/0/0",
+			"bytes": 76204,
+			"sha256": "312ab8ce1e28fe189e36b0ef9a2b829a90b3fdcd253e58b2c4fcf7d3ce67bf15"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/baseline/c/8/0/0",
+			"bytes": 51425,
+			"sha256": "c6b8259fed3beb4690f5ffee1a5ad2adf66b9a36b034b66f6275d5598635b64d"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/baseline/c/9/0/0",
+			"bytes": 76125,
+			"sha256": "e4cb7d34c13d5fef6df20d9c8f29d1a663ed1f1ba0753662f530141239e08648"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/baseline/zarr.json",
+			"bytes": 1196,
+			"sha256": "d276f36a3e3f8bc0f7156d90bf5f71c43e38d8c99702ed694417c1bc62da169f"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/change/c/0/0/0",
+			"bytes": 54401,
+			"sha256": "4dd7e21218b444582c09ef3507f82858c59a7ffed8f16924308257932f8a6c51"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/change/c/1/0/0",
+			"bytes": 77925,
+			"sha256": "8946983f740f16d32487770307ae30bd4d48a9bb8062d11b5e161e086b0e52a5"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/change/c/2/0/0",
+			"bytes": 78990,
+			"sha256": "9269fba50fd0b84f95f6180aad458b1bb892d368dfbda37c5c4262ae785dc3dc"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/change/c/3/0/0",
+			"bytes": 30329,
+			"sha256": "0afc0a13c4bf3afb410e21ba790c04f2a10f8070790d8b388327a6ac43c53f5a"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/change/c/4/0/0",
+			"bytes": 81234,
+			"sha256": "d2be36a43e493c80e0279c4a3d1139a587ac9b3055505a6e644ce9b88a431e05"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/change/c/5/0/0",
+			"bytes": 80759,
+			"sha256": "df37693e5bb362ee0afb95e3b5054bef560b05d31747cef6b1410fbd01d258dc"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/change/c/6/0/0",
+			"bytes": 79765,
+			"sha256": "0ed94b83bd78a8c85fa70273c29f3a694f65d4ffbcaf16e1faedc84f0fbbb8ac"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/change/c/7/0/0",
+			"bytes": 78734,
+			"sha256": "98bf09945bb7dc77e17f6de597517d48dbbbd5a74e715302deaf15e5f9bfcdaa"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/change/c/8/0/0",
+			"bytes": 55403,
+			"sha256": "8650f767cf86888c24cc57c0a88f4d4c0f5ad87a0f79bdc9f45cce6d675b720a"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/change/c/9/0/0",
+			"bytes": 77960,
+			"sha256": "ff95f8a9a011d728f127ced8f500ac7e08b2aa09257fb3b28d3c22fbd04d5986"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/change/zarr.json",
+			"bytes": 1233,
+			"sha256": "cd5e0635492daa0d4295d0bf7fb81bce6f8db68f3c0faf5ce9fd2826e6e4b797"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/lat/c/0",
+			"bytes": 322,
+			"sha256": "120355df30a221ad722809529738facd0dd915e20e0ee8d4b9a0f2f85b6b1925"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/lat/zarr.json",
+			"bytes": 664,
+			"sha256": "74e1cffd1b3cb4167d160e78b2ac8a1cf8dbd5d79b8c917ce810d79f04c2cb7a"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/lon/c/0",
+			"bytes": 598,
+			"sha256": "13146496a3ecb74a31e6af0e75163361d5e6958c623ffeaa3a01933c035ac7c1"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/lon/zarr.json",
+			"bytes": 663,
+			"sha256": "1042d5d92beddaf299f6fe01db18740f73c529ab77cd48d187575cf3d8898ed2"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/mean/c/0/0",
+			"bytes": 66792,
+			"sha256": "3eec32406b888cabe5f770ca898dc7255f6f216332e1d75921137d7fe1bf2006"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/mean/zarr.json",
+			"bytes": 1190,
+			"sha256": "88afb001ffd0ba9cbd7271ba5327e82fe6020191830f47794e0cb09b5bc07784"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/sd/c/0/0",
+			"bytes": 62952,
+			"sha256": "02c54846bb04f54992ee48d029cb79cda45d039f1581cc599ffc64c11e6c05ff"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/sd/zarr.json",
+			"bytes": 1204,
+			"sha256": "22c3b7567060a20b98ac831f402f2d969cfe5463803e1a057960fc8a1d1abafb"
+		},
+		{
+			"file": "pr-mam-patterns.zarr/zarr.json",
+			"bytes": 163,
+			"sha256": "2084534c038b58200a35c6a8cbd331bd43c0f578365aec528a038e331a80cf4d"
+		},
+		{
+			"file": "pr-son-patterns.zarr/agree/c/0/0",
+			"bytes": 8122,
+			"sha256": "bd414fd64a1a797c55541f442492d29f4b014f333fd73e296288877b6d7d7f9f"
+		},
+		{
+			"file": "pr-son-patterns.zarr/agree/zarr.json",
+			"bytes": 694,
+			"sha256": "5ea08cd93d1cd63e7e72c602f4095647cb9cd96a668e29bce1b3b25bc1f5cf7e"
+		},
+		{
+			"file": "pr-son-patterns.zarr/baseline/c/0/0/0",
+			"bytes": 53294,
+			"sha256": "3b4943edb1616afea669ad6a0f448545bec056bf8598e1d2f96cc232de6cae71"
+		},
+		{
+			"file": "pr-son-patterns.zarr/baseline/c/1/0/0",
+			"bytes": 76141,
+			"sha256": "cc502d9c65ab8393e11c7dc1373fd6968eb366698416b9a31b06d0ce8f87bae8"
+		},
+		{
+			"file": "pr-son-patterns.zarr/baseline/c/2/0/0",
+			"bytes": 75611,
+			"sha256": "70a4a50a44b3f8eeec6a90c1e0ef777be27947012a61882733c6b831c9f7f7ac"
+		},
+		{
+			"file": "pr-son-patterns.zarr/baseline/c/3/0/0",
+			"bytes": 29357,
+			"sha256": "254d873628b8d61ef87e619313554f29bea971ec7267a261a4a764a8bad8825a"
+		},
+		{
+			"file": "pr-son-patterns.zarr/baseline/c/4/0/0",
+			"bytes": 77903,
+			"sha256": "a022f3d503aab0308d1246c9f63b0cb1cd798ca13bf8d98c7be2e42fbde11eb1"
+		},
+		{
+			"file": "pr-son-patterns.zarr/baseline/c/5/0/0",
+			"bytes": 77218,
+			"sha256": "fd263f11feb09cc7cd0828a5d7cdb585b438782d527e6c78b3a9d3890ef024e5"
+		},
+		{
+			"file": "pr-son-patterns.zarr/baseline/c/6/0/0",
+			"bytes": 76968,
+			"sha256": "a8cdcaa54794c81a903dafd833e05d09044e40a4006d73b4efeea5ad6853b783"
+		},
+		{
+			"file": "pr-son-patterns.zarr/baseline/c/7/0/0",
+			"bytes": 76761,
+			"sha256": "0aabc191fedf37b45999edb819d3799340fe613493266f5b874d79dfd1c4c4c6"
+		},
+		{
+			"file": "pr-son-patterns.zarr/baseline/c/8/0/0",
+			"bytes": 52353,
+			"sha256": "6c4bbcbb92483c2e82f366c61824e548de4a8f49cd54af237e3354c4df7867ca"
+		},
+		{
+			"file": "pr-son-patterns.zarr/baseline/c/9/0/0",
+			"bytes": 76828,
+			"sha256": "e07920f5b866bd296c203dbd522fb89e895f9d4c2d494a218c6ac83307f62fc2"
+		},
+		{
+			"file": "pr-son-patterns.zarr/baseline/zarr.json",
+			"bytes": 1196,
+			"sha256": "d276f36a3e3f8bc0f7156d90bf5f71c43e38d8c99702ed694417c1bc62da169f"
+		},
+		{
+			"file": "pr-son-patterns.zarr/change/c/0/0/0",
+			"bytes": 54303,
+			"sha256": "cc5a6c13c881820327231a211b0691ba5ed861082a318a035ae951a1c77260ac"
+		},
+		{
+			"file": "pr-son-patterns.zarr/change/c/1/0/0",
+			"bytes": 78146,
+			"sha256": "572f053486c99e4b729d66cacbe8cd5014625cd539113013cbf4d705a01b5101"
+		},
+		{
+			"file": "pr-son-patterns.zarr/change/c/2/0/0",
+			"bytes": 79052,
+			"sha256": "9d0e2f3428b83304aa858c5c1582edecda6ed53cf49b2d56897365c1aece810b"
+		},
+		{
+			"file": "pr-son-patterns.zarr/change/c/3/0/0",
+			"bytes": 30803,
+			"sha256": "2ed993119c3e97936702b2243b317afbff869583245978fc8ca3f1cf842fabf7"
+		},
+		{
+			"file": "pr-son-patterns.zarr/change/c/4/0/0",
+			"bytes": 80691,
+			"sha256": "1c86c2716ecf5a14cda2e5b3c28e34f574c79988efecb8ec2e5d8e5e0e1998cb"
+		},
+		{
+			"file": "pr-son-patterns.zarr/change/c/5/0/0",
+			"bytes": 80364,
+			"sha256": "516de9f773c221beefe8d5ce51cbcb79c36d762fa004c625430ed89fbc3d1ef3"
+		},
+		{
+			"file": "pr-son-patterns.zarr/change/c/6/0/0",
+			"bytes": 80096,
+			"sha256": "63cd0132f4c9d9da91e40e83e727bb145b198da5978e5a9ca36acd6cd00ffa50"
+		},
+		{
+			"file": "pr-son-patterns.zarr/change/c/7/0/0",
+			"bytes": 79602,
+			"sha256": "b26cef3a4bf0192c8f3b14727f9cbf91acc9daf4defa2ebe59b6f729da1649f1"
+		},
+		{
+			"file": "pr-son-patterns.zarr/change/c/8/0/0",
+			"bytes": 57027,
+			"sha256": "f7198016393fabacebe1de52f536294e5873f7a9560a9070c49a0d189037446b"
+		},
+		{
+			"file": "pr-son-patterns.zarr/change/c/9/0/0",
+			"bytes": 78393,
+			"sha256": "78cb80b02a90fc39f7ac5c7f1bf3cab518363755c9ecd4a8d4ea57297545258e"
+		},
+		{
+			"file": "pr-son-patterns.zarr/change/zarr.json",
+			"bytes": 1233,
+			"sha256": "cd5e0635492daa0d4295d0bf7fb81bce6f8db68f3c0faf5ce9fd2826e6e4b797"
+		},
+		{
+			"file": "pr-son-patterns.zarr/lat/c/0",
+			"bytes": 322,
+			"sha256": "120355df30a221ad722809529738facd0dd915e20e0ee8d4b9a0f2f85b6b1925"
+		},
+		{
+			"file": "pr-son-patterns.zarr/lat/zarr.json",
+			"bytes": 664,
+			"sha256": "74e1cffd1b3cb4167d160e78b2ac8a1cf8dbd5d79b8c917ce810d79f04c2cb7a"
+		},
+		{
+			"file": "pr-son-patterns.zarr/lon/c/0",
+			"bytes": 598,
+			"sha256": "13146496a3ecb74a31e6af0e75163361d5e6958c623ffeaa3a01933c035ac7c1"
+		},
+		{
+			"file": "pr-son-patterns.zarr/lon/zarr.json",
+			"bytes": 663,
+			"sha256": "1042d5d92beddaf299f6fe01db18740f73c529ab77cd48d187575cf3d8898ed2"
+		},
+		{
+			"file": "pr-son-patterns.zarr/mean/c/0/0",
+			"bytes": 65230,
+			"sha256": "7611dfb7322d4c2f82d12ac8036973a9876a8d8a1f4b155543f84ee5fa4edac3"
+		},
+		{
+			"file": "pr-son-patterns.zarr/mean/zarr.json",
+			"bytes": 1190,
+			"sha256": "88afb001ffd0ba9cbd7271ba5327e82fe6020191830f47794e0cb09b5bc07784"
+		},
+		{
+			"file": "pr-son-patterns.zarr/sd/c/0/0",
+			"bytes": 60819,
+			"sha256": "fc6d8493c622774c767f09f33c310218e0ce849fa86590c26be52e1c71ca71de"
+		},
+		{
+			"file": "pr-son-patterns.zarr/sd/zarr.json",
+			"bytes": 1204,
+			"sha256": "22c3b7567060a20b98ac831f402f2d969cfe5463803e1a057960fc8a1d1abafb"
+		},
+		{
+			"file": "pr-son-patterns.zarr/zarr.json",
+			"bytes": 172,
+			"sha256": "8a924ab9a40267bf7fbff77550cc86544ca96b89c4f280976655eb6c439204ef"
+		},
+		{
+			"file": "regions-pr-annual.json",
+			"bytes": 40116,
+			"sha256": "6cba5f850052c020543d2b504e39f7a1d3ce69bc15697073f1036f6f8e3d0159"
+		},
+		{
+			"file": "regions-pr-djf.json",
+			"bytes": 39993,
+			"sha256": "55870c6a457f7e76d1d6107f521196048cc36c3a5bbe2a55fb420ad309838575"
+		},
+		{
+			"file": "regions-pr-jja.json",
+			"bytes": 40036,
+			"sha256": "31ae9dd0f703eeb18acbf4cd5e43c3c730af1061ef42ec0e3273918842835a82"
+		},
+		{
+			"file": "regions-pr-mam.json",
+			"bytes": 40076,
+			"sha256": "0e192c0712830464a95460931889f103c7c9fd70ae3c0180e3f8c0b6549b63b2"
+		},
+		{
+			"file": "regions-pr-son.json",
+			"bytes": 40134,
+			"sha256": "eb23445e6bd47d512014db61d36d15b39cd3c5c4283fcee3dc0ab014b5cf77eb"
+		},
+		{
+			"file": "regions-tas-djf.json",
+			"bytes": 21753,
+			"sha256": "15b26f5f245f276a8f86109d717e3c6f71a5a652828bfcdd31c2ed9005716c13"
+		},
+		{
+			"file": "regions-tas-jja.json",
+			"bytes": 21765,
+			"sha256": "192f81cc2e8155e3da432ed96d81bd242aebd98bf0e9ee20475858d3ec80805a"
+		},
+		{
+			"file": "regions-tas-mam.json",
+			"bytes": 21764,
+			"sha256": "0dabebb42bfa5bc7e791ab6739671ba5130c3d114c0203e6c856854be14ed13f"
+		},
+		{
+			"file": "regions-tas-son.json",
+			"bytes": 21764,
+			"sha256": "1e971eace400641e74e01600dd2e6597bb087dabc3f3e5aa95f9899d928f06e8"
+		},
 		{
 			"file": "regions.json",
 			"bytes": 21763,
 			"sha256": "2ee0ae48c3b4512049119ceee255f098e9bd67feb11d497703950008438b0d83"
+		},
+		{
+			"file": "scaling-check.json",
+			"bytes": 50416,
+			"sha256": "d96622630584101ceaf77bb9d3b30124dfa234e38b973f24d3fa04a64410583c"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/agree/c/0/0",
+			"bytes": 8626,
+			"sha256": "80c82a3c5b69cd7dadb35447e3bf21bafa8692ac555fb85ae28d6bd37ea3a43c"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/agree/zarr.json",
+			"bytes": 680,
+			"sha256": "be732a943272f7ab2a7452defe247dd000b419fb363c757ae261486af6894b4a"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/lat/c/0",
+			"bytes": 322,
+			"sha256": "120355df30a221ad722809529738facd0dd915e20e0ee8d4b9a0f2f85b6b1925"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/lat/zarr.json",
+			"bytes": 664,
+			"sha256": "74e1cffd1b3cb4167d160e78b2ac8a1cf8dbd5d79b8c917ce810d79f04c2cb7a"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/lon/c/0",
+			"bytes": 598,
+			"sha256": "13146496a3ecb74a31e6af0e75163361d5e6958c623ffeaa3a01933c035ac7c1"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/lon/zarr.json",
+			"bytes": 663,
+			"sha256": "1042d5d92beddaf299f6fe01db18740f73c529ab77cd48d187575cf3d8898ed2"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/mean/c/0/0",
+			"bytes": 69279,
+			"sha256": "dc9b02194f53d15c3ef2e92195c7a30efaba804b9addae59c7a76df66b85a098"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/mean/zarr.json",
+			"bytes": 947,
+			"sha256": "dbd22c31485d05f351bbcdf06b2367923833c7a1ecff827b43ae63d8a56b8c1f"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/pattern/c/0/0/0",
+			"bytes": 49503,
+			"sha256": "f233272c3abf2d4d9874c9093448a889206fd2dbcb678631642f36142284faf8"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/pattern/c/1/0/0",
+			"bytes": 69988,
+			"sha256": "09237104aeee676f32ff04c12d5c3c1caa45c68d504492cd9b7c87e25d1116d6"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/pattern/c/2/0/0",
+			"bytes": 73728,
+			"sha256": "a1a9daa743951a5bcbc0cd8825cd0cf7d5083ffe309a0628c2902d39dc7277e5"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/pattern/c/3/0/0",
+			"bytes": 25817,
+			"sha256": "2a58a326cfcbb74e13e19e068c117c77217389989ea00e851e5d32036aed18be"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/pattern/c/4/0/0",
+			"bytes": 72830,
+			"sha256": "1b662320fe9481c92a8320efc76851f11a517b2bacae32d2700a1957ecd87e18"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/pattern/c/5/0/0",
+			"bytes": 74655,
+			"sha256": "5264310d5d2415531ded230318641c15af96c711008753bdc062e757bfaa117c"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/pattern/c/6/0/0",
+			"bytes": 73200,
+			"sha256": "8d568a4b18f2644390b38d5469f3d9d61b5f06d89a73ee251a0dd3bd19c7a1de"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/pattern/c/7/0/0",
+			"bytes": 71713,
+			"sha256": "c15733956ea904ef9f83055bcda876e724c614280c51f12e9d182b5daca57290"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/pattern/c/8/0/0",
+			"bytes": 49423,
+			"sha256": "425a1d0a6f093a71462e1d0c8e1e2dc280b88130396e2bc3376e288c35ef9a4b"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/pattern/c/9/0/0",
+			"bytes": 68694,
+			"sha256": "6d1cd97f5d952111969238aa69f10d70931205b6c4e9d4663adfcd2a15dff373"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/pattern/zarr.json",
+			"bytes": 1244,
+			"sha256": "005f6503304ac17067c1da1a8184a285e64854c86b8976180a76b368aa51ba71"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/sd/c/0/0",
+			"bytes": 58397,
+			"sha256": "3dd16d4f16d23f5e79f62535f908d5ff66ad67c062ff714176648c84809a2e99"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/sd/zarr.json",
+			"bytes": 961,
+			"sha256": "087a4a2a0ee48f8d2a3755a3c5fadf486d2e0fbf939cace69254e699ebe762b4"
+		},
+		{
+			"file": "tas-djf-patterns.zarr/zarr.json",
+			"bytes": 167,
+			"sha256": "c0e765d86d66a3aee106147f6331ad79bff7ad9be73cab1afb6324e2a2c732d0"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/agree/c/0/0",
+			"bytes": 8832,
+			"sha256": "b34b918ee124e48b10f5e1dd1a89da9957bba8fd610eecb591ea9f9f49e7db8a"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/agree/zarr.json",
+			"bytes": 680,
+			"sha256": "be732a943272f7ab2a7452defe247dd000b419fb363c757ae261486af6894b4a"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/lat/c/0",
+			"bytes": 322,
+			"sha256": "120355df30a221ad722809529738facd0dd915e20e0ee8d4b9a0f2f85b6b1925"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/lat/zarr.json",
+			"bytes": 664,
+			"sha256": "74e1cffd1b3cb4167d160e78b2ac8a1cf8dbd5d79b8c917ce810d79f04c2cb7a"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/lon/c/0",
+			"bytes": 598,
+			"sha256": "13146496a3ecb74a31e6af0e75163361d5e6958c623ffeaa3a01933c035ac7c1"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/lon/zarr.json",
+			"bytes": 663,
+			"sha256": "1042d5d92beddaf299f6fe01db18740f73c529ab77cd48d187575cf3d8898ed2"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/mean/c/0/0",
+			"bytes": 67757,
+			"sha256": "8da6cbe555851ee017569e499e4287c72e67e56dbdc4af71642fd19c2f6e2526"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/mean/zarr.json",
+			"bytes": 947,
+			"sha256": "dbd22c31485d05f351bbcdf06b2367923833c7a1ecff827b43ae63d8a56b8c1f"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/pattern/c/0/0/0",
+			"bytes": 48223,
+			"sha256": "4a951985984a92e65aeb9164c5c10ad76f8322097216d836bf9b29f35c9d5e68"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/pattern/c/1/0/0",
+			"bytes": 69083,
+			"sha256": "245dd427f9e49d2fa01b1ba983db454256585ec7f7a506e4d0877f8955998011"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/pattern/c/2/0/0",
+			"bytes": 72223,
+			"sha256": "09bdf4112ad7f2ed8d5f4ba64a2ed584edd4d02a6af1f1ac1ecf8bb2fe451506"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/pattern/c/3/0/0",
+			"bytes": 25449,
+			"sha256": "a2c236f8f3fd95da9e3dcee635621453253a3e887c1053b6a0d03654e35a7f4b"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/pattern/c/4/0/0",
+			"bytes": 70757,
+			"sha256": "8b0825879ba51aeded6c5683a5f4528242c817a35ec0d2d365bb828d78c22342"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/pattern/c/5/0/0",
+			"bytes": 73041,
+			"sha256": "62b48e175d7a20d7bc34eb439258c1703f66a26803975f5f2defcfb0c9e43a76"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/pattern/c/6/0/0",
+			"bytes": 71997,
+			"sha256": "9fdcc4efdf01a2a4e4facfd8be52a2eabb1d2a76ef67fe3876c6b50c67df9fa8"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/pattern/c/7/0/0",
+			"bytes": 70521,
+			"sha256": "f20ebc49251caaaed5c31426d12986c364e036ddf9fbd0051105d51e65d20e1b"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/pattern/c/8/0/0",
+			"bytes": 47971,
+			"sha256": "65d18a2ee1ed002f4cef9b6f105650fd1367948187bc3f728a957cfe97c8f2c1"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/pattern/c/9/0/0",
+			"bytes": 68319,
+			"sha256": "53bddaee2a3daea68a223742e730af7b9fb0c35911a96a8bcf8c04727d9f0178"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/pattern/zarr.json",
+			"bytes": 1244,
+			"sha256": "005f6503304ac17067c1da1a8184a285e64854c86b8976180a76b368aa51ba71"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/sd/c/0/0",
+			"bytes": 59686,
+			"sha256": "e0257a5e417b698d7f9bf557f36d73e08ea05e4df197fd2653e2ce17dc6f433c"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/sd/zarr.json",
+			"bytes": 961,
+			"sha256": "087a4a2a0ee48f8d2a3755a3c5fadf486d2e0fbf939cace69254e699ebe762b4"
+		},
+		{
+			"file": "tas-jja-patterns.zarr/zarr.json",
+			"bytes": 161,
+			"sha256": "f0fbcee41f502826fbf4d1eee405ba00a22878eb076ee14f11500e5489c8b95b"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/agree/c/0/0",
+			"bytes": 8439,
+			"sha256": "9394c94170b17b6e2f4fb424b37b5187f74c4246432947bdd60cc0e148e3cf33"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/agree/zarr.json",
+			"bytes": 680,
+			"sha256": "be732a943272f7ab2a7452defe247dd000b419fb363c757ae261486af6894b4a"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/lat/c/0",
+			"bytes": 322,
+			"sha256": "120355df30a221ad722809529738facd0dd915e20e0ee8d4b9a0f2f85b6b1925"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/lat/zarr.json",
+			"bytes": 664,
+			"sha256": "74e1cffd1b3cb4167d160e78b2ac8a1cf8dbd5d79b8c917ce810d79f04c2cb7a"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/lon/c/0",
+			"bytes": 598,
+			"sha256": "13146496a3ecb74a31e6af0e75163361d5e6958c623ffeaa3a01933c035ac7c1"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/lon/zarr.json",
+			"bytes": 663,
+			"sha256": "1042d5d92beddaf299f6fe01db18740f73c529ab77cd48d187575cf3d8898ed2"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/mean/c/0/0",
+			"bytes": 68006,
+			"sha256": "6f97ef906b8623cbfb9f424786eac3fc3dd9e7690c6a7c63977a017da30fc97f"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/mean/zarr.json",
+			"bytes": 947,
+			"sha256": "dbd22c31485d05f351bbcdf06b2367923833c7a1ecff827b43ae63d8a56b8c1f"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/pattern/c/0/0/0",
+			"bytes": 48935,
+			"sha256": "58f0df5f27d42d34986e9fad944e4446b941f539c06159cc34562d0d2a506231"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/pattern/c/1/0/0",
+			"bytes": 69452,
+			"sha256": "9bbd973a1f0c0870e97fff5fd3f80a68a449f0d1ac537416525f70ebc9475b60"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/pattern/c/2/0/0",
+			"bytes": 71964,
+			"sha256": "3922fd1366ab1a4af443ee35579b02d97207e7a5bf29be4e87f1d4ca32ea5347"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/pattern/c/3/0/0",
+			"bytes": 25263,
+			"sha256": "35b8dcd4492757ca6ee4eff37a60d4fc68212c833d04d097aea5e9c96d0ae2eb"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/pattern/c/4/0/0",
+			"bytes": 71210,
+			"sha256": "3d2e9239e4ace27459be8b604fd673ffe892e4e7a0447611e9f953f71e5a3161"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/pattern/c/5/0/0",
+			"bytes": 74052,
+			"sha256": "cb0bc47e991b7895279a7edead2efbddf046e76a031d506c1916be224077983c"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/pattern/c/6/0/0",
+			"bytes": 72010,
+			"sha256": "6a4ca7428731768561667ab524d438c739ecd8c729ed000d98ef52e3ac4017e9"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/pattern/c/7/0/0",
+			"bytes": 70457,
+			"sha256": "cdd723ab0b21e375cc557368b1a6392d0d94603fdd08b3a1d3b57e2e2a8f00b9"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/pattern/c/8/0/0",
+			"bytes": 46772,
+			"sha256": "5afc43ac90fe5cdcefee4891c921d7ebb9212772bd1ad7e0e9a84714cc416a00"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/pattern/c/9/0/0",
+			"bytes": 68663,
+			"sha256": "002c60adfb41b502e457e18b3066da75d229505400ebf921c783ce2a939ded05"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/pattern/zarr.json",
+			"bytes": 1244,
+			"sha256": "005f6503304ac17067c1da1a8184a285e64854c86b8976180a76b368aa51ba71"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/sd/c/0/0",
+			"bytes": 59213,
+			"sha256": "2f6c68821db65cc428d5e3b04947b3b39e73411be0c697452e4aad007a60f7f7"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/sd/zarr.json",
+			"bytes": 961,
+			"sha256": "087a4a2a0ee48f8d2a3755a3c5fadf486d2e0fbf939cace69254e699ebe762b4"
+		},
+		{
+			"file": "tas-mam-patterns.zarr/zarr.json",
+			"bytes": 159,
+			"sha256": "269628e790e5515dfeec89b723c7db0875ff076a569dc209122cc4a75a3d1868"
 		},
 		{
 			"file": "tas-patterns.zarr/agree/c/0/0",
@@ -1126,8 +3787,118 @@
 			"file": "tas-patterns.zarr/zarr.json",
 			"bytes": 148,
 			"sha256": "50cdc8161bfbd61c7826b2bc8bf98f597b81a708bcae51ca4e7af8dd1e8ac009"
+		},
+		{
+			"file": "tas-son-patterns.zarr/agree/c/0/0",
+			"bytes": 8146,
+			"sha256": "da01ac0f0259f7b4fecd7f8e6504da00be03241fb25530d97327ea384cfbbbf5"
+		},
+		{
+			"file": "tas-son-patterns.zarr/agree/zarr.json",
+			"bytes": 680,
+			"sha256": "be732a943272f7ab2a7452defe247dd000b419fb363c757ae261486af6894b4a"
+		},
+		{
+			"file": "tas-son-patterns.zarr/lat/c/0",
+			"bytes": 322,
+			"sha256": "120355df30a221ad722809529738facd0dd915e20e0ee8d4b9a0f2f85b6b1925"
+		},
+		{
+			"file": "tas-son-patterns.zarr/lat/zarr.json",
+			"bytes": 664,
+			"sha256": "74e1cffd1b3cb4167d160e78b2ac8a1cf8dbd5d79b8c917ce810d79f04c2cb7a"
+		},
+		{
+			"file": "tas-son-patterns.zarr/lon/c/0",
+			"bytes": 598,
+			"sha256": "13146496a3ecb74a31e6af0e75163361d5e6958c623ffeaa3a01933c035ac7c1"
+		},
+		{
+			"file": "tas-son-patterns.zarr/lon/zarr.json",
+			"bytes": 663,
+			"sha256": "1042d5d92beddaf299f6fe01db18740f73c529ab77cd48d187575cf3d8898ed2"
+		},
+		{
+			"file": "tas-son-patterns.zarr/mean/c/0/0",
+			"bytes": 68715,
+			"sha256": "e9c83edba74777d9feb00aba2fd4752c3b8bf92349aae92df9faed3d4c3263cd"
+		},
+		{
+			"file": "tas-son-patterns.zarr/mean/zarr.json",
+			"bytes": 947,
+			"sha256": "dbd22c31485d05f351bbcdf06b2367923833c7a1ecff827b43ae63d8a56b8c1f"
+		},
+		{
+			"file": "tas-son-patterns.zarr/pattern/c/0/0/0",
+			"bytes": 48783,
+			"sha256": "5d330988d7e61abbdfbdb465cc669ac2ceba4993427f56ba7a0e8283cf0bc375"
+		},
+		{
+			"file": "tas-son-patterns.zarr/pattern/c/1/0/0",
+			"bytes": 70264,
+			"sha256": "0fbc014953aaf9b4f5cceeec7c61d41feb88a07e0bfe6350f62ada4ea0951453"
+		},
+		{
+			"file": "tas-son-patterns.zarr/pattern/c/2/0/0",
+			"bytes": 72971,
+			"sha256": "dedd9c6f1844d3de63c1c3ccf4983c614baac0a8b6ca4390d93b330dc52510af"
+		},
+		{
+			"file": "tas-son-patterns.zarr/pattern/c/3/0/0",
+			"bytes": 25173,
+			"sha256": "a761ee5aee284adac5ee6d5ac5c28c5173ac4231a937313446869c9e84e46ec2"
+		},
+		{
+			"file": "tas-son-patterns.zarr/pattern/c/4/0/0",
+			"bytes": 72110,
+			"sha256": "2a978f4a26ff6d81b8be503d9d594a5df67f0009e5cfb15fb6341a962e32c653"
+		},
+		{
+			"file": "tas-son-patterns.zarr/pattern/c/5/0/0",
+			"bytes": 73810,
+			"sha256": "3205c13b1548e259e404d7a137cf25f75a413b7a7922c8fcc487808ab95fe25f"
+		},
+		{
+			"file": "tas-son-patterns.zarr/pattern/c/6/0/0",
+			"bytes": 72216,
+			"sha256": "6cb8427a0c9e69d16fc3d53b2fa7f891bc6d714225e9ada004d431ba7727dcfa"
+		},
+		{
+			"file": "tas-son-patterns.zarr/pattern/c/7/0/0",
+			"bytes": 70660,
+			"sha256": "62567fceca6f12a70dacffa0ecab6506defcd33f69d6c870cf2d7454e795e3b0"
+		},
+		{
+			"file": "tas-son-patterns.zarr/pattern/c/8/0/0",
+			"bytes": 48488,
+			"sha256": "d05ea4e70d43ce440623ba419fe94df2fc3ec67185b2e81481f71c0b9278e259"
+		},
+		{
+			"file": "tas-son-patterns.zarr/pattern/c/9/0/0",
+			"bytes": 68988,
+			"sha256": "061ca975c8c3571955a781b25450f0636526cfe7ab9f7b7ccb6d6d162f15e08e"
+		},
+		{
+			"file": "tas-son-patterns.zarr/pattern/zarr.json",
+			"bytes": 1244,
+			"sha256": "005f6503304ac17067c1da1a8184a285e64854c86b8976180a76b368aa51ba71"
+		},
+		{
+			"file": "tas-son-patterns.zarr/sd/c/0/0",
+			"bytes": 58723,
+			"sha256": "2abc0edcc7b97e61fe0faa4a5d0bf64a3bc996ba173ef50e1e6cf301f4e0c378"
+		},
+		{
+			"file": "tas-son-patterns.zarr/sd/zarr.json",
+			"bytes": 961,
+			"sha256": "087a4a2a0ee48f8d2a3755a3c5fadf486d2e0fbf939cace69254e699ebe762b4"
+		},
+		{
+			"file": "tas-son-patterns.zarr/zarr.json",
+			"bytes": 168,
+			"sha256": "000ce559dabf461022345580f1be80d662fb4a28b441f7126cd88f8f6440168a"
 		}
 	],
-	"bytes": 762541,
-	"sha256": "a38829f286396a00fc8d3647da67dca99802d9d7a7edae1dead9322d138f5136"
+	"bytes": 11683341,
+	"sha256": "c4cf20b3432ffe8c7d8474147c72f88136364f896b12cf8e52597958e5077451"
 }

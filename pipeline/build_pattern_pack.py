@@ -7,7 +7,7 @@
 Needs (versions used for the shipped pack are recorded in its manifest):
 
     uv venv .venv && uv pip install --python .venv/bin/python \\
-        xarray zarr numpy fsspec aiohttp cftime cast-value-rs
+        xarray zarr numpy fsspec aiohttp cftime cast-value-rs h5netcdf
 
 and, for the regional means, the Relate CLI 1.7.0 with spatially-relate's
 `geo-analyze` extension, built from the checkout SPATIAL_REPO and installed in a
@@ -125,6 +125,15 @@ MODELS = [
     ("NorESM2-LM", "NCC", "r1i1p1f1", "gn", ("v20190815", 8036), ("v20191108", 8319)),
     ("UKESM1-0-LL", "MOHC", "r1i1p1f2", "gn", ("v20190406", 6113), ("v20190507", 6405)),
 ]
+# Runs whose Zarr copy is incomplete, read from ESGF's own netCDF files instead: same version, same months elsewhere.
+# The Zarr copy of this one starts in 1950. This is the data node of the centre that ran the model.
+DECADES = [(y, min(y + 9, 2014)) for y in range(1850, 2015, 10)]
+NETCDF = {
+    ("NorESM2-LM", "historical", "pr"): (
+        "https://noresg.nird.sigma2.no/thredds/fileServer/esg_dataroot/cmor/CMIP6/CMIP/NCC/NorESM2-LM/historical/r1i1p1f1/Amon/pr/gn/v20190815/",
+        [f"pr_Amon_NorESM2-LM_historical_r1i1p1f1_gn_{a}01-{b}12.nc" for a, b in DECADES],
+    )
+}
 LICENCES = {"CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/", "CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/"}
 # DataCite writes SPDX identifiers in lower case; the vocabulary writes names.
 SPDX = {"cc-by-4.0": "CC-BY-4.0", "cc0-1.0": "CC0-1.0", "CC BY 4.0": "CC-BY-4.0", "CC0 1.0": "CC0-1.0"}
@@ -142,7 +151,8 @@ LON = (np.arange(NLON) + 0.5) * 360 / NLON
 LAT = (np.arange(NLAT) + 0.5) * 180 / NLAT - 90
 STEP = 0.001
 # Steps of the precipitation arrays: mm/day per degC, mm/day and % per degC.
-CHANGE_STEP, PERCENT_STEP = 0.0002, 0.01
+# 65 mm/day, the most that steps of 0.001 hold, is exceeded in a monsoon season.
+CHANGE_STEP, WET_STEP, PERCENT_STEP = 0.0002, 0.002, 0.01
 WITHIN, SHARE = 0.25, 0.8
 
 # mm/day. Chosen before any map was drawn, from the IPCC: the Atlas masks "regions of seasonally dry
@@ -221,7 +231,9 @@ def sources() -> list[dict]:
                         "variable": variable,
                         "years": list(years),
                         "name": f"CMIP6 {model} {experiment} {member} Amon {variable} {grid}, {years[0]}-{years[1]}",
-                        "url": f"{BUCKET}/{activity}/{institution}/{model}/{experiment}/{member}/Amon/{variable}/{grid}/{version}/",
+                        "url": NETCDF[key][0]
+                        if (key := (model, experiment, variable)) in NETCDF
+                        else f"{BUCKET}/{activity}/{institution}/{model}/{experiment}/{member}/Amon/{variable}/{grid}/{version}/",
                         "version": version,
                         "doi": doi,
                         "licence": licence,
@@ -252,10 +264,20 @@ def edges(ds: xr.Dataset) -> tuple[np.ndarray, np.ndarray]:
     return lat, centres[0] + step * (np.arange(centres.size + 1) - 0.5)
 
 
+def open_netcdf(url: str, names: list[str]) -> xr.Dataset:
+    """The files of one run joined along time, with every file's identifier."""
+    parts = [xr.open_dataset(io.BytesIO(fetch(url + name)), engine="h5netcdf", decode_times=xr.coders.CFDatetimeCoder(use_cftime=True)) for name in names]
+    joined = xr.concat(parts, "time", data_vars="minimal", coords="minimal", compat="override", join="exact")
+    return joined.assign_attrs(tracking_id="\n".join(p.attrs["tracking_id"] for p in parts))
+
+
 def read_run(source: dict) -> dict:
     """Every month of the source's years, in calendar order, with cell edges and the file's own attributes."""
-    # trust_env lets the HTTP client honour HTTPS_PROXY where one is configured.
-    ds = xr.open_zarr(source["url"], consolidated=True, chunks=None, storage_options={"client_kwargs": {"trust_env": True}})
+    if (key := (source["model"], source["experiment"], source["variable"])) in NETCDF:
+        ds = open_netcdf(*NETCDF[key])
+    else:
+        # trust_env lets the HTTP client honour HTTPS_PROXY where one is configured.
+        ds = xr.open_zarr(source["url"], consolidated=True, chunks=None, storage_options={"client_kwargs": {"trust_env": True}})
     variable = source["variable"]
     first, last = source["years"]
     # Picked and ordered by date, not by a slice: the MPI-ESM1-2-LR ssp585 store has its files joined out of order.
@@ -555,6 +577,59 @@ def write_field(out: Path, field: dict, zonal: Zonal, names: list[str], arrays: 
     (out / field["regions"]).write_text(json.dumps({"layers": names, "units": field["units"], "regions": regions}, indent="\t") + "\n", encoding="utf-8")
 
 
+def readme(models: list[dict], fields: list[dict], crossings: dict) -> str:
+    """The pack's README: what the two checks found, in words and tables."""
+    year = lambda value: "not by 2100" if value is None else str(value)
+    compared = [row for row in crossings["models"] if "atlas" in row]
+    pairs = [(row["model"], level, row["ours"][level], theirs) for row in compared for level, theirs in row["atlas"].items()]
+    differing = [f"{model} at {level} °C: {ours} here, {theirs} there" for model, level, ours, theirs in pairs if ours != theirs]
+    lines = [
+        "# The `patterns` pack",
+        "",
+        "Written by `pipeline/build_pattern_pack.py` with the pack; do not edit it by hand.",
+        "`manifest.json` has the sources, licences and checksums, and",
+        "`docs/features/warming-map.md` in the repository explains the calculation.",
+        "",
+        "## Crossing years under SSP5-8.5",
+        "",
+        f"The central year n of the first 20-year window [n{WINDOW[0]}, n+{WINDOW[1]}] at least this far above",
+        "1850-1900, computed here / in the table of the IPCC AR6 WGI Atlas",
+        f"(`{CROSSING_TABLE}` of IPCC-WG1/Atlas, CC BY 4.0).",
+        "",
+        "| Model | Member | " + " | ".join(f"{level} °C" for level in LEVELS) + " |",
+        "| --- " * (2 + len(LEVELS)) + "|",
+    ]
+    for row in crossings["models"]:
+        cells = [year(row["ours"][str(level)]) + (f" / {year(row['atlas'][str(level)])}" if "atlas" in row else " / –") for level in LEVELS]
+        lines.append(f"| {row['model']} | {row['member']} | " + " | ".join(cells) + " |")
+    lines += [
+        "",
+        f"The tolerance is {CROSSING_TOLERANCE} year, fixed before the comparison was run: a window of 20 years has no",
+        f"middle year, its centre lies between n and n+1. Of {len(pairs)} entries compared, {len(pairs) - len(differing)} are equal" + (". The rest:" if differing else "."),
+        "",
+        *[f"- {text}" for text in differing],
+        *([""] if differing else []),
+        "Not compared:",
+        "",
+        *[f"- {row['model']}: {row['not_compared']}" for row in crossings["models"] if "not_compared" in row],
+        "",
+        "## Pattern scaling against the models at 2 °C",
+        "",
+        "Root mean squares over the reference regions, as the manifest's `scaling_check` defines them.",
+        "",
+        "| Field | Regions | Error, mean of models | Change, mean of models | Error, one model | Change, one model |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for field in fields:
+        error, unit = field["scaling_error"], " °C" if field["variable"] == "tas" else "%"
+        digits = 2 if field["variable"] == "tas" else 1
+        cells = [f"{error[of][what]:.{digits}f}{unit}" for of in ("mean_of_models", "one_model") for what in ("error", "change")]
+        lines.append(f"| {field['variable']}, {SEASON_NAMES[field['season']]} | {error['regions']} | " + " | ".join(cells) + " |")
+    lines += ["", "Each model's window at 2 °C, and its own global warming in it:", ""]
+    lines += [f"- {m['id']}: {m['at_2_degrees']['window'][0]}-{m['at_2_degrees']['window'][1]}, {m['at_2_degrees']['global_warming_degC']:.2f} °C" for m in models]
+    return "\n".join(lines) + "\n"
+
+
 def build(out: Path, cache: Path | None) -> dict:
     check_replaceable(out, NAME)
     commit = spatial_commit()
@@ -642,11 +717,11 @@ def build(out: Path, cache: Path | None) -> dict:
             else:
                 units = field["units"] = "% degC-1"
                 steps = stepped(layers("pr", "future", "baseline", season, warming), CHANGE_STEP)
-                wet = stepped(np.stack([remap[m](reduced[m][f"pr-baseline-{season}"]) for m in names]), STEP)
-                dry = (wet < round(DRY / STEP)).any(axis=0)
-                exact = np.where(dry, np.nan, 100 * (steps * CHANGE_STEP) / np.where(dry, 1, wet * STEP))
+                wet = stepped(np.stack([remap[m](reduced[m][f"pr-baseline-{season}"]) for m in names]), WET_STEP)
+                dry = (wet < round(DRY / WET_STEP)).any(axis=0)
+                exact = np.where(dry, np.nan, 100 * (steps * CHANGE_STEP) / np.where(dry, 1, wet * WET_STEP))
                 agree = np.where(dry, 0, np.maximum((steps > 0).sum(axis=0), (steps < 0).sum(axis=0))).astype("uint8")
-                change, base = by_region(steps * CHANGE_STEP, "mm/day/degC"), by_region(wet * STEP, "mm/day")
+                change, base = by_region(steps * CHANGE_STEP, "mm/day/degC"), by_region(wet * WET_STEP, "mm/day")
                 # The same rule for a region as for a cell.
                 arid = (base < DRY).any(axis=0)
                 means, extra = np.where(arid, np.nan, 100 * change / base), {"baseline_mm_per_day": base}
@@ -658,7 +733,7 @@ def build(out: Path, cache: Path | None) -> dict:
                 }
                 arrays = {
                     "change": ((steps * CHANGE_STEP).astype("float32"), "Precipitation change per degree of global-mean warming", "mm day-1 degC-1", CHANGE_STEP),
-                    "baseline": ((wet * STEP).astype("float32"), f"Precipitation, {BASELINE[0]}-{BASELINE[1]}", "mm day-1", STEP, "uint16"),
+                    "baseline": ((wet * WET_STEP).astype("float32"), f"Precipitation, {BASELINE[0]}-{BASELINE[1]}", "mm day-1", WET_STEP, "uint16"),
                 }
                 labels = ("Mean of the models' percentages", "Standard deviation of the models' percentages", "Number of models that agree on the sign of the change", PERCENT_STEP)
             mean, sd = exact.mean(axis=0), exact.std(axis=0)
@@ -692,6 +767,8 @@ def build(out: Path, cache: Path | None) -> dict:
         + "\n",
         encoding="utf-8",
     )
+
+    (out / "README.md").write_text(readme(models, fields, crossings), encoding="utf-8")
 
     files = [
         {"file": p.relative_to(out).as_posix(), "bytes": p.stat().st_size, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
@@ -763,7 +840,7 @@ def build(out: Path, cache: Path | None) -> dict:
         ],
         "zarr_format": 3,
         "encoding": f"Real numbers are integer steps (codecs scale_offset and cast_value), each within half a step of its value: {STEP}, but {CHANGE_STEP} mm/day per degC for a "
-        f"change in precipitation and {PERCENT_STEP} for percentages, where the lowest integer stands for NaN, no percentage. gzip level 9, one chunk per layer.",
+        f"change in precipitation, {WET_STEP} mm/day for its baseline and {PERCENT_STEP} for percentages, where the lowest integer stands for NaN, no percentage. gzip level 9, one chunk per layer.",
         "grid": {
             "type": "regular_lonlat",
             "registration": "cell_centre",
