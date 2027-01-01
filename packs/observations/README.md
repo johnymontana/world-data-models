@@ -1,0 +1,29 @@
+# Observations pack
+
+Observed indicators of the global climate, one tidy CSV per dataset and
+indicator, for the `/observations` page. Written by
+[`pipeline/observations/mirror.py`](../../pipeline/observations/README.md). Do
+not edit by hand.
+
+`manifest.json` holds, for every file: the source URL and its checksum, version,
+retrieval date, the licence as found and where, the required citation, what was
+changed, and a SHA-256. It also lists what was left out and why (`excluded`),
+and what has never been retrieved (`missing`).
+
+| Column | Meaning |
+| --- | --- |
+| `year` | Calendar year, or the year of the month a sea-ice file is about |
+| `value`, `lower`, `upper` | The published value and range. What the range means differs: see `uncertainty` in the manifest |
+| `unit`, `baseline` | As published. Nothing is re-baselined here; the page does that and says how |
+| `status` | `partial` for a year that was still running |
+| `months` | Months covered; empty if the publisher does not say |
+
+`human-induced-warming-igcc.csv` holds assessed period means instead: `from`,
+`to`, `value`, `lower`, `upper`, `definition`.
+
+`check.state` in the manifest is `stale` when the last refresh could not reach a
+source or its file failed a check. The previous file is then kept.
+
+**Licences.** Each file keeps its publisher's licence, given in the manifest.
+Cite the publishers, not this pack. Data under non-commercial or unclear terms
+are not included.

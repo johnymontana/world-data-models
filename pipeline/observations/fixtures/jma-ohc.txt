@@ -1,0 +1,10 @@
+# OHC[10**22 J]
+# Updated on 20 Feb. 2026
+# Region : GLOBAL
+# A(0-700) : Deviation from 1955 [0-700m]
+# A(700-2000) : Deviation from 1955 [700-2000m]
+# A(0-2000) : Deviation from 1955 [0-2000m]
+# E(0-2000) : Analysis error (confidence interval 95%) [0-2000m]
+ Year    A(0-700) A(700-2000)   A(0-2000)   E(0-2000)
+ 1955        0.00        0.00        0.00        3.69
+ 1956        1.60        0.58        2.17        3.67
