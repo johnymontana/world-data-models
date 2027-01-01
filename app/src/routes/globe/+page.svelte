@@ -197,10 +197,6 @@
 	const ticks = [-10, -5, 0, 5, 10];
 </script>
 
-<svelte:head>
-	<title>Globe · World data models</title>
-</svelte:head>
-
 <main>
 	<div class="map" bind:this={container} role="application" aria-label="Globe showing local warming"></div>
 
@@ -281,8 +277,9 @@
 <style>
 	main {
 		position: relative;
-		/* The viewport below the navigation bar. */
-		height: calc(100dvh - 2.6rem);
+		/* All of the window below the navigation bar. */
+		flex: 1;
+		max-width: none;
 		min-height: 24rem;
 		background: #10151c;
 	}
@@ -300,8 +297,7 @@
 		box-sizing: border-box;
 		padding: 0.75rem 1rem;
 		border-radius: 0.5rem;
-		background: color-mix(in srgb, Canvas 92%, transparent);
-		color: CanvasText;
+		background: color-mix(in srgb, var(--surface) 92%, transparent);
 		font-size: 0.9rem;
 	}
 	h1 {
@@ -314,7 +310,7 @@
 	}
 	.status.failed,
 	.synthetic {
-		color: light-dark(#a11a1a, #ff9b9b);
+		color: var(--critical);
 	}
 	.slider {
 		display: block;
@@ -337,7 +333,6 @@
 		gap: 1rem;
 	}
 	button {
-		font: inherit;
 		min-width: 4.5rem;
 	}
 	.legend {
@@ -345,7 +340,7 @@
 	}
 	.ramp {
 		height: 0.9rem;
-		border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+		border: 1px solid var(--border-control);
 	}
 	.ticks {
 		display: flex;
@@ -355,7 +350,7 @@
 	}
 	.probe {
 		min-height: 7.5rem;
-		border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+		border-top: 1px solid var(--border);
 		padding-top: 0.25rem;
 	}
 	dl {
@@ -371,7 +366,7 @@
 	.source,
 	.attribution,
 	details p {
-		color: color-mix(in srgb, currentColor 75%, transparent);
+		color: var(--text-muted);
 		font-size: 0.85rem;
 	}
 </style>

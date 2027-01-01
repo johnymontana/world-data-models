@@ -8,11 +8,12 @@ WebAssembly.
 
 Status: Phase 0 is done and Phase 1 is starting. There is an app shell that runs
 four Relate stores across three workers, a FaIR climate model in WebAssembly
-validated against the Python reference, and a warming pattern drawn on a globe.
-The model is not yet wired into the app.
+validated against the Python reference and running in the app, and a warming
+pattern drawn on a globe.
 
 - [Build plan](docs/PLAN.md)
 - [The app](app/README.md): how to run, build and test it
+- [App foundation](docs/architecture/app-foundation.md): the contracts feature branches follow
 - [The FaIR model crate](crates/wdm-fair/README.md) and [how it is validated](validation/fair/README.md)
 - Spikes: [multi-store runtime](docs/spikes/02-multi-store.md), [a field on the globe](docs/spikes/03-globe-field.md), [prebuilt bundles](docs/spikes/04-bundle.md), [live data](docs/spikes/05-live-data.md)
 - [Working in this repository](AGENTS.md)

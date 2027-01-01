@@ -8,18 +8,29 @@
 		"node": ">=22.17"
 	},
 	"scripts": {
+		"wasm": "node scripts/build-wasm.mjs",
+		"model-packs": "node scripts/sync-packs.mjs",
+		"assets": "npm run wasm && npm run model-packs",
+		"predev": "npm run assets",
 		"dev": "vite dev",
+		"prebuild": "npm run assets",
 		"build": "vite build",
 		"preview": "vite preview",
+		"precheck": "npm run model-packs",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"pretest": "npm run assets",
+		"test": "vitest run",
+		"e2e": "node scripts/e2e.mjs",
 		"spike:multi-store": "node spikes/multi-store.mjs",
 		"spike:globe-field": "node spikes/globe-field.mjs",
 		"packs": "node scripts/build-seed-packs.mjs"
 	},
 	"dependencies": {
 		"@johnymontana/spatially-relate": "0.6.0",
+		"@observablehq/plot": "0.6.19",
 		"@relate/relate-wasm": "1.7.0",
 		"maplibre-gl": "6.23.1",
+		"uplot": "1.6.32",
 		"zarrita": "0.7.8"
 	},
 	"devDependencies": {
@@ -32,6 +43,7 @@
 		"svelte": "^5.64.0",
 		"svelte-check": "^4.8.2",
 		"typescript": "^7.1.2",
-		"vite": "^8.4.6"
+		"vite": "^8.4.6",
+		"vitest": "5.1.2"
 	}
 }

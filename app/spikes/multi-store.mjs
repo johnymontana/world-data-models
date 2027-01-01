@@ -11,21 +11,16 @@
 // Playwright and Chromium are expected to be installed globally; they are not
 // dependencies of the app.
 
-import { spawn, spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { cpus } from 'node:os';
 import { dirname, join, relative } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
+import { appDir, base, buildApp, createCheck, expect, loadPlaywright, serveApp } from '../e2e/lib/harness.mjs';
 
-const { chromium } = createRequire(import.meta.url)('playwright');
+const { chromium } = loadPlaywright();
 
-const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const resultsFile = join(appDir, '..', 'docs', 'spikes', '02-multi-store.results.json');
-const base = process.env.BASE_PATH ?? '';
-const port = Number(process.env.PORT ?? 4173);
-const url = `http://localhost:${port}${base}/`;
 
 const LOAD = { nodes: 50_000, rels: 100_000, batch: 10_000 };
 const DURABLE_LOAD = { nodes: 10_000, rels: 20_000, batch: 5_000 };
@@ -35,21 +30,7 @@ const results = { when: new Date().toISOString(), environment: {}, checks: [], t
 const round = (n, digits = 1) => Number(n.toFixed(digits));
 const mib = (bytes) => round(bytes / MIB);
 
-async function check(id, description, fn) {
-	const entry = { id, description, pass: false, detail: '' };
-	results.checks.push(entry);
-	try {
-		entry.detail = (await fn()) ?? '';
-		entry.pass = true;
-	} catch (err) {
-		entry.detail = err instanceof Error ? err.message : String(err);
-	}
-	console.log(`${entry.pass ? 'PASS' : 'FAIL'}  ${id}  ${description}${entry.detail ? `\n      ${entry.detail}` : ''}`);
-}
-
-function expect(condition, message) {
-	if (!condition) throw new Error(message);
-}
+const check = createCheck(results.checks);
 
 // ---- page helpers ----------------------------------------------------------
 
@@ -86,25 +67,7 @@ async function killFromUi(page, id, how) {
 	return performance.now() - start;
 }
 
-// ---- server ----------------------------------------------------------------
-
-async function serve() {
-	const child = spawn(process.execPath, [join(appDir, 'node_modules', 'vite', 'bin', 'vite.js'), 'preview', '--port', String(port), '--strictPort'], {
-		cwd: appDir,
-		env: process.env,
-		stdio: ['ignore', 'pipe', 'pipe']
-	});
-	let output = '';
-	child.stdout.on('data', (chunk) => (output += chunk));
-	child.stderr.on('data', (chunk) => (output += chunk));
-	for (let i = 0; i < 100; i += 1) {
-		if (child.exitCode !== null) throw new Error(`vite preview exited:\n${output}`);
-		if (await fetch(url).then((r) => r.ok, () => false)) return child;
-		await new Promise((resolve) => setTimeout(resolve, 100));
-	}
-	child.kill();
-	throw new Error(`vite preview did not answer at ${url}:\n${output}`);
-}
+// ---- sizes -----------------------------------------------------------------
 
 function assetSizes() {
 	const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
@@ -131,12 +94,9 @@ function assetSizes() {
 
 // ---- the run ---------------------------------------------------------------
 
-if (!process.argv.includes('--no-build')) {
-	const build = spawnSync('npm', ['run', 'build'], { cwd: appDir, env: process.env, stdio: 'inherit' });
-	if (build.status !== 0) process.exit(build.status ?? 1);
-}
-
-const server = await serve();
+buildApp();
+const server = await serveApp();
+const { url } = server;
 const browser = await chromium.launch();
 const context = await browser.newContext();
 results.environment = {
@@ -592,15 +552,16 @@ try {
 	// (f) what was recorded
 	await check('f', 'wasm memory per worker, open and seed timings and wasm asset sizes are recorded', async () => {
 		results.sizes = assetSizes();
-		const wasm = Object.entries(results.sizes.servedWasm);
-		expect(wasm.length === 1, `expected exactly one served .wasm, found ${wasm.map(([f]) => f)}`);
+		// The climate models' modules are served too; the engine must be there once, not twice.
+		const wasm = Object.entries(results.sizes.servedWasm).filter(([f]) => /(^|\/)relate_bg[^/]*\.wasm$/.test(f));
+		expect(wasm.length === 1, `expected exactly one served engine .wasm, found ${wasm.map(([f]) => f)}`);
 		expect(results.timings.coldBoot && results.memory.afterBootAndForkMiB && results.load.memory, 'missing measurements');
 		const [file, size] = wasm[0];
 		return `${file}: ${mib(size.raw)} MiB raw, ${mib(size.gzip)} MiB gzip, ${mib(size.brotli)} MiB brotli; whole build ${mib(results.sizes.buildBytes)} MiB`;
 	});
 } finally {
 	await browser.close();
-	server.kill();
+	await server.stop();
 }
 
 mkdirSync(dirname(resultsFile), { recursive: true });

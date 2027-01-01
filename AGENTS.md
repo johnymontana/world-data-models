@@ -9,15 +9,21 @@ decisions that are already made.
 ```
 app/            SvelteKit static app (Svelte 5, TypeScript, Vite)
   src/lib/runtime/   multi-store coordinator and worker hosts (Relate in WASM)
+  src/lib/models/    climate models in workers (FaIR), module lookup, percentiles
+  src/lib/session/   current scenario and run, registry of runs
+  src/lib/charts/    shared chart components
+  src/lib/packs/     fetching pack files with checksums verified
   src/lib/globe/     map layer and array-pack reader
   src/routes/        one directory per page
   static/packs/      small data packs served with the app, each with a manifest
+  e2e/               browser checks, one file per feature
   spikes/            browser harnesses that measure and assert
 crates/         Rust models compiled to WebAssembly, one crate per family
 packs/          model input packs with manifests
 pipeline/       offline builders for packs and bundles
 validation/     reference implementations, golden files and how to rebuild them
 docs/           plan, research, spike write-ups
+  architecture/app-foundation.md   read before building a page or a model
 ```
 
 ## Checks
@@ -33,7 +39,9 @@ cargo build --locked --workspace --release --target wasm32-unknown-unknown
 cd app
 npm ci
 npm run check
-npm run build
+npm test
+npm run build                 # builds the models too: needs the Rust WebAssembly target
+npm run e2e                   # headless Chromium; `-- <name>` for one file
 npm run spike:multi-store     # headless Chromium
 npm run spike:globe-field
 ```
@@ -44,7 +52,8 @@ npm run spike:globe-field
    run in the tab or from a pack with a manifest. A placeholder is labelled as
    one in the data, in the interface and in the docs.
 2. **Every pack has a manifest**: source URL, version or DOI, licence,
-   attribution and a SHA-256 per file. The app verifies checksums before use.
+   attribution and a SHA-256 per file. The app verifies checksums before use,
+   through `app/src/lib/packs/verified.ts` and nowhere else.
    Only data whose licence allows redistribution is committed. No
    non-commercial or paid data.
 3. **Models are validated against a reference** before they are shown: golden
@@ -70,8 +79,8 @@ npm run spike:globe-field
 - One topic per branch and pull request. Keep a page's code in its own route
   directory and its own directory under `app/src/lib/`, so parallel work does
   not collide.
-- A page is discovered from its route directory; do not edit a shared list to
-  add one.
+- A page is discovered from the `page.meta.ts` in its route directory; do not
+  edit a shared list to add one.
 - Tests come with the change: Rust tests for models, a browser check for
   pages that asserts numbers against the model or the pack.
 - Update the docs a change makes stale, including the README of the directory

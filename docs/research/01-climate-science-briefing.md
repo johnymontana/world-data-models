@@ -347,7 +347,7 @@ A low-likelihood, high-impact storyline approaches 2 m by 2100 and 5 m by 2150 i
 
 **Emulators of Earth system models [M].** MESMER maps global temperature to spatial fields with variability. On the ClimateBench benchmark, simple linear pattern scaling remains competitive with deep learning for temperature. That is useful for a browser app: global temperature from a simple model, multiplied by a pattern, plus sampled variability.
 
-**Reduced-complexity models [M].** FaIR, MAGICC, CICERO-SCM and others are intercompared in RCMIP. They run in milliseconds and are calibrated to assessed sensitivity, forcing and carbon cycle. AR6 used MAGICC7 and FaIR to classify about 1,200 scenarios by temperature. This is the natural engine for in-browser scenario exploration.
+**Reduced-complexity models [M].** FaIR, MAGICC, CICERO-SCM and others are intercompared in RCMIP. They run in milliseconds and are calibrated to assessed sensitivity, forcing and carbon cycle. AR6 WGIII ran about 1,200 scenarios through MAGICC v7.5.3 and FaIR v1.6.2: the temperature categories and medians come from MAGICC, and the reported ranges from both (Kikstra et al. 2022, https://doi.org/10.5194/gmd-15-9075-2022). FaIR 2.x is newer and was not the version AR6 used. This is the natural engine for in-browser scenario exploration.
 
 **Sources**
 - https://gmd.copernicus.org/articles/19/2821/2026/gmd-19-2821-2026.html

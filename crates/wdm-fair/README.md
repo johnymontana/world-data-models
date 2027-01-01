@@ -71,7 +71,7 @@ cargo build -p wdm-fair --release --target wasm32-unknown-unknown
 ```
 
 `js/wdm-fair.mjs` is a small ES module around it, with types in
-`js/wdm-fair.d.ts`:
+`js/wdm-fair.d.mts`:
 
 ```js
 import { instantiate } from "./wdm-fair.mjs";

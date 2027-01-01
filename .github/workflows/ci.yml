@@ -48,9 +48,51 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: app/package-lock.json
+      # The app's build compiles the models to WebAssembly.
+      - name: Install the Rust target
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add wasm32-unknown-unknown
+      - uses: actions/cache@v4
+        with:
+          path: target
+          key: app-wasm-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'Cargo.toml', 'crates/**/*.rs', 'crates/**/Cargo.toml') }}
       - run: npm ci
       - run: npm run check
+      - run: npm test
       - name: Build as GitHub Pages will serve it
         run: npm run build
+        env:
+          BASE_PATH: /world-data-models
+
+  e2e:
+    name: Browser checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      # The app's build compiles the models to WebAssembly.
+      - name: Install the Rust target
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add wasm32-unknown-unknown
+      - uses: actions/cache@v4
+        with:
+          path: target
+          key: app-wasm-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'Cargo.toml', 'crates/**/*.rs', 'crates/**/Cargo.toml') }}
+      - run: npm ci
+      # Global, so that it is not a dependency of the app. Pinned: the version decides the Chromium.
+      - name: Install Chromium
+        run: |
+          npm install --global playwright@1.63.0
+          playwright install --with-deps chromium
+      - run: npm run e2e
         env:
           BASE_PATH: /world-data-models

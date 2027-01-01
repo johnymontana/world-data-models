@@ -4,7 +4,7 @@ Status: done, 2026-12-31. Exit test from the plan (measured memory per store and
 a working recovery path) is met. 17 of 17 checks pass.
 
 - Harness: [`app/spikes/multi-store.mjs`](../../app/spikes/multi-store.mjs)
-- Raw numbers from the last run: [`02-multi-store.results.json`](02-multi-store.results.json)
+- Raw numbers from one full run: [`02-multi-store.results.json`](02-multi-store.results.json)
 - Runtime under test: [`app/src/lib/runtime/`](../../app/src/lib/runtime/)
 
 Reproduce with `cd app && npm install && npm run spike:multi-store`.
@@ -34,8 +34,11 @@ with `BASE_PATH=/world-data-models`, the GitHub Pages layout.
 spike unless it sits in a column or sentence marked *quoted*. Quoted figures
 come from [research/03](../research/03-relate-engine.md) and
 [research/02](../research/02-spatially-relate-audit.md), which measured in Node
-or cite other projects. Ranges are the minimum and maximum over five full runs
-on the same machine; the JSON file holds the last run.
+or cite other projects. Ranges are the minimum and maximum over six full runs
+on the same machine: five timed for the first version of this document, and the
+run in the JSON file. An earlier version called that file the last of the five,
+but seven of its values lay just outside the five-run ranges. On 2027-01-01 the
+ranges were widened to take them in; nothing was measured again.
 
 ## Results
 
@@ -65,20 +68,20 @@ on the same machine; the JSON file holds the last run.
 
 | What | Measured |
 | --- | --- |
-| Cold start, navigation to all stores ready | 1.41–1.62 s |
+| Cold start, navigation to all stores ready | 1.40–1.62 s |
 | Fetch and compile the engine once on the page, cold | 616–684 ms |
 | Same, second visit (HTTP and code cache warm) | 102–247 ms |
 | Instantiate the compiled engine in a worker | 1.4–2.8 ms |
-| Seed `knowledge` from its pack: 48 rows in 11 parts | 208–299 ms load, 43–73 ms fetch and checksum |
+| Seed `knowledge` from its pack: 48 rows in 11 parts | 204–299 ms load, 43–73 ms fetch and checksum |
 | Seed `atlas` from its pack: 130 rows in 3 parts, after `knowledge` | 12–31 ms load, 10–24 ms fetch and checksum |
 | Open an empty OPFS store | 54–161 ms |
-| Reopen `workspace` (12 nodes) after a reload | 80–204 ms |
+| Reopen `workspace` (12 nodes) after a reload | 75–204 ms |
 | Warm start after a reload, navigation to ready | 0.87–1.60 s |
 | Fork `atlas` (130 elements) into a new worker | 121–361 ms |
 | Recover `workspace` after an uncaught worker error | 119–330 ms |
 | Recover `reference` (two stores seeded again) after a trap | 224–424 ms |
 | Recover from a hang | watchdog time plus about 0.35 s |
-| Hand `workspace` over to a second tab | 223–1,123 ms |
+| Hand `workspace` over to a second tab | 222–1,123 ms |
 | First tab reclaims `workspace` after the second tab closes | 82–203 ms |
 | Replace an idle worker (terminate, spawn, instantiate) | 21–46 ms |
 
@@ -127,8 +130,8 @@ nothing short of replacing the worker brings it down.
 | `avg` over 50,000 nodes, in the engine | 9.6–17.9 ms | 76 ms over 200,000 |
 | Group by over 50,000 nodes, in the engine | 14.8–29 ms | 67 ms over 200,000 |
 | Lookup by constrained key, round trip from the page | 0.1–0.4 ms | 1 ms |
-| Three-hop expand from one node, round trip | 0.3–0.5 ms | 9 ms (different graph) |
-| Return 10,000 two-column rows to the page | 59–92 ms round trip, 28–48 ms of it in the engine | |
+| Three-hop expand from one node, round trip | 0.3–0.6 ms | 9 ms (different graph) |
+| Return 10,000 two-column rows to the page | 59–92 ms round trip, 27–48 ms of it in the engine | |
 | Fork by dump and load, 150,000 elements, worker to worker through the page | 9.4–11.6 s, 12,900–15,900 rows/s | 63 ms per 1,600 nodes, about 25,000/s |
 | Delete everything, 10,000 nodes per statement | 2.1–2.5 s | |
 | Reopen the OPFS store (30,000 elements) after its worker was killed | 323–489 ms | 0.3–0.4 s at 100,000 nodes |
@@ -147,7 +150,7 @@ rate. Scan and lookup speeds match the quoted ones per row.
 | Store-host worker script | 20 kB | | |
 | All JavaScript in the build | 143 kB | | |
 | Both seed packs | 25 kB | | |
-| Whole static build | 17.5 MB | | |
+| Whole static build | 17.6 MB | | |
 | spatially-relate `relate_geo_web_bg.wasm` (installed, not loaded yet) | 11.60 MB | 4.10 MB | |
 | spatially-relate `relate_geo_local_bg.wasm` (not loaded yet) | 0.91 MB | 0.32 MB | |
 | spatially-relate `relate_geo_raster_bg.wasm` (not loaded yet) | 0.57 MB | 0.22 MB | |
@@ -261,7 +264,7 @@ relationships per study area sits near 560 MiB by this estimate and can stay.
    call watchdog (60 s) only for a dead or hung worker. The statement timeout
    must stay below the watchdog.
 4. **Ship reference stores as bundles** once the pipeline builds them in CI.
-   See [Spike 4](04-bundle.md): 39–120 ms against 266–411 ms here, and the gap
+   See [Spike 4](04-bundle.md): 38–120 ms against 266–411 ms here, and the gap
    widens with size.
 5. **Treat dump and load as a small-graph tool.** Budget about 15,000 elements
    per second. Use `begin()` and `rollback()` for what-ifs on a large store, and
