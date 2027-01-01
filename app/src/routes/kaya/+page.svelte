@@ -4,8 +4,8 @@
 	import { emittedBetween, exceededIn, remainingBudget, sum } from '../../lib/budget/budget';
 	import BudgetChoice from '../../lib/budget/BudgetChoice.svelte';
 	import { choice } from '../../lib/budget/choice.svelte';
-	import { beyondCoal, combinedGrowth, FACTOR_INFO, FACTORS, factorsOf, growthBetween, isComplete, isRate, lmdi, MAX_RATE, periodsWithin, project, recentSpan, type Factor, type Factors } from '../../lib/budget/kaya';
-	import { loadBudgetData, loadCountries, type BudgetData, type Country } from '../../lib/budget/packs';
+	import { combinedGrowth, FACTOR_INFO, FACTORS, factorsOf, growthBetween, isComplete, isRate, lmdi, MAX_RATE, periodsWithin, project, recentSpan, yearsAbove, type Factor, type Factors } from '../../lib/budget/kaya';
+	import { loadBudgetData, loadCountries, type BudgetData, type Country, type Fuel } from '../../lib/budget/packs';
 	import { fixed, REFERENCE, SeriesChart, seriesColour } from '../../lib/charts';
 	import { LineagePanel } from '../../lib/lineage';
 
@@ -15,7 +15,7 @@
 
 	let data = $state.raw<BudgetData | null>(null);
 	let countries = $state.raw<Country[]>([]);
-	let highestCoal = $state(Infinity);
+	let highestFuel = $state.raw<Fuel | null>(null);
 	let loadError = $state('');
 
 	let code = $state('WLD');
@@ -30,7 +30,7 @@
 		const packs = (pack: 'ar6-budgets' | 'emissions-history') => asset(`model-packs/${pack}/manifest.json`);
 		Promise.all([loadBudgetData(packs), loadCountries(packs)]).then(
 			([d, c]) => {
-				highestCoal = c.highestCoal;
+				highestFuel = c.highestFuel;
 				data = d;
 				countries = c.countries;
 				choose('WLD');
@@ -75,8 +75,8 @@
 			]
 		};
 	});
-	/** Of the years shown, those whose CO2 per energy no fuel can explain. */
-	const suspect = $derived(indexed ? beyondCoal(rows.filter((r) => r.year >= first && r.year <= second), highestCoal) : []);
+	/** Of the years shown, those whose CO2 per energy is above that of the fuel in the pack that gives off the most. */
+	const suspect = $derived(indexed && highestFuel ? yearsAbove(rows.filter((r) => r.year >= first && r.year <= second), highestFuel.intensity) : []);
 	const levels = $derived(before && after ? { before: factorsOf(before), after: factorsOf(after) } : null);
 	const parts = $derived(before && after ? lmdi(before, after) : null);
 	const periods = $derived.by(() => {
@@ -200,12 +200,13 @@
 					</tbody>
 				</table>
 			</div>
-			{#if suspect.length > 0}
+			{#if suspect.length > 0 && highestFuel}
 				<p data-testid="suspect">
 					<strong>Read these with care.</strong> In {suspect.length === 1 ? suspect[0] : `${suspect.length} of the ${indexed.x.length} years shown`}, CO₂ per energy for
-					{named} is above {percent(highestCoal)} g per MJ, the most any coal gives off. Burning fuel cannot do that. The CO₂ and the energy come from
-					different sources and do not cover the same things, so the effects of energy per GDP and CO₂ per energy partly show that mismatch, not a change in
-					technology. So may the average rates below.
+					{named} is above {percent(highestFuel.intensity)} g per MJ. That is the figure for {highestFuel.name}, the highest of any fuel in the
+					<a href="https://www.eia.gov/environment/emissions/co2_vol_mass.php">EIA’s table of CO₂ coefficients</a>. An average over all of a country’s energy is
+					unlikely to be higher still. More likely, the CO₂ and the energy, which come from different sources, do not cover the same things. Then the effects of
+					energy per GDP and CO₂ per energy partly show that mismatch, not a change in technology. So may the average rates below.
 				</p>
 			{/if}
 			{#if periods.x.length > 1}
@@ -305,7 +306,7 @@
 			<li>CO₂: <a href="https://doi.org/10.5194/essd-2026-895">Global Carbon Budget 2026</a>, with major processing by <a href="https://github.com/owid/co2-data">Our World in Data</a>, CC BY 4.0.</li>
 			<li>Population: United Nations, <a href="https://population.un.org/wpp/">World Population Prospects 2024</a>, by way of Our World in Data, <a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>.</li>
 			<li>GDP: <a href="https://doi.org/10.34894/INZBF2">Maddison Project Database 2023</a> (Bolt and van Zanden), by way of Our World in Data, CC BY 4.0. In international-$ at 2011 prices. It ends in 2022, and so do the four factors.</li>
-			<li>Energy: total energy consumption, <a href="https://www.eia.gov/international/data/world">U.S. Energy Information Administration</a> (March 2026), public domain. Its <a href="https://www.eia.gov/environment/emissions/co2_vol_mass.php">CO₂ coefficients</a> give the figure for coal.</li>
+			<li>Energy: total energy consumption, <a href="https://www.eia.gov/international/data/world">U.S. Energy Information Administration</a> (March 2026), public domain. Its <a href="https://www.eia.gov/environment/emissions/co2_vol_mass.php">CO₂ coefficients</a> give the figure for {highestFuel?.name}.</li>
 			<li>The European Union is the sum of its 27 members of today. World emissions since {data.budgets.ar6.from} taken off the budget: {fixed(0)(emittedBetween(data.history, data.budgets.ar6.from, from - 1))} GtCO₂.</li>
 			<li>Method: Ang (2005), <a href="https://doi.org/10.1016/j.enpol.2003.10.010">The LMDI approach to decomposition analysis</a>.</li>
 		</ul>

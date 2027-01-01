@@ -27,8 +27,8 @@ const shown = ({ abstract, locations, relations, family, ...record }) => ({ ...r
  *   known      every entry of the graph, and of the local library if there is one
  *   retired    ids that may not be used again
  *   host       {fetch, readUrl?, pdfToText?, now?, sleep?}; see docs/features/paper-intake.md
- *   provider   from `createProvider`, or anything with the same interface. Left
- *              out, only the source itself is recorded
+ *   provider   from `createProvider` or `crossProvider`, or anything with the same
+ *              interface. Left out, only the source itself is recorded
  *   models     {extract?, check?} to use in place of the defaults
  *   check      false to leave out the independent check
  *   text       {text, format?, url?}: the text of the work, if the caller has it
@@ -135,7 +135,7 @@ async function run(input, { known, retired = [], host, today, provider, models =
 	const reading = Boolean(document && provider);
 	if (reading) {
 		const chosen = provider.chooseModels ? await provider.chooseModels(models) : { extract: models.extract ?? provider.name, check: models.check ?? provider.name, notes: [] };
-		result.models = { provider: provider.name, extract: chosen.extract, check: null, calls: [], notes: chosen.notes ?? [] };
+		result.models = { provider: provider.name, ...(provider.checkName && { check_provider: provider.checkName }), extract: chosen.extract, check: null, calls: [], notes: chosen.notes ?? [] };
 		const read = await extract({ record: from, text, offered, provider, model: chosen.extract, limits, calls: result.models.calls, onProgress });
 		result.models.extract = read.calls[0]?.model ?? chosen.extract;
 		result.removed = read.removed;
@@ -189,17 +189,20 @@ async function run(input, { known, retired = [], host, today, provider, models =
 		...(result.outputs?.some((item) => !item.known_id) ? ['Datasets and software the work publishes were not added'] : []),
 		'No scenario, model, parameter or data pack was changed'
 	];
+	const wasChecked = claims.length > 0 && Boolean(result.models?.check);
 	const used = { provider: provider?.name ?? 'none', model: result.models?.extract ?? 'none' };
 	result.provenance = {
 		imported_at: host.now(),
 		// The source whose text was read.
 		source_id: made.text_source_id,
 		...used,
+		// Left out if one provider did both steps.
+		...(wasChecked && provider.checkName && { check_provider: provider.checkName, check_model: result.models.check }),
 		tool_version: TOOL_VERSION,
 		evidence_basis: text.evidence_basis ?? 'abstract',
 		// Without a text, the registry's record is all that was used.
 		text_sha256: text.text_sha256 ?? (await sha256Hex(JSON.stringify(result.source))),
-		check_result: claims.length > 0 && result.models?.check ? 'passed' : 'not-run',
+		check_result: wasChecked ? 'passed' : 'not-run',
 		user_confirmed: Boolean(confirm)
 	};
 	result.entries = made.entries;

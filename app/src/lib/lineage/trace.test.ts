@@ -91,6 +91,7 @@ test('the inputs read as text', () => {
 		'Ensemble members: 841, from number 1',
 		'Natural variability: no'
 	]);
+	expect(inputLines({ ...run, inputs: { ...(run.inputs as object), turnover: { case: 'cars' } } }).at(-1)).toEqual({ label: 'Made from the stock of equipment', value: '{"case":"cars"}' });
 	const other = { model: { crate: 'wdm-new', version: '1', sha256: 'x' }, inputs: { alpha: 1, deep: { b: [2] } } };
 	expect(inputLines(other)).toEqual([{ label: 'alpha', value: '1' }, { label: 'deep', value: '{"b":[2]}' }]);
 });

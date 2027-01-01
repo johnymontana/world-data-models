@@ -36,7 +36,8 @@ const LABELS: Record<string, [label: string, unit: string]> = {
 	last: ['To, and back', ''],
 	start: ['Started from', ''],
 	points: ['Values on each way', ''],
-	forcing: ['Forcing', '']
+	forcing: ['Forcing', ''],
+	turnover: ['Made from the stock of equipment', '']
 };
 
 /** Shortest text that is still clearly the number; the JSON has every digit. */
@@ -49,12 +50,14 @@ export function describeEdit(edit: EmissionsEdit): string {
 	return `${species} replaced, ${from} to ${from + values.length - 1}: ${number(values[0]!)} in the first year, ${number(values.at(-1)!)} in the last`;
 }
 
-function fairLines({ edits, baseline, members, internalVariability }: Omit<FairInputs, 'scenario'>): InputLine[] {
+/** With whatever a page added to them, such as the settings that an edit was made from. */
+function fairLines({ edits, baseline, members, internalVariability, ...added }: Omit<FairInputs, 'scenario'>): InputLine[] {
 	return [
 		...(edits.length === 0 ? [{ label: 'Edits', value: 'none: the scenario’s own emissions' }] : edits.map((e, i) => ({ label: `Edit ${i + 1}`, value: describeEdit(e) }))),
 		{ label: 'Warming relative to', value: baseline ? `each member’s mean over ${baseline.from}–${baseline.to}` : 'the model’s start in 1750' },
 		{ label: 'Ensemble members', value: `${members.count}, from number ${members.start + 1}` },
-		{ label: 'Natural variability', value: internalVariability ? 'yes, from the members’ own seeds' : 'no' }
+		{ label: 'Natural variability', value: internalVariability ? 'yes, from the members’ own seeds' : 'no' },
+		...Object.entries(added).flatMap(([key, value]) => line(key, value))
 	];
 }
 

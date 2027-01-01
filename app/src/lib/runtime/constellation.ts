@@ -5,6 +5,7 @@
 // share stable keys and nothing else; `transfer` reads rows in one store and
 // writes them into another. Everything the engine does happens in workers.
 
+import { durableStoreExists, opfsName, removeDurableFiles } from './durable-files';
 import { claimStore, type Claim } from './locks';
 import { ident } from './pack';
 import {
@@ -125,6 +126,11 @@ export class Constellation {
 		await Promise.all(this.options.stores.map((spec) => this.addStore(spec)));
 	}
 
+	/** Whether a store is registered here, whatever its status. */
+	has(store: string): boolean {
+		return this.specs.has(store);
+	}
+
 	/** Register a store and open it. Never rejects: failures land in the store's status. */
 	async addStore(spec: StoreSpec): Promise<StoreInfo> {
 		if (this.specs.has(spec.name)) throw new RuntimeError('unavailable', `store "${spec.name}" already exists`);
@@ -156,6 +162,7 @@ export class Constellation {
 					void this.openStore(info, 'initial').then(settled);
 				},
 				onHeld: () => {
+					if (info.create === 'now') info.create = 'never';
 					this.set(info, 'owned-elsewhere', 'Open in another tab. Close it there, or take it over here.');
 					settled();
 				},
@@ -178,11 +185,51 @@ export class Constellation {
 	async removeStore(store: string): Promise<void> {
 		const info = this.info(store);
 		await this.closeStore(info, 'closed', '');
+		await this.forget(info);
+	}
+
+	/**
+	 * Delete a durable store: close it, remove its files, free its name and forget
+	 * it. Work already queued on it finishes first. Rejects, and deletes nothing,
+	 * if another tab owns it. If the files cannot be removed it rejects too; the
+	 * store is then closed and can be added again.
+	 */
+	async deleteStore(store: string): Promise<void> {
+		const info = this.info(store);
+		if (info.kind !== 'opfs') throw new RuntimeError('unavailable', `store "${store}" has no files to delete`);
+		const claim = this.claims.get(store);
+		const refuse = () => {
+			throw new RuntimeError('unavailable', `store "${store}" was not deleted, because another tab owns it: ${info.detail}`);
+		};
+		if (!claim?.owned || info.status === 'owned-elsewhere') refuse();
+		this.permits.get(store)?.abort();
+		this.permits.delete(store);
+		// A tab that asks for the store meanwhile gets it after this task, without its files.
+		await this.hold([], [store], async () => {
+			// It was handed over before its turn came.
+			if (info.status === 'owned-elsewhere') refuse();
+			await this.call(store, 'close', { store }, undefined, true).catch(() => {});
+			this.set(info, 'closed', '');
+			try {
+				await removeDurableFiles(store);
+				forgetMark(store);
+				this.say('info', `${store}: deleted`);
+			} finally {
+				await this.forget(info);
+			}
+		});
+	}
+
+	/** Free a closed store's name, here and for other tabs. */
+	private async forget(info: StoreInfo): Promise<void> {
+		const claim = this.claims.get(info.name);
 		// Until the lock is free, adding the store again would find it taken.
-		await this.claims.get(store)?.release();
-		this.claims.delete(store);
-		this.specs.delete(store);
-		this.stores.delete(store);
+		await claim?.release();
+		if (this.stores.get(info.name) !== info) return;
+		this.permits.delete(info.name);
+		this.claims.delete(info.name);
+		this.specs.delete(info.name);
+		this.stores.delete(info.name);
 		this.notify();
 	}
 
@@ -211,6 +258,22 @@ export class Constellation {
 		// The engine ends a slow statement; the watchdog must not get there first.
 		const watchdog = Math.max(this.callTimeoutMs, (timeoutMs ?? 0) + this.callTimeoutMs - this.statementTimeoutMs);
 		return this.hold([store], [], () => this.call(store, 'query', { store, cypher, params, readOnly: true, bigint, timeoutMs }, watchdog));
+	}
+
+	/**
+	 * Several writes as one transaction: all of them, or none if one fails or the
+	 * worker stops. Resolves with the last statement's rows and the summed counters.
+	 */
+	async transaction(store: string, statements: Statement[]): Promise<WriteResult> {
+		this.assertWritable(store);
+		this.assertReady(store);
+		return this.hold([], [store], async () => {
+			// Each statement has its own time limit.
+			const timeoutMs = this.callTimeoutMs + this.statementTimeoutMs * Math.max(0, statements.length - 1);
+			const result = await this.call(store, 'write', { store, statements, tx: true }, timeoutMs);
+			this.committed(store, result.bookmark);
+			return result;
+		});
 	}
 
 	/** A write, committed as one transaction. Records the store's new bookmark. `bigint` as for `query`. */
@@ -380,7 +443,7 @@ export class Constellation {
 		if (!requested) slot.info.lastFailure = error.message;
 		slot.link?.dispose(error.message);
 		slot.link = null;
-		const mine = [...this.stores.values()].filter((store) => store.worker === id && !['closed', 'owned-elsewhere', 'lost'].includes(store.status));
+		const mine = [...this.stores.values()].filter((store) => store.worker === id && !['absent', 'closed', 'owned-elsewhere', 'lost'].includes(store.status));
 		for (const store of mine) this.set(store, 'failed', `Worker "${id}" ${requested ? 'stopped' : 'failed'}: ${error.message}`);
 		if (requested) this.say('info', `worker "${id}": ${error.message}. Replacing it.`);
 		else {
@@ -492,10 +555,17 @@ export class Constellation {
 	}
 
 	private async openHeld(info: StoreInfo, why: 'initial' | 'recovery', permit: AbortSignal): Promise<void> {
-		const { name, source } = info;
+		const { name, source, create } = info;
 		// It may have been handed over, or given back and opened, in the meantime.
 		if (permit.aborted || (why === 'recovery' && info.status !== 'failed')) return;
 		try {
+			if (create === 'now') info.create = 'never';
+			if (create === 'never' && info.kind === 'opfs' && !(await durableStoreExists(name))) {
+				if (permit.aborted) return;
+				this.set(info, 'absent', 'It does not exist in this browser.');
+				await this.forget(info);
+				return;
+			}
 			if (why === 'recovery' && source?.type === 'fork') {
 				// Its edits existed only in the dead worker's memory.
 				this.set(info, 'lost', 'In-memory fork lost with its worker. Fork again to start over.');
@@ -773,7 +843,7 @@ export class Constellation {
 }
 
 function openSpec({ kind, name, preview, source }: StoreInfo): OpenSpec {
-	if (kind === 'opfs') return { kind: 'opfs', opfsName: `wdm-${name}`, preview };
+	if (kind === 'opfs') return { kind: 'opfs', opfsName: opfsName(name), preview };
 	return { kind: source?.type === 'bundle' ? 'bundle' : 'memory', preview };
 }
 
@@ -795,6 +865,14 @@ function rememberMark(store: string, placeholder: boolean): void {
 		localStorage.setItem(markKey(store), String(placeholder));
 	} catch {
 		// Storage is off or full: the mark reads as unknown next time.
+	}
+}
+
+function forgetMark(store: string): void {
+	try {
+		localStorage.removeItem(markKey(store));
+	} catch {
+		// Storage is off: there is no mark either.
 	}
 }
 

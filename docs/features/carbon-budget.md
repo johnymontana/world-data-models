@@ -8,7 +8,7 @@ data in [`packs/ar6-budgets`](../../packs/ar6-budgets/README.md) and
 | --- | --- |
 | `packs.ts` | reading the packs, and their types |
 | `budget.ts` | budget arithmetic, pathways, the TCRE estimate, edits for FaIR, member peaks |
-| `kaya.ts` | factors, LMDI-I, growth rates, projection, years with more CO₂ per energy than coal |
+| `kaya.ts` | factors, LMDI-I, growth rates, projection, years with more CO₂ per energy than a given fuel |
 | `latest.ts` | running the model for the newest sketch only |
 | `choice.svelte.ts`, `BudgetChoice.svelte` | the limit and likelihood, shared by both pages |
 
@@ -28,8 +28,15 @@ does not mean the same in both; the page says so.
 steps. Exponential falls by equal percentages to 5 % at the net-zero year, then to
 zero; the 5 % is our choice, as an exponential never ends. No net removal.
 
-**TCRE estimate** = assessed human-induced warming in 2025 + TCRE × CO₂ still to
+**TCRE estimate** = human-induced warming in 2025 + TCRE × CO₂ still to
 come, counted from the middle of 2025. Its range is that of TCRE alone.
+
+**Warming so far** is the mean of three attribution methods in each calendar year,
+1.38 °C in 2025. The charts need a yearly series. The estimate needs only the value for
+2025, and takes it from the same series so that it continues the record as drawn. The paper's
+headline for 2025 is 1.37 °C (likely range 1.1 to 1.7) by the SR1.5 definition, the
+present value of the trend. The page shows it beside the series and says why they
+differ; `/observations` quotes the same value under the same definition.
 
 **FaIR cross-check.** CO₂ is the record for 2022–2026 and the sketch after that;
 everything else comes from the chosen SSP (SSP1-2.6 by default, since budgets
@@ -46,9 +53,11 @@ projected. The projection starts at the last year of CO₂ data (2025) and cover
 fossil and industrial CO₂ only.
 
 **CO₂ per energy** divides two sources: CO₂ from the Global Carbon Budget, with
-flaring and cement, and energy from the EIA. In 325 of the 6727 complete rows, in 45
-countries, the result is above 98.3 g/MJ, EIA's own figure for anthracite, which
-burning fuel cannot give. The page flags these years. Causes differ. In Equatorial
+flaring and cement, and energy from the EIA. In 250 of the 6727 complete rows, in 34
+countries, the result is above 107.7 g/MJ, EIA's own figure for coke, the highest of
+any fuel in its table of coefficients. The page flags these years: an average over all
+of a country's energy is unlikely to be higher, so the two sources probably do not cover
+the same things. A unit test counts the rows. Causes differ. In Equatorial
 Guinea in 1995, 93 % of the CO₂ is flared gas. For Estonia in 2022 the EIA has
 100 PJ and the Our World in Data table 228 PJ. Kuwait's 2171 g/MJ is for 1991 alone,
 with 465 of its 493 Mt listed under oil. The split between the last two factors

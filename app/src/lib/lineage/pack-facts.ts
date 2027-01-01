@@ -59,7 +59,7 @@ const list = (value: unknown): Raw[] => (Array.isArray(value) ? (value as Raw[])
 const licenceOf = (entry: Raw): LicenceEntry | null => (entry.licence ? (entry as unknown as LicenceEntry) : null);
 
 const source = (s: Raw): SourceFact => ({
-	name: text(s.model) && text(s.experiment) ? `${text(s.model)}, ${text(s.experiment)}` : text(s.name),
+	name: text(s.model) && text(s.experiment) ? `${text(s.model)}, ${text(s.experiment)}` : text(s.name) || text(s.title),
 	version: text(s.version) || text(s.revision),
 	doi: text(s.doi),
 	url: text(s.url),

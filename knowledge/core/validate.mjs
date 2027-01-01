@@ -13,7 +13,7 @@ export const RULES = {
 	schema: 'Fields, types and allowed values follow the schema of the entry type',
 	order: 'Lists whose order has no meaning are in alphabetical order without repeats',
 	text: 'Text is plain text within its length limit',
-	'reserved-type': 'Experiment and TippingElement are reserved',
+	'reserved-type': 'TippingElement is reserved',
 	'id-unique': 'An id names one entry, across all types',
 	'id-retired': 'A retired id is never used again',
 	future: 'No date lies in the future; a publication year may be the next one',

@@ -67,7 +67,7 @@ Read when it is shown, and again when the run is stored, pinned or removed.
 			<dd data-testid="trace-model">
 				<code>{shown.run.model.crate}</code> version <span data-testid="trace-version">{shown.run.model.version}</span>, module SHA-256
 				<code data-testid="trace-module">{shown.run.model.sha256}</code>.
-				{model.current ? 'This page runs the same module.' : 'This page runs another version now: running these inputs again can give other numbers.'}
+				{model.current ? 'This version of the site has the same module.' : 'This version of the site has another one: running these inputs again can give other numbers.'}
 			</dd>
 			{#if model.entry}<dt>What the model is</dt><dd data-testid="trace-entry" data-key={model.entry.key}>{@render known(model.entry)}</dd>{/if}
 			<dt>SHA-256 of all inputs</dt>

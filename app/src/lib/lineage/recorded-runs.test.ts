@@ -117,14 +117,16 @@ test('a climate is repeated from its record bit for bit, whichever climate it st
 	await checkAgain('describePassageRun', carried, passageAgain);
 });
 
-test('a sweep is repeated from its record bit for bit, without the setting of what was swept', async () => {
-	for (const [variable, first, last, start] of [['solarConstant', 1900, 1100, 'hot'], ['co2', 5, 5_000_000, 'snowball']] as const) {
-		const params = { ...ebm.defaults, diffusivity: 0.57, co2: 400, solarConstant: 1350 };
-		const request = { variable, first, last, start, points: 41 };
-		const run = describeSweepRun(module, { ...request, params }, ebm.sweep({ ...request, params }));
-		expect(run.summary.some((s) => s.name.startsWith('tipping point'))).toBe(true);
-		await checkAgain('describeSweepRun', run, sweepAgain);
-	}
+test.each([
+	['solarConstant', 1900, 1100, 'hot'],
+	['co2', 5, 5_000_000, 'snowball']
+] as const)('a sweep of %s is repeated from its record bit for bit, without its own setting', async (variable, first, last, start) => {
+	const params = { ...ebm.defaults, diffusivity: 0.57, co2: 400, solarConstant: 1350 };
+	const request = { variable, first, last, start, points: 15 };
+	const run = describeSweepRun(module, { ...request, params }, ebm.sweep({ ...request, params }));
+	expect(run.summary.some((s) => s.name.startsWith('tipping point'))).toBe(true);
+	expect((run.inputs as { params: object }).params).not.toHaveProperty(variable);
+	await checkAgain('describeSweepRun', run, sweepAgain);
 });
 
 test('a two-layer run is repeated from its record bit for bit, with a formula or with FaIR’s forcing', async () => {

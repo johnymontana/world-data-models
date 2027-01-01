@@ -60,6 +60,31 @@ async function openDurable(uri: string): Promise<RelateDb> {
 	});
 }
 
+const domError = (name: string) => new DOMException(name, name);
+
+/** What the page sees of that disk: the engine's directory, with one directory per store. */
+const storage = {
+	getDirectory: async () => ({
+		getDirectoryHandle: async (directory: string) => {
+			if (directory !== 'relate' || disk.size === 0) throw domError('NotFoundError');
+			return {
+				getDirectoryHandle: async (name: string) => {
+					if (!disk.has(name)) throw domError('NotFoundError');
+				},
+				removeEntry: async (name: string) => {
+					const entry = disk.get(name);
+					if (!entry) throw domError('NotFoundError');
+					if (entry.opener) throw domError('NoModificationAllowedError');
+					disk.delete(name);
+				}
+			};
+		}
+	})
+};
+
+/** The names of the stores on disk. */
+export const onDisk = () => [...disk.keys()].sort();
+
 // ---- workers ---------------------------------------------------------------
 
 export const workers: FakeWorker[] = [];
@@ -214,8 +239,8 @@ export function reset(): void {
 	files.set(`${ORIGIN}/engine.wasm`, () => new Response(wasm, { headers: { 'content-type': 'application/wasm' } }));
 	vi.spyOn(RelateDb, 'open').mockImplementation(openDurable);
 	vi.stubGlobal('location', { href: `${ORIGIN}/` });
-	vi.stubGlobal('navigator', { locks: new FakeLocks() });
-	vi.stubGlobal('localStorage', { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value) });
+	vi.stubGlobal('navigator', { locks: new FakeLocks(), storage });
+	vi.stubGlobal('localStorage', { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value), removeItem: (key: string) => void kept.delete(key) });
 	vi.stubGlobal('BroadcastChannel', FakeChannel);
 	vi.stubGlobal('fetch', async (input: string | URL) => {
 		const url = String(input);
