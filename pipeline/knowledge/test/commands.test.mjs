@@ -97,6 +97,16 @@ test('exit codes tell additive, editing, protected and invalid changes apart', (
 	assert.match(result.change.reasons[0], /^assessed is assessed/);
 	put(root, entry('assessed'));
 
+	put(root, { ...entry('assessed'), id: 'rival', quantity: { value: 9, unit: 'K' } });
+	result = validate(root, '--against', 'main');
+	assert.deepEqual([result.status, result.change.added.length], [11, 2], 'a rival assessed value is not merely an addition');
+	rmSync(join(root, entryPath({ ...entry('assessed'), id: 'rival' })));
+
+	put(root, { ...entry('paper'), id: 'from-later', doi: '10.1234/later', as_of: '2999-01-01' });
+	result = validate(root, '--against', 'main');
+	assert.deepEqual([result.status, result.problems.map((problem) => problem.rule)], [1, ['future']]);
+	rmSync(join(root, entryPath({ ...entry('paper'), id: 'from-later' })));
+
 	put(root, { ...entry('study'), id: 'new-study', updates: ['assessed'] });
 	result = validate(root, '--against', 'main');
 	assert.equal(result.status, 1, 'a paper cannot update an assessed value at all');

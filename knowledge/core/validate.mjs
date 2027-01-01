@@ -16,6 +16,7 @@ export const RULES = {
 	'reserved-type': 'Experiment and TippingElement are reserved',
 	'id-unique': 'An id names one entry, across all types',
 	'id-retired': 'A retired id is never used again',
+	future: 'No date lies in the future; a publication year may be the next one',
 	link: 'Every link points to an entry that exists and has an allowed type',
 	cycle: 'Nothing updates, supersedes or succeeds itself, directly or in a circle',
 	'claim-source': 'A claim has at least one source, each named once and with a place in it',
@@ -71,6 +72,8 @@ const mayReplace = (claim, target, lookup) => isAssessmentBacked(claim, lookup) 
  *                 retired: parsed contents of knowledge/retired/, as items;
  *                 manifests: Map from manifest path to parsed JSON, or null if
  *                   it does not exist. Leave out to skip that one rule;
+ *                 today: the date, YYYY-MM-DD (UTC), that no date may lie
+ *                   after. Leave out to skip that one rule;
  *                 local: {source, library, replaces} when the entries are an
  *                   import into the local library. `source` is the id of the
  *                   source whose text was read, `library` the entries already in
@@ -79,7 +82,7 @@ const mayReplace = (claim, target, lookup) => isAssessmentBacked(claim, lookup) 
  *                   for the owner's review: see docs/features/knowledge-format.md.
  * @returns        [{rule, id, path, field, message}], in a stable order. Empty means valid.
  */
-export function validateEntries(items, { reference = [], retired = [], manifests, local } = {}) {
+export function validateEntries(items, { reference = [], retired = [], manifests, local, today } = {}) {
 	const problems = [];
 	const add = (rule, item, field, message) => problems.push({ rule, id: typeof item.entry?.id === 'string' ? item.entry.id : '', path: item.path ?? '', field, message });
 
@@ -104,7 +107,10 @@ export function validateEntries(items, { reference = [], retired = [], manifests
 	for (const item of retired) {
 		const problem = item.error ?? retiredProblem(item);
 		if (problem) add('id-retired', item, '', problem);
-		else retiredIds.set(item.entry.id, item.entry);
+		else {
+			retiredIds.set(item.entry.id, item.entry);
+			if (today && isAfter(item.entry.retired, today)) add('future', item, 'retired', `is after ${today}`);
+		}
 	}
 	const replaced = new Set(local?.replaces ?? []);
 	const kept = (local?.library ?? []).filter((entry) => !replaced.has(entry.id));
@@ -134,6 +140,9 @@ export function validateEntries(items, { reference = [], retired = [], manifests
 	const all = [...index.values()];
 	for (const item of sound) {
 		const { entry } = item;
+		if (today && entry.as_of && isAfter(entry.as_of, today)) add('future', item, 'as_of', `is after ${today}`);
+		// Journals date an issue ahead: the year after this one is possible, no later one is.
+		if (today && entry.type === 'Source' && entry.year > Number(today.slice(0, 4)) + 1) add('future', item, 'year', `is more than a year after ${today}`);
 		for (const link of linksOf(entry)) {
 			const target = lookup(link.id);
 			if (link.id === entry.id) add('cycle', item, link.field, 'points to the entry itself');
@@ -153,6 +162,16 @@ export function validateEntries(items, { reference = [], retired = [], manifests
 		}
 	}
 	return problems.sort((a, b) => compareText(a.path, b.path) || compareText(a.id, b.id) || compareText(a.field, b.field) || compareText(a.rule, b.rule) || compareText(a.message, b.message));
+}
+
+/**
+ * True if a date, or the start of the year or month it names, is later than
+ * `today`. One day is allowed: where someone writes an entry it can already be
+ * tomorrow.
+ */
+function isAfter(date, today) {
+	const limit = new Date(Date.parse(`${today}T00:00:00Z`) + 86400000).toISOString();
+	return date > limit.slice(0, date.length);
 }
 
 function retiredProblem({ entry, path }) {

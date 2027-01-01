@@ -16,7 +16,10 @@ export const CHANGE_CLASSES = ['none', 'additive', 'editing', 'protected'];
  * editing    an existing file is changed or removed, or an id is retired
  * protected  an assessed claim (see `isProtectedClaim`), or a source of one, is changed, removed,
  *            updated or superseded. A new file can do that through a link, so
- *            this looks at links as well as at files.
+ *            this looks at links as well as at files. A new protected claim or
+ *            a new assessment report counts too, whether or not it links to an
+ *            older one: whether a report really says so, or is one at all, is
+ *            for a person to judge.
  *
  * @returns {class, added, changed, removed, reasons} with sorted paths
  */
@@ -37,6 +40,7 @@ export function classifyChange(before, after) {
 	}
 	for (const entry of entries) if (entry.type === 'Source' && entry.kind === 'assessment-report') assessed.add(entry.id);
 
+	const current = new Map(after.filter((item) => item.entry?.type).map((item) => [item.entry.id, item.entry]));
 	const guarded = [];
 	for (const path of [...changed, ...removed]) {
 		const id = old.get(path).entry?.id;
@@ -46,6 +50,10 @@ export function classifyChange(before, after) {
 		const entry = now.get(path).entry;
 		if (!entry) continue;
 		const previous = old.get(path)?.entry;
+		if (!old.has(path)) {
+			if (entry.type === 'Claim' && isProtectedClaim(entry, (id) => current.get(id))) guarded.push(`${entry.id} is a new claim that is assessed or rests on assessment reports alone`);
+			if (entry.type === 'Source' && entry.kind === 'assessment-report') guarded.push(`${entry.id} is a new source of kind assessment-report`);
+		}
 		if (assessed.has(entry.id) && !old.has(path)) guarded.push(`${path} uses the id of an assessed entry`);
 		for (const field of ['updates', 'supersedes']) {
 			for (const id of Array.isArray(entry[field]) ? entry[field] : []) {

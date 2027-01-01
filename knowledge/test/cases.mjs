@@ -17,7 +17,7 @@ const degrees = (value) => ({ value, unit: 'K' });
 /** Every value here is invented, to exercise the rules. */
 export const validGraph = () => [
 	source('report-a', { kind: 'assessment-report' }),
-	source('report-b', { kind: 'assessment-report', year: 2030, supersedes: ['report-a'] }),
+	source('report-b', { kind: 'assessment-report', year: 2026, supersedes: ['report-a'] }),
 	source('paper'),
 	source('preprint', { kind: 'preprint', peer_reviewed: 'no', peer_review_basis: undefined, is_preprint_of: ['paper'] }),
 	source('data', { kind: 'dataset', peer_reviewed: 'unknown', peer_review_basis: undefined }),
@@ -104,6 +104,10 @@ export const failingCases = [
 	{ rule: 'id-unique', name: 'one id for two types', items: (items) => [...items, ...asItems([{ format: 1, type: 'Concept', id: 'path', name: 'X' }])] },
 	{ rule: 'id-retired', name: 'an id that was retired', options: { retired: [{ path: 'knowledge/retired/path.json', entry: { id: 'path', retired: '2027-01-01', reason: 'Merged.' } }] } },
 	{ rule: 'id-retired', name: 'a retired id without a reason', options: { retired: [{ path: 'knowledge/retired/gone.json', entry: { id: 'gone', retired: '2027-01-01' } }] } },
+	{ rule: 'future', name: 'a source checked in the future', entries: edit('paper', (e) => (e.as_of = '2027-06-01')), options: { today: '2027-01-01' } },
+	{ rule: 'future', name: 'a claim dated by a later year', entries: edit('study', (e) => (e.as_of = '2028')), options: { today: '2027-01-01' } },
+	{ rule: 'future', name: 'a publication year far ahead', entries: edit('paper', (e) => (e.year = 2029)), options: { today: '2027-01-01' } },
+	{ rule: 'future', name: 'an id retired in the future', options: { today: '2027-01-01', retired: [{ path: 'knowledge/retired/gone.json', entry: { id: 'gone', retired: '2027-02-01', reason: 'Merged.' } }] } },
 	{ rule: 'link', name: 'a link to nothing', entries: edit('study', (e) => (e.about = ['nothing'])) },
 	{ rule: 'link', name: 'a source that does not exist', entries: edit('study', (e) => (e.supported_by[0].source = 'nothing')) },
 	{ rule: 'link', name: 'a link to the wrong type', entries: edit('path', (e) => (e.in_set = 'model')) },
@@ -118,6 +122,7 @@ export const failingCases = [
 	{ rule: 'quantity', name: 'a range the wrong way round', entries: edit('assessed', (e) => (e.quantity.ranges[0] = { low: 4, high: 2, meaning: 'likely range' })) },
 	{ rule: 'status', name: 'superseded by nothing', entries: edit('study', (e) => (e.status = 'superseded')) },
 	{ rule: 'doi-syntax', name: 'a DOI in capitals', entries: edit('paper', (e) => (e.doi = '10.1234/PAPER')) },
+	{ rule: 'doi-syntax', name: 'a DOI with the slash of an address behind it', entries: edit('paper', (e) => (e.doi = '10.1234/paper/')) },
 	{ rule: 'doi-syntax', name: 'a DOI with its address', entries: edit('paper', (e) => (e.doi = 'https://doi.org/10.1234/paper')) },
 	{ rule: 'doi-duplicate', name: 'two sources with one DOI', entries: edit('paper', (e) => (e.doi = '10.1234/preprint')) },
 	{ rule: 'doi-required', name: 'an article without a DOI', entries: edit('paper', (e) => delete e.doi) },
