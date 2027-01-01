@@ -10,9 +10,9 @@ import type { GeoJSON } from 'geojson';
 import type { StyleSpecification } from 'maplibre-gl';
 import { VerifiedPack } from '../packs/verified';
 
-/** Shown where no field is drawn. Greens, so that a gap can never pass for a colour of the blue-to-red ramp. */
-export const OCEAN = '#2f4a3c';
-export const LAND = '#5a7a5c';
+/** Shown where no field is drawn, also in dry places. Greys darker than any on the ramps, so that a gap cannot pass for a value: green would say wetter. */
+export const OCEAN = '#4d4d4d';
+export const LAND = '#777777';
 
 /** The field goes below this layer, so coastlines and region outlines stay readable on top of the colours. */
 export const ABOVE_FIELD = 'coastline';

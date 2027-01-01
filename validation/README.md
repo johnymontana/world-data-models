@@ -21,7 +21,7 @@ name do that, in the other steps of CI.
 | [`inundation/`](inundation/README.md) | connected inundation by a still sea | scikit-image, SciPy, PROJ, GeographicLib, cases worked by hand |
 | [`turnover/`](turnover/README.md) | the stock-turnover calculator | SciPy, two closed-form solutions |
 | [`degree-days/`](degree-days/README.md) | the degree-days calculator, and its reader of live temperatures | xclim 1.0.2, cases worked by hand, recorded answers of the service |
-| `pattern-scaling/` | the warming map ([feature page](../docs/features/warming-map.md)) | none yet: the gap is marked |
+| `pattern-scaling/` | the warming map ([feature page](../docs/features/warming-map.md)) | the ten CMIP6 models at 2 °C of warming, the IPCC Atlas table of warming levels |
 
 How a new model gets in, step by step: [Adding a model](../docs/features/adding-a-model.md).
 
@@ -45,8 +45,7 @@ Every other directory here needs a record too.
 ## The record
 
 Paths start at the root of the repository. Unknown fields are refused. `fair/` and
-`ebm/` are examples with golden files, `budget/` of published numbers, and
-`pattern-scaling/` of a gap.
+`ebm/` are examples with golden files, and `budget/` of published numbers.
 
 | Field | Holds |
 | --- | --- |

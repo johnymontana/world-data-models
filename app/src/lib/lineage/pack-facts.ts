@@ -8,6 +8,8 @@ export interface SourceFact {
 	name: string;
 	version: string;
 	doi: string;
+	/** What was read from it, such as `tas`; empty if the manifest does not say. */
+	variable: string;
 	url: string;
 	/** The manifest's own entry, for `LicenceLabel`; null if it states no licence for this source. */
 	licence: LicenceEntry | null;
@@ -51,6 +53,8 @@ export interface PackPart {
 	scenario?: string | undefined;
 	/** DOIs of the pack's sources, for a pack that says where it comes from as a whole. */
 	dois?: string[] | undefined;
+	/** Leave out sources of every other variable: two can share a DOI. */
+	variables?: string[] | undefined;
 }
 
 type Raw = Record<string, unknown>;
@@ -59,9 +63,10 @@ const list = (value: unknown): Raw[] => (Array.isArray(value) ? (value as Raw[])
 const licenceOf = (entry: Raw): LicenceEntry | null => (entry.licence ? (entry as unknown as LicenceEntry) : null);
 
 const source = (s: Raw): SourceFact => ({
-	name: text(s.model) && text(s.experiment) ? `${text(s.model)}, ${text(s.experiment)}` : text(s.name) || text(s.title),
+	name: text(s.model) && text(s.experiment) ? [s.model, s.experiment, s.variable].map(text).filter(Boolean).join(', ') : text(s.name) || text(s.title),
 	version: text(s.version) || text(s.revision),
 	doi: text(s.doi),
+	variable: text(s.variable),
 	url: text(s.url),
 	licence: licenceOf(s),
 	attribution: text(s.attribution)
@@ -102,13 +107,13 @@ export function packFacts(manifest: unknown, { url, sha256 }: { url: string; sha
 }
 
 /** The files and sources that matter to one number. Throws if a file is asked for that the pack does not have. */
-export function narrow(facts: PackFacts, { files, scenario, dois }: PackPart): PackFacts {
+export function narrow(facts: PackFacts, { files, scenario, dois, variables }: PackPart): PackFacts {
 	const missing = files?.find((path) => !facts.files.some((f) => f.path === path));
 	if (missing) throw new Error(`${missing} is not in the pack ${facts.name}`);
 	return {
 		...facts,
 		files: facts.files.filter((f) => (!files || files.includes(f.path)) && (!scenario || !f.scenario || f.scenario === scenario)),
-		sources: facts.sources.filter((s) => !dois || dois.includes(s.doi))
+		sources: facts.sources.filter((s) => (!dois || dois.includes(s.doi)) && (!variables || !s.variable || variables.includes(s.variable)))
 	};
 }
 

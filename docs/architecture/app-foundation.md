@@ -176,8 +176,8 @@ nor have the panel yet. Two rules:
 <LineagePanel of="the budget" packs={[{ url: asset('model-packs/ar6-budgets/manifest.json') }]} />
 ```
 
-`of` tells two panels on a page apart, also to a screen reader. `files`, `scenario` and
-`dois` in an entry of `packs` narrow it to what was used. The panel is a `details`
+`of` tells two panels on a page apart, also to a screen reader. `files`, `scenario`,
+`dois` and `variables` in an entry of `packs` narrow it to what was used. The panel is a `details`
 element that reads nothing until it is opened. For a run it shows scenario, inputs,
 crate version, module checksum, the model's entry in `knowledge`, and for each pack the
 files that the run read with source, version, DOI, licence and checksum. It says so if

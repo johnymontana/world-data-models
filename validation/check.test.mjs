@@ -86,13 +86,16 @@ function fails(name, change, ...expected) {
 const EBM = 'validation/ebm/validation.json';
 const comparison = (record, id) => record.models.flatMap((m) => m.comparisons).find((c) => c.id === id);
 
-test('the repository as it is passes, and the output counts what was checked and lists the gaps', () => {
+test('the repository as it is passes, and the output counts what was checked', () => {
 	const { status, lines } = run();
 	assert.equal(status, 0, lines.join('\n'));
 	const counts = /^(\d+) models with (\d+) comparisons, (\d+) golden files, (\d+) manifests, (\d+) pack files and (\d+) bundles checked$/.exec(lines.at(-1));
 	assert.ok(counts?.slice(1).every((n) => Number(n) > 0), lines.at(-1));
-	const gaps = JSON.parse(readFileSync(join(root, 'validation/pattern-scaling/validation.json'), 'utf8')).models[0].gaps;
-	for (const gap of gaps) assert.ok(lines.includes(`  pattern-scaling/pattern-scaling: ${gap.missing} (#${gap.issue})`));
+});
+test('a gap is no problem, and the output lists it with its issue', () => {
+	const { status, lines } = checkWith((copy) => copy.json(EBM, (r) => (r.models[1].gaps = [{ missing: 'Something', issue: 28 }])));
+	assert.equal(status, 0, lines.join('\n'));
+	assert.ok(lines.includes('  ebm/two-layer: Something (#28)'), lines.join('\n'));
 });
 
 // ---- models -----------------------------------------------------------------------
@@ -212,7 +215,7 @@ fails('a model without a comparison', (copy) => copy.json(EBM, (r) => {
 	copy.remove('validation/ebm/golden/two_layer.txt');
 }), 'ebm/two-layer.comparisons: none runs');
 fails('a model whose only comparison is made by hand', (copy) => copy.json('validation/fair/validation.json', (r) => (r.models[0].comparisons = [comparison(r, 'full-ensemble')])), 'fair/fair.comparisons: none runs');
-fails('a gap without the number of an issue', (copy) => copy.json('validation/pattern-scaling/validation.json', (r) => delete r.models[0].gaps[0].issue), 'pattern-scaling/pattern-scaling.gaps[0].issue: missing');
+fails('a gap without the number of an issue', (copy) => copy.json(EBM, (r) => (r.models[1].gaps = [{ missing: 'Something' }])), 'ebm/two-layer.gaps[0].issue: missing');
 
 // ---- packs --------------------------------------------------------------------------
 

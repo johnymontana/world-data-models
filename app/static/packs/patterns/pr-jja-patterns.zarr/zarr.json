@@ -1,0 +1,7 @@
+{
+  "attributes": {
+    "title": "Precipitation change per degree of global warming, ten CMIP6 models, June-August"
+  },
+  "zarr_format": 3,
+  "node_type": "group"
+}

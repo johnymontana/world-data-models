@@ -1,4 +1,4 @@
-// Pattern scaling: local warming = pattern x global warming.
+// Pattern scaling: local change = pattern x global warming.
 //
 // The pattern P of a model is its local change per degree of its own
 // global-mean change, so for a global warming G the local estimate is G P.
@@ -15,11 +15,17 @@ export interface Spread {
 /** Plain mean: every model counts once. */
 export const mean = (values: ArrayLike<number>): number => Array.from(values).reduce((a, b) => a + b, 0) / values.length;
 
-/** Local warming of each model at a global warming, summarised. The deviation divides by n, as the pack's does. */
-export function spreadAt(patterns: ArrayLike<number>, globalWarming: number): Spread {
+/** Pattern x global warming, but never below `floor`: rain cannot fall by more than 100%. */
+export const scale = (pattern: number, globalWarming: number, floor = -Infinity): number => Math.max(pattern * globalWarming, floor);
+
+/**
+ * Local change of each model at a global warming, summarised. The deviation divides by n, as the pack's does, and is
+ * that of the unlimited values, so that it is the map's spread layer times the warming.
+ */
+export function spreadAt(patterns: ArrayLike<number>, globalWarming: number, floor = -Infinity): Spread {
 	const local = Array.from(patterns, (p) => p * globalWarming);
 	const centre = mean(local);
-	return { sd: Math.sqrt(mean(local.map((v) => (v - centre) ** 2))), min: Math.min(...local), max: Math.max(...local) };
+	return { sd: Math.sqrt(mean(local.map((v) => (v - centre) ** 2))), min: Math.max(Math.min(...local), floor), max: Math.max(...local, floor) };
 }
 
 /** Comma-separated text with a header line (RFC 4180). */
@@ -36,7 +42,7 @@ export function signed(value: number, digits = 2): string {
 }
 
 /** A spread, `0.35`; a dash if there is none. */
-export const size = (value: number): string => (Number.isFinite(value) ? value.toFixed(2) : '–');
+export const size = (value: number, digits = 2): string => (Number.isFinite(value) ? value.toFixed(digits) : '–');
 
 /** `12.34° S` */
 export const latitude = (value: number): string => `${Math.abs(value).toFixed(2)}° ${value < 0 ? 'S' : 'N'}`;

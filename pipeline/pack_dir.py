@@ -6,7 +6,7 @@ import json
 import shutil
 from pathlib import Path
 
-# Written by hand, so a build neither lists it in the manifest nor removes it.
+# About the pack and not part of its data, so a manifest does not list it. Most are written by hand, so a build does not remove it.
 README = "README.md"
 
 
