@@ -67,8 +67,9 @@ export function createProvider(options: {
 }): Required<Omit<ModelProvider, 'checkName'>> & { name: ProviderName; listModels(): Promise<string[]> };
 /**
  * One provider made of two: the first extracts, the second checks. If either fails,
- * the run ends with its stop code. Both are asked for their models at the start, so
- * do not use it for a run with `check: false`.
+ * the run ends with its stop code. The checking provider is asked for its models at the
+ * start, also if its model is named, so that a key it does not accept is noticed before
+ * anything is paid for. Do not use it for a run with `check: false`.
  */
 export function crossProvider(extracting: ModelProvider, checking: ModelProvider): ModelProvider;
 

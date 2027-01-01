@@ -361,10 +361,16 @@ export function crossProvider(extracting, checking) {
 	return {
 		name: extracting.name,
 		checkName: checking.name,
-		/** Asks both before anything is paid for, so a bad key for the check is noticed first. */
+		/**
+		 * Asks the checking provider before anything is paid for, also if its model is named,
+		 * so a bad key for the check is noticed first. A bad key for the extraction costs
+		 * nothing: the first request for an answer is turned away.
+		 */
 		async chooseModels(wanted = {}) {
 			const extract = await choose('extract', wanted.extract);
 			const check = await choose('check', wanted.check);
+			// A named model is not looked up, which would leave the key untried until the check.
+			if (wanted.check) await choose('check');
 			return { extract: extract.model, check: check.model, notes: [...extract.notes, ...check.notes] };
 		},
 		async call(request) {

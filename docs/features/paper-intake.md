@@ -142,8 +142,10 @@ extraction. The command takes `--provider` for the extraction and
 
 - every request goes to one provider by its step, with that provider's key. The
   other one never sees that key, and the limit of eight answers is the same;
-- both are asked for their models at the start, so a key the checking provider
-  does not accept usually stops the run before anything is paid for;
+- the checking provider is asked for its list of models at the start, also if its
+  model is named, so a key it does not accept stops the run before anything is
+  paid for. What a list does not show, such as a spending limit or a named model
+  that does not exist, is noticed only at the check;
 - neither stands in for the other. If the checking provider fails, the run ends
   with its stop code, and no unchecked claim is proposed;
 - the report names the provider of each step, and the provenance of a local

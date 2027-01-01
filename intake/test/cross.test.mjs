@@ -138,6 +138,22 @@ test('a key the checking provider does not accept is noticed before anything is 
 		const ended = await run(way, { list: (name) => (name === way[1] ? failure(401, { type: 'authentication_error', message: KEYS[name] }) : undefined) });
 		assert.deepEqual([ended.result.status, ended.result.error.code, ended.result.entries, posts(ended.sent)], ['failed', 'bad-key', undefined, []]);
 		keepsKeys(ended);
+		// Also if the models are named, and nothing has to be chosen from a list.
+		for (const models of [{ check: 'mine' }, { extract: 'yours', check: 'mine' }]) {
+			const named = await run(way, { models, list: (name) => (name === way[1] ? failure(401, { type: 'authentication_error', message: KEYS[name] }) : undefined) });
+			assert.deepEqual([named.result.status, named.result.error?.code, named.result.entries, posts(named.sent)], ['failed', 'bad-key', undefined, []]);
+			keepsKeys(named);
+		}
+	}
+});
+
+test('a checking key that may not list models still checks with the model that is named', async () => {
+	for (const way of WAYS) {
+		const ended = await run(way, { models: { check: 'mine' }, list: (name) => (name === way[1] ? failure(403, { type: 'permission_error', message: 'm' }) : undefined) });
+		assert.equal(ended.result.status, 'entries', ended.result.error?.message);
+		assert.deepEqual(posts(ended.sent), [['extract', HOSTS[way[0]]], ['check', HOSTS[way[1]]]]);
+		assert.equal(JSON.parse(JSON.parse(ended.sent.at(-1).all)[1].body).model, 'mine');
+		assert.deepEqual(ended.result.models.notes, [], 'no default was used, so there is nothing to note');
 	}
 });
 
@@ -146,10 +162,12 @@ test('each provider chooses the model of its own step', async () => {
 	const list = (name, asked) => client(name, () => Response.json(lists[name]), asked);
 	assert.deepEqual(await crossProvider(list('anthropic'), list('openai')).chooseModels(), { extract: 'claude-opus-5-10', check: 'gpt-6.10-sol', notes: [] });
 	assert.deepEqual(await crossProvider(list('openai'), list('anthropic')).chooseModels(), { extract: 'gpt-6.3-astra', check: 'claude-sonnet-5-6', notes: [] });
-	// A model that is named needs no list, and only its own provider is spared the question.
+	// A model that is named is used as it is. The checking provider is asked all the same, to try its key.
 	const [first, second] = [[], []];
 	assert.deepEqual(await crossProvider(list('anthropic', first), list('openai', second)).chooseModels({ check: 'mine' }), { extract: 'claude-opus-5-10', check: 'mine', notes: [] });
-	assert.deepEqual([first.length, second.length], [1, 0]);
+	assert.deepEqual([first.length, second.length], [1, 1]);
+	assert.deepEqual(await crossProvider(list('anthropic', first), list('openai', second)).chooseModels({ extract: 'yours', check: 'mine' }), { extract: 'yours', check: 'mine', notes: [] });
+	assert.deepEqual([first.length, second.length], [1, 2]);
 	// Notes say whose they are, and are about the step that provider answers.
 	const closed = () => failure(403, { type: 'permission_error', message: 'm' });
 	const unsure = await crossProvider(client('anthropic', closed), list('openai')).chooseModels();
