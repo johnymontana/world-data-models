@@ -19,6 +19,25 @@ export const TEMPERATURE_CHANGE = [
 	'#67001f'
 ] as const;
 
+/** For a quantity that starts at zero, such as a spread: ColorBrewer's 9-class Purples. */
+export const SPREAD = ['#fcfbfd', '#efedf5', '#dadaeb', '#bcbddc', '#9e9ac8', '#807dba', '#6a51a3', '#54278f', '#3f007d'] as const;
+
+export interface Ramp {
+	stops: readonly string[];
+	/** Values at the two ends. Fixed, so that two pictures compare. */
+	domain: readonly [number, number];
+	/** Labelled values, in order; each label sits where the ramp has that value. */
+	ticks: readonly number[];
+}
+
+/** Local temperature change, °C. */
+export const WARMING_RAMP: Ramp = { stops: TEMPERATURE_CHANGE, domain: [-10, 10], ticks: [-10, -5, 0, 5, 10] };
+/** Standard deviation between models, °C. */
+export const SPREAD_RAMP: Ramp = { stops: SPREAD, domain: [0, 3], ticks: [0, 1, 2, 3] };
+
+/** Where a value sits along the ramp, in percent from its left end. */
+export const rampPosition = ({ domain: [low, high] }: Ramp, value: number): number => (Math.min(Math.max((value - low) / (high - low), 0), 1)) * 100;
+
 export type Rgb = [number, number, number];
 
 const rgb = (hex: string): Rgb => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)) as Rgb;
