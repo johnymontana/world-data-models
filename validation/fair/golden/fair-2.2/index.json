@@ -34,6 +34,12 @@
   "ssp245",
   "ssp585"
  ],
+ "files_sha256": {
+  "deterministic.bin": "13c8e6aa5e37fffc5fb4a3b630bda5e9515a326733ec0a8c665bbef9431403bc",
+  "ebm.bin": "c18cb031f23578e5bd588cb0599b4f16fd3833f7ef3354227325be4db27abd84",
+  "libm.bin": "560eafc34a280d9154da569e0d5c268017ac488f7cc8773c25c2c05a8cffc7ac",
+  "stochastic.bin": "f7a956250400f3e687582dc92753dfcf6296abb0531d199df05d34a5bf620b97"
+ },
  "arrays": [
   {
    "name": "temperature",

@@ -6,10 +6,11 @@
 //   const fair = await instantiate(fetch("wdm_fair.wasm"));
 //   const ensemble = fair.createEnsemble(speciesCsv, calibrationCsv);
 //   const scenario = ensemble.createScenario({ emissions: [historyCsv, futureCsv], forcing: forcingCsv });
-//   const out = ensemble.run(scenario, { concentration: ["CO2"] });
+//   const out = ensemble.run(scenario, { concentration: true, species: ["CO2"] });
 //   out.temperature;   // Float64Array, [member][timebound][layer]
 //
 // Objects hold memory inside the module: call free() when done with them.
+// free() may be called more than once; anything else on a freed object throws.
 
 /** Interface version this wrapper was written for. */
 export const ABI_VERSION = 1;
@@ -27,7 +28,11 @@ export const Output = Object.freeze({
   airborneFraction: 8,
   ecs: 9,
   tcr: 10,
+  nonphysicalFrom: 11,
 });
+
+/** Outputs kept for the species listed in `species`. */
+const PER_SPECIES = ["speciesForcing", "concentration", "airborneEmissions", "airborneFraction"];
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -63,18 +68,41 @@ class Fair {
     return this.exports.memory.buffer.byteLength;
   }
 
-  /** Copy text into the module; returns [pointer, length]. */
-  _text(string) {
-    const bytes = encoder.encode(string);
-    const pointer = this.exports.wdm_fair_alloc(bytes.length);
-    if (bytes.length && !pointer) throw new Error("wdm-fair: out of memory");
-    new Uint8Array(this.exports.memory.buffer, pointer, bytes.length).set(bytes);
-    return [pointer, bytes.length];
+  /**
+   * Call `body(put)`, where `put(typedArray)` copies an array into the module
+   * and returns its pointer. Everything put there is released afterwards,
+   * whether `body` returns or throws.
+   */
+  _withInputs(body) {
+    const x = this.exports;
+    const held = [];
+    const put = (array) => {
+      const size = array.byteLength;
+      // Addresses above 2 GiB arrive as negative numbers, hence `>>> 0`.
+      const pointer = x.wdm_fair_alloc(size) >>> 0;
+      if (size === 0) return 0;
+      if (!pointer) throw new Error("wdm-fair: out of memory");
+      held.push([pointer, size]);
+      new Uint8Array(x.memory.buffer, pointer, size).set(new Uint8Array(array.buffer, array.byteOffset, size));
+      return pointer;
+    };
+    try {
+      return body(put);
+    } finally {
+      for (const [pointer, size] of held) x.wdm_fair_free(pointer, size);
+    }
+  }
+
+  /** A handle returned by the module, or the error behind a null one. */
+  _checked(handle) {
+    if (!handle) throw this._lastError();
+    return handle >>> 0;
   }
 
   _lastError() {
     const x = this.exports;
-    const bytes = new Uint8Array(x.memory.buffer, x.wdm_fair_last_error_ptr(), x.wdm_fair_last_error_len());
+    const pointer = x.wdm_fair_last_error_ptr() >>> 0;
+    const bytes = new Uint8Array(x.memory.buffer, pointer, x.wdm_fair_last_error_len() >>> 0);
     return new Error(`wdm-fair: ${decoder.decode(bytes)}`);
   }
 
@@ -84,14 +112,12 @@ class Fair {
    * @param {string} calibrationCsv calibrated_constrained_parameters.csv
    */
   createEnsemble(speciesCsv, calibrationCsv) {
-    const x = this.exports;
-    const [sp, sl] = this._text(speciesCsv);
-    const [cp, cl] = this._text(calibrationCsv);
-    const handle = x.wdm_fair_ensemble_new(sp, sl, cp, cl);
-    x.wdm_fair_free(sp, sl);
-    x.wdm_fair_free(cp, cl);
-    if (!handle) throw this._lastError();
-    return new Ensemble(this, handle);
+    const species = encoder.encode(speciesCsv);
+    const calibration = encoder.encode(calibrationCsv);
+    const handle = this._withInputs((put) =>
+      this.exports.wdm_fair_ensemble_new(put(species), species.length, put(calibration), calibration.length),
+    );
+    return new Ensemble(this, this._checked(handle));
   }
 }
 
@@ -102,10 +128,16 @@ class Ensemble {
     const x = fair.exports;
     /** Number of members. */
     this.size = x.wdm_fair_ensemble_len(handle);
-    const names = new Uint8Array(x.memory.buffer, x.wdm_fair_species_names_ptr(handle), x.wdm_fair_species_names_len(handle));
+    const pointer = x.wdm_fair_species_names_ptr(handle) >>> 0;
+    const names = new Uint8Array(x.memory.buffer, pointer, x.wdm_fair_species_names_len(handle));
     /** Species names; per-species arrays use this order. */
     this.species = Object.freeze(decoder.decode(names).split("\n"));
     this._index = new Map(this.species.map((name, i) => [name, i]));
+  }
+
+  _live() {
+    if (!this.handle) throw new Error("wdm-fair: the ensemble was freed");
+    return this.handle;
   }
 
   /** Index of a species by name; throws if unknown. */
@@ -121,17 +153,20 @@ class Ensemble {
    */
   createScenario({ emissions, forcing }) {
     if (emissions.length < 1 || emissions.length > 2) throw new Error("wdm-fair: give one or two emissions tables");
-    const fair = this.fair;
-    const x = fair.exports;
-    const [ap, al] = fair._text(emissions[0]);
-    const [bp, bl] = fair._text(emissions[1] ?? "");
-    const [fp, fl] = fair._text(forcing);
-    const handle = x.wdm_fair_scenario_new(this.handle, ap, al, bp, bl, fp, fl);
-    x.wdm_fair_free(ap, al);
-    x.wdm_fair_free(bp, bl);
-    x.wdm_fair_free(fp, fl);
-    if (!handle) throw fair._lastError();
-    return new Scenario(this, handle);
+    const ensemble = this._live();
+    const [first, second, forced] = [emissions[0], emissions[1] ?? "", forcing].map((text) => encoder.encode(text));
+    const handle = this.fair._withInputs((put) =>
+      this.fair.exports.wdm_fair_scenario_new(
+        ensemble,
+        put(first),
+        first.length,
+        put(second),
+        second.length,
+        put(forced),
+        forced.length,
+      ),
+    );
+    return new Scenario(this, this.fair._checked(handle));
   }
 
   /**
@@ -146,12 +181,17 @@ class Ensemble {
    *   stochasticForcing  keep this series (default false)
    *   speciesForcing, concentration, airborneEmissions, airborneFraction
    *                      true to keep these for the species listed in `species`
-   *   species            names or indices of the species for per-species outputs
+   *   species            names or indices of the species for per-species outputs;
+   *                      needed if one of those is asked for
    *   copy               false to return views into module memory instead of
-   *                      copies; views are invalidated by free() and by any later
-   *                      call that grows the module's memory
+   *                      copies. Each access to such an array (`out.temperature`)
+   *                      makes a view that is valid at that moment; one kept in a
+   *                      variable is emptied by any later call that grows the
+   *                      module's memory. After free() the arrays throw.
    *
-   * Returns { members, timebounds, layers, startYear, species, ecs, tcr, ...arrays, free() }.
+   * Returns { members, timebounds, layers, startYear, species, ecs, tcr, nonphysicalFrom, ...arrays, free() }.
+   * nonphysicalFrom holds, for each member, the year from which its results
+   * mean nothing, or Infinity. Check it after editing emissions.
    */
   run(scenario, options = {}) {
     const fair = this.fair;
@@ -171,35 +211,69 @@ class Ensemble {
     let flags = 0;
     for (const [name, on] of Object.entries(wanted)) if (on) flags |= 1 << Output[name];
     const species = (options.species ?? []).map((s) => (typeof s === "number" ? s : this.speciesIndex(s)));
-    const pointer = x.wdm_fair_alloc(species.length * 4);
-    new Uint32Array(x.memory.buffer, pointer, species.length).set(species);
+    const unlisted = PER_SPECIES.find((name) => wanted[name] && species.length === 0);
+    if (unlisted) throw new Error(`wdm-fair: ${unlisted} needs \`species\`, e.g. { ${unlisted}: true, species: ["CO2"] }`);
     const reference = { "2.2": 22, "2.3": 23 }[options.reference ?? "2.3"];
     if (reference === undefined) throw new Error('wdm-fair: reference must be "2.2" or "2.3"');
-    const handle = x.wdm_fair_run(this.handle, scenario.handle, start, count, reference, options.stochastic ? 1 : 0, flags, pointer, species.length);
-    x.wdm_fair_free(pointer, species.length * 4);
-    if (!handle) throw fair._lastError();
+    if (scenario.ensemble.fair !== fair) throw new Error("wdm-fair: the scenario belongs to another instance of the module");
+    const ensemble = this._live();
+    const input = scenario._live();
+    let handle = fair._withInputs((put) =>
+      x.wdm_fair_run(
+        ensemble,
+        input,
+        start,
+        count,
+        reference,
+        options.stochastic ? 1 : 0,
+        flags,
+        put(Uint32Array.from(species)),
+        species.length,
+      ),
+    );
+    handle = fair._checked(handle);
 
-    const copy = options.copy ?? true;
-    const result = {
-      members: count,
-      timebounds: scenario.timebounds,
-      layers: x.wdm_fair_output_layers(handle),
-      startYear: scenario.startYear,
-      species: species.map((i) => this.species[i]),
+    const free = () => {
+      if (handle) x.wdm_fair_output_free(handle);
+      handle = 0;
     };
-    for (const [name, which] of Object.entries(Output)) {
-      const length = x.wdm_fair_output_len(handle, which);
-      if (!length) continue;
-      const view = new Float64Array(x.memory.buffer, x.wdm_fair_output_ptr(handle, which), length);
-      result[name] = copy ? view.slice() : view;
+    const copy = options.copy ?? true;
+    try {
+      const result = {
+        members: count,
+        timebounds: scenario.timebounds,
+        layers: x.wdm_fair_output_layers(handle),
+        startYear: scenario.startYear,
+        species: species.map((i) => this.species[i]),
+      };
+      for (const [name, which] of Object.entries(Output)) {
+        const length = x.wdm_fair_output_len(handle, which) >>> 0;
+        if (!length) continue;
+        const pointer = x.wdm_fair_output_ptr(handle, which) >>> 0;
+        const view = () => new Float64Array(x.memory.buffer, pointer, length);
+        if (copy) {
+          result[name] = view().slice();
+          continue;
+        }
+        // The module's arrays stay where they are until freed, but growing its
+        // memory replaces the buffer: make the view when it is asked for.
+        let latest = view();
+        Object.defineProperty(result, name, {
+          enumerable: true,
+          get() {
+            if (!handle) throw new Error(`wdm-fair: ${name} was read after free()`);
+            if (latest.buffer !== x.memory.buffer) latest = view();
+            return latest;
+          },
+        });
+      }
+      if (copy) free();
+      result.free = free;
+      return result;
+    } catch (error) {
+      free();
+      throw error;
     }
-    if (copy) {
-      x.wdm_fair_output_free(handle);
-      result.free = () => {};
-    } else {
-      result.free = () => x.wdm_fair_output_free(handle);
-    }
-    return result;
   }
 
   /** Release the ensemble. Scenarios made from it must be freed separately. */
@@ -220,38 +294,66 @@ class Scenario {
     this.startYear = x.wdm_fair_scenario_start_year(handle);
   }
 
+  _live() {
+    if (!this.handle) throw new Error("wdm-fair: the scenario was freed");
+    return this.handle;
+  }
+
   /**
    * A view of the emissions inside the module, [timepoint * nSpecies + species].
-   * Edit it, then call refresh(). Get a new view after any call that may grow
-   * the module's memory (creating objects, running).
+   * Edit it at once, then call refresh(). Any call that grows the module's
+   * memory (creating objects, running) cuts the view off: its length becomes 0
+   * and JavaScript ignores writes to it without an error. editEmissions() does
+   * not have that problem.
+   *
+   * Emissions far below zero can use up a gas. The run then still returns
+   * numbers, as Python FaIR does; its `nonphysicalFrom` tells from which year
+   * they mean nothing.
    */
   emissions() {
     const x = this.ensemble.fair.exports;
-    const length = (this.timebounds - 1) * this.ensemble.species.length;
-    return new Float64Array(x.memory.buffer, x.wdm_fair_scenario_emissions_ptr(this.handle), length);
+    const pointer = x.wdm_fair_scenario_emissions_ptr(this._live()) >>> 0;
+    return new Float64Array(x.memory.buffer, pointer, (this.timebounds - 1) * this.ensemble.species.length);
+  }
+
+  /**
+   * Change emissions: edit(table) gets the array described at emissions(), and
+   * refresh() follows. Use `table` only inside `edit`. Throws if the module's
+   * memory grew meanwhile, because writes after that would have been lost.
+   */
+  editEmissions(edit) {
+    const table = this.emissions();
+    try {
+      edit(table);
+    } finally {
+      this.refresh();
+    }
+    if (table.buffer !== this.ensemble.fair.exports.memory.buffer) {
+      throw new Error("wdm-fair: the module's memory grew during editEmissions, so edits may be lost; do not run or create objects in it");
+    }
   }
 
   /** Recompute total CO2 and cumulative emissions after editing emissions. */
   refresh() {
-    this.ensemble.fair.exports.wdm_fair_scenario_refresh(this.handle);
+    this.ensemble.fair.exports.wdm_fair_scenario_refresh(this._live());
   }
 
-  /** Replace a prescribed forcing series (one value per timebound), e.g. "solar_erf". */
+  /** Replace a prescribed forcing series (one finite value per timebound), e.g. "solar_erf". */
   setForcingSeries(name, values) {
     const fair = this.ensemble.fair;
-    const x = fair.exports;
-    const [np, nl] = fair._text(name);
-    const pointer = x.wdm_fair_alloc(values.length * 8);
-    new Float64Array(x.memory.buffer, pointer, values.length).set(values);
-    const status = x.wdm_fair_scenario_set_forcing_series(this.handle, np, nl, pointer, values.length);
-    x.wdm_fair_free(np, nl);
-    x.wdm_fair_free(pointer, values.length * 8);
+    const scenario = this._live();
+    const text = encoder.encode(name);
+    const numbers = Float64Array.from(values);
+    const status = fair._withInputs((put) =>
+      fair.exports.wdm_fair_scenario_set_forcing_series(scenario, put(text), text.length, put(numbers), numbers.length),
+    );
     if (status !== 0) throw fair._lastError();
   }
 
   /** An independent copy, for trying changes. */
   clone() {
-    return new Scenario(this.ensemble, this.ensemble.fair.exports.wdm_fair_scenario_clone(this.handle));
+    const fair = this.ensemble.fair;
+    return new Scenario(this.ensemble, fair._checked(fair.exports.wdm_fair_scenario_clone(this._live())));
   }
 
   /** Release the scenario. */
