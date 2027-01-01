@@ -1,0 +1,247 @@
+{
+  "message": {
+    "total-results": 117,
+    "items": [
+      {
+        "DOI": "10.1175/bams-d-23-0236.1",
+        "type": "journal-article",
+        "title": [
+          "Routine Climate Monitoring in the State of Hawai‘i: Establishment of State Climate Divisions"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2024,
+              6
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2024-03-20T07:36:21Z",
+          "date-parts": [
+            [
+              2024,
+              3,
+              20
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "http://www.ametsoc.org/PUBSReuseLicenses"
+          }
+        ]
+      },
+      {
+        "DOI": "10.1175/2026bamsstateoftheclimate.1",
+        "type": "journal-article",
+        "title": [
+          "State of the Climate in 2025"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              8
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-08-05T14:42:46Z",
+          "date-parts": [
+            [
+              2026,
+              8,
+              5
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "http://www.ametsoc.org/PUBSReuseLicenses"
+          }
+        ]
+      },
+      {
+        "DOI": "10.1175/2024bamsstateoftheclimate.1",
+        "type": "journal-article",
+        "title": [
+          "State of the Climate in 2023"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2024,
+              8
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2024-08-20T09:58:42Z",
+          "date-parts": [
+            [
+              2024,
+              8,
+              20
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "http://www.ametsoc.org/PUBSReuseLicenses"
+          }
+        ]
+      },
+      {
+        "DOI": "10.1175/2025bamsstateoftheclimate.1",
+        "type": "journal-article",
+        "title": [
+          "State of the Climate in 2024"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              8
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2025-08-13T15:02:42Z",
+          "date-parts": [
+            [
+              2025,
+              8,
+              13
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "http://www.ametsoc.org/PUBSReuseLicenses"
+          }
+        ]
+      },
+      {
+        "DOI": "10.1175/bams-d-24-0116.1",
+        "type": "journal-article",
+        "title": [
+          "Global Climate"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2024,
+              8
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2024-08-20T09:59:33Z",
+          "date-parts": [
+            [
+              2024,
+              8,
+              20
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "http://www.ametsoc.org/PUBSReuseLicenses"
+          }
+        ]
+      },
+      {
+        "DOI": "10.1175/bams-d-25-0102.1",
+        "type": "journal-article",
+        "title": [
+          "Global Climate"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2025,
+              8
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2025-08-13T15:09:03Z",
+          "date-parts": [
+            [
+              2025,
+              8,
+              13
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "http://www.ametsoc.org/PUBSReuseLicenses"
+          }
+        ]
+      },
+      {
+        "DOI": "10.1175/bams-d-26-0141.1",
+        "type": "journal-article",
+        "title": [
+          "Global Climate"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              8
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2026-08-07T15:27:27Z",
+          "date-parts": [
+            [
+              2026,
+              8,
+              7
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "http://www.ametsoc.org/PUBSReuseLicenses"
+          }
+        ]
+      },
+      {
+        "DOI": "10.1175/bams-d-23-0124.1",
+        "type": "journal-article",
+        "title": [
+          "The Weather–Climate Schism"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2024,
+              1
+            ]
+          ]
+        },
+        "created": {
+          "date-time": "2023-12-28T08:38:30Z",
+          "date-parts": [
+            [
+              2023,
+              12,
+              28
+            ]
+          ]
+        },
+        "license": [
+          {
+            "URL": "http://www.ametsoc.org/PUBSReuseLicenses"
+          }
+        ]
+      }
+    ]
+  }
+}

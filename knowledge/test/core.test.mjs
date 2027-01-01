@@ -27,6 +27,12 @@ test('DOIs are normalised, and nothing else passes for one', () => {
 	for (const text of ['', '11.1234/x', '10.12/x', '10.1234/', '10.1234/a b', '10.1234/$(id)', '10.1234/`id`', '10.1234/a"b', '10.1234/a\nb', 'https://example.org/10.1234/x', null, 7, '10.1234/' + 'x'.repeat(300), 'https://doi.org/%E0%A4%A']) {
 		assert.equal(normaliseDoi(text), null, String(text));
 	}
+	// What a pasted address or citation leaves behind is not part of the name, or a known paper looks new.
+	for (const text of ['https://doi.org/10.5194/gmd-14-3007-2021/', '<https://doi.org/10.5194/gmd-14-3007-2021>', 'https://doi.org/10.5194/gmd-14-3007-2021>.', '<doi:10.5194/gmd-14-3007-2021>', '10.5194/gmd-14-3007-2021/.']) {
+		assert.equal(normaliseDoi(text), '10.5194/gmd-14-3007-2021', text);
+	}
+	assert.equal(normaliseDoi('10.1234/a<b>'), '10.1234/a<b>', 'a bracket the DOI opened stays');
+	for (const text of ['10.1234/abc/', '10.1234/abc>', '10.1234/abc.']) assert.equal(isDoi(text), false, `${text} could never be found again`);
 	assert.equal(isDoi('10.1234/ABC'), false);
 	assert.equal(doiUrl('10.1234/a<b>#c'), 'https://doi.org/10.1234/a%3Cb%3E%23c');
 });
@@ -74,6 +80,24 @@ test('an assessment report may update an assessed value', () => {
 	assert.equal(nodes.Claim.find((row) => row.key === 'assessed').status, 'superseded', 'shown as superseded although its file says current');
 	const impact = compareEntries(validGraph(), graph);
 	assert.deepEqual(impact.quantities.map(({ id, reason, by, before, after }) => ({ id, reason, by, before, after })), [{ id: 'assessed', reason: 'superseded', by: ['assessed-b'], before: '3 K; 2 to 4 K (likely range)', after: '3.1 K' }]);
+});
+
+test('a new assessed claim is for a person, with or without a link to an older one', () => {
+	const graph = validGraph();
+	const assessed = graph.find((entry) => entry.id === 'assessed');
+	const report = graph.find((entry) => entry.id === 'report-a');
+	const change = (...added) => classifyChange(asItems(graph), asItems([...graph, ...added]));
+	assert.equal(change({ ...assessed, id: 'rival', quantity: { value: 9, unit: 'K' } }).class, 'protected', 'cites the existing report, updates nothing');
+	assert.equal(change({ ...fromReport('observation'), id: 'rival' }).class, 'protected', 'the same under another basis');
+	assert.equal(change({ ...report, id: 'report-c', doi: '10.1234/report-c', supersedes: undefined }).class, 'protected', 'a paper that calls itself an assessment report');
+	assert.equal(change({ ...graph.find((entry) => entry.id === 'study'), id: 'study-2' }).class, 'additive');
+});
+
+test('a date may be tomorrow, for whoever is already there, and no later', () => {
+	const rules = (edit) => validateEntries(asItems(validGraph().map((entry) => (entry.id === 'paper' ? { ...entry, ...edit } : entry))), { manifests: validManifests(), today: '2027-01-01' }).map((problem) => problem.rule);
+	assert.deepEqual(rules({ as_of: '2027-01-02', year: 2028 }), []);
+	assert.deepEqual(rules({ as_of: '2027-01-03' }), ['future']);
+	assert.deepEqual(validateEntries(asItems(validGraph().map((entry) => ({ ...entry, ...(entry.as_of && { as_of: '2099-01-01' }) }))), { manifests: validManifests() }), [], 'not checked unless the caller says what day it is');
 });
 
 test('reading and writing an entry gives the same bytes, whatever order it came in', () => {
@@ -220,6 +244,7 @@ test('a report says only what was compared', () => {
 test('text from an entry cannot act as Markdown', () => {
 	assert.equal(escapeMarkdown('a | b * [x](y) <b> @team #12 & GH-7'), 'a \\| b \\* \\[x\\]\\(y\\) &lt;b&gt; @<!-- -->team \\#12 &amp; GH<!-- -->\\-7');
 	assert.equal(escapeMarkdown('www.example.org'), 'www<!-- -->.example.org');
+	assert.equal(escapeMarkdown('Closes https://example.org/x/issues/5'), 'Closes https:<!-- -->//example.org/x/issues/5');
 });
 
 test('a local import becomes rows with provenance, and points at the shared graph by id', () => {

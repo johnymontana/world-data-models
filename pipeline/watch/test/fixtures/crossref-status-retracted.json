@@ -1,0 +1,95 @@
+{
+  "message": {
+    "DOI": "10.1038/s41586-024-07219-0",
+    "type": "journal-article",
+    "title": [
+      "RETRACTED ARTICLE: The economic commitment of climate change"
+    ],
+    "updated-by": [
+      {
+        "DOI": "10.1038/s41586-024-07732-2",
+        "type": "correction",
+        "label": "Correction",
+        "source": "publisher",
+        "updated": {
+          "date-parts": [
+            [
+              2024,
+              6,
+              24
+            ]
+          ],
+          "date-time": "2024-06-24T00:00:00Z",
+          "timestamp": 1719187200000
+        }
+      },
+      {
+        "DOI": "10.1038/s41586-025-09726-0",
+        "type": "retraction",
+        "label": "Retraction",
+        "source": "publisher",
+        "updated": {
+          "date-parts": [
+            [
+              2025,
+              12,
+              3
+            ]
+          ],
+          "date-time": "2025-12-03T00:00:00Z",
+          "timestamp": 1764720000000
+        }
+      },
+      {
+        "DOI": "10.1038/s41586-024-07732-2",
+        "type": "correction",
+        "label": "Correction",
+        "source": "retraction-watch",
+        "updated": {
+          "date-parts": [
+            [
+              2024,
+              6,
+              24
+            ]
+          ],
+          "date-time": "2024-06-24T00:00:00Z",
+          "timestamp": 1719187200000
+        },
+        "record-id": "72837"
+      },
+      {
+        "DOI": "10.1038/s41586-025-09726-0",
+        "type": "retraction",
+        "label": "Retraction",
+        "source": "retraction-watch",
+        "updated": {
+          "date-parts": [
+            [
+              2025,
+              12,
+              3
+            ]
+          ],
+          "date-time": "2025-12-03T00:00:00Z",
+          "timestamp": 1764720000000
+        },
+        "record-id": "72836"
+      }
+    ],
+    "relation": {
+      "has-preprint": [
+        {
+          "id-type": "doi",
+          "id": "10.21203/rs.3.rs-3330627/v1",
+          "asserted-by": "object"
+        },
+        {
+          "id-type": "doi",
+          "id": "10.21203/rs.3.rs-3330627/v2",
+          "asserted-by": "object"
+        }
+      ]
+    }
+  }
+}

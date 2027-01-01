@@ -34,5 +34,5 @@ export function describeFairRun(run: FairRun): NewRun {
 }
 
 export { DEFAULT_PATH, type Session, type SessionRunOptions, type SessionState } from './current';
-export type { NewRun, RecordedRun, RunList, RunRegistry, RunSummary } from './run-registry';
+export type { NewRun, Pin, RecordedRun, RunList, RunRegistry, RunSummary } from './run-registry';
 export type { Readable } from './store';
