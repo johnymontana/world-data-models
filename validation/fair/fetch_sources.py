@@ -1,7 +1,7 @@
 #!/usr/bin/env python
-"""Download the upstream inputs that the scenario pack is built from.
+"""Download the upstream inputs of the scenario pack and of the RCMIP comparison.
 
-Everything comes from one Zenodo record, the fair-calibrate v1.4.1 release
+The pack comes from one Zenodo record, the fair-calibrate v1.4.1 release
 (https://doi.org/10.5281/zenodo.10566813). The record states CC BY 4.0, but
 some of the datasets it was compiled from state CC BY-SA 4.0; see
 ``upstreams.py``. The files are:
@@ -13,9 +13,12 @@ some of the datasets it was compiled from state CC BY-SA 4.0; see
   then only the bytes of the wanted members), so the archive itself is never
   downloaded.
 
+``rcmip_inputs.py`` reads one file (48 MB) of a second record, the RCMIP protocol
+v5.1.0 (https://doi.org/10.5281/zenodo.4589756, CC BY-SA 4.0), fetched whole.
+
 Each file is checked against a pinned SHA-256. Files that are already present
 with the right hash are not fetched again, so the script is cheap to rerun and
-makes at most a dozen requests.
+makes at most thirteen requests.
 
 Usage::
 
@@ -75,6 +78,13 @@ ZIP_MEMBERS = {
         "05_constrained-ssp-projections.py",
         "441d9e705e9e7369500d7b3a7ab026e3de66b52e180fccb01b3e87b07cbcfeb2",
     ),
+}
+
+RCMIP_RECORD = "4589756"
+RCMIP_EMISSIONS = "rcmip-emissions-annual-means-v5-1-0.csv"
+#: Files of the RCMIP protocol record: name -> sha256.
+RCMIP_FILES = {
+    RCMIP_EMISSIONS: "2af9f90c42f9baa813199a902cdd83513fff157a0f96e1d1e6c48b58ffb8b0c1",
 }
 
 
@@ -172,11 +182,14 @@ def main() -> int:
         path = dest / name
         return path.exists() and sha256(path) == digest
 
-    for name, digest in RECORD_FILES.items():
+    whole = [(BASE, name, digest) for name, digest in RECORD_FILES.items()]
+    rcmip = f"https://zenodo.org/api/records/{RCMIP_RECORD}/files"
+    whole += [(rcmip, name, digest) for name, digest in RCMIP_FILES.items()]
+    for base, name, digest in whole:
         if have(name, digest):
             print(f"ok       {name}")
             continue
-        (dest / name).write_bytes(http_get(f"{BASE}/{name}/content"))
+        (dest / name).write_bytes(http_get(f"{base}/{name}/content"))
         if sha256(dest / name) != digest:
             raise RuntimeError(f"SHA-256 mismatch for {name}")
         print(f"fetched  {name}")

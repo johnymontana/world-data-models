@@ -21,6 +21,7 @@ pattern drawn on a globe.
 - [The knowledge graph](knowledge/README.md): entries, their schema and the shared core, and [what it holds](docs/features/knowledge-content.md)
 - [The knowledge page](docs/features/knowledge-page.md), at `/knowledge`: search and read that graph, with the source of every claim
 - [Experiments](docs/features/experiments.md): open questions to try in the app, on the page `/experiments`
+- [Degree days](docs/features/degree-days.md): the page `/degree-days` and the reader for the Open-Meteo climate API
 - [Working in this repository](AGENTS.md)
 - [Feature proposals for spatially-relate](docs/spatially-relate-feature-proposals.md)
 - Research
@@ -37,7 +38,8 @@ project, including the docs and the knowledge pack, are licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 **Third-party data keeps its own licence, and not all of it is open.** Some is
-share-alike (most of `packs/scenarios`), some is under its publisher's own terms
+share-alike (most of `packs/scenarios`, and the streets in
+`app/static/bundles/coast-charleston.rl`), some is under its publisher's own terms
 with no open licence (the IPCC numbers in `packs/ar6-budgets` and `packs/emissions-by-gas`), some has no licence
 statement, and the project also accepts data and live services limited to **non-commercial use**.
 Each pack's `manifest.json` records the licence of its files, and

@@ -15,8 +15,11 @@
 // the energy imbalance, which cross zero, relative to the series range.
 // Stochastic runs are not compared: the interface takes no noise from outside.
 //
-// With --full DIR, also compares every member, scenario and year with a
-// full reference dump made by validation/fair/make_golden.py --full DIR.
+// The comparison covers the SSPs of the scenario pack and the RCMIP experiments of
+// validation/fair/rcmip, at the same tolerances.
+//
+// With --full DIR, also compares every member, scenario and year with a full
+// reference dump made by validation/fair/make_golden.py [--rcmip] --full DIR.
 
 import { readFileSync, statSync } from "node:fs";
 import { cpus } from "node:os";
@@ -51,17 +54,31 @@ const loadScenario = (name) =>
     emissions: [pack("emissions_historical.csv"), pack(`emissions_${name}.csv`)],
     forcing: pack("forcing_solar_volcanic.csv"),
   });
+// An RCMIP experiment (validation/fair/rcmip): years of its own, and the pack's
+// natural forcing for those years, or none where the manifest says so.
+const rcmipDir = join(repo, "validation/fair/rcmip");
+const rcmipFiles = JSON.parse(readFileSync(join(rcmipDir, "manifest.json"), "utf8")).files;
+const loadRcmip = (name) => {
+  const entry = rcmipFiles.find((f) => f.experiment === name);
+  const emissions = readFileSync(join(rcmipDir, entry.path), "utf8");
+  const years = emissions.trimEnd().split("\n").slice(1).map(parseFloat);
+  const [header, ...rows] = pack("forcing_solar_volcanic.csv").trimEnd().split("\n");
+  const forcing = rows
+    .filter((row) => parseFloat(row) >= years[0] - 0.5 && parseFloat(row) <= years.at(-1) + 0.5)
+    .map((row) => (entry.natural_forcing ? row : row.split(",").map((v, i) => (i === 0 ? v : "0")).join()));
+  return ensemble.createScenario({ emissions: [emissions], forcing: [header, ...forcing, ""].join("\n") });
+};
 const scenario = loadScenario(scenarioName);
 const setupMs = performance.now() - t0;
 
 // ---- correctness: the committed golden subset -------------------------------
 
-function golden(series) {
-  const dir = join(repo, "validation/fair/golden", `fair-${series}`);
+function golden(set) {
+  const dir = join(repo, "validation/fair/golden", set);
   const index = JSON.parse(readFileSync(join(dir, "index.json"), "utf8"));
   const files = new Map();
-  const array = (run, name) => {
-    const entry = index.arrays.find((a) => a.run === run && a.name === name);
+  const array = (run, name, scenario) => {
+    const entry = index.arrays.find((a) => a.run === run && a.name === name && (!scenario || a.scenarios.join() === scenario));
     if (!files.has(entry.file)) files.set(entry.file, readFileSync(join(dir, entry.file)));
     const bytes = files.get(entry.file);
     const length = entry.shape.reduce((a, b) => a * b, 1);
@@ -82,7 +99,7 @@ function maxRelativeError(got, want) {
   for (let i = 0; i < got.length; i++) {
     const a = got[i];
     const b = want[i];
-    scale = Math.max(scale, Math.abs(b));
+    if (!Number.isNaN(b)) scale = Math.max(scale, Math.abs(b));
     if (a === b || (Number.isNaN(a) && Number.isNaN(b))) continue;
     const absolute = Math.abs(a - b);
     const error = absolute / Math.max(Math.abs(a), Math.abs(b));
@@ -94,7 +111,7 @@ function maxRelativeError(got, want) {
 }
 
 function compare(series, reference) {
-  const g = golden(series);
+  const g = golden(`fair-${series}`);
   const temperature = g.array("deterministic", "temperature");
   const worst = { temperature: 0, forcing_sum: 0, concentration: 0, ocean_heat_content_change: 0, toa_imbalance: 0 };
   const scaled = { ...worst };
@@ -125,19 +142,23 @@ function compare(series, reference) {
 // 6.91 ppt: it is compared relative to its own range, as the README describes.
 const CANCELS_TO_ZERO = "CH2Cl2";
 function compareSpecies() {
-  const g = golden("2.3");
+  const g = golden("fair-2.3");
+  return speciesErrors(loadScenario, g.array("deterministic", "snapshot_forcing"), g.array("deterministic", "snapshot_concentration"));
+}
+
+function speciesErrors(load, forcing, concentration) {
   const pairs = [
-    ["species_forcing", "speciesForcing", g.array("deterministic", "snapshot_forcing")],
-    ["species_concentration", "concentration", g.array("deterministic", "snapshot_concentration")],
+    ["species_forcing", "speciesForcing", forcing],
+    ["species_concentration", "concentration", concentration],
   ];
-  const { species, scenarios, members, years } = pairs[0][2];
+  const { species, scenarios, members, years } = forcing;
   const n = ensemble.species.length;
   if (species.join() !== ensemble.species.join()) throw new Error("the golden files list other species");
   // laid out as the golden arrays: [scenario][member][year][species]
   const got = pairs.map(([, , want]) => new Float64Array(want.data.length));
   let at = 0;
   for (const name of scenarios) {
-    const s = loadScenario(name);
+    const s = load(name);
     for (const member of members) {
       const out = ensemble.run(s, { members: [member, 1], speciesForcing: true, concentration: true, species: [...species] });
       for (const year of years) {
@@ -163,28 +184,73 @@ function compareSpecies() {
   );
 }
 
+// The RCMIP experiments: three members, every year, each experiment with its own
+// years, and for FaIR 2.3 all species at the snapshot years.
+function compareRcmip(series) {
+  const g = golden(`rcmip-fair-${series}`);
+  const worst = {};
+  const scaled = {};
+  const note = (key, error, scaledError) => {
+    worst[key] = Math.max(worst[key] ?? 0, error);
+    scaled[key] = Math.max(scaled[key] ?? 0, scaledError);
+  };
+  for (const name of g.index.scenarios) {
+    const array = (key) => g.array("deterministic", key, name);
+    const { members, start_year } = array("temperature");
+    const s = loadRcmip(name);
+    members.forEach((member, mi) => {
+      const out = ensemble.run(s, { members: [member, 1], reference: series, concentration: true, species: ["CO2", "CH4", "N2O"] });
+      if (out.startYear !== start_year) throw new Error(`${name} starts in ${out.startYear}, the reference in ${start_year}`);
+      for (const [key, got] of Object.entries({
+        temperature: out.temperature,
+        forcing_sum: out.forcingSum,
+        concentration: out.concentration,
+        ocean_heat_content_change: out.oceanHeatContentChange,
+        toa_imbalance: out.toaImbalance,
+      })) {
+        const want = array(key).data;
+        if (want.length !== members.length * got.length) throw new Error(`${name}: ${key} has another length`);
+        note(key, maxRelativeError(got, want.subarray(mi * got.length, (mi + 1) * got.length)), maxRelativeError.scaled);
+      }
+    });
+    s.free();
+    if (series === "2.3") {
+      const species = speciesErrors(loadRcmip, array("snapshot_forcing"), array("snapshot_concentration"));
+      for (const [key, error] of Object.entries(species)) note(key, error, error);
+    }
+  }
+  return { worst, scaled };
+}
+
 const show = (worst) =>
   Object.entries(worst)
     .map(([k, v]) => `${k} ${v.toExponential(2)}`)
     .join(", ");
 let failed = false;
+// FaIR 2.3 value by value.
 const v23 = { ...compare("2.3", "2.3").worst, ...compareSpecies() };
-console.log(`max relative error against Python fair 2.3.0 (golden subset): ${show(v23)}`);
-// tolerance fair/fair-2.3: 1e-10
-// tolerance fair/every-species: 1e-10
-if (Object.values(v23).some((v) => !(v < TOLERANCE))) {
-  console.log(`  FAIL: exceeds ${TOLERANCE}`);
-  failed = true;
+for (const [title, worst] of [["golden subset", v23], ["RCMIP experiments", compareRcmip("2.3").worst]]) {
+  console.log(`max relative error against Python fair 2.3.0 (${title}): ${show(worst)}`);
+  // tolerance fair/fair-2.3: 1e-10
+  // tolerance fair/every-species: 1e-10
+  // tolerance fair/rcmip-2.3: 1e-10
+  // tolerance fair/rcmip-every-species: 1e-10
+  if (Object.values(worst).some((v) => !(v < TOLERANCE))) {
+    console.log(`  FAIL: exceeds ${TOLERANCE}`);
+    failed = true;
+  }
 }
-const v22 = compare("2.2", "2.2");
-// The zero-crossing series on the scaled measure, the others value by value.
-const v22Measured = { ...v22.worst, ...Object.fromEntries(ZERO_CROSSING.map((k) => [k, v22.scaled[k]])) };
-console.log(`max relative error against Python fair 2.2.5 (golden subset): ${show(v22.worst)}`);
-console.log(`  ${ZERO_CROSSING.join(" and ")} relative to the series range: ${ZERO_CROSSING.map((k) => v22.scaled[k].toExponential(2)).join(", ")}`);
-// tolerance fair/fair-2.2: 5e-5
-if (Object.values(v22Measured).some((v) => !(v < V2_2_FOREIGN_EXP_TOLERANCE))) {
-  console.log(`  FAIL: exceeds ${V2_2_FOREIGN_EXP_TOLERANCE}`);
-  failed = true;
+// FaIR 2.2 with the zero-crossing series on the scaled measure, the others value by value.
+for (const [title, { worst, scaled }] of [["golden subset", compare("2.2", "2.2")], ["RCMIP experiments", compareRcmip("2.2")]]) {
+  const measured = { ...worst, ...Object.fromEntries(ZERO_CROSSING.map((k) => [k, scaled[k]])) };
+  console.log(`max relative error against Python fair 2.2.5 (${title}): ${show(worst)}`);
+  console.log(`  ${ZERO_CROSSING.join(" and ")} relative to the series range: ${ZERO_CROSSING.map((k) => scaled[k].toExponential(2)).join(", ")}`);
+  // tolerance fair/fair-2.2: 5e-5
+  // tolerance fair/rcmip-2.2: 5e-5
+  if (Object.values(measured).some((v) => !(v < V2_2_FOREIGN_EXP_TOLERANCE))) {
+    console.log(`  FAIL: exceeds ${V2_2_FOREIGN_EXP_TOLERANCE}`);
+    failed = true;
+  }
 }
 
 // ---- correctness: a full reference dump, if given ---------------------------
@@ -203,7 +269,7 @@ if (fullDir) {
     airborne_fraction_co2: "airborneFraction",
   };
   for (const name of index.scenarios) {
-    const s = loadScenario(name);
+    const s = index.inputs === "rcmip" ? loadRcmip(name) : loadScenario(name);
     const out = ensemble.run(s, { reference, concentration: true, species: ["CO2", "CH4", "N2O"] });
     // the airborne fraction is wanted for CO2 alone
     out.airborneFraction = ensemble.run(s, { reference, temperature: false, forcingSum: false, toaImbalance: false, oceanHeatContentChange: false, airborneFraction: true, species: ["CO2"] }).airborneFraction;

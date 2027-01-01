@@ -1,0 +1,173 @@
+{
+  "format": 1,
+  "family": "degree-days",
+  "golden": {
+    "validation/degree-days/golden/xclim.json": "ae114c1c2f0d7e8a4c413875fc3bcfe4891461ba864ec1d43e657f8236b464de",
+    "validation/degree-days/made/four-years.json": "739626eee09de47d11a3b4a6db9673564bd99543901b1d0ba32f2e8700d8fa2c",
+    "validation/degree-days/recorded/london-2040.json": "888e698cb6fe2758ccd75ac0364cf250bbc2f85696ae8e4dd3e3de925262739e",
+    "validation/degree-days/recorded/london-two-models.json": "47ece71a8b7c73837bf884abc943648eea7537a27c51d5440f4b65e040f7a8c9",
+    "validation/degree-days/recorded/out-of-range-400.json": "a2f020e4544f4d89031006e052333801da4e5ae32f331d57f97cd4312ce5d185",
+    "validation/degree-days/recorded/rate-limit-429.json": "acb92391e285420a55507ea9b4ea61bb2beb2c6976c4e0938e5c90efaa188a27"
+  },
+  "rebuild": {
+    "commands": [
+      "python3.13 -m venv .venv-degree-days",
+      ".venv-degree-days/bin/pip install -r validation/degree-days/requirements.txt",
+      ".venv-degree-days/bin/python validation/degree-days/make_golden.py"
+    ],
+    "script": "validation/degree-days/make_golden.py"
+  },
+  "models": [
+    {
+      "id": "degree-days",
+      "name": "Degree-days calculator",
+      "code": [
+        "app/src/lib/degree-days",
+        "app/src/lib/live/open-meteo.ts"
+      ],
+      "knowledge": {
+        "none": "It adds up differences from a base temperature, with nothing calibrated. The knowledge graph has no entry for it, nor for the climate models whose temperatures it reads."
+      },
+      "outputs": [
+        {
+          "what": "Yearly heating and cooling degree days at a place, their means over two periods and the spread over the climate models, from temperatures simulated by CMIP6 models for one high emissions path, one run per model",
+          "kind": "illustrative"
+        }
+      ],
+      "comparisons": [
+        {
+          "id": "xclim",
+          "compares": "Heating and cooling degree days of each year for three daily series and five base temperatures, and which years have no value because a day is missing",
+          "reference": {
+            "kind": "software",
+            "name": "xclim, atmos.heating_degree_days and atmos.cooling_degree_days",
+            "version": "1.0.2",
+            "url": "https://github.com/Ouranosinc/xclim",
+            "licence": "Apache-2.0"
+          },
+          "tolerances": [
+            {
+              "value": 1e-08,
+              "measure": "absolute difference, degC days",
+              "why": "Both sides add the same differences, so only rounding in sums of up to 366 doubles separates them. Fixed before the first comparison. Measured: 2.5e-11."
+            },
+            {
+              "value": 0,
+              "measure": "years without a value",
+              "why": "xclim gives none for a year with a missing day, and the calculator must leave out the same years."
+            }
+          ],
+          "golden": [
+            "validation/degree-days/golden/xclim.json",
+            "validation/degree-days/made/four-years.json",
+            "validation/degree-days/recorded/london-2040.json"
+          ],
+          "tests": [
+            {
+              "file": "app/src/lib/degree-days/degree-days.test.ts",
+              "name": "agrees with xclim to 1e-8 °C days: %s"
+            }
+          ]
+        },
+        {
+          "id": "constant-series",
+          "compares": "Years of one temperature: at the base, one degree above and below it, and two above it with days missing in two of three years",
+          "reference": {
+            "kind": "solution",
+            "title": "The number of days times the difference from the base, worked by hand"
+          },
+          "tolerances": [
+            {
+              "value": 0,
+              "measure": "degC days",
+              "why": "The differences are whole degrees, and their sums are exact."
+            }
+          ],
+          "tests": [
+            {
+              "file": "app/src/lib/degree-days/degree-days.test.ts",
+              "name": "a constant %i at the base gives 0 and 0, one degree above it the %i days"
+            },
+            {
+              "file": "app/src/lib/degree-days/degree-days.test.ts",
+              "name": "a year is left out for a missing value and for days that are not there at all"
+            }
+          ]
+        },
+        {
+          "id": "mean-and-spread",
+          "compares": "The mean of a period, and the lowest, middle and highest of three and of four models",
+          "reference": {
+            "kind": "solution",
+            "title": "Small cases worked by hand"
+          },
+          "tolerances": [
+            {
+              "value": 0,
+              "measure": "the unit of the values",
+              "why": "The sums and halves are exact in the tests' examples."
+            }
+          ],
+          "tests": [
+            {
+              "file": "app/src/lib/degree-days/degree-days.test.ts",
+              "name": "a period has a mean only if every year of it has a value"
+            },
+            {
+              "file": "app/src/lib/degree-days/degree-days.test.ts",
+              "name": "the spread counts each model once and leaves out those without a value"
+            }
+          ]
+        },
+        {
+          "id": "recorded-answers",
+          "compares": "What the reader takes from recorded answers of the service: grid cell, height, days and the temperatures of two models, and the kind of problem for two refusals",
+          "reference": {
+            "kind": "publication",
+            "title": "Open-Meteo Climate API, answers recorded byte for byte",
+            "url": "https://climate-api.open-meteo.com/v1/climate",
+            "accessed": "2027-01-01",
+            "table": "The requests are in validation/degree-days/README.md. The numbers are the latitude, longitude, elevation and daily.temperature_2m_mean of london-two-models.json"
+          },
+          "tolerances": [
+            {
+              "value": 0,
+              "measure": "degrees, m, degC, and the kind of problem",
+              "why": "The reader copies what the service sent."
+            }
+          ],
+          "golden": [
+            "validation/degree-days/recorded/london-two-models.json",
+            "validation/degree-days/recorded/out-of-range-400.json",
+            "validation/degree-days/recorded/rate-limit-429.json"
+          ],
+          "values": [
+            51.5,
+            -0.099990845,
+            12,
+            8.6,
+            8.5,
+            7.8,
+            3.8,
+            8.8,
+            11.4
+          ],
+          "tests": [
+            {
+              "file": "app/src/lib/live/open-meteo.test.ts",
+              "name": "several models: values, grid cell and days"
+            },
+            {
+              "file": "app/src/lib/live/open-meteo.test.ts",
+              "name": "an HTTP 429 says what the service said and when to come back; it is not retried or remembered"
+            },
+            {
+              "file": "app/src/lib/live/open-meteo.test.ts",
+              "name": "other failures: a refusal with its reason, no answer, a timeout, and an error page"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
