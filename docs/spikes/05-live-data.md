@@ -26,17 +26,21 @@ and both sources it called blocked were blocked.
 | terrain | Terrarium elevation tile | readable | 200 |  |
 | basemap | Planet PMTiles (Source Cooperative) | readable, range + cache headers | 206 |  |
 | indicators | NOAAGlobalTemp listing | readable | 200 |  |
-| indicators | Berkeley Earth summary | readable, range | 206 |  |
+| indicators | Berkeley Earth summary | readable, range | 206 | Not usable: CC BY-NC 4.0, non-commercial. Since removed from the probe |
 | indicators | NASA GISTEMP table | blocked | – | Refused by the browser: no cross-origin headers |
 | indicators | Our World in Data CO2 (GitHub raw) | readable, range | 206 |  |
 | indicators | Climate indicators repo (GitHub raw) | readable, range | 206 |  |
 | emissions | Climate TRACE API | readable | 200 |  |
-| local series | Open-Meteo climate API | not determined | 429 | Rate limited from this shared address; not a cross-origin refusal |
+| local series | Open-Meteo climate API | not determined | 429 | Rate limited from this shared address; not a cross-origin refusal. The free API is for non-commercial use only |
 | catalogue | Earth Search STAC | readable | 200 |  |
 
 "Range" means the server answered a byte-range request with a partial
 response. "Cache headers" means the page could also read `Content-Range` and
 `ETag`, which spatially-relate's range cache needs.
+
+"Readable" says what the browser allows, not what the licence allows. Licences
+are in [research/05](../research/05-data-and-browser-stack.md); two sources
+here fail on that ground, as noted in the table.
 
 ## What this settles
 
