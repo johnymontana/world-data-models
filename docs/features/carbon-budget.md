@@ -56,11 +56,18 @@ depends on the energy data: for Norway 1990–2022 the effect of CO₂ per energ
 −4.4 Mt with the EIA's energy and +2.8 Mt with the other table's. These figures were
 computed from the files the pack is built from.
 
+## Where the numbers come from
+
+Each panel "Where does this come from?" names its sources. Budgets, emissions, the sketch
+and the Kaya factors are arithmetic on two packs, so theirs shows files, sources, licences
+and checksums. The FaIR cross-check is a model run: it is recorded 1.5 s after the last
+change, with its percentiles of peak warming, and is listed on `/runs`.
+
 ## Left out
 
 Budgets for other limits, sharing the budget among countries, net-negative CO₂,
 sector or fuel detail, and regions other than the EU-27: the sources give no GDP
-for them. Runs are not written to the run registry.
+for them.
 
 ## Checks
 

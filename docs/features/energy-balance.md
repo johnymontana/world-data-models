@@ -74,13 +74,18 @@ FaIR's warming for 2081–2100 is the median of the members' means
 results of the earlier forcing stay and are marked as such; if it fails they
 are taken away.
 
+## Recorded runs
+
+A climate and a two-layer run are recorded 1.5 s after the last change, a sweep when it is
+done. The record of a climate says where it started: one of the named climates, or, for
+"carry on", the temperature of each band. So it can be run again to the same bits. A
+two-layer run forced by FaIR records the inputs of that FaIR run, not its series.
+
 ## Left out
 
 Latitude model: responding clouds, seasons, ocean currents, winds, land and
 sea, ice thickness. Its tipping points are its own, not the Earth's. Two-layer
 model: everything but two global temperatures; feedbacks are constant.
-
-Runs on these pages are not written to the run registry yet.
 
 ## Measured
 

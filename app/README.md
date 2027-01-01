@@ -61,6 +61,7 @@ src/lib/packs/       fetching pack files with their checksums verified
 src/lib/models/      climate models: module lookup, ensemble percentiles
   fair/              the FaIR service: typed page API, worker, engine
 src/lib/session/     the current scenario and its run; the registry of runs
+src/lib/lineage/     where a number comes from: recorder, trace and the panel beside each result
 src/lib/charts/      PlumeChart and SeriesChart, over Observable Plot
 src/lib/shell/       page metadata for the navigation
 src/lib/styles/      the one global stylesheet, with the design tokens
