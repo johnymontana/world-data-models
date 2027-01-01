@@ -27,6 +27,36 @@
       "baseline": { "version": "2.3.0", "date": "2026-12-30", "url": "https://pypi.org/project/fair/2.3.0/" }
     },
     {
+      "id": "relate-wasm",
+      "class": "used",
+      "title": "Relate browser engine (npm)",
+      "licence": "Apache-2.0",
+      "usedBy": ["`app/src/lib/runtime/` opens the bundled stores and the user's workspace with this engine."],
+      "nextStep": "Follow `docs/architecture/relate-upgrade.md`. Check that the matching relate-db wheel is available before changing the pin.",
+      "check": { "type": "npm", "package": "@relate/relate-wasm" },
+      "baseline": { "version": "1.7.0", "date": "2026-12-15", "url": "https://www.npmjs.com/package/@relate/relate-wasm/v/1.7.0" }
+    },
+    {
+      "id": "relate-db",
+      "class": "used",
+      "title": "Relate bundle builder (PyPI relate-db)",
+      "licence": "Apache-2.0",
+      "usedBy": ["`pipeline/knowledge/build.mjs` uses the wheel to build the knowledge bundle for the browser."],
+      "nextStep": "Follow `docs/architecture/relate-upgrade.md`. Rebuild all four bundles with the same version as the browser engine.",
+      "check": { "type": "pypi-feed", "project": "relate-db" },
+      "baseline": { "version": "1.7.0", "date": "2026-12-15", "url": "https://pypi.org/project/relate-db/1.7.0/" }
+    },
+    {
+      "id": "spatially-relate",
+      "class": "used",
+      "title": "spatially-relate (npm)",
+      "licence": "Apache-2.0",
+      "usedBy": ["`pipeline/check_atlas_bundle.mjs` and `pipeline/check_coast_bundle.mjs` use spatially-relate with the browser engine."],
+      "nextStep": "Check compatibility with the pinned Relate engine and rerun the atlas and coast bundle checks before adopting the release.",
+      "check": { "type": "npm", "package": "@johnymontana/spatially-relate" },
+      "baseline": { "version": "0.6.0", "date": "2026-12-30", "url": "https://www.npmjs.com/package/@johnymontana/spatially-relate/v/0.6.0" }
+    },
+    {
       "id": "fair-calibrate-paper",
       "class": "used",
       "title": "FaIR calibration paper (corrections, retraction)",
