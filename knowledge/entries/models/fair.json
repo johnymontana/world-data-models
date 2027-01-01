@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "type": "Model",
+  "id": "fair",
+  "name": "FaIR v2.2",
+  "family": "reduced-complexity-models",
+  "aliases": [
+    "FaIR",
+    "Finite-amplitude Impulse Response"
+  ],
+  "summary": "Emissions to concentrations to effective radiative forcing to global mean surface temperature.",
+  "structure": "Four-pool gas cycle with state-dependent lifetime scaling; three-layer stochastic energy balance; annual step.",
+  "licence": "Apache-2.0",
+  "url": "https://github.com/OMS-NetZero/FAIR",
+  "takes": [
+    "emissions"
+  ],
+  "computes": [
+    "concentrations",
+    "erf",
+    "gmst"
+  ],
+  "described_in": [
+    "fair-gmd-2021",
+    "fair-gmd-2024",
+    "fair-software-2-2-5"
+  ]
+}

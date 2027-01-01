@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "fair-software-2-2-5",
+  "kind": "software",
+  "title": "FaIR: Finite-amplitude Impulse Response simple climate model",
+  "authors": [
+    "Chris Smith",
+    "Nicholas Leach",
+    "Stuart Jenkins",
+    "Richard Millar",
+    "Zeb Nicholls",
+    "Myles Allen"
+  ],
+  "year": 2026,
+  "url": "https://github.com/OMS-NetZero/FAIR",
+  "version": "2.2.5",
+  "peer_reviewed": "unknown",
+  "licence": "Apache-2.0",
+  "licence_url": "https://www.apache.org/licenses/LICENSE-2.0",
+  "open_access": "open",
+  "as_of": "2027-01-01"
+}

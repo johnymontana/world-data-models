@@ -25,6 +25,8 @@ const resultsFile = join(appDir, '..', 'docs', 'spikes', '02-multi-store.results
 const LOAD = { nodes: 50_000, rels: 100_000, batch: 10_000 };
 const DURABLE_LOAD = { nodes: 10_000, rels: 20_000, batch: 5_000 };
 const MIB = 1024 * 1024;
+/** What a pack says it holds, as built: the counts change whenever an entry is added. */
+const packManifest = (name) => JSON.parse(readFileSync(join(appDir, 'build', 'packs', name, 'manifest.json'), 'utf8'));
 
 const results = { when: new Date().toISOString(), environment: {}, checks: [], timings: {}, memory: {}, load: {}, sizes: {}, notes: [] };
 const round = (n, digits = 1) => Number(n.toFixed(digits));
@@ -252,7 +254,7 @@ try {
 		const knowledge = await store(page, 'knowledge');
 		const atlas = await store(page, 'atlas');
 		expect(knowledge.status === 'ready' && atlas.status === 'ready', `${knowledge.status}, ${atlas.status}`);
-		expect(knowledge.nodes === 25 && atlas.nodes === 72, `${knowledge.nodes}, ${atlas.nodes}`);
+		expect(knowledge.nodes === packManifest('knowledge').nodes && atlas.nodes === 72, `${knowledge.nodes}, ${atlas.nodes}`);
 		expect(knowledge.epoch === 2, `epoch ${knowledge.epoch}`);
 		const failure = (await worker(page, 'reference')).lastFailure;
 		expect(/unreachable/i.test(failure), failure);
@@ -512,11 +514,12 @@ try {
 			const { page: p, bootMs: ms } = await open(fresh, '?knowledge=bundle');
 			const k = await store(p, 'knowledge');
 			expect(k.status === 'ready' && k.source.type === 'bundle' && k.seed === null, `${k.status} ${JSON.stringify(k.source)}`);
-			expect(k.nodes === 25 && k.relationships === 23, `${k.nodes} nodes, ${k.relationships} relationships`);
+			const built = packManifest('knowledge');
+			expect(k.nodes === built.nodes && k.relationships === built.relationships, `${k.nodes} nodes, ${k.relationships} relationships`);
 			const rows = (await rt(p, 'query', 'knowledge', 'MATCH (s:Scenario)-[:IN_SET]->(:ScenarioSet {key: "cmip7-scenariomip"}) RETURN s.code AS code ORDER BY code')).rows;
 			expect(rows.map((r) => r.code).join(',') === 'H,HL,L,LN,M,ML,VL', JSON.stringify(rows));
 			const constraints = await scalar(p, 'knowledge', 'SHOW CONSTRAINTS YIELD name RETURN count(*) AS n');
-			expect(constraints === 5, `${constraints} constraints came with the bundle`);
+			expect(constraints === built.parts.filter((part) => part.kind === 'node').length, `${constraints} constraints came with the bundle`);
 			// The plan's exit test for this spike: a region query against a bundle.
 			const atlasBundle = await rt(p, 'addStore', {
 				name: 'atlas-bundle',

@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "type": "Scenario",
+  "id": "ssp585",
+  "code": "SSP5-8.5",
+  "name": "SSP5-8.5",
+  "framing": "A stress test, not business as usual: the CMIP7 scenario design calls such high emissions implausible.",
+  "in_set": "ssp-rcp",
+  "described_in": [
+    "cmip7-scenariomip-design"
+  ]
+}

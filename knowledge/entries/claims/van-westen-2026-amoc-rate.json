@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "van-westen-2026-amoc-rate",
+  "statement": "In one climate model, fast CO2 increase makes the Atlantic overturning collapse at about 2 °C of global warming, while with very slow increase it stays stable up to 5.5 °C.",
+  "basis": "single-study",
+  "quantity": {
+    "value": 2,
+    "unit": "°C",
+    "conditions": "global warming at collapse under the faster CO2 ramps, one model"
+  },
+  "status": "current",
+  "as_of": "2026-02",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "van-westen-2026-amoc-preprint",
+      "locator": {
+        "section": "Abstract"
+      },
+      "evidence_basis": "abstract",
+      "quote": "under faster CO2 ramps, the AMOC collapses at substantially lower warming levels (+2C)"
+    }
+  ],
+  "about": [
+    "amoc"
+  ]
+}
