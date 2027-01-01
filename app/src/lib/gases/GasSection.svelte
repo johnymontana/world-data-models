@@ -25,7 +25,7 @@ it is mounted, so mount it only once it is asked for.
 	import { download } from '../observations/download';
 	import { describeLicence } from '../packs/licence';
 	import LicenceLabel from '../packs/LicenceLabel.svelte';
-	import { GASES, otherShare, placeOf, sumOf, type Gas } from './gases';
+	import { GASES, gasFormat, otherShare, placeOf, sumOf, type Gas } from './gases';
 
 	interface Props {
 		code: string;
@@ -57,11 +57,12 @@ it is mounted, so mount it only once it is asked for.
 	const present = $derived(last ? GASES.filter((g) => Number.isFinite(last.co2e[g])) : []);
 	const series = $derived(present.map((g) => ({ label: LABELS[g], values: shown.map((r) => r.co2e[g]), colour: seriesColour(GASES.indexOf(g) + 1) })));
 	/** As many decimals as give `size` the source's three significant digits. */
-	const digitsFor = (size: number) => fixed(size > 0 ? Math.min(8, Math.max(0, 2 - Math.floor(Math.log10(size)))) : 0);
-	const mt = $derived(digitsFor(last?.total ?? 0));
+	const digitsFor = (size: number) => (size > 0 ? Math.min(8, Math.max(0, 2 - Math.floor(Math.log10(size)))) : 0);
+	const mt = $derived(gasFormat(digitsFor(last?.total ?? 0)));
 	const mass = (v: number) => (v >= 100 ? Math.round(v).toLocaleString('en-GB') : String(v));
 	const range = ([low, high]: [number, number]) => (low === high ? `±${low} %` : `±${low}–${high} %`);
-	const percent = (share: number) => fixed(0)(100 * share);
+	const percent = gasFormat(0);
+	const gasPercent = gasFormat(1);
 	const places = $derived(data && data.latest.has(code) ? { total: placeOf(code, data.latest, (r) => r.total)!, share: placeOf(code, data.latest, otherShare)!, of: data.latest.size } : null);
 
 	/** The latest year that both sources have. */
@@ -70,7 +71,7 @@ it is mounted, so mount it only once it is asked for.
 		const own = other && rows.find((r) => r.year === other.year)!.co2e.co2;
 		return other && own !== undefined ? { year: other.year, here: own, budget: other.co2, difference: own - other.co2 } : null;
 	});
-	const co2 = $derived(digitsFor(both?.budget ?? 0));
+	const co2 = $derived(fixed(digitsFor(both?.budget ?? 0)));
 	const signed = (text: string) => (/^−/.test(text) || /^[0.]+$/.test(text) ? text : `+${text}`);
 	const description = $derived(
 		last ? `Stacked areas, ${start} to ${last.year}. In ${last.year}: ${present.map((g) => `${LABELS[g]} ${mt(last.co2e[g])}`).join(', ')}, in million tonnes of CO₂ equivalent. Every value is in the data table.` : ''
@@ -85,7 +86,7 @@ it is mounted, so mount it only once it is asked for.
 	<p data-testid="gases-none">PRIMAP-hist, the source of this section, has no figures for {named}.</p>
 {:else}
 	<p class="headline" aria-live="polite">
-		In {last.year}, <strong><span data-testid="other-share">{percent(otherShare(last))}</span> %</strong> of the emissions of {named} were not CO₂. All gases
+		In {last.year}, <strong><span data-testid="other-share">{percent(100 * otherShare(last))}</span> %</strong> of the emissions of {named} were not CO₂. All gases
 		together came to <strong><span data-testid="gas-total">{mt(last.total)}</span> Mt</strong> of CO₂ equivalent, without land use.
 	</p>
 	{#if places}
@@ -125,7 +126,7 @@ it is mounted, so mount it only once it is asked for.
 						<th scope="row">{LABELS[g]}</th>
 						<td class="num">{g === 'fgases' ? '–' : mass(last.mass[g])}</td>
 						<td class="num">{mt(last.co2e[g])}</td>
-						<td class="num">{present.includes(g) ? `${fixed(1)((100 * last.co2e[g]) / sumOf(last))} %` : '–'}</td>
+						<td class="num">{present.includes(g) ? `${gasPercent((100 * last.co2e[g]) / sumOf(last))} %` : '–'}</td>
 						<td class="num">{range(data.context.uncertainty.dataset[g])}</td>
 					</tr>
 				{/each}
@@ -185,10 +186,11 @@ it is mounted, so mount it only once it is asked for.
 			fertiliser and waste. The data files carry no ranges. The paper that describes the dataset gives indicative ones for world totals, put together from published
 			values: {range(data.context.uncertainty.dataset.ch4)} for methane and {range(data.context.uncertainty.dataset.n2o)} for nitrous oxide, against
 			{range(data.context.uncertainty.dataset.co2)} for CO₂ (<a href="https://doi.org/10.5194/essd-8-571-2016">Gütschow et al. 2016</a>, Table 10, for the first version). These are in the
-			table above. A later review of other inventories has ±{data.context.uncertainty.world.ch4} % for methane, ±{data.context.uncertainty.world.n2o} % for nitrous oxide and
-			±{data.context.uncertainty.world.co2} % for fossil CO₂ (90 % confidence). For single countries, its estimates for EDGAR, one of the inventories that
-			fill the gaps here, are ±{data.context.uncertainty.national.ch4.oecd} % for methane in 24 OECD countries and up to ±{data.context.uncertainty.national.ch4.other} %
-			elsewhere, and ±{data.context.uncertainty.national.n2o.oecd} % and ±{data.context.uncertainty.national.n2o.other} % for nitrous oxide
+			table above. A later review of other inventories puts worldwide uncertainty at ±{data.context.uncertainty.world.ch4} % for methane, ±{data.context.uncertainty.world.n2o} % for nitrous oxide and
+			±{data.context.uncertainty.world.co2} % for fossil CO₂ (90 % confidence). For single countries, the review looks at EDGAR, one of the inventories that
+			fill the gaps here. It gives ±{data.context.uncertainty.national.ch4.oecd} % for methane in 24 OECD countries and up to ±{data.context.uncertainty.national.ch4.other} %
+			elsewhere. The review gives no confidence level for methane in individual countries. For nitrous oxide, the 95 % confidence intervals are
+			±{data.context.uncertainty.national.n2o.oecd} % in those OECD countries and up to ±{data.context.uncertainty.national.n2o.other} % elsewhere
 			(<a href="https://doi.org/10.5194/essd-13-5213-2021">Minx et al. 2021</a>). So small gaps between countries’ places mean little.
 		</li>
 	</ul>

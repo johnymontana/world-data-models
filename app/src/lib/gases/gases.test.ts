@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { describeLicence } from '../packs/licence';
-import { GasTable, otherShare, placeOf, sumOf, type Context, type GasYear } from './gases';
+import { GasTable, gasFormat, otherShare, placeOf, sumOf, type Context, type GasYear } from './gases';
 
 const pack = (path: string) => readFileSync(new URL(`../../../../packs/emissions-by-gas/${path}`, import.meta.url), 'utf8');
 const text = pack('emissions.csv');
@@ -85,6 +85,17 @@ test('the uncertainty is the range that the dataset’s own paper gives for nati
 	expect(context.uncertainty.dataset).toMatchObject({ source: 'guetschow-2016', co2: [8.4, 14], ch4: [45, 55], n2o: [35, 65], fgases: [20, 20], total: [20, 30] });
 	const { sources } = manifest.files.find((f: { path: string }) => f.path === 'context.json');
 	expect(sources['guetschow-2016']).toMatchObject({ doi: '10.5194/essd-8-571-2016', licence: { spdx: 'CC-BY-3.0' } });
+});
+
+test('gas amounts distinguish zero, missing and positive values below the rounding threshold', () => {
+	const tenths = gasFormat(1);
+	expect(tenths(0)).toBe('0');
+	expect(tenths(NaN)).toBe('–');
+	expect(tenths(0.0329)).toBe('<0.05');
+	expect(tenths(0.05)).toBe('0.1');
+	expect(tenths(1.27)).toBe('1.3');
+	expect(gasFormat(0)(0.382)).toBe('<0.5');
+	expect(gasFormat(6)(0.0000005)).toBe('0.000001');
 });
 
 test('shares and places', () => {

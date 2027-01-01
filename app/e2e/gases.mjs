@@ -30,6 +30,11 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 	const summary = page.getByText(/^Show emissions by gas for/);
 	/** As printed: the page's own number of decimals, so that a value is compared to its last digit. */
 	const same = (text, want, what) => {
+		if (/^<0\.0*5$/.test(text)) {
+			expect(want > 0 && want < Number(text.slice(1)), `${what}: page ${text}, expected ${want}`);
+			return;
+		}
+		expect(!(want > 0 && number(text) === 0), `${what}: printed zero for ${want}`);
 		const decimals = (text.split('.')[1] ?? '').replace(/\D/g, '').length;
 		expect(Math.abs(number(text) - want) <= 0.5001 * 10 ** -decimals, `${what}: page ${text}, expected ${want}`);
 	};
@@ -52,9 +57,9 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		expect(requested.length === 3, 'fetched again when reopened');
 	});
 
-	await check('gases-numbers', 'total, share, places and every gas equal the pack for three countries, one with little CO2', async () => {
+	await check('gases-numbers', 'total, share, places and every gas equal the pack, including the smallest fluorinated amounts', async () => {
 		const shares = [];
-		for (const code of ['USA', 'IND', 'NZL', 'ETH']) {
+		for (const code of ['USA', 'IND', 'NZL', 'ETH', 'DZA', 'TKM', 'VNM', 'BWA', 'MRT', 'GIN', 'MAR']) {
 			await page.getByTestId('country').selectOption(code);
 			const own = latest.find((r) => r.code === code);
 			same(await page.getByTestId('other-share').textContent(), 100 * share(own), `${code} share`);
@@ -110,6 +115,20 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		expect((await chart.locator('tbody tr').count()) === 176, `${await chart.locator('tbody tr').count()} years`);
 	});
 
+	await check('gases-small-co2', 'the US chart distinguishes zero in 1750 from a small positive amount in 1800', async () => {
+		await page.getByTestId('country').selectOption('USA');
+		await page.getByTestId('gas-start').selectOption('1750');
+		const chart = page.getByTestId('gases').locator('figure');
+		for (const year of ['1750', '1800']) {
+			const row = chart.getByRole('row').filter({ has: page.getByRole('rowheader', { name: year, exact: true }) });
+			const cell = await row.getByRole('cell').first().innerText();
+			const want = parts(all.find((r) => r.code === 'USA' && r.year === year)).co2;
+			expect(year === '1750' ? want === 0 && cell === '0' : want > 0 && cell === '<0.5', `${year}: ${cell} for ${want}`);
+			same(cell, want, `US CO₂ in ${year}`);
+		}
+		await page.getByTestId('country').selectOption('NZL');
+	});
+
 	await check('gases-licence', 'the section and the CSV, fetched with the keyboard, say non-commercial and share-alike', async () => {
 		const label = 'CC BY-NC-SA 4.0 · non-commercial use only, share-alike';
 		expect((await page.getByTestId('gases').getByText(label).count()) === 2, 'the label is not beside the numbers and beside the download');
@@ -129,6 +148,9 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 			expect(typeof wanted === 'string' ? text.includes(wanted) : wanted.test(text), `missing: ${wanted}`);
 		const { sources } = JSON.parse(read('emissions-by-gas/manifest.json')).files.find((f) => f.path === 'context.json');
 		const uncertain = page.getByTestId('gases').getByRole('listitem').filter({ hasText: 'much less certain than CO₂' });
+		expect(text.includes('The review gives no confidence level for methane in individual countries.'), 'missing national methane confidence caveat');
+		const { oecd, other } = context.uncertainty.national.n2o;
+		expect(text.includes(`For nitrous oxide, the 95 % confidence intervals are ±${oecd} % in those OECD countries and up to ±${other} % elsewhere`), 'missing national nitrous oxide intervals');
 		for (const part of ['dataset', 'world', 'national']) {
 			const { doi } = sources[context.uncertainty[part].source];
 			expect((await uncertain.locator(`a[href="https://doi.org/${doi}"]`).count()) === 1, `the uncertainty (${part}) has no source`);

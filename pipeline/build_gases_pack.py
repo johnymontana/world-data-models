@@ -6,9 +6,8 @@ fluorinated gases, 1750-2025, from PRIMAP-hist 2.8, for the gas section of /kaya
     python3 -I pipeline/build_gases_pack.py --cache DIR --check   # rebuild, compare bytes, write nothing
 
 Needs Python 3.10 or newer and `pdftotext` (poppler-utils), no packages.
-Downloads go to --cache and are reused from there, about 90 MB. Zenodo often
-answers 429 (too many requests): the script waits and tries again. Every source
-is pinned by SHA-256.
+Downloads go to --cache and are reused from there, about 90 MB. Every source
+is pinned by SHA-256. A refusal or rate limit stops the build.
 
   emissions.csv   one row per country and year
   context.json    the global warming potentials and the uncertainty of each gas
@@ -26,8 +25,6 @@ import json
 import re
 import subprocess
 import sys
-import time
-import urllib.error
 import urllib.request
 from decimal import Decimal
 from pathlib import Path
@@ -105,18 +102,11 @@ def need(condition: bool, message: str) -> None:
 def fetch(cache: Path, name: str) -> Path:
     url, pin = SOURCES[name]
     path = cache / name
-    for wait in (30, 60, 120, 300, 0):
-        if path.exists():
-            break
+    if not path.exists():
         print(f"fetching {url}")
-        try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "curl/8"}), timeout=300) as response:
-                path.write_bytes(response.read())
-        except urllib.error.HTTPError as err:
-            if err.code != 429 or not wait:
-                raise
-            print(f"  429, waiting {wait} s")
-            time.sleep(wait)
+        request = urllib.request.Request(url, headers={"User-Agent": "world-data-models"})
+        with urllib.request.urlopen(request, timeout=300) as response:
+            path.write_bytes(response.read())
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     need(digest == pin, f"{name}: the source has changed (sha256 {digest}, pinned {pin})")
     return path
