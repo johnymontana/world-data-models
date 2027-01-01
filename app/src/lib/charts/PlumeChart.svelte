@@ -31,7 +31,7 @@ optionally series and assessed ranges to compare with.
 		/** Years, or any increasing numbers. Every array below is aligned with it. */
 		x: ArrayLike<number>;
 		median: ArrayLike<number>;
-		/** At most two, the wider first. */
+		/** At most two, the wider first. A third is an error. */
 		bands?: Band[];
 		/** Each with its own x. They are in the table, the description and the readout too. */
 		series?: ReferenceSeries[];
@@ -71,14 +71,14 @@ optionally series and assessed ranges to compare with.
 	/** What the eye sees: the inner band is drawn over the outer one. */
 	const SEEN = [OPACITY[0]!, 1 - (1 - OPACITY[0]!) * (1 - OPACITY[1]!)];
 
-	const rows = $derived(plumeRows(x, median, bands.slice(0, 2), domain));
+	const rows = $derived(plumeRows(x, median, bands, domain));
 	const references = $derived(referencePoints(series, domain));
-	const text = $derived(description ?? describePlume(rows, bands.slice(0, 2), references, unit, format));
+	const text = $derived(description ?? describePlume(rows, bands, references, unit, format));
 	const rangeLabel = (r: ReferenceRange) =>
 		`${r.label}, ${r.from}–${r.to}: ${r.mid === undefined ? '' : `${format(r.mid)} `}(${format(r.low)} to ${format(r.high)})`;
 	const legend = $derived<LegendItem[]>([
 		{ label: medianLabel, colour, mark: 'line' },
-		...bands.slice(0, 2).map((b, i): LegendItem => ({ label: b.label, colour, mark: 'area', opacity: SEEN[i] })),
+		...bands.map((b, i): LegendItem => ({ label: b.label, colour, mark: 'area', opacity: SEEN[i] })),
 		...series.map((s): LegendItem => ({ label: s.label, colour: s.colour ?? REFERENCE, mark: s.colour ? 'line' : 'dashed' })),
 		...ranges.map((r): LegendItem => ({ label: rangeLabel(r), colour: REFERENCE, mark: 'outline' }))
 	]);
@@ -95,7 +95,7 @@ optionally series and assessed ranges to compare with.
 	const tips = $derived(plumeReadouts(rows, references).map(tip).filter((t) => t.y !== undefined));
 </script>
 
-<ChartFrame {title} {legend} description={text} table={() => plumeTable(rows, bands.slice(0, 2), references, xLabel, medianLabel, format)}>
+<ChartFrame {title} {legend} description={text} table={() => plumeTable(rows, bands, references, xLabel, medianLabel, format)}>
 	<PlotArea
 		label="{title}. {text}"
 		{height}
@@ -105,7 +105,7 @@ optionally series and assessed ranges to compare with.
 			marks: [
 				Plot.gridY({ stroke: 'var(--chart-grid)', strokeOpacity: 1 }),
 				...(zero ? [Plot.ruleY([0], { stroke: 'var(--border-control)' })] : []),
-				...bands.slice(0, 2).map((_, i) => Plot.areaY(rows, { x: 'x', y1: (r) => r.bands[i].low, y2: (r) => r.bands[i].high, fill: colour, fillOpacity: OPACITY[i] })),
+				...bands.map((_, i) => Plot.areaY(rows, { x: 'x', y1: (r) => r.bands[i].low, y2: (r) => r.bands[i].high, fill: colour, fillOpacity: OPACITY[i] })),
 				...ranges.flatMap((r) => [
 					Plot.rect([r], { x1: 'from', x2: 'to', y1: 'low', y2: 'high', fill: 'none', stroke: REFERENCE, strokeWidth: 2 }),
 					...(r.mid === undefined ? [] : [Plot.ruleY([r], { x1: 'from', x2: 'to', y: 'mid', stroke: REFERENCE, strokeWidth: 2 })])

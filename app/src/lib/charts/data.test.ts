@@ -48,6 +48,13 @@ test('misaligned arrays are refused', () => {
 	expect(() => seriesRows(x, [{ label: 'a', values: [1] }])).toThrow('a has 1 values for 3');
 });
 
+test('two bands are kept and a third is refused, by name', () => {
+	const named = (label: string) => ({ ...band, label });
+	const two = [named('5–95%'), named('17–83%')];
+	expect(plumeTable(plumeRows(x, [1, 2, 3], two), two, [], 'Year', 'Median', fixed(1)).columns).toEqual(['Year', 'Median', '5–95%', '17–83%']);
+	expect(() => plumeRows(x, [1, 2, 3], [...two, named('33–67%')])).toThrow('at most 2 bands, not 3: 5–95%, 17–83%, 33–67%');
+});
+
 test('series rows and their table', () => {
 	const series = [{ label: 'CO2', values: [1, 2] }, { label: 'Aerosols', values: [-1, NaN] }];
 	const rows = seriesRows(['a', 'b'], series);
