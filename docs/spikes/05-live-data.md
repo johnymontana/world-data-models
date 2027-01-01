@@ -58,8 +58,11 @@ machine's shared address. It was made before the page existed, from an empty pag
 the same address and parameters. Result: **HTTP 429** after 0.6 s, "Daily API request limit
 exceeded. Please try again tomorrow.", with `Retry-After: 51122` (14 hours). The page's
 script could read the status, the body and that header, so the app can say when to come back.
-It was not repeated within those hours. A real answer of that length has therefore not been seen
-yet. Shorter ones, fetched with curl shortly before, are in
+That browser request was not repeated.
+
+On 2027-01-01 at 21:00 UTC a separate request with curl for Charleston (32.79, −79.99)
+returned HTTP 200 in 3.22 s. It contained 20,089 days for each of four models, 653,792 bytes
+in all. The full response and the earlier short ones are in
 [`validation/degree-days/recorded`](../../validation/degree-days/README.md).
 
 ## What this settles
