@@ -9,6 +9,29 @@ a working recovery path) is met. 17 of 17 checks pass.
 
 Reproduce with `cd app && npm install && npm run spike:multi-store`.
 
+## Changed since these measurements
+
+An audit of this runtime found defects, fixed on 2027-01-01. All 17 checks were
+run again after the fixes and pass. The numbers below were not replaced; they
+are from before. What now behaves differently:
+
+- `transfer` and `fork` carry rows as the engine's own JSON text. Whole-number
+  floats stay FLOAT and 64-bit integers stay exact; before, both were changed
+  without an error. NaN, infinities, temporals, points and vectors have no JSON
+  form, so a read that returns one is refused with the property's name.
+- Both hold the source store as well as the target until they finish, so a copy
+  is one state of the source, and writes to the source wait for it.
+- A pack is loaded in one transaction, with its row counts, totals and identity
+  hash checked. Its files are downloaded beside the worker's queue, and a file
+  that takes more than 120 s fails its own store only.
+- A restart on request does not count towards the limit of three crashes a
+  minute, and a worker that was given up on can be restarted.
+- The `ui` check used to read its 64-bit integer through the runtime, not
+  through the console, which rounded it. It now reads the cell on the page.
+
+The tests are `app/src/lib/runtime/constellation.test.ts` and
+`app/e2e/stores.mjs`.
+
 ## What was tested
 
 The harness builds the app, serves the static build with `vite preview`, and
@@ -168,7 +191,7 @@ stated, in Node; they are not re-checked by `multi-store.mjs`):
 | Several OPFS stores in one worker: unverified | **Works.** Two stores open at once in one worker, each written and read, and both reopen after the worker is replaced. |
 | Ontology preview reachable in WASM; `set` unverified | **Confirmed, and `set` works.** A fresh store returns `null`; `db.ontology.set($doc)` with spatially-relate's 116 kB document succeeds; `get` returns it. |
 | A trap kills the module; replace the worker | **Recovery by replacement works**, but no genuine engine trap could be provoked, see below. |
-| One opener per OPFS store | Consistent. The runtime never lets a second open happen, so the engine's `storage locked` error was not seen. |
+| One opener per OPFS store | Consistent. The runtime never lets a second open happen, so the engine's `storage locked` error was not seen. (A handover during opening did allow one until 2027-01-01.) |
 | Bookmarks `relate:<n>`, monotonic per store | **Confirmed, and they continue across an OPFS reopen**†: `relate:1`, `relate:2`, reopen, `relate:3`. A transaction that wrote nothing returns no bookmark (Node†). Every auto-committed statement advances the counter, constraint creation included. |
 | `execute(…, {readOnly: true})` refuses writes | Confirmed: `AccessMode: Writing in read access mode not allowed`, in the envelope. |
 | `setStatementTimeout` needs no cross-origin isolation | Confirmed: `query timed out after 500ms`, store usable afterwards. |
@@ -291,8 +314,8 @@ relationships per study area sits near 560 MiB by this estimate and can stay.
 - Storage quota, eviction and `navigator.storage.persist()`.
 - Taking a store from a tab that is hung and cannot answer the handover request.
 - A store near the 4 GiB limit, and a genuine engine trap.
-- Points and temporal values through `transfer` and `fork`. They cross as JSON
-  and would arrive as maps and strings. The seed packs hold neither.
+- Carrying points, temporals, vectors and non-finite numbers through `transfer`
+  and `fork`. They are refused; a write has to rebuild them from text or parts.
 - A store at the size of a real study area. The largest here was 150,000
   elements.
 - The numbers come from one shared 4-core virtual machine and headless
