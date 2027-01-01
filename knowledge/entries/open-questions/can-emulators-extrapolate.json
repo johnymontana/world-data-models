@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "type": "OpenQuestion",
+  "id": "can-emulators-extrapolate",
+  "question": "Can machine-learning emulators be trusted outside the climate they were trained on?",
+  "summary": "On a standard benchmark a linear method beat a large deep-learning model on most variables, and how many simulations the test averages over changes the ranking for rainfall. Whether learned emulators hold up for scenarios unlike their training data is open.",
+  "about": [
+    "climate-emulator",
+    "earth-system-model",
+    "internal-variability",
+    "linear-pattern-scaling",
+    "mesmer",
+    "pattern-scaling"
+  ],
+  "described_in": [
+    "lutjens-2024-emulators-preprint",
+    "lutjens-2025-emulators"
+  ]
+}

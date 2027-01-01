@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "remaining-carbon-budget",
+  "name": "Remaining carbon budget",
+  "aliases": [
+    "RCB",
+    "carbon budget"
+  ],
+  "definition": "The most CO2 that people can still emit, net of removals and counted from a stated recent date, if global warming is to stay below a given level with a given probability. It allows for the effect of other emissions.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

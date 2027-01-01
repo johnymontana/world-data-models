@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "type": "OpenQuestion",
+  "id": "how-do-extremes-scale-with-warming",
+  "question": "How do extremes change with each degree of warming?",
+  "summary": "Extreme daily rain strengthens by about 7% per degree on the global scale, and rare hot extremes become many times as frequent. How individual places follow, and at what heat and humidity the human body fails, is less certain: a measured limit lies well below the theoretical one.",
+  "about": [
+    "extreme-precipitation",
+    "heat-stress",
+    "return-period",
+    "warming-level",
+    "wet-bulb-temperature"
+  ],
+  "described_in": [
+    "ipcc-ar6-wg1",
+    "sherwood-huber-2010-heat-limit",
+    "vecellio-2022-wet-bulb"
+  ]
+}

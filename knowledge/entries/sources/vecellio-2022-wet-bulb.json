@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "vecellio-2022-wet-bulb",
+  "kind": "journal-article",
+  "title": "Evaluating the 35°C wet-bulb temperature adaptability threshold for young, healthy subjects (PSU HEAT Project)",
+  "authors": [
+    "Daniel J. Vecellio",
+    "S. Tony Wolf",
+    "Rachel M. Cottle",
+    "W. Larry Kenney"
+  ],
+  "year": 2022,
+  "container": "Journal of Applied Physiology",
+  "doi": "10.1152/japplphysiol.00738.2021",
+  "peer_reviewed": "unknown",
+  "licence": "publisher terms",
+  "open_access": "free-to-read",
+  "as_of": "2027-01-01"
+}

@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "type": "Variable",
+  "id": "local-temperature-change",
+  "name": "Local temperature change",
+  "aliases": [
+    "regional warming",
+    "warming pattern"
+  ],
+  "unit": "degC",
+  "definition": "The change in air temperature near the surface at one place, for a given change in global mean temperature or a given period.",
+  "described_in": [
+    "beusch-2020-mesmer",
+    "lutjens-2024-emulators-preprint"
+  ]
+}

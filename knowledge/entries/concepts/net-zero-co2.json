@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "net-zero-co2",
+  "name": "Net zero CO2 emissions",
+  "aliases": [
+    "net zero"
+  ],
+  "definition": "The state in which the CO2 that people emit is balanced worldwide, over a stated period, by the CO2 that people remove from the air.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

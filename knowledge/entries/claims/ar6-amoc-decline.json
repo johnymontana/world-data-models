@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-amoc-decline",
+  "statement": "The Atlantic overturning circulation is very likely to weaken over the 21st century in all scenarios. There is high confidence in the decline and low confidence in its size.",
+  "basis": "assessed",
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Summary for Policymakers, C.3.4",
+        "page": "27"
+      },
+      "evidence_basis": "full-text",
+      "quote": "While there is high confidence in the 21st century decline, there is only low confidence in the magnitude of the trend"
+    }
+  ],
+  "about": [
+    "amoc"
+  ]
+}

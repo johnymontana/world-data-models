@@ -1,4 +1,8 @@
-{"key":"concentrations","name":"Atmospheric concentrations"}
-{"key":"emissions","name":"Greenhouse gas and aerosol emissions"}
-{"key":"erf","name":"Effective radiative forcing","aliases":["ERF"],"unit":"W m-2"}
-{"key":"gmst","name":"Global mean surface temperature","aliases":["GMST","global warming"],"unit":"degC"}
+{"key":"concentrations","name":"Atmospheric concentrations","unit":"ppm (CO2), ppb (CH4, N2O)","definition":"How much of a greenhouse gas the air holds, as a share of its molecules: parts per million for CO2, parts per billion for methane and nitrous oxide."}
+{"key":"emissions","name":"Greenhouse gas and aerosol emissions","unit":"GtCO2 per year for CO2","definition":"The greenhouse gases, and the substances that form them or aerosols, that human activity releases in a year. CO2 is given in GtCO2; 1 GtC is 3.664 GtCO2."}
+{"key":"energy-imbalance","name":"Earth's energy imbalance","aliases":["EEI","energy imbalance"],"unit":"W m-2","definition":"The net flow of energy into the climate system at the top of the atmosphere. While it is positive the planet gains heat."}
+{"key":"erf","name":"Effective radiative forcing","aliases":["ERF"],"unit":"W m-2","definition":"The change in the energy balance at the top of the atmosphere caused by a driver such as CO2 or aerosols, once the atmosphere has adjusted but before the surface has warmed in response."}
+{"key":"gmst","name":"Global mean surface temperature","aliases":["GMST","global warming"],"unit":"degC","definition":"The global average of air temperature near the surface over land and sea ice and of sea surface temperature over open water, usually given as a change from a reference period."}
+{"key":"local-temperature-change","name":"Local temperature change","aliases":["regional warming","warming pattern"],"unit":"degC","definition":"The change in air temperature near the surface at one place, for a given change in global mean temperature or a given period."}
+{"key":"sea-level","name":"Global mean sea level","aliases":["GMSL","sea level rise"],"unit":"m","definition":"The height of the sea averaged over the globe. It rises as sea water warms and expands and as ice on land melts."}
+{"key":"wet-bulb-temperature","name":"Wet-bulb temperature","aliases":["TW"],"unit":"degC","definition":"A measure of heat stress that reflects both temperature and humidity. A theoretical limit for people is 35 °C; measured limits in young, healthy adults are lower."}

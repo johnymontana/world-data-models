@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "type": "OpenQuestion",
+  "id": "how-much-carbon-is-left",
+  "question": "How much CO2 can still be emitted for a given warming limit?",
+  "summary": "Warming is nearly proportional to total CO2, which makes a budget possible. Its size depends on the response to CO2, on other emissions, on past warming and on the chance one accepts. The assessed budgets count from 2020 and the yearly updates from 2026 and 2027, with different methods, so the numbers sit beside each other here.",
+  "about": [
+    "cumulative-co2-emissions",
+    "fair",
+    "kaya-identity",
+    "remaining-carbon-budget",
+    "tcre",
+    "warming-level"
+  ],
+  "described_in": [
+    "global-carbon-budget-2026",
+    "igcc-2025-indicators",
+    "ipcc-ar6-wg1"
+  ]
+}

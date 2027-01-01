@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "zelinka-2026-ecs",
+  "statement": "Recent cloud observations added to an earlier synthesis give an equilibrium climate sensitivity of 3.3 °C. They show no sign of a stronger cloud feedback.",
+  "basis": "single-study",
+  "quantity": {
+    "value": 3.3,
+    "ranges": [
+      {
+        "low": 2.7,
+        "high": 4.1,
+        "meaning": "likely range (66%)"
+      }
+    ],
+    "unit": "°C",
+    "conditions": "per doubling of CO2"
+  },
+  "status": "current",
+  "as_of": "2026-03",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "zelinka-2026-cloud-feedback",
+      "locator": {
+        "section": "Results",
+        "page": "4"
+      },
+      "evidence_basis": "full-text",
+      "quote": "central ECS estimate (3.3 °C) with a likely (66% confidence) range of 2.7–4.1 °C"
+    }
+  ],
+  "about": [
+    "cloud-feedback",
+    "equilibrium-climate-sensitivity"
+  ],
+  "supports": [
+    "ar6-ecs"
+  ]
+}

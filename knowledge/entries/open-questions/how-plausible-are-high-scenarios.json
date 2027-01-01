@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "type": "OpenQuestion",
+  "id": "how-plausible-are-high-scenarios",
+  "question": "How plausible are the high-emission scenarios, and what rests on them?",
+  "summary": "The designers of the CMIP7 scenarios call the SSP5-8.5 emission levels implausible, and the IPCC called their likelihood low. Strong warming could still come from lower emissions if the climate is more sensitive than the central estimate. Which published impacts depend on the top scenario is worth checking case by case.",
+  "about": [
+    "cmip7-h",
+    "cmip7-scenariomip",
+    "emissions",
+    "ssp-rcp",
+    "ssp370",
+    "ssp585"
+  ],
+  "described_in": [
+    "cmip7-scenariomip-design",
+    "ipcc-ar6-wg1",
+    "ipcc-ar6-wg3"
+  ]
+}

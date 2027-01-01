@@ -418,6 +418,15 @@ def base_index(df_all: pd.DataFrame) -> dict:
     }
 
 
+def write_index(outdir: pathlib.Path, index: dict, arrays: list[dict]) -> None:
+    """Write index.json, with a checksum of every data file the arrays are in."""
+    index["files_sha256"] = {
+        name: sha256(outdir / name) for name in sorted({a["file"] for a in arrays})
+    }
+    index["arrays"] = arrays
+    (outdir / "index.json").write_text(json.dumps(index, indent=1) + "\n")
+
+
 def noise_covariance_v23(row: pd.Series) -> np.ndarray:
     """The one-step noise covariance, computed the way fair 2.3.0 does.
 
@@ -533,8 +542,7 @@ def write_subset(outdir: pathlib.Path) -> None:
         writer.add("noise_covariance", cov, ["member", "row", "col"], **meta)
     arrays += writer.close()
 
-    index["arrays"] = arrays
-    (outdir / "index.json").write_text(json.dumps(index, indent=1) + "\n")
+    write_index(outdir, index, arrays)
     total = sum(p.stat().st_size for p in outdir.iterdir())
     print(f"fair {version}: wrote {len(arrays)} arrays, {total / 1e6:.2f} MB, to {outdir}")
 
@@ -563,9 +571,8 @@ def write_full(outdir: pathlib.Path, stochastic_summary: bool) -> None:
             summary["stochastic"].update(warming_summary(f))
             del f
         print(f"{scenario}: {time.time() - t0:.0f} s", flush=True)
-    index["arrays"] = arrays
     index["warming_summary"] = summary
-    (outdir / "index.json").write_text(json.dumps(index, indent=1) + "\n")
+    write_index(outdir, index, arrays)
     (outdir / "warming_summary.json").write_text(json.dumps(summary, indent=1) + "\n")
 
 

@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "tipping-element",
+  "name": "Tipping element",
+  "aliases": [
+    "tipping point"
+  ],
+  "definition": "A part of the Earth system that can pass a tipping point: a critical threshold beyond which it reorganises, often abruptly or irreversibly.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

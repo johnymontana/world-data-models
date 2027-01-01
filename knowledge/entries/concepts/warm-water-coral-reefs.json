@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "warm-water-coral-reefs",
+  "name": "Warm-water coral reefs",
+  "aliases": [
+    "coral reefs"
+  ],
+  "definition": "Reefs in shallow, mostly tropical seas, built by corals that live with algae and depend on light and a steady temperature.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

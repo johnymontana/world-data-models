@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "damage-function",
+  "name": "Damage function",
+  "definition": "A formula that turns global warming into a loss of economic output. DICE uses a quadratic one, calibrated for warming of up to 4 °C.",
+  "described_in": [
+    "barrage-nordhaus-2024-dice"
+  ]
+}
