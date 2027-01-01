@@ -273,6 +273,9 @@ test('a local import becomes rows with provenance, and points at the shared grap
 	assert.ok(!('check_provider' in claim) && !('check_model' in claim));
 	const crossed = { ...provenance, check_provider: 'anthropic', check_model: 'another-model' };
 	assert.deepEqual(provenanceProblems(crossed), []);
+	const same = { ...crossed, check_provider: provenance.provider };
+	assert.deepEqual(provenanceProblems(same), ['check_provider must differ from provider']);
+	assert.throws(() => toLibraryRows(local, same, { reference: shared, library: [] }), /check_provider must differ from provider/);
 	for (const node of Object.values(toLibraryRows(local, crossed, { reference: shared, library: [] }).nodes).flat()) assert.deepEqual([node.provider, node.model, node.check_provider, node.check_model], ['openai', 'a-model', 'anthropic', 'another-model']);
 	for (const name of ['other', 'file', 'constructor', '', null, 7]) assert.match(provenanceProblems({ ...crossed, check_provider: name }).join(), /^check_provider must be left out or one of: anthropic, openai$/, String(name));
 	assert.match(provenanceProblems({ ...crossed, check_model: 'two\nlines' }).join(), /^check_model must/);

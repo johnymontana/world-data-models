@@ -133,24 +133,29 @@ only at the end, so there they can be zero, and the report says so.
 | In a page | Needs the header `anthropic-dangerous-direct-browser-access`; an organisation can forbid it, which has its own error | Allowed by its answers to a page; `retry-after` is not visible there |
 | Data | The default extraction model needs 30 days of data retention; an organisation without it names another model | The response is not stored for later use; other retention terms of the account apply |
 
-**One provider or two.** A key for either provider alone is enough: it then
-answers both steps, with two models of its own. With keys for both, one can
+**One provider or two.** One provider can answer both steps with two models
+of its own. With keys for both, one can
 extract and the other check, which makes the check more independent of the
 extraction. The command takes `--provider` for the extraction and
-`--check-provider` for the check; a program joins two clients with
-`crossProvider(extracting, checking)`. Then
+`--check-provider` for the check. A program joins two clients with
+`crossProvider(extracting, checking)`.
 
-- every request goes to one provider by its step, with that provider's key. The
-  other one never sees that key, and the limit of eight answers is the same;
-- the checking provider is asked for its list of models at the start, also if its
-  model is named, so a key it does not accept stops the run before anything is
-  paid for. What a list does not show, such as a spending limit or a named model
-  that does not exist, is noticed only at the check;
-- neither stands in for the other. If the checking provider fails, the run ends
-  with its stop code, and no unchecked claim is proposed;
-- the report names the provider of each step, and the provenance of a local
-  import has `check_provider` and `check_model`. Without them, one provider did
-  both steps.
+- Each request goes to the provider for that step, with its own key. The
+  other provider never sees that key. The limit remains eight answers in total.
+- With `check: false`, `runIntake` sends no request to the checking provider.
+  Otherwise it asks for that provider's list of models at the start, even for a
+  named model, so a key it does not accept stops the run before anything is
+  paid for. A spending limit or an unknown model may only surface at the check.
+- Neither provider stands in for the other. If the checking provider fails,
+  the run ends with its stop code and no unchecked claim is proposed.
+- The report names the checking provider only when it is asked to check claims,
+  even if the check fails or rejects every claim.
+
+The provenance of a local import has `check_provider` and `check_model` only
+if at least one claim passed a check by another provider. Both fields are
+absent if one provider did both steps, nothing was checked, or the other
+provider rejected every claim. In the last case the report records the check
+and the source entry has `check_result` set to `not-run`.
 
 Two keys are not used together unless the host asks for it. The `file` provider
 answers both steps or none.

@@ -43,13 +43,19 @@ export interface ChosenModels {
 	check: string;
 	notes: string[];
 }
+type ModelStep = 'extract' | 'check';
+type WantedModels = Partial<Pick<ChosenModels, ModelStep>>;
+type ModelSelection = WantedModels & Pick<ChosenModels, 'notes'>;
 /** Anything that turns a request into text. The text is checked, never trusted. */
 export interface ModelProvider {
 	name: string;
 	/** The provider of the check, if it is another one. Set by `crossProvider`. */
 	checkName?: string;
-	/** `steps` are those this provider will answer; left out, both. */
-	chooseModels?(wanted?: { extract?: string; check?: string }, steps?: ('extract' | 'check')[]): Promise<ChosenModels>;
+	/** Only requested steps are guaranteed a model. Omitting `steps` requests both. */
+	chooseModels?(wanted?: WantedModels, steps?: undefined): Promise<ChosenModels>;
+	chooseModels?(wanted: WantedModels | undefined, steps: readonly ['extract']): Promise<ModelSelection & Pick<ChosenModels, 'extract'>>;
+	chooseModels?(wanted: WantedModels | undefined, steps: readonly ['check']): Promise<ModelSelection & Pick<ChosenModels, 'check'>>;
+	chooseModels?(wanted?: WantedModels, steps?: readonly ModelStep[]): Promise<ModelSelection>;
 	call(request: ModelRequest): Promise<{ text: string; model: string; usage: Usage }>;
 }
 export type ProviderName = 'anthropic' | 'openai';
@@ -67,9 +73,9 @@ export function createProvider(options: {
 }): Required<Omit<ModelProvider, 'checkName'>> & { name: ProviderName; listModels(): Promise<string[]> };
 /**
  * One provider made of two: the first extracts, the second checks. If either fails,
- * the run ends with its stop code. The checking provider is asked for its models at the
- * start, also if its model is named, so that a key it does not accept is noticed before
- * anything is paid for. Do not use it for a run with `check: false`.
+ * the run ends with its stop code. With `check: false` the checking provider receives
+ * no requests. Otherwise its models are requested at the start, even for a named model,
+ * so that a key it does not accept is noticed before anything is paid for.
  */
 export function crossProvider(extracting: ModelProvider, checking: ModelProvider): ModelProvider;
 
