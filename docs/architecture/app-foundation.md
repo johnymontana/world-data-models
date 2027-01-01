@@ -30,7 +30,7 @@ import type { PageMeta } from '../../lib/shell/pages';
 export const meta: PageMeta = { title: 'Budget', order: 30, description: 'One sentence.' };
 ```
 
-Order in use: FaIR 10, Globe 20, Stores 90. Each page has one `<main>` and one
+Order in use: FaIR 10, Globe 20, Stock turnover 42, Stores 90. Each page has one `<main>` and one
 `<h1>`. Pages are never rendered on a server (`ssr = false`), and stay within
 one document, so module state outlives a page: undo what you subscribe to.
 
@@ -135,7 +135,9 @@ read back.
 `Constellation` in a page: a second one finds `workspace` locked by the first.
 `await openStore('knowledge' | 'atlas' | 'workspace')` opens a store once per
 tab; check `status` on the result. Opening the first store loads the 17 MB
-engine, so open only what the page needs.
+engine, so open only what the page needs. Open the atlas with outlines and
+borders with `openStore('atlas', await atlasSpec())` from `src/lib/globe/regions`:
+the first opener decides for the tab, and the standard `atlas` has neither.
 
 ## Packs: `src/lib/packs/verified`
 

@@ -186,9 +186,10 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const file = manifest.files.find((f) => f.indicator === 'human-induced-warming');
 		const got = await section('temperature').getByTestId('human-induced').textContent();
 		const rows = readFileSync(join(appDir, '..', 'packs', 'observations', file.path), 'utf8').trim().split('\n').slice(1);
+		expect(file.uncertainty.startsWith('Likely range'), `the pack calls the range: ${file.uncertainty}`);
 		for (const row of rows) {
 			const [, , value, lower, upper] = row.split(',').map(Number);
-			expect(got.includes(`${value.toFixed(2)} °C, 5–95% range ${lower.toFixed(2)} to ${upper.toFixed(2)} °C`), `${row}: ${got}`);
+			expect(got.includes(`${value.toFixed(2)} °C, likely range ${lower.toFixed(1)} to ${upper.toFixed(1)} °C`), `${row}: ${got}`);
 		}
 		expect(got.includes('assessed, not observed') && got.includes(file.licence.name), got);
 	});

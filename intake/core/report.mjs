@@ -59,7 +59,7 @@ export function reportMarkdown(result) {
 		const uncounted = (usage) => usage.filter((item) => item.input_tokens + item.output_tokens === 0).length;
 		out.push('## Models', '');
 		out.push(...bullets([
-			result.models.provider === 'file' ? 'Answers were read from files. No provider was called.' : `Provider: ${result.models.provider}`,
+			result.models.provider === 'file' ? 'Answers were read from files. No provider was called.' : result.models.check_provider ? `Provider of the extraction: ${result.models.provider}. Provider of the check: ${result.models.check_provider}` : `Provider: ${result.models.provider}`,
 			...result.models.calls.map((call) => `${call.step}: \`${call.model}\`, ${call.usage.reduce((sum, item) => sum + item.input_tokens, 0)} tokens in, ${call.usage.reduce((sum, item) => sum + item.output_tokens, 0)} out${call.usage.length > 1 ? `, in ${call.usage.length} answers` : ''}${result.models.provider !== 'file' && uncounted(call.usage) > 0 ? `; the provider gave no count for ${uncounted(call.usage)} of ${call.usage.length}, and may still bill ${uncounted(call.usage) > 1 ? 'them' : 'it'}` : ''}`),
 			`Independent check: **${result.models.check === null ? 'not run' : 'run'}**`,
 			...result.models.notes.map(md)

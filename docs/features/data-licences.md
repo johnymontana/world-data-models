@@ -110,8 +110,9 @@ and quotes briefly, which it does not redistribute.
 | `app/static/packs/knowledge` | sources | `publisher terms (accepted manuscript: CC-BY)` | restricted | Publisher’s terms, accepted manuscript CC BY · no open licence |
 | `app/static/packs/knowledge` | sources | `publisher terms` | restricted | Publisher’s terms · no open licence |
 | `app/static/packs/knowledge` | sources | `unknown` | unresolved | Licence unknown · unresolved |
-| `app/static/packs/patterns` | contents | `CC BY 4.0` | open | CC BY 4.0 |
-| `app/static/packs/patterns` | sources | `CC BY 4.0` | open | CC BY 4.0 |
+| `app/static/packs/patterns` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
+| `app/static/packs/patterns` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
+| `app/static/packs/patterns` | sources | `CC0-1.0` | open | CC0 1.0 |
 | `packs/ar6-budgets` | contents | `LicenseRef-IPCC AND CC-BY-4.0` | restricted | IPCC terms and CC BY 4.0 · no open licence |
 | `packs/ar6-budgets` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
 | `packs/ar6-budgets` | sources | `LicenseRef-IPCC` | restricted | IPCC terms · no open licence |
@@ -135,6 +136,9 @@ and quotes briefly, which it does not redistribute.
 | `packs/scenarios` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
 | `packs/scenarios` | sources | `CC-BY-SA-4.0` | share-alike | CC BY-SA 4.0 · share-alike |
 | `packs/scenarios` | sources | `NOASSERTION` | unresolved | No named licence · unresolved |
+| `packs/stock-turnover` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/stock-turnover` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/stock-turnover` | sources | `LicenseRef-US-public-domain` | open | US Government work, public domain |
 <!-- packs:end -->
 
 NOAA's greenhouse gas records in `packs/observations` are marked public domain, not

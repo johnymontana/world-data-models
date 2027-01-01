@@ -82,9 +82,9 @@ names the same files in the owner's report.
 The impact report counts a value as changed when its baseline, period or
 conditions change, since the same number then says something else.
 
-Automation that pushes a branch starts the checks itself, with
-`gh workflow run knowledge.yml --ref <branch>`, because a pull request opened
-with a workflow's own token does not trigger them.
+Automation that pushes a branch starts the checks itself, with one shared script,
+because a pull request opened with a workflow's own token does not trigger them:
+[architecture/automation.md](../architecture/automation.md).
 
 Text in entries is refused if it holds markup, and `impactMarkdown` escapes
 what is left, so text from a paper cannot become a link or a mention in a pull
@@ -111,6 +111,7 @@ A user's import in the browser goes into a store of its own:
 | `source_id` | id of the source whose text was read, in the library or in the shared graph |
 | `imported_at` | UTC time |
 | `provider`, `model` | `anthropic` or `openai`, and the id of the model that was called |
+| `check_provider`, `check_model` | the same two for the independent check, if another provider did it. Both are absent if one provider did both steps, or if nothing was checked |
 | `tool_version` | version of the import tool |
 | `evidence_basis` | `full-text` or `abstract`; a claim states its own |
 | `text_sha256` | SHA-256 of the exact text that was used |

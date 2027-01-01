@@ -25,6 +25,10 @@ node pipeline/intake/intake.mjs 10.5194/essd-2026-287 --out /tmp/intake --dry-ru
 ANTHROPIC_API_KEY=... node pipeline/intake/intake.mjs <doi> --out /tmp/intake --provider anthropic
 OPENAI_API_KEY=...    node pipeline/intake/intake.mjs <doi> --out /tmp/intake --provider openai
 
+# With both: one extracts, the other checks. Each key goes to its own provider only
+ANTHROPIC_API_KEY=... OPENAI_API_KEY=... node pipeline/intake/intake.mjs <doi> --out /tmp/intake \
+  --provider anthropic --check-provider openai
+
 # Without any provider: write the answers yourself
 node pipeline/intake/intake.mjs <doi> --out /tmp/intake --provider file
 ```
@@ -33,6 +37,10 @@ node pipeline/intake/intake.mjs <doi> --out /tmp/intake --provider file
 answer beside it under the name it gives and run the command again; the first
 answer is the extraction, the second the check. Without `--provider` only the
 source is described.
+
+`--check-provider` takes `anthropic` or `openai` and can be either way round.
+Left out, or the same as `--provider`, one provider does both steps. If the
+checking provider fails, the run stops and proposes nothing.
 
 Other options: `--text <file>` for a text of your own (HTML, JATS XML, plain
 text, or PDF if `pdftotext` is installed), `--extract-model`, `--check-model`,
@@ -50,6 +58,7 @@ import { createProvider, reportMarkdown, runIntake } from '../intake/core/index.
 
 const provider = createProvider({ provider: 'openai', key, fetch: (url, init) => fetch(url, init), browser: true });
 const result = await runIntake(doi, { known, retired, host, provider, confirm, local: { library } });
+// With two keys: crossProvider(extracting, checking) makes one provider of two
 if (result.status === 'entries') { /* result.entries, result.provenance */ }
 ```
 
