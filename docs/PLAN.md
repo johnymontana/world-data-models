@@ -501,7 +501,7 @@ Made on 2026-12-31, in four rounds.
 | FaIR route | Clean port in our own Rust crate, validated against Python FaIR |
 | spatially-relate gaps | Built in parallel: features land in spatially-relate on a branch while this app uses them |
 | Proposals | All 23 filed as issues on spatially-relate |
-| Hosting | GitHub Pages first; move packs to an object store when they outgrow it |
+| Hosting | GitHub Pages first; move packs to an object store when they outgrow it. (The second half was replaced on 2027-01-01: see "Large packs" below.) |
 | Relate version | Pin 1.7.0 and adopt store export when it is released |
 | Pull requests | Opened for the working branch here (#1) and on spatially-relate for global grids (#283), area-weighted zones (#286) and typed results (#287), stacked. Later features are pushed as branches until a pull request is asked for. (The last sentence was replaced: see "How the next phases are built" below.) |
 | Relate CLI | Built from source in the build container, since release downloads are refused there |
@@ -515,8 +515,8 @@ Made on 2026-12-31, in four rounds.
 | FaIR test bar | Strict on Linux and in CI. A documented allowance on platforms whose math library rounds differently. |
 | Area-weighted coverage | With area weights, coverage is the share of area with valid data |
 | Decision records | Keep ADR 0077 and ADR 0078 as proposed, for review in their pull requests |
-| How the next phases are built | Parallel workflows: one branch and pull request per topic, each with an implement agent, an independent review agent on a different model, and a fix agent |
-| Merge gate | CI green, a clean independent review after fixes, and a spot-check of the diff. Then squash-merge, in both repositories. |
+| How the next phases are built | Parallel workflows: one branch and pull request per topic, each with an implement agent, an independent review agent on a different model, and a fix agent. ("On a different model" was replaced on 2027-01-01: see "Independent review" below.) |
+| Merge gate | CI green, a clean independent review after fixes, and a spot-check of the diff. Then squash-merge, in both repositories. (Who merges and what the review is were settled on 2027-01-01: see "Who merges" and "Independent review" below.) |
 | macOS CI on spatially-relate | Queued macOS jobs do not block a merge when the Linux, browser and end-to-end jobs pass |
 | First app batch | FaIR explorer, warming map with regions, energy balance and carbon budget, observations dashboard, knowledge store and experiments |
 | First spatially-relate batch | Bounding-box and validation fixes (#284, #285), splitting wide and polar features (#271), a Zarr reader in the browser (#263), time and level axes (#262) |
@@ -544,7 +544,7 @@ Made on 2027-01-01, about data licences, the next wave and spatially-relate.
 | Cited numbers from assessment reports (2027-01-01) | Small tables of numbers transcribed from IPCC assessment reports may be committed: the numbers only, each cited to its report and table, marked in the manifest as cited numbers (`LicenseRef-IPCC`). The report stays copyright IPCC with no open licence; no text, table layout or figure is copied. |
 | Built knowledge pack (2027-01-01) | The built pack and bundle stay committed. A workflow the owner can start on a conflicted branch merges main and rebuilds them; it is built with the intake workflows. |
 | Model providers for paper intake (2027-01-01) | An Anthropic key or an OpenAI key alone is enough. With both, one provider extracts and the other checks. |
-| Next wave (2027-01-01) | Phase 2 (place), a second audit round, and Phase 3 (systems). Firefox and Safari stay for later. |
+| Next wave (2027-01-01) | Phase 2 (place), a second audit round, and Phase 3 (systems). Firefox and Safari stay for later. (Extended on 2027-01-01 to all phases: see "How far the maintainer runs" below.) |
 | spatially-relate joins (2027-01-01) | Keep refusing a single edge from 180° to −180° away from a pole |
 | spatially-relate decision records (2027-01-01) | ADR 0080, 0081 and 0082 stay proposed until the owner accepts them |
 | spatially-relate follow-ups (2027-01-01) | zstd and blosc decoding for the Zarr reader, the count of steps above a threshold, belts closed on a meridian other than ±180°, and rebuilding the borders demo store |
@@ -559,6 +559,29 @@ spatially-relate.
 | Elevation data for it (2027-01-01) | DeltaDTM, once the licence on its download page is confirmed (#34, #68) |
 | World3 (2027-01-01) | The version of the 1974 book is built first, with PyWorld3 1.1 as the reference (#37) |
 | spatially-relate cell ceiling (2027-01-01) | The native limit on cells in geo-analyze (`maxCells`) stays as it is and is documented (johnymontana/spatially-relate#322) |
+
+Made on 2027-01-01, at the handover. "The maintainer" is whoever runs the work from day to day, which may
+be a coding agent. Where a row says "Reading:", an answer left something open and the maintainer read it
+that way: that part is not the owner's words.
+
+| Decision | Choice |
+| --- | --- |
+| Who merges (2027-01-01) | The maintainer squash-merges its own pull requests, here and in spatially-relate, when all CI jobs are green, an independent review finds nothing blocking after fixes, and it has read the final diff. Pull requests on `intake/...` and `automation/...` branches stay the owner's. Reading: the older rule on queued macOS jobs in spatially-relate still holds, see "macOS CI on spatially-relate" above. |
+| Independent review (2027-01-01) | Two reviewers that did not write the change and get only the issue, the diff and AGENTS.md. One tries to break it, one checks it against the criteria and the science. They may run on the same model family as the author; the pull request says which was used. |
+| Open questions for the owner (2027-01-01) | The maintainer builds on the assumption stated in the issue, names it in the pull request, and redoes the part if the owner later answers differently. Where the assumption is to stop (no data committed, no upload, no key), it skips that and goes on (#164, johnymontana/spatially-relate#343). Reading: it does everything up to the owner's step, writes on the issue what the owner has to do, and takes the next issue. |
+| How far the maintainer runs (2027-01-01) | Through Phase 1, knowledge intake, Phase 2, the second audit, Phase 3 and Phase 4, in that order, with the spatially-relate work each phase needs. It writes a status report at the end of each phase and goes on without waiting. |
+| Street extract of the Charleston bundle (2027-01-01) | To be published as a release asset of this repository, without the contact columns, with licences, attribution and checksums. The pack's README is then to name the address (#199). |
+| First scheduled runs (2027-01-01) | `observations.yml` and `watch.yml` are to be disabled until the owner wants to supervise their first runs. The owner disables them; the maintainer neither enables nor starts them (#60, #51). |
+| CMIP7 marker emissions (2027-01-01) | May be committed, marked unresolved: `NOASSERTION` with the wording found in the manifest, `licence_status` unresolved in the files, and shown in the interface (#40) |
+| AR6 scenario database (2027-01-01) | Dropped. None of its data is committed. The terms are to be recorded, and the explorer is to link to the database (#49). |
+| Large packs (2027-01-01) | They go to Cloudflare R2 behind a custom domain. The owner creates the bucket, the domain and the credential, which is kept as a secret (the answer says a repository secret; #96 also allows an environment's). Rule 4 in AGENTS.md then names that one address. Manifests, and the fonts and icons of the basemap, stay in the repository (#96, #66). Reading: once the owner's set-up exists, the maintainer starts the upload workflow and never reads the credential. |
+| Climate Data Store key (2027-01-01) | The owner adds it as a repository secret and starts the workflow that builds the packs. The maintainer prepares the builder and the workflow and never handles the key (#29, #97). |
+| Spatial energy balance model (2027-01-01) | Our own Rust model from the papers, with our own inputs from open sources. The published GREB code is run as a reference and read only for the numerics the papers leave out. None of it is copied or committed, and the authors are not asked for a licence first (#130 to #133). |
+| spatially-relate npm releases (2027-01-01) | The maintainer makes them. The next one is major, 1.0.0, because decision record 0080 changes the convention. It is requested once the criteria of its issue are met, including the macOS result on that commit (johnymontana/spatially-relate#316, then johnymontana/spatially-relate#340). Reading: the release pull request is merged, which requests publication, when the criteria that can be met before publication are met; publication itself waits for CI on that commit, the macOS jobs included. |
+| Storm tracks (2027-01-01) | IBTrACS tracks since a stated year may be committed in a pack. The manifest is to say `NOASSERTION` with the wording found, and the interface to show it (#105). |
+| River basins (2027-01-01) | HydroSHEDS is used, and nobody writes to its publisher. The owner's reason: it is integrated into the app and not distributed as a stand-alone product. It keeps its own licence, which is read before anything is committed, stated with its conditions in the manifest, and labelled in the interface and the docs (#106). |
+| Exit criteria of Phases 3 and 4 (2027-01-01) | Both proposed sentences stand, and the closing checks may be written. Phase 4 closes only when the stretch models are done as well (#128, #144; #141, #142, #143). |
+| spatially-relate rings round a pole (2027-01-01) | The disagreement is measured first. The stored box and location may then change, only for the extreme rings where they disagree with the area, and for no feature in the committed fixtures or the IPCC regions (johnymontana/spatially-relate#317). |
 
 ## 12. Repository layout
 

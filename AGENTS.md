@@ -77,7 +77,13 @@ npm run spike:inundation      # time and memory, 16 million cells
 2. **Every pack has a manifest**: source URL, version or DOI, licence,
    attribution and a SHA-256 per file. The app verifies checksums before use,
    through `app/src/lib/packs/verified.ts` and nowhere else.
-   Only data whose licence allows redistribution is committed. No paid data.
+   Only data whose licence allows redistribution is committed. Two kinds need a
+   decision of the owner that names the source (docs/PLAN.md, section 11): data
+   with no licence statement (so far some US Government series, inputs of the
+   scenario pack, the CMIP7 marker emissions of #40 and the IBTrACS storm
+   tracks of #105), and data that may be passed on only inside a larger product
+   (so far HydroSHEDS inside the atlas, #106, on the conditions of its licence).
+   Data whose licence forbids redistribution is never committed. No paid data.
    Non-commercial and share-alike data is allowed, and labelled as such in the
    manifest, in the interface wherever it is shown, and in the docs. Write the
    licence as an SPDX identifier, and a missing licence statement as what it
@@ -114,23 +120,36 @@ npm run spike:inundation      # time and memory, 16 million cells
 - One topic per branch and pull request. Keep a page's code in its own route
   directory and its own directory under `app/src/lib/`, so parallel work does
   not collide.
+- The maintainer, which may be a coding agent, squash-merges its own pull
+  request when all CI jobs are green, an independent review has nothing blocking
+  left, and it has read the final diff. Pull requests on `intake/...` and
+  `automation/...` branches are the owner's to review and merge.
+- The review is two reviewers that did not write the change and get only the
+  issue, the diff and this file: one tries to break it, one checks it against
+  the criteria and the science. They may run on the author's model family; the
+  pull request says which was used.
 - A page is discovered from the `page.meta.ts` in its route directory; do not
   edit a shared list to add one.
 - Tests come with the change: Rust tests for models, a browser check for
   pages that asserts numbers against the model or the pack.
 - What a change leaves undone that nobody would find otherwise goes into the list
   of open items, with an issue or a reason:
-  [docs/audits/README.md](docs/audits/README.md). What its reviews leave open goes into one follow-up issue instead.
+  [docs/audits/README.md](docs/audits/README.md). What its reviews leave open
+  that is a defect or a promise not kept goes into one follow-up issue instead,
+  with a milestone. What would only be nicer is named in the pull request and
+  dropped.
 - Update the docs a change makes stale, including the README of the directory
   you touched.
 - Write measured numbers with what they were measured on, and keep measured
   apart from quoted.
 - An issue is the brief for its change. Write "Closes #N" only if every success
   criterion is met that does not need the owner. Put those that do into a
-  follow-up issue labelled `owner-action`: the merge closes this one.
-- A question for the owner goes into the index, issue #164, with the assumption
-  used until it is answered.
+  follow-up issue labelled `owner-action`: the merge closes this one. If the
+  result itself cannot exist without the owner's step, such as a pack that needs
+  the owner's key, merge what can be built without "Closes" and leave the issue
+  open, with a note of what the owner has to do.
+- A question for the owner goes into the index, issue #164 (for the library,
+  johnymontana/spatially-relate#343), with the assumption used until it is
+  answered.
 - Bring a pushed branch up to date by merging main, never by rebasing. Rebuild
   generated files with their builder; never merge them by hand.
-- Pull requests on `intake/...` and `automation/...` branches are the owner's to
-  review and merge.
