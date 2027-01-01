@@ -8,7 +8,7 @@
     "DICE",
     "Dynamic Integrated Model of Climate and the Economy"
   ],
-  "summary": "Economic output, emissions, warming and damage in one optimisation. It gives a cost-benefit path and a social cost of carbon. Its damage function is calibrated for warming of up to 4 °C and does not reflect possible threshold damage; results depend strongly on discounting.",
+  "summary": "Economic output, emissions, warming and damage in one optimisation. It gives a cost-benefit path and a social cost of carbon. Its climate part is set to the central IPCC sensitivity, and its carbon cycle was checked against past emissions and concentrations. Its damage function is calibrated for warming of up to 4 °C; it adds 1% of output at 3 °C for tipping points, but its smooth curve has no threshold; results depend strongly on discounting.",
   "structure": "An economic growth model for the whole world that maximises discounted welfare, with a quadratic damage function, abatement cost, a carbon cycle and a climate module.",
   "described_in": [
     "barrage-nordhaus-2024-dice"

@@ -4,7 +4,7 @@
   "id": "linear-pattern-scaling",
   "name": "Pattern scaling",
   "family": "spatial-emulators",
-  "summary": "Local change from global warming and a fixed map of change per degree. In this app the map comes from one member of one model, GFDL-ESM4. It works less well for rainfall than for temperature and misses local aerosol effects, moving boundaries such as the sea-ice edge, and overshoot.",
+  "summary": "Local change from global warming and a fixed map of change per degree. In this app the map comes from one member of one model, GFDL-ESM4. It works less well for rainfall than for temperature and misses local aerosol effects, moving boundaries such as the sea-ice edge, and overshoot. On a standard benchmark, pattern scaling fitted to one model predicted its local temperature and rainfall better than a deep-learning emulator; with more simulations per pathway this held for temperature but not for rainfall. No check of this app's own map against other models is recorded here.",
   "structure": "Local change equals a fixed pattern times global mean warming.",
   "takes": [
     "gmst"

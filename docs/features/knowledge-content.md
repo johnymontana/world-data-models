@@ -9,7 +9,7 @@ missing. The format and its rules are in
 
 | Kind | Entries | Covers |
 | --- | --- | --- |
-| Claims | 118 | 59 assessed by the IPCC, 26 from syntheses, 19 from single studies, 8 observations, 6 model results |
+| Claims | 121 | 62 assessed by the IPCC, 26 from syntheses, 19 from single studies, 8 observations, 6 model results |
 | Sources | 46 | 2 assessment reports, 36 journal articles, 3 preprints, 4 datasets, 1 piece of software |
 | Concepts | 41 | sensitivity, carbon budgets, forcing and feedback, variability, tipping, extremes, costs |
 | Scenarios | 15 in 2 sets | the 8 SSP scenarios in the FaIR pack, the 7 CMIP7 scenarios |
@@ -18,7 +18,7 @@ missing. The format and its rules are in
 | Variables | 8 | with units and definitions |
 | Datasets | 3 | the FaIR scenario pack, the warming pattern, the region sample |
 
-That is 267 entries and 608 relationships. The pack is 201,213 bytes.
+That is 270 entries and 617 relationships. The pack is 209,044 bytes.
 
 ## How numbers were checked
 
@@ -28,15 +28,15 @@ table row in the text of the source, on one page, and then for every number of
 the claim in that passage. Ranges that a source states as "± x" were worked out
 from it, and the meaning of the range says so.
 
-- **94 claims with a quantity (237 numbers) are `checked`** against the primary
+- **96 claims with a quantity (245 numbers) are `checked`** against the primary
   source.
 - **6 claims with a quantity (18 numbers) are `to-verify`**: the warming
   thresholds of tipping elements. The published article in Science could not be
   opened from here. They were read in the authors' revised manuscript, which the
   published table may differ from.
-- **18 claims have no quantity.** They were compared with the source in the same
+- **19 claims have no quantity.** They were compared with the source in the same
   way.
-- **112 claims rest on the full text, 6 on an abstract only**: Goessling 2025,
+- **115 claims rest on the full text, 6 on an abstract only**: Goessling 2025,
   Portmann 2026, Bonan 2025, Sherwood and Huber 2010, Vecellio 2022, Herrington
   2021. `evidence_basis` says which.
 
@@ -54,6 +54,10 @@ claims, and the yearly updates are never linked as replacements:
   nothing links one to another. They meet at the concept.
 - The ranges of a carbon budget are other chances of staying below the limit,
   not an error bar. `meaning` and `conditions` say so, and a chart must too.
+- Results that support the same value are not always independent. The sensitivity
+  of 3.3 °C from 2026 is the synthesis of 2020 (3.1 °C) with new values for clouds
+  and aerosols, and the IPCC drew on the synthesis of 2020 too. Do not count them
+  as separate confirmations.
 - `supports` and `contrasts_with` are used only where two claims estimate the
   same thing. Four results support the assessed sensitivity, transient response
   or energy imbalance, and one (Hansen 2025) contrasts with the sensitivity.
@@ -72,6 +76,15 @@ claims, and the yearly updates are never linked as replacements:
   `pipeline/knowledge/check-bundle.mjs` expects exactly FaIR and the two-layer
   model as the models that compute global temperature, so that check changes
   when another is linked.
+- **Calibration and checks** of a model are in its `summary`. For FaIR that is the
+  app's own port against Python FaIR, described in
+  [validation/fair](../../validation/fair/README.md). For the others it is what
+  their papers report, not a test of any code in this repository.
+- **The CMIP7 scenarios have no forcing level.** Their design paper names them by
+  emissions and shows forcing only as curves from a provisional run, so no number
+  is given here. High is expected to stay below SSP5-8.5.
+- **Hot extremes** are three claims, one per warming level, because each has its
+  own range.
 - **Planned models** are described from their papers. An entry does not mean
   that the app runs the model.
 - **Region sample**: the pack is a placeholder, and its entry says so.
@@ -83,8 +96,12 @@ claims, and the yearly updates are never linked as replacements:
   Physiology, Journal of Industrial Ecology, Tellus, the Journal of Advances in
   Modeling Earth Systems and Environment). It is not a statement about the
   articles.
-- The World3 entry rests on an abstract about it, not on the book. The two-layer
-  model rests on an abstract as well.
+- The World3 entry rests on an abstract about it, not on the book, so it does not
+  say what the model was calibrated to. The two-layer model rests on an abstract
+  as well.
+- No check against observations is recorded for the zero-dimensional model, the
+  tipping network and the Stommel model, nor one of the app's own warming pattern
+  against other models. Their entries say so.
 - No entries yet for heat index, sea-level, stock turnover, extreme-value,
   hydrology, climate classification, flood, shallow-water, Lorenz and radiation
   models. No primary text describing them was read.

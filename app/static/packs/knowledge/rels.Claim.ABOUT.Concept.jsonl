@@ -16,8 +16,12 @@
 {"a":"ar6-cumulative-emissions-1850-2019","b":"cumulative-co2-emissions","p":{}}
 {"a":"ar6-ecs","b":"equilibrium-climate-sensitivity","p":{}}
 {"a":"ar6-extreme-rain-per-degree","b":"extreme-precipitation","p":{}}
-{"a":"ar6-hot-extremes-50-year","b":"return-period","p":{}}
-{"a":"ar6-hot-extremes-50-year","b":"warming-level","p":{}}
+{"a":"ar6-hot-extremes-50-year-1-5","b":"return-period","p":{}}
+{"a":"ar6-hot-extremes-50-year-1-5","b":"warming-level","p":{}}
+{"a":"ar6-hot-extremes-50-year-2-0","b":"return-period","p":{}}
+{"a":"ar6-hot-extremes-50-year-2-0","b":"warming-level","p":{}}
+{"a":"ar6-hot-extremes-50-year-4-0","b":"return-period","p":{}}
+{"a":"ar6-hot-extremes-50-year-4-0","b":"warming-level","p":{}}
 {"a":"ar6-human-warming-2010-2019","b":"attribution","p":{}}
 {"a":"ar6-internal-variability-warming","b":"internal-variability","p":{}}
 {"a":"ar6-net-feedback","b":"climate-feedback","p":{}}
@@ -40,6 +44,7 @@
 {"a":"ar6-tcr","b":"transient-climate-response","p":{}}
 {"a":"ar6-tcre","b":"cumulative-co2-emissions","p":{}}
 {"a":"ar6-tcre","b":"tcre","p":{}}
+{"a":"ar6-wg3-above-4-current-policies","b":"equilibrium-climate-sensitivity","p":{}}
 {"a":"ar6-zec-model-range","b":"zero-emissions-commitment","p":{}}
 {"a":"ar6-zero-emissions-commitment","b":"zero-emissions-commitment","p":{}}
 {"a":"armstrong-mckay-2022-amazon-threshold","b":"amazon-rainforest","p":{}}

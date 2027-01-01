@@ -9,7 +9,7 @@
     "MSCM",
     "Monash Simple Climate Model"
   ],
-  "summary": "Maps of mean surface temperature and its response to CO2 or sunlight, with processes that can be switched off one by one. It does not simulate circulation or cloud changes, which it takes as given, and it has no weather.",
+  "summary": "Maps of mean surface temperature and its response to CO2 or sunlight, with processes that can be switched off one by one. It does not simulate circulation or cloud changes, which it takes as given, and it has no weather. Correction terms hold it close to the observed mean climate, and its water cycle is fitted to observed rainfall and reanalysis data and compared with CMIP5 models. Without the corrections its mean surface temperature is off by about 10 °C.",
   "structure": "Energy balance on a 3.75° grid with three layers: surface, atmosphere and subsurface ocean. Four quantities are stepped forward: three temperatures and atmospheric humidity.",
   "described_in": [
     "greb-2019-experiments",

@@ -165,6 +165,11 @@ reports. `core/validate.mjs` has the full list. The ones to know:
   superseded from then on. Its own file need not change.
 - **DOIs** are required for literature and written in lower case without an
   address. A dataset or software without one needs `url` and `version`.
+- **Say what a reader would miss.** `test/content.test.mjs` asks this of every
+  entry: a scenario says what it is for (`framing`), and "CO2 emissions" where it
+  means emissions; a model's `summary` says what it is calibrated to and what it
+  was checked against, or that this is not recorded; a confidence term in a quoted
+  passage is in the claim too.
 - **Ids are for ever.** Removing an entry needs a file in `retired/`:
   `{ "id": "…", "retired": "2027-01-01", "reason": "…" }`, optionally with
   `replaced_by`.

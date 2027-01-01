@@ -2,7 +2,7 @@
   "format": 1,
   "type": "Claim",
   "id": "ar6-wg3-ssp585-reversal",
-  "statement": "Warming above 4 °C, as in SSP5-8.5, would take a reversal of current technology or mitigation policy trends. It could still follow from current policies if climate sensitivity is higher than central estimates.",
+  "statement": "Emission paths that are at least as likely as not to pass 4 °C of warming, such as SSP5-8.5, would take a reversal of current technology or mitigation policy trends.",
   "basis": "assessed",
   "confidence": [
     "medium confidence"

@@ -4,7 +4,7 @@
   "id": "earth4all",
   "name": "Earth4All",
   "family": "system-dynamics-models",
-  "summary": "Wellbeing, inequality, the economy and global warming up to 2100 under two scenarios of social change. Its authors say that it has many limitations and is best used for understanding, not for precise answers.",
+  "summary": "Wellbeing, inequality, the economy and global warming up to 2100 under two scenarios of social change. Its authors say that it has many limitations and is best used for understanding, not for precise answers. It was calibrated to follow the broad trends of the past, not to match data exactly. Its authors compared it with 1980-2022 and say that this alone is not a thorough test.",
   "structure": "A global system dynamics model that couples social and economic change with the environment through some high-level feedbacks.",
   "described_in": [
     "earth4all-2025-scenarios"

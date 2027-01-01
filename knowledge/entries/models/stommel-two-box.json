@@ -7,7 +7,7 @@
   "aliases": [
     "two-box overturning model"
   ],
-  "summary": "Flow between two boxes of sea water that differ in temperature and salt. It can settle in two different stable states, which is why a small push can switch it. It shows a mechanism and says nothing about dates or sizes in the real Atlantic.",
+  "summary": "Flow between two boxes of sea water that differ in temperature and salt. It can settle in two different stable states, which is why a small push can switch it. It shows a mechanism and says nothing about dates or sizes in the real Atlantic. It is an idealised system, not calibrated to the real ocean, and its paper does not compare it with measurements.",
   "structure": "Two well-mixed reservoirs joined so that water flows according to their difference in density; heat and salt enter at different rates.",
   "described_in": [
     "stommel-1961-thermohaline"

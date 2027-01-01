@@ -4,7 +4,7 @@
   "id": "ssp585",
   "code": "SSP5-8.5",
   "name": "SSP5-8.5",
-  "design": "Very high emissions from fossil-fuelled development: CO2 roughly doubles by 2050. It is the upper edge of the set.",
+  "design": "Very high emissions from fossil-fuelled development: CO2 emissions roughly double by 2050. It is the upper edge of the set.",
   "framing": "A stress test, not business as usual: the CMIP7 scenario design calls such high emissions implausible.",
   "in_set": "ssp-rcp",
   "described_in": [

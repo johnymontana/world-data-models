@@ -27,6 +27,7 @@
 {"a":"ar6-warming-ssp585-2021-2040","b":"ssp585","p":{}}
 {"a":"ar6-warming-ssp585-2041-2060","b":"ssp585","p":{}}
 {"a":"ar6-warming-ssp585-2081-2100","b":"ssp585","p":{}}
+{"a":"ar6-wg3-above-4-current-policies","b":"ssp585","p":{}}
 {"a":"ar6-wg3-ssp585-reversal","b":"ssp585","p":{}}
 {"a":"cmip7-high-emissions-implausible","b":"ssp585","p":{}}
 {"a":"portmann-2026-amoc-weakening","b":"ssp245","p":{}}

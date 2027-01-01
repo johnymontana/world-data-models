@@ -420,10 +420,10 @@
 			"retrieved": "2027-01-01"
 		}
 	],
-	"nodes": 267,
-	"relationships": 608,
-	"bytes": 201213,
-	"sha256": "3b69cd76f50cc6682f6e0630156fc3e5b73605a36ee665edf394252da485e652",
+	"nodes": 270,
+	"relationships": 617,
+	"bytes": 209044,
+	"sha256": "fced158d64392bfc01715d9e4f9e6bf858568193f68453deb34f26742664006d",
 	"parts": [
 		{
 			"id": "n:Source",
@@ -441,9 +441,9 @@
 			"label": "Claim",
 			"key": "key",
 			"file": "nodes.Claim.jsonl",
-			"count": 118,
-			"bytes": 86834,
-			"sha256": "f2f9e23493decb7d2332433e6d12018f1901e2a9ebf653225e647588c50c78d7"
+			"count": 121,
+			"bytes": 90005,
+			"sha256": "bd613b41f60ca03f3856d1654d6deaabee8aaf59c74aefcaf9ee405971d8b469"
 		},
 		{
 			"id": "n:Concept",
@@ -482,8 +482,8 @@
 			"key": "key",
 			"file": "nodes.Model.jsonl",
 			"count": 13,
-			"bytes": 6681,
-			"sha256": "efa78342c3feac7f6747156334503242e512138aaf1695820f3a55fd5623be2d"
+			"bytes": 9019,
+			"sha256": "8dc2aa7faebd2dc87a134a4c2024573ed5717e234840696eed51f9c243314f2c"
 		},
 		{
 			"id": "n:ScenarioSet",
@@ -492,8 +492,8 @@
 			"key": "key",
 			"file": "nodes.ScenarioSet.jsonl",
 			"count": 2,
-			"bytes": 545,
-			"sha256": "8a5bb3153d63df5c1f374037b8ff718ea02065588bec1912ae7a9cedbb2f9687"
+			"bytes": 670,
+			"sha256": "05eecc3f5bfabfb4f5b9797cbd0be6b71fb8d231399e21558362eaa0854201f7"
 		},
 		{
 			"id": "n:Scenario",
@@ -502,8 +502,8 @@
 			"key": "key",
 			"file": "nodes.Scenario.jsonl",
 			"count": 15,
-			"bytes": 3451,
-			"sha256": "047d874345357ffe0809be4ef49427bc1ba9e20c23fa5a4492165f1482f66b71"
+			"bytes": 4667,
+			"sha256": "780de8e3326596fcfcbace270fcc5bd27f355a43c32bc0982359cf9d5a063482"
 		},
 		{
 			"id": "n:Dataset",
@@ -522,8 +522,8 @@
 			"key": "key",
 			"file": "nodes.OpenQuestion.jsonl",
 			"count": 15,
-			"bytes": 6031,
-			"sha256": "593edacde384a6f64a187a2899e9c6104db5c1d92e31f716d5ed93e7df27f299"
+			"bytes": 6160,
+			"sha256": "35d56e241ce44e6bec64406f41d9a379c5303f2aa60b5132397f43d18930158f"
 		},
 		{
 			"id": "r:Claim-ABOUT-Concept",
@@ -532,9 +532,9 @@
 			"from": "Claim",
 			"to": "Concept",
 			"file": "rels.Claim.ABOUT.Concept.jsonl",
-			"count": 104,
-			"bytes": 6914,
-			"sha256": "bef63450e122337e35e2e876c305f06d9eb27b4f2c7cfd7f1650a4a90b22ad32"
+			"count": 109,
+			"bytes": 7264,
+			"sha256": "ee1d8d99bd74c01c4f33a58ff5d4c47b1bce0adb15ed01327af65f2c194c4b03"
 		},
 		{
 			"id": "r:Claim-ABOUT-Model",
@@ -554,9 +554,9 @@
 			"from": "Claim",
 			"to": "Scenario",
 			"file": "rels.Claim.ABOUT.Scenario.jsonl",
-			"count": 32,
-			"bytes": 1722,
-			"sha256": "625ad10509c030dd05ae7801a24a56439043c2fabc16db3df243fffb3f718153"
+			"count": 33,
+			"bytes": 1783,
+			"sha256": "73a081ea0d2cb43bbd602667d57e08a9a6f98cab942948493dcbc85beb26f354"
 		},
 		{
 			"id": "r:Claim-ABOUT-ScenarioSet",
@@ -598,9 +598,9 @@
 			"from": "Claim",
 			"to": "Source",
 			"file": "rels.Claim.SUPPORTED_BY.Source.jsonl",
-			"count": 119,
-			"bytes": 16766,
-			"sha256": "58ee6699d7e5734ea58120f6dd4e7dd64d8ca6d6f885320ce79be1d2606e5c56"
+			"count": 122,
+			"bytes": 17207,
+			"sha256": "96b26dc728811629e3d578bc4ca36647b2e05c154f9f77df4918e6ded212d5f8"
 		},
 		{
 			"id": "r:Claim-SUPPORTS-Claim",

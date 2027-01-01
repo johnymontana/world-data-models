@@ -8,7 +8,7 @@
     "FaIR",
     "Finite-amplitude Impulse Response"
   ],
-  "summary": "Emissions to concentrations to effective radiative forcing to global mean surface temperature. Its ensemble is calibrated on 49 CMIP6 models and then weighted to match observations and assessed climate metrics. It gives global means only, does not simulate the physical processes behind them, and says nothing about places, rainfall or weather.",
+  "summary": "Emissions to concentrations to effective radiative forcing to global mean surface temperature. Its ensemble is calibrated on 49 CMIP6 models and then weighted to match observations and assessed climate metrics. It gives global means only, does not simulate the physical processes behind them, and says nothing about places, rainfall or weather. This app runs its own version of the model; its tests compare it with Python FaIR 2.2.5 and 2.3.0 and on Linux allow a relative error below 1e-10.",
   "structure": "Four-pool gas cycle with state-dependent lifetime scaling; three-layer stochastic energy balance; annual step.",
   "licence": "Apache-2.0",
   "url": "https://github.com/OMS-NetZero/FAIR",
