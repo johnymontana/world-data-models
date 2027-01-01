@@ -131,11 +131,56 @@ read back.
 
 `sharedConstellation()` is the app's only coordinator. Never construct a
 `Constellation` in a page: a second one finds `workspace` locked by the first.
-`await openStore('knowledge' | 'atlas' | 'workspace')` opens a store once per
-tab; check `status` on the result. Opening the first store loads the 17 MB
-engine, so open only what the page needs. Open the atlas with outlines and
+`await openStore('knowledge' | 'atlas' | 'workspace' | 'library')` opens a store
+once per tab; check `status` on the result. Opening the first store loads the
+17 MB engine, so open only what the page needs. Open the atlas with outlines and
 borders with `openStore('atlas', await atlasSpec())` from `src/lib/globe/regions`:
 the first opener decides for the tab, and the standard `atlas` has neither.
+
+| Store | Kind | Worker | Exists |
+| --- | --- | --- | --- |
+| `knowledge`, `atlas` | read-only reference data, in memory | `reference` | always |
+| `workspace` | durable, one owner per browser | `workspace` | from its first opening |
+| `library` | durable, one owner per browser | `workspace` | from the first import until it is deleted |
+
+`library` is not among `defaultStores`, which the Stores page opens. If nothing
+was imported, `openStore('library')` gives the status `absent`, creates nothing
+and loads no engine. An import that starts meanwhile waits for that look and then
+creates the store; call `openStore` again to get it.
+
+On the coordinator: `transaction(store, statements)` writes several statements or
+none. `deleteStore(store)` closes a durable store, removes its files and frees its
+name, and rejects if another tab owns it; `removeStore` keeps the files. In a
+`StoreSpec`, `create: 'never'` opens a durable store only if it has files, and
+`create: 'now'` makes it only if this tab gets the name at once, so a tab that
+waited for a store does not bring it back after its owner deleted it.
+
+## Library: `src/lib/library`
+
+What the user imported in this browser, never reviewed by the project. The
+contract is in [knowledge-format.md](../features/knowledge-format.md#the-local-library).
+
+```ts
+import { ImportRefused, library, referenceEntries } from '../../lib/library';
+
+await library().exists();                       // no engine, creates nothing
+await library().import(entries, provenance, { each }); // all or nothing; the first one creates the store
+const { imports, exists, available, reason } = await library().list();
+await library().entries(sourceId);              // in the source format, for an export
+await library().sharedLinks();                  // links to the shared graph, looked up in `knowledge`
+await library().remove(sourceId);
+await library().delete();                       // the store and its files
+```
+
+- `import` and `remove` reject with `ImportRefused`, whose `problems` name the
+  rule, the entry and the field. Importing a work again replaces its entries.
+- If another tab owns the library, `list` has `available: false` and a `reason`,
+  and everything else rejects with that reason. `takeOver()` asks for it.
+- `referenceEntries()` downloads the shared graph as entries (153 KB). Call it
+  only on a page that imports; `import` calls it by itself.
+- Show `label` with every local entry. Never pass a provider's key: only the
+  named provenance fields are kept, but text inside an entry is stored as it is.
+- All Cypher for the store stays in `library/library.ts`.
 
 ## Packs: `src/lib/packs/verified`
 
