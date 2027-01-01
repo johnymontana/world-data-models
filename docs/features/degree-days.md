@@ -92,7 +92,10 @@ Measured the same day, in the answers in `validation/degree-days/recorded`:
 - With one model the answer's column is `temperature_2m_mean`; with several it is `temperature_2m_mean_<model>`.
 - HTTP 429 comes with `Retry-After`, which a page can read.
 
-## Not verified
+## Full-length replay
 
-No real answer of the page's full length has been received: this build machine's shared address was over its daily limit
-([spike 5](../spikes/05-live-data.md#the-request-of-the-degree-days-page)). The browser check uses made-up temperatures in the recorded form.
+On 1 January 2027 a request for Charleston returned all 20,089 days from 1995 through 2049
+for the first four models. The [recording and its checksum](../../validation/degree-days/README.md#the-recorded-answers)
+let the browser check compare every number in the summary and chart tables with a separate calculation.
+The other cases still use synthetic temperatures. CI makes no call to Open-Meteo.
+[Spike 5](../spikes/05-live-data.md#the-request-of-the-degree-days-page) records the earlier refusal.
