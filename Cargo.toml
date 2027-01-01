@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/wdm-fair"]
+members = ["crates/wdm-ebm", "crates/wdm-fair"]
 resolver = "2"
 
 [workspace.package]
