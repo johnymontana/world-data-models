@@ -105,3 +105,8 @@ than the median of these six members, both after a 70-year ramp (0.545 against
 0.502 K) and at equilibrium (0.885 against 0.820 K). FaIR also has three
 layers and an efficacy of about 1.3, and the median of temperatures is not the
 temperature of a median; the test allows the same size again for those.
+
+These six members are warmer than the ensemble they come from. The two-layer
+page uses FaIR's full 841 members, whose median TCR is 1.79 °C where this
+model's is 2.14, 19% more; for ssp245 in 2081–2100 it shows 2.90 °C against
+FaIR's 2.53, 15% more. The page prints both TCRs beside the comparison.
