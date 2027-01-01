@@ -1,0 +1,37 @@
+{
+ "metric": {
+  "id": "AR6GWP100",
+  "label": "GWP100, IPCC AR6",
+  "source": "ipcc-ar6-wg1-7sm",
+  "gwp100": {
+   "CH4": 27.9,
+   "N2O": 273.0
+  },
+  "gwp20": {
+   "CH4": 81.2,
+   "N2O": 273.0
+  }
+ },
+ "uncertainty": {
+  "source": "minx-2021",
+  "unit": "plus or minus percent",
+  "world": {
+   "note": "90 % confidence interval",
+   "co2": 8,
+   "ch4": 30,
+   "n2o": 60,
+   "fgases": 30
+  },
+  "national": {
+   "note": "For the EDGAR inventory, which fills gaps in PRIMAP-hist. 24 OECD countries, and up to this for the others. 95 % confidence interval for N2O; the paper does not name the interval for CH4.",
+   "ch4": {
+    "oecd": 32,
+    "other": 57
+   },
+   "n2o": {
+    "oecd": 42,
+    "other": 93
+   }
+  }
+ }
+}
