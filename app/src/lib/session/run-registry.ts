@@ -9,13 +9,18 @@
 // Every node has a unique `key`, so writing a record twice changes nothing.
 // A run that cannot be stored now, because another tab owns the workspace or
 // its worker is being replaced, waits in memory and is written when the store
-// is ready; it is lost if this tab closes first.
+// is ready; it is lost if this tab closes first. If the store is ready and the
+// write still fails (a full disk), it is retried, less and less often.
 
 import { sha256Hex, type PackIdentity } from '../packs/verified';
 import { RuntimeError, type ConstellationState, type Params, type QueryResult } from '../runtime';
 import { writable, type Readable } from './store';
 
 const STORE = 'workspace';
+
+/** Wait before the first retry on a ready store, ms. It doubles after every failed round, up to the last. */
+const RETRY_FIRST = 1000;
+const RETRY_LAST = 60_000;
 
 /** The part of `Constellation` the registry uses. */
 export interface RegistryRuntime {
@@ -105,7 +110,10 @@ export class RunRegistry {
 	private readonly waiting = new Map<string, RecordedRun>();
 	private readonly changes = writable(0);
 	private schema: Promise<void> | undefined;
+	/** Ends the one pending wait for another attempt, if there is one. */
 	private stopWatching: (() => void) | undefined;
+	private retryDelay = RETRY_FIRST;
+	private flushing = false;
 
 	/** `open` opens the workspace store through the coordinator; it may resolve while another tab owns it. */
 	constructor(
@@ -173,40 +181,55 @@ export class RunRegistry {
 				this.waiting.delete(record.id);
 				throw err;
 			}
+			const known = this.waiting.has(record.id);
 			this.waiting.set(record.id, record);
 			this.watch();
-			this.changed();
+			if (!known) this.changed();
 			return record;
 		}
 		this.waiting.delete(record.id);
+		this.retryDelay = RETRY_FIRST;
 		this.changed();
 		return { ...record, stored: true };
 	}
 
-	/** Write the waiting runs the next time the store becomes ready. */
+	/**
+	 * Write the waiting runs the next time the store becomes ready. If it is
+	 * ready already, and it is the write that failed, also try again after a
+	 * delay. However many runs wait, there is one watch and at most one timer.
+	 */
 	private watch(): void {
-		if (this.stopWatching) return;
-		let wasReady = true;
-		const stop = this.runtime.subscribe((state) => {
-			const ready = state.stores.find((s) => s.name === STORE)?.status === 'ready';
-			if (ready && !wasReady) {
-				this.stopWatching?.();
-				this.stopWatching = undefined;
-				void this.flush();
-			}
-			wasReady = ready;
-		});
-		this.stopWatching = stop;
-		// It may have become ready between the failure and the subscription.
-		if (wasReady) {
-			stop();
+		// A flush under way calls this itself when it ends.
+		if (this.stopWatching || this.flushing) return;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const retry = () => {
+			this.stopWatching?.();
 			this.stopWatching = undefined;
-			setTimeout(() => void this.flush(), 1000);
+			void this.flush();
+		};
+		// The first call comes at once, with the present state. Starting from true, it never retries.
+		let wasReady = true;
+		const unsubscribe = this.runtime.subscribe((state) => {
+			const ready = state.stores.find((s) => s.name === STORE)?.status === 'ready';
+			const became = ready && !wasReady;
+			wasReady = ready;
+			if (became) retry();
+		});
+		if (wasReady) {
+			timer = setTimeout(retry, this.retryDelay);
+			this.retryDelay = Math.min(this.retryDelay * 2, RETRY_LAST);
 		}
+		this.stopWatching = () => {
+			unsubscribe();
+			clearTimeout(timer);
+		};
 	}
 
 	private async flush(): Promise<void> {
+		this.flushing = true;
 		for (const record of [...this.waiting.values()]) await this.store(record).catch((err: unknown) => console.error('run registry:', err));
+		this.flushing = false;
+		if (this.waiting.size > 0) this.watch();
 	}
 
 	private prepare(): Promise<void> {

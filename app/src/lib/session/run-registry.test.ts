@@ -17,10 +17,16 @@ type Status = 'ready' | 'owned-elsewhere';
 function setup(initial: Status = 'ready') {
 	const db = new RelateDb(false, undefined, {});
 	let status = initial;
+	/** Set to make every write of a run fail as a full disk would, with the store still `ready`. */
+	const writes = { fail: false, attempts: 0 };
 	const listeners = new Set<(state: ConstellationState) => void>();
 	const state = () => ({ stores: [{ name: 'workspace', status }] }) as ConstellationState;
 	const run = async (store: string, cypher: string, params?: Params) => {
 		if (store !== 'workspace' || status !== 'ready') throw new RuntimeError('unavailable', `store "${store}" is ${status}`);
+		if (cypher.includes('MERGE (r:Run ')) {
+			writes.attempts += 1;
+			if (writes.fail) throw new RuntimeError('host', 'the write failed');
+		}
 		const envelope = JSON.parse(db.execute(cypher, params ? JSON.stringify(params) : null));
 		if (envelope.error) throw new RuntimeError('engine', envelope.error);
 		return { columns: envelope.columns, rows: envelope.rows, elapsedMs: 0 };
@@ -36,6 +42,7 @@ function setup(initial: Status = 'ready') {
 	};
 	return {
 		registry: new RunRegistry(runtime, async () => {}),
+		writes,
 		run: (cypher: string) => run('workspace', cypher),
 		become(next: Status) {
 			status = next;
@@ -113,6 +120,64 @@ test('a run waits while another tab owns the workspace, and is stored once it is
 	become('ready');
 	await vi.waitFor(async () => expect((await run('MATCH (r:Run) RETURN count(r) AS n')).rows).toEqual([{ n: 1 }]));
 	await vi.waitFor(async () => expect((await registry.list()).runs).toEqual([{ ...record, stored: true }]));
+});
+
+test('while writes fail on a ready store, retries back off one timer at a time', async () => {
+	const { registry, run, writes } = setup();
+	writes.fail = true;
+	vi.useFakeTimers();
+	try {
+		const records = [await registry.record(example()), await registry.record(example()), await registry.record(example())];
+		expect(records.map((r) => r.stored)).toEqual([false, false, false]);
+		expect(vi.getTimerCount()).toBe(1);
+		const revision = registry.revision.get();
+		writes.attempts = 0;
+		// Rounds of three after 1, 2, 4 and 8 seconds.
+		const perSecond: number[] = [];
+		for (let second = 1; second <= 15; second += 1) {
+			const before = writes.attempts;
+			await vi.advanceTimersByTimeAsync(1000);
+			perSecond.push(writes.attempts - before);
+			expect(vi.getTimerCount()).toBe(1);
+		}
+		expect(perSecond).toEqual([3, 0, 3, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 3]);
+		// Nothing was recorded or stored, so nobody is told to list again.
+		expect(registry.revision.get()).toBe(revision);
+
+		// The wait stops growing at a minute, and the runs are not given up.
+		await vi.advanceTimersByTimeAsync(10 * 60_000);
+		writes.fail = false;
+		await vi.advanceTimersByTimeAsync(60_000);
+		expect(vi.getTimerCount()).toBe(0);
+		expect((await registry.list()).runs.map((r) => r.stored)).toEqual([true, true, true]);
+		expect((await run('MATCH (r:Run) RETURN count(r) AS n')).rows).toEqual([{ n: 3 }]);
+
+		// A success starts the next wait from one second again.
+		writes.fail = true;
+		await registry.record(example());
+		writes.fail = false;
+		await vi.advanceTimersByTimeAsync(1000);
+		expect((await registry.list()).runs.every((r) => r.stored)).toBe(true);
+	} finally {
+		vi.useRealTimers();
+	}
+});
+
+test('a store that is replaced while a retry is pending is written to as soon as it is back', async () => {
+	const { registry, writes, become } = setup();
+	writes.fail = true;
+	vi.useFakeTimers();
+	try {
+		await registry.record(example());
+		become('owned-elsewhere');
+		writes.fail = false;
+		become('ready');
+		await vi.advanceTimersByTimeAsync(0);
+		expect((await registry.list()).runs.map((r) => r.stored)).toEqual([true]);
+		expect(vi.getTimerCount()).toBe(0);
+	} finally {
+		vi.useRealTimers();
+	}
 });
 
 test('a statement the engine refuses is an error, not something to wait for', async () => {
