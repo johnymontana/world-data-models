@@ -6,7 +6,8 @@
 //
 // Serves the modules as plain static files and, in headless Chromium, runs
 // whole intakes of an invented article, with the provider clients reading
-// recorded streams. The entries must be the ones Node makes, byte for byte.
+// recorded streams: each provider alone, and each with the other one checking.
+// The entries must be the ones Node makes, byte for byte.
 //
 // --live sends each provider one request without a key, from Node and from the
 // page. It shows that the address is right, that an error has the documented
@@ -46,15 +47,21 @@ async function smoke(base) {
 	const out = {};
 	const claim = JSON.stringify({ claims: [cases.modelClaim()], outputs: [], follow_up: [] });
 	const verdict = JSON.stringify({ verdicts: [{ claim: 1, difference: null, verdict: 'yes' }] });
-	for (const [name, write] of [['anthropic', streams.anthropicStream], ['openai', streams.openaiStream]]) {
+	const write = { anthropic: streams.anthropicStream, openai: streams.openaiStream };
+	// One provider for both steps, then one that extracts and another that checks.
+	for (const names of [['anthropic'], ['openai'], ['anthropic', 'openai'], ['openai', 'anthropic']]) {
+		const name = names.join('+');
 		const answers = [claim, verdict];
-		const fetch = async (url) => (url.endsWith('/models') || url.includes('/models?') ? Response.json(streams.lists[name]) : streams.stream(write(answers.shift())));
-		const provider = core.createProvider({ provider: name, key: 'sk-test-0123456789', fetch, browser: true });
+		const clients = names.map((provider) => core.createProvider({
+			provider, key: 'sk-test-0123456789', browser: true,
+			fetch: async (url) => (url.endsWith('/models') || url.includes('/models?') ? Response.json(streams.lists[provider]) : streams.stream(write[provider](answers.shift())))
+		}));
+		const provider = clients.length > 1 ? core.crossProvider(...clients) : clients[0];
 		for (const [format, page] of [['html', cases.articleHtml()], ['jats', cases.articleXml()]]) {
 			if (format === 'jats') answers.push(claim.replace(' from invented data', ''), verdict);
 			const host = cases.fakeHost({ pages: { 'https://journal.example.net/new-study': page } });
 			const result = await core.runIntake(cases.DOI, { known: cases.known(), host, provider, local: { library: [] } });
-			out[`${name} ${format}`] = { status: result.status, error: result.error?.message, format: result.text?.format, entries: (result.entries ?? []).map(formatEntry), report: core.reportMarkdown(result) };
+			out[`${name} ${format}`] = { status: result.status, error: result.error?.message, format: result.text?.format, entries: (result.entries ?? []).map(formatEntry), provenance: result.provenance, report: core.reportMarkdown(result) };
 		}
 	}
 	out.hostile = cases.hostileDois.filter((doi) => {
@@ -111,7 +118,7 @@ try {
 	check('hostile DOIs are turned away', there.hostile === 0);
 	for (const name of Object.keys(here).filter((key) => key !== 'hostile')) {
 		check(`${name}: an invented article becomes entries`, there[name].status === 'entries' && there[name].entries.length === 2 && there[name].format === name.split(' ')[1], there[name].error);
-		check(`${name}: entries and report are those Node makes`, JSON.stringify(there[name]) === JSON.stringify(here[name]));
+		check(`${name}: entries, provenance and report are those Node makes`, JSON.stringify(there[name]) === JSON.stringify(here[name]));
 	}
 	if (live) {
 		globalThis.intakeAgent = USER_AGENT;

@@ -289,6 +289,9 @@ export interface Provenance {
 	imported_at: string;
 	provider: Provider;
 	model: string;
+	/** The provider and model of the check, if another provider did it. Both or neither. */
+	check_provider?: Provider;
+	check_model?: string;
 	tool_version: string;
 	evidence_basis: EvidenceBasis;
 	source_id: string;
