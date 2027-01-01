@@ -489,7 +489,8 @@ HUMAN_INDUCED = Source(
     parse=p.igcc_human_induced,
     unit="°C",
     baseline="1850–1900 mean",
-    uncertainty="5% to 95% range, as assessed",
+    # The columns are named p05 and p95, but hold what the paper (section 8.1, Table 6) calls the likely range.
+    uncertainty="Likely range, as assessed: the smallest range, to 0.1 °C, that holds the 5% to 95% range of each of three attribution methods",
     licence=IGCC_LICENCE,
     citation=IGCC_CITATION,
     transformation="The anthropogenic columns of two rows: the newest ten-year mean and the newest single year by the SR1.5 definition.",

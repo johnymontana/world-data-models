@@ -8,8 +8,9 @@ import LicenceLabel from './LicenceLabel.svelte';
 
 const ROOT = join(process.cwd(), '..');
 const DOC = join(ROOT, 'docs/features/data-licences.md');
-// model-packs is the build's copy of ../packs.
-const SKIP = new Set(['node_modules', 'model-packs']);
+// Written by the build: model-packs is its copy of ../packs, and knowledge-entries
+// holds the entries behind static/packs/knowledge, under the same licences.
+const SKIP = new Set(['node_modules', 'model-packs', 'knowledge-entries']);
 
 type Json = { [key: string]: unknown };
 const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null;

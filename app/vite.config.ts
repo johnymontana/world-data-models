@@ -35,7 +35,8 @@ export default defineConfig({
 	build: { chunkSizeWarningLimit: 1100 },
 	// Pre-bundling would relocate the engine's .wasm away from its glue code.
 	optimizeDeps: { exclude: ['@relate/relate-wasm', '@johnymontana/spatially-relate'] },
-	// The model crates' JavaScript wrappers and the knowledge core are imported from the repository root.
+	// Imported from the repository root: the model crates' JavaScript wrappers from ../crates; from
+	// ../knowledge the shared core, which the knowledge page and the library use, and the experiments' entries.
 	server: { fs: { allow: ['../crates', '../knowledge'] } },
 	preview: { port: 4173, strictPort: true },
 	test: { include: ['src/**/*.test.ts'], environment: 'node' }

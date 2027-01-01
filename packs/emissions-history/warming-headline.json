@@ -1,0 +1,11 @@
+{
+  "year": 2025,
+  "best": 1.37,
+  "likely": [
+    1.1,
+    1.7
+  ],
+  "unit": "degC above 1850-1900",
+  "definition": "single year, SR1.5 definition: the trend's present value",
+  "table": "Forster et al. (2026) Table 6"
+}

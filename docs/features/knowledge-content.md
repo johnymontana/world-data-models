@@ -16,9 +16,10 @@ missing. The format and its rules are in
 | Open questions | 15 | the 15 of the [science briefing](../research/01-climate-science-briefing.md), section 10 |
 | Models | 13 in 6 families | the models in the app, those planned for it, and MAGICC and MESMER for comparison |
 | Variables | 8 | with units and definitions |
+| Experiments | 3 | sensitivity against aerosol cooling, the carbon budget, the warming aerosols hide: see [experiments.md](experiments.md) |
 | Datasets | 3 | the FaIR scenario pack, the warming pattern, the region sample |
 
-That is 270 entries and 617 relationships. The pack is 209,044 bytes.
+That is 273 entries and 665 relationships. The pack is 215,668 bytes.
 
 ## How numbers were checked
 
@@ -110,6 +111,12 @@ claims, and the yearly updates are never linked as replacements:
   `data:` link.
 - The basemap is not a dataset entry, because its manifest is not at a path the
   format allows.
-- `Experiment` and `TippingElement` are still refused by the format, so tipping
-  elements are concepts and open questions do not link to experiments.
+- `TippingElement` is still refused by the format, so tipping elements are
+  concepts.
+- 12 of the 15 open questions have no experiment yet.
+- The observations pack and the carbon budget pack have no `Dataset` entry, so an
+  experiment that reads them cannot link to them. A dataset's manifest has to name
+  the DOI or address and the version of a source entry; the observations pack is
+  refreshed weekly and the budget pack is put together from three publications.
+  The page lists both packs with their licences.
 - Annual figures for 2026 (temperature, energy imbalance) come out in 2027.

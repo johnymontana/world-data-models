@@ -25,3 +25,7 @@ export function collectPages(modules: Record<string, { meta: PageMeta }>): Page[
 
 /** `./globe/page.meta.ts` is `/globe`. Route groups, `(name)`, are not part of a URL but are part of the id. */
 const routeOf = (path: string): string => path.replace(/^\.\//, '/').replace(/\/?page\.meta\.ts$/, '') || '/';
+
+/** The listed page a route belongs to: itself, or the nearest one above it (`/experiments` for `/experiments/[id]`). */
+export const pageAt = (pages: readonly Page[], route: string | null): Page | undefined =>
+	pages.filter((p) => p.route === route || (p.route !== '/' && route?.startsWith(`${p.route}/`))).sort((a, b) => b.route.length - a.route.length)[0];
