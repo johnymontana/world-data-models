@@ -5,7 +5,7 @@
 	import { cumulative, emittedBetween, exceededIn, fairEdits, memberPeaks, nonCo2Species, pathway, remainingBudget, RESIDUAL, runsOutAt, sum, tcrePeak, warmingFrom, type Shape } from '../../lib/budget/budget';
 	import { choice } from '../../lib/budget/choice.svelte';
 	import { latest } from '../../lib/budget/latest';
-	import { LIMITS, loadBudgetData, type BudgetData } from '../../lib/budget/packs';
+	import { LIMITS, loadBudgetData, WARMING_SERIES, type BudgetData } from '../../lib/budget/packs';
 	import { fixed, PlumeChart, REFERENCE, SeriesChart, seriesColour } from '../../lib/charts';
 	import { bandAt, fairService, periodSummary, valueAt, type FairInfo, type FairRun, type SeriesId } from '../../lib/models/fair';
 	import { percentilesOf } from '../../lib/models/percentiles';
@@ -302,7 +302,8 @@
 			<p>
 				The ratio of warming to total CO₂ is called the TCRE, the transient climate response to cumulative emissions. AR6 assesses it at
 				<span data-testid="tcre">{data.budgets.tcre.best}</span> °C per 1000 GtCO₂, likely {data.budgets.tcre.low} to {data.budgets.tcre.high}. That is
-				the line and the band below. The record is the warming people have caused, from all gases.
+				the line and the band below. The record is the warming people have caused, from all gases, in each year from {data.warming[0]!.year} to {now.year}: the mean of three
+				attribution methods.
 			</p>
 			<PlumeChart
 				title="Warming against all CO₂ emitted since 1850 (horizontal axis, GtCO₂)"
@@ -313,12 +314,19 @@
 				medianLabel="TCRE, best estimate"
 				bands={[{ label: 'TCRE, likely range', low: proportional.line.map((l) => l.low), high: proportional.line.map((l) => l.high) }]}
 				series={[
-					{ label: `Human-induced warming, ${data.warming[0]!.year}–${now.year}`, x: proportional.observed.map((p) => p.x), y: proportional.observed.map((p) => p.y) },
+					{ label: WARMING_SERIES, x: proportional.observed.map((p) => p.x), y: proportional.observed.map((p) => p.y) },
 					{ label: 'Your path, by TCRE', x: proportional.sketch.map((p) => p.x), y: proportional.sketch.map((p) => p.y), colour: seriesColour(2) }
 				]}
 				domain={[0, proportional.x.at(-1)!]}
-				description="By the best estimate of the TCRE, warming rises in a straight line, {degrees(data.budgets.tcre.best)} °C for each 1000 GtCO₂. Human-induced warming reached {degrees(now.mean)} °C at {gt(proportional.total)} GtCO₂ in {now.year}; your path would take it to {degrees(simple.best)} °C."
+				description="By the best estimate of the TCRE, warming rises in a straight line, {degrees(data.budgets.tcre.best)} °C for each 1000 GtCO₂. Human-induced warming, as the mean of three attribution methods, reached {degrees(now.mean)} °C at {gt(proportional.total)} GtCO₂ in {now.year}; your path would take it to {degrees(simple.best)} °C."
 			/>
+			<p data-testid="warming-headline">
+				The warming charts need a value for each year, so they draw the yearly record. The TCRE estimate starts from its last value, {degrees(now.mean)} °C in
+				{now.year}, so that it continues the record as drawn. The authors’ own headline for
+				human-induced warming in {data.headline.year} is <strong><span data-testid="headline-best">{degrees(data.headline.best)}</span> °C</strong>, likely range
+				<span data-testid="headline-range">{fixed(1)(data.headline.low)} to {fixed(1)(data.headline.high)}</span> °C ({data.headline.definition}). The two differ
+				because the record gives each calendar year’s own mean, and the headline the present value of the trend, which evens out variation from year to year.
+			</p>
 			<p class="hint">
 				The record runs above the line in recent years ({degrees(now.mean)} °C at {gt(proportional.total)} GtCO₂). The line is CO₂ alone;
 				methane and other gases add warming and aerosols take some away. Early land-use emissions are poorly known.
@@ -399,7 +407,7 @@
 							{ label: '17–83% of members', low: bandAt(run, 'warming', 17), high: bandAt(run, 'warming', 83) }
 						]}
 						series={[
-							{ label: 'Human-induced warming, assessed', x: data.warming.map((w) => w.year), y: data.warming.map((w) => w.mean) },
+							{ label: WARMING_SERIES, x: data.warming.map((w) => w.year), y: data.warming.map((w) => w.mean) },
 							{ label: `The ${choice.limit} °C limit`, x: [from, HORIZON], y: [Number(choice.limit), Number(choice.limit)], colour: seriesColour(8) }
 						]}
 						domain={[1950, HORIZON]}
@@ -422,7 +430,7 @@
 							is the spread between members, which differ in the past as well as in the future.
 						</li>
 						<li>
-							<strong>A different starting point.</strong> FaIR’s {now.year} is its own, not the assessed one. In each member the peak is the
+							<strong>A different starting point.</strong> FaIR’s {now.year} is its own, not that of the record above. In each member the peak is the
 							highest single year until {HORIZON}, so the median peak can lie above the peak of the median line.
 						</li>
 					</ul>
@@ -437,7 +445,7 @@
 		<h2>Sources</h2>
 		<ul class="hint">
 			<li>Budgets and TCRE: IPCC (2021), AR6 Working Group I, Summary for Policymakers, {data.budgets.ar6.table.replace('AR6 WGI ', '')} and paragraph D.1.1, <a href="https://doi.org/10.1017/9781009157896.001">doi:10.1017/9781009157896.001</a>.</li>
-			<li>Update, and warming so far (mean of three attribution methods): Forster et al. (2026), <a href="https://essd.copernicus.org/articles/18/3889/2026/">Indicators of Global Climate Change 2025</a>, CC BY 4.0.</li>
+			<li>Update, and human-induced warming (the yearly mean of three attribution methods, and the headline of {data.headline.table.replace('Forster et al. (2026) ', '')}): Forster et al. (2026), <a href="https://essd.copernicus.org/articles/18/3889/2026/">Indicators of Global Climate Change 2025</a>, CC BY 4.0.</li>
 			<li>Emissions: <a href="https://doi.org/10.5194/essd-2026-895">Global Carbon Budget 2026</a> (Friedlingstein et al.), with major processing by <a href="https://github.com/owid/co2-data">Our World in Data</a>, CC BY 4.0.</li>
 		</ul>
 		<p>Next: <a href={resolve('/kaya')}>what drives the emissions</a>.</p>

@@ -31,11 +31,12 @@ export const factorsOf = ({ population, gdp, energy, co2 }: CompleteYear): Facto
 });
 
 /**
- * Years whose CO2 per energy is above that of any coal. Burning fuel cannot do
- * that: the CO2 and the energy, which come from different sources, then do not
- * cover the same things.
+ * Years whose CO2 per energy, averaged over all the energy a country uses, is
+ * above `intensity`, that of a fuel high in carbon. The likely reason is that the
+ * CO2 and the energy, which come from different sources, do not cover the same
+ * things. It is a sign, not a proof: no physical limit is claimed.
  */
-export const beyondCoal = (rows: readonly CompleteYear[], highestCoal: number): number[] => rows.filter((r) => factorsOf(r).carbonIntensity > highestCoal).map((r) => r.year);
+export const yearsAbove = (rows: readonly CompleteYear[], intensity: number): number[] => rows.filter((r) => factorsOf(r).carbonIntensity > intensity).map((r) => r.year);
 
 /** Emissions in Mt from the four factors. */
 export const co2Of = (f: Factors): number => (f.population * f.affluence * f.energyIntensity * f.carbonIntensity) / 1e12;
