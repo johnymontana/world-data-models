@@ -1,0 +1,126 @@
+<script lang="ts">
+	import { asset } from '$app/paths';
+	import { onMount } from 'svelte';
+	import { fixed } from '../../lib/charts';
+	import IndicatorSection from '../../lib/observations/IndicatorSection.svelte';
+	import { INDICATORS, type Indicator } from '../../lib/observations/indicators';
+	import ModelCheck from '../../lib/observations/ModelCheck.svelte';
+	import { loadObservations, type Observations } from '../../lib/observations/pack';
+	import { align, lastComplete, periodMean, span, spread, valueIn, type Aligned } from '../../lib/observations/series';
+
+	let data = $state.raw<Observations | null>(null);
+	let error = $state('');
+
+	onMount(() => {
+		loadObservations(new URL(asset('model-packs/observations/manifest.json'), location.href).href).then(
+			(value) => (data = value),
+			(err: unknown) => (error = err instanceof Error ? err.message : String(err))
+		);
+	});
+
+	const shown = $derived.by(() => {
+		const datasets = data?.datasets ?? [];
+		return INDICATORS.map((indicator) => ({ indicator, datasets: align(datasets.filter((d) => d.info.indicator === indicator.id), indicator.alignment) })).filter(
+			(s) => s.datasets.length > 0
+		);
+	});
+	const of = (id: string) => shown.find((s) => s.indicator.id === id)?.datasets ?? [];
+	const absent = $derived(data ? INDICATORS.filter((i) => !shown.some((s) => s.indicator === i)) : []);
+
+	const two = fixed(2);
+	const DECADE = 10;
+	/** The newest ten years that the temperature datasets have in full. */
+	const decade = $derived.by(() => {
+		const datasets = of('temperature');
+		if (datasets.length === 0) return null;
+		const to = Math.max(...datasets.map((d) => lastComplete(d).year));
+		const years = { from: to - DECADE + 1, to };
+		return { years, mean: spread(datasets, (d) => periodMean(d.rows, years)) };
+	});
+
+	/** The assessed concentration in the newest year against 1750. */
+	function sincePreindustrial(indicator: Indicator, datasets: Aligned[]) {
+		const igcc = datasets.find((d) => d.info.id === `${indicator.id}-igcc`);
+		const before = igcc && valueIn(igcc, 1750);
+		if (!igcc || !before) return null;
+		const { year, value } = lastComplete(igcc);
+		return { year, value, before, percent: (value / before - 1) * 100 };
+	}
+</script>
+
+<main>
+	<h1>Where are we now?</h1>
+	<p>
+		Observed indicators of the global climate. Where several groups measure the same thing and allow it to be passed on, all of them are shown, so
+		you can see how far they agree. The files are mirrored from their publishers, with checksums, and read from this site.
+	</p>
+
+	{#if error}
+		<p class="error" role="alert">The observations could not be loaded: {error}</p>
+	{:else if !data}
+		<p class="status" role="status">Loading the observations…</p>
+	{:else}
+		<nav aria-label="Indicators">
+			<ul>
+				{#each shown as { indicator } (indicator.id)}<li><a href="#{indicator.id}">{indicator.title}</a></li>{/each}
+				<li><a href="#model">Model and observations</a></li>
+				<li><a href="#left-out">Left out</a></li>
+			</ul>
+		</nav>
+
+		{#each shown as { indicator, datasets } (indicator.id)}
+			<IndicatorSection {indicator} {datasets}>
+				{#if indicator.id === 'temperature'}
+					{#if decade?.mean}
+						<p>
+							Mean of {span(decade.years)}: <strong><span data-testid="decade">{two(decade.mean.mean)}</span> °C</strong>, datasets
+							<span data-testid="decade-low">{two(decade.mean.low)}</span> to <span data-testid="decade-high">{two(decade.mean.high)}</span> °C.
+						</p>
+					{/if}
+					{#if data.humanInduced}
+						{const info = $derived(data.humanInduced.info)}
+						<p data-testid="human-induced">
+							How much of it is caused by people is assessed, not observed.
+							{#each data.humanInduced.rows as r (r.definition)}
+								For {span(r)} ({r.definition}): <strong>{two(r.value)} °C</strong>, 5–95% range {two(r.lower)} to {two(r.upper)} °C.{' '}
+							{/each}
+							Source: <a href={info.homepage}>{info.publisher}</a>, {info.version}, <a href={info.licence.url}>{info.licence.name}</a>. {info.citation}
+						</p>
+					{/if}
+				{:else}
+					{const rise = $derived(sincePreindustrial(indicator, datasets))}
+					{#if rise}
+						<p data-testid="preindustrial">
+							The IGCC assessment has {fixed(indicator.digits)(rise.before)} {datasets[0]!.info.unit} in 1750 and {fixed(indicator.digits)(rise.value)} in {rise.year}:
+							<strong><span data-testid="percent">{fixed(0)(rise.percent)}</span>% more</strong>.
+						</p>
+					{/if}
+				{/if}
+			</IndicatorSection>
+		{/each}
+
+		{#if of('temperature').length > 0 && of('co2').length > 0}
+			<ModelCheck temperature={of('temperature')} co2={of('co2')} />
+		{/if}
+
+		<section id="left-out" aria-labelledby="left-out-title">
+			<h2 id="left-out-title">What is left out, and why</h2>
+			<p>Only data whose terms clearly allow redistribution are mirrored.</p>
+			<ul>
+				{#each data.manifest.excluded as { name, reason, url } (name)}<li><a href={url}>{name}</a>: {reason}</li>{/each}
+				{#each data.manifest.missing as { id, title } (id)}<li>{title}: it could not be retrieved yet.</li>{/each}
+				{#each absent as { id, title } (id)}<li>{title}: no dataset is in the pack.</li>{/each}
+			</ul>
+		</section>
+	{/if}
+</main>
+
+<style>
+	nav ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1) var(--space-4);
+		padding: 0;
+		list-style: none;
+	}
+</style>
