@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "type": "Model",
+  "id": "world3",
+  "name": "World3 / World3-03",
+  "family": "system-dynamics-models",
+  "summary": "The Limits to Growth model.",
+  "placeholder": true
+}

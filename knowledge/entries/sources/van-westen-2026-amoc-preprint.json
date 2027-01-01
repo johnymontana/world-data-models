@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "van-westen-2026-amoc-preprint",
+  "kind": "preprint",
+  "title": "Failure to track a stable AMOC state under rapid climate change",
+  "authors": [
+    "René M. van Westen",
+    "Reyk Börner",
+    "Henk A. Dijkstra"
+  ],
+  "year": 2026,
+  "container": "arXiv",
+  "doi": "10.48550/arxiv.2602.09964",
+  "url": "https://arxiv.org/abs/2602.09964",
+  "peer_reviewed": "no",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "open_access": "open",
+  "as_of": "2027-01-01",
+  "is_preprint_of": [
+    "van-westen-2026-amoc"
+  ]
+}

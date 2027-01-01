@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "type": "Scenario",
+  "id": "cmip7-hl",
+  "code": "HL",
+  "name": "High-to-Low",
+  "design": "About the same emissions as High at first, then strong mitigation in the second half of the century to reach net-zero CO2 by 2100.",
+  "in_set": "cmip7-scenariomip",
+  "described_in": [
+    "cmip7-scenariomip-design"
+  ]
+}

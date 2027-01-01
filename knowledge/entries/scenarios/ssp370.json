@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "type": "Scenario",
+  "id": "ssp370",
+  "code": "SSP3-7.0",
+  "name": "SSP3-7.0",
+  "in_set": "ssp-rcp"
+}
