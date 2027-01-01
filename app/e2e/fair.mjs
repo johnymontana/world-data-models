@@ -171,8 +171,9 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 	await check('fair-chart', 'the plume is drawn with a description, and its table holds the run’s numbers', async () => {
 		const label = await page.getByRole('img', { name: /Global surface warming/ }).getAttribute('aria-label');
 		expect(/The median goes from/.test(label), label);
-		await page.getByText('Data table').click();
-		const row = page.getByRole('row').filter({ has: page.getByRole('rowheader', { name: '2100', exact: true }) });
+		const figure = page.locator('figure').filter({ hasText: 'Global surface warming' });
+		await figure.getByText('Data table').click();
+		const row = figure.getByRole('row').filter({ has: page.getByRole('rowheader', { name: '2100', exact: true }) });
 		const cells = await row.getByRole('cell').allTextContents();
 		const want = await page.evaluate(() => {
 			const { years, series } = globalThis.__wdm.session.current.get().run;

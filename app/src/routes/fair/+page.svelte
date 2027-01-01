@@ -1,118 +1,183 @@
-<!-- The proof page for the Phase 1 foundation. The FaIR explorer will replace it. -->
+<!-- The FaIR explorer. Its parts are in lib/fair-explorer. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { PlumeChart } from '../../lib/charts';
-	import { bandAt, fairService, periodSummary, type FairInfo, type FairRun } from '../../lib/models/fair';
-	import { describeFairRun, runRegistry, session, type RecordedRun } from '../../lib/session';
+	import CompareView from '../../lib/fair-explorer/CompareView.svelte';
+	import ConcentrationView from '../../lib/fair-explorer/ConcentrationView.svelte';
+	import EmissionsEditor from '../../lib/fair-explorer/EmissionsEditor.svelte';
+	import { explorer, memberWarming, message } from '../../lib/fair-explorer/explorer.svelte';
+	import ForcingView from '../../lib/fair-explorer/ForcingView.svelte';
+	import { isEdited } from '../../lib/fair-explorer/pathway';
+	import SensitivityView from '../../lib/fair-explorer/SensitivityView.svelte';
+	import { memberDifference, periodPercentiles } from '../../lib/fair-explorer/statistics';
+	import WarmingView from '../../lib/fair-explorer/WarmingView.svelte';
+	import { fairService, periodSummary, type FairRun } from '../../lib/models/fair';
+	import { runRegistry, session } from '../../lib/session';
 
-	const { current } = session();
+	const lab = explorer();
 	const registry = runRegistry();
 	const { revision } = registry;
 
-	let info = $state.raw<FairInfo | null>(null);
-	let loadError = $state('');
-	let recorded = $state.raw<{ run: FairRun; record: RecordedRun } | null>(null);
-	let recordError = $state('');
+	const VIEWS = [
+		{ id: 'warming', label: 'Warming' },
+		{ id: 'concentrations', label: 'Concentrations and forcing' },
+		{ id: 'forcing', label: 'What drives it' },
+		{ id: 'sensitivity', label: 'Sensitivity' },
+		{ id: 'compare', label: 'Compare' }
+	] as const;
+	let view = $state<(typeof VIEWS)[number]['id']>('warming');
+	let horizon = $state(2100);
+	let pinned = $state.raw<{ run: FairRun; label: string } | null>(null);
+	let pinError = $state('');
 
-	const run = $derived($current.run);
+	const shown = $derived(lab.shown);
+	const run = $derived(shown?.run ?? null);
 	const warming = $derived(run && periodSummary(run, 'warming', 2081, 2100));
 	const number = (value: number) => value.toFixed(2).replace('-', '−');
 
+	/** What the edits do to each member's warming, against the scenario without them. */
+	const change = $derived.by(() => {
+		if (!shown || !isEdited(shown.pathway) || !lab.reference || lab.reference.inputs.scenario !== shown.pathway.scenario) return null;
+		const [own, base] = [memberWarming(shown.run), memberWarming(lab.reference)];
+		return own && base ? (periodPercentiles(memberDifference(own, base), 2081, 2100, [5, 50, 95]) as [number, number, number]) : null;
+	});
+
 	// A run waiting for another tab to let go of the workspace: say so once it is stored.
 	$effect(() => {
-		const waiting = $revision > 0 ? recorded : null;
+		const waiting = $revision > 0 ? lab.recorded : null;
 		if (!waiting || waiting.record.stored) return;
 		void registry.get(waiting.record.id).then(
 			(record) => {
-				if (record?.stored && recorded === waiting) recorded = { ...waiting, record };
+				if (record?.stored && lab.recorded === waiting) lab.recorded = { ...waiting, record };
 			},
 			() => {}
 		);
 	});
 
 	onMount(() => {
-		// A handle for the browser console and for the end-to-end check.
+		// A handle for the browser console and for the end-to-end checks.
 		Object.assign(((globalThis as { __wdm?: Record<string, unknown> }).__wdm ??= {}), { fair: fairService(), session: session(), runs: registry });
-		fairService().info().then(
-			(value) => (info = value),
-			(err: unknown) => (loadError = err instanceof Error ? err.message : String(err))
-		);
-		if (session().current.get().status === 'idle') void choose(session().current.get().path.scenario);
+		return lab.start();
 	});
 
-	async function choose(scenario: string) {
-		const result = await session().select({ scenario });
-		if (!result) return;
-		recordError = '';
+	async function pin() {
+		if (!shown) return;
+		const { run } = shown;
+		const label = lab.label(shown.pathway);
+		pinError = '';
 		try {
-			recorded = { run: result, record: await registry.record(describeFairRun(result)) };
+			await lab.pin(label);
+			if (!lab.recordError) pinned = { run, label };
 		} catch (err) {
-			recordError = err instanceof Error ? err.message : String(err);
+			pinError = message(err);
 		}
+	}
+
+	/** Arrow keys move between tabs, as the ARIA pattern for tabs has it. */
+	function moveTab(event: KeyboardEvent) {
+		const at = VIEWS.findIndex((v) => v.id === view);
+		const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: VIEWS.length - 1 }[event.key];
+		if (to === undefined) return;
+		event.preventDefault();
+		view = VIEWS[(to + VIEWS.length) % VIEWS.length]!.id;
+		document.getElementById(`tab-${view}`)?.focus();
 	}
 </script>
 
 <main>
 	<h1>Warming under an emissions scenario</h1>
 	<p>
-		The FaIR climate model runs here, in this tab: every member of its calibrated ensemble, from 1750 to 2300. The spread between members
-		is the uncertainty in how the climate responds. The emissions are taken as given.
+		The FaIR climate model runs here, in this tab: every member of its calibrated ensemble, from 1750 to 2300. Pick a scenario or change its emissions, and see
+		what follows.
 	</p>
 
 	<div class="controls">
 		<label class="field">
 			Scenario
-			<select value={$current.path.scenario} onchange={(event) => choose(event.currentTarget.value)} disabled={!info} data-testid="scenario">
-				{#each info?.scenarios ?? [] as scenario (scenario.id)}
+			<select value={lab.pathway.scenario} onchange={(event) => lab.choose(event.currentTarget.value)} disabled={!lab.info} data-testid="scenario">
+				{#each lab.info?.scenarios ?? [] as scenario (scenario.id)}
 					<option value={scenario.id}>{scenario.label}</option>
 				{/each}
 			</select>
 		</label>
+		<label class="field">
+			Show until
+			<select bind:value={horizon} data-testid="horizon">
+				<option value={2100}>2100</option>
+				<option value={2300}>2300</option>
+			</select>
+		</label>
+		<label class="check">
+			<input type="checkbox" checked={lab.pathway.internalVariability} onchange={(e) => lab.set({ ...lab.pathway, internalVariability: e.currentTarget.checked })} data-testid="variability" />
+			Natural variability
+		</label>
+		<button type="button" onclick={pin} disabled={!shown || lab.stale} data-testid="pin">Pin this run</button>
 	</div>
 
-	<p class="status" role="status" data-testid="run-status" data-status={$current.status}>
-		{#if $current.status === 'running'}
-			Running the ensemble…
-		{:else if $current.status === 'ready' && run}
-			{run.inputs.members.count} members in {Math.round(run.timing.totalMs)} ms.
+	<p class="status" role="status" data-testid="run-status" data-status={lab.error ? 'failed' : lab.stale ? 'running' : 'ready'}>
+		{#if lab.error}
+			<!-- The alert below says why. -->
+		{:else if lab.stale}
+			Running the ensemble…{shown ? ' The numbers below are still the previous run’s.' : ''}
+		{:else if run}
+			{run.inputs.members.count} members in {Math.round(run.timing.totalMs)} ms. {pinned?.run === run ? `Pinned: ${pinned.label}.` : ''}
 		{/if}
 	</p>
-	{#if loadError || $current.error}
-		<p class="error" role="alert">The model could not run: {$current.error ?? loadError}</p>
-	{/if}
+	{#if lab.error}<p class="error" role="alert">The model could not run: {lab.error}</p>{/if}
+	{#if pinError}<p class="error" role="alert">The run could not be pinned: {pinError}</p>{/if}
 
-	{#if run && warming}
-		<div class={{ stale: $current.status !== 'ready' }}>
-			<p class="headline" data-testid="headline" data-scenario={run.inputs.scenario}>
-				Median warming <strong><span data-testid="p50">{number(warming(50))}</span> °C</strong>
-				in 2081–2100 under {run.scenario.label}; 5–95% range
-				<span data-testid="p5">{number(warming(5))}</span> to <span data-testid="p95">{number(warming(95))}</span> °C.
-			</p>
+	<div class="columns">
+		<div class="editor"><EmissionsEditor /></div>
 
-			<PlumeChart
-				title="Global surface warming, {run.scenario.label}"
-				unit="°C above 1850–1900"
-				x={run.years}
-				median={bandAt(run, 'warming', 50)}
-				bands={[
-					{ label: '5–95% of members', low: bandAt(run, 'warming', 5), high: bandAt(run, 'warming', 95) },
-					{ label: '17–83% of members', low: bandAt(run, 'warming', 17), high: bandAt(run, 'warming', 83) }
-				]}
-				domain={[1850, 2100]}
-			/>
+		<div class="results">
+			{#if run && shown && warming}
+				<div class={{ stale: lab.stale }}>
+					<p class="headline" data-testid="headline" data-scenario={run.inputs.scenario} data-edited={run.inputs.edits.length > 0}>
+						Median warming <strong><span data-testid="p50">{number(warming(50))}</span> °C</strong>
+						in 2081–2100 under {lab.label(shown.pathway)}; 5–95% range
+						<span data-testid="p5">{number(warming(5))}</span> to <span data-testid="p95">{number(warming(95))}</span> °C.
+					</p>
+					{#if change}
+						<p data-testid="effect">
+							The edits change warming by <strong><span data-testid="effect-p50">{number(change[1])}</span> °C</strong>
+							({number(change[0])} to {number(change[2])}), comparing each member with itself.
+						</p>
+					{/if}
+					{#if run.inputs.scenario === 'ssp585'}
+						<p class="hint">SSP5-8.5 is a stress test, not business as usual: its emissions are now widely judged implausible (as of 2026).</p>
+					{/if}
+				</div>
+			{/if}
 
-			<p class="hint">
-				Emulated by {run.model.description}. Without year-to-year natural variability. The model knows only global means: no regions, no
-				weather, and no tipping elements. This calibration warms less under high emissions than the IPCC AR6 best estimates.
-			</p>
+			<div role="tablist" aria-label="Views" tabindex="-1" onkeydown={moveTab}>
+				{#each VIEWS as { id, label } (id)}
+					<button type="button" role="tab" id="tab-{id}" aria-selected={view === id} aria-controls="panel" tabindex={view === id ? 0 : -1} onclick={() => (view = id)} data-testid="tab-{id}">{label}</button>
+				{/each}
+			</div>
+			<div role="tabpanel" id="panel" aria-labelledby="tab-{view}" class={{ stale: lab.stale && (view === 'warming' || view === 'sensitivity') }}>
+				{#if view === 'warming'}<WarmingView {horizon} />
+				{:else if view === 'concentrations'}<ConcentrationView {horizon} />
+				{:else if view === 'forcing'}<ForcingView {horizon} />
+				{:else if view === 'sensitivity'}<SensitivityView {horizon} />
+				{:else}<CompareView {horizon} />{/if}
+			</div>
+			{#if horizon === 2300}
+				<p class="hint">After 2100 the scenarios follow simple extensions that take CO₂ emissions to zero by 2250. They are assumptions, not projections of society.</p>
+			{/if}
 		</div>
-	{/if}
+	</div>
 
-	{#if recordError}
-		<p class="error" role="alert">The run could not be recorded: {recordError}</p>
-	{:else if recorded && recorded.run === run}
-		<p class="hint" data-testid="recorded" data-run={recorded.record.id} data-stored={recorded.record.stored}>
-			{recorded.record.stored
+	{#if run}
+		<p class="hint">
+			Emulated by {run.model.description}, with the scenarios' emissions adjusted to observations up to 2022. Emissions and calibration: Smith (2024),
+			<a href="https://doi.org/10.5281/zenodo.10566813">doi:10.5281/zenodo.10566813</a>, CC BY 4.0. The model knows only global means: no regions, no weather, no
+			tipping elements.
+		</p>
+	{/if}
+	{#if lab.recordError}
+		<p class="error" role="alert">The run could not be recorded: {lab.recordError}</p>
+	{:else if lab.recorded && lab.recorded.run === run}
+		<p class="hint" data-testid="recorded" data-run={lab.recorded.record.id} data-stored={lab.recorded.record.stored}>
+			{lab.recorded.record.stored
 				? 'Recorded in this browser’s workspace store, with the model version and data checksums.'
 				: 'Not recorded yet: the workspace store is in use by another tab or still starting. It will be recorded when the store is free.'}
 		</p>
@@ -120,10 +185,49 @@
 </main>
 
 <style>
+	main {
+		max-width: 88rem;
+	}
+	.columns {
+		display: grid;
+		gap: var(--space-5);
+	}
+	.columns > * {
+		min-width: 0;
+	}
+	@media (min-width: 62rem) {
+		.columns {
+			grid-template-columns: 25rem minmax(0, 1fr);
+		}
+	}
 	.headline {
+		margin-top: 0;
 		font-size: var(--text-lg);
 	}
 	.stale {
 		opacity: 0.55;
+	}
+	.check {
+		display: inline-flex;
+		gap: var(--space-2);
+		align-items: center;
+		padding-bottom: 0.4rem;
+		font-size: var(--text-sm);
+	}
+	[role='tablist'] {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1);
+		margin: var(--space-4) 0;
+		border-bottom: 1px solid var(--border);
+	}
+	[role='tab'] {
+		border-color: transparent;
+		border-bottom: 3px solid transparent;
+		border-radius: 0;
+	}
+	[role='tab'][aria-selected='true'] {
+		border-bottom-color: var(--accent);
+		font-weight: 600;
 	}
 </style>
