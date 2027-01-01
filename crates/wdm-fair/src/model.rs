@@ -957,6 +957,10 @@ fn record(list: &[usize], out: &mut [f64], t: usize, values: &[f64]) {
 }
 
 /// Run one member through one scenario.
+///
+/// Returns the first timebound at which the run left the model's domain, if
+/// it did; see [`crate::Outputs::nonphysical_from`]. Nothing is changed in
+/// that case: the arithmetic goes on as in the reference.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn run_member(
     layout: &Layout,
@@ -970,7 +974,7 @@ pub(crate) fn run_member(
     reference: Reference,
     w: &mut Workspace,
     sink: &mut MemberSink,
-) {
+) -> Option<usize> {
     let n = layout.n;
     let n_state = ebm.n_state();
     let n_layers = n_state - 1;
@@ -1010,6 +1014,7 @@ pub(crate) fn run_member(
     let toa_0 = imbalance_v22(0.0, &w.state);
     let mut toa_running = toa_0;
     let mut heat_change_previous = 0.0;
+    let mut nonphysical_from: Option<usize> = None;
 
     // outputs at the first timebound
     if !sink.temperature.is_empty() {
@@ -1164,6 +1169,10 @@ pub(crate) fn run_member(
         }
         let conc = &mut w.concentration;
 
+        // Whether the forcings with a logarithm or a square root are defined
+        // this year. One that is not would be counted as zero in the total.
+        let mut defined = true;
+
         // 3. greenhouse gas forcing
         if let (Some(co2), Some(ch4), Some(n2o)) = (layout.co2, layout.ch4, layout.n2o) {
             let [r0, r1, r2] = c.reference_concentration;
@@ -1171,6 +1180,7 @@ pub(crate) fn run_member(
             f[co2] = f0 * c.forcing_scale[co2] - c.ghg_offset[co2];
             f[ch4] = f1 * c.forcing_scale[ch4] - c.ghg_offset[ch4];
             f[n2o] = f2 * c.forcing_scale[n2o] - c.ghg_offset[n2o];
+            defined &= f[co2].is_finite() && f[ch4].is_finite() && f[n2o].is_finite();
             // halogenated gases: linear in concentration (ppt to ppb is the 0.001)
             for minor in &c.minor_fixed {
                 f[minor.s] = minor.forcing(fixed_row[minor.column]);
@@ -1217,6 +1227,7 @@ pub(crate) fn run_member(
             };
             let effect = c.aci_scale * (1.0 + from_emissions + from_concentration).ln();
             f[aci] = (effect - c.aci_baseline) * c.aci_forcing_scale;
+            defined &= f[aci].is_finite();
         }
 
         // 6. equivalent effective stratospheric chlorine
@@ -1307,6 +1318,10 @@ pub(crate) fn run_member(
 
         // outputs at the end of the year
         let tb = t + 1;
+        defined &= forcing_sum.is_finite() && w.state[1].is_finite();
+        if nonphysical_from.is_none() && !defined {
+            nonphysical_from = Some(tb);
+        }
         if !sink.temperature.is_empty() {
             sink.temperature[tb * n_layers..(tb + 1) * n_layers].copy_from_slice(&w.state[1..]);
         }
@@ -1367,4 +1382,5 @@ pub(crate) fn run_member(
             }
         }
     }
+    nonphysical_from
 }

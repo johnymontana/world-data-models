@@ -49,6 +49,52 @@ pub struct Member {
     pub prescribed: Vec<PrescribedTerm>,
 }
 
+/// The columns a fair-calibrate 1.4.x posterior must have besides the
+/// numbered `clim_c` and `clim_kappa` ones. Leaving one out would silently
+/// run the species table's default, or a constant, in its place.
+const CALIBRATION_COLUMNS: [&str; 40] = [
+    "clim_gamma",
+    "clim_epsilon",
+    "clim_sigma_eta",
+    "clim_sigma_xi",
+    "clim_F_4xCO2",
+    "cc_r0",
+    "cc_rU",
+    "cc_rT",
+    "cc_rA",
+    "cc_co2_concentration_1750",
+    "ari_BC",
+    "ari_OC",
+    "ari_Sulfur",
+    "ari_NOx",
+    "ari_VOC",
+    "ari_NH3",
+    "ari_CH4",
+    "ari_N2O",
+    "ari_Equivalent effective stratospheric chlorine",
+    "aci_shape_so2",
+    "aci_shape_bc",
+    "aci_shape_oc",
+    "aci_beta",
+    "o3_CH4",
+    "o3_N2O",
+    "o3_Equivalent effective stratospheric chlorine",
+    "o3_CO",
+    "o3_VOC",
+    "o3_NOx",
+    "fscale_CH4",
+    "fscale_N2O",
+    "fscale_minorGHG",
+    "fscale_Stratospheric water vapour",
+    "fscale_Land use",
+    "fscale_Volcanic",
+    "fscale_solar_amplitude",
+    "fscale_solar_trend",
+    "fscale_Light absorbing particles on snow and ice",
+    "fscale_CO2",
+    "seed",
+];
+
 /// A set of members sharing a species table.
 #[derive(Debug, Clone)]
 pub struct Ensemble {
@@ -167,6 +213,25 @@ pub struct Outputs {
     pub ecs: Vec<f64>,
     /// Transient climate response of each member, K.
     pub tcr: Vec<f64>,
+    /// The year from which each member's results mean nothing, or +∞ if the
+    /// run stayed within the model's domain throughout.
+    ///
+    /// It is the first timebound at which the forcing of CO₂, CH₄, N₂O or
+    /// aerosol–cloud interactions is undefined, or the total forcing or the
+    /// surface temperature is not finite. Those four forcings take a
+    /// logarithm or square root, so this is where the concentration of CO₂,
+    /// CH₄ or N₂O falls below zero or strongly negative aerosol emissions
+    /// turn the logarithm's argument negative. Emissions edited far enough
+    /// below zero get there.
+    ///
+    /// The halogenated gases are not checked. Their forcing is linear and
+    /// defined everywhere, and trace amounts just below zero (around
+    /// −1e-5 ppt) occur in the published scenarios.
+    ///
+    /// The numbers themselves are those of Python FaIR, which goes on with an
+    /// undefined forcing counted as zero and gives no error. They can look
+    /// plausible, which is why they are flagged.
+    pub nonphysical_from: Vec<f64>,
 }
 
 impl Ensemble {
@@ -219,7 +284,18 @@ impl Ensemble {
     /// | `fscale_Volcanic`, `fscale_solar_amplitude`, `fscale_solar_trend` | multipliers of the `volcanic_erf`, `solar_erf` and `solar_trend_shape` series |
     /// | `seed` | seed for internal variability |
     ///
-    /// An unrecognised column is an error rather than being ignored.
+    /// Every column of the published posterior is required (`<species>`
+    /// standing for the species it has such a column for) except the first,
+    /// unnamed one, which labels the members. Columns may come in any order,
+    /// and the number of layers is the number of `clim_c` columns, numbered
+    /// from 1. A missing, repeated or unrecognised column is an error, and so
+    /// is a cell that is empty or not finite, or a seed that is not a whole
+    /// number from 0 to 2⁵³.
+    ///
+    /// Python FaIR set up as in fair-calibrate also stops at a missing
+    /// column. For empty cells this reader is stricter: FaIR rejects NaN in
+    /// some parameters, but in others (`fscale_CO2` or `cc_r0`, say) runs
+    /// with the term dropped or the lifetime left unscaled.
     pub fn from_fair_calibrate_csv(
         species: SpeciesTable,
         calibration: &str,
@@ -253,7 +329,7 @@ impl Ensemble {
             Prescribed(usize, usize),
         }
         let mut targets = Vec::with_capacity(table.header.len());
-        let mut n_layers = 0;
+        let (mut capacities, mut transfers) = (Vec::new(), Vec::new());
         for (c, name) in table.header.iter().enumerate() {
             let layer = |prefix: &str| -> Option<usize> {
                 name.strip_prefix(prefix)?
@@ -264,9 +340,10 @@ impl Ensemble {
             let target = if c == 0 && (name.is_empty() || name == "member") {
                 Target::Label
             } else if let Some(l) = layer("clim_c") {
-                n_layers = n_layers.max(l + 1);
+                capacities.push(l);
                 Target::Capacity(l)
             } else if let Some(l) = layer("clim_kappa") {
+                transfers.push(l);
                 Target::Transfer(l)
             } else {
                 match name.as_str() {
@@ -342,8 +419,22 @@ impl Ensemble {
             };
             targets.push(target);
         }
-        if n_layers < 2 {
-            return Err(Error::new("calibration has no clim_c1, clim_c2, … columns"));
+        // the layer numbers come from the header: check before sizing by them
+        let n_layers = capacities.len();
+        for list in [&mut capacities, &mut transfers] {
+            list.sort_unstable();
+            if n_layers < 2 || !list.iter().copied().eq(0..n_layers) {
+                return Err(Error::new(
+                    "calibration needs columns clim_c1, clim_c2, … and clim_kappa1, \
+                     clim_kappa2, … without gaps: one of each per layer, and at least two layers",
+                ));
+            }
+        }
+        if let Some(missing) = CALIBRATION_COLUMNS
+            .iter()
+            .find(|name| table.column(name).is_none())
+        {
+            return Err(Error::new(format!("calibration has no column {missing:?}")));
         }
 
         let mut members = Vec::with_capacity(table.rows.len());
@@ -363,27 +454,38 @@ impl Ensemble {
                 overrides: Vec::new(),
                 prescribed: Vec::new(),
             };
-            for (cell, target) in row.iter().zip(&targets) {
+            for ((cell, target), name) in row.iter().zip(&targets).zip(&table.header) {
                 if let Target::Label = target {
                     member.label = cell.clone();
                     continue;
                 }
                 let value = number(cell)?;
+                if !value.is_finite() {
+                    return Err(Error::new(format!(
+                        "calibration member {:?} has no finite value for {name:?}",
+                        member.label
+                    )));
+                }
                 match target {
                     Target::Label => {}
                     Target::Capacity(l) => member.climate.ocean_heat_capacity[*l] = value,
-                    Target::Transfer(l) => {
-                        if *l >= n_layers {
-                            return Err(Error::new("more clim_kappa than clim_c columns"));
-                        }
-                        member.climate.ocean_heat_transfer[*l] = value
-                    }
+                    Target::Transfer(l) => member.climate.ocean_heat_transfer[*l] = value,
                     Target::Epsilon => member.climate.deep_ocean_efficacy = value,
                     Target::Gamma => member.climate.gamma_autocorrelation = value,
                     Target::SigmaEta => member.climate.sigma_eta = value,
                     Target::SigmaXi => member.climate.sigma_xi = value,
                     Target::F4x => member.climate.forcing_4co2 = value,
-                    Target::Seed => member.climate.seed = value as u64,
+                    Target::Seed => {
+                        // above 2⁵³ an f64 no longer holds every whole number
+                        if value.fract() != 0.0 || !(0.0..=9007199254740992.0).contains(&value) {
+                            return Err(Error::new(format!(
+                                "calibration member {:?}: seed {cell} is not a whole number \
+                                 from 0 to 2^53",
+                                member.label
+                            )));
+                        }
+                        member.climate.seed = value as u64
+                    }
                     Target::Set(property, list) => member
                         .overrides
                         .extend(list.iter().map(|&s| (*property, s, value))),
@@ -498,22 +600,32 @@ impl Ensemble {
             }
         }
 
-        let sized = |on: bool, per: usize| vec![0.0; if on { count * tb * per } else { 0 }];
+        let sized = |on: bool, per: usize| -> Result<Vec<f64>, Error> {
+            if !on {
+                return Ok(Vec::new());
+            }
+            let len = count
+                .checked_mul(tb)
+                .and_then(|len| len.checked_mul(per))
+                .ok_or_else(|| Error::new("the requested outputs are too large"))?;
+            crate::try_filled(len, 0.0)
+        };
         let mut out = Outputs {
             n_members: count,
             n_timebounds: tb,
             n_layers,
-            temperature: sized(spec.temperature, n_layers),
-            forcing_sum: sized(spec.forcing_sum, 1),
-            toa_imbalance: sized(spec.toa_imbalance, 1),
-            ocean_heat_content_change: sized(spec.ocean_heat_content_change, 1),
-            stochastic_forcing: sized(spec.stochastic_forcing, 1),
-            species_forcing: sized(true, spec.species_forcing.len()),
-            concentration: sized(true, spec.concentration.len()),
-            airborne_emissions: sized(true, spec.airborne_emissions.len()),
-            airborne_fraction: sized(true, spec.airborne_fraction.len()),
+            temperature: sized(spec.temperature, n_layers)?,
+            forcing_sum: sized(spec.forcing_sum, 1)?,
+            toa_imbalance: sized(spec.toa_imbalance, 1)?,
+            ocean_heat_content_change: sized(spec.ocean_heat_content_change, 1)?,
+            stochastic_forcing: sized(spec.stochastic_forcing, 1)?,
+            species_forcing: sized(true, spec.species_forcing.len())?,
+            concentration: sized(true, spec.concentration.len())?,
+            airborne_emissions: sized(true, spec.airborne_emissions.len())?,
+            airborne_fraction: sized(true, spec.airborne_fraction.len())?,
             ecs: Vec::with_capacity(count),
             tcr: Vec::with_capacity(count),
+            nonphysical_from: Vec::with_capacity(count),
         };
 
         let mut workspace = Workspace::new(&self.layout, n_state);
@@ -599,7 +711,7 @@ impl Ensemble {
                     block(&mut out.airborne_fraction, i, count),
                 ),
             };
-            run_member(
+            let nonphysical = run_member(
                 &self.layout,
                 &compiled,
                 &member.climate,
@@ -612,6 +724,8 @@ impl Ensemble {
                 &mut workspace,
                 &mut sink,
             );
+            out.nonphysical_from
+                .push(nonphysical.map_or(f64::INFINITY, |t| scenario.start_year() + t as f64));
         }
         Ok(out)
     }
