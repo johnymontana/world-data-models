@@ -1040,9 +1040,25 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		await readAt(p, 40, 15);
 		await p.locator('[data-testid=region][data-key=MED]').waitFor();
 		expect(!/NaN/.test(await p.locator('main').innerText()), 'NaN on the page');
+		// No number is not the same as too dry: that is a property of the pack, and temperature has no dry region.
+		const beside = async (variable) => {
+			await p.getByTestId('variable').selectOption(variable);
+			await p.waitForFunction((v) => globalThis.__wdm.globe.shown().entry.variable === v, variable);
+			const items = p.locator('[data-testid=region][data-key=MED] [data-testid=neighbours] li');
+			await items.first().waitFor();
+			const shownAs = await items.evaluateAll((all) => all.map((li) => [li.querySelector('button').dataset.key, li.querySelector('.num').textContent.trim()]));
+			const { regions } = disk.field(variable, 'annual');
+			const dry = shownAs.map(([key]) => key).filter((key) => Object.values(regions.find((r) => r.key === key).means).includes(null));
+			for (const [key, text] of shownAs) expect(dry.includes(key) ? text === 'too dry' : /^–/.test(text), `${variable} without a run: ${key} beside MED reads "${text}"`);
+			return `${dry.length} of ${shownAs.length}`;
+		};
+		const dry = { tas: await beside('tas'), pr: await beside('pr') };
+		expect(/^0 of [1-9]/.test(dry.tas) && !/^0 /.test(dry.pr), `dry neighbours: ${dry.tas} for temperature, ${dry.pr} for precipitation`);
+		await p.getByTestId('variable').selectOption('tas');
 		await p.getByTestId('mode-level').check();
 		await fieldReady(p);
 		expect((await p.locator('[data-testid=region-table] tbody tr').count()) === 58 && (await p.getByTestId('csv').isEnabled()), 'no table at a fixed level');
+		return `dry neighbours of MED: ${dry.tas} for temperature, ${dry.pr} for precipitation`;
 	});
 
 	await check('map-csv-waits', 'the download waits for the region names', async () => {

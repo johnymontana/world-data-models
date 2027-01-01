@@ -202,6 +202,7 @@
 		const means = patternsOf.get(key)?.means;
 		return means ? scale(model >= 0 ? means[model]! : mean(means), globalWarming, quantity.floor) : NaN;
 	};
+	const isDry = (key: string): boolean => patternsOf.get(key)?.means.some(Number.isNaN) ?? false;
 	/** The chosen region, or else the one under the pointer. */
 	const region = $derived(regions.find((r) => r.key === selected) ?? (pinned ? undefined : probe?.region));
 	const rows = $derived.by((): RegionRow[] =>
@@ -579,6 +580,7 @@
 					{globalWarming}
 					selected={region.key === selected}
 					{valueOf}
+					{isDry}
 					onselect={(key) => (selected = key)}
 				/>
 			{:else if regions.length}

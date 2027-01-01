@@ -14,6 +14,7 @@
 		globalWarming,
 		selected,
 		valueOf,
+		isDry,
 		onselect
 	}: {
 		region: Region;
@@ -29,6 +30,8 @@
 		selected: boolean;
 		/** Local change of another region, as the map's table shows it. */
 		valueOf: (key: string) => number;
+		/** Whether a region is too dry for a percentage. Not the same as having no value: without a global warming no region has one. */
+		isDry: (key: string) => boolean;
 		onselect: (key: string | null) => void;
 	} = $props();
 
@@ -49,7 +52,7 @@
 
 	const all = $derived(`the mean of ${models.length} models`);
 	const spread = $derived(spreadAt(patterns, globalWarming, quantity.floor));
-	const dry = $derived(patterns.some(Number.isNaN));
+	const dry = $derived(isDry(region.key));
 	const change = (value: number) => signed(value, quantity.digits);
 	const ranked = $derived(models.map((model, k) => ({ model, value: scale(patterns[k]!, globalWarming, quantity.floor) })).sort((a, b) => b.value - a.value));
 </script>
@@ -78,7 +81,7 @@
 			{#each neighbours as neighbour (neighbour.key)}
 				<li>
 					<button type="button" onclick={() => onselect(neighbour.key)} data-key={neighbour.key}>{neighbour.name}</button>
-					<span class="num">{Number.isNaN(valueOf(neighbour.key)) ? 'too dry' : change(valueOf(neighbour.key)) + quantity.suffix}</span>
+					<span class="num">{isDry(neighbour.key) ? 'too dry' : change(valueOf(neighbour.key)) + quantity.suffix}</span>
 				</li>
 			{/each}
 		</ul>
