@@ -1,14 +1,14 @@
 {
 	"bundle": "knowledge.rl",
-	"bytes": 266240,
-	"sha256": "f92cba21f83981902160f72fc449cc9d59faa5e31772b33f139790e92f7d5685",
-	"nodes": 270,
-	"relationships": 617,
+	"bytes": 270336,
+	"sha256": "e4958e05a998582ad9119827859e64e924f21df6e5335afcb1858dd9f36abf8a",
+	"nodes": 274,
+	"relationships": 621,
 	"snapshot_format": "json",
 	"engine": "1.7.0",
 	"pack": {
 		"name": "knowledge",
-		"sha256": "28cc3144bf9de20ffdfe1afd1bd98871907dcbd059cc7083b121458c3efd8bfd",
+		"sha256": "28a6f6daa675b9ee9f2ca59ac148479648c3d743ba5656462d87d5456015f8d6",
 		"built": "2027-01-01",
 		"licence": "CC-BY-4.0",
 		"sources": [
@@ -27,6 +27,14 @@
 				"licence": "CC-BY-4.0",
 				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 				"attribution": "J. A. Baker, M. J. Bell, L. C. Jackson, G. K. Vallis, A. J. Watson, R. A. Wood (2025). Continued Atlantic overturning circulation even under climate extremes. Nature. https://doi.org/10.1038/s41586-024-08544-0",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Priority-flood: An optimal depression-filling and watershed-labeling algorithm for digital elevation models",
+				"url": "https://arxiv.org/abs/1511.04463",
+				"doi": "10.1016/j.cageo.2013.04.024",
+				"licence": "publisher terms",
+				"attribution": "Richard Barnes, Clarence Lehman, David Mulla (2014). Priority-flood: An optimal depression-filling and watershed-labeling algorithm for digital elevation models. Computers & Geosciences. https://doi.org/10.1016/j.cageo.2013.04.024",
 				"retrieved": "2027-01-01"
 			},
 			{
@@ -333,6 +341,14 @@
 				"licence": "CC-BY-NC-4.0",
 				"licence_url": "https://creativecommons.org/licenses/by-nc/4.0/",
 				"attribution": "Valentin Portmann, Didier Swingedouw, Omar Khattab, Marie Chavent (2026). Observational constraints project a ~50% AMOC weakening by the end of this century. Science Advances. https://doi.org/10.1126/sciadv.adx4298",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Raster modelling of coastal flooding from sea-level rise",
+				"url": "https://doi.org/10.1080/13658810701371858",
+				"doi": "10.1080/13658810701371858",
+				"licence": "publisher terms",
+				"attribution": "B. Poulter, P. N. Halpin (2008). Raster modelling of coastal flooding from sea-level rise. International Journal of Geographical Information Science. https://doi.org/10.1080/13658810701371858",
 				"retrieved": "2027-01-01"
 			},
 			{
