@@ -9,37 +9,15 @@
 //! series that pass through zero are held to the same tolerance on their
 //! error relative to the largest value in the series, because the relative
 //! error of a value next to zero is unbounded for any rounding difference.
-//! See [`assert_limits`].
+//! See [`common::assert_limits`].
 
 mod common;
 
-use common::{load_ensemble, load_scenario, repo, Errors, Golden};
+use common::{
+    assert_limits, climate_outputs, golden, load_ensemble, load_scenario, v2_2_tolerance, Errors,
+    DETERMINISTIC_LIMITS, TOLERANCE,
+};
 use wdm_fair::{EnergyBalance, Noise, OutputSpec, Reference, RunOptions};
-
-/// The tolerance the port is held to on every model output.
-const TOLERANCE: f64 = 1e-10;
-
-fn golden(series: &str) -> Golden {
-    Golden::load(
-        &repo()
-            .join("validation/fair/golden")
-            .join(format!("fair-{series}")),
-    )
-}
-
-fn spec(ensemble: &wdm_fair::Ensemble) -> OutputSpec {
-    let species = ensemble.species();
-    let ghg: Vec<usize> = ["CO2", "CH4", "N2O"]
-        .iter()
-        .map(|n| species.index(n).unwrap())
-        .collect();
-    OutputSpec {
-        stochastic_forcing: true,
-        concentration: ghg.clone(),
-        airborne_fraction: vec![ghg[0]],
-        ..OutputSpec::climate()
-    }
-}
 
 /// An output that is infinite or NaN where the reference has a number must
 /// not pass as having no error.
@@ -64,11 +42,11 @@ fn the_comparison_catches_non_finite_values() {
 
 /// Deterministic runs: every member, scenario and year in the golden set.
 fn deterministic(series: &str, reference: Reference) -> Errors {
-    let golden = golden(series);
+    let golden = golden(&format!("fair-{series}"));
     let ensemble = load_ensemble();
     let options = RunOptions {
         reference,
-        outputs: spec(&ensemble),
+        outputs: climate_outputs(&ensemble),
         ..RunOptions::default()
     };
     let mut errors = Errors::default();
@@ -99,80 +77,14 @@ fn deterministic(series: &str, reference: Reference) -> Errors {
     errors
 }
 
-const DETERMINISTIC_LIMITS: [(&str, f64); 6] = [
-    ("temperature", TOLERANCE),
-    ("forcing_sum", TOLERANCE),
-    ("concentration", TOLERANCE),
-    ("ocean_heat_content_change", TOLERANCE),
-    ("toa_imbalance", TOLERANCE),
-    ("airborne_fraction_co2", TOLERANCE),
-];
-
-/// Series that pass through zero.
-const ZERO_CROSSING: [&str; 3] = ["forcing_sum", "toa_imbalance", "stochastic_forcing"];
-
-/// Assert `limits` on the relative error of each variable.
-///
-/// Where the platform's `exp` is not the reference's, the variables in
-/// [`ZERO_CROSSING`] are instead held to the same limit on their error
-/// relative to the largest value of the series.
-fn assert_limits(errors: &Errors, title: &str, golden: &Golden, limits: &[(&str, f64)]) {
-    if exp_matches_reference(golden) {
-        errors.assert_within(title, limits);
-        return;
-    }
-    println!(
-        "note: exp() on this platform differs from the one the reference was made \
-         with; {ZERO_CROSSING:?} are compared relative to the largest value of each series"
-    );
-    let (scaled, strict): (Vec<_>, Vec<_>) = limits
-        .iter()
-        .partition(|(name, _)| ZERO_CROSSING.contains(name));
-    errors.assert_within(title, &strict);
-    errors.assert_scaled_within(title, &scaled);
-}
-
 #[test]
 fn deterministic_runs_match_fair_2_3() {
     assert_limits(
         &deterministic("2.3", Reference::V2_3),
         "fair 2.3.0, deterministic",
-        &golden("2.3"),
+        &golden("fair-2.3"),
         &DETERMINISTIC_LIMITS,
     );
-}
-
-/// Whether this platform's `exp` returns what the reference's did.
-///
-/// FaIR 2.2 computes `1 − exp(−x)` with `x` near 1e-9 for CO₂'s permanent
-/// box, which turns a difference in the last bit of `exp` into a relative
-/// difference of 1e-7 in that box's uptake. Python FaIR 2.2.5 itself differs
-/// by up to 2e-6 in temperature between two builds of NumPy on one machine
-/// for this reason. The golden set therefore records what `exp` returned
-/// when it was made.
-fn exp_matches_reference(golden: &Golden) -> bool {
-    let probe = &golden.get("", "exp_probe").data;
-    probe
-        .as_chunks::<2>()
-        .0
-        .iter()
-        .all(|pair| pair[0].exp() == pair[1])
-}
-
-/// What FaIR 2.2 is held to where `exp` is not the reference's: about ten
-/// times the difference FaIR 2.2.5 shows against itself.
-const V2_2_FOREIGN_EXP_TOLERANCE: f64 = 5e-5;
-
-fn v2_2_tolerance() -> f64 {
-    if exp_matches_reference(&golden("2.2")) {
-        TOLERANCE
-    } else {
-        println!(
-            "note: exp() on this platform differs from the one the fair 2.2 reference \
-             was made with; fair 2.2 results are compared to {V2_2_FOREIGN_EXP_TOLERANCE:e}"
-        );
-        V2_2_FOREIGN_EXP_TOLERANCE
-    }
 }
 
 #[test]
@@ -185,7 +97,7 @@ fn deterministic_runs_match_fair_2_2() {
     assert_limits(
         &deterministic("2.2", Reference::V2_2),
         "fair 2.2.5, deterministic",
-        &golden("2.2"),
+        &golden("fair-2.2"),
         &limits,
     );
 }
@@ -193,7 +105,7 @@ fn deterministic_runs_match_fair_2_2() {
 /// Forcing and concentration of every species at twelve snapshot years.
 #[test]
 fn every_species_matches_fair_2_3() {
-    let golden = golden("2.3");
+    let golden = golden("fair-2.3");
     let ensemble = load_ensemble();
     let forcing = golden.get("deterministic", "snapshot_forcing");
     let concentration = golden.get("deterministic", "snapshot_concentration");
@@ -245,7 +157,7 @@ fn every_species_matches_fair_2_3() {
 }
 
 fn energy_balance(series: &str) {
-    let golden = golden(series);
+    let golden = golden(&format!("fair-{series}"));
     let ensemble = load_ensemble();
     let mut errors = Errors::default();
     let matrices = golden.get("", "eb_matrix_d");
@@ -313,7 +225,7 @@ fn energy_balance_model_matches_fair_2_3() {
 
 /// A stochastic run fed the noise that FaIR drew.
 fn stochastic(series: &str, reference: Reference, limit: f64) {
-    let golden = golden(series);
+    let golden = golden(&format!("fair-{series}"));
     let ensemble = load_ensemble();
     let noise = golden.get("stochastic", "noise");
     let members = noise.members[0]..noise.members[noise.members.len() - 1] + 1;
@@ -326,7 +238,7 @@ fn stochastic(series: &str, reference: Reference, limit: f64) {
     let options = RunOptions {
         reference,
         noise: Noise::Provided(&noise.data),
-        outputs: spec(&ensemble),
+        outputs: climate_outputs(&ensemble),
         ..RunOptions::default()
     };
     let out = ensemble.run_members(&scenario, members, &options).unwrap();

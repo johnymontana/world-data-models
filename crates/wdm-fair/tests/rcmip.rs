@@ -1,0 +1,169 @@
+//! Comparison with the Python reference on RCMIP experiments.
+//!
+//! The inputs are the emissions of the RCMIP protocol v5.1.0 as published, not
+//! re-harmonised like the scenario pack (`validation/fair/rcmip_inputs.py`).
+//! The calibration was not made for them: this tests the port, and says nothing
+//! about the climate. The tolerances are those of `golden.rs`.
+
+mod common;
+
+use std::collections::BTreeSet;
+
+use common::{
+    assert_limits, climate_outputs, golden, load_ensemble, v2_2_tolerance, Errors,
+    DETERMINISTIC_LIMITS, TOLERANCE,
+};
+use wdm_fair::{OutputSpec, Reference, RunOptions};
+
+/// What the golden sets must hold; a set that lost one would otherwise pass.
+const EXPERIMENTS: [&str; 5] = [
+    "esm-bell-1000PgC",
+    "esm-pi-CO2pulse",
+    "esm-pi-cdr-pulse",
+    "esm-rcp85-allGHG",
+    "esm-ssp370-lowNTCF-gidden-allGHG",
+];
+
+/// Every committed member, experiment and year.
+fn compare(set: &str, reference: Reference, limit: f64) {
+    let golden = golden(set);
+    let ensemble = load_ensemble();
+    let options = RunOptions {
+        reference,
+        outputs: climate_outputs(&ensemble),
+        ..RunOptions::default()
+    };
+    let mut errors = Errors::default();
+    for name in EXPERIMENTS {
+        let want = |variable: &str| {
+            golden
+                .arrays
+                .iter()
+                .find(|a| a.name == variable && a.scenarios == [name])
+                .unwrap_or_else(|| panic!("no {variable} for {name}"))
+        };
+        let temperature = want("temperature");
+        assert!(temperature.members.len() >= 3);
+        let scenario = golden.load_scenario(&ensemble, name);
+        assert_eq!(scenario.n_timebounds(), temperature.shape[2], "{name}");
+        assert_eq!(
+            Some(scenario.start_year() as usize),
+            temperature.start_year,
+            "{name}"
+        );
+        for (mi, &member) in temperature.members.iter().enumerate() {
+            let out = ensemble
+                .run_members(&scenario, member..member + 1, &options)
+                .unwrap();
+            let context = format!("{name} member {member}");
+            let mut check = |variable: &str, got: &[f64]| {
+                let per = got.len();
+                let all = &want(variable).data;
+                assert_eq!(all.len(), per * temperature.members.len(), "{variable}");
+                errors.compare(variable, &context, got, &all[mi * per..(mi + 1) * per]);
+            };
+            check("temperature", &out.temperature);
+            check("forcing_sum", &out.forcing_sum);
+            check("concentration", &out.concentration);
+            check("ocean_heat_content_change", &out.ocean_heat_content_change);
+            check("toa_imbalance", &out.toa_imbalance);
+            check("airborne_fraction_co2", &out.airborne_fraction);
+        }
+    }
+    let limits = DETERMINISTIC_LIMITS.map(|(variable, _)| (variable, limit));
+    assert_limits(&errors, set, &golden, &limits);
+}
+
+#[test]
+fn rcmip_experiments_match_fair_2_3() {
+    compare("rcmip-fair-2.3", Reference::V2_3, TOLERANCE);
+}
+
+#[test]
+fn rcmip_experiments_match_fair_2_2() {
+    compare("rcmip-fair-2.2", Reference::V2_2, v2_2_tolerance());
+}
+
+/// Forcing and concentration of every species at the snapshot years.
+#[test]
+fn every_species_matches_fair_2_3_on_rcmip_experiments() {
+    let golden = golden("rcmip-fair-2.3");
+    let ensemble = load_ensemble();
+    let n = ensemble.species().len();
+    let all: Vec<usize> = (0..n).collect();
+    let options = RunOptions {
+        outputs: OutputSpec {
+            species_forcing: all.clone(),
+            concentration: all,
+            ..OutputSpec::default()
+        },
+        ..RunOptions::default()
+    };
+    let mut errors = Errors::default();
+    let mut seen = BTreeSet::new();
+    for want in &golden.arrays {
+        let Some(variable) = want.name.strip_prefix("snapshot_") else {
+            continue;
+        };
+        let name = &want.scenarios[0];
+        assert_eq!(want.species, ensemble.species().names());
+        seen.insert((variable.to_string(), name.clone()));
+        let scenario = golden.load_scenario(&ensemble, name);
+        for (mi, &member) in want.members.iter().enumerate() {
+            let out = ensemble
+                .run_members(&scenario, member..member + 1, &options)
+                .unwrap();
+            let got = match variable {
+                "forcing" => &out.species_forcing,
+                _ => &out.concentration,
+            };
+            for (yi, &year) in want.years.iter().enumerate() {
+                let t = year - want.start_year.unwrap();
+                let at = (mi * want.years.len() + yi) * n;
+                errors.compare(
+                    variable,
+                    &format!("{name} member {member} year {year}"),
+                    &got[t * n..(t + 1) * n],
+                    &want.data[at..at + n],
+                );
+            }
+        }
+    }
+    assert_eq!(seen.len(), 2 * EXPERIMENTS.len());
+    errors.assert_within(
+        "fair 2.3.0, all 61 species, RCMIP experiments",
+        &[("forcing", TOLERANCE), ("concentration", TOLERANCE)],
+    );
+}
+
+/// Zero aerosol emissions are far outside what the calibration was made for: two
+/// members warm by more than 20 K, which drives the factor on the methane
+/// lifetime below zero and its concentration to NaN. Python FaIR 2.3.0 does the
+/// same, in the same year, in every run of these members; the crate has to say so.
+#[test]
+fn members_that_lose_their_methane_lifetime_are_reported() {
+    let ensemble = load_ensemble();
+    let ch4 = ensemble.species().index("CH4").unwrap();
+    let options = RunOptions {
+        outputs: OutputSpec {
+            concentration: vec![ch4],
+            ..OutputSpec::climate()
+        },
+        ..RunOptions::default()
+    };
+    // member, and the first year without a number in Python's full run
+    for (name, member, year) in [
+        ("esm-bell-1000PgC", 92, 1949.0),
+        ("esm-bell-1000PgC", 711, 2013.0),
+        ("esm-pi-CO2pulse", 92, 2016.0),
+    ] {
+        let scenario = common::load_rcmip_scenario(&ensemble, name);
+        let out = ensemble
+            .run_members(&scenario, member..member + 1, &options)
+            .unwrap();
+        let first = out.concentration.iter().position(|c| c.is_nan()).unwrap();
+        assert_eq!(scenario.start_year() + first as f64, year, "{name}");
+        assert_eq!(out.nonphysical_from, [year], "{name} member {member}");
+        assert!(out.temperature.iter().all(|t| t.is_finite()));
+    }
+}

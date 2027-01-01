@@ -90,3 +90,7 @@ labelled with that licence:
 
 packs/scenarios/README.md and manifest.json say which file holds what, and list
 the inputs for which no named licence was found.
+
+The RCMIP protocol is also the source of the test inputs in
+validation/fair/rcmip and of the reference outputs made from them, under the
+same licence.

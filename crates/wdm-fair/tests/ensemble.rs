@@ -150,7 +150,7 @@ fn end_of_century_warming_is_consistent_with_ar6() {
 /// The tolerance is 1e-10 on the relative error of every value, with no
 /// allowance for a different math library: run it where the reference was
 /// made (Linux with glibc). Make the dump with `make_golden.py --full DIR` (see
-/// `validation/fair/README.md`) and run
+/// `validation/fair/README.md`; with `--rcmip` for the RCMIP experiments) and run
 ///
 /// ```text
 /// WDM_FAIR_FULL_REFERENCE=DIR cargo test -p wdm-fair --release --test ensemble -- --ignored --nocapture
@@ -189,7 +189,7 @@ fn full_ensemble_matches_reference() {
         let name = &array.scenarios[0];
         scenarios.push(name.clone());
         assert_eq!(array.shape[1], ensemble.len());
-        let scenario = load_scenario(&ensemble, name);
+        let scenario = golden.load_scenario(&ensemble, name);
         let out = ensemble.run(&scenario, &options).unwrap();
         let mut check = |variable: &str, got: &[f64]| {
             let want = golden
