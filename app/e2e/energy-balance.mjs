@@ -64,7 +64,7 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		const names = await links.allTextContents();
 		const carbon = names.indexOf('Carbon budget');
 		const energy = names.indexOf('Energy balance');
-		expect(carbon >= 0 && names[carbon + 1] === 'Kaya' && energy > carbon && names[energy + 1] === 'Two-layer', names.join(', '));
+		expect(carbon >= 0 && names[carbon + 1] === 'Kaya' && energy === carbon + 2 && names[energy + 1] === 'Two-layer', names.join(', '));
 	});
 
 	await check('ebm-reference', 'the reference climate, its ice line, budget and heat transport equal a direct run', async () => {
@@ -241,12 +241,33 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 	await check('ebm-sweep-overflow', 'a solar sweep from 1 to 1e308 reports the error and makes no climate claim', async () => {
 		await page.getByTestId('sweep-variable').selectOption('solarConstant');
 		await page.getByTestId('sweep-start').selectOption('ice-free');
-		await page.getByTestId('sweep-low').fill('1');
-		await page.getByTestId('sweep-high').fill('1e308');
-		await page.getByTestId('sweep-run').click();
+		// Submit the second sweep before the worker can answer the first.
+		const trace = await page.evaluateHandle(async () => {
+			const status = document.querySelector('[data-testid=sweep-status]');
+			const states = [];
+			const observer = new MutationObserver(() => states.push(status.dataset.state));
+			observer.observe(status, { attributeFilter: ['data-state'] });
+			const button = document.querySelector('[data-testid=sweep-run]');
+			button.click();
+			await Promise.resolve();
+			for (const [end, value] of [['low', '1'], ['high', '1e308']]) {
+				const input = document.querySelector(`[data-testid=sweep-${end}]`);
+				input.value = value;
+				input.dispatchEvent(new Event('input', { bubbles: true }));
+			}
+			await Promise.resolve();
+			button.click();
+			return { states, observer };
+		});
 		const sweep = page.locator('section[aria-labelledby=sweep-heading]');
 		const error = sweep.getByTestId('sweep-error');
 		await error.waitFor();
+		const states = await trace.evaluate(({ observer, states }) => {
+			observer.disconnect();
+			return states;
+		});
+		await trace.dispose();
+		expect(states.join(',') === 'running,idle', `overlapping sweep states: ${states.join(',')}`);
 		expect((await error.innerText()).includes('too large to compute with'), await error.innerText());
 		expect((await sweep.locator('figure, table, [data-testid=sweep-held]').count()) === 0, 'the failed sweep has results');
 		expect(!/None in this range|climate stayed|NaN|Infinity/i.test(await sweep.innerText()), 'the failed sweep claims a climate');

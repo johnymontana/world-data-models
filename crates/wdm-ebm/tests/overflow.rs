@@ -106,5 +106,6 @@ fn two_layer_interface_checks_the_metrics_even_when_the_run_is_finite() {
     };
     assert!(m.ecs(3.93).is_finite());
     assert!(!m.tcr(3.93).is_finite());
+    assert!(m.run(&[0.0], 1.0).is_ok());
     rejects_metrics(m, 3.93, &[0.0]);
 }
