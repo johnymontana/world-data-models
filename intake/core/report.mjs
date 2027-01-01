@@ -56,10 +56,11 @@ export function reportMarkdown(result) {
 	}
 	if (result.plan) out.push('## What a run would send', '', ...bullets([`${result.plan.calls} extraction ${result.plan.calls === 1 ? 'call' : 'calls'} with ${result.plan.chars} characters of the source in all, and one call to check the result.`]));
 	if (result.models) {
+		const uncounted = (usage) => usage.filter((item) => item.input_tokens + item.output_tokens === 0).length;
 		out.push('## Models', '');
 		out.push(...bullets([
 			result.models.provider === 'file' ? 'Answers were read from files. No provider was called.' : `Provider: ${result.models.provider}`,
-			...result.models.calls.map((call) => `${call.step}: \`${call.model}\`, ${call.usage.reduce((sum, item) => sum + item.input_tokens, 0)} tokens in, ${call.usage.reduce((sum, item) => sum + item.output_tokens, 0)} out${call.usage.length > 1 ? `, in ${call.usage.length} answers` : ''}`),
+			...result.models.calls.map((call) => `${call.step}: \`${call.model}\`, ${call.usage.reduce((sum, item) => sum + item.input_tokens, 0)} tokens in, ${call.usage.reduce((sum, item) => sum + item.output_tokens, 0)} out${call.usage.length > 1 ? `, in ${call.usage.length} answers` : ''}${result.models.provider !== 'file' && uncounted(call.usage) > 0 ? `; the provider gave no count for ${uncounted(call.usage)} of ${call.usage.length}, and may still bill ${uncounted(call.usage) > 1 ? 'them' : 'it'}` : ''}`),
 			`Independent check: **${result.models.check === null ? 'not run' : 'run'}**`,
 			...result.models.notes.map(md)
 		]));

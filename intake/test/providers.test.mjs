@@ -104,7 +104,7 @@ test('ways an answer can end that are no answer', async () => {
 	await fails('openai', o({ content: [{ type: 'refusal', refusal: 'No.' }] }), 'refused');
 	await fails('openai', o({ type: 'response.incomplete', status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' } }), 'truncated');
 	await fails('openai', o({ type: 'response.incomplete', status: 'incomplete', incomplete_details: { reason: 'content_filter' } }), 'refused');
-	await fails('openai', o({ type: 'response.failed', status: 'failed', error: { code: 'server_error', message: 'm' }, usage: null }), 'overloaded', { attempts: 5 });
+	await fails('openai', o({ type: 'response.failed', status: 'failed', error: { code: 'server_error', message: 'm' }, usage: null }), 'overloaded');
 	await fails('openai', o({ type: 'response.failed', status: 'failed', error: { code: 'server_error', message: 'm' } }), 'overloaded');
 	await fails('openai', () => stream('event: error\ndata: {"type":"error","code":"rate_limit_exceeded","message":"m"}\n\n'), 'rate-limited', { attempts: 5 });
 	await fails('openai', () => stream('data: [DONE]\n\n'), 'network');
@@ -119,6 +119,33 @@ test('an answer that began is paid for, so it is counted and never sent for agai
 	assert.deepEqual([late.usage.input_tokens, late.again], [120, true]);
 	const refused = await fails('anthropic', () => stream(anthropicStream('{}', { stop: 'refusal' })), 'refused');
 	assert.deepEqual([refused.usage.output_tokens, refused.again], [42, undefined]);
+});
+
+test('an answer that began counts also when the provider reports no tokens for it', async () => {
+	const sse = (...events) => () => stream(events.map((event) => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`).join(''));
+	const none = { input_tokens: 0, output_tokens: 0 };
+	const created = [{ type: 'response.created', response: { status: 'queued' } }, { type: 'response.queued', response: {} }, { type: 'response.in_progress', response: {} }];
+	const thinking = { type: 'response.output_item.added', output_index: 0, item: { type: 'reasoning', summary: [] } };
+	const delta = { type: 'response.output_text.delta', item_id: 'msg_1', delta: '{' };
+	const error = { type: 'error', code: 'server_error', message: 'm' };
+	const lost = { type: 'response.failed', response: { status: 'failed', error: { code: 'server_error', message: 'm' }, output: [], usage: null } };
+	for (const work of [thinking, delta]) {
+		for (const end of [error, lost]) {
+			const problem = await fails('openai', sse(...created, work, end), 'overloaded');
+			assert.deepEqual([problem.usage, problem.again], [none, true]);
+		}
+	}
+	const final = await fails('openai', sse(...created, delta, { ...error, code: 'insufficient_quota' }), 'spend-limit');
+	assert.deepEqual([final.usage, final.again], [none, false]);
+	const start = { type: 'message_start', message: { model: 'claude-test', usage: {} } };
+	const overloaded = { type: 'error', error: { type: 'overloaded_error', message: 'm' } };
+	const block = { type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: '' } };
+	const problem = await fails('anthropic', sse(start, block, overloaded), 'overloaded');
+	assert.deepEqual([problem.usage, problem.again], [none, true]);
+	// Turned away before the model wrote anything: tried again here, and no answer to count.
+	for (const [provider, events] of [['openai', [...created, error]], ['openai', [...created, lost]], ['openai', [error]], ['anthropic', [start, { type: 'ping' }, overloaded]]]) {
+		assert.equal((await fails(provider, sse(...events), 'overloaded', { attempts: 5 })).usage, undefined);
+	}
 });
 
 test('waiting follows the provider, and then the answer arrives', async () => {

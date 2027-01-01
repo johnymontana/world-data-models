@@ -205,6 +205,13 @@ test('a run is billed for a bounded number of answers, and counts them also when
 	const broken = { name: 'fake', call: async () => { n++; throw Object.assign(new core.IntakeError('network', 'The answer broke off'), { usage: { input_tokens: 10, output_tokens: 1 }, again: true }); } };
 	const cut = await run({ provider: broken });
 	assert.deepEqual([n, cut.error.code, cut.models.calls[0].usage.length], [2, 'network', 2]);
+	// And through a real client, one that fails in the middle and reports no tokens.
+	let sent = 0;
+	const middle = 'data: {"type":"response.output_text.delta","delta":"{"}\n\ndata: {"type":"error","code":"server_error","message":"m"}\n\n';
+	const client = core.createProvider({ provider: 'openai', key: 'sk-test-0123456789abcdef', sleep: async () => {}, fetch: async (url, { method }) => (method === 'GET' ? Response.json({ data: [] }) : (sent++, new Response(middle))) });
+	const unsaid = await run({ provider: client });
+	assert.deepEqual([sent, unsaid.error.code, unsaid.models.calls[0].usage.length], [2, 'overloaded', 2]);
+	assert.match(reportMarkdown(unsaid), /0 tokens in, 0 out, in 2 answers; the provider gave no count for 2 of 2, and may still bill them/);
 	// The longest text, with every first answer unusable: (3 + 1) * 2.
 	const long = articleHtml(Array.from({ length: 30 }, (_, i) => `<h2>${i + 3} Part</h2><p>${`Words ${i} of an invented and very long article. `.repeat(1200)}</p>`).join(''));
 	const worst = fakeProvider({ text: (() => { const seen = new Set(); return (request) => (seen.has(request.prompt) ? undefined : (seen.add(request.prompt), 'no JSON')); })() });

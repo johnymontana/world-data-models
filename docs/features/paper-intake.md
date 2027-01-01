@@ -112,12 +112,18 @@ that is turned away for a passing reason is tried up to five times, waiting as
 long as the provider asks, or 0.5 to 4 seconds if it does not say. Refusals,
 cut-off answers, spending limits and bad keys end the run with their own code.
 
-An answer that has begun is paid for. One that breaks off or cannot be used is
-asked for once more and no further. A run reads at most three parts of a text and
-makes one check, so it is billed for at most eight answers, and usually for two.
+An answer that has begun is taken to be paid for: one of which the model has
+written anything, its reasoning included, or for which tokens were reported. One
+that breaks off or cannot be used is asked for once more and no further. A run
+reads at most three parts of a text and makes one check, so at most eight answers
+are begun, and usually two. An error that comes before the model has written
+anything counts as a request turned away. OpenAI's pages on pricing, error codes
+and streaming do not say whether a response that fails is billed, so the intake
+assumes that it is.
 The tokens of every answer are in `result.models.calls` and in the report, also
 when the run fails. For an answer that broke off they are what the provider had
-reported until then, which can be less than what it bills.
+reported until then, which can be less than what it bills. OpenAI reports them
+only at the end, so there they can be zero, and the report says so.
 
 | | Anthropic | OpenAI |
 | --- | --- | --- |

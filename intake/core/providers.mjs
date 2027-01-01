@@ -24,8 +24,8 @@ export const MODELS = {
 
 /**
  * How often a request is sent if the provider turns it away before it answers.
- * Once an answer has begun it is billed, so nothing is sent again from here: the
- * error says `again: true`, and the caller decides.
+ * Once an answer has begun it is taken to be billed, so nothing is sent again from
+ * here: the error says `again: true`, and the caller decides.
  */
 const MAX_ATTEMPTS = 5;
 /** A provider that asks for a longer wait than this is taken to have said no. */
@@ -113,6 +113,8 @@ const ANTHROPIC = {
 		messages: [{ role: 'user', content: prompt }],
 		output_config: { format: { type: 'json_schema', schema }, effort }
 	}),
+	// Before these the model has written nothing. Input that is counted is noticed by its usage.
+	waiting: new Set(['message_start', 'ping']),
 	async read(events, model, usage) {
 		const text = new Map();
 		let used;
@@ -171,6 +173,9 @@ const OPENAI = {
 		store: false,
 		text: { format: { type: 'json_schema', name: schemaName, schema, strict: true } }
 	}),
+	// Before these the model has written nothing. Tokens are reported only at the end,
+	// and for a response that fails not always, so what came before has to tell.
+	waiting: new Set(['response.created', 'response.queued', 'response.in_progress', 'response.failed']),
 	async read(events, model, usage) {
 		let response;
 		for await (const event of events) {
@@ -197,6 +202,14 @@ const OPENAI = {
 	}
 };
 const APIS = { anthropic: ANTHROPIC, openai: OPENAI };
+
+/** The same events; `begin` is called at the first that shows the model at work. */
+async function* noticing(events, waiting, begin) {
+	for await (const event of events) {
+		if (event.type !== 'error' && !waiting.has(event.type)) begin();
+		yield event;
+	}
+}
 
 const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -250,9 +263,10 @@ export function createProvider({ provider, key, fetch, browser = false, signal, 
 				continue;
 			}
 			const usage = { input_tokens: 0, output_tokens: 0 };
+			let begun = false;
 			let result;
 			try {
-				result = await read(response, usage);
+				result = await read(response, usage, () => (begun = true));
 			} catch (error) {
 				signal?.throwIfAborted();
 				if (!body && !(error instanceof IntakeError)) {
@@ -264,8 +278,9 @@ export function createProvider({ provider, key, fetch, browser = false, signal, 
 			}
 			if (result?.error) {
 				last = explainError({ error: result.error, provider, model, key });
-				// An error in place of an answer costs nothing; one in the middle of it does.
-				if (usage.input_tokens + usage.output_tokens > 0) throw new IntakeError(last.code, last.message, { usage, again: last.retry });
+				// An error in place of an answer is a request turned away. One in the middle of an
+				// answer may be billed, also if the provider does not say how much.
+				if (begun || usage.input_tokens + usage.output_tokens > 0) throw new IntakeError(last.code, last.message, { usage, again: last.retry });
 				if (!last.retry) break;
 				continue;
 			}
@@ -312,9 +327,9 @@ export function createProvider({ provider, key, fetch, browser = false, signal, 
 		 * One call that returns JSON in a schema.
 		 * @param request {model, system, prompt, schema, schemaName, maxTokens, effort}
 		 * @returns {text, model, usage: {input_tokens, output_tokens}}; text is not parsed or trusted.
-		 *          An error after the answer began has the `usage` so far, and
-		 *          `again: true` if another try may help
+		 *          An error after the answer began has the `usage` so far, which is
+		 *          zero if the provider gave none, and `again: true` if another try may help
 		 */
-		call: (input) => request(api.path, api.body(input), input.model, (response, usage) => api.read(readEvents(response.body), input.model, usage))
+		call: (input) => request(api.path, api.body(input), input.model, (response, usage, begin) => api.read(noticing(readEvents(response.body), api.waiting, begin), input.model, usage))
 	};
 }
