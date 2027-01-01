@@ -62,9 +62,9 @@ Each check below was run against the live source on 2027-01-01.
 | CMIP7 ScenarioMIP design paper (corrections, retraction) | Crossref notices on the DOI | as published |
 
 Every `manifest.json` outside `pipeline/` is also read on each run. Any source
-there with a DOI or a Zenodo record is watched without an entry. Today that adds
-21: 12 behind the scenario pack, such as PRIMAP-hist and CEDS, 7 behind the
-knowledge pack, and the two GFDL-ESM4 datasets behind the warming pattern. A manifest source with
+there with a DOI or a Zenodo record is watched without an entry. On 2027-01-01
+that added 24, such as PRIMAP-hist and CEDS behind the scenario pack and the two
+GFDL-ESM4 datasets behind the warming pattern. A manifest source with
 neither a DOI nor an entry is listed in the job summary as not watched. A paper
 named in a manifest is checked for corrections and retractions even if an entry
 below looks for its newer editions, which is a different question.
@@ -213,8 +213,8 @@ User-Agent header, which some services ask for. It is empty by default.
 
 ## A real dry run
 
-2027-01-01, 03:18 UTC, from a development machine, with earlier issues read from
-this repository (there were none from the watch). 46 sources checked, none
+2027-01-01, 03:52 UTC, from a development machine, with earlier issues read from
+this repository (there were none from the watch). 49 sources checked, none
 failed.
 
 **Used: 3 items.**
@@ -233,6 +233,11 @@ failed.
 
 The last two reach the lab through the FaIR calibration, so they change nothing
 here unless the scenario pack is rebuilt from them.
+
+**Named in a manifest but not watched: 6 addresses** without a DOI or an entry:
+GFED, and five behind the carbon budget and emissions history packs (a table of
+the annual indicators paper, Our World in Data, the UN population prospects and
+two from the US Energy Information Administration).
 
 **Flagship: nothing.** All baselines are the newest editions found.
 
