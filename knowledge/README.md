@@ -13,8 +13,9 @@ core/                      shared modules: rules, labels, pack, impact, local li
 test/                      unit tests; cases.mjs has a failing example per rule
 ```
 
-The commands are in `../pipeline/knowledge/`. Everything here is a first set of
-entries that exercises the format. It is not yet a full account of the field.
+The commands are in `../pipeline/knowledge/`. What the entries cover, how their
+numbers were checked and what is missing is in
+[../docs/features/knowledge-content.md](../docs/features/knowledge-content.md).
 
 ## Add a source and a claim by hand
 
@@ -222,3 +223,9 @@ node pipeline/knowledge/check-browser.mjs        # the core in headless Chromium
 The entries are CC BY 4.0, as all text and data written for the project. They
 state facts from their sources in the project's own words; `licence` in a
 source entry is the licence of that source, not of the entry.
+
+The passages in `quote` are not covered by CC BY 4.0. They remain the property
+of their owners, the IPCC among them, whose reports are not under an open
+licence. They are kept short (at most 400 characters, which the validator
+enforces), attributed through the source and locator beside them, there only so
+that a reviewer can find the passage, and not shipped with the app.
