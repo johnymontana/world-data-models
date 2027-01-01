@@ -24,6 +24,7 @@
 		"e2e": "node scripts/e2e.mjs",
 		"spike:multi-store": "node spikes/multi-store.mjs",
 		"spike:globe-field": "node scripts/e2e.mjs warming-map",
+		"spike:inundation": "node spikes/inundation.mjs",
 		"packs": "node scripts/build-seed-packs.mjs"
 	},
 	"dependencies": {

@@ -56,6 +56,7 @@ npm run build                 # builds the models too: needs the Rust WebAssembl
 npm run e2e                   # headless Chromium; `-- <name>` for one file
 npm run spike:multi-store     # headless Chromium
 npm run spike:globe-field
+npm run spike:inundation      # time and memory, 16 million cells
 ```
 
 ## Rules

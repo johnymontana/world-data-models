@@ -63,6 +63,7 @@ src/lib/runtime/     the runtime: framework-independent TypeScript
 src/lib/packs/       fetching pack files with their checksums verified
 src/lib/models/      climate models: module lookup, ensemble percentiles
   fair/              the FaIR service: typed page API, worker, engine
+  inundation/        connected inundation: service and worker; no page uses it yet
 src/lib/session/     the current scenario and its run; the registry of runs
 src/lib/library/     what the user imported in this browser: the `library` store
 src/lib/charts/      PlumeChart and SeriesChart, over Observable Plot
