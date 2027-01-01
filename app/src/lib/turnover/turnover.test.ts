@@ -114,6 +114,7 @@ describe('the stock', () => {
 		expect(surplusYears).toBeGreaterThan(100);
 		expect(checked).toBeGreaterThan(surplusYears);
 		// It takes 3 to 6 s at a load average of 17 to 33 on 4 cores, and 6 to 28 s at 27 to 55.
+		// Three runs on otherwise idle Linux (5 logical CPUs, 4-CPU quota), 387 to 773 ms at a one-minute load of 1.41 to 1.48.
 	}, 90_000);
 
 	test('the stock starts steady: without a change or growth nothing moves', () => {

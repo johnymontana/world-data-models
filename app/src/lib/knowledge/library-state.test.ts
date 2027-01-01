@@ -10,6 +10,7 @@ import { onDisk, reset, status, tab, until, worker, workers } from '../runtime/t
 import { watchLibrary, type LibraryState } from './library-state';
 
 // The slowest takes 1.2 to 1.6 s at a load average of 17 to 33 on 4 cores, and 2 to 14 s at 27 to 55.
+// Three runs on otherwise idle Linux (5 logical CPUs, 4-CPU quota), 320 to 604 ms at a one-minute load of 1.24 to 1.40.
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 beforeEach(reset);
 

@@ -77,6 +77,7 @@ test('the area-weighted mean of a temperature pattern is that season’s global 
 		});
 	}
 	// All fifty layers take 0.3 s at a load average of 8 on 4 cores, and 2.8 to 3.2 s at 25 to 30.
+	// Three runs on otherwise idle Linux (5 logical CPUs, 4-CPU quota), 321 to 423 ms at a one-minute load of 1.27 to 1.35.
 }, 30_000);
 
 test.each(FIELDS)('mean, sd and agreement follow from the ten layers: $variable $season', async ({ variable, season }) => {
@@ -110,6 +111,7 @@ test.each(FIELDS)('mean, sd and agreement follow from the ten layers: $variable 
 	expect(worst.sd).toBeLessThan(0.501 * step);
 	expect([worst.agree, worst.disagree, worst.gaps]).toEqual([0, 0, 0]);
 	// Each field takes under 0.25 s at a load average of 8 on 4 cores, and 0.6 to 1.4 s at 25 to 30.
+	// Three runs on otherwise idle Linux (5 logical CPUs, 4-CPU quota), 99 to 430 ms per field at a one-minute load of 1.27 to 1.35.
 }, 60_000);
 
 test('opening the pack fetches the annual temperature alone; another field comes when asked for, once', async () => {
