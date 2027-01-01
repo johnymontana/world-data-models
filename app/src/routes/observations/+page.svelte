@@ -81,7 +81,7 @@
 						<p data-testid="human-induced">
 							Human-induced warming, the part of it caused by people, is assessed, not observed.
 							{#each data.humanInduced.rows as r (r.definition)}
-								For {span(r)} ({r.definition}): <strong>{two(r.value)} °C</strong>, 5–95% range {two(r.lower)} to {two(r.upper)} °C.{' '}
+								For {span(r)} ({r.definition}): <strong>{two(r.value)} °C</strong>, likely range {fixed(1)(r.lower)} to {fixed(1)(r.upper)} °C.{' '}
 							{/each}
 							Source: <a href={info.homepage}>{info.publisher}</a>, {info.version}, <a href={info.licence.url}>{info.licence.name}</a>. {info.citation}
 						</p>

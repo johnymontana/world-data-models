@@ -321,7 +321,8 @@
 				description="By the best estimate of the TCRE, warming rises in a straight line, {degrees(data.budgets.tcre.best)} °C for each 1000 GtCO₂. Human-induced warming, as the mean of three attribution methods, reached {degrees(now.mean)} °C at {gt(proportional.total)} GtCO₂ in {now.year}; your path would take it to {degrees(simple.best)} °C."
 			/>
 			<p data-testid="warming-headline">
-				This page uses the yearly record, because its estimates need a value for each year: {degrees(now.mean)} °C in {now.year}. The authors’ own headline for
+				The warming charts need a value for each year, so they draw the yearly record. The TCRE estimate starts from its last value, {degrees(now.mean)} °C in
+				{now.year}, so that it continues the record as drawn. The authors’ own headline for
 				human-induced warming in {data.headline.year} is <strong><span data-testid="headline-best">{degrees(data.headline.best)}</span> °C</strong>, likely range
 				<span data-testid="headline-range">{fixed(1)(data.headline.low)} to {fixed(1)(data.headline.high)}</span> °C ({data.headline.definition}). The two differ
 				because the record gives each calendar year’s own mean, and the headline the present value of the trend, which evens out variation from year to year.

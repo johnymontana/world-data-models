@@ -103,6 +103,8 @@ test('the observations page quotes the same headline, in the same words', () => 
 	const rows = parseObservationCsv(pack('observations/data/human-induced-warming-igcc.csv'));
 	const [year, value, lower, upper] = [headline.year, headline.best, headline.low, headline.high].map(String);
 	expect(rows).toContainEqual({ from: year, to: year, value, lower, upper, definition: headline.definition });
+	const { files } = JSON.parse(pack('observations/manifest.json')) as { files: { id: string; uncertainty: string }[] };
+	expect(files.find((f) => f.id === 'human-induced-warming-igcc')!.uncertainty).toMatch(/^Likely range/);
 });
 
 test('FaIR gets the record from 2022, then the pathway split like the last year', () => {

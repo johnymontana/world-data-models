@@ -32,7 +32,8 @@ zero; the 5 % is our choice, as an exponential never ends. No net removal.
 come, counted from the middle of 2025. Its range is that of TCRE alone.
 
 **Warming so far** is the mean of three attribution methods in each calendar year,
-1.38 °C in 2025, because the estimate and the charts need a yearly series. The paper's
+1.38 °C in 2025. The charts need a yearly series. The estimate needs only the value for
+2025, and takes it from the same series so that it continues the record as drawn. The paper's
 headline for 2025 is 1.37 °C (likely range 1.1 to 1.7) by the SR1.5 definition, the
 present value of the trend. The page shows it beside the series and says why they
 differ; `/observations` quotes the same value under the same definition.

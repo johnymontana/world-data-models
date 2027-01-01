@@ -141,6 +141,8 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		expect(range.join() === headline.likely.join(), `range ${range}, expected ${headline.likely}`);
 		const said = (await page.getByTestId('warming-headline').textContent()).replace(/\s+/g, ' ');
 		expect(said.includes(headline.definition) && said.includes(`${warmingNow.toFixed(2)} °C in 2025`), said);
+		// Only the charts need every year. The estimate takes the last value.
+		expect(said.includes(`The TCRE estimate starts from its last value, ${warmingNow.toFixed(2)} °C`), said);
 		// Both charts that draw the series. The FaIR one is there once the ensemble has run.
 		await settled();
 		const named = await page.getByRole('figure').filter({ hasText: 'Human-induced warming, mean of three attribution methods' }).count();
@@ -150,7 +152,8 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const quoted = observations.getByTestId('human-induced');
 		await quoted.waitFor({ timeout: 30_000 });
 		const there = (await quoted.textContent()).replace(/\s+/g, ' ');
-		for (const text of ['Human-induced warming', headline.definition, `${headline.best.toFixed(2)} °C`]) {
+		const likely = `${headline.best.toFixed(2)} °C, likely range ${headline.likely.map((v) => v.toFixed(1)).join(' to ')} °C`;
+		for (const text of ['Human-induced warming', headline.definition, likely]) {
 			expect(there.includes(text), `/observations does not say "${text}": ${there}`);
 			expect((await pageText(page)).includes(text), `/carbon-budget does not say "${text}"`);
 		}

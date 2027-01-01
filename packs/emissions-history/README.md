@@ -15,8 +15,8 @@ columns, licences and checksums are in `manifest.json`.
 Things to know:
 
 - The mean in `warming.csv` is 1.380 °C for 2025. It is that calendar year's own mean;
-  the headline is the trend's present value (SR1.5 definition). The pages calculate
-  with the yearly series and quote the headline beside it.
+  the headline is the trend's present value (SR1.5 definition). The carbon budget
+  page draws the yearly series, starts its estimate from the last value, and quotes the headline beside it.
 - GDP (Maddison Project Database 2023) ends in 2022. World GDP is given for
   1980, 1990, 2000, 2010 and from 2015 on.
 - Energy comes from the U.S. EIA and not from the Our World in Data table. That
