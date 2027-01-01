@@ -80,7 +80,8 @@ describe('importing', () => {
 		const { library } = setup();
 		const entry = claim('mine-claim', 'mine', { quantity: { ...number, unit: 'J' } });
 		const problems = await refusal(library.import([paper('mine'), entry], provenance('mine')));
-		expect(problems).toMatchObject([{ rule: 'integer-range', id: entry.id, message: expect.stringMatching(/another unit/) }]);
+		const field = 'value' in number ? 'value' : number.ranges[0]!.low < 0 ? 'ranges[0].low' : 'ranges[0].high';
+		expect(problems).toMatchObject([{ rule: 'integer-range', id: entry.id, field: `quantity.${field}`, message: expect.stringMatching(/another unit/) }]);
 		expect(await library.list()).toEqual({ imports: [], exists: false, available: true, reason: '' });
 		expect(onDisk()).toEqual([]);
 	});

@@ -196,10 +196,11 @@ export class Constellation {
 		return info;
 	}
 
-	/** Finish releasing the name of this absent store. Never wait for another tab's turn. */
-	async waitForRelease(info: StoreInfo): Promise<void> {
+	/** Finish a local release and return any replacement opened under the same name. */
+	async waitForRelease(info: StoreInfo): Promise<StoreInfo | undefined> {
 		// When a queued tab finds no files, openHeld frees the name before its task ends.
 		if (info.status === 'absent' && this.stores.get(info.name) === info) await this.chains.get(info.name)?.alone;
+		return this.stores.get(info.name);
 	}
 
 	/** Ask the tab that owns a durable store to hand it to this one. */

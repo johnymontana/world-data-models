@@ -5,6 +5,7 @@ import { setFlagsFromString } from 'node:v8';
 import { runInNewContext } from 'node:vm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Constellation } from './constellation';
+import { storeOpener } from './opener';
 import type { StoreSpec } from './types';
 import { files, hold, kept, onDisk, ORIGIN, requests, reset, soon, status, tab, until, worker, workers } from './testing/rig';
 import { addPack } from './testing/packs';
@@ -589,6 +590,19 @@ describe('transaction', () => {
 describe('durable stores that may not exist', () => {
 	const ifThere = (name: string): StoreSpec => ({ ...durable(name), create: 'never' });
 	const now = (name: string): StoreSpec => ({ ...durable(name), create: 'now' });
+
+	it.each(['another opener', 'addStore'])('uses the store %s created after this opener found nothing', async (via) => {
+		const c = tab();
+		const open = storeOpener(c);
+		expect((await open(ifThere('a'))).status).toBe('absent');
+		const created = via === 'addStore' ? await c.addStore(now('a')) : await storeOpener(c)(now('a'));
+		expect(created.status).toBe('ready');
+		// Bound the regression even if an immediate retry would starve timers.
+		const release = c.waitForRelease.bind(c);
+		vi.spyOn(c, 'waitForRelease').mockImplementationOnce(release).mockRejectedValue(new Error('waited twice for the same release'));
+		expect(await open(now('a'))).toBe(created);
+		expect(await open(ifThere('a'))).toBe(created);
+	});
 
 	it('does not even request the name of a store with no files', async () => {
 		const lock = vi.spyOn(navigator.locks, 'request');
