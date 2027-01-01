@@ -119,6 +119,7 @@ npm run spike:inundation      # time and memory, 16 million cells
   pages that asserts numbers against the model or the pack.
 - What a change leaves undone goes into the list of open items, as
   [docs/audits/README.md](docs/audits/README.md) describes, with an issue or a reason.
+  What its reviews leave open goes into one follow-up issue instead.
 - Update the docs a change makes stale, including the README of the directory
   you touched.
 - Write measured numbers with what they were measured on, and keep measured
@@ -132,4 +133,3 @@ npm run spike:inundation      # time and memory, 16 million cells
   generated files with their builder; never merge them by hand.
 - Pull requests on `intake/...` and `automation/...` branches are the owner's to
   review and merge.
-- What a review leaves open becomes a follow-up issue.

@@ -10,7 +10,10 @@ requests left open is in issues of their own, and is repeated here only where a
 description names it too: [#165](https://github.com/johnymontana/world-data-models/issues/165) (store runtime), [#166](https://github.com/johnymontana/world-data-models/issues/166) (energy balance and
 two-layer), [#167](https://github.com/johnymontana/world-data-models/issues/167) (observations), [#177](https://github.com/johnymontana/world-data-models/issues/177) (warming map), [#178](https://github.com/johnymontana/world-data-models/issues/178) (checks on
 automated branches), [#179](https://github.com/johnymontana/world-data-models/issues/179) (paper intake), [#180](https://github.com/johnymontana/world-data-models/issues/180) and [#181](https://github.com/johnymontana/world-data-models/issues/181) (calculators),
-[#182](https://github.com/johnymontana/world-data-models/issues/182) (local library) and [#183](https://github.com/johnymontana/world-data-models/issues/183) (experiments). Read those of your area as well.
+[#182](https://github.com/johnymontana/world-data-models/issues/182) (local library), [#183](https://github.com/johnymontana/world-data-models/issues/183) (experiments), [#192](https://github.com/johnymontana/world-data-models/issues/192) (knowledge page),
+[#193](https://github.com/johnymontana/world-data-models/issues/193) (app foundation and its checks), [#194](https://github.com/johnymontana/world-data-models/issues/194) (validation records), [#195](https://github.com/johnymontana/world-data-models/issues/195) (audit
+record and this list), [#196](https://github.com/johnymontana/world-data-models/issues/196) (emissions by gas), [#197](https://github.com/johnymontana/world-data-models/issues/197) (degree days), [#198](https://github.com/johnymontana/world-data-models/issues/198) (RCMIP
+comparison of the FaIR crate) and [#199](https://github.com/johnymontana/world-data-models/issues/199) (Charleston coastal data). Read those of your area as well.
 
 State of 2027-01-01, compared with main at 85c5b21. A row is **open**, with the
 issue that tracks it, or **accepted**, with the reason. Accepted means that no work
