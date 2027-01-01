@@ -5,7 +5,7 @@ import { staticFetch } from './testing';
 beforeAll(() => vi.stubGlobal('fetch', staticFetch));
 afterAll(() => vi.unstubAllGlobals());
 
-/** IPCC AR6 WG1, Table SPM.1: best estimate, low and high, for 2021–2040, 2041–2060 and 2081–2100. */
+/** Quoted to check the pack against, not shown on any page. IPCC AR6 WG1 SPM (2021), Table SPM.1: best estimate, low and high, for 2021–2040, 2041–2060 and 2081–2100. */
 const TABLE_SPM_1: Record<string, [number, number, number][]> = {
 	ssp119: [[1.5, 1.2, 1.7], [1.6, 1.2, 2.0], [1.4, 1.0, 1.8]],
 	ssp126: [[1.5, 1.2, 1.8], [1.7, 1.3, 2.2], [1.8, 1.3, 2.4]],
@@ -26,6 +26,12 @@ test('the pack equals Table SPM.1 for 2081–2100 and is within 0.1 °C of it be
 		expect(of(2081)).toEqual(long);
 		of(2021).forEach((v, i) => expect(Math.abs(v - near![i]!)).toBeLessThan(0.1));
 		of(2041).forEach((v, i) => expect(Math.abs(v - mid![i]!)).toBeLessThan(0.1));
+		// What the page says of the averaged periods: they are marked, and narrower than what AR6 assessed.
+		expect(ranges.map((r) => [r.from, r.basis])).toEqual([[2081, 'assessed'], [2021, 'annual-mean'], [2041, 'annual-mean']]);
+		for (const [from, [, low, high]] of [[2021, near!], [2041, mid!]] as const) {
+			expect(of(from)[1]).toBeGreaterThan(low);
+			expect(of(from)[2]).toBeLessThan(high);
+		}
 	}
 });
 

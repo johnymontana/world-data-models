@@ -35,15 +35,25 @@ They are in `pathway.ts` and stated on the page.
 - After 2100 a change shrinks in proportion to the scenario's own emissions of
   that kind, which the scenarios' extensions take to zero by 2250.
 - Peak and net zero: total CO₂ follows the scenario to the peak year, falls in
-  a straight line to zero, and stays there. Land use keeps its path.
-- CH₄, N₂O and SO₂ factors are phased in from 2026 to 2050 and then held.
+  a straight line to zero, and stays there. Land use keeps its path. Refused
+  with a message if total CO₂ is already at or below zero in the peak year.
+- CH₄, N₂O and SO₂ factors are phased in from 2026 to 2050 and then held. A
+  changed gas is drawn against the scenario.
+- Limits: a decade value is −25 to 150 Gt CO₂ per year for fossil and −10 to 15
+  for land use, and a pathway may take at most 1000 Gt out of the air on
+  balance after 2026. The pack's scenarios span −19.5 to 131, −4.4 to 7.7, and
+  661 Gt (SSP1-1.9). Within the limits every member keeps more CO₂ than it had
+  in 1850, which `pathway.test.ts` checks for strong removals. Far outside them
+  the model gives negative concentrations.
 
 ## Beside AR6
 
 `packs/ar6-warming` holds CC BY 4.0 data behind Figures SPM.4b and SPM.8a. The
-2081–2100 values equal Table SPM.1. The two earlier periods are 20-year means
-of annual data and differ from the table's rounded values by less than 0.1 °C;
-the pack's README says why the table itself is not copied.
+2081–2100 values equal Table SPM.1. The two earlier periods are **not** AR6's
+assessed values: they are 20-year means of annual data, and the page marks them
+so in the table and the charts. They differ from Table SPM.1 by less than
+0.1 °C, and the range is narrower at both ends in all ten cases. The pack's
+README says why the table itself is not shipped.
 
 Medians for 2081–2100, °C above 1850–1900:
 
@@ -55,10 +65,14 @@ Medians for 2081–2100, °C above 1850–1900:
 | SSP3-7.0 | 3.14 (2.43–3.98) | 3.6 (2.8–4.6) |
 | SSP5-8.5 | 3.91 (2.93–5.19) | 4.4 (3.3–5.7) |
 
-The reasons on the page follow Smith et al. (2024), section 4,
-<https://doi.org/10.5194/gmd-17-8569-2024>: scenarios re-harmonised to start
-in 2022, emissions-driven runs with carbon-cycle uncertainty where AR6 used
-prescribed concentrations, and AR6's several lines of evidence.
+The page gives the reasons of Smith et al. (2024), section 4,
+<https://doi.org/10.5194/gmd-17-8569-2024>. SSP1-1.9 and SSP1-2.6 are above
+AR6, most at the 95th percentile, because the future starts in 2023 and not
+2015 (the most important), AR6 used concentration-driven runs, and the spread
+in aerosol forcing is larger in this calibration. SSP3-7.0 and SSP5-8.5 are
+below it because of the same newer start and FaIR's lower CO₂ concentrations.
+That AR6 combines several lines of evidence is our remark, not the paper's, and
+the page keeps it apart.
 
 ## How a run flows
 
@@ -75,7 +89,12 @@ and only when the current run is done.
 Pinning marks a recorded run in the `workspace` store (`setPin` in the run
 registry) and keeps the controls' state with it. Time series are not stored:
 the model runs pinned inputs again, and the page says so if a recorded median
-no longer matches. At most six are compared, at 3.7 MB each.
+no longer matches. At most six are compared, at 3.7 MB each. A pinned run that
+cannot be made again says why in its row and can be tried again; the others go
+on.
+
+If a scenario's emissions cannot be read, the editor shows none and offers a
+retry. It never shows another scenario's.
 
 ## Measured
 
@@ -86,6 +105,7 @@ check. From the input event to the frame after the new numbers:
 | --- | --- | --- |
 | GitHub Actions `ubuntu-latest`, Chromium 153 headless | 254 ms | 246 to 268 ms |
 | Linux x64, 4 virtual cores under heavy load from other builds (load average about 20), Chromium 159 headless | 733 to 1040 ms in five runs | 442 to 1512 ms |
+| The same machine at a load average of about 45 | 2398 ms | 2019 to 2733 ms |
 
 On the loaded machine most of the time was the run in the worker (580 to
 1020 ms in a separate series of 12 edits), and the longest tasks on the page's

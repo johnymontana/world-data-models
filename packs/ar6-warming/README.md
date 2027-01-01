@@ -16,14 +16,17 @@ beside the model's own result. 32 kB, unmodified copies.
   value for value (checked against the report's PDF on 2027-01-01; a unit test
   in `app/src/lib/fair-explorer/` holds the numbers).
 * **2021–2040 and 2041–2060:** the archive has no file of these two columns.
-  The app averages the annual series of Figure SPM.8a over the 20 years. That
-  gives the table's numbers to within 0.1 °C, but not always the same rounded
-  digit: for SSP1-1.9 in 2021–2040 it gives 1.43 (1.22–1.67) °C where the
+  The app averages the annual series of Figure SPM.8a over the 20 years. The
+  result is not what AR6 assessed for the period, and the app labels it so. It
+  is within 0.1 °C of the table, but the range is narrower at both ends in all
+  ten cases, as a mean of annual ranges is not the range of a 20-year mean. For SSP1-1.9 in 2021–2040 it gives 1.43 (1.22–1.67) °C where the
   table prints 1.5 (1.2–1.7) °C.
 
-The printed table is not copied here because no open licence for the report
-itself was found, and this repository only holds data that may be
-redistributed. The data behind the figures is archived under CC BY 4.0.
+The printed table is not part of this pack because no open licence for the
+report itself was found (ipcc.ch/copyright answered 403 on 2027-01-01), and
+packs only hold data that may be redistributed. The unit test quotes the
+table's numbers, with their source, to check the pack against; the app does not
+ship them. The data behind the figures is archived under CC BY 4.0.
 
 ## Licence and attribution
 

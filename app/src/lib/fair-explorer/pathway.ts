@@ -12,9 +12,11 @@
 //   of that kind, which every scenario in the pack takes to zero by 2250.
 // - "Peak, then net zero" lets total CO2 follow the scenario to the peak year
 //   and then fall in a straight line to zero, where it stays. Land use keeps
-//   its own path; fossil CO2 makes up the difference.
+//   its own path; fossil CO2 makes up the difference. It is refused if total
+//   CO2 is not above zero in the peak year: nothing would fall.
 // - The other gases are multiplied by a factor that is phased in from 2026 and
 //   applies in full from 2050.
+// - CO2 stays within `CO2_LIMITS` and `MOST_REMOVED`; see there.
 
 import type { EmissionsEdit, EmissionsTable } from '../models/fair';
 
@@ -28,10 +30,26 @@ export type Sector = keyof typeof SPECIES;
 export type CarbonSector = 'fossil' | 'landUse';
 export type ScaledSector = 'ch4' | 'n2o' | 'sulfur';
 
+/**
+ * What a decade value may be, Gt CO2/yr. The pack's scenarios span −19.5 to 131
+ * (fossil) and −4.4 to 7.7 (land use) after 2026; this leaves some room around them.
+ */
+export const CO2_LIMITS: Record<CarbonSector, { min: number; max: number }> = {
+	fossil: { min: -25, max: 150 },
+	landUse: { min: -10, max: 15 }
+};
+/**
+ * The most CO2 a pathway may take out of the air on balance from 2027 to any
+ * later year, Gt. SSP1-1.9 removes 661. At 1000 every member still has more CO2
+ * than in 1850; far beyond it the carbon cycle is outside anything it was
+ * calibrated on, and concentrations fall below zero.
+ */
+export const MOST_REMOVED = 1000;
+
 export interface Pathway {
 	/** Id of the base scenario. */
 	scenario: string;
-	/** Total CO2 falls in a straight line from its value in `peak` to zero in `netZero`. */
+	/** Total CO2 follows the scenario to `peak`, then falls in a straight line to zero in `netZero`. */
 	shape: { peak: number; netZero: number } | null;
 	/** Change from the scenario (or from the shape) by decade, Gt CO2/yr. Missing means none. */
 	fossil: Record<number, number>;
@@ -96,7 +114,10 @@ function remaining(base: Float64Array, start: number, year: number): number {
 	return at2100 === 0 ? 0 : Math.min(1, Math.max(0, base[year - start]! / at2100));
 }
 
-/** The pathway's yearly emissions. Series that are not changed are the base's own arrays. */
+/**
+ * The pathway's yearly emissions. Series that are not changed are the base's
+ * own arrays. Throws if the peak and net-zero years cannot be had.
+ */
 export function applyPathway(base: Emissions, p: Pathway): Emissions {
 	const start = base.years[0]!;
 	const withChange = (own: Float64Array, source: Float64Array, deltas: Record<number, number>) =>
@@ -113,21 +134,46 @@ export function applyPathway(base: Emissions, p: Pathway): Emissions {
 	let fossil = base.series.fossil;
 	if (p.shape) {
 		const { peak, netZero } = p.shape;
-		if (!(peak >= LAST_KEPT_YEAR && netZero > peak && netZero <= 2100)) throw new Error(`net zero in ${netZero} after a peak in ${peak} is not possible here`);
+		if (![peak, netZero].every(Number.isInteger) || peak < LAST_KEPT_YEAR || netZero <= peak || netZero > 2100) throw new Error(`Give a peak year from ${LAST_KEPT_YEAR} and a later net-zero year, at most 2100.`);
 		const total = fossil[peak - start]! + landUse[peak - start]!;
-		// Already at or below zero: there is nothing to bring down.
-		if (total > 0) {
-			fossil = fossil.map((v, i) => {
-				const year = start + i;
-				return year <= peak ? v : total * Math.max(0, (netZero - year) / (netZero - peak)) - landUse[i]!;
-			});
-		}
+		if (!(total > 0)) throw new Error(`Total CO₂ is already at or below zero in ${peak}, so there is nothing to bring down to net zero. Choose an earlier peak year.`);
+		fossil = fossil.map((v, i) => {
+			const year = start + i;
+			return year <= peak ? v : total * Math.max(0, (netZero - year) / (netZero - peak)) - landUse[i]!;
+		});
 	}
 	fossil = withChange(base.series.fossil, fossil, p.fossil);
 	return {
 		years: base.years,
 		series: { fossil, landUse, ch4: scaled(base.series.ch4, p.ch4), n2o: scaled(base.series.n2o, p.n2o), sulfur: scaled(base.series.sulfur, p.sulfur) }
 	};
+}
+
+const signed = (v: number) => String(v).replace('-', '−');
+
+/** Why a pathway is not one to run, in words for the visitor; null if it is. */
+export function pathwayProblem(base: Emissions, p: Pathway): string | null {
+	if (!isEdited(p)) return null;
+	let edited: Emissions;
+	try {
+		edited = applyPathway(base, p);
+	} catch (err) {
+		return err instanceof Error ? err.message : String(err);
+	}
+	for (const [sector, name] of [['fossil', 'Fossil'], ['landUse', 'Land-use']] as const) {
+		const { min, max } = CO2_LIMITS[sector];
+		for (const decade of DECADES) {
+			const value = valueIn(edited, sector, decade);
+			// Written so that NaN is refused too.
+			if (!(value >= min - 1e-9 && value <= max + 1e-9)) return `${name} CO₂ in ${decade} must be from ${signed(min)} to ${max} Gt per year.`;
+		}
+	}
+	let sum = 0;
+	for (let year = LAST_KEPT_YEAR + 1; year <= LAST_EMISSION_YEAR; year += 1) {
+		sum += valueIn(edited, 'fossil', year) + valueIn(edited, 'landUse', year);
+		if (sum < -MOST_REMOVED) return `That would take more than ${MOST_REMOVED} Gt of CO₂ out of the air on balance after ${LAST_KEPT_YEAR}, further than this model can be trusted.`;
+	}
+	return null;
 }
 
 /** What the FaIR service needs to run the pathway: one series from 2027 for each species that changed. */
@@ -144,7 +190,8 @@ export const totalCo2 = (e: Emissions): Float64Array => e.series.fossil.map((v, 
 
 /** The pathway with one decade of one curve set to a value. */
 export function setDecade(base: Emissions, p: Pathway, sector: CarbonSector, decade: number, value: number): Pathway {
-	const without = applyPathway(base, { ...p, [sector]: {} });
+	// Land use does not depend on the shape, but whether the shape is possible can depend on land use.
+	const without = applyPathway(base, { ...p, shape: sector === 'landUse' ? null : p.shape, [sector]: {} });
 	const change = value - valueIn(without, sector, decade);
 	const deltas = { ...p[sector] };
 	if (Math.abs(change) < 1e-9) delete deltas[decade];
@@ -176,10 +223,10 @@ export function carbonFacts(e: Emissions): CarbonFacts {
 	return facts;
 }
 
-/** A short account of the edits, for labels: `SSP2-4.5, net zero 2060, CH₄ ×0.5`. */
+/** A short account of the edits, for labels: `SSP2-4.5, CO₂ falling from 2030 to net zero in 2060, CH₄ ×0.5`. */
 export function describePathway(p: Pathway, scenarioLabel: string): string {
 	const parts = [scenarioLabel];
-	if (p.shape) parts.push(`peak ${p.shape.peak}, net zero ${p.shape.netZero}`);
+	if (p.shape) parts.push(`CO₂ falling from ${p.shape.peak} to net zero in ${p.shape.netZero}`);
 	if (moved(p.fossil)) parts.push('fossil CO₂ edited');
 	if (moved(p.landUse)) parts.push('land-use CO₂ edited');
 	for (const [name, factor] of [['CH₄', p.ch4], ['N₂O', p.n2o], ['SO₂', p.sulfur]] as const) if (factor !== 1) parts.push(`${name} ×${factor}`);

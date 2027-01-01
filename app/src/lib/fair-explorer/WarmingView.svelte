@@ -19,7 +19,7 @@
 	const edited = $derived(shown !== null && isEdited(shown.pathway));
 	/** AR6 assessed the scenarios, not edits of them. */
 	const assessed = $derived(shown && !edited ? lab.assessment?.get(shown.pathway.scenario) : undefined);
-	const ranges = $derived<ReferenceRange[]>((assessed ?? []).map((a) => ({ label: 'AR6 very likely', from: a.from, to: a.to, low: a.low, mid: a.best, high: a.high })).sort((a, b) => a.from - b.from));
+	const ranges = $derived<ReferenceRange[]>((assessed ?? []).map((a) => ({ label: a.basis === 'assessed' ? 'AR6 very likely' : 'Mean of AR6 annual ranges', from: a.from, to: a.to, low: a.low, mid: a.best, high: a.high })).sort((a, b) => a.from - b.from));
 	const series = $derived<ReferenceSeries[]>(edited && lab.reference ? [{ label: `${lab.reference.scenario.label} without edits, median`, x: lab.reference.years, y: median(lab.reference) }] : []);
 
 	const crossed = $derived.by(() => {
@@ -35,7 +35,7 @@
 					const a = assessed?.find((r) => r.from === from);
 					return [
 						{ label: `${from}–${to}, this run`, mid: p(50), low: p(5), high: p(95) },
-						...(a ? [{ label: `${from}–${to}, AR6`, mid: a.best, low: a.low, high: a.high, reference: true }] : [])
+						...(a ? [{ label: `${from}–${to}, ${a.basis === 'assessed' ? 'AR6' : 'AR6 annual mean'}`, mid: a.best, low: a.low, high: a.high, reference: true }] : [])
 					];
 				})
 			: []
@@ -93,7 +93,7 @@
 			<thead>
 				<tr>
 					<th scope="col">Period</th><th scope="col" class="num">Median</th><th scope="col" class="num">17–83%</th><th scope="col" class="num">5–95%</th>
-					{#if assessed}<th scope="col" class="num">AR6 best (very likely range)</th>{/if}
+					{#if assessed}<th scope="col" class="num">AR6 (range)</th><th scope="col">What the AR6 numbers are</th>{/if}
 				</tr>
 			</thead>
 			<tbody>
@@ -105,12 +105,19 @@
 						<td class="num" data-cell="p50">{number(p(50))}</td>
 						<td class="num" data-cell="p17-83">{number(p(17))} to {number(p(83))}</td>
 						<td class="num" data-cell="p5-95">{number(p(5))} to {number(p(95))}</td>
-						{#if assessed}<td class="num" data-cell="ar6">{a ? `${number(a.best)} (${number(a.low)} to ${number(a.high)})` : '–'}</td>{/if}
+						{#if assessed}<td class="num" data-cell="ar6">{a ? `${number(a.best)} (${number(a.low)} to ${number(a.high)})` : '–'}</td>
+							<td class="hint" data-cell="ar6-basis">{a?.basis === 'assessed' ? 'Assessed: best estimate, very likely range' : 'Not assessed: 20-year mean of annual data'}</td>{/if}
 					</tr>
 				{/each}
 			</tbody>
 		</table>
 	</div>
+	{#if assessed}
+		<p class="hint" data-testid="ar6-note">
+			Only the 2081–2100 row is AR6's own assessment of the period. For the two earlier periods this page averages the annual values and ranges behind AR6's
+			Figure SPM.8a. That makes the range a little narrower, by up to 0.1 °C at each end, than the one AR6 states in Table SPM.1.
+		</p>
+	{/if}
 
 	<div class="scroll">
 		<table data-testid="crossings">
@@ -141,7 +148,7 @@
 
 	<h3>Beside the IPCC assessment</h3>
 	{#if lab.assessmentError}<p class="error" role="alert">The AR6 values could not be read: {lab.assessmentError}</p>{/if}
-	<RangeChart title="This run and AR6" unit="°C above 1850–1900" {rows} referenceLabel="AR6 best estimate and very likely range" />
+	<RangeChart title="This run and AR6" unit="°C above 1850–1900" {rows} referenceLabel="AR6 best estimate and very likely range; “annual mean”: averaged here from annual data" marginLeft={215} />
 	{#if edited}
 		<p class="hint">AR6 assessed the scenarios as published, so there is no AR6 range for an edited pathway.</p>
 	{:else if !assessed && lab.assessment}
@@ -155,28 +162,35 @@
 	<details>
 		<summary>Why this model and AR6 differ</summary>
 		<p>
-			This ensemble warms less than AR6's best estimate under high emissions (SSP3-7.0 and SSP5-8.5) and slightly more under the lowest, SSP1-1.9. The model's
-			authors describe this and give reasons (Smith et al. 2024, section 4):
+			This ensemble warms less than AR6's best estimate under high emissions (SSP3-7.0 and SSP5-8.5). Under strong mitigation (SSP1-1.9 and SSP1-2.6) it warms
+			more, above all at the upper end of the range. The model's authors describe both (Smith et al. 2024, section 4). For the low scenarios they suggest three
+			reasons:
 		</p>
-		<ul>
+		<ul data-testid="ar6-reasons">
 			<li>
-				<strong>Newer starting point.</strong> The published scenarios begin in 2015. This calibration uses observed emissions to 2022 and adjusts every
-				scenario to start from there. Those extra years of nearly constant CO₂ bring the scenarios closer together.
+				<strong>Newer starting point</strong>, which they call the most important. The future now starts in 2023, not 2015, and real emissions since 2015 were
+				higher than in the original SSP1-1.9 and SSP1-2.6.
 			</li>
 			<li>
 				<strong>Emissions-driven.</strong> Here the model computes CO₂ from emissions, so uncertainty in the carbon cycle is part of the spread. AR6's
-				ranges rest on runs with prescribed concentrations, which leave it out. For high emissions FaIR also arrives at lower CO₂ than the
-				prescribed values.
+				ranges rest on runs with prescribed concentrations, which leave it out.
 			</li>
 			<li>
-				<strong>Several lines of evidence.</strong> AR6 combined climate models constrained by observations with its assessed climate sensitivity. This is
-				one simple model with one calibration.
+				<strong>Aerosols.</strong> The spread in aerosol forcing is larger in this calibration than in the CMIP6 climate models and in the emulator AR6 used.
 			</li>
 		</ul>
+		<p>
+			For the high scenarios they point to the starting point again: the extra years of nearly constant CO₂ emissions, 2015 to 2022, narrow the gap between
+			scenarios from both sides. FaIR also tends to arrive at lower CO₂ concentrations than the ones prescribed for the CMIP6 runs.
+		</p>
+		<p>
+			Apart from that paper: AR6's ranges combine several lines of evidence, namely climate models, observed warming and the assessed climate sensitivity. This is
+			one simple model with one calibration.
+		</p>
 		<p class="hint">
 			AR6 values: for 2081–2100 the assessed best estimate and very likely range behind Figure SPM.4b, equal to
 			<a href="https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/">Table SPM.1</a>; for the two earlier periods, 20-year means of the annual
-			data behind Figure SPM.8a, which can differ from the table's rounded figures by up to 0.1 °C. Data: Rogelj et al. 2021,
+			data behind Figure SPM.8a, which are not in the table. Data: Rogelj et al. 2021,
 			<a href="https://doi.org/10.5285/bd65331b1d344ccca44852e495d3a049">doi:10.5285/bd65331b…</a>, and Fyfe et al. 2021,
 			<a href="https://doi.org/10.5285/98af2184e13e4b91893ab72f301790db">doi:10.5285/98af2184…</a>, CC BY 4.0. Assessment as of August 2021.
 			Smith, C. et al. 2024, Geosci. Model Dev. 17, 8569: <a href="https://doi.org/10.5194/gmd-17-8569-2024">doi:10.5194/gmd-17-8569-2024</a>.

@@ -10,7 +10,7 @@ import { bandAt, fairService, isAbort, type FairInfo, type FairInputs, type Fair
 import { describeFairRun, runRegistry, session, type RecordedRun, type SessionRunOptions, type SessionState } from '../session';
 import { loadAssessment, type Assessment } from './ar6';
 import { Coalescer } from './coalesce';
-import { applyPathway, describePathway, emissionsFromTable, isEdited, preset, SPECIES, toEdits, type Emissions, type Pathway } from './pathway';
+import { applyPathway, describePathway, emissionsFromTable, isEdited, pathwayProblem, preset, SPECIES, toEdits, type Emissions, type Pathway } from './pathway';
 import { memberPeriodMeans, type MemberSeries } from './statistics';
 
 /** Long term first: pages that read the session's run take the first. */
@@ -50,8 +50,10 @@ class Explorer {
 	assessment = $state.raw<Assessment | null>(null);
 	assessmentError = $state('');
 	pathway = $state.raw<Pathway>(preset(session().current.get().path.scenario));
-	/** The scenario's own emissions; null until they have been read. */
-	base = $state.raw<Emissions | null>(null);
+	/** Each scenario's own emissions, once read. */
+	private loaded = $state.raw<ReadonlyMap<string, Emissions>>(new Map());
+	/** Why the emissions of the scenario chosen could not be read. */
+	baseError = $state('');
 	/** The latest run made here, with the pathway it is of. */
 	shown = $state.raw<{ run: FairRun; pathway: Pathway } | null>(null);
 	/** The unedited scenario, run with the same settings as `shown`. */
@@ -62,7 +64,10 @@ class Explorer {
 
 	/** True while the numbers on screen are not those of the pathway on screen. */
 	readonly stale = $derived(this.shown?.pathway !== this.pathway);
-	readonly edited = $derived(this.base && isEdited(this.pathway) ? applyPathway(this.base, this.pathway) : this.base);
+	/** The emissions of the scenario chosen, never another's; null until they have been read. */
+	readonly base = $derived(this.loaded.get(this.pathway.scenario) ?? null);
+	/** A pathway that is refused has no emissions of its own; `run` says why. */
+	readonly edited = $derived(this.base && isEdited(this.pathway) && !pathwayProblem(this.base, this.pathway) ? applyPathway(this.base, this.pathway) : this.base);
 
 	private readonly emissions = new Map<string, Promise<Emissions>>();
 	private readonly references = new Map<string, FairRun>();
@@ -103,6 +108,8 @@ class Explorer {
 	set(pathway: Pathway): void {
 		clearTimeout(this.settling);
 		this.pathway = pathway;
+		this.error = '';
+		this.baseError = '';
 		void this.readBase(pathway.scenario);
 		this.queue.request(pathway);
 	}
@@ -115,7 +122,10 @@ class Explorer {
 				.emissions({ scenario, species: Object.values(SPECIES) })
 				.then(emissionsFromTable);
 			this.emissions.set(scenario, base);
-			base.catch(() => this.emissions.delete(scenario));
+			base.then(
+				(emissions) => (this.loaded = new Map(this.loaded).set(scenario, emissions)),
+				() => this.emissions.delete(scenario)
+			);
 		}
 		return base;
 	}
@@ -163,16 +173,17 @@ class Explorer {
 
 	private async readBase(scenario: string): Promise<void> {
 		try {
-			const base = await this.baseOf(scenario);
-			if (this.pathway.scenario === scenario) this.base = base;
-		} catch {
-			// `run` reports it.
+			await this.baseOf(scenario);
+		} catch (err) {
+			if (this.pathway.scenario === scenario) this.baseError = message(err);
 		}
 	}
 
 	private async run(pathway: Pathway): Promise<void> {
 		try {
 			const base = await this.baseOf(pathway.scenario);
+			const problem = pathwayProblem(base, pathway);
+			if (problem) throw new Error(problem);
 			const edits = isEdited(pathway) ? toEdits(base, applyPathway(base, pathway)) : [];
 			const path = edits.length > 0 ? { scenario: pathway.scenario, edits } : { scenario: pathway.scenario };
 			const options: SessionRunOptions = pathway.internalVariability ? { ...WARMING_RUN, internalVariability: true } : WARMING_RUN;

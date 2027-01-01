@@ -4,7 +4,7 @@
 	keyboard and for screen readers.
 -->
 <script lang="ts">
-	import { DECADES, valueIn, type CarbonSector, type Emissions } from './pathway';
+	import { CO2_LIMITS, DECADES, valueIn, type CarbonSector, type Emissions } from './pathway';
 
 	interface Props {
 		base: Emissions;
@@ -47,6 +47,9 @@
 	});
 	const text = (v: number) => v.toFixed(1).replace('-', '−');
 
+	const limits = $derived(CO2_LIMITS[sector]);
+	const within = (value: number, digits: number) => Number(Math.min(limits.max, Math.max(limits.min, value)).toFixed(digits));
+
 	let svg: SVGSVGElement;
 
 	function drag(event: PointerEvent) {
@@ -54,13 +57,13 @@
 		const box = svg.getBoundingClientRect();
 		const at = ((event.clientY - box.top) / box.height) * HEIGHT;
 		const value = range[1] - ((at - TOP) / (HEIGHT - TOP - BOTTOM)) * (range[1] - range[0]);
-		onmove(dragging.decade, Math.round(Math.min(range[1], Math.max(range[0], value)) * 10) / 10);
+		onmove(dragging.decade, within(Math.min(range[1], Math.max(range[0], value)), 1));
 	}
 
 	function key(event: KeyboardEvent, decade: number) {
 		const small = sector === 'fossil' ? 1 : 0.5;
 		const step = { ArrowUp: small, ArrowRight: small, ArrowDown: -small, ArrowLeft: -small, PageUp: small * 10, PageDown: -small * 10 }[event.key];
-		if (step !== undefined) onmove(decade, Math.round((valueIn(edited, sector, decade) + step) * 100) / 100);
+		if (step !== undefined) onmove(decade, within(valueIn(edited, sector, decade) + step, 2));
 		else if (event.key === 'Delete' || event.key === 'Backspace') onmove(decade, valueIn(base, sector, decade));
 		else return;
 		event.preventDefault();
@@ -90,8 +93,8 @@
 			tabindex="0"
 			aria-label="{name} in {decade}"
 			aria-orientation="vertical"
-			aria-valuemin={range[0]}
-			aria-valuemax={range[1]}
+			aria-valuemin={limits.min}
+			aria-valuemax={limits.max}
 			aria-valuenow={Number(value.toFixed(2))}
 			aria-valuetext="{text(value)} Gt per year"
 			data-decade={decade}

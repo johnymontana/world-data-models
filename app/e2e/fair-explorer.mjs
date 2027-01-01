@@ -59,6 +59,10 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		await page.locator(`[data-testid=headline][data-scenario="${scenario}"][data-edited=false]`).waitFor({ timeout: 60_000 });
 		await settled();
 	};
+	/** Undo all edits, if there are any. */
+	const undo = async () => {
+		if (await page.getByTestId('reset').isEnabled()) await page.getByTestId('reset').click();
+	};
 	const tab = (id) => page.getByTestId(`tab-${id}`).click();
 	const cell = (table, row, name) => text(page.getByTestId(table).locator(`tr${row} [data-cell="${name}"]`));
 	/** A chart builds its table when the details open, a moment after the click. */
@@ -149,6 +153,9 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const mean = (c) => show(near.reduce((s, r) => s + r[c], 0) / 20);
 		const got = await cell('periods', '[data-period="2021"]', 'ar6');
 		expect(near.length === 20 && got === `${mean(2)} (${mean(1)} to ${mean(3)})`, got);
+		// Only the long-term row is AR6's assessment of its period, and the page says so in place.
+		const basis = await page.locator('[data-cell=ar6-basis]').allTextContents();
+		expect(basis.length === 3 && /^Not assessed/.test(basis[0]) && /^Not assessed/.test(basis[1]) && /^Assessed/.test(basis[2]), basis.join('; '));
 		await choose('ssp460');
 		expect((await page.locator('[data-cell=ar6]').count()) === 0, 'an AR6 range is shown for SSP4-6.0');
 		await choose('ssp245');
@@ -219,7 +226,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const seen = [];
 		const base = warming(run('ssp245'), 2081, 2100);
 		for (const [key, species, sign] of [['sulfur', 'Sulfur', 1], ['ch4', 'CH4', -1]]) {
-			await page.getByTestId('reset').click();
+			await undo();
 			await page.getByTestId(`scale-${key}`).fill('0.5');
 			await settled();
 			const edit = (get, set) => {
@@ -234,8 +241,160 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		return seen.join(', ');
 	});
 
+	/** Yearly emissions of a species in a scenario, as the module reads them. */
+	const emitted = (scenario, species, year) => {
+		let value;
+		run(scenario, { members: [0, 1], edit: (get) => (value = get(species, year)) });
+		return value;
+	};
+
+	await check('explorer-gas-paths', 'an edited gas is drawn and tabled against the scenario', async () => {
+		await choose('ssp245');
+		for (const [key, species] of [['ch4', 'CH4'], ['n2o', 'N2O'], ['sulfur', 'Sulfur']]) {
+			expect((await page.getByTestId(`path-${key}`).count()) === 0, `${key} is drawn before it is edited`);
+			await page.getByTestId(`scale-${key}`).fill('0.5');
+			const figure = page.getByTestId(`path-${key}`).locator('figure');
+			await openFigure(figure);
+			for (const [year, factor] of [[2026, 1], [2038, 0.75], [2100, 0.5]]) {
+				const cells = await figure.getByRole('row').filter({ has: page.getByRole('rowheader', { name: String(year), exact: true }) }).getByRole('cell').allTextContents();
+				const own = emitted('ssp245', species, year);
+				const want = [own * factor, own].map((v) => v.toFixed(1)).join();
+				expect(cells.join() === want, `${species} in ${year}: page ${cells}, by hand ${want}`);
+			}
+		}
+		await undo();
+		await settled();
+	});
+
+	await check('explorer-refusals', 'a peak year without CO2 to bring down, and decade values far outside the scenarios, are refused with a message', async () => {
+		await choose('ssp119');
+		const before = await text(page.getByTestId('headline'));
+		await page.getByTestId('shape').check();
+		await page.getByTestId('net-zero').fill('2090');
+		await page.getByTestId('net-zero').press('Tab');
+		await page.getByTestId('peak').fill('2070');
+		await page.getByTestId('peak').press('Tab');
+		const why = await text(page.getByTestId('refused-shape'));
+		expect(/already at or below zero in 2070/.test(why), why);
+		expect((await page.getByTestId('peak').inputValue()) === '2030', 'the field shows a year that is not in use');
+		await settled();
+		const label = await text(page.getByTestId('headline'));
+		expect(/falling from 2030 to net zero in 2090/.test(label) && label !== before, label);
+		await page.getByTestId('shape').uncheck();
+		await settled();
+		expect((await text(page.getByTestId('headline'))) === before && (await page.locator('[data-cell=ar6]').count()) === 3, 'the scenario did not come back');
+
+		await choose('ssp245');
+		await openTable();
+		const unedited = await page.getByTestId('fossil-2050').inputValue();
+		await page.getByTestId('fossil-2050').fill('-1000');
+		await page.getByTestId('fossil-2050').press('Tab');
+		expect(/Fossil CO₂ in 2050 must be from -25 to 150/.test(await text(page.getByTestId('refused-decades'))), await text(page.getByTestId('refused-decades')));
+		expect((await page.getByTestId('fossil-2050').inputValue()) === unedited, 'the refused value stays in the field');
+		// By keyboard the value stops at the limit.
+		const handle = page.getByRole('slider', { name: 'Fossil CO₂ in 2060' });
+		await handle.focus();
+		for (let i = 0; i < 10; i += 1) await page.keyboard.press('PageDown');
+		expect((await handle.getAttribute('aria-valuenow')) === '-25' && (await handle.getAttribute('aria-valuemin')) === '-25', await handle.getAttribute('aria-valuenow'));
+		expect((await page.getByTestId('refused-decades').count()) === 0, 'the message outlives the next edit');
+		await undo();
+		await settled();
+		return why;
+	});
+
+	await check('explorer-variability', 'with natural variability an edit is compared with the same scenario under the same noise', async () => {
+		await choose('ssp245');
+		await page.getByTestId('scale-ch4').fill('0.5');
+		await settled();
+		// Switched on after the edit: the scenario has not been run with variability yet.
+		await page.getByTestId('variability').check();
+		await settled();
+		const edit = (get, set) => {
+			for (let y = 2027; y <= 2299; y += 1) set('CH4', y, get('CH4', y) * (1 - 0.5 * Math.min(1, (y - 2026) / 24)));
+		};
+		const noisy = warming(run('ssp245', { edit, stochastic: true }), 2081, 2100);
+		const base = warming(run('ssp245', { stochastic: true }), 2081, 2100);
+		const calm = warming(run('ssp245'), 2081, 2100);
+		const got = [await text(page.getByTestId('p5')), await text(page.getByTestId('p95'))].join();
+		expect(got === [5, 95].map((p) => show(percentile(noisy, p))).join(), got);
+		const range = (from) => {
+			const change = noisy.map((v, m) => v - from[m]);
+			return `${show(percentile(change, 50))} °C (${show(percentile(change, 5))} to ${show(percentile(change, 95))})`;
+		};
+		const effect = page.getByTestId('effect').filter({ hasText: range(base).replaceAll('-', '−') });
+		await effect.waitFor({ timeout: 60_000 }).catch(() => {});
+		expect((await effect.count()) === 1, `page "${(await page.getByTestId('effect').allTextContents()).join()}", Node ${range(base)}`);
+		expect(range(base) !== range(calm), 'this cannot tell the same noise from none');
+		await page.getByTestId('variability').uncheck();
+		await settled();
+		await undo();
+		await settled();
+		return `${range(base)}; against a run without noise it would be ${range(calm)}`;
+	});
+
+	await check('explorer-horizon', 'until 2300 the crossings are searched to 2299, the plume goes there, and the extensions are explained', async () => {
+		await choose('ssp245');
+		const near = await page.locator('[data-testid=crossings] [data-cell=share]').allTextContents();
+		await page.getByTestId('horizon').selectOption('2300');
+		const out = run('ssp245');
+		const first = {};
+		const crossed = { 1.5: new Set(), 2: new Set(), 3: new Set() };
+		for (let start = 1990; start <= 2280; start += 1) {
+			const members = warming(out, start, start + 19);
+			for (const level of [1.5, 2, 3]) {
+				for (const p of [5, 50, 95]) if (percentile(members, p) > level) first[`${level} ${p}`] ??= start + 10;
+				members.forEach((v, m) => v > level && crossed[level].add(m));
+			}
+		}
+		const seen = [];
+		for (const level of [1.5, 2, 3]) {
+			const row = `[data-level="${level}"]`;
+			const got = [];
+			for (const name of ['median', 'earliest', 'latest', 'share']) got.push(await cell('crossings', row, name));
+			const want = [...[50, 95, 5].map((p) => String(first[`${level} ${p}`] ?? 'not reached')), `${Math.round((crossed[level].size / 841) * 100)}%`];
+			expect(got.join() === want.join(), `${level} °C: page ${got}, by hand ${want}`);
+			seen.push(`${level} °C ${got.join(' ')}`);
+		}
+		const far = await page.locator('[data-testid=crossings] [data-cell=share]').allTextContents();
+		expect(far.join() !== near.join(), 'the longer search changes nothing here, so it is not tested');
+		expect(await page.getByText('After 2100 the scenarios follow simple extensions').isVisible(), 'no note on the extensions');
+		const figure = page.locator('figure').filter({ hasText: 'Global surface warming' });
+		await openFigure(figure);
+		const last = Number(await figure.locator('tbody tr').last().getByRole('rowheader').textContent());
+		expect(last >= 2299, `the plume's table ends in ${last}`);
+		await page.getByTestId('horizon').selectOption('2100');
+		expect((await page.getByText('After 2100 the scenarios follow simple extensions').count()) === 0, 'the note stays');
+		return seen.join('; ');
+	});
+
+	await check('explorer-base-missing', 'if a scenario’s emissions cannot be read the editor shows none, and an edit after a retry uses the right ones', async () => {
+		const context = await newContext();
+		const other = await open('fair', { context });
+		await settled(other);
+		const file = '**/emissions_ssp585.csv*';
+		await context.route(file, (route) => route.abort());
+		await other.getByTestId('scenario').selectOption('ssp585');
+		await other.getByTestId('base-error').waitFor({ timeout: 60_000 });
+		expect((await other.getByTestId('fossil-2050').count()) === 0, 'another scenario’s emissions are on show');
+		await context.unroute(file);
+		await other.getByTestId('retry-base').click();
+		await other.locator('[data-testid=headline][data-scenario=ssp585]').waitFor({ timeout: 60_000 });
+		await settled(other);
+		await openTable(other);
+		const shown = Number(await other.getByTestId('fossil-2050').inputValue());
+		const own = emitted('ssp585', 'CO2 FFI', 2050);
+		expect(shown === Number(own.toFixed(2)), `the editor says ${shown}, the scenario ${own}`);
+		await other.getByTestId('fossil-2050').fill('0');
+		await other.getByTestId('fossil-2050').press('Tab');
+		await settled(other);
+		const used = await other.evaluate(() => globalThis.__wdm.session.current.get().run.inputs.edits[0].values[2050 - 2027]);
+		expect(Math.abs(used) < 1e-9, `0 was typed, the run used ${used}`);
+		await context.close();
+		return `fossil CO2 in 2050: ${shown} Gt, then 0`;
+	});
+
 	await check('explorer-net-zero', 'peak 2030 and net zero 2060 gives the run of that straight line, and the page names the year', async () => {
-		await page.getByTestId('reset').click();
+		await undo();
 		await page.getByTestId('shape').check();
 		await page.getByTestId('net-zero').fill('2060');
 		await page.getByTestId('net-zero').press('Tab');
@@ -251,7 +410,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 	});
 
 	await check('explorer-drag', 'a decade moves by keyboard and by dragging, and the page keeps up', async () => {
-		await page.getByTestId('reset').click();
+		await undo();
 		await settled();
 		const handle = page.getByRole('slider', { name: 'Fossil CO₂ in 2060' });
 		const value = async () => Number(await handle.getAttribute('aria-valuenow'));
@@ -284,7 +443,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 	});
 
 	await check('explorer-latency', 'time from an edit to its numbers on screen', async () => {
-		await page.getByTestId('reset').click();
+		await undo();
 		await settled();
 		const times = await page.evaluate(async () => {
 			const input = document.querySelector('[data-testid=scale-ch4]');
@@ -424,6 +583,41 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		expect((await text(page.getByTestId('p50'))) === (await text(row.locator('[data-cell=p50]'))), 'the numbers differ from the pinned run');
 		await row.getByRole('button', { name: /^Unpin/ }).click();
 		await page.waitForFunction(() => document.querySelectorAll('[data-testid=pins] tr[data-pin]').length === 1);
+	});
+
+	await check('explorer-pin-failure', 'a pinned run that cannot be made again says so and does not hold up the others', async () => {
+		const context = await newContext();
+		const other = await open('fair', { context });
+		await settled(other);
+		for (const [id, label] of [['ssp119', 'SSP1-1.9'], ['ssp126', 'SSP1-2.6']]) {
+			await other.getByTestId('scenario').selectOption(id);
+			await other.locator(`[data-testid=headline][data-scenario=${id}]`).waitFor({ timeout: 60_000 });
+			await settled(other);
+			await other.getByTestId('pin').click();
+			await other.getByText(`Pinned: ${label}.`).waitFor({ timeout: 60_000 });
+		}
+		await other.getByTestId('tab-compare').click();
+		const rows = other.locator('[data-testid=pins] tr[data-stored=true]');
+		await rows.nth(1).waitFor({ timeout: 60_000 });
+		const file = '**/emissions_ssp119.csv*';
+		await context.route(file, (route) => route.abort());
+		await other.reload();
+		await settled(other);
+		await other.getByTestId('tab-compare').click();
+		await rows.nth(0).locator('[data-cell=failure]').waitFor({ timeout: 60_000 });
+		const median = async (row, scenario) => {
+			const want = show(percentile(warming(run(scenario), 2081, 2100), 50));
+			await row.locator('[data-cell=p50]').filter({ hasText: want }).waitFor({ timeout: 60_000 });
+			return want;
+		};
+		const second = await median(rows.nth(1), 'ssp126');
+		expect((await text(rows.nth(0).locator('[data-cell=p50]'))) === '–', await text(rows.nth(0)));
+		await context.unroute(file);
+		await rows.nth(0).getByRole('button', { name: /^Try again/ }).click();
+		const first = await median(rows.nth(0), 'ssp119');
+		expect((await other.locator('[data-cell=failure]').count()) === 0, 'the message stays');
+		await context.close();
+		return `SSP1-2.6 ${second} °C while SSP1-1.9 failed, then ${first} °C`;
 	});
 
 	await check('explorer-keyboard', 'the tabs move with the arrow keys, and every control has a name', async () => {

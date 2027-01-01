@@ -23,6 +23,8 @@
 	let loaded = $state(false);
 	/** Runs by `inputsHash`: made again from the recorded inputs, which decide every number. */
 	let runs = $state.raw<ReadonlyMap<string, FairRun>>(new Map());
+	/** Why a run could not be made, by `inputsHash`: it is not tried again until asked, and the others go on. */
+	let failures = $state.raw<ReadonlyMap<string, string>>(new Map());
 	let baselineId = $state<string | null>(null);
 
 	$effect(() => {
@@ -42,7 +44,7 @@
 	$effect(() => {
 		// One at a time, and only while the current run is not waiting for the worker.
 		if (lab.stale) return;
-		const next = compared.find((p) => !runs.has(p.inputsHash));
+		const next = compared.find((p) => !runs.has(p.inputsHash) && !failures.has(p.inputsHash));
 		if (!next) return;
 		const abort = new AbortController();
 		const inputs = { scenario: next.scenario!.id, ...next.inputs } as FairInputs;
@@ -51,11 +53,17 @@
 			.then(
 				(run) => (runs = new Map(runs).set(next.inputsHash, run)),
 				(err: unknown) => {
-					if (!isAbort(err)) error = message(err);
+					if (!isAbort(err)) failures = new Map(failures).set(next.inputsHash, message(err));
 				}
 			);
 		return () => abort.abort();
 	});
+
+	function retry(pin: RecordedRun) {
+		const rest = new Map(failures);
+		rest.delete(pin.inputsHash);
+		failures = rest;
+	}
 
 	interface Row {
 		pin: RecordedRun;
@@ -119,18 +127,22 @@
 			<tbody>
 				{#each pins as pin, i (pin.id)}
 					{const row = $derived(rows.find((r) => r.pin.id === pin.id))}
+					{const failure = $derived(failures.get(pin.inputsHash))}
+					{const empty = $derived(failure === undefined && i < MOST ? '…' : '–')}
 					<tr data-pin={pin.id} data-stored={pin.stored}>
 						<th scope="row">
 							{i + 1}. {pin.pin!.label}
 							{#if !pin.stored}<span class="hint">(not stored yet)</span>{/if}
 							{#if row && moved(row)}<span class="hint">(recorded as {number(row.stored!)}: the model or its data has changed since)</span>{/if}
+							{#if failure !== undefined}<span class="error" role="alert" data-cell="failure">This run could not be made again: {failure}</span>{/if}
 						</th>
-						<td class="num" data-cell="p50">{row ? number(summary(row.run)[2]!) : '…'}</td>
-						<td class="num" data-cell="p5-95">{row ? `${number(summary(row.run)[0]!)} to ${number(summary(row.run)[4]!)}` : '…'}</td>
+						<td class="num" data-cell="p50">{row ? number(summary(row.run)[2]!) : empty}</td>
+						<td class="num" data-cell="p5-95">{row ? `${number(summary(row.run)[0]!)} to ${number(summary(row.run)[4]!)}` : empty}</td>
 						<td>
 							<input type="radio" name="baseline" aria-label="Compare the others with {pin.pin!.label}" checked={baseline?.pin.id === pin.id} onchange={() => (baselineId = pin.id)} disabled={!row} />
 						</td>
 						<td class="actions">
+							{#if failure !== undefined}<button type="button" onclick={() => retry(pin)} aria-label="Try again: {pin.pin!.label}">Try again</button>{/if}
 							{#if pin.pin!.state}<button type="button" onclick={() => lab.set(pin.pin!.state as Pathway)} aria-label="Open {pin.pin!.label} in the editor">Open</button>{/if}
 							<button type="button" onclick={() => unpin(pin)} aria-label="Unpin {pin.pin!.label}">Unpin</button>
 						</td>
