@@ -69,7 +69,14 @@ Read when it is shown, and again when the run is stored, pinned or removed.
 				<code data-testid="trace-module">{shown.run.model.sha256}</code>.
 				{model.current ? 'This version of the site has the same module.' : 'This version of the site has another one: running these inputs again can give other numbers.'}
 			</dd>
-			{#if model.entry}<dt>What the model is</dt><dd data-testid="trace-entry" data-key={model.entry.key}>{@render known(model.entry)}</dd>{/if}
+			{#if model.differs}
+				<dt>What ran</dt>
+				<dd data-testid="trace-differs">
+					{model.differs.text}
+					<br />Sources: {#each model.differs.sources as { title, url }, i (url)}{i > 0 ? ', ' : ''}<a href={url}>{title}</a>{/each}
+				</dd>
+			{/if}
+			{#if model.entry}<dt>{model.differs ? 'The published model it follows' : 'What the model is'}</dt><dd data-testid="trace-entry" data-key={model.entry.key}>{@render known(model.entry)}</dd>{/if}
 			<dt>SHA-256 of all inputs</dt>
 			<dd><code data-testid="trace-inputs-hash">{shown.run.inputsHash}</code> Runs with the same value have the same numbers.</dd>
 		</dl>

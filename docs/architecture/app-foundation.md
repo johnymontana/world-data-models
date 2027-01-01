@@ -112,9 +112,11 @@ as `$current`. It is the one place that says which scenario is on screen.
 
 ### Run registry
 
-`await runRegistry().record(describeFairRun(run))` writes a run into the
-`workspace` store; `recordOnce` uses the record of the same run if there is one.
+`await runRegistry().recordOnce(describeFairRun(run))` writes a run into the
+`workspace` store, or uses the record of the same run if there is one: equal inputs and
+all of its results. `record` writes in any case; no page uses it.
 A page does not call them itself but uses a recorder, see [Lineage](#lineage-srcliblineage).
+The one exception is the FaIR explorer, whose state outlives its page: it calls `recordOnce`.
 `list(filter)`, `get(id)` and `kinds()` (what there is to filter by) read back, and
 `remove(id)` deletes a run with its results. Model versions, packs and scenarios stay:
 other runs use them. `/runs` shows all of it.
@@ -124,7 +126,11 @@ other runs use them. `/runs` shows all of it.
   first. If the store is there but the write fails, it is retried after 1 s,
   then at doubling intervals up to a minute. While another tab owns the store,
   `list` has `available: false` and a `reason`. `revision` is a store that
-  changes when it is worth listing again.
+  changes when it is worth listing again, also when this tab gets the store or loses it.
+- A run from `recordOnce` that had to wait is dropped if the store turns out to have the
+  same run, unless it was pinned. Its id then leads to that run: `get(id)` returns a
+  record with another `id`, and a page that shows ids takes over the new one, as a
+  recorder does.
 - `setPin(id, { label, state })` keeps a recorded run at hand and `setPin(id, null)`
   lets go of it; `list({ pinned: true })` finds them. `state` is the page's own JSON,
   such as what its editor needs to open the run again. `RecordedRun.pin` holds both.
@@ -134,17 +140,21 @@ other runs use them. `/runs` shows all of it.
 - Graph: `(:Run)-[:USED_MODEL]->(:ModelVersion)`, `-[:USED_PACK]->(:PackVersion)`,
   `-[:OF_SCENARIO]->(:ScenarioRef)`, `-[:PRODUCED]->(:RunResult)`. Every node
   has a unique `key`; `ScenarioRef.key` equals `Scenario.key` in `knowledge`.
+  `files` on `USED_PACK` lists the files the run read, if it is not the whole pack.
   All Cypher for these labels stays in `session/run-registry.ts`.
 
 ## Lineage: `src/lib/lineage`
 
-"Where does this come from?" beside every number a page shows. Two rules:
+"Where does this come from?" beside the numbers a page shows, on every page with a model
+or a calculator except `/experiments`, which neither records its runs nor has the panel
+yet. Two rules:
 
 1. **A number from a model run is recorded, once the visitor has settled**: 1.5 s
    after the last change, or at once for a button or a run that nothing on the page
    changes. Never for each step of a slider. What a page shows on first view counts
    too. A page that repeats its run on every visit records it once, because the
-   recorder looks for the same inputs first.
+   registry looks for the same run first. Runs that only serve a comparison or a
+   sensitivity view beside the page's run are not recorded.
 2. **A number worked out from packs without a model shows the packs**, not a run.
 
 ```svelte
@@ -175,8 +185,12 @@ A new model:
 
 - adds one `describe…Run` in `src/lib/models/<model>/describe.ts`. `inputs` must be
   enough to run it again and get the same numbers bit for bit. `summary` holds the main
-  results, never a time series. `scenario` is null for a model that takes none.
+  results, never a time series. `scenario` is null for a model that takes none. Inputs that
+  a page made from another pack name that pack in `packs`, with the `files` it read, as
+  `describeSketchRun` in `src/lib/budget/describe.ts` does.
 - adds its crate and its key in `knowledge` to `RUN_MODELS` in `src/lib/lineage/models.ts`.
+  If the entry describes a published model that the module departs from, `differs` says
+  how, with sources; the panel and the export show it first.
 - is run again from its record in `src/lib/lineage/recorded-runs.test.ts`, which fails
   for a `describe…Run` that is missing there or names a model without a `Model` entry.
 - may put its parameters into words in `src/lib/lineage/inputs.ts`; without that the panel

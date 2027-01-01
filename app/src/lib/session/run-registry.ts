@@ -2,7 +2,7 @@
 // the Cypher for it.
 //
 //   (:Run)-[:USED_MODEL]->(:ModelVersion)     crate, version, module checksum
-//   (:Run)-[:USED_PACK]->(:PackVersion)       pack name, manifest checksum
+//   (:Run)-[:USED_PACK]->(:PackVersion)       pack name, manifest checksum; `files` on the relationship
 //   (:Run)-[:OF_SCENARIO]->(:ScenarioRef)     key shared with `knowledge`
 //   (:Run)-[:PRODUCED]->(:RunResult)          one per summary number
 //
@@ -20,6 +20,8 @@
 // its worker is being replaced, waits in memory and is written when the store
 // is ready; it is lost if this tab closes first. If the store is ready and the
 // write still fails (a full disk), it is retried, less and less often.
+// Meanwhile the other tab may have recorded the very same run. If it was to be
+// recorded once, the store is searched again before the waiting one is written.
 
 import { soleModel } from '../lineage/models';
 import { sha256Hex, type PackIdentity } from '../packs/verified';
@@ -37,6 +39,12 @@ export interface RegistryRuntime {
 	query(store: string, cypher: string, params?: Params): Promise<QueryResult>;
 	execute(store: string, cypher: string, params?: Params): Promise<unknown>;
 	subscribe(listener: (state: ConstellationState) => void): () => void;
+}
+
+/** A pack that a run read. */
+export interface UsedPack extends PackIdentity {
+	/** Paths of the files it read, for a pack that holds others too. Left out: all, or all but those of other scenarios. */
+	files?: string[] | undefined;
 }
 
 export interface RunSummary {
@@ -57,7 +65,7 @@ export interface NewRun {
 	scenario: { id: string; label: string } | null;
 	/** Everything else that decided the numbers, as JSON: edits, baseline, members, parameters. */
 	inputs: object;
-	packs: PackIdentity[];
+	packs: UsedPack[];
 	summary: RunSummary[];
 }
 
@@ -136,7 +144,7 @@ MERGE (r:Run {key: $run.key}) SET r = $run
 MERGE (m:ModelVersion {key: $model.key}) SET m = $model
 MERGE (r)-[:USED_MODEL]->(m)
 FOREACH (s IN $scenarios | MERGE (n:ScenarioRef {key: s.key}) ON CREATE SET n.name = s.name MERGE (r)-[:OF_SCENARIO]->(n))
-FOREACH (p IN $packs | MERGE (n:PackVersion {key: p.key}) SET n = p MERGE (r)-[:USED_PACK]->(n))
+FOREACH (p IN $packs | MERGE (n:PackVersion {key: p.key}) SET n.name = p.name, n.sha256 = p.sha256 MERGE (r)-[u:USED_PACK]->(n) SET u.files = p.files)
 FOREACH (v IN $summary | MERGE (n:RunResult {key: v.key}) SET n = v MERGE (r)-[:PRODUCED]->(n))`;
 
 const READ = (where: string) => `
@@ -146,7 +154,7 @@ WITH r, m, s ORDER BY r.recorded_at DESC, r.key LIMIT $limit
 RETURN r.key AS id, r.recorded_at AS recordedAt, r.inputs_hash AS inputsHash, r.inputs AS inputs,
   r.pinned_at AS pinnedAt, r.pin_label AS pinLabel, r.pin_state AS pinState, r.model AS model,
   m.crate AS crate, m.version AS version, m.sha256 AS moduleSha256, s.key AS scenario, r.scenario_label AS scenarioLabel,
-  [(r)-[:USED_PACK]->(p:PackVersion) | {name: p.name, sha256: p.sha256}] AS packs,
+  [(r)-[u:USED_PACK]->(p:PackVersion) | {name: p.name, sha256: p.sha256, files: u.files}] AS packs,
   [(r)-[:PRODUCED]->(v:RunResult) | {position: v.position, name: v.name, value: v.value, unit: v.unit}] AS summary
 ORDER BY recordedAt DESC, id`;
 
@@ -169,6 +177,12 @@ export class RunRegistry {
 	private readonly waiting = new Map<string, RecordedRun>();
 	/** Ids removed here, for a write that is still under way. */
 	private readonly removed = new Set<string>();
+	/** Ids of the runs that `recordOnce` recorded and that wait. */
+	private readonly once = new Set<string>();
+	/** From the id of a run that waited to that of the same run, which the store turned out to have. */
+	private readonly replaced = new Map<string, string>();
+	/** Ends when the last `recordOnce` has: two at a time would not find each other. */
+	private turn: Promise<unknown> = Promise.resolve();
 	private readonly changes = writable(0);
 	private schema: Promise<void> | undefined;
 	/** Ends the one pending wait for another attempt, if there is one. */
@@ -180,9 +194,22 @@ export class RunRegistry {
 	constructor(
 		private readonly runtime: RegistryRuntime,
 		private readonly open: () => Promise<unknown>
-	) {}
+	) {
+		let last: string | undefined;
+		runtime.subscribe((state) => {
+			const status = state.stores.find((s) => s.name === STORE)?.status;
+			// On the way to another state.
+			if (!status || status === 'opening' || status === 'seeding') return;
+			const before = last;
+			last = status;
+			if (before && before !== status) this.changed();
+		});
+	}
 
-	/** A counter that goes up when this tab records, stores, pins or removes a run: a cue to call `list` again. */
+	/**
+	 * A counter that goes up when this tab records, stores, pins or removes a
+	 * run, and when it gets the store or loses it: a cue to call `list` again.
+	 */
 	get revision(): Readable<number> {
 		return this.changes;
 	}
@@ -193,9 +220,7 @@ export class RunRegistry {
 	 * step of a slider.
 	 */
 	async record(run: NewRun): Promise<RecordedRun> {
-		const { crate, version, sha256, name = soleModel(crate) } = run.model;
-		const record: RecordedRun = { ...run, model: { crate, version, sha256, name }, id: crypto.randomUUID(), recordedAt: new Date().toISOString(), inputsHash: await inputsHash(run), stored: false, pin: null };
-		return this.store(record);
+		return this.store(await newRecord(run));
 	}
 
 	/**
@@ -203,12 +228,15 @@ export class RunRegistry {
 	 * the same inputs give the same numbers, so a run with equal inputs and all
 	 * of these results is the same run. For a page that runs its model on every
 	 * visit. Null if `wanted` says, after the search, that nobody asks any more.
+	 *
+	 * If the store cannot be searched, the run waits like any other. Should the
+	 * store have it when it can be, the waiting one is dropped, unless it was
+	 * pinned, and its id leads to the one in the store from then on.
 	 */
-	async recordOnce(run: NewRun, wanted: () => boolean = () => true): Promise<RecordedRun | null> {
-		const { runs } = await this.list({ inputsHash: await inputsHash(run) });
-		if (!wanted()) return null;
-		const known = runs.find((r) => run.summary.every(({ name }) => r.summary.some((s) => s.name === name)));
-		return known ?? this.record(run);
+	recordOnce(run: NewRun, wanted: () => boolean = () => true): Promise<RecordedRun | null> {
+		const mine = this.turn.then(() => this.findOrRecord(run, wanted));
+		this.turn = mine.catch(() => {});
+		return mine;
 	}
 
 	/** Recorded runs, newest first (at most `limit`, 50 by default). */
@@ -258,8 +286,9 @@ export class RunRegistry {
 		return { total, scenarios: ordered(scenarios).map(([id, label]) => ({ id, label })), models: ordered(models).map(([, model]) => model) };
 	}
 
-	/** One run by id, or null. Rejects if the store cannot be read. */
-	async get(id: string): Promise<RecordedRun | null> {
+	/** One run by id, or null. Rejects if the store cannot be read. Its `id` is another one if the run asked for was dropped for the same run in the store. */
+	async get(asked: string): Promise<RecordedRun | null> {
+		const id = this.idOf(asked);
 		const waiting = this.waiting.get(id);
 		if (waiting) return waiting;
 		await this.open();
@@ -268,7 +297,8 @@ export class RunRegistry {
 	}
 
 	/** Pin a recorded run, or change its pin; null takes the pin off. The run itself stays. Rejects if the run is stored and the store cannot be written. */
-	async setPin(id: string, pin: { label: string; state?: unknown } | null): Promise<void> {
+	async setPin(asked: string, pin: { label: string; state?: unknown } | null): Promise<void> {
+		const id = this.idOf(asked);
 		const next: Pin | null = pin && { label: pin.label, state: pin.state ?? null, pinnedAt: new Date().toISOString() };
 		const waiting = this.waiting.get(id);
 		if (waiting) {
@@ -282,7 +312,8 @@ export class RunRegistry {
 	}
 
 	/** Remove a run and its results, pinned or not. Rejects if the run is stored and the store cannot be written. */
-	async remove(id: string): Promise<void> {
+	async remove(asked: string): Promise<void> {
+		const id = this.idOf(asked);
 		this.removed.add(id);
 		const waited = this.waiting.delete(id);
 		try {
@@ -300,10 +331,40 @@ export class RunRegistry {
 
 	// ---- internals -----------------------------------------------------------
 
+	private readonly idOf = (id: string): string => this.replaced.get(id) ?? id;
+
+	private async findOrRecord(run: NewRun, wanted: () => boolean): Promise<RecordedRun | null> {
+		const { runs } = await this.list({ inputsHash: await inputsHash(run) });
+		if (!wanted()) return null;
+		const known = runs.find((r) => holds(r, run));
+		if (known) return known;
+		const record = await newRecord(run);
+		this.once.add(record.id);
+		return this.store(record);
+	}
+
+	/** If the store has the same run as this one, which waits: let go of it. */
+	private async drop(record: RecordedRun): Promise<RecordedRun | null> {
+		// On the first attempt it does not wait yet, and the store has just been searched.
+		if (!this.once.has(record.id) || !this.waiting.has(record.id) || record.pin) return null;
+		const { rows } = await this.runtime.query(STORE, READ('WHERE r.inputs_hash = $hash'), { hash: record.inputsHash, limit: 50 });
+		const known = rows.map(fromRow).find((r) => r.id !== record.id && holds(r, record));
+		// Removed or pinned during the search.
+		if (!known || this.waiting.get(record.id) !== record) return null;
+		this.waiting.delete(record.id);
+		this.once.delete(record.id);
+		this.replaced.set(record.id, known.id);
+		this.retryDelay = RETRY_FIRST;
+		this.changed();
+		return known;
+	}
+
 	private async store(record: RecordedRun): Promise<RecordedRun> {
 		try {
 			await this.open();
 			await this.prepare();
+			const same = await this.drop(record);
+			if (same) return same;
 			if (this.removed.has(record.id)) return record;
 			await this.runtime.execute(STORE, RECORD, toParams(record));
 			if (this.removed.has(record.id)) {
@@ -314,6 +375,7 @@ export class RunRegistry {
 			// The engine refused the statement: waiting would not help.
 			if (!canWait(err)) {
 				this.waiting.delete(record.id);
+				this.once.delete(record.id);
 				throw err;
 			}
 			if (this.removed.has(record.id)) return record;
@@ -327,6 +389,7 @@ export class RunRegistry {
 		const latest = this.waiting.get(record.id);
 		if (latest && latest !== record) return this.store(latest);
 		this.waiting.delete(record.id);
+		this.once.delete(record.id);
 		this.retryDelay = RETRY_FIRST;
 		this.changed();
 		return { ...record, stored: true };
@@ -387,6 +450,14 @@ export class RunRegistry {
 /** True if the store is out of reach for now, as opposed to refusing the statement. */
 const canWait = (err: unknown): boolean => err instanceof RuntimeError && err.kind !== 'engine' && err.kind !== 'read-only';
 
+async function newRecord(run: NewRun): Promise<RecordedRun> {
+	const { crate, version, sha256, name = soleModel(crate) } = run.model;
+	return { ...run, model: { crate, version, sha256, name }, id: crypto.randomUUID(), recordedAt: new Date().toISOString(), inputsHash: await inputsHash(run), stored: false, pin: null };
+}
+
+/** Whether a record has every result of a run; that their inputs are equal is for the caller to know. */
+const holds = (record: RecordedRun, { summary }: Pick<NewRun, 'summary'>): boolean => summary.every(({ name }) => record.summary.some((s) => s.name === name));
+
 const pinParams = (pin: Pin | null) => ({
 	pinned_at: pin?.pinnedAt ?? null,
 	pin_label: pin?.label ?? null,
@@ -399,7 +470,7 @@ function toParams(r: RecordedRun): Params {
 		run: { key: r.id, recorded_at: r.recordedAt, inputs_hash: r.inputsHash, inputs: canonicalJson(r.inputs), model: r.model.name ?? null, scenario_label: r.scenario?.label ?? null, ...pinParams(r.pin) },
 		model: { key: `${crate}@${version}:${sha256}`, crate, version, sha256 },
 		scenarios: r.scenario ? [{ key: r.scenario.id, name: r.scenario.label }] : [],
-		packs: r.packs.map((p) => ({ key: `${p.name}:${p.sha256}`, name: p.name, sha256: p.sha256 })),
+		packs: r.packs.map((p) => ({ key: `${p.name}:${p.sha256}`, name: p.name, sha256: p.sha256, files: p.files ?? null })),
 		summary: r.summary.map((v, position) => ({ key: `${r.id}:${v.name}`, position, name: v.name, value: v.value, unit: v.unit }))
 	};
 }
@@ -414,7 +485,7 @@ function fromRow(row: Record<string, unknown>): RecordedRun {
 		model: { crate: text('crate'), version: text('version'), sha256: text('moduleSha256'), name: (row.model as string | null) ?? soleModel(text('crate')) },
 		scenario: row.scenario ? { id: text('scenario'), label: text('scenarioLabel') } : null,
 		inputs: JSON.parse(text('inputs')) as object,
-		packs: row.packs as PackIdentity[],
+		packs: (row.packs as (PackIdentity & { files: string[] | null })[]).map(({ name, sha256, files }) => ({ name, sha256, ...(files && { files }) })),
 		summary: summary.map(({ name, value, unit }) => ({ name, value, unit })),
 		stored: true,
 		pin: row.pinnedAt ? { label: text('pinLabel'), pinnedAt: text('pinnedAt'), state: JSON.parse(text('pinState')) as unknown } : null

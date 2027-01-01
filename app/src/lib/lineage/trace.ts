@@ -6,6 +6,7 @@
 import type { Params, QueryResult } from '../runtime';
 import type { RecordedRun } from '../session/run-registry';
 import { inputLines, type InputLine } from './inputs';
+import { differenceOf, type Difference } from './models';
 import { narrow, type PackFacts } from './pack-facts';
 
 /** A `Model`, `Scenario` or `Dataset` of the knowledge graph. */
@@ -41,6 +42,8 @@ export interface Trace {
 	inputs: InputLine[];
 	model: {
 		entry: Entry | null;
+		/** How the module that ran differs from the published model that `entry` describes; null if it is that model. */
+		differs: Difference | null;
 		/** Whether this build of the app has the very module that ran. */
 		current: boolean;
 	};
@@ -78,11 +81,12 @@ export function traceRun(run: RecordedRun, entries: Entries, packs: ReadonlyMap<
 	return {
 		run,
 		inputs: inputLines(run),
-		model: { entry: entries.model, current: build?.sha256 === run.model.sha256 },
+		model: { entry: entries.model, differs: differenceOf(run.model.name), current: build?.sha256 === run.model.sha256 },
 		scenario: run.scenario && { ...run.scenario, entry: entries.scenario },
-		packs: run.packs.map(({ name, sha256 }) => {
+		packs: run.packs.map(({ name, sha256, files }) => {
 			const found = packs.get(name) ?? new Error('not looked for');
-			const facts = found instanceof Error ? null : narrow(found, { scenario: run.scenario?.id });
+			// A later version of the pack may lack a file that the run read.
+			const facts = found instanceof Error ? null : narrow(found, { scenario: run.scenario?.id, files: files?.filter((path) => found.files.some((f) => f.path === path)) });
 			return {
 				name,
 				sha256,

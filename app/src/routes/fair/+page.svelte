@@ -42,14 +42,14 @@
 		return own && base ? (periodPercentiles(memberDifference(own, base), 2081, 2100, [5, 50, 95]) as [number, number, number]) : null;
 	});
 
-	// The record can change after it was made: one waiting for another tab to let go of the workspace is stored at last, or the visitor removes one on /runs.
+	// The record can change after it was made: one waiting for another tab to let go of the workspace is stored at last, or the store turns out to have the same run, or the visitor removed it on /runs.
 	$effect(() => {
 		const known = $revision > 0 ? lab.recorded : null;
 		if (!known) return;
 		void registry.get(known.record.id).then(
 			(record) => {
 				if (lab.recorded !== known) return;
-				if (!record) lab.recorded = null;
+				if (!record) lab.forget(known.record);
 				else if (record.stored !== known.record.stored) lab.recorded = { ...known, record };
 			},
 			() => {}

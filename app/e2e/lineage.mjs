@@ -125,7 +125,13 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const run = await page.evaluate((id) => globalThis.__wdm.runs.get(id), fairId);
 		expect(download.suggestedFilename() === `run-${fairId}.json`, download.suggestedFilename());
 		for (const key of ['id', 'inputsHash', 'inputs', 'summary', 'scenario', 'packs']) expect(JSON.stringify(file.run[key]) === JSON.stringify(run[key]), `${key} differs`);
-		expect(JSON.stringify(file.about.packs).includes('10.5281/zenodo.10566813'), 'no DOI of the calibration');
+		const [pack] = file.about.packs;
+		expect(JSON.stringify(pack).includes('10.5281/zenodo.10566813'), 'no DOI of the calibration');
+		// What restricts the data goes with it: the file's own marker, and the input that has no named licence.
+		const entry = pack.files.find((f) => f.path === 'emissions_ssp245.csv');
+		expect(manifest.files.find((f) => f.path === entry.path).licence_status === 'unresolved' && manifest.upstreams.gfed.licence.spdx === 'NOASSERTION', 'the manifest has changed: update this check');
+		expect(entry.licence.spdx === 'CC-BY-SA-4.0' && entry.licence_status === 'unresolved', JSON.stringify(entry));
+		expect(entry.upstream.includes('gfed') && pack.upstreams.gfed.licence.spdx === 'NOASSERTION', JSON.stringify(pack.upstreams?.gfed));
 	});
 
 	await check('lineage-runs-confirm', 'confirming removes the pinned run, and the page says that nothing is left', async () => {
@@ -135,7 +141,31 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		await page.getByTestId('open-error').waitFor();
 		expect((await page.evaluate(async () => (await globalThis.__wdm.runs.list()).runs.length)) === 0, 'still in the store');
 	});
+
+	await check('lineage-fair-removed', 'back on /fair after its run was removed, the run on screen is recorded again', async () => {
+		await page.getByRole('navigation').getByRole('link', { name: 'FaIR', exact: true }).click();
+		await page.locator('[data-testid=recorded][data-stored=true]').waitFor({ timeout: 30_000 });
+		const again = await page.getByTestId('recorded').getAttribute('data-run');
+		expect(again !== fairId, 'the removed record is shown');
+		const runs = await page.evaluate(async () => (await globalThis.__wdm.runs.list()).runs);
+		expect(runs.length === 1 && runs[0].id === again && runs[0].inputs.edits[0].species === 'CH4', JSON.stringify(runs.map((r) => r.id)));
+	});
 	await context.close();
+
+	await check('lineage-fair-once', 'loading /fair three times records its run once', async () => {
+		const own = await newContext();
+		const ids = new Set();
+		for (let visit = 1; visit <= 3; visit += 1) {
+			const p = await open('fair', { context: own });
+			await p.locator('[data-testid=recorded][data-stored=true]').waitFor({ timeout: 90_000 });
+			ids.add(await p.getByTestId('recorded').getAttribute('data-run'));
+			const n = await p.evaluate(async () => (await globalThis.__wdm.runs.list()).runs.length);
+			expect(n === 1, `${n} runs after visit ${visit}`);
+			await p.close();
+		}
+		expect(ids.size === 1, [...ids].join());
+		await own.close();
+	});
 
 	/** Twenty values, faster than a run, as a pointer drags. */
 	const drag = (p, id, values) =>
@@ -179,9 +209,21 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const { p, own, run, note } = await counts('carbon-budget', 'carbonBudget', undefined, 'net-zero', 2061, twenty(2062, 1));
 		moduleIs(run, 'wdm-fair');
 		expect(run.inputs.edits.length > 0 && run.scenario, 'the run has no edits or no scenario');
-		const shown = await textOf(p.getByTestId('peak').first()).catch(() => null);
-		const median = run.summary.find((s) => s.name.startsWith('peak warming') && s.name.endsWith('p50'));
-		expect(median, 'no peak warming in the record');
+		// The page's peak is checked against a run of the module in carbon-budget.mjs; the record must hold the same numbers, for the same years.
+		const peak = (q) => run.summary.find((s) => s.name === `peak warming 2027-2100 p${q}`).value.toFixed(2);
+		const shown = await textOf(p.getByTestId('fair-peak'));
+		expect(shown === peak(50), `median peak: recorded ${peak(50)}, page ${shown}`);
+		const range = await textOf(p.getByTestId('fair-range'));
+		expect(range === `${peak(17)} to ${peak(83)}`, `likely range: recorded ${peak(17)} to ${peak(83)}, page ${range}`);
+		expect(run.inputs.sketch?.netZero === 2081 && run.inputs.sketch.shape === 'linear', `the sketch: ${JSON.stringify(run.inputs.sketch)}`);
+		// The edits begin with the record of emissions, so the run leads to the pack that holds it, and to no other file of that pack.
+		const fairPanel = p.getByTestId('lineage-fair');
+		await fairPanel.locator('summary').first().click();
+		await fairPanel.locator('[data-testid=trace][data-state=ready]').waitFor({ timeout: 30_000 });
+		const history = fairPanel.locator('[data-pack=emissions-history]');
+		expect((await history.getByTestId('pack-hash').textContent()) === sha(read('packs/emissions-history/manifest.json')), 'checksum of emissions-history');
+		const files = await history.locator('[data-file]').evaluateAll((els) => els.map((e) => e.dataset.file));
+		expect(files.join() === 'global.csv', `files of emissions-history: ${files}`);
 		const panel = p.getByTestId('lineage-budget');
 		await panel.locator('summary').first().click();
 		await panel.locator('[data-pack=ar6-budgets]').waitFor();
@@ -189,7 +231,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		expect((await panel.getByTestId('run-id').count()) === 0, 'arithmetic shown as a run');
 		expect((await textOf(panel)).includes(sha(read('packs/ar6-budgets/manifest.json'))), 'no checksum of the budgets');
 		await own.close();
-		return `${note}; median peak ${median.value.toFixed(3)} °C${shown ? `, page ${shown}` : ''}`;
+		return `${note}; median peak ${shown} °C, ${range}`;
 	});
 
 	await check('lineage-latitude', '/energy-balance records one climate for a settled slider and one for a drag, and running it again in Node gives the same bits', async () => {
@@ -205,6 +247,11 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const again = ebm.sweep(request);
 		same(sweep, 'global mean at the turn', again.out.globalMean.at(-1));
 		again.tippings.forEach((t, i) => same(sweep, `tipping point ${i + 1}, way ${t.leg}, ${t.from} to ${t.to}`, t.at));
+		const panel = p.getByTestId('lineage-climate');
+		await panel.locator('summary').first().click();
+		await panel.locator('[data-testid=trace][data-state=ready]').waitFor({ timeout: 30_000 });
+		const differs = await textOf(panel.getByTestId('trace-differs'));
+		expect(/climlab 0\.9\.2/.test(differs) && /diffusion/.test(differs) && /Myhre/.test(differs), `what ran is not told from the published model: ${differs}`);
 		// "Carry on" and a named start are both written down.
 		expect(start.reference || start.temperature?.length === 180, JSON.stringify(start).slice(0, 100));
 		await own.close();
@@ -257,6 +304,41 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		expect((await second.getByTestId('unavailable').count()) === 0, 'the notice stays');
 		await own.close();
 		return text.slice(0, 120);
+	});
+
+	await check('lineage-runs-owner-closes', 'a tab with nothing of its own lists the runs, and opens the one asked for, once the owner has closed or is asked to hand over', async () => {
+		const own = await newContext();
+		const owner = await open('two-layer', { context: own });
+		const id = await recorded(owner, 'twoLayer');
+		await owner.waitForFunction(async (i) => (await globalThis.__wdm.twoLayer.runs.get(i))?.stored, id);
+		const [waits, asks] = [await open(`runs#${id}`, { context: own }), await open('runs', { context: own })];
+		for (const p of [waits, asks]) await p.getByTestId('unavailable').waitFor({ timeout: 60_000 });
+		await waits.getByTestId('open-error').waitFor();
+		await asks.getByTestId('take-over').click();
+		const row = `[data-testid=runs] tr[data-run="${id}"][data-stored=true]`;
+		await asks.locator(row).waitFor({ timeout: 30_000 });
+		expect((await asks.getByTestId('unavailable').count()) === 0, 'the notice stays after taking over');
+		await asks.close();
+		await owner.close();
+		await waits.locator(row).waitFor({ timeout: 30_000 });
+		await waits.locator(`[data-testid=opened][data-run="${id}"]`).waitFor({ timeout: 30_000 });
+		expect((await waits.getByTestId('unavailable').count()) === 0 && (await waits.getByTestId('open-error').count()) === 0, 'the notice stays');
+		await own.close();
+	});
+
+	await check('lineage-two-tabs', 'the same run made in two tabs is one record once the second tab can look, and its panel follows', async () => {
+		const own = await newContext();
+		const owner = await open('observations', { context: own });
+		const id = await recorded(owner, 'observations');
+		await owner.waitForFunction(async (i) => (await globalThis.__wdm.observations.runs.get(i))?.stored, id);
+		const second = await open('observations', { context: own });
+		const waiting = await recorded(second, 'observations');
+		expect(waiting !== id, 'the second tab read the store of the first');
+		await owner.close();
+		await second.waitForFunction((i) => globalThis.__wdm.observations.recorded()?.id === i, id, { timeout: 30_000 });
+		const runs = await runsOf(second, 'observations');
+		expect(runs.length === 1 && runs[0].id === id && runs[0].stored, JSON.stringify(runs.map((r) => [r.id, r.stored])));
+		await own.close();
 	});
 
 	await check('lineage-runs-filter', 'the list is filtered by scenario and by model', async () => {

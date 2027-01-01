@@ -20,9 +20,10 @@ export class Recorder {
 	private readonly state = writable<Recording>(NOTHING);
 	private timer: ReturnType<typeof setTimeout> | undefined;
 	private sequence = 0;
+	private unfollow: (() => void) | undefined;
 
 	constructor(
-		private readonly registry: Pick<RunRegistry, 'recordOnce'>,
+		private readonly registry: Pick<RunRegistry, 'recordOnce' | 'get' | 'revision'>,
 		private readonly restMs = SETTLED_AFTER
 	) {}
 
@@ -35,6 +36,8 @@ export class Recorder {
 	hold(): void {
 		this.sequence += 1;
 		clearTimeout(this.timer);
+		this.unfollow?.();
+		this.unfollow = undefined;
 	}
 
 	/**
@@ -51,12 +54,30 @@ export class Recorder {
 		this.timer = setTimeout(() => {
 			this.registry.recordOnce(run, current).then(
 				(record) => {
-					if (current()) this.state.set({ record, error: '' });
+					if (!current()) return;
+					this.state.set({ record, error: '' });
+					if (record && !record.stored) this.follow(record.id, current);
 				},
 				(err: unknown) => {
 					if (current()) this.state.set({ record: null, error: err instanceof Error ? err.message : String(err) });
 				}
 			);
 		}, restMs);
+	}
+
+	/** A run that waits for the store is written later, or turns out to be there already, under another id. */
+	private follow(id: string, current: () => boolean): void {
+		this.unfollow = this.registry.revision.subscribe(() => {
+			this.registry.get(id).then(
+				(record) => {
+					if (!current() || !record?.stored) return;
+					this.unfollow?.();
+					this.unfollow = undefined;
+					this.state.set({ record, error: '' });
+				},
+				// Out of reach still: the revision goes up when that ends.
+				() => {}
+			);
+		});
 	}
 }

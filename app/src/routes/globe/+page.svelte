@@ -14,10 +14,10 @@
 	import RegionTable, { type RegionRow } from '../../lib/globe/RegionTable.svelte';
 	import { csv, latitude, longitude, mean, signed, size, spreadAt, step } from '../../lib/globe/warming';
 	import { valueAt, type FairRun } from '../../lib/models/fair';
-	import { LineagePanel } from '../../lib/lineage';
+	import { LineagePanel, recorder } from '../../lib/lineage';
 	import LicenceLabel from '../../lib/packs/LicenceLabel.svelte';
 	import { sharedConstellation } from '../../lib/runtime/shared';
-	import { describeFairRun, runRegistry, session, type RecordedRun } from '../../lib/session';
+	import { describeFairRun, runRegistry, session } from '../../lib/session';
 
 	const FIRST_YEAR = 1850;
 	const LAST_YEAR = 2100;
@@ -66,8 +66,10 @@
 	let typedLon = $state<number | null>(null);
 	let announcement = $state('');
 
-	let recorded = $state.raw<{ run: FairRun; record: RecordedRun } | null>(null);
-	let recordError = $state('');
+	const records = recorder();
+	const { recording } = records;
+	/** The run that `recording` is about. */
+	let described = $state.raw<FairRun | null>(null);
 
 	const run = $derived($current.run);
 	const globalWarming = $derived(mode === 'level' ? level : run ? valueAt(run, 'warming', year, percentile) : NaN);
@@ -207,19 +209,13 @@
 	$effect(() => {
 		// After a failed run the page still shows the one before it.
 		const shown = $current.status === 'running' ? null : run;
-		if (!shown || untrack(() => recorded?.run === shown)) return;
-		recordError = '';
-		void (async () => {
-			try {
-				// The same inputs give the same numbers, so a run recorded before is the same run.
-				const record = await registry.recordOnce(describeFairRun(shown), () => session().current.get().run === shown);
-				if (record) recorded = { run: shown, record };
-			} catch (err) {
-				recordError = message(err);
-			}
-		})();
+		if (!shown || untrack(() => described === shown)) return;
+		described = shown;
+		// The session's run has settled: this page has no slider that makes one.
+		records.settle(describeFairRun(shown), 0);
 	});
-	const runRecord = $derived(recorded && recorded.run === run ? recorded.record : null);
+	const runRecord = $derived(described === run ? $recording.record : null);
+	const recordError = $derived(described === run ? $recording.error : '');
 	/** What the table's file would still lack. */
 	const waiting = $derived(!regions.length ? 'the region names' : mode === 'run' && !runRecord && !recordError ? 'the run’s id' : '');
 
@@ -281,7 +277,10 @@
 			(err: unknown) => (regionError = message(err))
 		);
 
-		return () => started?.remove();
+		return () => {
+			records.hold();
+			started?.remove();
+		};
 	});
 </script>
 

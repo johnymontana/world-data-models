@@ -1,12 +1,14 @@
 <!-- The run registry: what was run in this browser, with everything each run rests on. -->
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { loadTrace } from '../../lib/lineage/load';
 	import { exportRun } from '../../lib/lineage/export';
 	import RunTrace from '../../lib/lineage/RunTrace.svelte';
 	import { download } from '../../lib/observations/download';
+	import { sharedConstellation } from '../../lib/runtime/shared';
 	import { runRegistry, type RecordedRun, type RunKinds, type RunList } from '../../lib/session';
 
 	const PAGE = 50;
@@ -19,6 +21,8 @@
 	let limit = $state(PAGE);
 	let list = $state.raw<RunList | null>(null);
 	let kinds = $state.raw<RunKinds>({ total: 0, scenarios: [], models: [] });
+	/** Another tab has the store, and can be asked for it. */
+	let elsewhere = $state(false);
 	let error = $state('');
 	let announcement = $state('');
 	let asking = $state.raw<RecordedRun | null>(null);
@@ -70,6 +74,8 @@
 		registry.get(id).then(
 			async (run) => {
 				if (!current) return;
+				// It waited here, and the store turned out to have the same run.
+				if (run && run.id !== id) return void goto(`#${run.id}`, { replace: true, reset: false });
 				const isNew = opened?.id !== run?.id;
 				opened = run;
 				if (!run) openError = 'This run is not in the registry. It was removed, or made in another browser.';
@@ -88,6 +94,7 @@
 	onMount(() => {
 		// A handle for the browser console and for the end-to-end checks.
 		((globalThis as { __wdm?: Record<string, unknown> }).__wdm ??= {}).runs = registry;
+		return sharedConstellation().subscribe(({ stores }) => (elsewhere = stores.find((s) => s.name === 'workspace')?.status === 'owned-elsewhere'));
 	});
 
 	function askOrRemove(run: RecordedRun) {
@@ -123,8 +130,11 @@
 <main>
 	<h1 bind:this={heading} tabindex="-1">Recorded runs</h1>
 	<p>
-		Pages that run a climate model record each run you settle on: its inputs, the exact version of the model and the data, and the main results. The record is kept in
-		this browser and is sent nowhere. Time series are not kept: the model makes them again from the inputs.
+		Pages that run a climate model record the run you settle on: its inputs, the exact version of the model and the data, and the main results. The same run made again
+		is not recorded twice. The record is kept in this browser and is sent nowhere. Time series are not kept: the model makes them again from the inputs.
+	</p>
+	<p data-testid="not-recording">
+		Not recorded yet: the runs of the <a href={resolve('/experiments')}>experiments</a>, and the extra runs behind a comparison or a sensitivity view on the FaIR page.
 	</p>
 
 	{#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -134,6 +144,7 @@
 		<p data-testid="unavailable">
 			<strong>The recorded runs cannot be read now.</strong> They are kept in a store that one tab at a time can use: {list.reason}
 			{rows.length > 0 ? 'Below are only the runs of this tab that still wait to be stored.' : 'No run of this tab is waiting to be stored.'}
+			{#if elsewhere}<button type="button" onclick={() => sharedConstellation().takeOver('workspace')} data-testid="take-over">Take over here</button>{/if}
 		</p>
 	{/if}
 

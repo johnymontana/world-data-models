@@ -37,6 +37,7 @@ const LABELS: Record<string, [label: string, unit: string]> = {
 	start: ['Started from', ''],
 	points: ['Values on each way', ''],
 	forcing: ['Forcing', ''],
+	sketch: ['CO₂ made from your sketch', ''],
 	turnover: ['Made from the stock of equipment', '']
 };
 
@@ -83,6 +84,10 @@ function line(key: string, value: unknown): InputLine[] {
 		const { reference, temperature } = value as { reference?: string; temperature?: number[] };
 		if (reference) return [{ label, value: `${START[reference] ?? reference} of the default settings` }];
 		if (temperature) return [{ label, value: `the climate on screen before: a temperature for each of ${temperature.length} bands` }];
+	}
+	if (key === 'sketch' && value && typeof value === 'object') {
+		const { shape, cutsFrom, netZero } = value as { shape: string; cutsFrom: number; netZero: number };
+		return [{ label, value: `${shape}, cuts from ${cutsFrom}, net zero in ${netZero}; the years before it, from 2022, are the recorded emissions` }];
 	}
 	if (key === 'variable' && typeof value === 'string') return [{ label, value: LABELS[value]?.[0] ?? value }];
 	return [{ label, value: typeof value === 'string' ? value : JSON.stringify(value) }];

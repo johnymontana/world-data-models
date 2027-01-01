@@ -112,7 +112,7 @@ export function narrow(facts: PackFacts, { files, scenario, dois }: PackPart): P
 	};
 }
 
-/** What the shown files were made from in turn, each once. */
-export function upstreamsOf(facts: PackFacts): SourceFact[] {
-	return [...new Set(facts.files.flatMap((f) => f.upstream))].flatMap((key) => facts.upstreams.get(key) ?? []);
-}
+/** Keys of what the shown files were made from in turn, each once. */
+export const upstreamKeys = (facts: PackFacts): string[] => [...new Set(facts.files.flatMap((f) => f.upstream))].filter((key) => facts.upstreams.has(key));
+
+export const upstreamsOf = (facts: PackFacts): SourceFact[] => upstreamKeys(facts).map((key) => facts.upstreams.get(key)!);

@@ -3,10 +3,10 @@
 	import { asset, resolve } from '$app/paths';
 	import { fixed, PlumeChart, REFERENCE, SeriesChart, seriesColour } from '../../lib/charts';
 	import { bands } from '../../lib/fair-explorer/statistics';
-	import { LineagePanel, type Recording } from '../../lib/lineage';
+	import { LineagePanel, recorder } from '../../lib/lineage';
 	import { fairService, isAbort, type FairInfo, type FairRun } from '../../lib/models/fair';
 	import LicenceLabel from '../../lib/packs/LicenceLabel.svelte';
-	import { describeFairRun, runRegistry } from '../../lib/session';
+	import { describeFairRun } from '../../lib/session';
 	import { compareRuns, COMPARISON, cutsTooMuch, describeComparison, FOSSIL, PERIOD, scenarioFossil, turnoverEdit, type Comparison, type Settings } from '../../lib/turnover/fair';
 	import { defaultsOf, loadTurnoverData, type Case, type CitedKey, type TurnoverData } from '../../lib/turnover/packs';
 	import { BASE_YEAR, cumulative, LAST_YEAR, simulate, spans, staysBelow, vintageGroups, type Change, type Equipment, type Shape } from '../../lib/turnover/turnover';
@@ -61,7 +61,10 @@
 		fairService()
 			.info()
 			.then((i) => (info = i), (err: unknown) => (runError = message(err)));
-		return () => running?.abort();
+		return () => {
+			running?.abort();
+			records.hold();
+		};
 	});
 
 	// ---- the stock ----
@@ -110,8 +113,14 @@
 	let scenario = $state('ssp245');
 	let status = $state<'idle' | 'running' | 'ready' | 'failed'>('idle');
 	let runError = $state('');
-	let recorded = $state('');
-	let recording = $state.raw<Recording>({ record: null, error: '' });
+	const records = recorder();
+	const { recording } = records;
+	const recorded = $derived.by(() => {
+		const { record, error } = $recording;
+		if (error) return `The comparison could not be recorded: ${error}`;
+		if (!record) return '';
+		return record.stored ? 'Recorded in this browser’s run registry.' : 'Will be recorded when the workspace store is free: another tab is using it.';
+	});
 	let running: AbortController | undefined;
 	/** The last comparison, with what it was made from. */
 	let shown = $state.raw<{ key: string; run: FairRun; comparison: Comparison; tooMuch: number | null } | null>(null);
@@ -137,8 +146,7 @@
 		const [changedStock, plainStock] = [result, unchanged];
 		status = 'running';
 		runError = '';
-		recorded = '';
-		recording = { record: null, error: '' };
+		records.hold();
 		try {
 			const base = scenarioFossil(await fairService().emissions({ scenario: asked.scenario, species: [FOSSIL] }));
 			const edit = turnoverEdit(base, changedStock, plainStock);
@@ -151,18 +159,8 @@
 			const comparison = compareRuns(run, plain);
 			shown = { key: asked.key, run, comparison, tooMuch: cutsTooMuch(base, edit) };
 			status = 'ready';
-			try {
-				const record = await runRegistry().record(describeComparison(describeFairRun(run), comparison, asked.settings, asked.identity));
-				if (shown?.run === run) {
-					recorded = record.stored ? 'Recorded in this browser’s run registry.' : 'Will be recorded when the workspace store is free: another tab is using it.';
-					recording = { record, error: '' };
-				}
-			} catch (err) {
-				if (shown?.run === run) {
-					recorded = `The comparison could not be recorded: ${message(err)}`;
-					recording = { record: null, error: message(err) };
-				}
-			}
+			// Asked for with a button: there is nothing to wait for.
+			records.settle(describeComparison(describeFairRun(run), comparison, asked.settings, asked.identity), 0);
 		} catch (err) {
 			if (mine.signal.aborted || isAbort(err)) return;
 			runError = message(err);
@@ -397,7 +395,7 @@
 							Subtracted member by member, before the percentiles are taken. {shown.run.model.description}. Only CO₂ changes: the soot, sulphur and methane that come with
 							the fuel stay as in the scenario. After {LAST_YEAR} the scenario’s own emissions return, outside the chart.
 						</p>
-						<LineagePanel of="the comparison in FaIR" {recording} testid="lineage-fair" />
+						<LineagePanel of="the comparison in FaIR" recording={$recording} testid="lineage-fair" />
 					</div>
 				{/if}
 			</section>

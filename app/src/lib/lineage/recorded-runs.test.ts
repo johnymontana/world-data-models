@@ -17,7 +17,10 @@ import type { FairInputs, FairRequest, FairRun } from '../models/fair/types';
 import { sha256Hex, VerifiedPack } from '../packs/verified';
 import { RuntimeError, type Params } from '../runtime';
 import { RunRegistry, type NewRun, type RecordedRun } from '../session/run-registry';
-import { RUN_MODELS, soleModel } from './models';
+import { fairEdits, pathway } from '../budget/budget';
+import { describeSketchRun } from '../budget/describe';
+import { parseGlobal } from '../budget/packs';
+import { differenceOf, RUN_MODELS, soleModel } from './models';
 
 const app = process.cwd();
 const wasm = (crate: string) => readFileSync(join(app, `src/lib/models/wasm/${crate}.wasm`));
@@ -143,16 +146,42 @@ test('a two-layer run is repeated from its record bit for bit, with a formula or
 	await checkAgain('describeTwoLayerRun', run, twoLayerAgain);
 });
 
+test('the run of a sketched path is repeated from its record, peaks of warming included, and names the emissions it starts from', async () => {
+	const history = parseGlobal(readFileSync(join(app, '../packs/emissions-history/global.csv'), 'utf8'));
+	const sketch = { shape: 'linear' as const, cutsFrom: 2027, netZero: 2050 };
+	const within = { from: 2027, to: 2100 };
+	const emissions = { name: 'emissions-history', sha256: 'e' };
+	const edits = fairEdits(history, pathway(history.at(-1)!.total, sketch, within.from, within.to), 2299);
+	const asked = { outputs: ['warming' as const], memberSeries: ['warming' as const], percentiles: [5, 17, 50, 83, 95], periods: [{ from: 2025, to: 2025 }] };
+	const run = await fair.run({ ...asked, scenario: 'ssp126', edits, members });
+	const described = describeSketchRun(run, sketch, within, emissions);
+	expect(described.inputs).toMatchObject({ sketch });
+	expect(described.packs).toEqual([...run.packs, { ...emissions, files: ['global.csv'] }]);
+
+	// The median peak, worked out here: each member's highest start of a year, 2027 to 2100, and the mean of the middle two of twelve.
+	const { members: series } = run.series.warming!;
+	const steps = run.years.length;
+	const peaks = Array.from({ length: members.count }, (_, m) => Math.max(...Array.from(run.years).flatMap((year, t) => (year >= 2027 && year <= 2100 ? [series![m * steps + t]!] : [])))).sort((a, b) => a - b);
+	expect(described.summary.find((s) => s.name === 'peak warming 2027-2100 p50')!.value).toBeCloseTo((peaks[5]! + peaks[6]!) / 2, 12);
+
+	await checkAgain('describeSketchRun', described, async (stored) => describeSketchRun(await fairAgain(stored, asked), (stored.inputs as { sketch: typeof sketch }).sketch, within, emissions));
+});
+
+test('the numbers in the words about the latitude model are the module’s defaults', () => {
+	const { text } = differenceOf('budyko-ebm')!;
+	expect(text).toContain(`${ebm.defaults.emissionAtZero} W m⁻² sent to space at 0 °C and ${ebm.defaults.emissionSlope} W m⁻² more`);
+});
+
 // ---- the join with the knowledge graph ----
 
 test('every function that describes a run names a crate and a model that are in the table and in the knowledge graph', () => {
 	// Runs after the tests above, which call each of them. A new one has to be added there.
-	const modules = import.meta.glob<Record<string, unknown>>('../models/*/describe.ts', { eager: true });
+	const modules = import.meta.glob<Record<string, unknown>>(['../models/*/describe.ts', '../budget/describe.ts'], { eager: true });
 	const functions = Object.values(modules).flatMap((m) => Object.keys(m).filter((name) => /^describe.*Run$/.test(name)));
 	expect([...covered.keys()].sort()).toEqual(functions.sort());
 	for (const [by, runs] of covered) {
 		for (const { model } of runs) {
-			expect(RUN_MODELS, by).toContainEqual({ crate: model.crate, model: model.name });
+			expect(RUN_MODELS.some((m) => m.crate === model.crate && m.model === model.name), by).toBe(true);
 			expect(inKnowledge.has(model.name!), `${by}: no Model "${model.name}" in knowledge`).toBe(true);
 		}
 	}

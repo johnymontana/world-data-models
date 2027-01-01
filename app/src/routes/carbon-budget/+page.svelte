@@ -2,15 +2,15 @@
 	import { onMount } from 'svelte';
 	import { asset, resolve } from '$app/paths';
 	import BudgetChoice from '../../lib/budget/BudgetChoice.svelte';
-	import { cumulative, emittedBetween, exceededIn, fairEdits, memberPeaks, nonCo2Species, pathway, remainingBudget, RESIDUAL, runsOutAt, sum, tcrePeak, warmingFrom, type Shape } from '../../lib/budget/budget';
+	import { cumulative, emittedBetween, exceededIn, fairEdits, nonCo2Species, pathway, remainingBudget, RESIDUAL, runsOutAt, sum, tcrePeak, warmingFrom, type PathwayChoice, type Shape } from '../../lib/budget/budget';
 	import { choice } from '../../lib/budget/choice.svelte';
+	import { describeSketchRun, peakWarming, PERCENTILES } from '../../lib/budget/describe';
 	import { latest } from '../../lib/budget/latest';
 	import { LIMITS, loadBudgetData, WARMING_SERIES, type BudgetData } from '../../lib/budget/packs';
 	import { fixed, PlumeChart, REFERENCE, SeriesChart, seriesColour } from '../../lib/charts';
 	import { LineagePanel, recorder } from '../../lib/lineage';
 	import { bandAt, fairService, periodSummary, valueAt, type FairInfo, type FairRun, type SeriesId } from '../../lib/models/fair';
-	import { percentilesOf } from '../../lib/models/percentiles';
-	import { describeFairRun, runRegistry } from '../../lib/session';
+	import { runRegistry } from '../../lib/session';
 
 	/** The sketch and the peak are looked at up to here. */
 	const HORIZON = 2100;
@@ -96,7 +96,6 @@
 	});
 
 	// ---- the cross-check ----
-	const PERCENTILES = [5, 17, 50, 83, 95];
 	const recorded = recorder();
 	const { recording } = recorded;
 	let run = $state.raw<FairRun | null>(null);
@@ -105,12 +104,11 @@
 	/** What `run` was made from, so its labels never describe a newer sketch. */
 	let ran = $state.raw<{ netZero: number; peak: number[]; peaks: Float64Array } | null>(null);
 	/** Waits for the slider to rest, and drops the run of an older sketch the moment the sketch changes. */
-	const runs = latest<{ result: FairRun; netZero: number }>(200, {
-		done: ({ result, netZero }) => {
-			const peaks = memberPeaks(result.series.warming!.members!, result.years, from, HORIZON);
-			const peak = percentilesOf(peaks, PERCENTILES);
-			ran = { netZero, peaks, peak };
-			recorded.settle(describeFairRun(result, { also: peak.map((value, i) => ({ name: `peak warming ${from}-${HORIZON} p${PERCENTILES[i]}`, value, unit: '°C' })) }));
+	const runs = latest<{ result: FairRun; sketch: PathwayChoice }>(200, {
+		done: ({ result, sketch }) => {
+			const within = { from, to: HORIZON };
+			ran = { netZero: sketch.netZero, ...peakWarming(result, within) };
+			recorded.settle(describeSketchRun(result, sketch, within, data!.emissions));
 			run = result;
 			runError = '';
 			status = 'ready';
@@ -133,10 +131,10 @@
 			periods: [{ from: now!.year, to: now!.year }],
 			memberSeries: ['warming'] as SeriesId[]
 		};
-		const sketched = netZero;
+		const sketch = { shape, cutsFrom, netZero };
 		recorded.hold();
 		status = 'running';
-		runs.start(async (signal) => ({ result: await fairService().run(request, { supersede: 'carbon-budget', signal }), netZero: sketched }));
+		runs.start(async (signal) => ({ result: await fairService().run(request, { supersede: 'carbon-budget', signal }), sketch }));
 	});
 
 	const fairNow = $derived(run && now ? periodSummary(run, 'warming', now.year, now.year) : null);

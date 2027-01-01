@@ -7,12 +7,12 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { initSync, RelateDb } from '@relate/relate-wasm';
 import { beforeAll, expect, test } from 'vitest';
-import { describeLicence } from '../packs/licence';
+import { describeLicence, type LicenceEntry } from '../packs/licence';
 import type { Params } from '../runtime';
 import type { RecordedRun } from '../session/run-registry';
 import { exportRun } from './export';
 import { inputLines } from './inputs';
-import { narrow, packFacts, upstreamsOf } from './pack-facts';
+import { narrow, packFacts, upstreamsOf, type SourceFact } from './pack-facts';
 import { NO_ENTRIES, readEntries, traceRun } from './trace';
 
 const root = join(process.cwd(), '..');
@@ -78,7 +78,7 @@ test('a run leads to its model, scenario and dataset, and through its pack to ea
 test('a pack or a module that has changed since the run is said to have, and one that cannot be read says why', () => {
 	const old = { ...run, packs: [{ name: 'scenarios', sha256: 'older' }, { name: 'gone', sha256: 'x' }] };
 	const trace = traceRun(old, NO_ENTRIES, new Map<string, typeof scenarios | Error>([['scenarios', scenarios], ['gone', new Error('HTTP 404')]]), null, 'no store');
-	expect(trace.model).toEqual({ entry: null, current: false });
+	expect(trace.model).toEqual({ entry: null, differs: null, current: false });
 	expect(trace.packs.map(({ changed, problem, facts }) => [changed, problem, facts === null])).toEqual([[true, '', false], [false, 'HTTP 404', true]]);
 	expect(trace.problem).toBe('no store');
 });
@@ -123,4 +123,53 @@ test('an exported run has every digit and the sources of its packs', () => {
 	const file = JSON.parse(exportRun(traceRun(exact, NO_ENTRIES, new Map([['scenarios', scenarios]]), null)));
 	expect(file.run).toMatchObject({ id: 'run-1', summary: exact.summary, inputs: run.inputs, packs: run.packs });
 	expect(file.about.packs[0].files[0].sources[0].doi).toBe('10.5281/zenodo.10566813');
+});
+
+test('an export keeps every restriction that a manifest states, of packs, files, sources and upstreams', () => {
+	/** What the exported entry says, read as this app reads a manifest. */
+	const same = (exported: LicenceEntry & { licence_label?: string }, licence: LicenceEntry | null, what: string) => {
+		if (!licence) return expect(exported.licence, what).toBeNull();
+		expect(describeLicence(exported), what).toEqual(describeLicence(licence));
+		expect(exported.licence_label, what).toBe(describeLicence(licence).label);
+	};
+	const sources = (exported: LicenceEntry[], facts: SourceFact[], what: string) => {
+		expect(exported).toHaveLength(facts.length);
+		exported.forEach((s, i) => same(s, facts[i]!.licence, `${what}, source ${i}`));
+	};
+	let unresolved = 0;
+	for (const name of readdirSync(join(root, 'packs'))) {
+		const pack = facts(`packs/${name}/manifest.json`);
+		const traced = traceRun({ ...run, scenario: null, packs: [{ name, sha256: pack.sha256 }] }, NO_ENTRIES, new Map([[name, pack]]), null);
+		const [out] = JSON.parse(exportRun(traced)).about.packs;
+		same(out, pack.licence, name);
+		sources(out.sources, pack.sources, name);
+		pack.files.forEach((f, i) => {
+			same(out.files[i], f.licence, f.path);
+			sources(out.files[i].sources, f.sources, f.path);
+			for (const key of f.upstream) expect(out.upstreams, `${f.path}: ${key}`).toHaveProperty([key]);
+			if (out.files[i].licence_status === 'unresolved') unresolved += 1;
+		});
+		for (const [key, upstream] of Object.entries(out.upstreams)) same(upstream as LicenceEntry, pack.upstreams.get(key)!.licence, key);
+	}
+	expect(unresolved).toBeGreaterThan(0);
+
+	// No pack in the repository is read from a service with terms of its own today; one that is must say so too.
+	const service = { ...scenarios, files: [{ ...scenarios.files[0]!, licence: { licence: 'CC-BY-4.0', service_terms: 'non-commercial' } }] };
+	const [out] = JSON.parse(exportRun(traceRun(run, NO_ENTRIES, new Map([['scenarios', service]]), null))).about.packs;
+	expect(out.files[0]).toMatchObject({ service_terms: 'non-commercial', licence_label: expect.stringContaining('non-commercial') });
+});
+
+test('a run that names the files it read of a pack leads to those alone, also if a later pack lacks one', () => {
+	const history = facts('packs/emissions-history/manifest.json');
+	const files = ['global.csv', 'gone.csv'];
+	const trace = traceRun({ ...run, packs: [{ name: 'emissions-history', sha256: 'older', files }] }, NO_ENTRIES, new Map([['emissions-history', history]]), null);
+	expect(trace.packs[0]!.facts!.files.map((f) => f.path)).toEqual(['global.csv']);
+});
+
+test('a run of the latitude model says how it differs from the published model it is filed under', () => {
+	const ebm = { ...run, model: { crate: 'wdm-ebm', version: '0.1.0', sha256: 'x', name: 'budyko-ebm' }, scenario: null, inputs: {}, packs: [] };
+	const trace = traceRun(ebm, NO_ENTRIES, new Map(), null);
+	expect(trace.model.differs!.text).toContain('climlab 0.9.2');
+	expect(JSON.parse(exportRun(trace)).about.differs).toEqual(trace.model.differs);
+	expect(traceRun(run, NO_ENTRIES, new Map(), null).model.differs).toBeNull();
 });

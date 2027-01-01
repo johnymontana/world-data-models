@@ -21,6 +21,11 @@ function setup(initial: Status = 'ready') {
 	const writes = { fail: false, attempts: 0, during: null as ((id: string) => void) | null };
 	const listeners = new Set<(state: ConstellationState) => void>();
 	const state = () => ({ stores: [{ name: 'workspace', status }] }) as ConstellationState;
+	const execute = async (_store: string, cypher: string, params?: Params) => {
+		const envelope = JSON.parse(db.execute(cypher, params ? JSON.stringify(params) : null));
+		if (envelope.error) throw new RuntimeError('engine', envelope.error);
+		return { columns: envelope.columns, rows: envelope.rows, elapsedMs: 0 };
+	};
 	const run = async (store: string, cypher: string, params?: Params) => {
 		if (store !== 'workspace' || status !== 'ready') throw new RuntimeError('unavailable', `store "${store}" is ${status}`);
 		if (cypher.includes('MERGE (r:Run ')) {
@@ -28,9 +33,7 @@ function setup(initial: Status = 'ready') {
 			writes.during?.((params!.run as { key: string }).key);
 			if (writes.fail) throw new RuntimeError('host', 'the write failed');
 		}
-		const envelope = JSON.parse(db.execute(cypher, params ? JSON.stringify(params) : null));
-		if (envelope.error) throw new RuntimeError('engine', envelope.error);
-		return { columns: envelope.columns, rows: envelope.rows, elapsedMs: 0 };
+		return execute(store, cypher, params);
 	};
 	const runtime: RegistryRuntime = {
 		query: run,
@@ -43,6 +46,8 @@ function setup(initial: Status = 'ready') {
 	};
 	return {
 		registry: new RunRegistry(runtime, async () => {}),
+		/** Of another tab, which has the same store open all along. */
+		owner: new RunRegistry({ query: execute, execute, subscribe: () => () => {} }, async () => {}),
 		writes,
 		run: (cypher: string) => run('workspace', cypher),
 		become(next: Status) {
@@ -287,4 +292,55 @@ test('runs of two models in one crate are told apart, and a run from before mode
 	});
 	become('owned-elsewhere');
 	expect(await registry.kinds()).toEqual({ total: 0, scenarios: [], models: [] });
+});
+
+test('a run that waited to be recorded once is dropped for the same run from another tab, and its id leads there', async () => {
+	const { registry, owner, become } = setup('owned-elsewhere');
+	const waiting = (await registry.recordOnce(example()))!;
+	const pinned = (await registry.recordOnce(example({ inputs: { pinned: true } })))!;
+	const fresh = (await registry.recordOnce(example({ inputs: { fresh: true } })))!;
+	const asked = await registry.record(example());
+	await registry.setPin(pinned.id, { label: 'Mine' });
+	expect([waiting, pinned, fresh, asked].map((r) => r.stored)).toEqual([false, false, false, false]);
+	const known = (await owner.recordOnce(example()))!;
+	const knownToo = (await owner.recordOnce(example({ inputs: { pinned: true } })))!;
+
+	become('ready');
+	await vi.waitFor(async () => expect((await registry.list()).runs.every((r) => r.stored)).toBe(true));
+	// `record` always writes, and a pin is never lost.
+	expect((await registry.list()).runs.map((r) => r.id).sort()).toEqual([known.id, knownToo.id, pinned.id, fresh.id, asked.id].sort());
+	expect(await registry.get(waiting.id)).toEqual(known);
+	// A page that still has the old id pins and removes the record that there is.
+	await registry.setPin(waiting.id, { label: 'Kept' });
+	expect((await owner.get(known.id))!.pin!.label).toBe('Kept');
+	await registry.remove(waiting.id);
+	expect(await owner.get(known.id)).toBeNull();
+});
+
+test('a run asked to be recorded once twice at the same moment is recorded once', async () => {
+	const { registry } = setup();
+	const [first, second] = await Promise.all([registry.recordOnce(example()), registry.recordOnce(example())]);
+	expect(second!.id).toBe(first!.id);
+	expect((await registry.list()).runs).toHaveLength(1);
+});
+
+test('the revision goes up when the store is lost or comes back, also for a tab that has recorded nothing', () => {
+	const { registry, become } = setup('owned-elsewhere');
+	const at = registry.revision.get();
+	become('owned-elsewhere');
+	expect(registry.revision.get()).toBe(at);
+	become('ready');
+	expect(registry.revision.get()).toBe(at + 1);
+	become('owned-elsewhere');
+	expect(registry.revision.get()).toBe(at + 2);
+});
+
+test('the files that a run read of a pack belong to that run, not to the pack', async () => {
+	const { registry } = setup();
+	const pack = { name: 'emissions-history', sha256: 'cc' };
+	const some = await registry.record(example({ packs: [{ ...pack, files: ['global.csv'] }] }));
+	const all = await registry.record(example({ packs: [pack] }));
+	expect((await registry.get(some.id))!.packs).toEqual([{ ...pack, files: ['global.csv'] }]);
+	expect((await registry.get(all.id))!.packs).toEqual([pack]);
+	expect(all.inputsHash).toBe(some.inputsHash);
 });

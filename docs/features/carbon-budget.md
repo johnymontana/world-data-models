@@ -9,6 +9,7 @@ data in [`packs/ar6-budgets`](../../packs/ar6-budgets/README.md) and
 | `packs.ts` | reading the packs, and their types |
 | `budget.ts` | budget arithmetic, pathways, the TCRE estimate, edits for FaIR, member peaks |
 | `kaya.ts` | factors, LMDI-I, growth rates, projection, years with more CO₂ per energy than a given fuel |
+| `describe.ts` | the FaIR cross-check for the run registry, with its peaks |
 | `latest.ts` | running the model for the newest sketch only |
 | `choice.svelte.ts`, `BudgetChoice.svelte` | the limit and likelihood, shared by both pages |
 
@@ -70,7 +71,9 @@ computed from the files the pack is built from.
 Each panel "Where does this come from?" names its sources. Budgets, emissions, the sketch
 and the Kaya factors are arithmetic on two packs, so theirs shows files, sources, licences
 and checksums. The FaIR cross-check is a model run: it is recorded 1.5 s after the last
-change, with its percentiles of peak warming, and is listed on `/runs`.
+change, with its percentiles of peak warming, and is listed on `/runs`. Its record holds
+the sketch's settings and names `emissions-history` beside the scenarios, because the edits
+begin with that pack's emissions for 2022–2026.
 
 ## Left out
 

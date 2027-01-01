@@ -20,5 +20,5 @@ export function runRegistry(): RunRegistry {
 
 export { describeFairRun } from '../models/fair/describe';
 export { DEFAULT_PATH, type Session, type SessionRunOptions, type SessionState } from './current';
-export type { NewRun, Pin, RecordedRun, RunFilter, RunKinds, RunList, RunRegistry, RunSummary } from './run-registry';
+export type { NewRun, Pin, RecordedRun, RunFilter, RunKinds, RunList, RunRegistry, RunSummary, UsedPack } from './run-registry';
 export type { Readable } from './store';
