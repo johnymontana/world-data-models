@@ -66,8 +66,14 @@ non-commercial use. Both statements are true, so both are recorded.
 `licence_status` and `service_terms` take only the values shown. Any other value is
 an error, because it would hide a restriction.
 
-If sources disagree, use the stricter reading and say so in `licence_note`. Do
-not write a licence nobody has read. A share-alike or non-commercial input sets
+If sources disagree, use the stricter reading and say so in `licence_note`.
+For the existing CMIP6 pattern pack, the modelling centres have since
+relaxed the terms. The pack uses the later terms where the current controlled
+vocabulary and the dataset DOI record agree. Its source entries preserve
+both the older file text and the current licence. This is the working
+assumption in [#177](https://github.com/johnymontana/world-data-models/issues/177)
+pending the owner’s decision.
+Do not write a licence nobody has read. A share-alike or non-commercial input sets
 the licence of anything adapted from it, so look one level up from the file you
 downloaded.
 

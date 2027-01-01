@@ -761,6 +761,14 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 	await check('map-says', 'the page states the reference periods, that the field is emulated, the placeholder basemap and the grid without float noise', async () => {
 		const text = await page.locator('main').innerText();
 		for (const part of ['above 1850–1900', '1995–2014 and 2081–2100', 'Emulated (pattern scaling', 'placeholder', 'SSP5-8.5, a stress test']) expect(text.includes(part), `missing: ${part}`);
+		for (const [href, label] of [
+			['https://doi.org/10.1007/s10584-013-1032-9', 'Tebaldi and Arblaster'],
+			['https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Atlas.pdf#page=21', 'Atlas.1, approach B']
+		]) {
+			const link = page.locator(`main a[href="${href}"]`);
+			expect((await link.textContent()).includes(label), href);
+			expect((await link.locator('..').textContent()).includes('read 1 January 2027'), `no reading date for ${href}`);
+		}
 		expect((await page.getByTestId('grid-step').textContent()) === '1.25° × 1°', await page.getByTestId('grid-step').textContent());
 		expect((await page.locator('.maplibregl-ctrl-attrib').textContent()).includes('placeholder'), 'attribution');
 	});
@@ -965,6 +973,48 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		await fieldReady(p);
 		await p.waitForFunction(() => globalThis.__wdm.globe.view.layer?.uploads > 0, null, { timeout: 30_000 });
 		await context.unrouteAll({ behavior: 'ignoreErrors' });
+	});
+
+	await check('map-basemap-after-leaving', 'the basemap arrives after leaving the page without writing to a removed map', async () => {
+		const context = await newContext();
+		let release;
+		const held = new Promise((resolve) => (release = resolve));
+		await context.route('**/basemap/*.geojson', async (route) => {
+			await held;
+			await route.continue();
+		});
+		const p = await open('globe', { context });
+		const errors = [];
+		p.on('pageerror', (err) => errors.push(err.message));
+		try {
+			await fieldReady(p);
+			// Waiting for the responses alone would miss errors during checksum verification or delivery.
+			const state = await p.evaluateHandle(() => {
+				const { view } = globalThis.__wdm.globe;
+				const result = { removed: false, delivered: false, returned: false, layerCleared: false };
+				view.map.once('remove', () => (result.removed = true));
+				const setBasemap = view.setBasemap.bind(view);
+				view.setBasemap = (data) => {
+					result.delivered = true;
+					setBasemap(data);
+					result.returned = true;
+					result.layerCleared = view.layer === undefined;
+				};
+				return result;
+			});
+			await p.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: 'FaIR', exact: true }).click();
+			await p.getByRole('heading', { level: 1, name: 'Warming under an emissions scenario' }).waitFor();
+			await p.waitForFunction((s) => s.removed, state);
+			expect(!(await state.jsonValue()).delivered, 'the basemap arrived before teardown');
+			release();
+			await p.waitForFunction((s) => s.delivered, state);
+			const result = await state.jsonValue();
+			expect(result.returned && !errors.length, errors.join('; ') || 'setBasemap threw after removal');
+			expect(result.layerCleared, 'the removed map kept its field layer');
+		} finally {
+			release();
+			await p.close();
+		}
 	});
 
 	await check('map-first-view', 'the first view fetches the annual temperature and the longer manifest, and nothing of the other fields', async () => {
