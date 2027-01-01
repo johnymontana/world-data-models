@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "lutjens-2025-precipitation",
+  "statement": "With 50 simulations per emission pathway instead of 3, linear pattern scaling stays more accurate for temperature, but a deep-learning method can beat it for rainfall.",
+  "basis": "single-study",
+  "status": "current",
+  "as_of": "2025-08",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "lutjens-2024-emulators-preprint",
+      "locator": {
+        "section": "Abstract"
+      },
+      "evidence_basis": "full-text",
+      "quote": "linear pattern scaling continues to be more accurate on temperature, but can be outperformed by a deep learning-based technique for emulating precipitation"
+    }
+  ],
+  "about": [
+    "climate-emulator",
+    "internal-variability",
+    "pattern-scaling"
+  ]
+}

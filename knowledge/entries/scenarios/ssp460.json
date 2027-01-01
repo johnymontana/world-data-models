@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "Scenario",
+  "id": "ssp460",
+  "code": "SSP4-6.0",
+  "name": "SSP4-6.0",
+  "design": "A medium forcing pathway that updates RCP6.0. Its nominal 6.0 W m-2 is a level reached after 2100.",
+  "framing": "For comparing impacts across nearby levels of forcing.",
+  "in_set": "ssp-rcp",
+  "described_in": [
+    "scenariomip-cmip6-design"
+  ]
+}

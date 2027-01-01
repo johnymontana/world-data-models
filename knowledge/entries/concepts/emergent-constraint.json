@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "emergent-constraint",
+  "name": "Emergent constraint",
+  "definition": "A way to narrow a projection: across many models, find a link between something observed today and a future change, then use the real observation to choose among the models.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

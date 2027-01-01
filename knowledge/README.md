@@ -13,8 +13,9 @@ core/                      shared modules: rules, labels, pack, impact, local li
 test/                      unit tests; cases.mjs has a failing example per rule
 ```
 
-The commands are in `../pipeline/knowledge/`. Everything here is a first set of
-entries that exercises the format. It is not yet a full account of the field.
+The commands are in `../pipeline/knowledge/`. What the entries cover, how their
+numbers were checked and what is missing is in
+[../docs/features/knowledge-content.md](../docs/features/knowledge-content.md).
 
 ## Add a source and a claim by hand
 
@@ -60,7 +61,10 @@ entries that exercises the format. It is not yet a full account of the field.
      "basis": "single-study",
      "quantity": {
        "value": 1.81,
-       "ranges": [{ "low": 1.28, "high": 2.33, "meaning": "very likely range" }],
+       "ranges": [
+         { "low": 1.49, "high": 2.12, "meaning": "likely range" },
+         { "low": 1.28, "high": 2.33, "meaning": "very likely range" }
+       ],
        "unit": "K",
        "conditions": "at the time CO2 doubles, rising 1% a year"
      },
@@ -70,9 +74,8 @@ entries that exercises the format. It is not yet a full account of the field.
      "supported_by": [
        {
          "source": "boardman-2026-emergent-constraints",
-         "locator": { "section": "Abstract" },
-         "evidence_basis": "abstract",
-         "quote": "We estimate a TCR of 1.81 K with a very likely range of 1.28 to 2.33 K"
+         "locator": { "section": "Results", "table": "Table 2", "page": "834" },
+         "evidence_basis": "full-text"
        }
      ],
      "about": ["transient-climate-response"],
@@ -162,6 +165,11 @@ reports. `core/validate.mjs` has the full list. The ones to know:
   superseded from then on. Its own file need not change.
 - **DOIs** are required for literature and written in lower case without an
   address. A dataset or software without one needs `url` and `version`.
+- **Say what a reader would miss.** `test/content.test.mjs` asks this of every
+  entry: a scenario says what it is for (`framing`), and "CO2 emissions" where it
+  means emissions; a model's `summary` says what it is calibrated to and what it
+  was checked against, or that this is not recorded; a confidence term in a quoted
+  passage is in the claim too.
 - **Ids are for ever.** Removing an entry needs a file in `retired/`:
   `{ "id": "…", "retired": "2027-01-01", "reason": "…" }`, optionally with
   `replaced_by`.
@@ -229,3 +237,9 @@ node pipeline/knowledge/check-browser.mjs        # the core in headless Chromium
 The entries are CC BY 4.0, as all text and data written for the project. They
 state facts from their sources in the project's own words; `licence` in a
 source entry is the licence of that source, not of the entry.
+
+The passages in `quote` are not covered by CC BY 4.0. They remain the property
+of their owners, the IPCC among them, whose reports are not under an open
+licence. They are kept short (at most 400 characters, which the validator
+enforces), attributed through the source and locator beside them, there only so
+that a reviewer can find the passage, and not shipped with the app.

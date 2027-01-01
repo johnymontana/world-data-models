@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "igcc-2025-temperature-2025",
+  "statement": "Global mean surface temperature in 2025 was 1.39 °C above 1850-1900. One year is not the long-term warming that temperature limits refer to.",
+  "basis": "observation",
+  "quantity": {
+    "value": 1.39,
+    "ranges": [
+      {
+        "low": 1.26,
+        "high": 1.52,
+        "meaning": "very likely range, from the stated ± 0.13"
+      }
+    ],
+    "unit": "°C",
+    "baseline": "1850-1900",
+    "period": "2025"
+  },
+  "status": "current",
+  "as_of": "2026-06",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "igcc-2025-indicators",
+      "locator": {
+        "section": "Section 7",
+        "page": "3904"
+      },
+      "evidence_basis": "full-text",
+      "quote": "in 2025 was 1.39 ± 0.13 °C warmer than the 1850–1900 baseline"
+    }
+  ],
+  "about": [
+    "gmst"
+  ]
+}

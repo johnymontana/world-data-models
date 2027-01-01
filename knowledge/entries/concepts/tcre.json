@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "tcre",
+  "name": "Transient climate response to cumulative CO2 emissions",
+  "aliases": [
+    "TCRE"
+  ],
+  "definition": "The change in global surface temperature per unit of CO2 emitted in total, usually given per 1000 GtC or 1000 GtCO2. It combines how much of the CO2 stays in the air with how strongly temperature responds.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

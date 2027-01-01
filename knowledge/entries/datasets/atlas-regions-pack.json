@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "type": "Dataset",
+  "id": "atlas-regions-pack",
+  "name": "IPCC AR6 reference regions (sample of the atlas store)",
+  "summary": "The 58 land and ocean reference regions of the IPCC AR6 Working Group I report, with names, type and outlines. The pack is a placeholder sample: countries, cities, river basins and grid cells are not in it yet.",
+  "manifest": "app/static/packs/atlas/manifest.json",
+  "version": "ed29da33d38ae767d19caafd4cde06042cbe00f4",
+  "licences": [
+    "CC BY 4.0"
+  ],
+  "described_in": [
+    "ipcc-wg1-atlas-repository",
+    "iturbide-2022-atlas-repository"
+  ]
+}

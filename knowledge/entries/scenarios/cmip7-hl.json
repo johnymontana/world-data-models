@@ -5,6 +5,7 @@
   "code": "HL",
   "name": "High-to-Low",
   "design": "About the same emissions as High at first, then strong mitigation in the second half of the century to reach net-zero CO2 by 2100.",
+  "framing": "For studying what follows when strong mitigation comes late, after a high-emission path: how large the overshoot gets and what it leaves behind.",
   "in_set": "cmip7-scenariomip",
   "described_in": [
     "cmip7-scenariomip-design"

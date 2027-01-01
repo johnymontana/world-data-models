@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-carbon-budget-1-5",
+  "statement": "From the start of 2020, 500 GtCO2 could still be emitted for an even chance of holding warming to 1.5 °C.",
+  "basis": "assessed",
+  "quantity": {
+    "value": 500,
+    "ranges": [
+      {
+        "low": 400,
+        "high": 650,
+        "meaning": "67% chance to 33% chance of staying below"
+      },
+      {
+        "low": 300,
+        "high": 900,
+        "meaning": "83% chance to 17% chance of staying below"
+      }
+    ],
+    "unit": "GtCO2",
+    "period": "from the start of 2020 until net-zero CO2",
+    "conditions": "50% chance of holding human-caused warming to 1.5 °C; the ranges are other chances, not an error bar"
+  },
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Summary for Policymakers",
+        "table": "Table SPM.2",
+        "page": "29"
+      },
+      "evidence_basis": "full-text"
+    }
+  ],
+  "about": [
+    "remaining-carbon-budget"
+  ]
+}

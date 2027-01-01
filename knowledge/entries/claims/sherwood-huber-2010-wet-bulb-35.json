@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "sherwood-huber-2010-wet-bulb-35",
+  "statement": "A wet-bulb temperature above 35 °C for long enough should overheat people, because the body can no longer shed heat. The limit is theoretical.",
+  "basis": "single-study",
+  "quantity": {
+    "value": 35,
+    "unit": "°C wet-bulb"
+  },
+  "status": "current",
+  "as_of": "2010-05",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "sherwood-huber-2010-heat-limit",
+      "locator": {
+        "section": "Abstract"
+      },
+      "evidence_basis": "abstract",
+      "quote": "Any exceedence of 35 °C for extended periods should induce hyperthermia in humans and other mammals"
+    }
+  ],
+  "about": [
+    "heat-stress",
+    "wet-bulb-temperature"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "planetary-albedo",
+  "name": "Planetary albedo",
+  "aliases": [
+    "albedo"
+  ],
+  "definition": "The share of incoming sunlight that the whole Earth reflects. It changes mainly with clouds, snow, ice, leaf area and land cover.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

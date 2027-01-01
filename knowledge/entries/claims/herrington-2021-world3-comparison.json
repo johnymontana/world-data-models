@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "herrington-2021-world3-comparison",
+  "statement": "Of four World3 scenarios, the two closest to observed data both show growth in welfare, food and industrial output halting within about a decade of 2020. Only one of them ends in collapse.",
+  "basis": "single-study",
+  "status": "current",
+  "as_of": "2020-11",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "herrington-2021-limits-to-growth",
+      "locator": {
+        "section": "Abstract"
+      },
+      "evidence_basis": "abstract",
+      "quote": "The two scenarios aligning most closely with observed data indicate a halt in welfare, food, and industrial production over the next decade or so"
+    }
+  ],
+  "about": [
+    "world3"
+  ]
+}

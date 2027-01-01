@@ -1,12 +1,122 @@
+{"a":"ar6-aerosol-cuts-warm","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, D.1.7, p. 30","evidence_basis":"full-text"}}
+{"a":"ar6-aerosol-erf-2019","b":"ipcc-ar6-wg1","p":{"locator":"Chapter 7, Executive Summary, p. 926","evidence_basis":"full-text"}}
+{"a":"ar6-airborne-fraction","b":"ipcc-ar6-wg1","p":{"locator":"Chapter 5, Executive Summary, p. 676","evidence_basis":"full-text"}}
+{"a":"ar6-amoc-decline","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, C.3.4, p. 27","evidence_basis":"full-text"}}
+{"a":"ar6-amoc-no-collapse-before-2100","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, C.3.4, p. 27","evidence_basis":"full-text"}}
+{"a":"ar6-budget-non-co2","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Table SPM.2, p. 29","evidence_basis":"full-text"}}
+{"a":"ar6-carbon-budget-1-5","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Table SPM.2, p. 29","evidence_basis":"full-text"}}
+{"a":"ar6-carbon-budget-1-7","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Table SPM.2, p. 29","evidence_basis":"full-text"}}
+{"a":"ar6-carbon-budget-2-0","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Table SPM.2, p. 29","evidence_basis":"full-text"}}
+{"a":"ar6-cloud-feedback","b":"ipcc-ar6-wg1","p":{"locator":"Chapter 7, Executive Summary, p. 926","evidence_basis":"full-text"}}
+{"a":"ar6-cmip6-sensitivity-spread","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Box SPM.1.3, p. 12","evidence_basis":"full-text"}}
+{"a":"ar6-co2-doubling-forcing","b":"ipcc-ar6-wg1","p":{"locator":"Chapter 7, Executive Summary, p. 925","evidence_basis":"full-text"}}
+{"a":"ar6-crossing-1-5","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, B.1.3, p. 15","evidence_basis":"full-text"}}
+{"a":"ar6-cumulative-emissions-1850-2019","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, D.1.2, p. 29","evidence_basis":"full-text"}}
 {"a":"ar6-ecs","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, A.4.4, p. 11","evidence_basis":"full-text"}}
+{"a":"ar6-energy-imbalance-2006-2018","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, A.4.2, p. 11","evidence_basis":"full-text"}}
+{"a":"ar6-erf-2019","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, A.4.1, p. 11","evidence_basis":"full-text"}}
+{"a":"ar6-extreme-rain-per-degree","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, B.2.4, p. 16","evidence_basis":"full-text"}}
+{"a":"ar6-high-scenario-likelihood","b":"ipcc-ar6-wg1","p":{"locator":"Chapter 1, 1.6.1.4, p. 238","evidence_basis":"full-text"}}
+{"a":"ar6-hot-extremes-50-year-1-5","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Figure SPM.6, p. 18","evidence_basis":"full-text"}}
+{"a":"ar6-hot-extremes-50-year-2-0","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Figure SPM.6, p. 18","evidence_basis":"full-text"}}
+{"a":"ar6-hot-extremes-50-year-4-0","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Figure SPM.6, p. 18","evidence_basis":"full-text"}}
+{"a":"ar6-human-warming-2010-2019","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, A.1.3, p. 5","evidence_basis":"full-text"}}
+{"a":"ar6-internal-variability-warming","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, A.1.3, p. 5","evidence_basis":"full-text"}}
+{"a":"ar6-net-feedback","b":"ipcc-ar6-wg1","p":{"locator":"Chapter 7, Executive Summary, p. 926","evidence_basis":"full-text"}}
+{"a":"ar6-net-zero-co2-needed","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, D.1.8, p. 30","evidence_basis":"full-text"}}
+{"a":"ar6-observed-warming-2011-2020","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, A.1.2, p. 5","evidence_basis":"full-text"}}
+{"a":"ar6-ocean-heat-share","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, A.4.2, p. 11","evidence_basis":"full-text"}}
+{"a":"ar6-overshoot-reversal","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, D.1.6, p. 30","evidence_basis":"full-text"}}
+{"a":"ar6-pattern-scaling-limits","b":"ipcc-ar6-wg1","p":{"locator":"Chapter 4, 4.2.4, p. 565","evidence_basis":"full-text"}}
+{"a":"ar6-permafrost-co2","b":"ipcc-ar6-wg1","p":{"locator":"Chapter 5, 5.4.3, p. 728","evidence_basis":"full-text"}}
+{"a":"ar6-scenarios-emerge-20-years","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, D.2, p. 30","evidence_basis":"full-text"}}
+{"a":"ar6-sea-level-2000-years-1-5","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, B.5.4, p. 21","evidence_basis":"full-text"}}
+{"a":"ar6-sea-level-2000-years-2-0","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, B.5.4, p. 21","evidence_basis":"full-text"}}
+{"a":"ar6-sea-level-high-end","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, B.5.3, p. 21","evidence_basis":"full-text"}}
+{"a":"ar6-sea-level-ssp119-2100","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, B.5.3, p. 21","evidence_basis":"full-text"}}
+{"a":"ar6-sea-level-ssp126-2100","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, B.5.3, p. 21","evidence_basis":"full-text"}}
+{"a":"ar6-sea-level-ssp245-2100","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, B.5.3, p. 21","evidence_basis":"full-text"}}
+{"a":"ar6-sea-level-ssp585-2100","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, B.5.3, p. 21","evidence_basis":"full-text"}}
+{"a":"ar6-sinks-less-effective","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, B.4.1, p. 20","evidence_basis":"full-text"}}
+{"a":"ar6-srm-regional-residuals","b":"ipcc-ar6-wg1","p":{"locator":"Chapter 4, Executive Summary, p. 557","evidence_basis":"full-text"}}
+{"a":"ar6-srm-termination","b":"ipcc-ar6-wg1","p":{"locator":"Chapter 4, Executive Summary, p. 557","evidence_basis":"full-text"}}
 {"a":"ar6-tcr","b":"ipcc-ar6-wg1","p":{"locator":"Chapter 7, Executive Summary, p. 927","evidence_basis":"full-text"}}
+{"a":"ar6-tcre","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, D.1.1, p. 28","evidence_basis":"full-text"}}
+{"a":"ar6-warming-ssp119-2021-2040","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Table SPM.1, p. 14","evidence_basis":"full-text"}}
+{"a":"ar6-warming-ssp119-2041-2060","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Table SPM.1, p. 14","evidence_basis":"full-text"}}
 {"a":"ar6-warming-ssp119-2081-2100","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Table SPM.1, p. 14","evidence_basis":"full-text"}}
+{"a":"ar6-warming-ssp126-2021-2040","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Table SPM.1, p. 14","evidence_basis":"full-text"}}
+{"a":"ar6-warming-ssp126-2041-2060","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Table SPM.1, p. 14","evidence_basis":"full-text"}}
 {"a":"ar6-warming-ssp126-2081-2100","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Table SPM.1, p. 14","evidence_basis":"full-text"}}
+{"a":"ar6-warming-ssp245-2021-2040","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Table SPM.1, p. 14","evidence_basis":"full-text"}}
+{"a":"ar6-warming-ssp245-2041-2060","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Table SPM.1, p. 14","evidence_basis":"full-text"}}
 {"a":"ar6-warming-ssp245-2081-2100","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Table SPM.1, p. 14","evidence_basis":"full-text"}}
+{"a":"ar6-warming-ssp370-2021-2040","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Table SPM.1, p. 14","evidence_basis":"full-text"}}
+{"a":"ar6-warming-ssp370-2041-2060","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Table SPM.1, p. 14","evidence_basis":"full-text"}}
 {"a":"ar6-warming-ssp370-2081-2100","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Table SPM.1, p. 14","evidence_basis":"full-text"}}
+{"a":"ar6-warming-ssp585-2021-2040","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Table SPM.1, p. 14","evidence_basis":"full-text"}}
+{"a":"ar6-warming-ssp585-2041-2060","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Table SPM.1, p. 14","evidence_basis":"full-text"}}
 {"a":"ar6-warming-ssp585-2081-2100","b":"ipcc-ar6-wg1","p":{"locator":"Summary for Policymakers, Table SPM.1, p. 14","evidence_basis":"full-text"}}
+{"a":"ar6-wg3-above-4-current-policies","b":"ipcc-ar6-wg3","p":{"locator":"Summary for Policymakers, C.1.3","evidence_basis":"full-text"}}
+{"a":"ar6-wg3-ssp585-reversal","b":"ipcc-ar6-wg3","p":{"locator":"Summary for Policymakers, C.1.3","evidence_basis":"full-text"}}
+{"a":"ar6-zec-model-range","b":"ipcc-ar6-wg1","p":{"locator":"Chapter 4, 4.7.1.1, Table 4.8, p. 631","evidence_basis":"full-text"}}
+{"a":"ar6-zero-emissions-commitment","b":"ipcc-ar6-wg1","p":{"locator":"Chapter 4, 4.7.1.1, p. 631","evidence_basis":"full-text"}}
+{"a":"armstrong-mckay-2022-amazon-threshold","b":"armstrong-mckay-2022-tipping","p":{"locator":"The Climate Tipping Elements, in the authors' revised manuscript of the article, Table 1","evidence_basis":"full-text"}}
+{"a":"armstrong-mckay-2022-amoc-threshold","b":"armstrong-mckay-2022-tipping","p":{"locator":"The Climate Tipping Elements, in the authors' revised manuscript of the article, Table 1","evidence_basis":"full-text"}}
+{"a":"armstrong-mckay-2022-coral-reefs-threshold","b":"armstrong-mckay-2022-tipping","p":{"locator":"The Climate Tipping Elements, in the authors' revised manuscript of the article, Table 1","evidence_basis":"full-text"}}
+{"a":"armstrong-mckay-2022-greenland-threshold","b":"armstrong-mckay-2022-tipping","p":{"locator":"The Climate Tipping Elements, in the authors' revised manuscript of the article, Table 1","evidence_basis":"full-text"}}
+{"a":"armstrong-mckay-2022-permafrost-abrupt-thaw-threshold","b":"armstrong-mckay-2022-tipping","p":{"locator":"The Climate Tipping Elements, in the authors' revised manuscript of the article, Table 1","evidence_basis":"full-text"}}
+{"a":"armstrong-mckay-2022-west-antarctic-threshold","b":"armstrong-mckay-2022-tipping","p":{"locator":"The Climate Tipping Elements, in the authors' revised manuscript of the article, Table 1","evidence_basis":"full-text"}}
+{"a":"baker-2025-amoc-resilient","b":"baker-2025-amoc","p":{"locator":"Abstract, p. 987","evidence_basis":"full-text"}}
 {"a":"bimpiri-2026-ecs-models","b":"bimpiri-2026-energy-imbalance","p":{"locator":"Section 6, Conclusions","evidence_basis":"full-text"}}
-{"a":"boardman-2026-tcr","b":"boardman-2026-emergent-constraints","p":{"locator":"Abstract","evidence_basis":"abstract"}}
+{"a":"boardman-2026-tcr","b":"boardman-2026-emergent-constraints","p":{"locator":"Results, Table 2, p. 834","evidence_basis":"full-text"}}
+{"a":"bonan-2025-amoc-weakening","b":"bonan-2025-amoc","p":{"locator":"Abstract","evidence_basis":"abstract"}}
+{"a":"cmip7-high-emissions-implausible","b":"cmip7-scenariomip-design","p":{"locator":"Section 2.2, p. 2631","evidence_basis":"full-text"}}
 {"a":"cmip7-warming-span-2100","b":"cmip7-scenariomip-design","p":{"locator":"Section 2.3","evidence_basis":"full-text"}}
-{"a":"sherwood-2020-ecs","b":"sherwood-2020-sensitivity","p":{"locator":"Abstract","evidence_basis":"abstract"}}
-{"a":"van-westen-2026-amoc-rate","b":"van-westen-2026-amoc-preprint","p":{"locator":"Abstract","evidence_basis":"abstract"}}
+{"a":"dice-2023-damages-at-3-degrees","b":"barrage-nordhaus-2024-dice","p":{"locator":"3.3, Damages","evidence_basis":"full-text"}}
+{"a":"dice-2023-social-cost-of-carbon","b":"barrage-nordhaus-2024-dice","p":{"locator":"Results, Table 2 and text","evidence_basis":"full-text"}}
+{"a":"fair-calibrate-posterior-size","b":"fair-gmd-2024","p":{"locator":"Sections 3.2 and 3.3, p. 8582","evidence_basis":"full-text"}}
+{"a":"foster-rahmstorf-2026-warming-accelerated","b":"foster-rahmstorf-2026-acceleration","p":{"locator":"Abstract, p. 1","evidence_basis":"full-text"}}
+{"a":"gcb-2026-carbon-budget-1-5","b":"global-carbon-budget-2026","p":{"locator":"Executive Summary, p. 8","evidence_basis":"full-text"}}
+{"a":"gcb-2026-carbon-budget-1-7","b":"global-carbon-budget-2026","p":{"locator":"Executive Summary, p. 8","evidence_basis":"full-text"}}
+{"a":"gcb-2026-carbon-budget-2-0","b":"global-carbon-budget-2026","p":{"locator":"Executive Summary, p. 8","evidence_basis":"full-text"}}
+{"a":"gcb-2026-co2-2025","b":"global-carbon-budget-2026","p":{"locator":"Abstract, p. 6","evidence_basis":"full-text"}}
+{"a":"gcb-2026-emissions-2025","b":"global-carbon-budget-2026","p":{"locator":"Executive Summary, p. 8","evidence_basis":"full-text"}}
+{"a":"gcb-2026-emissions-2026","b":"global-carbon-budget-2026","p":{"locator":"Executive Summary, p. 8","evidence_basis":"full-text"}}
+{"a":"gcb-2026-land-sink-climate-effect","b":"global-carbon-budget-2026","p":{"locator":"Executive Summary, p. 9","evidence_basis":"full-text"}}
+{"a":"gcb-2026-land-sink-rebound","b":"global-carbon-budget-2026","p":{"locator":"Section 3.7.3, p. 49","evidence_basis":"full-text"}}
+{"a":"gcb-2026-ocean-sink-climate-effect","b":"global-carbon-budget-2026","p":{"locator":"Executive Summary, p. 9","evidence_basis":"full-text"}}
+{"a":"goessling-2025-unexplained-2023","b":"goessling-2025-albedo","p":{"locator":"Abstract","evidence_basis":"abstract"}}
+{"a":"greb-2019-temperature-error","b":"greb-2019-experiments","p":{"locator":"Abstract, p. 2155","evidence_basis":"full-text"}}
+{"a":"hansen-2025-ecs","b":"hansen-2025-acceleration","p":{"locator":"Discussion of aerosol scenarios and climate sensitivity","evidence_basis":"full-text"}}
+{"a":"herrington-2021-world3-comparison","b":"herrington-2021-limits-to-growth","p":{"locator":"Abstract","evidence_basis":"abstract"}}
+{"a":"igcc-2025-1-5-around-2030","b":"igcc-2025-indicators","p":{"locator":"Section 8.2, p. 3907","evidence_basis":"full-text"}}
+{"a":"igcc-2025-aerosol-acceleration","b":"igcc-2025-indicators","p":{"locator":"Section 8.2, p. 3907","evidence_basis":"full-text"}}
+{"a":"igcc-2025-aerosol-erf-2025","b":"igcc-2025-indicators","p":{"locator":"Section 5, p. 3899","evidence_basis":"full-text"}}
+{"a":"igcc-2025-carbon-budget-1-5","b":"igcc-2025-indicators","p":{"locator":"Section 9, Table 8, p. 3910","evidence_basis":"full-text"}}
+{"a":"igcc-2025-carbon-budget-1-7","b":"igcc-2025-indicators","p":{"locator":"Section 9, Table 8, p. 3910","evidence_basis":"full-text"}}
+{"a":"igcc-2025-carbon-budget-2-0","b":"igcc-2025-indicators","p":{"locator":"Section 9, Table 8, p. 3910","evidence_basis":"full-text"}}
+{"a":"igcc-2025-energy-imbalance-2006-2018","b":"igcc-2025-indicators","p":{"locator":"Section 6, Table 4, p. 3903","evidence_basis":"full-text"}}
+{"a":"igcc-2025-energy-imbalance-2006-2025","b":"igcc-2025-indicators","p":{"locator":"Section 6, p. 3903","evidence_basis":"full-text"}}
+{"a":"igcc-2025-energy-imbalance-2013-2025","b":"igcc-2025-indicators","p":{"locator":"Section 6, Table 4, p. 3903","evidence_basis":"full-text"}}
+{"a":"igcc-2025-erf-2025","b":"igcc-2025-indicators","p":{"locator":"Section 5, Table 3, p. 3899","evidence_basis":"full-text"}}
+{"a":"igcc-2025-human-warming-2016-2025","b":"igcc-2025-indicators","p":{"locator":"Section 8.1, p. 3906","evidence_basis":"full-text"}}
+{"a":"igcc-2025-human-warming-2025","b":"igcc-2025-indicators","p":{"locator":"Section 8.1, p. 3906","evidence_basis":"full-text"}}
+{"a":"igcc-2025-observed-warming-2016-2025","b":"igcc-2025-indicators","p":{"locator":"Abstract, p. 3890","evidence_basis":"full-text"}}
+{"a":"igcc-2025-sea-level-1901-2025","b":"igcc-2025-indicators","p":{"locator":"Section 10, Table 11, p. 3913","evidence_basis":"full-text"}}
+{"a":"igcc-2025-temperature-2024","b":"igcc-2025-indicators","p":{"locator":"Section 7, p. 3904","evidence_basis":"full-text"}}
+{"a":"igcc-2025-temperature-2025","b":"igcc-2025-indicators","p":{"locator":"Section 7, p. 3904","evidence_basis":"full-text"}}
+{"a":"igcc-2025-warming-rate","b":"igcc-2025-indicators","p":{"locator":"Abstract, p. 3890","evidence_basis":"full-text"}}
+{"a":"lutjens-2025-linear-emulator","b":"lutjens-2024-emulators-preprint","p":{"locator":"Abstract","evidence_basis":"full-text"}}
+{"a":"lutjens-2025-linear-emulator","b":"lutjens-2025-emulators","p":{"locator":"Abstract","evidence_basis":"abstract"}}
+{"a":"lutjens-2025-precipitation","b":"lutjens-2024-emulators-preprint","p":{"locator":"Abstract","evidence_basis":"full-text"}}
+{"a":"myhre-2025-low-sensitivity-models","b":"myhre-2025-energy-imbalance","p":{"locator":"Main text","evidence_basis":"full-text"}}
+{"a":"portmann-2026-amoc-weakening","b":"portmann-2026-amoc","p":{"locator":"Abstract","evidence_basis":"abstract"}}
+{"a":"sherwood-2020-ecs","b":"sherwood-2020-sensitivity","p":{"locator":"Section 7.1, accepted manuscript","evidence_basis":"full-text"}}
+{"a":"sherwood-huber-2010-wet-bulb-35","b":"sherwood-huber-2010-heat-limit","p":{"locator":"Abstract","evidence_basis":"abstract"}}
+{"a":"ssp-co2-range-2100","b":"ssp-greenhouse-gas-concentrations","p":{"locator":"Abstract, p. 3571","evidence_basis":"full-text"}}
+{"a":"van-westen-2026-amoc-rate","b":"van-westen-2026-amoc","p":{"locator":"Main text, results of the CO2 ramps, p. 1196","evidence_basis":"full-text"}}
+{"a":"vecellio-2022-heat-limit","b":"vecellio-2022-wet-bulb","p":{"locator":"Abstract","evidence_basis":"abstract"}}
+{"a":"wg3-scenarios-assessed-with-emulators","b":"kikstra-2022-scenario-assessment","p":{"locator":"Abstract, p. 9075","evidence_basis":"full-text"}}
+{"a":"wunderling-2021-cascades","b":"wunderling-2021-tipping-network","p":{"locator":"Abstract, p. 601","evidence_basis":"full-text"}}
+{"a":"zelinka-2026-ecs","b":"zelinka-2026-cloud-feedback","p":{"locator":"Results, p. 4","evidence_basis":"full-text"}}

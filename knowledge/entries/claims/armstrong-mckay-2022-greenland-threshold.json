@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "armstrong-mckay-2022-greenland-threshold",
+  "statement": "A literature synthesis puts the warming threshold for the Greenland Ice Sheet at 1.5 °C.",
+  "basis": "synthesis",
+  "quantity": {
+    "value": 1.5,
+    "ranges": [
+      {
+        "low": 0.8,
+        "high": 3,
+        "meaning": "minimum to maximum estimate; the authors judge it from the literature"
+      }
+    ],
+    "unit": "°C",
+    "baseline": "pre-industrial",
+    "conditions": "global warming at which the element tips"
+  },
+  "status": "current",
+  "as_of": "2022-09",
+  "verification": "to-verify",
+  "supported_by": [
+    {
+      "source": "armstrong-mckay-2022-tipping",
+      "locator": {
+        "section": "The Climate Tipping Elements, in the authors' revised manuscript of the article",
+        "table": "Table 1"
+      },
+      "evidence_basis": "full-text"
+    }
+  ],
+  "about": [
+    "greenland-ice-sheet",
+    "tipping-element"
+  ]
+}

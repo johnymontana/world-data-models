@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "greb-2019-experiments",
+  "kind": "journal-article",
+  "title": "The Monash Simple Climate Model experiments (MSCM-DB v1.0): an interactive database of mean climate, climate change, and scenario simulations",
+  "authors": [
+    "Dietmar Dommenget",
+    "Kerry Nice",
+    "Tobias Bayr",
+    "Dieter Kasang",
+    "Christian Stassen",
+    "Michael Rezny"
+  ],
+  "year": 2019,
+  "container": "Geoscientific Model Development",
+  "doi": "10.5194/gmd-12-2155-2019",
+  "url": "https://gmd.copernicus.org/articles/12/2155/2019/",
+  "peer_reviewed": "yes",
+  "peer_review_basis": "The journal describes a full peer review of every paper on its review process page.",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "open_access": "open",
+  "as_of": "2027-01-01"
+}

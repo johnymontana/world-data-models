@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "type": "OpenQuestion",
+  "id": "how-fast-can-ice-sheets-raise-the-sea",
+  "question": "How fast can ice sheets raise the sea?",
+  "summary": "The assessed likely ranges reach about 1 m by 2100 in the highest scenario, and a rise near 2 m cannot be ruled out because ice-sheet processes are deeply uncertain. Studies of tipping put the thresholds of two ice sheets near 1.5 °C, with wide ranges.",
+  "about": [
+    "deep-uncertainty",
+    "greenland-ice-sheet",
+    "irreversibility",
+    "sea-level",
+    "west-antarctic-ice-sheet"
+  ],
+  "described_in": [
+    "armstrong-mckay-2022-tipping",
+    "ipcc-ar6-wg1"
+  ]
+}

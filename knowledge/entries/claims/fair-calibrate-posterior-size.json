@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "fair-calibrate-posterior-size",
+  "statement": "The FaIR ensemble this app uses keeps 841 parameter sets out of 1.6 million, chosen to match observations and assessed climate metrics.",
+  "basis": "model-result",
+  "quantity": {
+    "value": 841,
+    "unit": "parameter sets"
+  },
+  "status": "current",
+  "as_of": "2024-12",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "fair-gmd-2024",
+      "locator": {
+        "section": "Sections 3.2 and 3.3",
+        "page": "8582"
+      },
+      "evidence_basis": "full-text",
+      "quote": "we select 841 ensemble members"
+    }
+  ],
+  "about": [
+    "fair"
+  ]
+}

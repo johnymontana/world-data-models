@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "type": "OpenQuestion",
+  "id": "will-carbon-sinks-hold",
+  "question": "Will the land and the ocean keep taking up as much of our CO2?",
+  "summary": "About 44% of emissions has stayed in the air for decades. Under higher emissions the sinks are expected to take a smaller share. Climate change already weakens them, and the land sink swings widely from year to year, as in 2024 and 2025.",
+  "about": [
+    "airborne-fraction",
+    "carbon-sinks",
+    "concentrations",
+    "permafrost"
+  ],
+  "described_in": [
+    "global-carbon-budget-2026",
+    "ipcc-ar6-wg1"
+  ]
+}

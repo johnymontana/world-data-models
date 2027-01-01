@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "bonan-2025-amoc",
+  "kind": "journal-article",
+  "title": "Observational constraints imply limited future Atlantic meridional overturning circulation weakening",
+  "authors": [
+    "David B. Bonan",
+    "Andrew F. Thompson",
+    "Tapio Schneider",
+    "Laure Zanna",
+    "Kyle C. Armour",
+    "Shantong Sun"
+  ],
+  "year": 2025,
+  "container": "Nature Geoscience",
+  "doi": "10.1038/s41561-025-01709-0",
+  "peer_reviewed": "yes",
+  "peer_review_basis": "The article page names two reviewers and thanks the others for the peer review of this work.",
+  "licence": "publisher terms",
+  "open_access": "closed",
+  "as_of": "2027-01-01"
+}

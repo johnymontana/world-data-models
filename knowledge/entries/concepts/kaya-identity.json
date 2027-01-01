@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "kaya-identity",
+  "name": "Kaya identity",
+  "aliases": [
+    "Kaya decomposition"
+  ],
+  "definition": "CO2 emissions written as a product of four factors: population, output per person, energy per unit of output, and CO2 per unit of energy.",
+  "described_in": [
+    "ipcc-ar6-wg3"
+  ]
+}
