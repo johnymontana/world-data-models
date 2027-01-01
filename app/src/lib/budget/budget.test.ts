@@ -20,12 +20,15 @@ const made: GlobalYear[] = [2020, 2021, 2022, 2023, 2024, 2025, 2026].map((year)
 test('the pack holds AR6 Table SPM.2, written out here from the report', () => {
 	expect(budgets.likelihoods).toEqual([17, 33, 50, 67, 83]);
 	expect(budgets.ar6.from).toBe(2020);
+	// tolerance budget/ar6-table: 0
 	expect(budgets.ar6.budgets).toEqual({ '1.5': [900, 650, 500, 400, 300], '1.7': [1450, 1050, 850, 700, 550], '2.0': [2300, 1700, 1350, 1150, 900] });
+	// tolerance budget/ar6-table: 0
 	expect(budgets.tcre).toEqual({ best: 0.45, low: 0.27, high: 0.63 });
 });
 
 test('what is left is the assessed budget minus the emissions of the years since', () => {
 	expect(emittedBetween(made, 2020, 2022)).toBe(30);
+	// tolerance budget/ar6-table: 0
 	expect(remainingBudget(budgets.ar6, '1.5', 50, made, 2020)).toBe(500);
 	expect(remainingBudget(budgets.ar6, '1.5', 50, made, 2027)).toBe(500 - 65);
 	expect(remainingBudget(budgets.update, '1.5', 83, made, 2027)).toBe(30 - 5);
@@ -36,11 +39,13 @@ test('what is left is the assessed budget minus the emissions of the years since
 test('the AR6 budget carried to 2027 is within 7 GtCO2 of the Global Carbon Budget’s own, rounded, figure', () => {
 	// Theirs takes off the CO2 absorbed by cement, about 0.7 GtCO2 in each of six years, and is rounded to 5 GtC.
 	for (const limit of ['1.5', '1.7', '2.0'] as const) {
+		// tolerance budget/carried-forward: 7
 		expect(Math.abs(remainingBudget(budgets.ar6, limit, 50, history, 2027) - budgets.gcb.ar6[limit])).toBeLessThan(7);
 	}
 });
 
 test('the historical total is inside the AR6 likely range for 1850–2019', () => {
+	// tolerance budget/historical-emissions: 240
 	expect(Math.abs(emittedBetween(history, 1850, 2019) - 2390)).toBeLessThan(240);
 });
 
@@ -82,12 +87,16 @@ test('cumulative totals, and the year they pass the budget', () => {
 });
 
 test('TCRE turns CO2 into warming', () => {
+	// tolerance budget/tcre: 0
 	expect(warmingFrom(2000, { best: 0.45, low: 0.27, high: 0.63 })).toEqual({ best: 0.9, low: 0.54, high: 1.26 });
 	// 10/2 for the rest of 2025, 5 for 2026, 90 to come: 100 Gt.
 	const peak = tcrePeak({ year: 2025, mean: 1.4 }, made, [60, 30], budgets.tcre);
 	expect(peak.co2).toBe(100);
+	// tolerance budget/tcre: 5e-13
 	expect(peak.best).toBeCloseTo(1.445, 12);
+	// tolerance budget/tcre: 5e-13
 	expect(peak.low).toBeCloseTo(1.427, 12);
+	// tolerance budget/tcre: 5e-13
 	expect(peak.high).toBeCloseTo(1.463, 12);
 });
 

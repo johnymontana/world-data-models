@@ -1,0 +1,421 @@
+{
+  "format": 1,
+  "family": "fair",
+  "golden": {
+    "validation/fair/golden/fair-2.2/deterministic.bin": "13c8e6aa5e37fffc5fb4a3b630bda5e9515a326733ec0a8c665bbef9431403bc",
+    "validation/fair/golden/fair-2.2/ebm.bin": "c18cb031f23578e5bd588cb0599b4f16fd3833f7ef3354227325be4db27abd84",
+    "validation/fair/golden/fair-2.2/index.json": "334900bcb495d55e1ce4644961c00481a4cc787168a421fbba3f9f5c9a578b94",
+    "validation/fair/golden/fair-2.2/libm.bin": "560eafc34a280d9154da569e0d5c268017ac488f7cc8773c25c2c05a8cffc7ac",
+    "validation/fair/golden/fair-2.2/stochastic.bin": "f7a956250400f3e687582dc92753dfcf6296abb0531d199df05d34a5bf620b97",
+    "validation/fair/golden/fair-2.3/deterministic.bin": "56ca9b65c3f267eda6893dc65f16f1fdc3765bd8db5c050304351eff51f3c77a",
+    "validation/fair/golden/fair-2.3/ebm.bin": "fa19f7a4536592b6bbea04e33d0f9f0750f43e3b67dd3a4e8131ef35ceab3952",
+    "validation/fair/golden/fair-2.3/index.json": "4674721fb1bec324defed2d1389dbc69f85beb0ee83ecc9fa5a9a5e39354a4a6",
+    "validation/fair/golden/fair-2.3/libm.bin": "560eafc34a280d9154da569e0d5c268017ac488f7cc8773c25c2c05a8cffc7ac",
+    "validation/fair/golden/fair-2.3/snapshots.bin": "52d2342ad8523325622f466c43693d36b248867ec1f49f540a11d95e177855c0",
+    "validation/fair/golden/fair-2.3/stochastic.bin": "819d2978835ed353357b5a05bc3ba27a315aa193e924cfff4a3d5a9981968f1e"
+  },
+  "rebuild": {
+    "commands": [
+      "uv venv --python 3.13 .venv-2.2.5",
+      "uv pip install --python .venv-2.2.5/bin/python -r validation/fair/requirements-fair-2.2.5.txt",
+      "uv venv --python 3.13 .venv-2.3.0",
+      "uv pip install --python .venv-2.3.0/bin/python -r validation/fair/requirements-fair-2.3.0.txt",
+      ".venv-2.2.5/bin/python validation/fair/make_golden.py",
+      ".venv-2.3.0/bin/python validation/fair/make_golden.py"
+    ],
+    "script": "validation/fair/make_golden.py"
+  },
+  "wasm_check": {
+    "commands": [
+      "cargo build -p wdm-fair --release --locked --target wasm32-unknown-unknown",
+      "node crates/wdm-fair/js/bench.mjs --check"
+    ],
+    "script": "crates/wdm-fair/js/bench.mjs"
+  },
+  "models": [
+    {
+      "id": "fair",
+      "name": "FaIR, versions 2.2 and 2.3",
+      "code": [
+        "crates/wdm-fair",
+        "app/src/lib/models/fair"
+      ],
+      "knowledge": {
+        "model": "fair"
+      },
+      "outputs": [
+        {
+          "what": "Concentrations, forcing, warming and ocean heat, with the spread of the calibrated ensemble",
+          "kind": "emulated"
+        }
+      ],
+      "comparisons": [
+        {
+          "id": "fair-2.3",
+          "compares": "6 members x 3 scenarios x 551 years: temperature of three layers, total forcing, CO2, CH4 and N2O concentration, ocean heat content, energy imbalance and airborne fraction of CO2. The script compares the WebAssembly module, and the app's test the member series of its service",
+          "reference": {
+            "kind": "software",
+            "name": "fair",
+            "version": "2.3.0",
+            "url": "https://pypi.org/project/fair/",
+            "licence": "Apache-2.0"
+          },
+          "tolerances": [
+            {
+              "value": 1e-10,
+              "measure": "relative error |a - b| / max(|a|, |b|) of every value",
+              "why": "Exit criterion of docs/PLAN.md section 8, phase 0. On Linux with glibc the port gives the same bits. Where exp() is not glibc's, series that cross zero are held to it relative to their largest value."
+            }
+          ],
+          "golden": [
+            "validation/fair/golden/fair-2.3/deterministic.bin",
+            "validation/fair/golden/fair-2.3/index.json",
+            "validation/fair/golden/fair-2.3/libm.bin"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-fair/tests/golden.rs",
+              "name": "deterministic_runs_match_fair_2_3",
+              "constants": [
+                "TOLERANCE"
+              ]
+            },
+            {
+              "file": "crates/wdm-fair/js/bench.mjs",
+              "command": "node crates/wdm-fair/js/bench.mjs --check",
+              "constants": [
+                "TOLERANCE"
+              ]
+            },
+            {
+              "file": "app/src/lib/models/fair/engine.test.ts",
+              "name": "member series equal the Python FaIR golden files within 1e-10"
+            }
+          ]
+        },
+        {
+          "id": "fair-2.2",
+          "compares": "3 members x 3 scenarios x 551 years: temperature of three layers, total forcing, CO2, CH4 and N2O concentration, ocean heat content, energy imbalance and airborne fraction of CO2",
+          "reference": {
+            "kind": "software",
+            "name": "fair",
+            "version": "2.2.5",
+            "url": "https://pypi.org/project/fair/",
+            "licence": "Apache-2.0"
+          },
+          "tolerances": [
+            {
+              "value": 1e-10,
+              "measure": "relative error |a - b| / max(|a|, |b|) of every value",
+              "why": "Exit criterion of docs/PLAN.md section 8, phase 0. On Linux with glibc the port gives the same bits. Where exp() is not glibc's, series that cross zero are held to it relative to their largest value."
+            },
+            {
+              "value": 5e-05,
+              "measure": "relative error of every value, only where exp() is not the one the reference was made with, as in WebAssembly",
+              "why": "FaIR 2.2 computes 1 - exp(-x) with x near 1e-9, which amplifies the last bit. This is about ten times the difference FaIR 2.2.5 shows against itself."
+            }
+          ],
+          "golden": [
+            "validation/fair/golden/fair-2.2/deterministic.bin",
+            "validation/fair/golden/fair-2.2/index.json",
+            "validation/fair/golden/fair-2.2/libm.bin"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-fair/tests/golden.rs",
+              "name": "deterministic_runs_match_fair_2_2",
+              "constants": [
+                "TOLERANCE",
+                "V2_2_FOREIGN_EXP_TOLERANCE"
+              ]
+            },
+            {
+              "file": "crates/wdm-fair/js/bench.mjs",
+              "command": "node crates/wdm-fair/js/bench.mjs --check",
+              "constants": [
+                "TOLERANCE",
+                "V2_2_FOREIGN_EXP_TOLERANCE"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "every-species",
+          "compares": "Forcing and concentration of all 61 species for 6 members x 3 scenarios x 12 years. The script holds one species, CH2Cl2, to the same limit relative to its range",
+          "reference": {
+            "kind": "software",
+            "name": "fair",
+            "version": "2.3.0",
+            "url": "https://pypi.org/project/fair/",
+            "licence": "Apache-2.0"
+          },
+          "tolerances": [
+            {
+              "value": 1e-10,
+              "measure": "relative error |a - b| / max(|a|, |b|) of every value",
+              "why": "Exit criterion of docs/PLAN.md section 8, phase 0. On Linux with glibc the port gives the same bits. Where exp() is not glibc's, series that cross zero are held to it relative to their largest value."
+            }
+          ],
+          "golden": [
+            "validation/fair/golden/fair-2.3/snapshots.bin",
+            "validation/fair/golden/fair-2.3/index.json"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-fair/tests/golden.rs",
+              "name": "every_species_matches_fair_2_3",
+              "constants": [
+                "TOLERANCE"
+              ]
+            },
+            {
+              "file": "crates/wdm-fair/js/bench.mjs",
+              "command": "node crates/wdm-fair/js/bench.mjs --check",
+              "constants": [
+                "TOLERANCE"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "energy-balance-2.3",
+          "compares": "Propagator matrix, forcing vector, noise covariance, ECS and TCR of 211 members",
+          "reference": {
+            "kind": "software",
+            "name": "fair",
+            "version": "2.3.0",
+            "url": "https://pypi.org/project/fair/",
+            "licence": "Apache-2.0"
+          },
+          "tolerances": [
+            {
+              "value": 1e-10,
+              "measure": "relative error |a - b| / max(|a|, |b|) of every value",
+              "why": "Exit criterion of docs/PLAN.md section 8, phase 0. On Linux with glibc the port gives the same bits. Where exp() is not glibc's, series that cross zero are held to it relative to their largest value."
+            }
+          ],
+          "golden": [
+            "validation/fair/golden/fair-2.3/ebm.bin",
+            "validation/fair/golden/fair-2.3/index.json"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-fair/tests/golden.rs",
+              "name": "energy_balance_model_matches_fair_2_3",
+              "constants": [
+                "TOLERANCE"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "energy-balance-2.2",
+          "compares": "Propagator matrix, forcing vector, ECS and TCR of 211 members",
+          "reference": {
+            "kind": "software",
+            "name": "fair",
+            "version": "2.2.5",
+            "url": "https://pypi.org/project/fair/",
+            "licence": "Apache-2.0"
+          },
+          "tolerances": [
+            {
+              "value": 1e-10,
+              "measure": "relative error |a - b| / max(|a|, |b|) of every value",
+              "why": "Exit criterion of docs/PLAN.md section 8, phase 0. On Linux with glibc the port gives the same bits. Where exp() is not glibc's, series that cross zero are held to it relative to their largest value."
+            }
+          ],
+          "golden": [
+            "validation/fair/golden/fair-2.2/ebm.bin",
+            "validation/fair/golden/fair-2.2/index.json"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-fair/tests/golden.rs",
+              "name": "energy_balance_model_matches_fair_2_2",
+              "constants": [
+                "TOLERANCE"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stochastic-2.3",
+          "compares": "2 members of ssp245 fed the noise that NumPy drew: the deterministic outputs and the stochastic forcing. Native only, since the WebAssembly interface takes no noise",
+          "reference": {
+            "kind": "software",
+            "name": "fair",
+            "version": "2.3.0",
+            "url": "https://pypi.org/project/fair/",
+            "licence": "Apache-2.0"
+          },
+          "tolerances": [
+            {
+              "value": 1e-10,
+              "measure": "relative error |a - b| / max(|a|, |b|) of every value",
+              "why": "Exit criterion of docs/PLAN.md section 8, phase 0. On Linux with glibc the port gives the same bits. Where exp() is not glibc's, series that cross zero are held to it relative to their largest value."
+            }
+          ],
+          "golden": [
+            "validation/fair/golden/fair-2.3/stochastic.bin",
+            "validation/fair/golden/fair-2.3/index.json",
+            "validation/fair/golden/fair-2.3/libm.bin"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-fair/tests/golden.rs",
+              "name": "stochastic_run_with_reference_noise_matches_fair_2_3",
+              "constants": [
+                "TOLERANCE"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stochastic-2.2",
+          "compares": "The same with FaIR 2.2",
+          "reference": {
+            "kind": "software",
+            "name": "fair",
+            "version": "2.2.5",
+            "url": "https://pypi.org/project/fair/",
+            "licence": "Apache-2.0"
+          },
+          "tolerances": [
+            {
+              "value": 1e-10,
+              "measure": "relative error |a - b| / max(|a|, |b|) of every value",
+              "why": "Exit criterion of docs/PLAN.md section 8, phase 0. On Linux with glibc the port gives the same bits. Where exp() is not glibc's, series that cross zero are held to it relative to their largest value."
+            },
+            {
+              "value": 5e-05,
+              "measure": "relative error of every value, only where exp() is not the one the reference was made with, as in WebAssembly",
+              "why": "FaIR 2.2 computes 1 - exp(-x) with x near 1e-9, which amplifies the last bit. This is about ten times the difference FaIR 2.2.5 shows against itself."
+            }
+          ],
+          "golden": [
+            "validation/fair/golden/fair-2.2/stochastic.bin",
+            "validation/fair/golden/fair-2.2/index.json",
+            "validation/fair/golden/fair-2.2/libm.bin"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-fair/tests/golden.rs",
+              "name": "stochastic_run_with_reference_noise_matches_fair_2_2",
+              "constants": [
+                "TOLERANCE",
+                "V2_2_FOREIGN_EXP_TOLERANCE"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "out-of-domain",
+          "compares": "Temperature in 2100 of member 420 with emissions edited far below zero, against numbers written in the test",
+          "reference": {
+            "kind": "software",
+            "name": "fair",
+            "version": "2.3.0",
+            "url": "https://pypi.org/project/fair/",
+            "licence": "Apache-2.0"
+          },
+          "tolerances": [
+            {
+              "value": 1e-10,
+              "measure": "relative error",
+              "why": "The same as for runs inside the domain."
+            }
+          ],
+          "values": [
+            -2.8241289612589906,
+            1.8891225545219554,
+            3.0196177773193686,
+            -78.71954247985461,
+            -47.85911097515085,
+            3.0125009885703027,
+            31289.810514671757
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-fair/tests/nonphysical.rs",
+              "name": "runs_out_of_domain_match_python_and_are_flagged"
+            }
+          ]
+        },
+        {
+          "id": "ar6-warming",
+          "compares": "Median warming of all 841 members in 2081-2100 for five scenarios, and in 1995-2014 for one",
+          "reference": {
+            "kind": "publication",
+            "title": "IPCC AR6 WGI, Summary for Policymakers",
+            "doi": "10.1017/9781009157896.001",
+            "table": "Table SPM.1 for 2081-2100. For 1995-2014 the test quotes the AR6 value without naming a table"
+          },
+          "tolerances": [
+            {
+              "value": 0.6,
+              "measure": "absolute difference of the median from the best estimate for 2081-2100, K",
+              "why": "Loose on purpose: the calibration is constrained to observations up to 2022 and is not the one behind AR6. The test also requires the median inside the very likely range."
+            },
+            {
+              "value": 0.1,
+              "measure": "absolute difference of the median from the assessed 0.85 K for 1995-2014",
+              "why": "The test gives the number and no derivation."
+            }
+          ],
+          "values": [
+            1.4,
+            1.0,
+            1.8,
+            1.3,
+            2.4,
+            2.7,
+            2.1,
+            3.5,
+            3.6,
+            2.8,
+            4.6,
+            4.4,
+            3.3,
+            5.7,
+            0.85
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-fair/tests/ensemble.rs",
+              "name": "end_of_century_warming_is_consistent_with_ar6"
+            }
+          ]
+        },
+        {
+          "id": "full-ensemble",
+          "compares": "All 841 members x 8 scenarios x 551 years, and the percentiles of warming",
+          "reference": {
+            "kind": "software",
+            "name": "fair",
+            "version": "2.3.0",
+            "url": "https://pypi.org/project/fair/",
+            "licence": "Apache-2.0"
+          },
+          "tolerances": [
+            {
+              "value": 1e-10,
+              "measure": "relative error of every value, with no allowance for another math library",
+              "why": "As above. Run it on Linux with glibc, where the reference was made."
+            }
+          ],
+          "golden": [
+            "validation/fair/golden/fair-2.3/index.json"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-fair/tests/ensemble.rs",
+              "name": "full_ensemble_matches_reference"
+            }
+          ],
+          "by_hand": "The reference output is 300 MB per FaIR version and not committed. validation/fair/README.md says how to make it, for 2.2.5 too."
+        }
+      ]
+    }
+  ]
+}

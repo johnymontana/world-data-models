@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "family": "pattern-scaling",
+  "models": [
+    {
+      "id": "pattern-scaling",
+      "name": "Pattern scaling on the warming map",
+      "code": [
+        "app/src/lib/globe/warming.ts"
+      ],
+      "knowledge": {
+        "model": "linear-pattern-scaling"
+      },
+      "outputs": [
+        {
+          "what": "Local warming for a given global warming, and its spread over ten climate models",
+          "kind": "emulated"
+        }
+      ],
+      "comparisons": [],
+      "gaps": [
+        {
+          "missing": "Warming from the patterns against what the same ten climate models simulate at 2 degrees of global warming",
+          "issue": 28
+        }
+      ]
+    }
+  ]
+}

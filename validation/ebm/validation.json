@@ -1,0 +1,339 @@
+{
+  "format": 1,
+  "family": "ebm",
+  "golden": {
+    "validation/ebm/golden/climlab.txt": "d77dd9648a1e0e7e7fad19790760fde8a3a38436e80d199913c03d92f76bd253",
+    "validation/ebm/golden/two_layer.txt": "88573a3a0663111b6516a55a6d4c3dfd8e04e6fc4e8bc30c15b90d2ccece05d8"
+  },
+  "rebuild": {
+    "commands": [
+      "python3.13 -m venv .venv-ebm",
+      ".venv-ebm/bin/pip install -r validation/ebm/requirements.txt",
+      ".venv-ebm/bin/python validation/ebm/make_golden.py"
+    ],
+    "script": "validation/ebm/make_golden.py"
+  },
+  "wasm_check": {
+    "commands": [
+      "cd app",
+      "npm test -- src/lib/models/ebm/service.test.ts"
+    ],
+    "script": "app/src/lib/models/ebm/service.test.ts"
+  },
+  "models": [
+    {
+      "id": "latitude-ebm",
+      "name": "Latitude energy balance model with ice-albedo feedback",
+      "code": [
+        "crates/wdm-ebm",
+        "app/src/lib/models/ebm"
+      ],
+      "knowledge": {
+        "model": "budyko-ebm",
+        "note": "The entry describes Budyko's model, where a latitude exchanges heat with the global mean. The crate moves heat by diffusion between latitudes, as North and climlab do. The knowledge graph has no entry for that form."
+      },
+      "outputs": [
+        {
+          "what": "Temperature, ice edge and heat transport by latitude, and the tipping points",
+          "kind": "illustrative"
+        }
+      ],
+      "comparisons": [
+        {
+          "id": "equilibria",
+          "compares": "11 equilibria with 90 and 180 bands: temperature, heat transport, albedo, absorbed and emitted radiation, global mean and ice edge",
+          "reference": {
+            "kind": "software",
+            "name": "climlab",
+            "version": "0.9.2",
+            "url": "https://github.com/climlab/climlab",
+            "licence": "MIT"
+          },
+          "tolerances": [
+            {
+              "value": 1e-08,
+              "measure": "absolute difference: K for temperature and the global mean, PW for transport",
+              "why": "The same bands, sunlight and ice edge give the same algebraic equations. Only climlab's stopping rule, 1e-10 K a year, separates the two."
+            },
+            {
+              "value": 1e-07,
+              "measure": "absolute difference in emitted radiation, W m-2",
+              "why": "Emission is B times the temperature, so it carries the temperature's difference."
+            },
+            {
+              "value": 1e-09,
+              "measure": "absolute difference in absorbed radiation, W m-2",
+              "why": "It depends on the albedo alone, which is equal up to rounding."
+            },
+            {
+              "value": 1e-12,
+              "measure": "absolute difference in albedo, and in the ice edge in degrees",
+              "why": "Each band has ice or none in both codes, so only rounding is left."
+            }
+          ],
+          "golden": [
+            "validation/ebm/golden/climlab.txt"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-ebm/tests/golden.rs",
+              "name": "equilibria_match_climlab"
+            }
+          ]
+        },
+        {
+          "id": "run-in-time",
+          "compares": "Temperature after two years and the global mean each half year, in steps of 1/1800 year",
+          "reference": {
+            "kind": "software",
+            "name": "climlab",
+            "version": "0.9.2",
+            "url": "https://github.com/climlab/climlab",
+            "licence": "MIT"
+          },
+          "tolerances": [
+            {
+              "value": 0.004,
+              "measure": "absolute difference, K",
+              "why": "The first-order error of both schemes: climlab steps emission explicitly, this model implicitly."
+            }
+          ],
+          "golden": [
+            "validation/ebm/golden/climlab.txt"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-ebm/tests/golden.rs",
+              "name": "transient_matches_climlab"
+            }
+          ]
+        },
+        {
+          "id": "insolation",
+          "compares": "Annual mean sunlight by latitude for today's orbit and for a tilted one of eccentricity 0.05",
+          "reference": {
+            "kind": "software",
+            "name": "climlab",
+            "version": "0.9.2",
+            "url": "https://github.com/climlab/climlab",
+            "licence": "MIT"
+          },
+          "tolerances": [
+            {
+              "value": 1e-06,
+              "measure": "relative error, today's orbit",
+              "why": "climlab's series for the Sun's position stops at the third power of the eccentricity; the fourth is 9e-8."
+            },
+            {
+              "value": 2e-05,
+              "measure": "relative error, eccentricity 0.05",
+              "why": "The same series; the fourth power is 6e-6."
+            }
+          ],
+          "golden": [
+            "validation/ebm/golden/climlab.txt"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-ebm/tests/golden.rs",
+              "name": "insolation_matches_climlab"
+            }
+          ]
+        },
+        {
+          "id": "default-numerics",
+          "compares": "Global mean of the model as the app uses it, for climates without an ice edge: five natively, three in the WebAssembly module",
+          "reference": {
+            "kind": "software",
+            "name": "climlab",
+            "version": "0.9.2",
+            "url": "https://github.com/climlab/climlab",
+            "licence": "MIT"
+          },
+          "tolerances": [
+            {
+              "value": 0.006,
+              "measure": "absolute difference, K",
+              "why": "This model takes the mean sunlight of a band and climlab the sunlight at its centre, which is higher by 5e-5."
+            }
+          ],
+          "golden": [
+            "validation/ebm/golden/climlab.txt"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-ebm/tests/golden.rs",
+              "name": "default_numerics_agree_with_climlab_away_from_an_ice_edge"
+            },
+            {
+              "file": "app/src/lib/models/ebm/service.test.ts",
+              "name": "the WebAssembly latitude model agrees with climlab away from an ice edge, as the native one does"
+            }
+          ]
+        },
+        {
+          "id": "tipping-points",
+          "compares": "The solar constant at all four tipping points",
+          "reference": {
+            "kind": "solution",
+            "title": "North (1975), Theory of energy-balance climate models: the solution in Legendre polynomials, evaluated in the test with 80 modes",
+            "doi": "10.1175/1520-0469(1975)032<1301:ASTASC>2.0.CO;2"
+          },
+          "tolerances": [
+            {
+              "value": 0.05,
+              "measure": "absolute difference, W m-2, bands of 1 degree",
+              "why": "The ice edge lies within a band, so the error is second order in the width of a band."
+            },
+            {
+              "value": 0.0125,
+              "measure": "absolute difference, W m-2, bands of 0.5 degrees",
+              "why": "A quarter of the value above, for half the width."
+            }
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-ebm/tests/physics.rs",
+              "name": "tipping_points_match_norths_solution"
+            }
+          ]
+        },
+        {
+          "id": "published-loop",
+          "compares": "The snowball loop: frozen at 1830 W m-2, melted at 1845 W m-2, the global mean after melting, and the temperature of the snowball's equator",
+          "reference": {
+            "kind": "publication",
+            "title": "climlab documentation: Snowball Earth in the EBM",
+            "url": "https://climlab.readthedocs.io/en/main/courseware/Snowball_Earth_in_the_EBM.html",
+            "accessed": "2027-01-01",
+            "table": "the text and the figures of the page; it has no numbered table"
+          },
+          "tolerances": [
+            {
+              "value": 0.06,
+              "measure": "absolute difference in the global mean after melting, K",
+              "why": "The test and validation/ebm/README.md give the number and no derivation."
+            },
+            {
+              "value": 2,
+              "measure": "absolute difference at the equator of the snowball, K",
+              "why": "The page says about -33 degrees, and climlab 0.9.2 itself gives -34.5."
+            }
+          ],
+          "values": [
+            1830,
+            1845,
+            58.17,
+            -33
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-ebm/tests/physics.rs",
+              "name": "hysteresis_loop_matches_published_numbers"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-layer",
+      "name": "Two-layer energy balance model",
+      "code": [
+        "crates/wdm-ebm",
+        "app/src/lib/models/ebm"
+      ],
+      "knowledge": {
+        "model": "two-layer-ebm"
+      },
+      "outputs": [
+        {
+          "what": "Surface and deep-ocean warming, energy imbalance, ECS and TCR for a given forcing",
+          "kind": "illustrative"
+        }
+      ],
+      "comparisons": [
+        {
+          "id": "step-solution",
+          "compares": "Warming of both layers after a step in forcing, and the two time scales and their shares",
+          "reference": {
+            "kind": "solution",
+            "title": "Geoffroy et al. (2013a): the closed-form solution for a step, in its standard form, written out in the test apart from the crate's own algebra",
+            "doi": "10.1175/JCLI-D-12-00195.1"
+          },
+          "tolerances": [
+            {
+              "value": 1e-12,
+              "measure": "absolute difference, K, for the layers; relative for the time scales and shares",
+              "why": "Rounding: the crate integrates a constant forcing exactly."
+            }
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-ebm/tests/two_layer.rs",
+              "name": "step_forcing_matches_the_closed_form"
+            }
+          ]
+        },
+        {
+          "id": "integrator",
+          "compares": "Both layers and the imbalance under a step, a ramp and a forcing with jumps, each with and without efficacy, natively and in the WebAssembly module",
+          "reference": {
+            "kind": "software",
+            "name": "SciPy, solve_ivp with DOP853",
+            "version": "1.18.1",
+            "url": "https://scipy.org",
+            "licence": "BSD-3-Clause"
+          },
+          "tolerances": [
+            {
+              "value": 1e-10,
+              "measure": "absolute difference, K and W m-2",
+              "why": "The integrator's own relative tolerance is 1e-13 per step."
+            }
+          ],
+          "golden": [
+            "validation/ebm/golden/two_layer.txt"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-ebm/tests/two_layer.rs",
+              "name": "matches_an_independent_integrator"
+            },
+            {
+              "file": "app/src/lib/models/ebm/service.test.ts",
+              "name": "the WebAssembly two-layer model equals the SciPy reference within 1e-10"
+            }
+          ]
+        },
+        {
+          "id": "fair-forcing",
+          "compares": "Warming in three periods and three scenarios when FaIR's total forcing drives the model with its published parameters",
+          "reference": {
+            "kind": "software",
+            "name": "fair",
+            "version": "2.3.0",
+            "url": "https://pypi.org/project/fair/",
+            "licence": "Apache-2.0"
+          },
+          "tolerances": [
+            {
+              "value": 0.2,
+              "measure": "relative difference in warming since 1850-1900",
+              "why": "Not an agreement but a bound: the CMIP5 mean parameters warm 8% more per watt than these FaIR members, and the structure differs by as much again. validation/ebm/README.md has the derivation."
+            }
+          ],
+          "golden": [
+            "validation/fair/golden/fair-2.3/deterministic.bin",
+            "validation/fair/golden/fair-2.3/index.json"
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-ebm/tests/two_layer.rs",
+              "name": "fair_forcing_gives_warming_near_fairs"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -23,9 +23,13 @@ test('LMDI-I on a case worked by hand', () => {
 	const after = year(2010, 20, 400, 2000, 200);
 	const parts = lmdi(before, after);
 	// L(200, 100) = 100 / ln 2, so a doubling is worth exactly +100 and a halving −100.
+	// tolerance budget/lmdi-by-hand: 5e-11
 	expect(parts.population).toBeCloseTo(100, 10);
+	// tolerance budget/lmdi-by-hand: 5e-11
 	expect(parts.affluence).toBeCloseTo(100, 10);
+	// tolerance budget/lmdi-by-hand: 5e-11
 	expect(parts.energyIntensity).toBeCloseTo(-100, 10);
+	// tolerance budget/lmdi-by-hand: 5e-11
 	expect(parts.carbonIntensity).toBeCloseTo(0, 10);
 });
 
@@ -35,6 +39,7 @@ test('the parts add up to the change for every country, over its whole record an
 		const complete = rows.filter(isComplete);
 		for (const [a, b] of [[complete[0]!, complete.at(-1)!], recentSpan(complete)] as const) {
 			const residual = Math.abs(total(lmdi(a, b)) - (b.co2 - a.co2));
+			// tolerance budget/no-residual: 1e-9
 			expect(residual, `${code} ${a.year}–${b.year}`).toBeLessThan(1e-9 * Math.max(a.co2, b.co2));
 			checked += 1;
 		}
@@ -49,6 +54,7 @@ test('exchanging the two years changes only the signs', () => {
 });
 
 test('the four factors multiply to the emissions', () => {
+	// tolerance budget/kaya-identity: 5e-13
 	for (const { rows } of countries) for (const row of rows.filter(isComplete)) expect(co2Of(factorsOf(row)) / row.co2).toBeCloseTo(1, 12);
 });
 

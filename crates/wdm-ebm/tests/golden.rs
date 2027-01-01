@@ -50,6 +50,7 @@ fn default_orbit_is_climlabs() {
 #[test]
 fn insolation_matches_climlab() {
     let golden = Golden::load("climlab.txt");
+    // tolerance ebm/insolation: 1e-6, 2e-5
     for (case, tolerance) in [("present", 1e-6), ("tilted", 2e-5)] {
         let &[eccentricity, obliquity] = golden.get(&format!("insolation/{case}/orbit")) else {
             panic!()
@@ -86,14 +87,19 @@ fn equilibria_match_climlab() {
         let t = largest_difference(&state.temperature, get("temperature"));
         let transport = largest_difference(&state.transport, get("heat_transport"));
         println!("{case}: temperature {t:.1e} K, transport {transport:.1e} PW");
+        // tolerance ebm/equilibria: 1e-8
         assert!(t < 1e-8, "{case}: temperature differs by {t:e} K");
         assert!(
             transport < 1e-8,
             "{case}: transport differs by {transport:e} PW"
         );
+        // tolerance ebm/equilibria: 1e-12
         assert!(largest_difference(&state.albedo, get("albedo")) < 1e-12);
+        // tolerance ebm/equilibria: 1e-9
         assert!(largest_difference(&state.absorbed, get("asr")) < 1e-9);
+        // tolerance ebm/equilibria: 1e-7
         assert!(largest_difference(&state.emitted, get("olr")) < 1e-7);
+        // tolerance ebm/equilibria: 1e-8
         assert!((state.global_mean - get("global_mean")[0]).abs() < 1e-8);
         let ice_lines = [state.ice_line_south, state.ice_line_north];
         assert!(
@@ -119,6 +125,7 @@ fn transient_matches_climlab() {
         golden.get(&format!("{case}/temperature")),
     );
     println!("after two years: {t:.1e} K");
+    // tolerance ebm/run-in-time: 0.004
     assert!(t < 4e-3, "{t}");
     for (k, want) in golden.get(&format!("{case}/means")).iter().enumerate() {
         let got = history.global_mean[(k + 1) * 450];
@@ -147,6 +154,7 @@ fn default_numerics_agree_with_climlab_away_from_an_ice_edge() {
         let got = model.equilibrium(start).unwrap().global_mean;
         let want = golden.get(&format!("{case}/global_mean"))[0];
         println!("{case}: {got:.4} against {want:.4} °C");
+        // tolerance ebm/default-numerics: 0.006
         assert!((got - want).abs() < 0.006, "{case}: {got} against {want}");
     }
 }

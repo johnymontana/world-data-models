@@ -61,6 +61,7 @@ test('member series equal the Python FaIR golden files within 1e-10', async () =
 			}
 		}
 	}
+	// tolerance fair/fair-2.3: 1e-10
 	expect(worst).toBeLessThan(1e-10);
 });
 
