@@ -30,5 +30,21 @@ pattern drawn on a globe.
 
 Code is licensed under [Apache-2.0](LICENSE). Data and text written for this
 project, including the docs and the knowledge pack, are licensed under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Third-party data
-keeps its own licence, recorded in each pack's manifest.
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+**Third-party data keeps its own licence, and not all of it is open.** Some is
+share-alike (most of `packs/scenarios`), some is under its publisher's own terms
+with no open licence (the IPCC numbers in `packs/ar6-budgets`), some has no licence
+statement, and the project also accepts data and live services limited to **non-commercial use**.
+Each pack's `manifest.json` records the licence of its files, and
+[Data licences](docs/features/data-licences.md) lists every pack and live source
+with its class.
+
+If you want to reuse the packs or run the site commercially, leave out every
+pack file and live source marked `non-commercial` there. That includes the free
+Open-Meteo API and, wherever they are used, Berkeley Earth and PRIMAP-hist 2.7 or
+later. As of 2027-01-01 no committed file is marked so. Files marked `share-alike` must
+stay under their licence when you share an adapted version. Files marked
+`restricted` or `unresolved` need clearing with their publishers, or leaving out.
+Those marked `no-statement` are US Government works with no licence statement: give
+the citation asked for, and check what applies where you are.

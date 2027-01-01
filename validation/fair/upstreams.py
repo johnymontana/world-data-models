@@ -103,8 +103,9 @@ UPSTREAMS = {
         "10.5281/zenodo.10006301",
         "CC-BY-4.0",
         _BY,
-        note="Later releases (2.7, 2.8) are CC BY-NC-SA 4.0, which "
-        "this project does not accept.",
+        note="This is the release the calibration used. Releases 2.7 and 2.8 are "
+        "CC BY-NC-SA 4.0, which this project may use if labelled non-commercial "
+        "and share-alike.",
     ),
     "ceds": _dataset(
         "Community Emissions Data System (CEDS)",

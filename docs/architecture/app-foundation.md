@@ -144,6 +144,25 @@ read is checked against the manifest's SHA-256; do not fetch pack files any
 other way. Packs the app alone uses live in `static/packs/`. Packs a Rust crate
 also reads live in `../packs/` and are served at `asset('model-packs/<pack>/…')`.
 
+## Licences: `src/lib/packs/licence`
+
+Wherever a page shows third-party data, it shows the licence, with the one shared
+label. Pass the whole manifest entry (the file, source or manifest that has the
+`licence` key), and do not write your own wording:
+
+```svelte
+<LicenceLabel licence={manifest.sources[0]} source="Berkeley Earth" />  <!-- CC BY-NC 4.0 · non-commercial use only -->
+<LicenceLabel licence={{ licence: 'CC-BY-4.0', service_terms: 'non-commercial' }} source="Open-Meteo" />
+```
+
+The entry matters because `licence_status` and `service_terms` beside the licence
+can restrict it further; the licence string alone would lose that. Pass a bare
+string only where there is no entry. `describeLicence(entry)` returns
+`{ class, classes, label }` for a table or a filter, and throws on a licence or a
+field value it does not know. A new pack needs its rows
+in [data-licences.md](../features/data-licences.md): run
+`UPDATE_LICENCES=1 npm test`. The policy is on that page too.
+
 ## Models: a new crate
 
 1. `crates/wdm-<model>/` with `crate-type = ["cdylib", "rlib"]`, a C interface,

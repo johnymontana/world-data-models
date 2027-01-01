@@ -31,8 +31,8 @@ python3 validation/fair/verify_checksums.py
 
 CI runs both, and the WebAssembly check below.
 
-The provenance checks need only the Python standard library. They are not part
-of the CI workflow, so run them after touching the pack, its licences or the
+The provenance checks need only the Python standard library. CI runs them in its
+"Rust models" job. Run them yourself after touching the pack, its licences or the
 spike write-ups:
 
 ```sh
