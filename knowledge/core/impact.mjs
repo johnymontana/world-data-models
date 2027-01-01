@@ -8,7 +8,7 @@ import { basisLabel, byId, entryTitle, evidenceLabel, locatorText, quantityInCon
 import { shownStatus, updatedClaims } from './graph.mjs';
 import { compareText } from './text.mjs';
 
-const REACHED_TYPES = ['Concept', 'Variable', 'Model', 'Scenario', 'OpenQuestion'];
+const REACHED_TYPES = ['Concept', 'Variable', 'Model', 'Scenario', 'OpenQuestion', 'Experiment'];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 function summary(entry) {
