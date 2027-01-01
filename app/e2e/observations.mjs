@@ -224,6 +224,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		expect(/4 datasets/.test(label), label);
 		await section('temperature').getByText('Data table', { exact: true }).click();
 		const row = section('temperature').getByRole('row').filter({ has: page.getByRole('rowheader', { name: '1900', exact: true }) });
+		await row.waitFor();
 		const cells = await row.getByRole('cell').allTextContents();
 		const columns = await section('temperature').locator('figure thead th').allTextContents();
 		const [had, , jma] = temperature(series);
