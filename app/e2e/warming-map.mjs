@@ -970,9 +970,11 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		expect(got.every((f) => want.includes(f)), `also fetched: ${got.filter((f) => !want.includes(f))}`);
 		const bytes = disk.manifest.files.filter((f) => got.includes(f.file)).reduce((sum, f) => sum + f.bytes, 0);
 		const manifest = (await files.get('manifest.json').body()).length;
-		await choose(p, 'pr', 'mam');
+		await p.getByTestId('variable').selectOption('pr');
+		await p.waitForLoadState('networkidle');
+		await arrived(p, 'pr', 'annual');
 		const added = [...files.keys()].filter((f) => f !== 'manifest.json' && !got.includes(f));
-		expect(added.length > 0 && added.every((f) => f === 'regions-pr-mam.json' || f.startsWith('pr-mam-patterns.zarr/')), `for one more field: ${added}`);
+		expect(added.length > 0 && added.every((f) => f === 'regions-pr-annual.json' || f.startsWith('pr-annual-patterns.zarr/')), `for one more field: ${added}`);
 		const more = disk.manifest.files.filter((f) => added.includes(f.file)).reduce((sum, f) => sum + f.bytes, 0);
 		return `${got.length} files, ${bytes} bytes, and a manifest of ${manifest}; one precipitation field adds ${more}`;
 	});

@@ -141,7 +141,7 @@ that season. The limit is the IPCC's: the AR6 Atlas masks "regions of seasonally
 conditions (<0.25 mm day–1)" on its maps of rainfall trends in percent (Figure
 Atlas.20, page 1988). It was chosen before any map was drawn. That it must hold in
 every model, and not in their mean, is this project's choice: each percentage is of
-one model's own rain. These cells have no colour, and the probe says why.
+one model's own rain. These cells show the grey background, and the probe says why.
 
 *Agreement.* For temperature, models agree in a cell if at least 80% of them (8 of 10) have a
 pattern within 25% of the multi-model mean there. Elsewhere the map is hatched:

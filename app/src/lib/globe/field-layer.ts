@@ -12,7 +12,7 @@
 //   pole uses MapLibre's pole vertices, since mercator has no coordinate for
 //   90 degrees.
 // - The lattice covers the part of the world in view, not always all of it, so
-//   its flat facets shrink as the map zooms in. A fixed 2 degree mesh sits up
+//   its flat facets shrink as the map zooms in. A 2 degree mesh sits up
 //   to 0.03% of the globe's radius inside the sphere, which at zoom 5.5 shifted
 //   the field by a device pixel against the map's own unprojection.
 // - Each vertex also carries its direction on the unit sphere. The fragment
@@ -53,8 +53,11 @@ export interface FieldLayerOptions {
 	hatched?: Uint8Array;
 }
 
-/** Lattice cells east-west and north-south: 2 degree facets when the whole world is in view. */
-const LATTICE = { columns: 180, rows: 90 };
+/**
+ * Lattice cells east-west and north-south: 1 degree facets when the whole world is in view. As many as 16-bit indices
+ * allow. Facets of 2 degrees shifted the field near the limb by about 0.1 pixel, which showed where precipitation changes steeply.
+ */
+const LATTICE = { columns: 360, rows: 180 };
 const WHOLE_WORLD: Window = [-180, -90, 360, 180];
 /** MapLibre's world is 512 pixels wide at zoom 0. */
 const TILE_SIZE = 512;
