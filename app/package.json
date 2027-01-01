@@ -24,6 +24,7 @@
 		"e2e": "node scripts/e2e.mjs",
 		"spike:multi-store": "node spikes/multi-store.mjs",
 		"spike:globe-field": "node scripts/e2e.mjs warming-map",
+		"spike:inundation": "node spikes/inundation.mjs",
 		"packs": "node scripts/build-seed-packs.mjs"
 	},
 	"dependencies": {
@@ -31,7 +32,6 @@
 		"@observablehq/plot": "0.6.19",
 		"@relate/relate-wasm": "1.7.0",
 		"maplibre-gl": "6.23.1",
-		"uplot": "1.6.32",
 		"zarrita": "0.7.8"
 	},
 	"devDependencies": {

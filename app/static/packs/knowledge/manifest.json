@@ -26,6 +26,14 @@
 			"retrieved": "2027-01-01"
 		},
 		{
+			"name": "Priority-flood: An optimal depression-filling and watershed-labeling algorithm for digital elevation models",
+			"url": "https://arxiv.org/abs/1511.04463",
+			"doi": "10.1016/j.cageo.2013.04.024",
+			"licence": "publisher terms",
+			"attribution": "Richard Barnes, Clarence Lehman, David Mulla (2014). Priority-flood: An optimal depression-filling and watershed-labeling algorithm for digital elevation models. Computers & Geosciences. https://doi.org/10.1016/j.cageo.2013.04.024",
+			"retrieved": "2027-01-01"
+		},
+		{
 			"name": "Policies, projections, and the social cost of carbon: Results from the DICE-2023 model",
 			"url": "https://doi.org/10.1073/pnas.2312030121",
 			"doi": "10.1073/pnas.2312030121",
@@ -332,6 +340,14 @@
 			"retrieved": "2027-01-01"
 		},
 		{
+			"name": "Raster modelling of coastal flooding from sea-level rise",
+			"url": "https://doi.org/10.1080/13658810701371858",
+			"doi": "10.1080/13658810701371858",
+			"licence": "publisher terms",
+			"attribution": "B. Poulter, P. N. Halpin (2008). Raster modelling of coastal flooding from sea-level rise. International Journal of Geographical Information Science. https://doi.org/10.1080/13658810701371858",
+			"retrieved": "2027-01-01"
+		},
+		{
 			"name": "The Scenario Model Intercomparison Project (ScenarioMIP) for CMIP6",
 			"url": "https://gmd.copernicus.org/articles/9/3461/2016/",
 			"doi": "10.5194/gmd-9-3461-2016",
@@ -420,10 +436,10 @@
 			"retrieved": "2027-01-01"
 		}
 	],
-	"nodes": 273,
-	"relationships": 665,
-	"bytes": 215668,
-	"sha256": "aeb2e6ad88f6d3d817cc48cc3dddbde502fddfa42efc4647a4bf3e232edbbf3b",
+	"nodes": 277,
+	"relationships": 669,
+	"bytes": 218453,
+	"sha256": "2b203d56b0b1c7ac5489ce2e1e27e15b3ca147c68049b4f3dc73ff088efdf063",
 	"parts": [
 		{
 			"id": "n:Source",
@@ -431,9 +447,9 @@
 			"label": "Source",
 			"key": "key",
 			"file": "nodes.Source.jsonl",
-			"count": 46,
-			"bytes": 36683,
-			"sha256": "1b2f5fa5a8422fd4c722c0b977333b7c0eb49cca2da41156319a47bb94880a43"
+			"count": 48,
+			"bytes": 37704,
+			"sha256": "e3c639796f5d3348dd6a68606374e616da9eeaacce5185b279c05e71d7b444f2"
 		},
 		{
 			"id": "n:Claim",
@@ -471,9 +487,9 @@
 			"label": "ModelFamily",
 			"key": "key",
 			"file": "nodes.ModelFamily.jsonl",
-			"count": 6,
-			"bytes": 1458,
-			"sha256": "4914d762866256638f9a507263ec5eecfb712326113d43b6757973eba868e7fd"
+			"count": 7,
+			"bytes": 1799,
+			"sha256": "a5f709debfd64f9d3334808e33a65ce265983996fa0fd4d13158db659ec6c772"
 		},
 		{
 			"id": "n:Model",
@@ -481,9 +497,9 @@
 			"label": "Model",
 			"key": "key",
 			"file": "nodes.Model.jsonl",
-			"count": 13,
-			"bytes": 9068,
-			"sha256": "5baa3b03561c2eed25030c08cf0fa1f5136d7033a1e4bd1efd57f98e009d67c5"
+			"count": 14,
+			"bytes": 10187,
+			"sha256": "5c286d0532c5e676fcc31f488e1589af6660cd1a80ba6145962334d0e3c5d233"
 		},
 		{
 			"id": "n:ScenarioSet",
@@ -740,9 +756,9 @@
 			"from": "Model",
 			"to": "Source",
 			"file": "rels.Model.DESCRIBED_IN.Source.jsonl",
-			"count": 19,
-			"bytes": 1053,
-			"sha256": "d2c4d3429c4edbd7d1a5b796a296a7fd03bd9a0e154b150b1ff9bd72e88b7542"
+			"count": 21,
+			"bytes": 1201,
+			"sha256": "a859e50f67cc5c3fdef01b3684d6dd0b5fb785df78733cfa79dd0b130a649f03"
 		},
 		{
 			"id": "r:Model-IN_FAMILY-ModelFamily",
@@ -751,9 +767,9 @@
 			"from": "Model",
 			"to": "ModelFamily",
 			"file": "rels.Model.IN_FAMILY.ModelFamily.jsonl",
-			"count": 13,
-			"bytes": 718,
-			"sha256": "feefe533a465ec9e424d0007f619a0171f79b802212c72918fdf81793282f180"
+			"count": 14,
+			"bytes": 788,
+			"sha256": "e48d908eb24e4bc2c8dd00f777c7d04d9c23842d461dcc90bf667031812661a9"
 		},
 		{
 			"id": "r:Model-TAKES-Variable",
@@ -773,9 +789,9 @@
 			"from": "ModelFamily",
 			"to": "Source",
 			"file": "rels.ModelFamily.DESCRIBED_IN.Source.jsonl",
-			"count": 8,
-			"bytes": 538,
-			"sha256": "8885995ec5a82089ae651e3939f2dd7fbb20e64c70ac9c45b7068b7b1f75bf4e"
+			"count": 9,
+			"bytes": 624,
+			"sha256": "f9c6d4f36e6f4f9f7f524169e3d7b0acdf0e56bb2336b2c3cdfbcb76ed30d906"
 		},
 		{
 			"id": "r:OpenQuestion-ABOUT-Concept",

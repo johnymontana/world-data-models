@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "poulter-halpin-2008-coastal-flooding",
+  "kind": "journal-article",
+  "title": "Raster modelling of coastal flooding from sea-level rise",
+  "authors": [
+    "B. Poulter",
+    "P. N. Halpin"
+  ],
+  "year": 2008,
+  "container": "International Journal of Geographical Information Science",
+  "doi": "10.1080/13658810701371858",
+  "peer_reviewed": "unknown",
+  "licence": "publisher terms",
+  "open_access": "closed",
+  "as_of": "2027-01-01"
+}

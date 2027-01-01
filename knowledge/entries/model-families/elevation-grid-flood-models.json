@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "type": "ModelFamily",
+  "id": "elevation-grid-flood-models",
+  "name": "flood map from an elevation grid",
+  "definition": "Models that say which cells of an elevation grid lie under water at a given water level, from the heights and from which cells connect. They hold no movement of water. The result depends on the size of the cells and on how connection is defined.",
+  "described_in": [
+    "poulter-halpin-2008-coastal-flooding"
+  ]
+}

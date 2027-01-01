@@ -20,9 +20,20 @@ export function bandAt(run: FairRun, id: SeriesId, percentile: number): Float64A
 	return series.bands[indexOf(series, percentile)]!;
 }
 
-/** One percentile of an output at the start of a year; NaN outside the run. */
+/**
+ * One percentile of an output at a time in years; NaN outside the run.
+ *
+ * Values are at the start of each year, so 2050 is the start of 2050 and
+ * 2050.5 lies halfway on the straight line from there to the start of 2051.
+ */
 export function valueAt(run: FairRun, id: SeriesId, year: number, percentile = 50): number {
-	return bandAt(run, id, percentile)[year - run.years[0]!] ?? NaN;
+	const values = bandAt(run, id, percentile);
+	const at = year - run.years[0]!;
+	const before = Math.floor(at);
+	const low = values[before] ?? NaN;
+	if (before === at) return low;
+	const high = values[before + 1] ?? NaN;
+	return low * (1 - (at - before)) + high * (at - before);
 }
 
 /** The summary of a period named in the request (2081–2100 by default), by percentile. */

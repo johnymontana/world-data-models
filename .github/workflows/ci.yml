@@ -36,11 +36,20 @@ jobs:
           node-version: 22
       - name: Test the script that starts the checks of automated branches
         run: node --test pipeline/github/test/*.test.mjs
+      - name: Check the audit records, their status lists and the open items
+        run: |
+          node docs/audits/check.mjs
+          node --test docs/audits/*.test.mjs
       # Every byte of the scenario pack and the golden files; the tests read only some.
       - name: Check the FaIR pack and golden files against their checksums
         run: |
           python3 validation/fair/verify_checksums.py
           python3 validation/fair/test_verify_checksums.py
+          python3 validation/fair/test_rcmip_inputs.py
+      - name: Check the validation record of every model and the files of every pack
+        run: |
+          node validation/check.mjs
+          node --test validation/check.test.mjs
       - run: cargo fmt --all -- --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       # Includes the comparison against the Python FaIR golden files.
@@ -51,9 +60,12 @@ jobs:
         run: |
           node crates/wdm-fair/js/bench.mjs --check
           node --test crates/wdm-fair/js/wdm-fair.test.mjs
+      - name: Check the inundation WebAssembly module against the golden files and the native build
+        run: node --test crates/wdm-inundation/js/wdm-inundation.test.mjs
       # What the repository says about its data, licences and measurements.
       - run: python3 validation/fair/test_provenance.py
       - run: python3 pipeline/test_pack_dir.py
+      - run: python3 pipeline/test_coast_extract.py
 
   app:
     name: Web app

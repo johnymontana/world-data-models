@@ -9,6 +9,11 @@ science, each with a page of its own (`/experiments/<id>`) that runs the models,
 shows the claims of the knowledge graph behind it and says what is left out: see
 [how they work and how to add one](../docs/features/experiments.md).
 
+**Knowledge**, at `/knowledge`, searches and shows the entries of the knowledge
+graph with their sources, experiments among them, and those of a visitor's own
+library beside them:
+[docs/features/knowledge-page.md](../docs/features/knowledge-page.md).
+
 Building a feature? Read
 [the contracts](../docs/architecture/app-foundation.md) first: what to import
 and what to leave alone.
@@ -66,21 +71,27 @@ src/lib/runtime/     the runtime: framework-independent TypeScript
 src/lib/packs/       fetching pack files with their checksums verified
 src/lib/models/      climate models: module lookup, ensemble percentiles
   fair/              the FaIR service: typed page API, worker, engine
+  inundation/        connected inundation: service and worker; no page uses it yet
+src/lib/live/        readers of live sources; one so far, the Open-Meteo climate API
+src/lib/degree-days/ yearly heating and cooling degree days, and the list of cities
 src/lib/session/     the current scenario and its run; the registry of runs
 src/lib/library/     what the user imported in this browser: the `library` store
 src/lib/charts/      PlumeChart and SeriesChart, over Observable Plot
 src/lib/experiments/ one directory per experiment, found by its entry in ../knowledge/; their shared parts
 src/lib/shell/       page metadata for the navigation
 src/lib/styles/      the one global stylesheet, with the design tokens
+src/lib/knowledge/   the knowledge page: all its Cypher, its addresses, what it says about an entry
 src/lib/globe/       the field on the globe: Zarr pack reader, grid lookup, colour ramp, map layer
 src/routes/          one directory per page, each with a page.meta.ts; Stores is at the root
-e2e/                 browser checks, one file per feature; lib/ has the shared harness,
-                     fixtures/ what a check bundles for itself
+e2e/                 browser checks, one file per feature; lib/ has the shared harness and the library
+                     bundled for a check, fixtures/ what the checks bundle or import
 scripts/             asset builds and the e2e runner
 static/packs/        atlas (a placeholder sample, built from seed/) and knowledge (built from ../knowledge/entries/)
 static/packs/patterns/  one real gridded field as Zarr, built by ../pipeline/build_pattern_pack.py
+static/packs/cities/ a few cities with coordinates, built by ../pipeline/build_cities_pack.py
 static/basemap/      Natural Earth land and coastline, served from this origin
-static/bundles/      a prebuilt read-only .rl bundle of the knowledge pack
+static/bundles/      prebuilt read-only .rl bundles: the knowledge pack, and the streets of the coastal
+                     study area (../packs/coast-charleston/README.md; no page opens it yet)
 seed/                sources of the seed packs
 scripts/             build-seed-packs.mjs
 spikes/              measured experiments

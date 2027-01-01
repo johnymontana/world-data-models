@@ -49,6 +49,19 @@ are in [data licences](../features/data-licences.md), which lists every source
 here with its class. Until 2027-01-01 the project took no non-commercial data, and
 Berkeley Earth and Open-Meteo were struck from this list for that reason alone.
 
+### The request of the degree days page
+
+On 2027-01-01 at 09:48 UTC the request that `/degree-days` sends (four models,
+daily mean temperature 1995 to 2049, 574 calls in the service's count) was made once
+from a page on `http://127.0.0.1:35773`, in headless Chromium 159 through this build
+machine's shared address. It was made before the page existed, from an empty page with
+the same address and parameters. Result: **HTTP 429** after 0.6 s, "Daily API request limit
+exceeded. Please try again tomorrow.", with `Retry-After: 51122` (14 hours). The page's
+script could read the status, the body and that header, so the app can say when to come back.
+It was not repeated within those hours. A real answer of that length has therefore not been seen
+yet. Shorter ones, fetched with curl shortly before, are in
+[`validation/degree-days/recorded`](../../validation/degree-days/README.md).
+
 ## What this settles
 
 - **ERA5 reanalysis is readable only through the storage API route.** The plain

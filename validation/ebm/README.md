@@ -3,6 +3,7 @@
 | File | What it is |
 | --- | --- |
 | `make_golden.py` | Runs the references and writes `golden/` |
+| `validation.json` | The comparisons below as data, checked by `node validation/check.mjs` ([format](../README.md)) |
 | `requirements.txt` | The exact package versions the committed files were made with |
 | `golden/climlab.txt` | 11 equilibria, one run in time and two insolation profiles from [climlab](https://github.com/climlab/climlab) 0.9.2 (MIT) |
 | `golden/two_layer.txt` | The two-layer equations under three forcings, with and without efficacy, integrated by SciPy's DOP853 |

@@ -1,0 +1,51 @@
+{
+  "made_by": "validation/inundation/make_golden.py",
+  "versions": {
+    "numpy": "2.6.0",
+    "scipy": "1.18.1",
+    "scikit-image": "0.26.0",
+    "pyproj": "3.8.0",
+    "geographiclib": "2.2.1",
+    "rasterio": "1.5.2"
+  },
+  "files": [
+    {
+      "file": "made-up.bin",
+      "bytes": 26671,
+      "sha256": "d36214f3ce09d422caf791a5b0fbaff6fad0b9550f50546ac2e7411ad5fc0bb8",
+      "licence": "CC-BY-4.0"
+    },
+    {
+      "file": "random.bin",
+      "bytes": 694278,
+      "sha256": "72147c1919bfef38900d4f471a2fbfc8aa86e4b9ccee7bd575e03ad201124a06",
+      "licence": "CC-BY-4.0"
+    },
+    {
+      "file": "real.bin",
+      "bytes": 295051,
+      "sha256": "95610d3d41f31880a3b5add0eda374b55f22f90c0ddf80fba62755bfd83903cc",
+      "licence": "LicenseRef-US-public-domain"
+    },
+    {
+      "file": "areas.txt",
+      "bytes": 387,
+      "sha256": "800556b03aeb2470cc48af4b98fd6e3a01085da234469948f86558e239b44a7c",
+      "licence": "CC-BY-4.0"
+    }
+  ],
+  "real_window": {
+    "title": "1 Arc-second Digital Elevation Models (DEMs) - USGS National Map 3DEP Downloadable Data Collection",
+    "publisher": "U.S. Geological Survey",
+    "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/historical/n38w123/USGS_1_n38w123_20250826.tif",
+    "version": "n38w123, 2025-08-26",
+    "vertical_datum": "NAVD 88, metres",
+    "licence": "LicenseRef-US-public-domain",
+    "licence_url": "https://www.sciencebase.gov/catalog/item/4f70aa71e4b058caae3f8de1",
+    "licence_note": "The catalogue entry at licence_url says: All 3DEP products are public domain.",
+    "attribution": "U.S. Geological Survey, 3D Elevation Program",
+    "changes": "A window of 128 x 128 cells, unchanged values. The sea mask is this project's: the largest group of cells, joined by edges, whose elevation is exactly 0, the value the source gives to open water of the bay.",
+    "first_row": 1495,
+    "first_column": 2622
+  }
+}

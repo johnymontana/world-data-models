@@ -10,16 +10,16 @@ missing. The format and its rules are in
 | Kind | Entries | Covers |
 | --- | --- | --- |
 | Claims | 121 | 62 assessed by the IPCC, 26 from syntheses, 19 from single studies, 8 observations, 6 model results |
-| Sources | 46 | 2 assessment reports, 36 journal articles, 3 preprints, 4 datasets, 1 piece of software |
+| Sources | 48 | 2 assessment reports, 38 journal articles, 3 preprints, 4 datasets, 1 piece of software |
 | Concepts | 41 | sensitivity, carbon budgets, forcing and feedback, variability, tipping, extremes, costs |
 | Scenarios | 15 in 2 sets | the 8 SSP scenarios in the FaIR pack, the 7 CMIP7 scenarios |
 | Open questions | 15 | the 15 of the [science briefing](../research/01-climate-science-briefing.md), section 10 |
-| Models | 13 in 6 families | the models in the app, those planned for it, and MAGICC and MESMER for comparison |
+| Models | 14 in 7 families | the models in the app, connected inundation (built, but no page runs it yet), those planned, and MAGICC and MESMER for comparison |
 | Variables | 8 | with units and definitions |
 | Experiments | 3 | sensitivity against aerosol cooling, the carbon budget, the warming aerosols hide: see [experiments.md](experiments.md) |
 | Datasets | 3 | the FaIR scenario pack, the warming pattern, the region sample |
 
-That is 273 entries and 665 relationships. The pack is 215,668 bytes.
+That is 277 entries and 669 relationships. The pack is 218,453 bytes.
 
 ## How numbers were checked
 
@@ -79,8 +79,15 @@ claims, and the yearly updates are never linked as replacements:
   when another is linked.
 - **Calibration and checks** of a model are in its `summary`. For FaIR that is the
   app's own port against Python FaIR, described in
-  [validation/fair](../../validation/fair/README.md). For the others it is what
-  their papers report, not a test of any code in this repository.
+  [validation/fair](../../validation/fair/README.md). For connected
+  inundation it is [validation/inundation](../../validation/inundation/README.md).
+  For the others it is what their papers report, not a test of any code in this
+  repository.
+- **Connected inundation** is the project's own implementation, and no page runs
+  it yet: the page that first does must change its `summary`. Its algorithm is from a paper
+  read in the authors' copy, and its family from the abstract of Poulter
+  and Halpin 2008. Its sea level is a local one above the zero of the elevation
+  data, not the variable Global mean sea level, so the two are not linked.
 - **The CMIP7 scenarios have no forcing level.** Their design paper names them by
   emissions and shows forcing only as curves from a provisional run, so no number
   is given here. High is expected to stay below SSP5-8.5.
@@ -92,11 +99,12 @@ claims, and the yearly updates are never linked as replacements:
 
 ## Gaps
 
-- Peer review is `unknown` for 11 articles whose journal page could not be read
+- Peer review is `unknown` for 13 articles whose journal page could not be read
   from here (Science, Science Advances, PNAS in 2010, Journal of Applied
   Physiology, Journal of Industrial Ecology, Tellus, the Journal of Advances in
-  Modeling Earth Systems and Environment). It is not a statement about the
-  articles.
+  Modeling Earth Systems, Environment, Computers & Geosciences and the
+  International Journal of Geographical Information Science). It is not a
+  statement about the articles.
 - The World3 entry rests on an abstract about it, not on the book, so it does not
   say what the model was calibrated to. The two-layer model rests on an abstract
   as well.
@@ -104,7 +112,7 @@ claims, and the yearly updates are never linked as replacements:
   tipping network and the Stommel model, nor one of the app's own warming pattern
   against other models. Their entries say so.
 - No entries yet for heat index, sea-level, stock turnover, extreme-value,
-  hydrology, climate classification, flood, shallow-water, Lorenz and radiation
+  hydrology, climate classification, river and rain flood, shallow-water, Lorenz and radiation
   models. No primary text describing them was read.
 - The paper that defines the IPCC regions (10.5194/essd-12-2959-2020) has no
   entry: its title contains "data: definition", which the text rule takes for a
