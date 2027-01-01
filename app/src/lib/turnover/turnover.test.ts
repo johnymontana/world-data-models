@@ -107,7 +107,8 @@ describe('the stock', () => {
 		expect(checked + surplusYears).toBe(75_000);
 		expect(surplusYears).toBeGreaterThan(100);
 		expect(checked).toBeGreaterThan(surplusYears);
-	});
+		// It takes 3 to 6 s at a load average of 17 to 33 on 4 cores, and 6 to 28 s at 27 to 55.
+	}, 90_000);
 
 	test('the stock starts steady: without a change or growth nothing moves', () => {
 		const r = simulate(cars);

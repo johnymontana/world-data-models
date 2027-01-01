@@ -9,7 +9,8 @@ import { storeOpener } from '../runtime/opener';
 import { onDisk, reset, status, tab, until, worker, workers } from '../runtime/testing/rig';
 import { watchLibrary, type LibraryState } from './library-state';
 
-vi.setConfig({ testTimeout: 30_000 });
+// The slowest takes 1.2 to 1.6 s at a load average of 17 to 33 on 4 cores, and 2 to 14 s at 27 to 55.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 beforeEach(reset);
 
 /** As `LIBRARY` in runtime/shared.ts, which needs the app around it. */
