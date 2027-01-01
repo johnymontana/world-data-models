@@ -3,14 +3,17 @@
 	import { onMount } from 'svelte';
 	import { fixed, REFERENCE, SeriesChart, seriesColour } from '../../lib/charts';
 	import Slider from '../../lib/energy-balance/Slider.svelte';
-	import { ebmService, type TwoLayerRun } from '../../lib/models/ebm';
+	import { LineagePanel, recorder } from '../../lib/lineage';
+	import { describeTwoLayerRun, ebmModule, ebmService, forcingOf, LATE_CENTURY, PREINDUSTRIAL, yearsMean, type SimpleForcing, type TwoLayerRun } from '../../lib/models/ebm';
 	import { bandAt, fairService, isAbort, periodSummary, type FairRun } from '../../lib/models/fair';
 	import { percentilesOf } from '../../lib/models/percentiles';
-	import { session } from '../../lib/session';
+	import { runRegistry, session } from '../../lib/session';
 	import { TWO_LAYER_DEFAULTS } from '../../../../crates/wdm-ebm/js/wdm-ebm.mjs';
 
 	const { current } = session();
 	const ebm = ebmService();
+	const runs = recorder();
+	const { recording } = runs;
 	const two = fixed(2);
 
 	/** Forcing of a doubling of CO₂, W m⁻²: IPCC AR6 WG1, section 7.3.2. */
@@ -70,20 +73,22 @@
 		if (scenario === 'fair') void loadFair(path);
 	});
 
-	const forcing = $derived.by((): { years: Float64Array; forcing: Float64Array; fair: FairRun | null } | null => {
-		if (scenario === 'fair') return fair && { years: fair.years, forcing: bandAt(fair, 'forcing', 50), fair };
-		const years = Float64Array.from({ length: YEARS + 1 }, (_, i) => i);
-		const size = level;
-		return { years, forcing: scenario === 'step' ? years.map(() => size) : years.map((t) => size * Math.min(t / RAMP, 1)), fair: null };
+	const forcing = $derived.by((): { years: Float64Array; forcing: Float64Array; fair: FairRun | null; given: SimpleForcing | FairRun } | null => {
+		if (scenario === 'fair') return fair && { years: fair.years, forcing: bandAt(fair, 'forcing', 50), fair, given: fair };
+		const given: SimpleForcing = scenario === 'step' ? { kind: 'step', level, years: YEARS } : { kind: 'ramp', level, years: YEARS, rampYears: RAMP };
+		return { ...forcingOf(given), fair: null, given };
 	});
 
 	$effect(() => {
+		runs.hold();
 		if (!forcing) return;
-		const asked = { ...forcing, scenario, feedback };
+		const { given, ...rest } = forcing;
+		const asked = { ...rest, scenario, feedback };
 		const params = { feedback, exchange, surfaceCapacity, deepCapacity, efficacy };
 		ebm.run('twoLayer', { params, forcing: forcing.forcing, doublingForcing: DOUBLING }, 'two-layer').then(
 			(run) => {
 				shown = { ...asked, run };
+				runs.settle(describeTwoLayerRun(ebmModule(), { params, doublingForcing: DOUBLING, forcing: given }, run));
 				error = '';
 			},
 			(err: unknown) => {
@@ -127,17 +132,10 @@
 	const comparison = $derived.by(() => {
 		if (!shown?.fair) return null;
 		const { run, years, fair } = shown;
-		const from = 1850 - years[0]!;
-		// A year is the average of its two ends, as in the FaIR service.
-		const mean = (v: Float64Array, a: number, b: number) => {
-			let sum = 0;
-			for (let i = a; i <= b; i += 1) sum += (v[i]! + v[i + 1]!) / 2;
-			return sum / (b - a + 1);
-		};
-		const base = mean(run.surface, from, from + 50);
+		const base = yearsMean(run.surface, years[0]!, PREINDUSTRIAL);
 		const mine = run.surface.map((v) => v - base);
 		const theirs = bandAt(fair, 'warming', 50);
-		const mineLate = mean(mine, 2081 - years[0]!, 2100 - years[0]!);
+		const mineLate = yearsMean(run.surface, years[0]!, LATE_CENTURY) - base;
 		// The median of the members' means, as on the FaIR page, not the mean of each year's median.
 		const theirsLate = periodSummary(fair, 'warming', 2081, 2100)(50);
 		const tcr = percentilesOf(fair.tcr, [50])[0]!;
@@ -147,8 +145,11 @@
 	onMount(() => {
 		// A handle for the browser console and for the end-to-end check.
 		const handle = ((globalThis as { __wdm?: Record<string, unknown> }).__wdm ??= {});
-		handle.twoLayer = { shown: () => shown, comparison: () => comparison };
-		return () => delete handle.twoLayer;
+		handle.twoLayer = { shown: () => shown, comparison: () => comparison, runs: runRegistry(), recorded: () => $recording.record };
+		return () => {
+			runs.hold();
+			delete handle.twoLayer;
+		};
 	});
 </script>
 
@@ -281,6 +282,7 @@
 						Holding the forcing constant is not the same as ending emissions. If emissions stop, CO₂ falls as oceans and plants take it up, which roughly
 						offsets the warming still to come.
 					</p>
+					<LineagePanel of="this run of the two-layer model" recording={$recording} />
 				</div>
 			{/if}
 		</div>

@@ -10,6 +10,7 @@ the gas section of `/kaya` in `app/src/lib/gases/`. Data is in [`packs/ar6-budge
 | `packs.ts` | reading the packs, and their types |
 | `budget.ts` | budget arithmetic, pathways, the TCRE estimate, edits for FaIR, member peaks |
 | `kaya.ts` | factors, LMDI-I, growth rates, projection, years with more CO₂ per energy than a given fuel |
+| `describe.ts` | the FaIR cross-check for the run registry, with its peaks |
 | `latest.ts` | running the model for the newest sketch only |
 | `choice.svelte.ts`, `BudgetChoice.svelte` | the limit and likelihood, shared by both pages |
 
@@ -66,6 +67,16 @@ depends on the energy data: for Norway 1990–2022 the effect of CO₂ per energ
 −4.4 Mt with the EIA's energy and +2.8 Mt with the other table's. These figures were
 computed from the files the pack is built from.
 
+## Where the numbers come from
+
+Each panel "Where does this come from?" names its sources. Budgets, emissions, the sketch
+and the Kaya factors are arithmetic on two packs, so theirs shows files, sources, licences
+and checksums. The FaIR cross-check is a model run: it is recorded 1.5 s after the last
+change, with its percentiles of peak warming, and is listed on `/runs`. Its record holds
+the sketch's settings and names `emissions-history` beside the scenarios, because the edits
+begin with that pack's emissions for 2022–2026. The section on emissions by gas has a panel of
+its own, for its own pack.
+
 ## Emissions by gas
 
 A section of `/kaya` shows how much of the chosen country's emissions are not CO₂,
@@ -95,7 +106,7 @@ building it.
 
 Budgets for other limits, sharing the budget among countries, net-negative CO₂,
 sector or fuel detail, a Kaya decomposition of other gases, and regions other than the EU-27: the sources give no GDP
-for them. Runs are not written to the run registry.
+for them.
 
 ## Checks
 

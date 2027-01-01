@@ -154,10 +154,11 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		expect((await bad.getByTestId('headline').count()) === 0, 'numbers are shown anyway');
 	});
 
-	await check('fair-second-tab', 'with the workspace owned by another tab the page still works, and the run is stored once that tab closes', async () => {
+	await check('fair-second-tab', 'with the workspace owned by another tab the page still works, and its run leads to the same run of that tab once it closes', async () => {
 		const context = await newContext();
 		const owner = await open('fair', { context });
 		await owner.locator('[data-testid=recorded][data-stored=true]').waitFor({ timeout: 60_000 });
+		const id = await owner.getByTestId('recorded').getAttribute('data-run');
 		const second = await open('fair', { context });
 		await second.locator('[data-testid=recorded][data-stored=false]').waitFor({ timeout: 60_000 });
 		const list = await second.evaluate(() => globalThis.__wdm.runs.list());
@@ -165,7 +166,8 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		await owner.close();
 		await second.locator('[data-testid=recorded][data-stored=true]').waitFor({ timeout: 30_000 });
 		const after = await second.evaluate(() => globalThis.__wdm.runs.list());
-		expect(after.available && after.runs.length === 2 && after.runs.every((r) => r.stored), JSON.stringify(after));
+		expect(after.available && after.runs.length === 1 && after.runs[0].id === id, JSON.stringify(after));
+		expect((await second.getByTestId('recorded').getAttribute('data-run')) === id, 'the page names a record that is gone');
 	});
 
 	await check('fair-chart', 'the plume is drawn with a description, and its table holds the run’s numbers', async () => {

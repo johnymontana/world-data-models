@@ -82,7 +82,8 @@ under way finishes and is shown, and edits in between are skipped. Until the
 numbers match the controls they are faded, and the status line says so.
 
 The run goes through `session().select()`, so other pages see it. It is
-recorded at once for a scenario, and 1.5 s after the last change for an edit.
+recorded at once for a scenario, and 1.5 s after the last change for an edit, unless
+the registry has the same run already.
 Views other than Warming ask for their own outputs, only while they are open
 and only when the current run is done.
 

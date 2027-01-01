@@ -5,7 +5,9 @@ The FaIR ensemble's history beside the observations it can be judged against.
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { PlumeChart, fixed, seriesColour } from '../charts';
+	import { LineagePanel, recorder } from '../lineage';
 	import { isAbort, periodSummary, type FairRun } from '../models/fair';
+	import { describeFairRun, runRegistry } from '../session';
 	import { annualPlume, historicalRun } from './model-check';
 	import { latestDecade, onSharedYears, periodMean, span, spread, type Aligned } from './series';
 
@@ -19,13 +21,31 @@ The FaIR ensemble's history beside the observations it can be judged against.
 	let run = $state.raw<FairRun | null>(null);
 	let error = $state('');
 
+	const recorded = recorder();
+	const { recording } = recorded;
+
 	onMount(() => {
-		historicalRun(YEARS, [latestDecade(separate), latestDecade(globalCo2)]).then(
-			(result) => (run = result),
+		// A handle for the browser console and for the end-to-end checks.
+		const handle = ((globalThis as { __wdm?: Record<string, unknown> }).__wdm ??= {});
+		handle.observations = { runs: runRegistry(), recorded: () => $recording.record };
+		let gone = false;
+		const decades = [latestDecade(separate), latestDecade(globalCo2)];
+		historicalRun(YEARS, decades).then(
+			(result) => {
+				if (gone) return;
+				run = result;
+				// Nothing on the page changes it. The single years are a time series, which the registry does not keep.
+				recorded.settle(describeFairRun(result, { periods: decades }), 0);
+			},
 			(err: unknown) => {
 				if (!isAbort(err)) error = err instanceof Error ? err.message : String(err);
 			}
 		);
+		return () => {
+			gone = true;
+			recorded.hold();
+			delete handle.observations;
+		};
 	});
 
 	// A site on a mountain is not a global mean, so Mauna Loa is left out of this comparison.
@@ -124,6 +144,7 @@ The FaIR ensemble's history beside the observations it can be judged against.
 		<p class="hint">
 			{run.inputs.members.count} members of {run.model.description}. Each year is the model’s mean over that calendar year, member by member, as an observed annual mean is.
 		</p>
+		<LineagePanel of="the FaIR run" recording={$recording} testid="lineage-fair" />
 	{/if}
 </section>
 

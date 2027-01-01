@@ -6,8 +6,8 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { build } from 'vite';
 
-/** A page that opens no store, to mount the library on. */
-export const QUIET_PAGE = 'observations';
+/** A page that opens no store, to mount the library on: it runs no model, so it records nothing either. */
+export const QUIET_PAGE = 'kaya';
 
 /** The source of a script that puts fixtures/library.js into a page, as `globalThis.__library`. */
 export async function bundleLibrary(appDir, base) {

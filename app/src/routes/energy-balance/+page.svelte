@@ -3,10 +3,16 @@
 	import { onMount, untrack } from 'svelte';
 	import { fixed, REFERENCE, SeriesChart, seriesColour } from '../../lib/charts';
 	import Slider from '../../lib/energy-balance/Slider.svelte';
-	import { ebmService, SETTLED_WITHIN, type Climate, type LatitudeParams, type LatitudeState, type Passage, type StartName, type SweepRun, type SweepVariable } from '../../lib/models/ebm';
+	import { LineagePanel, recorder } from '../../lib/lineage';
+	import { describePassageRun, describeSweepRun, ebmModule, ebmService, SETTLED_WITHIN, type Climate, type LatitudeParams, type LatitudeState, type Passage, type StartName, type SweepRun, type SweepVariable } from '../../lib/models/ebm';
 	import { isAbort } from '../../lib/models/fair';
+	import { runRegistry } from '../../lib/session';
 
 	const ebm = ebmService();
+	const climateRuns = recorder();
+	const { recording: climateRun } = climateRuns;
+	const sweepRuns = recorder();
+	const { recording: sweepRun } = sweepRuns;
 	const two = fixed(2);
 	const one = fixed(1);
 	const CLIMATE: Record<Climate, string> = { snowball: 'a snowball', 'ice-caps': 'ice caps', 'ice-free': 'ice-free' };
@@ -47,10 +53,13 @@
 	async function update(request: Partial<LatitudeParams>, from: Origin) {
 		if (!references) return;
 		busy = true;
+		climateRuns.hold();
 		const start = (from === 'carry-on' ? (climate ?? references.today) : references[from]).temperature;
 		try {
 			passage = await ebm.run('passage', { params: request, start }, 'climate');
 			climate = passage.climate;
+			const origin = from === 'carry-on' ? { temperature: Array.from(start) } : { reference: from };
+			climateRuns.settle(describePassageRun(ebmModule(), { params: { ...defaults!, ...request }, start: origin }, passage));
 			error = '';
 			busy = false;
 		} catch (err) {
@@ -71,7 +80,7 @@
 	onMount(() => {
 		const handle = ((globalThis as { __wdm?: Record<string, unknown> }).__wdm ??= {});
 		// A handle for the browser console and for the end-to-end check.
-		handle.energyBalance = { climate: () => climate, references: () => references, sweep: () => sweep, service: ebm };
+		handle.energyBalance = { climate: () => climate, references: () => references, sweep: () => sweep, service: ebm, runs: runRegistry(), recorded: () => ({ climate: $climateRun.record, sweep: $sweepRun.record }) };
 		void (async () => {
 			try {
 				const [d, hot, today, snowball] = await Promise.all([
@@ -87,7 +96,11 @@
 				error = message(err);
 			}
 		})();
-		return () => delete handle.energyBalance;
+		return () => {
+			climateRuns.hold();
+			sweepRuns.hold();
+			delete handle.energyBalance;
+		};
 	});
 
 	// ---- the sweep ----
@@ -118,13 +131,17 @@
 			return;
 		}
 		sweeping = true;
+		sweepRuns.hold();
 		sweepError = '';
 		const asked = { settings: sweepSettings, experiment, params: { ...params } };
 		// The start must be a climate that exists at the first value.
 		const [first, last] = experiment === 'ice-free' ? [high, low] : [low, high];
 		const start = ({ 'ice-free': 'hot', snowball: 'snowball', 'small-cap': 'today' } as const)[experiment];
 		try {
-			sweep = { ...asked, run: await ebm.run('sweep', { params: asked.params, variable, first, last, start, points: 81 }, 'sweep') };
+			const request = { variable, first, last, start, points: 81 };
+			sweep = { ...asked, run: await ebm.run('sweep', { ...request, params: asked.params }, 'sweep') };
+			// Asked for with a button: there is nothing to wait for.
+			sweepRuns.settle(describeSweepRun(ebmModule(), { ...request, params: { ...defaults!, ...asked.params } }, sweep.run), 0);
 			sweeping = false;
 		} catch (err) {
 			if (isAbort(err)) return;
@@ -279,6 +296,9 @@
 					point it can take centuries: what comes in and what goes out nearly cancel, and the ice creeps before it runs. The real ocean is slow
 					everywhere: see the <a href="./two-layer">two-layer model</a>.
 				</p>
+				<LineagePanel of="your climate" recording={$climateRun} testid="lineage-climate">
+					<p>Your climate is a run of the model in this tab. The reference climate is the same model with its default settings.</p>
+				</LineagePanel>
 			{:else if !error}
 				<p role="status">Starting the model…</p>
 			{/if}
@@ -382,6 +402,7 @@
 						ppm is as much CO₂ as there is air today.
 					</p>
 				{/if}
+				<LineagePanel of="the sweep" recording={$sweepRun} testid="lineage-sweep" />
 			</div>
 		{/if}
 	</section>

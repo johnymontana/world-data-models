@@ -264,6 +264,12 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		expect(Math.abs(value - median) < 1e-6, `stored ${value}, direct run ${median}`);
 		const { equipment, change } = inputs.turnover;
 		expect(equipment.meanLifetime === 40 && equipment.growth === -0.5 && change.clean.by === 2040 && change.retireAt === 25, JSON.stringify(inputs.turnover));
+		const panel = page.getByTestId('lineage-fair');
+		await panel.locator('summary').first().click();
+		await panel.locator('[data-testid=trace][data-state=ready]').waitFor({ timeout: 30_000 });
+		const packs = await panel.getByTestId('pack-name').allTextContents();
+		expect([...packs].sort().join() === 'scenarios,stock-turnover', `the panel names the packs ${packs}`);
+		expect((await panel.textContent()).includes('10.1186/s12544-020-00464-0'), 'the panel does not lead to the source of the lifetimes');
 	});
 
 	await check('turnover-stale', 'a changed control marks the comparison as out of date, and is not recorded by itself', async () => {

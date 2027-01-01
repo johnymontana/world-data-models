@@ -51,6 +51,9 @@ Made first, so that they cannot be fitted to the port.
 - [ ] `app/src/lib/models/<model>/`: the worker and its service, and a test that compares
       the WebAssembly module with the golden files. If a script under `crates/` does that
       instead, add it to the `Rust models` job in `.github/workflows/ci.yml`.
+- [ ] `describe.ts` beside the service, so that pages can record its runs, with a test that
+      repeats a run from its record:
+      ["Lineage"](../architecture/app-foundation.md#lineage-srcliblineage).
 - [ ] A calculator lives in `app/src/lib/<feature>/` and is added to `CALCULATORS` in
       [`validation/check.mjs`](../../validation/check.mjs).
 
@@ -63,7 +66,7 @@ Made first, so that they cannot be fitted to the port.
 ## 7. Page
 
 - [ ] `app/src/routes/<page>/page.meta.ts` and `+page.svelte`. The page says what the
-      model leaves out, and where its data come from.
+      model leaves out, and where its data come from, with the panel `LineagePanel`.
 - [ ] `app/e2e/<page>.mjs`: compares numbers on the page with the model or the pack.
 
 ## 8. Knowledge entry
