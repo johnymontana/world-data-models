@@ -1,8 +1,9 @@
 # Carbon budget and Kaya calculators
 
 Two pages, `/carbon-budget` and `/kaya`. Shared logic is in `app/src/lib/budget/`,
-data in [`packs/ar6-budgets`](../../packs/ar6-budgets/README.md) and
-[`packs/emissions-history`](../../packs/emissions-history/README.md).
+the gas section of `/kaya` in `app/src/lib/gases/`. Data is in [`packs/ar6-budgets`](../../packs/ar6-budgets/README.md),
+[`packs/emissions-history`](../../packs/emissions-history/README.md) and
+[`packs/emissions-by-gas`](../../packs/emissions-by-gas/README.md).
 
 | File in `app/src/lib/budget/` | Holds |
 | --- | --- |
@@ -65,14 +66,36 @@ depends on the energy data: for Norway 1990–2022 the effect of CO₂ per energ
 −4.4 Mt with the EIA's energy and +2.8 Mt with the other table's. These figures were
 computed from the files the pack is built from.
 
+## Emissions by gas
+
+A section of `/kaya` shows how much of the chosen country's emissions are not CO₂,
+from PRIMAP-hist 2.8 (CC BY-NC-SA 4.0: **non-commercial, share-alike**, labelled in the
+section and in every row of its CSV). Its pack is fetched when the section is first
+opened. The [pack's README](../../packs/emissions-by-gas/README.md) has the choices made in
+building it.
+
+- **Share that is not CO₂** = 1 − CO₂ ÷ the sum of the gases, in CO₂ equivalents by
+  GWP100 of the IPCC's AR6. In 2025: New Zealand 59 %, Ethiopia 88 %, United States
+  21 %, the world 26 %.
+- **Places** are among the 206 countries and territories of the dataset in its latest
+  year, not among the 164 of the Kaya list. Equal values share a place.
+- **2025 is partly estimated.** PRIMAP-hist continues every gas but CO₂ from energy and cement along
+  the line of its last five years; the page says so.
+- **Two figures for CO₂.** For 2025 PRIMAP-hist is 1.8 % below the Global Carbon Budget for
+  the world, which includes flights and ships between countries there, and 2.3 % below it for
+  India. For small countries the gap can be larger than the figure itself: Côte d'Ivoire has 47.7
+  against 18.7 Mt. The page shows the difference and does not rescale either.
+- Palestine is in the Kaya list and not in PRIMAP-hist; the section says so.
+
 ## Left out
 
 Budgets for other limits, sharing the budget among countries, net-negative CO₂,
-sector or fuel detail, and regions other than the EU-27: the sources give no GDP
+sector or fuel detail, a Kaya decomposition of other gases, and regions other than the EU-27: the sources give no GDP
 for them. Runs are not written to the run registry.
 
 ## Checks
 
 `npm test` covers the arithmetic, a decomposition worked by hand, and the exact sum
 for every country. `npm run e2e -- carbon-budget` compares both pages with the packs
-and the cross-check with a direct run of the module under Node.
+and the cross-check with a direct run of the module under Node. `npm run e2e -- gases`
+compares the gas section with its pack.
