@@ -28,7 +28,7 @@ to day, which may be a coding agent. "#N" is an issue or pull request here;
 8. Ask the owner whether you may merge: "How a change lands", step 5.
 9. Look in "State" for pull requests to finish. If it names none, no work is half done: every change so
    far is on main, and you start with the table in "What to do next". #31 is open, but it holds up only
-   the issues that name it in the last column of that table.
+   #50, which waits for it, and the issues that name it in the last column of that table.
 10. Take the first free issue from that table. #180 is a good first change.
 
 ## State on 2027-01-01
@@ -428,7 +428,7 @@ repository.
   ones on 20 January and 24 February. To see what is in the bucket (on 2027-01-01: 2026-11-18.0 and
   2026-12-16.0):
   `curl "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/?list-type=2&prefix=release/&delimiter=/"`
-- **Do not publish the extract without the owner's answer.** #199 says the same: publishing other
+- **Do not publish the extract without the owner's answer.** #199 says the same. Publishing other
   people's data cannot be taken back, and Overture gives data protection as its reason for removing old
   releases. What needs no answer: cut the extract before the date, remove the contact details as #199
   says, and keep the files outside the repository. Then a late answer loses nothing. The builder asks for
@@ -584,8 +584,8 @@ repository; main was at `8c6654a`.
   under "Unreleased" in `CHANGELOG.md`, `browser/CHANGELOG.md` or `examples/py/CHANGELOG.md`. Never add
   a version heading or edit a version by hand: on main a new heading requests publication.
 - **Decision records** are in `docs/adr/ADR/`; `docs/adr/README.md` says when one is needed. A new one
-  starts as `proposed`, and only the owner accepts. Number 0099 is the highest on main. Open pull
-  requests can hold other numbers: johnymontana/spatially-relate#367, which is not ours, adds 0098. Look
+  starts as `proposed`, and only the owner accepts. Number 0099 is the highest on main. Other
+  people's pull requests take numbers too: on 2027-01-01 the parcel work added 0098 and 0099. Look
   at the open pull requests and branches first, then take the next number above the highest. The records
   for our work, 0077, 0078, 0080 to 0082 and 0089, are still `proposed` (johnymontana/spatially-relate#320).
 - **CI.** Two macOS jobs can queue for hours (johnymontana/spatially-relate#315). They do not block a
