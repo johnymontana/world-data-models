@@ -44,6 +44,8 @@ optionally series and assessed ranges to compare with.
 		colour?: string;
 		height?: number;
 		format?: (value: number) => string;
+		/** Whether the vertical axis must include zero. Set false for values far from it, such as a concentration. */
+		zero?: boolean;
 		/** Replaces the generated text description. */
 		description?: string;
 	}
@@ -61,6 +63,7 @@ optionally series and assessed ranges to compare with.
 		colour = seriesColour(1),
 		height = 360,
 		format = fixed(2),
+		zero = true,
 		description
 	}: Props = $props();
 
@@ -101,7 +104,7 @@ optionally series and assessed ranges to compare with.
 			y: { label: unit, grid: true, nice: true },
 			marks: [
 				Plot.gridY({ stroke: 'var(--chart-grid)', strokeOpacity: 1 }),
-				Plot.ruleY([0], { stroke: 'var(--border-control)' }),
+				...(zero ? [Plot.ruleY([0], { stroke: 'var(--border-control)' })] : []),
 				...bands.slice(0, 2).map((_, i) => Plot.areaY(rows, { x: 'x', y1: (r) => r.bands[i].low, y2: (r) => r.bands[i].high, fill: colour, fillOpacity: OPACITY[i] })),
 				...ranges.flatMap((r) => [
 					Plot.rect([r], { x1: 'from', x2: 'to', y1: 'low', y2: 'high', fill: 'none', stroke: REFERENCE, strokeWidth: 2 }),
