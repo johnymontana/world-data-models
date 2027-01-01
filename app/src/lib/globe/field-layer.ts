@@ -58,6 +58,8 @@ const LATTICE = { columns: 180, rows: 90 };
 const WHOLE_WORLD: Window = [-180, -90, 360, 180];
 /** MapLibre's world is 512 pixels wide at zoom 0. */
 const TILE_SIZE = 512;
+/** The latitude at which the mercator square ends. */
+const MERCATOR_END = 85.051129;
 /** What a missing cell holds in the texture: NaN is not portable through GLSL. */
 const MISSING = 1e30;
 const RAMP_SIZE = 256;
@@ -186,8 +188,9 @@ function visibleWindow(map: MapLibreMap): Window {
 	const centre = map.getCenter();
 	const canvas = map.getCanvas();
 	const phi = centre.lat * radians;
-	// The globe is drawn at mercator's scale for the centre's latitude.
-	const radius = (TILE_SIZE * 2 ** map.getZoom()) / (2 * Math.PI * Math.cos(phi));
+	// The globe is drawn at mercator's scale for the centre's latitude, and past the end of mercator at the scale there.
+	const scaleAt = Math.min(Math.abs(centre.lat), MERCATOR_END) * radians;
+	const radius = (TILE_SIZE * 2 ** map.getZoom()) / (2 * Math.PI * Math.cos(scaleAt));
 	const distance = canvas.clientHeight / 2 / Math.tan((map.getVerticalFieldOfView() * radians) / 2);
 	const pitch = map.getPitch() * radians;
 	// The camera, in a plane through the globe's centre with the map's centre straight up.

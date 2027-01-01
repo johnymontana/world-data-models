@@ -593,10 +593,13 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		return views.map((v) => v.text).join('; ');
 	});
 
-	await check('map-poles', 'both poles are filled', async () => {
-		const views = await both(shots, [['North Pole', 90], ['South Pole', -90]].map(([name, lat]) => {
+	await check('map-poles', 'both poles are filled, seen from the side and from straight above', async () => {
+		// Close in, MapLibre keeps the centre short of the pole; at zoom 1 it is on it, as after typing latitude 90.
+		await lookAt(shots, [30, 90], 1);
+		expect((await globe(shots, (g) => g.view.map.getCenter().lat)) > 89.5, 'the map does not look down on the pole');
+		const views = await both(shots, [['North Pole', 90, 80], ['South Pole', -90, 80], ['over the North Pole', 90, 90, 1], ['over the South Pole', -90, 90, 1]].map(([name, lat, from, zoom = 3.6]) => {
 			const ring = (off) => Array.from({ length: 72 }, (_, k) => [k * 5, lat - Math.sign(lat) * off]);
-			return { name, center: [30, Math.sign(lat) * 80], zoom: 3.6, along: [[0, lat], ...ring(0.3), ...ring(1.2)], reach: 3, minLandmarks: 145 };
+			return { name, center: [30, Math.sign(lat) * from], zoom, along: [[0, lat], ...ring(0.3), ...ring(1.2)], reach: 3, minLandmarks: 145 };
 		}));
 		expect(views.every((v) => v.gaps === 0), 'background shows through at a pole');
 		return views.map((v) => v.text).join('; ');
