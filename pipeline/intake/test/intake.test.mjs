@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -8,7 +8,7 @@ import { DOI, articleHtml, fakeHost, modelClaim } from '../../../intake/test/cas
 import { anthropicStream, lists, stream } from '../../../intake/test/streams.mjs';
 import { repoRoot } from '../../knowledge/tree.mjs';
 import { main } from '../intake.mjs';
-import { fileProvider, nodeHost, userAgent } from '../lib/host.mjs';
+import { fileProvider, nodeHost, pdfToText, userAgent } from '../lib/host.mjs';
 
 const base = mkdtempSync(join(tmpdir(), 'intake-test-'));
 after(() => rmSync(base, { recursive: true }));
@@ -103,6 +103,24 @@ test('a text of one\'s own is read in place of the web', async () => {
 	assert.ok(host.asked.every((url) => !url.includes('journal')));
 	writeFileSync(file, '<p>Something else</p>');
 	assert.equal((await command([DOI, '--out', fresh(), '--text', file], { host })).code, 1);
+});
+
+test('the program that reads a PDF is not told the keys', { skip: process.platform === 'win32' }, async () => {
+	const dir = fresh();
+	mkdirSync(dir);
+	writeFileSync(join(dir, 'pdftotext'), '#!/bin/sh\ncat > /dev/null\nenv\n');
+	chmodSync(join(dir, 'pdftotext'), 0o755);
+	const before = { PATH: process.env.PATH, ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY };
+	Object.assign(process.env, { PATH: `${dir}:${before.PATH}`, ANTHROPIC_API_KEY: KEY });
+	try {
+		const seen = await pdfToText(new Uint8Array([37]));
+		assert.match(seen, /^PATH=/m);
+		assert.doesNotMatch(seen, /KEY|TOKEN|SECRET/i);
+	} finally {
+		process.env.PATH = before.PATH;
+		if (before.ANTHROPIC_API_KEY === undefined) delete process.env.ANTHROPIC_API_KEY;
+		else process.env.ANTHROPIC_API_KEY = before.ANTHROPIC_API_KEY;
+	}
 });
 
 test('the command runs as a program', () => {

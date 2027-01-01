@@ -81,6 +81,27 @@ async function read(address, host) {
 }
 
 /**
+ * Which version of a work a supplied text is: the preprint or the article. Their
+ * numbers can differ, so a statement must not be recorded as the other one's.
+ * The text says so itself if it names one DOI and not the other, or has the stamp
+ * of arXiv. Otherwise it is taken to be the work that was asked for.
+ * @param preprint  the record of the preprint, if that was asked for
+ * @returns {of: 'record' | 'preprint', sure}, or {of: null, other: DOI} if the
+ *          text is that of a preprint and the article was asked for
+ */
+export function versionOfText(supplied, record, preprint) {
+	// The head of a page is longer than that of a printed text.
+	const start = supplied.text.slice(0, /^\s*</.test(supplied.text) ? 60000 : 8000).toLowerCase();
+	const names = (doi) => start.includes(doi) || (doi.startsWith('10.48550/arxiv.') && start.includes(`arxiv:${doi.slice('10.48550/arxiv.'.length)}`));
+	const stamp = /\barxiv:(\d{4}\.\d{4,5})(?:v\d+)?\s+\[[a-z-]+(?:\.[a-z-]+)?\]\s+\d{1,2}\s+[a-z]{3}\s+\d{4}/.exec(start)?.[1];
+	const article = names(record.doi);
+	if (preprint) return article && !stamp && !names(preprint.doi) ? { of: 'record', sure: true } : { of: 'preprint', sure: Boolean(stamp) || (names(preprint.doi) && !article) };
+	if (record.kind === 'preprint' || article) return { of: 'record', sure: true };
+	const other = record.relations.preprints.find(names) ?? (stamp && `10.48550/arxiv.${stamp}`);
+	return other ? { of: null, other } : { of: 'record', sure: false };
+}
+
+/**
  * The text to work from.
  *
  * @param record    from `describe`

@@ -8,7 +8,7 @@ import { assemble } from './assemble.mjs';
 import { IntakeError } from './errors.mjs';
 import { check, extract, planCalls } from './extract.mjs';
 import { locatorOf } from './ground.mjs';
-import { findText } from './locate.mjs';
+import { findText, versionOfText } from './locate.mjs';
 import { titleWords } from './plain.mjs';
 import { PROMPT_VERSION } from './prompts.mjs';
 import { claimRow } from './report.mjs';
@@ -86,6 +86,16 @@ async function run(input, { known, retired = [], host, today, provider, models =
 		const entry = known.find((item) => item.type === 'Source' && item.doi === doi);
 		if (entry) record.notes.push(`The graph has the preprint of this work as ${entry.id}. Its entry needs a link to this one`);
 	}
+	// The record whose text is read, and to which every statement is attributed.
+	let from = record;
+	if (supplied) {
+		const version = versionOfText(supplied, record, preprint);
+		if (version.of === null) throw new IntakeError('wrong-text', `The text that was supplied is that of the preprint ${version.other}, and the published article was asked for. Their numbers may differ. Run the intake with the DOI of the preprint to record what the preprint says`);
+		if (version.of === 'preprint') {
+			from = preprint;
+			record.doubts.push(`The text that was supplied ${version.sure ? 'is' : 'does not say which version it is and is taken to be'} that of the preprint ${preprint.doi}. What it says is recorded as the preprint's and not as the article's, whose numbers may differ`);
+		} else if (!version.sure) record.doubts.push('The text that was supplied does not name its DOI. Look whether it is this version of the work and not a preprint or a draft');
+	}
 	if (confirm) {
 		const answer = await confirm({ source: result.source, doubts: record.doubts });
 		if (answer === false) throw new IntakeError('declined');
@@ -102,14 +112,14 @@ async function run(input, { known, retired = [], host, today, provider, models =
 
 	// 2. What does it say?
 	onProgress({ stage: 'read', message: 'Looking for a text that may be read' });
-	const text = await findText(record, host, supplied);
+	const text = await findText(from, host, supplied);
 	const { document } = text;
 	result.text = {
 		evidence_basis: text.evidence_basis ?? null,
 		...(text.url && { url: text.url }),
-		...(text.supplied && { supplied: true }),
+		...(text.supplied && { supplied: true, of: from.doi }),
 		...(text.from_registry && { from_registry: text.from_registry }),
-		...(document && { format: text.format, text_sha256: text.text_sha256, retrieved_at: text.retrieved_at, licence: record.licence, characters: document.blocks.reduce((sum, block) => sum + block.text.length, 0), references_chars: document.dropped.references }),
+		...(document && { format: text.format, text_sha256: text.text_sha256, retrieved_at: text.retrieved_at, licence: from.licence, characters: document.blocks.reduce((sum, block) => sum + block.text.length, 0), references_chars: document.dropped.references }),
 		tried: text.tried
 	};
 	const offered = offeredEntries(known);
@@ -126,8 +136,7 @@ async function run(input, { known, retired = [], host, today, provider, models =
 	if (reading) {
 		const chosen = provider.chooseModels ? await provider.chooseModels(models) : { extract: models.extract ?? provider.name, check: models.check ?? provider.name, notes: [] };
 		result.models = { provider: provider.name, extract: chosen.extract, check: null, calls: [], notes: chosen.notes ?? [] };
-		const read = await extract({ record, text, offered, provider, model: chosen.extract, limits, onProgress });
-		result.models.calls.push(...read.calls);
+		const read = await extract({ record: from, text, offered, provider, model: chosen.extract, limits, calls: result.models.calls, onProgress });
 		result.models.extract = read.calls[0]?.model ?? chosen.extract;
 		result.removed = read.removed;
 		result.text.dropped = read.dropped;
@@ -141,9 +150,8 @@ async function run(input, { known, retired = [], host, today, provider, models =
 		});
 		claims = read.claims;
 		if (wantCheck && claims.length > 0) {
-			const checked = await check({ claims, provider, model: chosen.check, onProgress });
-			result.models.calls.push(...checked.calls);
-			result.models.check = checked.calls[0]?.model ?? null;
+			const checked = await check({ claims, provider, model: chosen.check, calls: result.models.calls, onProgress });
+			result.models.check = checked.calls.at(-1)?.model ?? null;
 			result.removed = [...result.removed, ...checked.removed];
 			claims = checked.claims;
 		}
@@ -151,14 +159,14 @@ async function run(input, { known, retired = [], host, today, provider, models =
 
 	// 3. What would it change?
 	onProgress({ stage: 'assemble', message: 'Writing the entries and comparing them with the graph' });
-	const made = assemble({ record, preprint, claims, known, retired, today, evidence_basis: text.evidence_basis });
+	const made = assemble({ record, preprint, claims, known, retired, today, evidence_basis: text.evidence_basis, text_of: from === record ? 'record' : 'preprint' });
 	const library = local?.library ?? [];
 	const inLibrary = new Set(library.map((entry) => entry.id));
 	const problems = validateEntries(items(made.entries), {
 		reference: local ? known.filter((entry) => !inLibrary.has(entry.id)) : known,
 		retired: retired.map((id) => ({ entry: { id, retired: today, reason: 'Retired.' } })),
 		today,
-		...(local && { local: { source: made.source_id, library, replaces: local.replaces ?? [] } })
+		...(local && { local: { source: made.text_source_id, library, replaces: local.replaces ?? [] } })
 	});
 	if (problems.length > 0) throw new IntakeError('not-valid', `The entries do not pass the rules of the graph: ${problems.slice(0, 5).map((problem) => `${problem.field || problem.id} ${problem.message} [${problem.rule}]`).join('; ')}`);
 	const after = [...known, ...made.entries];
@@ -173,6 +181,7 @@ async function run(input, { known, retired = [], host, today, provider, models =
 	result.not_done = [
 		'No person has compared the statements with the source; every claim is marked to-verify',
 		...(!document ? ['No text was read, so there are no claims'] : !provider ? ['No model was called, so there are no claims'] : claims.length === 0 ? ['No claim is left, so only the source is proposed'] : []),
+		...(from !== record ? ['The published article was not read; the claims are those of its preprint'] : []),
 		...(text.evidence_basis === 'abstract' && reading ? ['The full text was not read'] : []),
 		...(reading && claims.length > 0 && !wantCheck ? ['The independent check was not run'] : []),
 		...(result.text.dropped?.length > 0 ? [`${result.text.dropped.length} parts of the text were not read`] : []),
@@ -183,7 +192,8 @@ async function run(input, { known, retired = [], host, today, provider, models =
 	const used = { provider: provider?.name ?? 'none', model: result.models?.extract ?? 'none' };
 	result.provenance = {
 		imported_at: host.now(),
-		source_id: made.source_id,
+		// The source whose text was read.
+		source_id: made.text_source_id,
 		...used,
 		tool_version: TOOL_VERSION,
 		evidence_basis: text.evidence_basis ?? 'abstract',

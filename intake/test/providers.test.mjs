@@ -95,18 +95,30 @@ test('ways an answer can end that are no answer', async () => {
 	await fails('anthropic', a({ stop: 'refusal' }), 'refused');
 	await fails('anthropic', a({ stop: 'max_tokens' }), 'truncated');
 	await fails('anthropic', a({ stop: 'model_context_window_exceeded' }), 'context-too-long');
-	await fails('anthropic', a({ stop: 'schema_enforcement_failed' }), 'model-output', { attempts: 5 });
+	await fails('anthropic', a({ stop: 'schema_enforcement_failed' }), 'model-output');
 	await fails('anthropic', a({ stop: 'tool_use' }), 'bad-response');
-	await fails('anthropic', a({ end: false }), 'network', { attempts: 5 });
+	await fails('anthropic', a({ end: false }), 'network');
 	await fails('anthropic', () => stream(anthropicError('overloaded_error', 'Overloaded')), 'overloaded', { attempts: 5 });
-	await fails('anthropic', () => stream('data: {"type":\n\n'), 'network', { attempts: 5 });
+	await fails('anthropic', () => stream('data: {"type":\n\n'), 'network');
 	const o = (more) => () => stream(openaiStream('{}', more));
 	await fails('openai', o({ content: [{ type: 'refusal', refusal: 'No.' }] }), 'refused');
 	await fails('openai', o({ type: 'response.incomplete', status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' } }), 'truncated');
 	await fails('openai', o({ type: 'response.incomplete', status: 'incomplete', incomplete_details: { reason: 'content_filter' } }), 'refused');
-	await fails('openai', o({ type: 'response.failed', status: 'failed', error: { code: 'server_error', message: 'm' } }), 'overloaded', { attempts: 5 });
+	await fails('openai', o({ type: 'response.failed', status: 'failed', error: { code: 'server_error', message: 'm' }, usage: null }), 'overloaded', { attempts: 5 });
+	await fails('openai', o({ type: 'response.failed', status: 'failed', error: { code: 'server_error', message: 'm' } }), 'overloaded');
 	await fails('openai', () => stream('event: error\ndata: {"type":"error","code":"rate_limit_exceeded","message":"m"}\n\n'), 'rate-limited', { attempts: 5 });
-	await fails('openai', () => stream('data: [DONE]\n\n'), 'network', { attempts: 5 });
+	await fails('openai', () => stream('data: [DONE]\n\n'), 'network');
+});
+
+test('an answer that began is paid for, so it is counted and never sent for again from here', async () => {
+	const problem = async (provider, text) => (({ usage, again }) => ({ usage, again }))(await fails(provider, () => stream(text), text.includes('overloaded') ? 'overloaded' : text.includes('schema_enforcement') ? 'model-output' : 'network'));
+	assert.deepEqual(await problem('anthropic', anthropicStream('{}', { stop: 'schema_enforcement_failed' })), { usage: { input_tokens: 120, output_tokens: 42 }, again: true });
+	const cut = anthropicStream('{}', { end: false });
+	assert.equal((await problem('anthropic', cut)).usage.input_tokens, 120);
+	const late = await problem('anthropic', `${cut}event: error\ndata: {"type":"error","error":{"type":"overloaded_error","message":"m"}}\n\n`);
+	assert.deepEqual([late.usage.input_tokens, late.again], [120, true]);
+	const refused = await fails('anthropic', () => stream(anthropicStream('{}', { stop: 'refusal' })), 'refused');
+	assert.deepEqual([refused.usage.output_tokens, refused.again], [42, undefined]);
 });
 
 test('waiting follows the provider, and then the answer arrives', async () => {

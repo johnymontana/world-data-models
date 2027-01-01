@@ -121,3 +121,44 @@ test('licences', () => {
 	assert.equal(readLicence({}), null);
 	for (const [licence, open, quote] of [['CC-BY-4.0', true, true], ['CC-BY-SA-4.0', true, true], ['CC0-1.0', true, true], ['CC-BY-NC-4.0', false, false], ['CC-BY-ND-4.0', false, false], ['MIT', true, false], ['publisher terms', false, false], ['unknown', false, false]]) assert.deepEqual([isOpenLicence(licence), mayStoreQuote(licence)], [open, quote], licence);
 });
+
+test('a new version or an addendum is a work, a correction is a notice', async () => {
+	const at = (type) => resolve(DOI, io({ 'api.crossref.org': crossref({ 'update-to': [{ type, DOI: '10.1234/earlier' }] }) }));
+	for (const type of ['retraction', 'Erratum', 'correction', 'corrigendum', 'expression-of-concern', 'withdrawal', 'removal', 'partial_retraction', 'retration']) assert.equal((await at(type)).status, 'notice', type);
+	for (const type of ['new_version', 'new_edition']) {
+		const found = await at(type);
+		assert.deepEqual([found.status, found.record.notes.some((note) => note.includes('10.1234/earlier'))], ['new', true], type);
+	}
+	const addendum = await at('addendum');
+	assert.deepEqual([addendum.status, addendum.record.doubts.some((doubt) => doubt.includes('addendum'))], ['new', true]);
+});
+
+test('a withdrawal that only words tell of ends the run', async () => {
+	const preprint = fixture('datacite-preprint');
+	const at = (...descriptions) => resolve('10.48550/arXiv.2608.07356', io({ 'api.datacite.org': { data: { ...preprint.data, attributes: { ...preprint.data.attributes, descriptions } } } }));
+	const abstract = { descriptionType: 'Abstract', description: 'We show an invented result.' };
+	const comment = (description) => at(abstract, { descriptionType: 'Other', description });
+	// The ways in which records of arXiv say it.
+	for (const text of ['This paper has been withdrawn by the authors due to an error', 'Withdrawn by the author. Section 9 is wrong', 'arXiv admin note: This submission has been withdrawn because it does not meet the requirements', 'The authors have withdrawn this manuscript', '12 pages. Withdrawn due to a gap in the proof']) {
+		const found = await comment(text);
+		assert.deepEqual([found.status, found.record.retraction?.by], ['retracted', 'a comment in its DataCite record'], text);
+	}
+	// A part, or another paper, is withdrawn: for a person to read.
+	for (const text of ['Two claims of v2 withdrawn. 23 pages', 'The results of v1 are withdrawn', 'Withdrawn by mistake and now restored', 'Merges the companion paper (now withdrawn)']) {
+		const found = await comment(text);
+		assert.deepEqual([found.status, found.record.doubts.some((doubt) => doubt.includes('something withdrawn'))], ['new', true], text);
+	}
+	assert.equal((await comment('23 pages, 8 figures')).record.doubts.length, 0);
+	assert.equal((await at({ ...abstract, description: 'The paper has been withdrawn by the author.' })).status, 'retracted');
+	assert.equal((await at({ ...abstract, description: 'We ask what happens when consent is withdrawn by a patient.' })).status, 'new');
+	assert.equal((await resolve(DOI, io({ 'api.crossref.org': crossref({ title: [`[WITHDRAWN] ${TITLE}`] }) }))).status, 'retracted');
+});
+
+test('a journal is known by its publisher\'s prefix and not by a name anyone can type', async () => {
+	const container = 'Journal of Invented Results';
+	const reviewed = { ...known()[2], type: 'Source', id: 'known', kind: 'journal-article', container, doi: '10.1234/known', peer_reviewed: 'yes', peer_review_basis: 'The journal describes a review of every paper.' };
+	const kind = (facts) => classify({ doi: DOI, registry: 'Crossref', title: TITLE, type: 'journal-article', container, ...facts }, [reviewed]).peer_reviewed;
+	assert.equal(kind({}), 'yes');
+	assert.equal(kind({ doi: '10.9999/spoof' }), 'unknown');
+	assert.equal(kind({ registry: 'DataCite', type: 'JournalArticle' }), 'unknown');
+});

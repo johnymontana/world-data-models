@@ -10,7 +10,7 @@ const bullets = (items) => (items.length > 0 ? [...items.map((item) => `- ${item
 const HEADLINES = {
 	entries: 'New entries are proposed. Nothing has been added yet.',
 	known: 'The graph already has this source. Nothing was read and nothing is proposed.',
-	retracted: '**This work has been retracted.** Nothing was read and nothing is proposed.',
+	retracted: '**This work has been retracted or withdrawn.** Nothing was read and nothing is proposed.',
 	notice: 'This DOI names a notice about another work, not a work of its own. Nothing is proposed.',
 	declined: 'The source was declined. Nothing is proposed.',
 	'dry-run': 'Dry run: the source was found and its text read. No model was called and nothing is proposed.',
@@ -36,7 +36,7 @@ export function reportMarkdown(result) {
 			...(result.doi_requested !== result.doi ? [`The DOI asked for was the preprint ${md(result.doi_requested)}. This is the published version; the preprint is recorded with a link to it.`] : [])
 		]));
 		const warnings = [
-			...(source.retraction ? [`**Retracted** according to ${md(source.retraction.by)}${source.retraction.date ? `, ${source.retraction.date}` : ''}${source.retraction.notice ? `: ${md(source.retraction.notice)}` : ''}.`] : []),
+			...(source.retraction ? [`**Retracted or withdrawn** according to ${md(source.retraction.by)}${source.retraction.date ? `, ${source.retraction.date}` : ''}${source.retraction.notice ? `: ${md(source.retraction.notice)}` : ''}.`] : []),
 			...source.corrections.map((item) => `${item.concern ? '**' : ''}${md(item.type.replaceAll('_', ' '))}${item.concern ? '**' : ''}${item.doi ? ` ${md(item.doi)}` : ''}${item.date ? `, ${item.date}` : ''}. The text read may be older than it.`),
 			...source.doubts.map(md),
 			...source.notes.map(md)
@@ -45,7 +45,7 @@ export function reportMarkdown(result) {
 	}
 	if (text) {
 		out.push('## What was read', '');
-		const where = text.supplied ? 'a text that was supplied' : text.url ? `\`${text.url}\`` : text.from_registry ? `the ${md(text.from_registry)} record` : 'nothing';
+		const where = text.supplied ? `a text that was supplied${text.of !== source?.doi ? `, that of the preprint ${md(text.of)}` : ''}` : text.url ? `\`${text.url}\`` : text.from_registry ? `the ${md(text.from_registry)} record` : 'nothing';
 		out.push(...bullets([
 			text.evidence_basis === null ? 'Neither a text nor an abstract could be read. Only the source itself is recorded.' : `Evidence: **${text.evidence_basis === 'full-text' ? 'full text' : 'abstract or registry description only'}**, from ${where}, ${text.retrieved_at}`,
 			...(text.text_sha256 ? [`SHA-256 of the text as read: \`${text.text_sha256}\`. The text itself is not kept.`] : []),
@@ -59,7 +59,7 @@ export function reportMarkdown(result) {
 		out.push('## Models', '');
 		out.push(...bullets([
 			result.models.provider === 'file' ? 'Answers were read from files. No provider was called.' : `Provider: ${result.models.provider}`,
-			...result.models.calls.map((call) => `${call.step}: \`${call.model}\`, ${call.usage.reduce((sum, item) => sum + item.input_tokens, 0)} tokens in, ${call.usage.reduce((sum, item) => sum + item.output_tokens, 0)} out`),
+			...result.models.calls.map((call) => `${call.step}: \`${call.model}\`, ${call.usage.reduce((sum, item) => sum + item.input_tokens, 0)} tokens in, ${call.usage.reduce((sum, item) => sum + item.output_tokens, 0)} out${call.usage.length > 1 ? `, in ${call.usage.length} answers` : ''}`),
 			`Independent check: **${result.models.check === null ? 'not run' : 'run'}**`,
 			...result.models.notes.map(md)
 		]));

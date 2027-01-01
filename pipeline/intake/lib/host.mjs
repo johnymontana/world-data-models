@@ -100,12 +100,16 @@ export function nodeHost({ fetch = globalThis.fetch, agent = USER_AGENT, sleep =
 	};
 }
 
+// The program reads a stranger's file, so it is told nothing it does not need: no
+// key and no token of the job.
+const bareEnv = () => ({ PATH: process.env.PATH ?? '', LC_ALL: 'C.UTF-8', ...(process.env.SystemRoot && { SystemRoot: process.env.SystemRoot }) });
+
 let found;
-export const havePdfToText = () => (found ??= spawnSync('pdftotext', ['-v'], { timeout: 10000 }).error === undefined);
+export const havePdfToText = () => (found ??= spawnSync('pdftotext', ['-v'], { timeout: 10000, env: bareEnv() }).error === undefined);
 
 /** Text of a PDF, pages parted by form feeds. The file goes through standard input and is not kept. */
 export async function pdfToText(bytes) {
-	const run = spawnSync('pdftotext', ['-enc', 'UTF-8', '-', '-'], { input: bytes, maxBuffer: MAX_BYTES, timeout: TIMEOUT_MS });
+	const run = spawnSync('pdftotext', ['-enc', 'UTF-8', '-', '-'], { input: bytes, maxBuffer: MAX_BYTES, timeout: TIMEOUT_MS, env: bareEnv() });
 	if (run.status !== 0) throw new Error('pdftotext could not read the file');
 	return run.stdout.toString('utf8');
 }

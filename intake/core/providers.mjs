@@ -22,6 +22,11 @@ export const MODELS = {
 	}
 };
 
+/**
+ * How often a request is sent if the provider turns it away before it answers.
+ * Once an answer has begun it is billed, so nothing is sent again from here: the
+ * error says `again: true`, and the caller decides.
+ */
 const MAX_ATTEMPTS = 5;
 /** A provider that asks for a longer wait than this is taken to have said no. */
 const MAX_WAIT_MS = 120000;
@@ -108,9 +113,8 @@ const ANTHROPIC = {
 		messages: [{ role: 'user', content: prompt }],
 		output_config: { format: { type: 'json_schema', schema }, effort }
 	}),
-	async read(events, model) {
+	async read(events, model, usage) {
 		const text = new Map();
-		const usage = { input_tokens: 0, output_tokens: 0 };
 		let used;
 		let stop;
 		let ended = false;
@@ -131,12 +135,12 @@ const ANTHROPIC = {
 			}
 			if (event.type === 'message_stop') ended = true;
 		}
-		if (stop === 'refusal') throw new IntakeError('refused', `${model} declined to answer`, { usage });
-		if (stop === 'max_tokens') throw new IntakeError('truncated', `The answer of ${model} was cut off at the limit`, { usage });
-		if (stop === 'model_context_window_exceeded') throw new IntakeError('context-too-long', `The text is longer than ${model} can read`, { usage });
-		if (stop === 'schema_enforcement_failed') return { again: 'model-output', message: `${model} could not keep to the schema` };
-		if (stop === undefined || !ended) return { again: 'network', message: 'The answer broke off' };
-		if (stop !== 'end_turn') throw new IntakeError('bad-response', `${model} stopped for a reason that is not handled: ${scrub(String(stop))}`, { usage });
+		if (stop === 'refusal') throw new IntakeError('refused', `${model} declined to answer`);
+		if (stop === 'max_tokens') throw new IntakeError('truncated', `The answer of ${model} was cut off at the limit`);
+		if (stop === 'model_context_window_exceeded') throw new IntakeError('context-too-long', `The text is longer than ${model} can read`);
+		if (stop === 'schema_enforcement_failed') throw new IntakeError('model-output', `${model} could not keep to the schema`, { again: true });
+		if (stop === undefined || !ended) throw new IntakeError('network', 'The answer broke off', { again: true });
+		if (stop !== 'end_turn') throw new IntakeError('bad-response', `${model} stopped for a reason that is not handled: ${scrub(String(stop))}`);
 		return { text: [...text.entries()].sort((a, b) => a[0] - b[0]).map(([, part]) => part).join(''), model: used ?? model, usage };
 	},
 	async list(get) {
@@ -167,22 +171,23 @@ const OPENAI = {
 		store: false,
 		text: { format: { type: 'json_schema', name: schemaName, schema, strict: true } }
 	}),
-	async read(events, model) {
+	async read(events, model, usage) {
 		let response;
 		for await (const event of events) {
 			if (event.type === 'error') return { error: event.error ?? { code: event.code, message: event.message } };
 			if (['response.completed', 'response.incomplete', 'response.failed'].includes(event.type)) response = event.response;
 		}
-		if (!response) return { again: 'network', message: 'The answer broke off' };
-		const usage = { input_tokens: response.usage?.input_tokens ?? 0, output_tokens: response.usage?.output_tokens ?? 0 };
+		if (!response) throw new IntakeError('network', 'The answer broke off', { again: true });
+		usage.input_tokens = response.usage?.input_tokens ?? 0;
+		usage.output_tokens = response.usage?.output_tokens ?? 0;
 		if (response.status === 'failed') return { error: response.error ?? {} };
 		const parts = (response.output ?? []).filter((item) => item.type === 'message').flatMap((item) => item.content ?? []);
-		if (parts.some((part) => part.type === 'refusal')) throw new IntakeError('refused', `${model} declined to answer`, { usage });
+		if (parts.some((part) => part.type === 'refusal')) throw new IntakeError('refused', `${model} declined to answer`);
 		if (response.status === 'incomplete') {
 			const filtered = response.incomplete_details?.reason === 'content_filter';
-			throw new IntakeError(filtered ? 'refused' : 'truncated', filtered ? `The answer of ${model} was stopped by a content filter` : `The answer of ${model} was cut off at the limit`, { usage });
+			throw new IntakeError(filtered ? 'refused' : 'truncated', filtered ? `The answer of ${model} was stopped by a content filter` : `The answer of ${model} was cut off at the limit`);
 		}
-		if (response.status !== 'completed') throw new IntakeError('bad-response', `${model} ended in a state that is not handled: ${scrub(String(response.status))}`, { usage });
+		if (response.status !== 'completed') throw new IntakeError('bad-response', `${model} ended in a state that is not handled: ${scrub(String(response.status))}`);
 		return { text: parts.filter((part) => part.type === 'output_text').map((part) => part.text).join(''), model: response.model ?? model, usage };
 	},
 	async list(get) {
@@ -244,22 +249,24 @@ export function createProvider({ provider, key, fetch, browser = false, signal, 
 				if (!problem.retry || response.headers.get('x-should-retry') === 'false') break;
 				continue;
 			}
+			const usage = { input_tokens: 0, output_tokens: 0 };
 			let result;
 			try {
-				result = await read(response);
+				result = await read(response, usage);
 			} catch (error) {
-				if (error instanceof IntakeError) throw error;
 				signal?.throwIfAborted();
-				last = { code: 'network', message: 'The answer broke off or could not be read' };
-				continue;
+				if (!body && !(error instanceof IntakeError)) {
+					last = { code: 'network', message: 'The answer broke off or could not be read' };
+					continue;
+				}
+				const problem = error instanceof IntakeError ? error : new IntakeError('network', 'The answer broke off or could not be read', { again: true });
+				throw Object.assign(problem, body && { usage });
 			}
 			if (result?.error) {
 				last = explainError({ error: result.error, provider, model, key });
+				// An error in place of an answer costs nothing; one in the middle of it does.
+				if (usage.input_tokens + usage.output_tokens > 0) throw new IntakeError(last.code, last.message, { usage, again: last.retry });
 				if (!last.retry) break;
-				continue;
-			}
-			if (result?.again) {
-				last = { code: result.again, message: result.message };
 				continue;
 			}
 			return result;
@@ -304,8 +311,10 @@ export function createProvider({ provider, key, fetch, browser = false, signal, 
 		/**
 		 * One call that returns JSON in a schema.
 		 * @param request {model, system, prompt, schema, schemaName, maxTokens, effort}
-		 * @returns {text, model, usage: {input_tokens, output_tokens}}; text is not parsed or trusted
+		 * @returns {text, model, usage: {input_tokens, output_tokens}}; text is not parsed or trusted.
+		 *          An error after the answer began has the `usage` so far, and
+		 *          `again: true` if another try may help
 		 */
-		call: (input) => request(api.path, api.body(input), input.model, (response) => api.read(readEvents(response.body), input.model))
+		call: (input) => request(api.path, api.body(input), input.model, (response, usage) => api.read(readEvents(response.body), input.model, usage))
 	};
 }

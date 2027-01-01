@@ -23,6 +23,11 @@ export interface Usage {
 	input_tokens: number;
 	output_tokens: number;
 }
+/** An IntakeError after an answer began: what it cost so far, and whether another try may help. */
+export interface AnswerProblem extends IntakeError {
+	usage?: Usage;
+	again?: boolean;
+}
 export interface ModelRequest {
 	step?: 'extract' | 'check';
 	model: string;
@@ -130,6 +135,8 @@ export function documentText(document: TextDocument): string;
 export function isPublicAddress(url: unknown): boolean;
 export function robotsAllow(robots: string, path: string, agent?: string): boolean;
 
+/** Whether a supplied text is the article or its preprint; `of: null` if it is a preprint and the article was asked for. */
+export function versionOfText(supplied: SuppliedText, record: SourceRecord, preprint?: SourceRecord): { of: 'record' | 'preprint'; sure: boolean } | { of: null; other: string };
 export interface SuppliedText {
 	text: string;
 	format?: TextFormat;
@@ -184,7 +191,7 @@ export interface Removed {
 export interface ModelCall {
 	step: 'extract' | 'check';
 	model: string;
-	/** One per attempt. */
+	/** One per answer that was sent, also of those that could not be used. */
 	usage: Usage[];
 }
 export interface Limits {
@@ -211,8 +218,8 @@ export interface FollowUp {
 }
 export function planCalls(document: Pick<TextDocument, 'blocks'>, limits?: Limits): { calls: Block[][]; dropped: { section: string; chars: number }[] };
 export function groundClaim(claim: Pick<DraftClaim, 'statement' | 'snippet' | 'paragraph' | 'context_paragraph' | 'quantity'>, document: Pick<TextDocument, 'blocks'>): Grounding;
-export function extract(input: { record: SourceRecord; text: ReadText; offered: Offered; provider: ModelProvider; model: string; limits?: Limits; onProgress?: (progress: Progress) => void }): Promise<{ claims: Grounded[]; removed: Removed[]; outputs: Output[]; follow_up: { kind: FollowUp['kind']; note: string; paragraph?: number }[]; calls: ModelCall[]; dropped: { section: string; chars: number }[]; sections_read: number }>;
-export function check(input: { claims: Grounded[]; provider: ModelProvider; model: string; onProgress?: (progress: Progress) => void }): Promise<{ claims: Grounded[]; removed: Removed[]; calls: ModelCall[] }>;
+export function extract(input: { record: SourceRecord; text: ReadText; offered: Offered; provider: ModelProvider; model: string; limits?: Limits; calls?: ModelCall[]; onProgress?: (progress: Progress) => void }): Promise<{ claims: Grounded[]; removed: Removed[]; outputs: Output[]; follow_up: { kind: FollowUp['kind']; note: string; paragraph?: number }[]; calls: ModelCall[]; dropped: { section: string; chars: number }[]; sections_read: number }>;
+export function check(input: { claims: Grounded[]; provider: ModelProvider; model: string; calls?: ModelCall[]; onProgress?: (progress: Progress) => void }): Promise<{ claims: Grounded[]; removed: Removed[]; calls: ModelCall[] }>;
 
 export interface Relation {
 	claim?: string;
@@ -223,7 +230,7 @@ export interface Relation {
 	reason: string;
 }
 export function relate(claim: Pick<Claim, 'about' | 'quantity'>, other: Pick<Claim, 'about' | 'quantity'>): Pick<Relation, 'relation' | 'reason'>;
-export function assemble(input: { record: SourceRecord; preprint?: SourceRecord; claims: Grounded[]; known: Entry[]; retired?: string[]; today: string; evidence_basis: EvidenceBasis }): { entries: Entry[]; source_id: string; claims: { id: string; entry: Claim; context?: Locator; snippet: string; quote_stored: boolean; check_result: CheckResult }[]; relations: Relation[] };
+export function assemble(input: { record: SourceRecord; preprint?: SourceRecord; claims: Grounded[]; known: Entry[]; retired?: string[]; today: string; evidence_basis: EvidenceBasis; text_of?: 'record' | 'preprint' }): { entries: Entry[]; source_id: string; text_source_id: string; claims: { id: string; entry: Claim; context?: Locator; snippet: string; quote_stored: boolean; check_result: CheckResult }[]; relations: Relation[] };
 
 // --- The whole --------------------------------------------------------------
 
@@ -250,7 +257,7 @@ export interface IntakeResult {
 	doi?: string;
 	known_id?: string;
 	source?: SourceRecord;
-	text?: Omit<Partial<ReadText>, 'document' | 'evidence_basis' | 'tried'> & { evidence_basis: EvidenceBasis | null; licence?: string; characters?: number; references_chars?: number; dropped?: { section: string; chars: number }[]; tried: ReadText['tried'] };
+	text?: Omit<Partial<ReadText>, 'document' | 'evidence_basis' | 'tried'> & { evidence_basis: EvidenceBasis | null; of?: string; licence?: string; characters?: number; references_chars?: number; dropped?: { section: string; chars: number }[]; tried: ReadText['tried'] };
 	plan?: { calls: number; chars: number };
 	models?: { provider: string; extract: string; check: string | null; calls: ModelCall[]; notes: string[] };
 	removed?: Removed[];

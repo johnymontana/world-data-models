@@ -5,7 +5,7 @@
 import { doiUrl, normaliseDoi, urlProblem } from '../../knowledge/core/index.mjs';
 import { IntakeError } from './errors.mjs';
 import { classify, isOpenLicence, readLicence } from './kinds.mjs';
-import { fieldText, oneLine, titleWords } from './plain.mjs';
+import { fieldText, oneLine, shorten, titleWords } from './plain.mjs';
 
 export const REGISTRIES = {
 	crossref: (doi) => `https://api.crossref.org/works/${encodeURIComponent(doi)}`,
@@ -55,9 +55,15 @@ function dateOf(parts) {
 	return Number.isInteger(day) && day >= 1 && day <= 31 ? `${year}-${two(month)}-${two(day)}` : `${year}-${two(month)}`;
 }
 
+// Publishers deposit "Erratum", "expression-of-concern" and "retration" too.
+const updateType = (value) => {
+	const type = oneLine(String(value)).toLowerCase().replace(/[\s-]+/g, '_').slice(0, 60);
+	return /^retr/.test(type) ? 'retraction' : type;
+};
+
 function readCrossref(message, today) {
 	const relation = (name) => list(message.relation?.[name]).filter((item) => item['id-type'] === 'doi').map((item) => item.id);
-	const updates = list(message['updated-by']).map((item) => ({ type: String(item.type), doi: normaliseDoi(item.DOI), date: dateOf(item.updated?.['date-parts']?.[0]), by: item.source === 'retraction-watch' ? 'Retraction Watch' : 'the publisher' }));
+	const updates = list(message['updated-by']).map((item) => ({ type: updateType(item.type), doi: normaliseDoi(item.DOI), date: dateOf(item.updated?.['date-parts']?.[0]), by: item.source === 'retraction-watch' ? 'Retraction Watch' : 'the publisher' }));
 	const licences = list(message.license).filter((item) => item['content-version'] !== 'tdm' && !(dateOf(item.start?.['date-parts']?.[0]) > today));
 	const licence = licences.find((item) => item['content-version'] === 'vor') ?? licences[0];
 	const landing = web(message.resource?.primary?.URL);
@@ -81,7 +87,7 @@ function readCrossref(message, today) {
 		reviews: dois(relation('has-review')).filter((review) => review.split('/')[0] === normaliseDoi(message.DOI)?.split('/')[0]).length,
 		relations: { preprints: dois(relation('has-preprint')), published: dois(relation('is-preprint-of')), versionOf: dois(relation('is-version-of')), newer: dois(relation('is-replaced-by')) },
 		updates,
-		notice: list(message['update-to']).map((item) => ({ type: String(item.type), doi: normaliseDoi(item.DOI) })),
+		notice: list(message['update-to']).map((item) => ({ type: updateType(item.type), doi: normaliseDoi(item.DOI) })),
 		// Registered for text mining, so they only count when the licence opens the work.
 		files: list(message.link).filter((item) => item['content-version'] === 'vor').map((item) => ({ url: web(item.URL), type: item['content-type'] })).filter((item) => item.url)
 	};
@@ -112,6 +118,8 @@ function readDatacite({ attributes: a }) {
 		version: isPreprint ? undefined : a.version,
 		licence: rights.find((item) => item.licence !== 'publisher terms') ?? rights[0] ?? null,
 		abstract: (list(a.descriptions).find((item) => item.descriptionType === 'Abstract') ?? a.descriptions?.[0])?.description,
+		// Where a preprint server says that a paper was withdrawn.
+		comments: list(a.descriptions).filter((item) => item.descriptionType !== 'Abstract').map((item) => item.description),
 		reviews: 0,
 		// For a preprint server, "is version of" another DOI is the published article.
 		relations: { preprints: [], published: isPreprint ? related('IsVersionOf', 'IsPreviousVersionOf') : [], versionOf: isPreprint ? [] : related('IsVersionOf'), newer: isPreprint ? [] : related('IsPreviousVersionOf', 'IsObsoletedBy') },
@@ -147,6 +155,28 @@ function readOpenalex(work, doi) {
 const RETRACTED = new Set(['retraction', 'withdrawal', 'removal']);
 // The work stands, but a reader has to know.
 const CONCERN = new Set(['expression_of_concern', 'concern', 'partial_retraction']);
+
+// Notices have a DOI of their own and no content to take over. Other updates, such
+// as a new version, a new edition or an addendum, are works.
+const NOTICES = new Set([...RETRACTED, ...CONCERN, 'correction', 'corrigendum', 'erratum', 'clarification']);
+
+// How authors and servers say that a whole work is withdrawn, checked against
+// some 150 records of arXiv. "The claims of v1 are withdrawn" is another thing.
+const SAID = String.raw`\s+(?:[\w-]+\s+)?(?:paper|article|preprint|manuscript|submission|work|note|version|chapter|dataset|record)\s+(?:(?:is|was|has|have|had|been|being|to|be|needs?|therefore|now|hereby|temporarily|voluntarily)\s+)+(?:withdrawn|retracted)\b`;
+const WITHDRAWN = {
+	comment: new RegExp(String.raw`^\W*(?:withdrawn|retracted)\b(?!\s+(?:from|by mistake))|[.;]\s+(?:withdrawn|retracted)\s+(?:by(?!\s+mistake)|due|because|pending|upon|at the request)\b|\b(?:this|the)${SAID}|\bauthors?\s+(?:has|have)\s+(?:\w+\s+)?(?:withdrawn|retracted)\s+(?:this|the)\s+(?:paper|article|preprint|manuscript|submission|work)`, 'i'),
+	// An abstract may be about withdrawing something.
+	abstract: new RegExp(String.raw`^\W*(?:withdrawn|retracted)(?:\s*[:.]|\s+(?:by|at the request|due|because)\b)|(?:^\W*the|\bthis)${SAID}`, 'i')
+};
+/** What a record says in words about the work being withdrawn. */
+function withdrawal(facts) {
+	const plain = (text) => (typeof text === 'string' ? oneLine(text.slice(0, 20000).replace(/<[^<>]{0,200}>/g, ' ')) : '');
+	const comments = (facts.comments ?? []).map(plain);
+	if (comments.some((text) => WITHDRAWN.comment.test(text))) return { certain: true, by: `a comment in its ${facts.registry} record` };
+	if (WITHDRAWN.abstract.test(plain(facts.abstract).slice(0, 300))) return { certain: true, by: `the abstract in its ${facts.registry} record` };
+	const other = comments.find((text) => /\b(?:withdrawn|retracted)\b/i.test(text));
+	return other ? { certain: false, comment: shorten(other, 300) } : null;
+}
 
 /**
  * Describe one DOI. Does not follow it to other versions; `resolve` does.
@@ -205,9 +235,17 @@ export async function describe(doi, { fetch, sleep, today, known = [] }) {
 	const status = index?.open_access?.oa_status;
 	const openAccess = isOpenLicence(licence?.licence) || /^CC-/.test(licence?.licence ?? '') ? 'open' : { gold: 'open', diamond: 'open', hybrid: 'open', green: 'free-to-read', bronze: 'free-to-read', closed: 'closed' }[status] ?? 'unknown';
 
+	const said = withdrawal(facts);
 	const retraction = facts.updates.find((item) => RETRACTED.has(item.type))
 		?? (index?.is_retracted ? { type: 'retraction', by: 'OpenAlex' } : undefined)
-		?? (/^\s*(?:retracted|withdrawn)(?:\s+article)?\s*:/i.test(title) ? { type: 'retraction', by: 'its title' } : undefined);
+		?? (/^\W*(?:retracted|withdrawn)(?:\s+(?:article|paper|chapter|preprint))?\s*[:\]]/i.test(title) ? { type: 'retraction', by: 'its title' } : undefined)
+		?? (said?.certain ? { type: 'withdrawal', by: said.by } : undefined);
+	if (said && !said.certain) doubts.push(`A comment in the ${facts.registry} record speaks of something withdrawn. Read it before using this work: "${said.comment}"`);
+	for (const item of facts.notice) {
+		if (!item.doi || item.doi === doi || NOTICES.has(item.type)) continue;
+		if (['new_version', 'new_edition'].includes(item.type)) notes.push(`The registry records this as a ${item.type.replace('_', ' ')} of ${item.doi}`);
+		else doubts.push(`The registry records this as "${item.type.replaceAll('_', ' ')}" to ${item.doi}; look whether it is a work of its own`);
+	}
 	const corrections = [];
 	for (const item of facts.updates) {
 		if (RETRACTED.has(item.type) || item.doi === doi || corrections.some((other) => other.type === item.type && other.doi === item.doi)) continue;
@@ -236,7 +274,7 @@ export async function describe(doi, { fetch, sleep, today, known = [] }) {
 		abstract: typeof facts.abstract === 'string' ? facts.abstract.slice(0, 100000) : undefined,
 		relations: { ...Object.fromEntries(Object.entries(facts.relations).map(([name, values]) => [name, values.filter((value) => value !== doi)])), maybePublished: maybe },
 		retraction: retraction ? { by: retraction.by, ...(retraction.doi && { notice: retraction.doi }), ...(retraction.date && { date: retraction.date }) } : null,
-		notice_of: facts.notice.filter((item) => item.doi && item.doi !== doi),
+		notice_of: facts.notice.filter((item) => item.doi && item.doi !== doi && NOTICES.has(item.type)),
 		corrections,
 		doubts,
 		notes,

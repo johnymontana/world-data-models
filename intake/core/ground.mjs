@@ -5,6 +5,8 @@ import { textProblem } from '../../knowledge/core/index.mjs';
 import { findSnippet, namesMissing, numbersMissing, quantityMissing } from './numbers.mjs';
 
 export const MAX_SNIPPET_WORDS = 40;
+/** The same in characters, for text that is written without spaces. */
+export const MAX_SNIPPET_CHARS = 600;
 /** Shorter snippets occur anywhere and prove nothing. */
 export const MIN_SNIPPET_CHARS = 20;
 /** More than this share of the claims failing a check means the answer as a whole is not to be trusted. */
@@ -23,11 +25,14 @@ export function locatorOf(block) {
 /** The paragraph a snippet stands in: the one the model names if it is there, else the first that has it. */
 export function findPlace(document, snippet, paragraph) {
 	if (typeof snippet !== 'string' || snippet.trim().length < MIN_SNIPPET_CHARS) return { problem: 'its snippet is too short to prove anything' };
-	if (words(snippet) > MAX_SNIPPET_WORDS) return { problem: `its snippet is longer than ${MAX_SNIPPET_WORDS} words` };
+	const tooLong = { problem: `its snippet is longer than ${MAX_SNIPPET_WORDS} words` };
+	if (words(snippet) > MAX_SNIPPET_WORDS) return tooLong;
 	const named = document.blocks.find((block) => block.n === paragraph);
 	for (const block of named ? [named, ...document.blocks] : document.blocks) {
 		const found = findSnippet(block.text, snippet);
-		if (found) return { block, found };
+		// What is kept is the passage of the source, so that is what is measured. It may
+		// be a few words longer than the snippet where that would have cut a number.
+		if (found) return words(found.text) > MAX_SNIPPET_WORDS + 4 || found.text.length > MAX_SNIPPET_CHARS ? tooLong : { block, found };
 	}
 	return { problem: 'its snippet does not occur in the source' };
 }

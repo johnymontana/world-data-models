@@ -244,6 +244,7 @@ test('a report says only what was compared', () => {
 test('text from an entry cannot act as Markdown', () => {
 	assert.equal(escapeMarkdown('a | b * [x](y) <b> @team #12 & GH-7'), 'a \\| b \\* \\[x\\]\\(y\\) &lt;b&gt; @<!-- -->team \\#12 &amp; GH<!-- -->\\-7');
 	assert.equal(escapeMarkdown('www.example.org'), 'www<!-- -->.example.org');
+	assert.equal(escapeMarkdown('Closes https://example.org/x/issues/5'), 'Closes https:<!-- -->//example.org/x/issues/5');
 });
 
 test('a local import becomes rows with provenance, and points at the shared graph by id', () => {

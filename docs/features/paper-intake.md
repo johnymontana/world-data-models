@@ -15,9 +15,9 @@ its user agreed to.
 
 | Stage | What happens | What stops or weakens it |
 | --- | --- | --- |
-| Resolve | The DOI is normalised, compared with the graph, and looked up at Crossref, then DataCite, then OpenAlex. OpenAlex is also asked for open copies and retractions. A preprint leads to its published version, and both are recorded. | Not a DOI; already in the graph; retracted; only a notice about another work; no usable record |
-| Locate | The text is read from addresses the metadata calls open. A page's own XML is preferred. Without a full text, the abstract is used and every claim is marked as such. | Title not in the text, a login page, robots.txt, a private address: each is named in the report |
-| Extract | A model gets the numbered paragraphs, the list of subjects and the list of existing claims, and returns JSON in a schema. At most 12 claims. | An answer that is not the JSON asked for, twice |
+| Resolve | The DOI is normalised, compared with the graph, and looked up at Crossref, then DataCite, then OpenAlex. OpenAlex is also asked for open copies and retractions. A preprint leads to its published version, and both are recorded. | Not a DOI; already in the graph; retracted or withdrawn; only a notice about another work; no usable record |
+| Locate | The text is read from addresses the metadata calls open. A page's own XML is preferred. Without a full text, the abstract is used and every claim is marked as such. | Title not in the text, a login page, a page with no more than an abstract, robots.txt, a private address: each is named in the report |
+| Extract | A model gets the numbered paragraphs, the list of subjects and the list of existing claims, and returns JSON in a schema. At most 12 claims. | An answer that is not the JSON asked for or breaks off, twice |
 | Ground | Without a model: the snippet must stand in the source and hold every number of the quantity; the numbers of the statement must stand in its paragraph, or in one second paragraph named for context. | A claim that fails is removed. If at least two and more than a third fail, none is used |
 | Check | A second model sees only claim, snippet and paragraphs, and says yes, no or unclear. | Only yes passes. The same one-third rule applies |
 | Assemble | Ids, dates, labels and links are made by code, and the entries pass all rules of the [knowledge format](knowledge-format.md). | Anything but an additive change is an error |
@@ -30,6 +30,30 @@ its user agreed to.
   journal article counts as reviewed if the registry links referee reports under
   the journal's own prefix, or if the graph already records why its journal is
   reviewed; otherwise it is `unknown`.
+  The record of a journal in the graph is used only for a DOI at Crossref with
+  the same prefix, because a name can be typed by anyone.
+- **Withdrawn is also what only words say.** arXiv has no field for it, so the
+  comments of a DataCite record and the start of an abstract are read for "this
+  paper has been withdrawn" and the like. If something else is withdrawn, such as
+  a claim of an older version, the run goes on and the report quotes the comment.
+  The wording was compared with 164 arXiv records that mention it.
+- **A correction, an erratum or a retraction is a notice** and adds nothing. A new
+  version or a new edition is a work and names the earlier DOI in the report. An
+  addendum is a work with a doubt.
+- **A statement belongs to the version whose text was read.** If the DOI of a
+  preprint leads to its article and the text that was supplied is the preprint's,
+  the claims, their date and the licence are the preprint's. A text that does not
+  say which version it is counts as that of the preprint that was asked for, with
+  a doubt in the report. If the article was asked for and the text is that of a
+  preprint, the run stops.
+- **A number counts only as what the source states.** A snippet is widened to the
+  sign, bound or label of its numbers. The 2.6 of SSP1-2.6, the -2 of W m-2, the 5
+  of "less than 5" and the number of a table are no values. A bound may be the end
+  of a range. A sign may be left out of a statement only if a word such as
+  "cools" carries it.
+- **A statement may not copy** more than 14 words in a row from anywhere in the
+  text, and a snippet has at most 40 words and 600 characters as the source
+  writes it.
 - **An assessed value is never changed.** A new result gets a link: `supports`
   if its value lies inside the main range of the existing claim, `contrasts_with`
   if outside. The link needs the same unit, baseline, period and conditions, and
@@ -45,7 +69,8 @@ its user agreed to.
   that contain part of its own hash, models get no tools, and no answer can name
   an id that was not offered. That a model obeys the source is assumed possible;
   what it can then do is propose a wrong statement with a snippet that exists,
-  which the check and the reviewer see.
+  which the check and the reviewer see. The existing claims stand between such
+  marks too: in a local library a model wrote them from papers.
 - **Mail addresses are taken out of the text** before it goes to a provider.
 - **Text that a page hides** with the `hidden` attribute, `aria-hidden` or an
   inline style is not read. Text hidden through a class in a style sheet is not
@@ -57,7 +82,7 @@ its user agreed to.
 | --- | --- | --- |
 | `host.fetch` | For the three registries, with a generic name | The browser's `fetch`. All three let a page read their answers |
 | `host.readUrl` | `pipeline/intake/lib/host.mjs`: robots.txt, crawl delay, size and time limits, redirects checked one by one | Left out: publishers rarely allow a page to read them. The user gives the text through `text`, or the abstract is used |
-| `host.pdfToText` | `pdftotext`, if installed | Left out, or a library the app ships |
+| `host.pdfToText` | `pdftotext`, if installed. It gets only `PATH` and a locale, no key | Left out, or a library the app ships |
 | `provider` | `createProvider({provider, key, fetch})` | The same with `browser: true` and a `signal` to stop |
 | `known`, `retired` | All entries and retired ids | The entries of the shared pack, plus those of the local library |
 | `local` | Left out | `{library, replaces?}`; `result.provenance` and `result.entries` then go to `toLibraryRows` |
@@ -82,10 +107,17 @@ a mistake in the code throws.
 
 ## Providers
 
-Both are called over `fetch` with streaming and structured outputs. Passing
-errors are tried up to five times, waiting as long as the provider asks, or
-0.5 to 4 seconds if it does not say. Refusals, cut-off answers, spending limits and bad keys
-end the run with their own code.
+Both are called over `fetch` with streaming and structured outputs. A request
+that is turned away for a passing reason is tried up to five times, waiting as
+long as the provider asks, or 0.5 to 4 seconds if it does not say. Refusals,
+cut-off answers, spending limits and bad keys end the run with their own code.
+
+An answer that has begun is paid for. One that breaks off or cannot be used is
+asked for once more and no further. A run reads at most three parts of a text and
+makes one check, so it is billed for at most eight answers, and usually for two.
+The tokens of every answer are in `result.models.calls` and in the report, also
+when the run fails. For an answer that broke off they are what the provider had
+reported until then, which can be less than what it bills.
 
 | | Anthropic | OpenAI |
 | --- | --- | --- |
@@ -136,7 +168,12 @@ Other limits:
 
 - Figures are not looked at, only their captions. Supplements are not read.
 - Terms such as "high confidence" are not taken over from a source.
-- In a PDF, headings are guessed, so the place of a claim can be coarser.
+- In a PDF, headings are not told from other short lines reliably, so the place of
+  a claim is its page. Line numbers of manuscripts are taken out by looking for
+  numbers that count up; a column of a table that does so can be lost with them.
+- A page counts as a full text only if it has 6,000 characters of running text and
+  at least two headings of an article, apart from the abstract. A short letter
+  without headings is therefore read as an abstract.
 - At most three calls of about 60,000 tokens each read a text. What did not fit
   is named in the report, methods first.
 - Datasets, programs and ideas for scenarios or parameters are only listed in the

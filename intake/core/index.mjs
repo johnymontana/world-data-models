@@ -9,7 +9,7 @@ export { IntakeError, STOP_CODES } from './errors.mjs';
 export { check, extract, planCalls } from './extract.mjs';
 export { groundClaim } from './ground.mjs';
 export { ASSESSMENT_REPORTS, classify, isOpenLicence, mayStoreQuote, readLicence } from './kinds.mjs';
-export { findText, isPublicAddress, robotsAllow } from './locate.mjs';
+export { findText, isPublicAddress, robotsAllow, versionOfText } from './locate.mjs';
 export { runIntake, TOOL_VERSION } from './pipeline.mjs';
 export { CHECK_SYSTEM, EXTRACT_SYSTEM, PROMPT_VERSION } from './prompts.mjs';
 export { MODELS, createProvider } from './providers.mjs';

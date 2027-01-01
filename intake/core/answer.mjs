@@ -110,10 +110,17 @@ export function readAnswer(text, schema) {
 	return { answer };
 }
 
+// Every claim of an answer is compared with the same text; prepare it once.
+let prepared = {};
+function searchable(source) {
+	if (prepared.source !== source) prepared = { source, text: canonical(source).text.toLowerCase() };
+	return prepared.text;
+}
+
 /** How many words in a row the statement takes from the source. */
 function copiedRun(statement, source) {
 	const words = statement.split(/\s+/);
-	const hay = canonical(source).text.toLowerCase();
+	const hay = searchable(source);
 	let best = 0;
 	for (let from = 0; from < words.length; from++) {
 		while (from + best < words.length && hay.includes(canonical(words.slice(from, from + best + 1).join(' ')).text.toLowerCase())) best++;
@@ -122,12 +129,16 @@ function copiedRun(statement, source) {
 }
 /** A statement is the project's own wording: a longer run than this is a quotation. */
 export const MAX_COPIED_WORDS = 14;
+/** No word is longer. Without this, a sentence without its spaces would count as one. */
+const MAX_WORD_CHARS = 60;
 
 /** Something readable to call an item that could not be used. Plain, short, and never more than that. */
 export const nameOf = (item) => oneLine(typeof item?.statement === 'string' ? item.statement : typeof item?.name === 'string' ? item.name : 'an item without a statement').slice(0, 200);
 
 /**
  * One claim of the answer as the fields of an entry, or the reason it cannot be one.
+ * @param source  the whole text that was read: what a model says about the place
+ *                of a passage is not relied on
  * @returns {claim: {statement, basis, quantity?, about, same_quantity_as, snippet, paragraph}} or {reason}
  */
 export function readClaim(item, schema, source) {
@@ -150,7 +161,10 @@ export function readClaim(item, schema, source) {
 		if (bad) return { reason: `its ${name} ${bad}` };
 	}
 	if (item.about.length === 0) return { reason: 'it is about nothing in the graph' };
-	if (source && copiedRun(item.statement, source) > MAX_COPIED_WORDS) return { reason: `its statement copies more than ${MAX_COPIED_WORDS} words in a row from the source` };
+	for (const [name, value] of [['statement', item.statement], ['conditions', quantity?.conditions]]) {
+		if (value?.split(/\s+/).some((word) => word.length > MAX_WORD_CHARS)) return { reason: `its ${name} has a word of more than ${MAX_WORD_CHARS} characters` };
+		if (source && value && copiedRun(value, source) > MAX_COPIED_WORDS) return { reason: `its ${name} copies more than ${MAX_COPIED_WORDS} words in a row from the source` };
+	}
 	const ids = (list) => [...new Set(list)].sort(compareText);
 	return { claim: { statement: item.statement, basis: item.basis, ...(quantity && { quantity }), about: ids(item.about), first_about: item.about[0], same_quantity_as: ids(item.same_quantity_as), snippet: item.snippet, paragraph: item.paragraph, ...(item.context_paragraph !== null && { context_paragraph: item.context_paragraph }) } };
 }

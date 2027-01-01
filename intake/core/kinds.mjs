@@ -60,8 +60,11 @@ export function classify(facts, known = []) {
 	if (kind === 'report') doubts.push('The registry does not tell a report from a working paper');
 	if (kind !== 'journal-article') return { kind, peer_reviewed: 'unknown', doubts };
 	if (facts.reviews > 0) return { kind, peer_reviewed: 'yes', peer_review_basis: `${registry} links ${facts.reviews} published referee reports or replies to this article.`, doubts };
-	// A journal whose process someone already looked up for the graph.
-	const same = known.find((entry) => entry.type === 'Source' && entry.kind === 'journal-article' && entry.container === container && entry.peer_reviewed === 'yes' && /\bevery (?:paper|article)\b/.test(entry.peer_review_basis ?? ''));
+	// A journal whose process someone already looked up for the graph. Its name
+	// proves nothing, because whoever deposits a record types it: the DOI must also
+	// come from the same publisher, whose prefix nobody else can register under.
+	const prefix = doi.split('/')[0];
+	const same = registry === 'Crossref' && known.find((entry) => entry.type === 'Source' && entry.doi?.split('/')[0] === prefix && entry.kind === 'journal-article' && entry.container === container && entry.peer_reviewed === 'yes' && /\bevery (?:paper|article)\b/.test(entry.peer_review_basis ?? ''));
 	if (same) return { kind, peer_reviewed: 'yes', peer_review_basis: same.peer_review_basis, doubts };
 	doubts.push('The registry calls this a journal article but does not say whether it was peer reviewed');
 	return { kind, peer_reviewed: 'unknown', doubts };

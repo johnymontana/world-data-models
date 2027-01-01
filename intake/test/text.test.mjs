@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkSchema, extractionSchema, findText, groundClaim, isPublicAddress, offeredEntries, planCalls, robotsAllow, toDocument } from '../core/index.mjs';
+import { checkSchema, extractionSchema, findText, groundClaim, isFullText, isPublicAddress, offeredEntries, planCalls, robotsAllow, toDocument, versionOfText } from '../core/index.mjs';
 import { readAnswer, readClaim, schemaProblem } from '../core/answer.mjs';
 import { findSnippet, namesMissing, numbersMissing, quantityMissing, statesNumber } from '../core/numbers.mjs';
 import { TITLE, articleHtml, articleXml, fakeHost, known, modelClaim } from './cases.mjs';
@@ -191,4 +191,107 @@ test('the text is the article, or the abstract, or nothing, and every failed pla
 	assert.deepEqual(host.asked, [url]);
 	assert.equal((await find({}, {}, { text: articleHtml(), format: 'html' })).supplied, true);
 	await assert.rejects(find({}, {}, { text: 'Another text', format: 'plain' }), (error) => error.code === 'wrong-text');
+});
+
+const prose = (words, n) => Array.from({ length: n }, (_, i) => `Paragraph ${words} ${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + Math.floor(i / 26))} tells at some length what was done with the invented data and which of the invented runs were left out of the comparison between them, and for which reasons.`);
+const paragraphs = (list) => list.map((text) => `<p>${text}</p>`).join('');
+
+test('a landing page with an abstract and a lot round it is no full text', () => {
+	const abstract = prose('abstract', 8);
+	const full = (body) => isFullText(toDocument(`<html><head><title>${TITLE}</title></head><body><h1>${TITLE}</h1>${body}</body></html>`, 'html'));
+	const furniture = `<h2>How to cite</h2>${paragraphs(prose('cite', 20))}<h2>Metrics</h2>${paragraphs(prose('viewed', 20))}<h2>Recommended articles</h2>${paragraphs(prose('others', 20))}`;
+	assert.equal(full(`<h2>Abstract</h2>${paragraphs(abstract)}${furniture}`), false);
+	// An abstract in parts has the headings of an article.
+	assert.equal(full(`<h2>Abstract</h2>${['Background', 'Methods', 'Results', 'Conclusions'].map((name) => `<h3>${name}</h3>${paragraphs(prose(name, 15))}`).join('')}${furniture}`), false);
+	assert.equal(full(`<p>Abstract. ${prose('opening', 60).join(' ')}</p>${furniture}`), false);
+	assert.equal(full(`<h2>Abstract</h2>${paragraphs(abstract)}<h2>1 Introduction</h2>${paragraphs(prose('intro', 30))}<h2>2 Results</h2>${paragraphs(prose('results', 30))}`), true);
+	// The same paragraph many times over is not a long text.
+	assert.equal(full(`<h2>Introduction</h2>${paragraphs(Array(50).fill(prose('same', 1)[0]))}<h2>Results</h2>`), false);
+});
+
+/** Text of a manuscript as pdftotext gives it, with numbered lines. */
+function numberedPdf(step) {
+	const lines = [TITLE, 'A. Author', 'Abstract', 'We estimate an invented', 'sensitivity from data', 'that nobody measured.', '1 Introduction'];
+	for (let i = 0; i < 260; i++) lines.push(i === 100 ? 'The warming of the run is 3.4 K above the' : i === 101 ? 'control, which is 2 % of nothing at all' : `line ${'abcdefghij'[i % 10]} of the manuscript says what was done with the data`);
+	const out = [];
+	lines.forEach((line, i) => {
+		if (i > 0 && i % 40 === 0) out.push(`\n${i / 40}\n\f`);
+		if ((i + 1) % step === 0) out.push(String(i + 1));
+		out.push(line);
+	});
+	return out.join('\n');
+}
+
+test('line and page numbers of a manuscript do not get into its sentences', () => {
+	for (const step of [1, 5]) {
+		const document = toDocument(numberedPdf(step), 'pdf');
+		const text = textOf(document).replace(/\s+/g, ' ');
+		assert.match(text, /3\.4 K above the control, which is 2 % of nothing/, `a number on every line ${step}`);
+		assert.equal(/\b(?:105|110|115|200)\b/.test(text), false, text.slice(0, 500));
+		assert.equal(isFullText(document), true);
+		const found = groundClaim({ snippet: 'The warming of the run is 3.4 K above the control', statement: 'It warms by 3.4 K.', quantity: { value: 3.4, unit: 'K' } }, document);
+		assert.equal(found.ok, true, found.reason);
+	}
+});
+
+test('a PDF gives pages as places and never a line that only looks like a heading', () => {
+	const document = toDocument(`${numberedPdf(5)}\n\n2 Results\n\n${prose('tail', 3).join('\n\n')}`, 'pdf');
+	for (const item of document.blocks) assert.ok(item.section === undefined || item.section === 'Abstract', item.section);
+	const found = groundClaim({ snippet: 'The warming of the run is 3.4 K above the control', statement: 'It warms by 3.4 K.', quantity: null }, document);
+	assert.deepEqual(Object.keys(found.locator), ['page']);
+});
+
+test('enormous tokens and lists of numbers are read in linear time', () => {
+	const started = Date.now();
+	for (const text of ['a'.repeat(1e6), 'a.'.repeat(4e5), `b@${'a.'.repeat(4e5)}`, '1\n'.repeat(50000)]) for (const format of ['plain', 'pdf']) toDocument(text, format);
+	toDocument(`<p>${'a'.repeat(1e6)}</p>`, 'html');
+	for (const text of ['1'.repeat(1e5), '1.'.repeat(5e4), `1${' 111'.repeat(25000)}`, 'figure '.repeat(15000), '-'.repeat(1e5)]) numbersMissing('7 K', text);
+	readClaim(modelClaim(), extractionSchema(offeredEntries(known())), 'word '.repeat(1e5));
+	assert.ok(Date.now() - started < 15000, `${Date.now() - started} ms`);
+});
+
+test('mail addresses go, whatever stands round them', () => {
+	const text = textOf(toDocument('<p>Write to a.author+x@mail.example.org, or to (b_c@example.org).</p>', 'html'));
+	assert.doesNotMatch(text, /@|example\.org/);
+	assert.match(text, /Write to/);
+});
+
+test('a snippet keeps the sign, the bound and the label of its number', () => {
+	for (const [source, snippet, kept] of [
+		['a change of \u22120.5 K in 2020', '0.5 K in 2020', '\u22120.5 K in 2020'],
+		['a change of minus 1.1 K here', '1.1 K here', 'minus 1.1 K here'],
+		['a value of <5 % in all', '5 % in all', '<5 % in all'],
+		['under SSP1-2.6 W it is', '2.6 W it is', 'SSP1-2.6 W it is'],
+		['in RCP 4.5 and so on', '4.5 and so on', 'RCP 4.5 and so on']
+	]) assert.equal(findSnippet(source, snippet)?.text, kept);
+	// The limit holds for what is kept, however the model wrote it.
+	const long = 'one of the words of this long paragraph '.repeat(60).trim();
+	assert.match(groundClaim({ snippet: long.replaceAll(' ', ''), statement: 'x', quantity: null }, { blocks: [{ n: 1, text: long }] }).reason, /longer than 40 words/);
+});
+
+test('a number that the source states as something else is missing', () => {
+	assert.deepEqual(quantityMissing({ value: 1.1, unit: 'K' }, 'a cooling of minus 1.1 K'), [1.1]);
+	assert.deepEqual(quantityMissing({ value: -1.1, unit: 'K' }, 'a cooling of minus 1.1 K'), []);
+	assert.deepEqual(quantityMissing({ value: 2.6, unit: 'K' }, 'warming in SSP1-2.6 is small'), [2.6]);
+	assert.deepEqual(quantityMissing({ value: 4.5, unit: 'K' }, 'warming in RCP 4.5 is small'), [4.5]);
+	assert.deepEqual(quantityMissing({ value: -2, unit: 'W m-2' }, 'a forcing of 3.1 W m\u22122'), [-2]);
+	assert.deepEqual(quantityMissing({ value: 5, unit: '%' }, 'less than 5 % of it'), [5], 'a bound is no value');
+	assert.deepEqual(quantityMissing({ unit: '%', ranges: [{ meaning: 'bound', high: 5 }] }, 'less than 5 % of it'), []);
+	// The sign may go only into a word.
+	assert.deepEqual(numbersMissing('It cools by 0.5 K', 'a change of \u22120.5 K'), []);
+	assert.equal(numbersMissing('It warms by 0.5 K', 'a change of \u22120.5 K').length, 1);
+	assert.deepEqual(namesMissing('It is so in SSP1-2.6', 'It is so in SSP5-8.5'), ['SSP1-2.6']);
+});
+
+test('a supplied text is that of the version it names', () => {
+	const record = { doi: '10.1234/article', kind: 'journal-article', relations: { preprints: ['10.5555/draft'] } };
+	const preprint = { doi: '10.5555/draft', kind: 'preprint', relations: { preprints: [] } };
+	const of = (text, asked) => versionOfText({ text }, record, asked);
+	assert.deepEqual(of('see https://doi.org/10.1234/ARTICLE', preprint), { of: 'record', sure: true });
+	assert.deepEqual(of('see https://doi.org/10.5555/draft', preprint), { of: 'preprint', sure: true });
+	assert.deepEqual(of('names nothing', preprint), { of: 'preprint', sure: false });
+	assert.deepEqual(of('see https://doi.org/10.5555/draft'), { of: null, other: '10.5555/draft' });
+	assert.deepEqual(of('arXiv:2507.15767v2 [physics.ao-ph] 21 Jul 2025'), { of: null, other: '10.48550/arxiv.2507.15767' });
+	assert.deepEqual(of('names nothing'), { of: 'record', sure: false });
+	assert.deepEqual(of('10.1234/article, first posted as 10.5555/draft'), { of: 'record', sure: true });
 });
