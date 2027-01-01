@@ -45,7 +45,7 @@
         }
       ],
       "licence": {
-        "id": "OGL-UK-3.0",
+        "spdx": "OGL-UK-3.0",
         "name": "Open Government Licence v3.0",
         "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
         "found": "\"HadCRUT5 is subject to Crown copyright protection and is provided under the Open Government License v3.\" An acknowledgement is required.",
@@ -91,7 +91,7 @@
         }
       ],
       "licence": {
-        "id": "CC-BY-4.0",
+        "spdx": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
         "found": "The repository's LICENSE file is the text of Creative Commons Attribution 4.0 International.",
@@ -137,7 +137,7 @@
         }
       ],
       "licence": {
-        "id": "CC-BY-4.0",
+        "spdx": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
         "found": "The ERA5 dataset page gives the licence as \"CC-BY licence\" and its metadata as CC-BY-4.0. Climate Pulse requires \"clear and visible attribution to the Copernicus programme\".",
@@ -183,7 +183,7 @@
         }
       ],
       "licence": {
-        "id": "PDL-1.0",
+        "spdx": "LicenseRef-Japan-PDL-1.0",
         "name": "Public Data License (Version 1.0), Japan",
         "url": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
         "found": "Website content \"may be used in accordance with the terms and conditions of use stipulated in Public Data License (Version 1.0)\"; the source must be cited and edits stated. The notice says the terms are compatible with CC BY 4.0.",
@@ -226,7 +226,7 @@
         }
       ],
       "licence": {
-        "id": "US-public-domain",
+        "spdx": "LicenseRef-US-public-domain",
         "name": "Public domain (United States government work)",
         "url": "https://gml.noaa.gov/about/disclaimer.html",
         "found": "NOAA's disclaimer: \"The information on government servers are in the public domain, unless specifically annotated otherwise, and may be used freely by the public\", provided it is not claimed as one's own, does not imply endorsement, and is not modified and then presented as official government material. The file itself says the data are \"made freely available to the public and the scientific community\".",
@@ -269,7 +269,7 @@
         }
       ],
       "licence": {
-        "id": "US-public-domain",
+        "spdx": "LicenseRef-US-public-domain",
         "name": "Public domain (United States government work)",
         "url": "https://gml.noaa.gov/about/disclaimer.html",
         "found": "NOAA's disclaimer: \"The information on government servers are in the public domain, unless specifically annotated otherwise, and may be used freely by the public\", provided it is not claimed as one's own, does not imply endorsement, and is not modified and then presented as official government material. The file itself says the data are \"made freely available to the public and the scientific community\".",
@@ -312,7 +312,7 @@
         }
       ],
       "licence": {
-        "id": "CC-BY-4.0",
+        "spdx": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
         "found": "\"Scripps CO2 program data and graphics on scrippsco2.ucsd.edu are licensed under a CC BY license, Creative Commons Attribution 4.0 International License\", with credit to the Scripps Institution of Oceanography at UC San Diego.",
@@ -355,7 +355,7 @@
         }
       ],
       "licence": {
-        "id": "CC-BY-4.0",
+        "spdx": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
         "found": "The repository's LICENSE file is the text of Creative Commons Attribution 4.0 International.",
@@ -398,7 +398,7 @@
         }
       ],
       "licence": {
-        "id": "CC-BY-4.0",
+        "spdx": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
         "found": "The repository's LICENSE file is the text of Creative Commons Attribution 4.0 International.",
@@ -441,7 +441,7 @@
         }
       ],
       "licence": {
-        "id": "CC-BY-4.0",
+        "spdx": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
         "found": "The repository's LICENSE file is the text of Creative Commons Attribution 4.0 International.",
@@ -484,7 +484,7 @@
         }
       ],
       "licence": {
-        "id": "US-public-domain",
+        "spdx": "LicenseRef-US-public-domain",
         "name": "Public domain (United States government work)",
         "url": "https://gml.noaa.gov/about/disclaimer.html",
         "found": "NOAA's disclaimer: \"The information on government servers are in the public domain, unless specifically annotated otherwise, and may be used freely by the public\", provided it is not claimed as one's own, does not imply endorsement, and is not modified and then presented as official government material. The file itself says the data are \"made freely available to the public and the scientific community\".",
@@ -527,7 +527,7 @@
         }
       ],
       "licence": {
-        "id": "US-public-domain",
+        "spdx": "LicenseRef-US-public-domain",
         "name": "Public domain (United States government work)",
         "url": "https://gml.noaa.gov/about/disclaimer.html",
         "found": "NOAA's disclaimer: \"The information on government servers are in the public domain, unless specifically annotated otherwise, and may be used freely by the public\", provided it is not claimed as one's own, does not imply endorsement, and is not modified and then presented as official government material. The file itself says the data are \"made freely available to the public and the scientific community\".",
@@ -570,7 +570,7 @@
         }
       ],
       "licence": {
-        "id": "CC-BY-4.0",
+        "spdx": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
         "found": "The repository's LICENSE file is the text of Creative Commons Attribution 4.0 International.",
@@ -613,7 +613,7 @@
         }
       ],
       "licence": {
-        "id": "CC-BY-4.0",
+        "spdx": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
         "found": "The repository's LICENSE file is the text of Creative Commons Attribution 4.0 International.",
@@ -656,8 +656,8 @@
         }
       ],
       "licence": {
-        "id": "US-public-domain",
-        "name": "Public domain (United States government work)",
+        "spdx": "LicenseRef-NOAA-STAR",
+        "name": "NOAA STAR terms: free use with credit",
         "url": "https://www.star.nesdis.noaa.gov/star/productdisclaimer.php",
         "found": "\"Users are free to use the images or information hosted on this site as they wish, as long as credit is given to the NOAA / NESDIS Center for Satellite Applications and Research.\"",
         "foundAt": "https://www.star.nesdis.noaa.gov/star/productdisclaimer.php",
@@ -699,7 +699,7 @@
         }
       ],
       "licence": {
-        "id": "PDL-1.0",
+        "spdx": "LicenseRef-Japan-PDL-1.0",
         "name": "Public Data License (Version 1.0), Japan",
         "url": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
         "found": "Website content \"may be used in accordance with the terms and conditions of use stipulated in Public Data License (Version 1.0)\"; the source must be cited and edits stated. The notice says the terms are compatible with CC BY 4.0.",
@@ -742,7 +742,7 @@
         }
       ],
       "licence": {
-        "id": "CC-BY-4.0",
+        "spdx": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
         "found": "The repository's LICENSE file is the text of Creative Commons Attribution 4.0 International.",
@@ -785,7 +785,7 @@
         }
       ],
       "licence": {
-        "id": "CC-BY-4.0",
+        "spdx": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
         "found": "The product page: \"Licensed under CC BY 4.0 by EUMETSAT\"; \"You must include attribution to EUMETSAT OSI SAF\".",
@@ -828,7 +828,7 @@
         }
       ],
       "licence": {
-        "id": "CC-BY-4.0",
+        "spdx": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
         "found": "The product page: \"Licensed under CC BY 4.0 by EUMETSAT\"; \"You must include attribution to EUMETSAT OSI SAF\".",
@@ -871,7 +871,7 @@
         }
       ],
       "licence": {
-        "id": "CC-BY-4.0",
+        "spdx": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
         "found": "\"WGMS data are open access under the requirement of correct citation (see database version), which corresponds to a CC BY 4.0 license by Creative Commons.\"",
@@ -911,7 +911,7 @@
         }
       ],
       "licence": {
-        "id": "CC-BY-4.0",
+        "spdx": "CC-BY-4.0",
         "name": "Creative Commons Attribution 4.0 International",
         "url": "https://creativecommons.org/licenses/by/4.0/",
         "found": "The repository's LICENSE file is the text of Creative Commons Attribution 4.0 International.",
@@ -932,7 +932,7 @@
   "excluded": [
     {
       "name": "Berkeley Earth global temperature",
-      "reason": "CC BY-NC 4.0: no commercial use, so it may not be redistributed here (AGENTS.md rule 2).",
+      "reason": "Not yet included. CC BY-NC 4.0, for non-commercial use only: allowed here if labelled so.",
       "url": "https://berkeleyearth.org/data/"
     },
     {
@@ -967,17 +967,17 @@
     },
     {
       "name": "NOAAGlobalTemp (NOAA NCEI)",
-      "reason": "The dataset's metadata asks for citation but states no licence. Terms unclear until NCEI confirms them.",
+      "reason": "Not yet included. A US Government work whose metadata asks for citation but states no licence: allowed here if labelled so.",
       "url": "https://www.ncei.noaa.gov/products/land-based-station/noaa-global-temp"
     },
     {
       "name": "GISTEMP v4 (NASA GISS)",
-      "reason": "The page asks for citation but states no licence. Terms unclear until NASA GISS confirms them.",
+      "reason": "Not yet included. A US Government work whose page asks for citation but states no licence: allowed here if labelled so.",
       "url": "https://data.giss.nasa.gov/gistemp/"
     },
     {
       "name": "Ocean heat content of NOAA NCEI",
-      "reason": "The dataset's metadata asks for citation but states no licence. Terms unclear until NCEI confirms them.",
+      "reason": "Not yet included. A US Government work whose metadata asks for citation but states no licence. Whether to include it has not been decided.",
       "url": "https://www.ncei.noaa.gov/access/global-ocean-heat-content/"
     }
   ]

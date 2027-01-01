@@ -53,6 +53,10 @@ const KNOWN = new Map<string, Known>([
 	['Public domain', open('Public domain')],
 	['LicenseRef-US-public-domain', open('US Government work, public domain')],
 	['LicenseRef-US-Government-no-statement', { name: 'US Government work, no licence statement', classes: ['no-statement'], terms: [] }],
+	// Any use "as they wish, as long as credit is given".
+	['LicenseRef-NOAA-STAR', open('NOAA STAR terms, free use with credit')],
+	// Any use, commercial too, with the source cited and edits stated; compatible with CC BY 4.0.
+	['LicenseRef-Japan-PDL-1.0', open('Public Data License 1.0 (Japan)')],
 	['LicenseRef-IPCC', publisher('IPCC terms')],
 	['NOASSERTION', { name: 'No named licence', classes: ['unresolved'], terms: ['unresolved'] }],
 	// The knowledge pack describes the terms of papers it cites in words.

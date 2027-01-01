@@ -5,7 +5,8 @@
 import { VerifiedPack } from '../packs/verified';
 
 export interface Licence {
-	id: string;
+	/** An SPDX identifier or a marker from docs/features/data-licences.md. */
+	spdx: string;
 	name: string;
 	url: string;
 	/** What the publisher's page said when it was read. */

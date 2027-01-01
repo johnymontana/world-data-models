@@ -59,10 +59,12 @@ the charts.
 ## Limits
 
 - Sea ice and glaciers have one dataset each, so no spread.
-- No ice-sheet series. No Berkeley Earth (non-commercial). No NOAAGlobalTemp,
-  GISTEMP, NCEI ocean heat or NSIDC sea ice: their pages state no licence, so
-  they stay out until the publishers confirm the terms. Of the temperature
-  datasets left, only HadCRUT5 reaches 1850–1900. The manifest lists every omission.
+- No ice-sheet series. Berkeley Earth (non-commercial), NOAAGlobalTemp and GISTEMP
+  (US Government works with no licence statement) are allowed if
+  [labelled as such](data-licences.md), and are not yet included. NCEI ocean heat and
+  NSIDC sea ice state no licence either, and whether to include them has not been
+  decided. Of the temperature datasets here, only HadCRUT5 reaches 1850–1900. The
+  manifest lists every omission.
 - The datasets are not independent: temperature products share stations and
   ships, and the IGCC gas series draws on NOAA's network.
 

@@ -143,7 +143,7 @@ export function toCsv(datasets: readonly Aligned[], baseline: string): string {
 	const lines = datasets.flatMap((d) =>
 		d.rows.map((r) => [
 			d.info.title, r.year, r.value, r.lower, r.upper, d.info.unit, d.method === 'published' ? d.info.baseline : baseline,
-			r.value - d.offset, d.info.baseline, d.offset, r.complete ? 'complete' : 'partial', d.info.version, d.info.licence.id, d.info.citation
+			r.value - d.offset, d.info.baseline, d.offset, r.complete ? 'complete' : 'partial', d.info.version, d.info.licence.spdx, d.info.citation
 		])
 	);
 	return [head, ...lines].map((line) => line.map(cell).join(',')).join('\n') + '\n';

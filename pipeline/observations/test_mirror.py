@@ -353,8 +353,8 @@ class ShippedPack(unittest.TestCase):
 
     def test_no_dataset_with_a_non_commercial_licence(self):
         manifest = json.loads((mirror.PACK / "manifest.json").read_text())
-        allowed = {"CC-BY-4.0", "OGL-UK-3.0", "PDL-1.0", "US-public-domain"}
-        self.assertEqual({f["licence"]["id"] for f in manifest["files"]} - allowed, set())
+        allowed = {"CC-BY-4.0", "OGL-UK-3.0", "LicenseRef-Japan-PDL-1.0", "LicenseRef-US-public-domain", "LicenseRef-NOAA-STAR"}
+        self.assertEqual({f["licence"]["spdx"] for f in manifest["files"]} - allowed, set())
         self.assertFalse([f["id"] for f in manifest["files"] if "berkeley" in json.dumps(f).lower()])
 
 

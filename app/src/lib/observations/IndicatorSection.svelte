@@ -6,6 +6,7 @@ a table saying how each was put on the common baseline, and where it came from.
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { SeriesChart, fixed, seriesColour } from '../charts';
+	import LicenceLabel from '../packs/LicenceLabel.svelte';
 	import { headlineDatasets, type Indicator } from './indicators';
 	import { changeSince, lastComplete, latestYear, onSharedYears, running, span, spread, toCsv, valueIn, type Aligned } from './series';
 	import { download } from './download';
@@ -137,7 +138,7 @@ a table saying how each was put on the common baseline, and where it came from.
 				<dt>Version</dt>
 				<dd>{info.version}; retrieved {info.retrieved}</dd>
 				<dt>Licence</dt>
-				<dd><a href={info.licence.url}>{info.licence.name}</a>. {info.licence.found} (<a href={info.licence.foundAt}>terms</a>, read {info.licence.checked})</dd>
+				<dd><LicenceLabel licence={info} source={info.title} /> <a href={info.licence.url}>{info.licence.name}</a>. {info.licence.found} (<a href={info.licence.foundAt}>terms</a>, read {info.licence.checked})</dd>
 				<dt>Citation</dt>
 				<dd>{info.citation}</dd>
 				<dt>Published range</dt>

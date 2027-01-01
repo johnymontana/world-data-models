@@ -25,5 +25,7 @@ and what has never been retrieved (`missing`).
 source or its file failed a check, such as being out of date. The previous file is then kept.
 
 **Licences.** Each file keeps its publisher's licence, given in the manifest.
-Cite the publishers, not this pack. Data under non-commercial or unclear terms
-are not included.
+Cite the publishers, not this pack. `licence.spdx` is written as
+[Data licences](../../docs/features/data-licences.md) says. No file here is
+limited to non-commercial use or without terms of use. Such datasets may be added,
+labelled as what they are; those not yet included are under `excluded`.

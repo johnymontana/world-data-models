@@ -104,6 +104,8 @@ describe('describeLicence', () => {
 		['CC-BY-NC-SA-4.0', ['non-commercial', 'share-alike'], 'CC BY-NC-SA 4.0 · non-commercial use only, share-alike'],
 		['CC-BY-NC-ND-4.0', ['non-commercial', 'restricted'], 'CC BY-NC-ND 4.0 · non-commercial use only, no adapted versions'],
 		['LicenseRef-US-Government-no-statement', ['no-statement'], 'US Government work, no licence statement'],
+		['LicenseRef-NOAA-STAR', ['open'], 'NOAA STAR terms, free use with credit'],
+		['LicenseRef-Japan-PDL-1.0', ['open'], 'Public Data License 1.0 (Japan)'],
 		['NOASSERTION', ['unresolved'], 'No named licence · unresolved'],
 		['publisher terms', ['restricted'], 'Publisher’s terms · no open licence'],
 		['CC-BY-NC-4.0 AND NOASSERTION', ['non-commercial', 'unresolved'], 'CC BY-NC 4.0 and No named licence · non-commercial use only, unresolved']
@@ -134,7 +136,7 @@ describe('describeLicence', () => {
 		expect(() => describeLicence(entry as LicenceEntry)).toThrow('not recognised');
 	});
 
-	test.each(['', 'CC-BY', 'CC-BY-NC', 'CC-BY-SA-ND-4.0', 'cc-by-4.0', 'GPL-3.0-only', 'MIT OR CC-BY-NC-4.0', 'CC-BY-4.0 AND', 'CC-BY-4.0 AND Mystery-1.0', 'constructor'])(
+	test.each(['', 'CC-BY', 'CC-BY-NC', 'CC-BY-SA-ND-4.0', 'cc-by-4.0', 'GPL-3.0-only', 'MIT OR CC-BY-NC-4.0', 'CC-BY-4.0 AND', 'CC-BY-4.0 AND Mystery-1.0', 'PDL-1.0', 'constructor'])(
 		'refuses "%s"',
 		(licence) => {
 			expect(() => describeLicence(licence)).toThrow('not recognised');

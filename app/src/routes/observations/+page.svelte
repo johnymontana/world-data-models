@@ -104,7 +104,7 @@
 
 		<section id="left-out" aria-labelledby="left-out-title">
 			<h2 id="left-out-title">What is left out, and why</h2>
-			<p>Only data whose terms clearly allow redistribution are mirrored.</p>
+			<p>Every dataset on this page may be redistributed under its publisher’s own terms. Some of those below may be too, and are not yet included.</p>
 			<ul>
 				{#each data.manifest.excluded as { name, reason, url } (name)}<li><a href={url}>{name}</a>: {reason}</li>{/each}
 				{#each data.manifest.missing as { id, title } (id)}<li>{title}: it could not be retrieved yet.</li>{/each}

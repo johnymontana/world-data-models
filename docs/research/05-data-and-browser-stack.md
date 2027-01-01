@@ -39,7 +39,7 @@ The re-runnable CORS probe is `pipeline/cors-probe.sh` in this repo.
 | Icechunk ERA5 | https://registry.opendata.aws/earthmover-era5/, 1940–2025, quarterly [S] | CC BY 4.0 [L] | UNVERIFIED |
 | Copernicus Climate Pulse | `sites.ecmwf.int/data/climatepulse/data/series/era5_daily_series_2t_global.csv`; 1.2 MB, modified today [T] | Copernicus; licence text not read | No ACAO for foreign origins [T]: mirror |
 | IGCC 2025 | ESSD 18, 3889 (2026-06-11); https://github.com/ClimateIndicator/data tag `v2026.06.02`; two Zenodo releases, 10.5281/zenodo.20499280 (v2026.06.02) and .20600829 (v2026.06.08) [L] | CC BY 4.0 [L] | LIVE through raw.githubusercontent [T]; pin the tag |
-| NOAA GML CO2/CH4, Mauna Loa | `gml.noaa.gov/webdata/ccgg/trends/…` | Not read: the site could not be reached. US Government work, may be committed (section 0) | Connection reset through my proxy: UNVERIFIED, assume BAKE |
+| NOAA GML CO2/CH4, Mauna Loa | `gml.noaa.gov/webdata/ccgg/trends/…` | US Government work, public domain by the laboratory's [disclaimer](https://gml.noaa.gov/about/disclaimer.html) [L] | Connection reset through my proxy: UNVERIFIED, assume BAKE |
 | Ocean heat content | NCEI `…/3M_HEAT_CONTENT/DATA/basin/yearly/h22-w0-2000m.dat` | Asks for citation; no licence found [L] | LIVE [T] |
 | Sea level | NASA and AVISO need a login [M]; PSMSL `psmsl.org/data/obtaining/…` | PSMSL asks for a reference; no licence found [L]. NASA and AVISO not read | PSMSL has no CORS [T]: BAKE |
 | Sea ice | NSIDC G02135 v4.0, `noaadata.apps.nsidc.org/NOAA/G02135/…csv`, 1.9 MB | No licence found in the user guide or DOI record [L] | No CORS [T]: mirror |

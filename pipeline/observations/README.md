@@ -35,8 +35,9 @@ python3 -m unittest discover -s pipeline/observations   # offline self-test
   also when the body is cut off; a refusal (4xx) is final.
 
 To add a dataset: read its terms, add a `Source` with the licence wording and the
-page it is on, a parser and a fixture. If the terms do not clearly allow
-redistribution, add it to `EXCLUDED` with the reason.
+page it is on, a parser and a fixture. [Data licences](../../docs/features/data-licences.md)
+says what may be committed and how to write the licence (`spdx`). If the dataset
+stays out, add it to `EXCLUDED` with the reason.
 
 New releases: HadCRUT5 and WGMS are followed from the publisher's page. The IGCC
 files have the release in their URL (`IGCC_TAG`, the citation and the name of the

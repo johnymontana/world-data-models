@@ -51,6 +51,8 @@ licence. `npm test` fails on anything left out.
 | Parts under different licences | an expression, every part of which applies: `Apache-2.0 AND CC-BY-SA-4.0` |
 | US Government work, no licence statement | `LicenseRef-US-Government-no-statement`, and the requested citation in `attribution` |
 | US Government work its publisher calls public domain | `LicenseRef-US-public-domain` |
+| NOAA STAR's own terms: free use with credit, without the words "public domain" | `LicenseRef-NOAA-STAR`, and the credit in `citation` or `attribution` |
+| Japan's Public Data License 1.0: any use, commercial too, with the source cited and edits stated | `LicenseRef-Japan-PDL-1.0`. It is not an SPDX identifier; its text says it is compatible with CC BY 4.0 |
 | Cited numbers from an IPCC report | `LicenseRef-IPCC`, with the copyright notice found and where; `LicenseRef-IPCC AND CC-BY-4.0` if the file also holds open data |
 | A paper the knowledge pack cites, with no open licence | `publisher terms`; `publisher terms (accepted manuscript: CC-BY)` if that version alone is open; `arXiv non-exclusive distribution licence` for a preprint under it; `unknown` if its terms were not found |
 | No licence named | `NOASSERTION`, with the wording found, where and when |
@@ -120,6 +122,11 @@ and quotes briefly, which it does not redistribute.
 | `packs/emissions-history` | sources | `CC-BY-3.0-IGO` | open | CC BY 3.0 IGO |
 | `packs/emissions-history` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
 | `packs/emissions-history` | sources | `LicenseRef-US-public-domain` | open | US Government work, public domain |
+| `packs/observations` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/observations` | contents | `LicenseRef-Japan-PDL-1.0` | open | Public Data License 1.0 (Japan) |
+| `packs/observations` | contents | `LicenseRef-NOAA-STAR` | open | NOAA STAR terms, free use with credit |
+| `packs/observations` | contents | `LicenseRef-US-public-domain` | open | US Government work, public domain |
+| `packs/observations` | contents | `OGL-UK-3.0` | open | Open Government Licence 3.0 (UK) |
 | `packs/scenarios` | contents | `Apache-2.0 AND CC-BY-SA-4.0` | share-alike | Apache-2.0 and CC BY-SA 4.0 · share-alike |
 | `packs/scenarios` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
 | `packs/scenarios` | contents | `CC-BY-SA-4.0` | unresolved, share-alike | CC BY-SA 4.0 · share-alike, some inputs have no named licence |
@@ -128,6 +135,9 @@ and quotes briefly, which it does not redistribute.
 | `packs/scenarios` | sources | `CC-BY-SA-4.0` | share-alike | CC BY-SA 4.0 · share-alike |
 | `packs/scenarios` | sources | `NOASSERTION` | unresolved | No named licence · unresolved |
 <!-- packs:end -->
+
+NOAA's greenhouse gas records in `packs/observations` are marked public domain, not
+`no-statement`: the laboratory's disclaimer, read on 2027-01-01, says so.
 
 As of 2027-01-01 no committed file is limited to non-commercial use.
 The knowledge pack's `non-commercial` rows are papers it cites, not files in it.

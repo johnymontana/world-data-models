@@ -210,7 +210,9 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 			const got = (await about.textContent()).replace(/\s+/g, ' ');
 			for (const key of ['version', 'citation', 'transformation', 'retrieved']) expect(got.includes(file[key].replace(/\s+/g, ' ')), `${file.id}: no ${key}`);
 			expect(got.includes(file.licence.name) && got.includes(file.source[0].url), `${file.id}: no licence or source`);
-			expect(!/NC|non-commercial/i.test(file.licence.id), `${file.id}: ${file.licence.id}`);
+			const label = await about.locator('.licence').textContent();
+			expect(label.startsWith(`Licence of ${file.title}: `) && !/non-commercial|not recognised/.test(label), `${file.id}: ${label}`);
+			expect(file.licence.spdx && !/NC|non-commercial/i.test(file.licence.spdx), `${file.id}: ${file.licence.spdx}`);
 		}
 		const left = await page.locator('#left-out').textContent();
 		for (const { name, reason } of manifest.excluded) expect(left.includes(name) && left.includes(reason), `${name} is not explained`);

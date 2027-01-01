@@ -5,7 +5,7 @@ import { align, changeSince, lastComplete, latestDecade, latestYear, onSharedYea
 
 const row = (year: number, value: number, more: Partial<Observation> = {}): Observation => ({ year, value, lower: null, upper: null, complete: true, months: 12, ...more });
 const dataset = (id: string, from: number, values: number[], more: Partial<DatasetInfo> = {}): Dataset => ({
-	info: { id, title: id, unit: '°C', baseline: 'its own', version: '1', citation: 'A, B', licence: { id: 'CC-BY-4.0' }, ...more } as DatasetInfo,
+	info: { id, title: id, unit: '°C', baseline: 'its own', version: '1', citation: 'A, B', licence: { spdx: 'CC-BY-4.0' }, ...more } as DatasetInfo,
 	rows: values.map((v, i) => row(from + i, v))
 });
 
@@ -100,6 +100,6 @@ describe('summaries', () => {
 	it('writes both the published and the common-baseline value', () => {
 		const [x] = align([dataset('a', 2000, [1, 3])], { baseline: { from: 2000, to: 2001 }, overlap: { from: 2000, to: 2001 } });
 		const rows = parseCsv(toCsv([x!], '2000–2001 mean'));
-		expect(rows[1]).toMatchObject({ dataset: 'a', year: '2001', value: '1', published_value: '3', offset_added: '-2', baseline: '2000–2001 mean', published_baseline: 'its own', citation: 'A, B' });
+		expect(rows[1]).toMatchObject({ dataset: 'a', year: '2001', value: '1', published_value: '3', offset_added: '-2', baseline: '2000–2001 mean', published_baseline: 'its own', licence: 'CC-BY-4.0', citation: 'A, B' });
 	});
 });

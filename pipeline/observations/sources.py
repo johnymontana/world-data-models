@@ -1,8 +1,9 @@
 """The datasets that are mirrored, their terms as read on the publisher's own pages, and those left out.
 
 `found` quotes or closely describes what the page at `foundAt` said on the date
-in `checked`. Read the page again before changing either. A dataset whose terms
-do not clearly allow redistribution goes into EXCLUDED, not SOURCES.
+in `checked`. Read the page again before changing either. `spdx` is written as
+docs/features/data-licences.md says, which also has the rule on what may be
+committed. A dataset that is not in the pack goes into EXCLUDED with the reason.
 """
 
 from __future__ import annotations
@@ -14,8 +15,8 @@ import parsers as p
 
 CHECKED = "2027-01-01"
 
-CC_BY = {"id": "CC-BY-4.0", "name": "Creative Commons Attribution 4.0 International", "url": "https://creativecommons.org/licenses/by/4.0/"}
-US_GOV = {"id": "US-public-domain", "name": "Public domain (United States government work)", "url": "https://gml.noaa.gov/about/disclaimer.html"}
+CC_BY = {"spdx": "CC-BY-4.0", "name": "Creative Commons Attribution 4.0 International", "url": "https://creativecommons.org/licenses/by/4.0/"}
+US_GOV = {"spdx": "LicenseRef-US-public-domain", "name": "Public domain (United States government work)", "url": "https://gml.noaa.gov/about/disclaimer.html"}
 NOAA_SERVERS = (
     "NOAA's disclaimer: \"The information on government servers are in the public domain, unless specifically annotated otherwise, and may be "
     "used freely by the public\", provided it is not claimed as one's own, does not imply endorsement, and is not modified and then presented "
@@ -114,7 +115,7 @@ SOURCES: list[Source] = [
         baseline_years=(1961, 1990),
         uncertainty="95% confidence limits, as published",
         licence={
-            "id": "OGL-UK-3.0",
+            "spdx": "OGL-UK-3.0",
             "name": "Open Government Licence v3.0",
             "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
             "found": "\"HadCRUT5 is subject to Crown copyright protection and is provided under the Open Government License v3.\" An acknowledgement is required.",
@@ -188,7 +189,7 @@ SOURCES: list[Source] = [
         baseline_years=(1991, 2020),
         uncertainty="None in this file",
         licence={
-            "id": "PDL-1.0",
+            "spdx": "LicenseRef-Japan-PDL-1.0",
             "name": "Public Data License (Version 1.0), Japan",
             "url": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
             "found": "Website content \"may be used in accordance with the terms and conditions of use stipulated in Public Data License (Version 1.0)\"; the source must be cited and edits stated. The notice says the terms are compatible with CC BY 4.0.",
@@ -355,8 +356,10 @@ SOURCES: list[Source] = [
         unit="mm",
         baseline="The publisher's mean sea surface",
         uncertainty="None in this file",
-        licence=US_GOV
-        | {
+        # This laboratory's page gives its own terms and does not say "public domain".
+        licence={
+            "spdx": "LicenseRef-NOAA-STAR",
+            "name": "NOAA STAR terms: free use with credit",
             "url": "https://www.star.nesdis.noaa.gov/star/productdisclaimer.php",
             "found": "\"Users are free to use the images or information hosted on this site as they wish, as long as credit is given to the NOAA / NESDIS Center for Satellite Applications and Research.\"",
             "foundAt": "https://www.star.nesdis.noaa.gov/star/productdisclaimer.php",
@@ -381,7 +384,7 @@ SOURCES: list[Source] = [
         baseline="1955",
         uncertainty="95% confidence interval of the analysis, as published",
         licence={
-            "id": "PDL-1.0",
+            "spdx": "LicenseRef-Japan-PDL-1.0",
             "name": "Public Data License (Version 1.0), Japan",
             "url": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
             "found": "Website content \"may be used in accordance with the terms and conditions of use stipulated in Public Data License (Version 1.0)\"; the source must be cited and edits stated. The notice says the terms are compatible with CC BY 4.0.",
@@ -484,14 +487,14 @@ HUMAN_INDUCED = Source(
 )
 
 EXCLUDED = [
-    {"name": "Berkeley Earth global temperature", "reason": "CC BY-NC 4.0: no commercial use, so it may not be redistributed here (AGENTS.md rule 2).", "url": "https://berkeleyearth.org/data/"},
+    {"name": "Berkeley Earth global temperature", "reason": "Not yet included. CC BY-NC 4.0, for non-commercial use only: allowed here if labelled so.", "url": "https://berkeleyearth.org/data/"},
     {"name": "NSIDC Sea Ice Index (G02135, version 4)", "reason": "The dataset page requires citation but states no licence, and NSIDC is a university centre, not a federal agency. Terms unclear. Sea ice therefore has one dataset.", "url": "https://nsidc.org/data/g02135/versions/4"},
     {"name": "Frederikse et al. 2020 sea-level reconstruction", "reason": "The Zenodo record gives a closed licence (\"All Rights Reserved\").", "url": "https://zenodo.org/records/3862995"},
     {"name": "Church and White 2011 sea-level reconstruction (CSIRO)", "reason": "The download page asks for acknowledgement but states no licence. Terms unclear.", "url": "https://www.cmar.csiro.au/sealevel/sl_data_cmar.html"},
     {"name": "Jevrejeva et al. 2014 sea-level reconstruction (PSMSL)", "reason": "The page states no licence. Terms unclear.", "url": "https://psmsl.org/products/reconstructions/jevrejevaetal2014.php"},
     {"name": "Single altimetry products of AVISO, NASA and the University of Colorado", "reason": "IGCC republishes their annual means, but the publishers' own terms were not checked. Only IGCC's ensemble mean is used.", "url": "https://github.com/ClimateIndicator/data"},
     {"name": "Ice-sheet mass balance (IMBIE)", "reason": "The data page did not load (HTTP 404), so neither the terms nor the files could be read.", "url": "https://imbie.org/"},
-    {"name": "NOAAGlobalTemp (NOAA NCEI)", "reason": "The dataset's metadata asks for citation but states no licence. Terms unclear until NCEI confirms them.", "url": "https://www.ncei.noaa.gov/products/land-based-station/noaa-global-temp"},
-    {"name": "GISTEMP v4 (NASA GISS)", "reason": "The page asks for citation but states no licence. Terms unclear until NASA GISS confirms them.", "url": "https://data.giss.nasa.gov/gistemp/"},
-    {"name": "Ocean heat content of NOAA NCEI", "reason": "The dataset's metadata asks for citation but states no licence. Terms unclear until NCEI confirms them.", "url": "https://www.ncei.noaa.gov/access/global-ocean-heat-content/"},
+    {"name": "NOAAGlobalTemp (NOAA NCEI)", "reason": "Not yet included. A US Government work whose metadata asks for citation but states no licence: allowed here if labelled so.", "url": "https://www.ncei.noaa.gov/products/land-based-station/noaa-global-temp"},
+    {"name": "GISTEMP v4 (NASA GISS)", "reason": "Not yet included. A US Government work whose page asks for citation but states no licence: allowed here if labelled so.", "url": "https://data.giss.nasa.gov/gistemp/"},
+    {"name": "Ocean heat content of NOAA NCEI", "reason": "Not yet included. A US Government work whose metadata asks for citation but states no licence. Whether to include it has not been decided.", "url": "https://www.ncei.noaa.gov/access/global-ocean-heat-content/"},
 ]
