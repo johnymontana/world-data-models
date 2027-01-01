@@ -95,10 +95,49 @@ numbers were checked and what is missing is in
    `uv venv .venv && uv pip install --python .venv/bin/python relate-db==1.7.0`.
    Commit the entries together with the rebuilt pack and bundle.
 
-**If the pack conflicts with main**, merge main, keep either side of the files
-under `app/static/packs/knowledge/` and `app/static/bundles/knowledge.*`, and
-run the build again. They are generated, and two pull requests that add entries
-always meet there, in the manifest at least.
+### If the pack conflicts with main
+
+In GitHub Actions choose **Rebuild knowledge**, then **Run workflow** on
+`main`. Give the number of the open pull request. It must be a branch of
+this repository targeting main. Use the same button after editing an entry
+in GitHub, for example to mark a claim as checked.
+
+The workflow merges main and regenerates the pack, bundle and entry schema.
+It stops on any other conflict or a validation error. It comments on the
+pull request and starts checks on a pushed commit. If the branch and
+generated files are current, nothing is pushed. Review the changes and
+check that the runs cover the current head.
+
+For a local rebuild, start with a clean checkout of the pull request branch.
+This also works if GitHub refuses the workflow's push because the merge
+updates workflow files.
+
+```sh
+git fetch origin main
+git merge --no-commit --no-ff origin/main
+git status
+```
+
+Resolve any conflicts in the entries, code or documentation first and stage
+each resolution. If you cannot resolve them, stop. The following commands
+replace the generated files, including conflicted ones. Use the wheel from
+step 4 above. Inspect the staged changes before committing, and skip the
+commit and push if there is no merge or change to make.
+
+```sh
+node pipeline/knowledge/validate.mjs &&
+node pipeline/knowledge/build.mjs --python .venv/bin/python &&
+git add -A -- app/static/packs/knowledge app/static/bundles/knowledge.rl app/static/bundles/knowledge.json knowledge/schema/entry.schema.json &&
+git diff --cached --stat
+```
+
+Only after all these commands succeed and you have reviewed the changes,
+commit and push on the pull request branch.
+
+```sh
+git commit -m "Rebuild the knowledge pack and bundle" &&
+git push origin HEAD
+```
 
 ## Types
 
@@ -238,6 +277,8 @@ node pipeline/knowledge/check-browser.mjs        # the core in headless Chromium
 ```
 
 `.github/workflows/knowledge.yml` runs all of them.
+The branch tests build real bundles in temporary repositories. Install
+the wheel from step 4 in `.venv`, or set `RELATE_PYTHON` to that Python.
 
 ## Licence
 
