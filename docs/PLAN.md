@@ -443,10 +443,16 @@ level, who is exposed and which facilities lose road access, with ranges.
 
 ## 9. Validation and honesty
 
-- **Against references.** FaIR against Python FaIR and the RCMIP protocol
-  scenarios; ensemble percentiles against published assessed ranges; indices
-  against established reference libraries; flood solvers against analytic
-  cases.
+- **Against references.** FaIR against Python FaIR 2.2.5 and 2.3.0, on the eight
+  re-harmonised SSPs of the scenario pack and on five emission-driven experiments
+  of the RCMIP protocol v5.1.0 with its emissions as published (bell curve of 1000
+  PgC, CO2 pulse, CO2 removal, RCP8.5 and SSP3-7.0-lowNTCF with all gases from
+  emissions). All 841 members agree to a relative error below 1e-10. The
+  protocol's concentration-driven experiments cannot be run; the
+  [validation README](../validation/fair/README.md#the-rcmip-experiments) lists
+  them. No comparison is made with other models' RCMIP results. Ensemble
+  percentiles against published assessed ranges; indices against established
+  reference libraries; flood solvers against analytic cases.
 - **Determinism.** Seeded random number generators per ensemble member and our
   own math functions in WebAssembly, so runs repeat across browsers. GPU results
   are labelled approximate.

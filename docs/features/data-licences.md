@@ -152,6 +152,10 @@ twelve data files in `packs/scenarios`, eleven are share-alike and ten contain
 values from inputs with no named licence;
 [its README](../../packs/scenarios/README.md) says which.
 
+Outside the packs, `validation/fair/rcmip` and `validation/fair/golden/rcmip-fair-*`
+are share-alike too: CC BY-SA 4.0, adapted from the RCMIP protocol v5.1.0
+(doi:10.5281/zenodo.4589756). They are test data that the app does not serve.
+
 ### Live sources
 
 Every source the [live-data probe](../spikes/05-live-data.md) reads, including two
