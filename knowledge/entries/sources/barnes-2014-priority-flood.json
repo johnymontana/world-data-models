@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "barnes-2014-priority-flood",
+  "kind": "journal-article",
+  "title": "Priority-flood: An optimal depression-filling and watershed-labeling algorithm for digital elevation models",
+  "authors": [
+    "Richard Barnes",
+    "Clarence Lehman",
+    "David Mulla"
+  ],
+  "year": 2014,
+  "container": "Computers & Geosciences",
+  "doi": "10.1016/j.cageo.2013.04.024",
+  "url": "https://arxiv.org/abs/1511.04463",
+  "peer_reviewed": "unknown",
+  "licence": "publisher terms",
+  "open_access": "free-to-read",
+  "as_of": "2027-01-01"
+}
