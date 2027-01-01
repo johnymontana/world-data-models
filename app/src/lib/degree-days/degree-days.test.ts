@@ -34,7 +34,7 @@ describe(`against ${golden.library} ${golden.version}`, () => {
 		expect(golden.runs).toHaveLength(15);
 	});
 
-	test.each(golden.runs.map((run) => [`${run.input} ${run.column}, base ${run.base}`, run] as const))('%s', (_, run) => {
+	test.each(golden.runs.map((run) => [`${run.input} ${run.column}, base ${run.base}`, run] as const))('agrees with xclim to 1e-8 °C days: %s', (_, run) => {
 		const { time, values } = daily(run.input, run.column);
 		const mine = yearlyDegreeDays(time, values, run.base);
 		expect(mine.years).toEqual(run.years);
@@ -42,9 +42,11 @@ describe(`against ${golden.library} ${golden.version}`, () => {
 			reference.forEach((want, i) => {
 				const got = mine[kind][i]!;
 				if (want === null) expect(got).toBeNaN();
+				// tolerance degree-days/xclim: 1e-8
 				else expect(Math.abs(got - want), `${kind} ${run.years[i]}: ${got}, xclim ${want}`).toBeLessThanOrEqual(TOLERANCE);
 			});
 		}
+		// tolerance degree-days/xclim: 0
 		expect(mine.incomplete.map((g) => g.year)).toEqual(run.years.filter((_, i) => run.hdd[i] === null));
 	});
 });
@@ -54,10 +56,13 @@ describe('yearlyDegreeDays', () => {
 		const time = days(`${year}-01-01`, count);
 		for (const base of [0, 15.5, 18]) {
 			const at = yearlyDegreeDays(time, time.map(() => base), base);
+			// tolerance degree-days/constant-series: 0
 			expect([at.heating[0], at.cooling[0]]).toEqual([0, 0]);
 			const above = yearlyDegreeDays(time, time.map(() => base + 1), base);
+			// tolerance degree-days/constant-series: 0
 			expect([above.heating[0], above.cooling[0]]).toEqual([0, count]);
 			const below = yearlyDegreeDays(time, time.map(() => base - 1), base);
+			// tolerance degree-days/constant-series: 0
 			expect([below.heating[0], below.cooling[0]]).toEqual([count, 0]);
 		}
 	});
@@ -67,7 +72,9 @@ describe('yearlyDegreeDays', () => {
 		const values = time.map((_, i) => (i === 3 ? NaN : 20));
 		const yearly = yearlyDegreeDays(time, values, 18);
 		expect(yearly.years).toEqual([2041, 2042, 2043]);
+		// tolerance degree-days/constant-series: 0
 		expect(Array.from(yearly.cooling)).toEqual([NaN, 730, NaN]);
+		// tolerance degree-days/constant-series: 0
 		expect(Array.from(yearly.heating)).toEqual([NaN, 0, NaN]);
 		expect(yearly.incomplete).toEqual([{ year: 2041, missingDays: 1 }, { year: 2043, missingDays: 355 }]);
 	});
@@ -80,13 +87,16 @@ describe('yearlyDegreeDays', () => {
 
 test('a period has a mean only if every year of it has a value', () => {
 	const years = [2000, 2001, 2002, 2003];
+	// tolerance degree-days/mean-and-spread: 0
 	expect(periodMean(years, [1, 2, 6, NaN], [2000, 2002])).toBe(3);
 	expect(periodMean(years, [1, 2, 6, NaN], [2001, 2003])).toBeNaN();
 	expect(periodMean(years, [1, 2, 6, 7], [1999, 2001])).toBeNaN();
 });
 
 test('the spread counts each model once and leaves out those without a value', () => {
+	// tolerance degree-days/mean-and-spread: 0
 	expect(spread([4, 1, NaN, 10])).toEqual({ lowest: 1, median: 4, highest: 10 });
+	// tolerance degree-days/mean-and-spread: 0
 	expect(spread([4, 1, 2, 10])).toEqual({ lowest: 1, median: 3, highest: 10 });
 	expect(spread([4, NaN])).toBeNull();
 });

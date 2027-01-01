@@ -7,12 +7,14 @@
 | `golden/xclim.json` | Yearly heating and cooling degree days from [xclim](https://github.com/Ouranosinc/xclim) 1.0.2 (Apache-2.0), for three series and five bases |
 | `recorded/` | Answers of the Open-Meteo climate API, byte for byte; see below |
 | `made/four-years.json` | A made-up series in the same form. Not climate data |
+| `validation.json` | The record of every comparison, its tolerance and its test, with the hash of each file in `golden/`, `recorded/` and `made/`; `node validation/check.mjs` checks it ([format](../README.md)) |
 
 The app's unit tests (`npm test` in `app/`) read both through the app's own reader and compare
 with an absolute tolerance of **1e-8 °C days**: both sides add the same differences, so
 only rounding in sums of up to 366 doubles may separate them. Library, version and
 tolerance were fixed before the first comparison. xclim gives no value for a year with a
-missing day, and the tests require the same.
+missing day, and the tests require the same. The largest difference is 2.5e-11 °C days
+(70 yearly values, Node 22 on x86-64 Linux).
 
 To rebuild, or to check that the committed files are what the script makes (Python 3.13, from the repository root):
 

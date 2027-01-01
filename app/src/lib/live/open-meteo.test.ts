@@ -31,10 +31,14 @@ const problem = async (promise: Promise<unknown>) => {
 describe('a recorded answer', () => {
 	test('several models: values, grid cell and days', () => {
 		const series = parseAnswer(recorded('london-two-models.json'), TWO, new Date(0));
+		// tolerance degree-days/recorded-answers: 0
 		expect(series.cell).toEqual({ latitude: 51.5, longitude: -0.099990845 });
 		// The height of the point asked for, not of the cell.
+		// tolerance degree-days/recorded-answers: 0
 		expect(series.elevation).toBe(12);
+		// tolerance degree-days/recorded-answers: 0
 		expect(series.time).toEqual(['2040-01-01', '2040-01-02', '2040-01-03']);
+		// tolerance degree-days/recorded-answers: 0
 		expect(series.models.map((m) => [m.id, ...m.values])).toEqual([['MRI_AGCM3_2_S', 8.6, 8.5, 7.8], ['CMCC_CM2_VHR4', 3.8, 8.8, 11.4]]);
 	});
 
@@ -132,6 +136,7 @@ describe('the reader', () => {
 		);
 		const reader = new OpenMeteoReader({ fetch });
 		const err = await problem(reader.daily(TWO));
+		// tolerance degree-days/recorded-answers: 0
 		expect([err.problem, err.retryAfterSeconds, fetch.mock.calls.length]).toEqual(['limited', 51224, 1]);
 		expect(err.message).toContain('Daily API request limit exceeded');
 		limited = false;
@@ -142,6 +147,7 @@ describe('the reader', () => {
 	test('other failures: a refusal with its reason, no answer, a timeout, and an error page', async () => {
 		const failing = (fetch: typeof globalThis.fetch, timeoutMs?: number) => problem(new OpenMeteoReader({ fetch, timeoutMs }).daily(TWO));
 		const refused = await failing(async () => new Response(recorded('out-of-range-400.json'), { status: 400 }));
+		// tolerance degree-days/recorded-answers: 0
 		expect(refused.problem).toBe('refused');
 		expect(refused.message).toContain('HTTP 400): “Latitude must be in range of -90 to 90°. Given: 99.0”');
 		expect((await failing(async () => new Response('<h1>Bad gateway</h1>', { status: 502 }))).message).toContain('HTTP 502)');

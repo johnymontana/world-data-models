@@ -9,7 +9,7 @@ is read from is for non-commercial use only**, and the page says so beside the n
 | `app/src/lib/degree-days/` | Yearly degree days, period means, spread; the list of cities |
 | `app/src/routes/degree-days/` | The page |
 | `app/static/packs/cities/` | 11 cities from Natural Earth, built by `pipeline/build_cities_pack.py` |
-| `validation/degree-days/` | Reference from xclim, recorded answers of the service |
+| `validation/degree-days/` | Reference from xclim, recorded answers of the service, and the [validation record](../../validation/README.md) that CI checks |
 | `app/e2e/degree-days.mjs` | Browser check; it answers the page itself and never calls the service |
 
 ## The page
