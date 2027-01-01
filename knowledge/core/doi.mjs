@@ -11,19 +11,22 @@ const MAX_LENGTH = 200;
 // shells, queries and markup.
 const NORMAL = /^10\.\d{4,9}(?:\.\d+)*\/[!#%&()*+,\-./0-9:;<=>?@[\]_a-z~]+$/;
 
-/** True if the value is a DOI already in normal form. */
+/**
+ * True if the value is a DOI already in normal form: exactly what `normaliseDoi`
+ * returns for it, so that a DOI in the graph is always found again.
+ */
 export function isDoi(value) {
-	return typeof value === 'string' && value.length <= MAX_LENGTH && NORMAL.test(value);
+	return typeof value === 'string' && value.length <= MAX_LENGTH && NORMAL.test(value) && trimCitationEnd(value) === value;
 }
 
 /**
  * The normal form of a DOI written any of the usual ways (bare, `doi:`, a
- * doi.org address, in capitals, with the full stop of a citation behind it),
- * or null if it is not one. Never throws.
+ * doi.org address, in capitals, in angle brackets, with a slash or the full stop
+ * of a citation behind it), or null if it is not one. Never throws.
  */
 export function normaliseDoi(input) {
 	if (typeof input !== 'string' || input.length > 4 * MAX_LENGTH) return null;
-	let text = input.trim();
+	let text = input.trim().replace(/^<\s*/, '');
 	const address = /^(?:https?:\/\/)?(?:dx\.|www\.)?doi\.org\//i.exec(text);
 	if (address) {
 		text = text.slice(address[0].length).replace(/[?#].*$/, '');
@@ -39,15 +42,16 @@ export function normaliseDoi(input) {
 	return isDoi(text) ? text : null;
 }
 
-// Punctuation that belongs to the sentence around a DOI, not to the DOI. A
-// closing bracket is kept when the DOI itself opened it.
+// Punctuation that belongs to the sentence or the address around a DOI, not to
+// the DOI. A closing bracket is kept when the DOI itself opened it.
 function trimCitationEnd(text) {
 	let out = text;
 	for (;;) {
 		const last = out.at(-1);
-		if (last === '.' || last === ',' || last === ';' || last === ':') out = out.slice(0, -1);
+		if (last === '.' || last === ',' || last === ';' || last === ':' || last === '/') out = out.slice(0, -1);
 		else if (last === ')' && count(out, ')') > count(out, '(')) out = out.slice(0, -1);
 		else if (last === ']' && count(out, ']') > count(out, '[')) out = out.slice(0, -1);
+		else if (last === '>' && count(out, '>') > count(out, '<')) out = out.slice(0, -1);
 		else return out;
 	}
 }

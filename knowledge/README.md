@@ -165,6 +165,9 @@ reports. `core/validate.mjs` has the full list. The ones to know:
 - **Ids are for ever.** Removing an entry needs a file in `retired/`:
   `{ "id": "…", "retired": "2027-01-01", "reason": "…" }`, optionally with
   `replaced_by`.
+- **Nothing is dated ahead.** No `as_of` or retirement date lies after today
+  (one day is allowed, for time zones), and no publication year after the next
+  one. The newest `as_of` of a source becomes the pack's `built` date.
 - **Plain text only**: no markup, links, line breaks or invisible characters,
   and a length limit.
 - **A dataset agrees with its manifest.** One of its sources is a source the
@@ -177,7 +180,11 @@ reports. `core/validate.mjs` has the full list. The ones to know:
 With `--against <git revision>` the validator also says what kind of change a
 branch makes, by exit code: 0 additive (only new entries, and the pack and
 bundle built from them), 10 existing entries or any other file changed, 11
-protected claims or their sources touched, 1 not valid, 2 called wrongly.
+protected claims or their sources touched or added, 1 not valid, 2 called
+wrongly. A new claim that is `assessed`, a new claim that rests on assessment
+reports alone and a new assessment report all give 11, because only a person can
+say that the report really states it. What 0 does and does not promise is in
+[the format's description](../docs/features/knowledge-format.md#for-the-importers).
 
 ## Labels
 
