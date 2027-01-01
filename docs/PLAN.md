@@ -549,7 +549,8 @@ Made on 2027-01-01, about data licences, the next wave and spatially-relate.
 | spatially-relate decision records (2027-01-01) | ADR 0080, 0081 and 0082 stay proposed until the owner accepts them |
 | spatially-relate follow-ups (2027-01-01) | zstd and blosc decoding for the Zarr reader, the count of steps above a threshold, belts closed on a meridian other than ±180°, and rebuilding the borders demo store |
 
-Made on 2027-01-01, about the start page, the coastal study area and World3.
+Made on 2027-01-01, about the start page, the coastal study area, World3 and the cell limit in
+spatially-relate.
 
 | Decision | Choice |
 | --- | --- |

@@ -14,7 +14,8 @@ automated branches), [#179](https://github.com/johnymontana/world-data-models/is
 [#193](https://github.com/johnymontana/world-data-models/issues/193) (app foundation and its checks), [#194](https://github.com/johnymontana/world-data-models/issues/194) (validation records), [#195](https://github.com/johnymontana/world-data-models/issues/195) (audit
 record and this list), [#196](https://github.com/johnymontana/world-data-models/issues/196) (emissions by gas), [#197](https://github.com/johnymontana/world-data-models/issues/197) (degree days), [#198](https://github.com/johnymontana/world-data-models/issues/198) (RCMIP
 comparison of the FaIR crate), [#199](https://github.com/johnymontana/world-data-models/issues/199) (Charleston coastal data), [#200](https://github.com/johnymontana/world-data-models/issues/200) (connected
-inundation) and [#201](https://github.com/johnymontana/world-data-models/issues/201) (recorded runs and the lineage panel). Read those of your area as well.
+inundation), [#201](https://github.com/johnymontana/world-data-models/issues/201) (recorded runs and the lineage panel) and [#203](https://github.com/johnymontana/world-data-models/issues/203) (precipitation and seasons
+on the map). Read those of your area as well.
 
 State of 2027-01-01, compared with main at 85c5b21. A row is **open**, with the
 issue that tracks it, or **accepted**, with the reason. Accepted means that no work
