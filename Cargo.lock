@@ -3,5 +3,9 @@
 version = 4
 
 [[package]]
+name = "wdm-ebm"
+version = "0.1.0"
+
+[[package]]
 name = "wdm-fair"
 version = "0.1.0"
