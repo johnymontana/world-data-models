@@ -107,6 +107,16 @@ test('a new sea level does not run the priority queue again', async () => {
 	expect((await window.flood(0)).queueRuns).toBe(2);
 });
 
+test('a height of 1.1 in single precision is above a sea level of 1.1, for the worker as for the page', async () => {
+	const window = await service.connect({ rows: 1, cols: 2, bounds: gap.bounds, elevation: Float32Array.of(0, 1.1), sea: Uint8Array.of(1, 0), neighbours: 4 });
+	for (const [seaLevel, cells] of [[1.1, 0], [Math.fround(1.1), 1]] as const) {
+		const reply = await window.flood(seaLevel, { depth: true });
+		expect(reply.landCells).toBe(cells);
+		expect(Number(window.levels[1]! <= seaLevel)).toBe(cells);
+		expect(reply.depth![1]).toBe(cells ? 0 : NaN);
+	}
+});
+
 test('of the sea levels that wait, only the latest is computed', async () => {
 	const window = await service.connect(request(gap));
 	const outcomes = await Promise.all([1, 2, 3, 4].map((s) => window.flood(s).then((r) => r.landCells, (e: unknown) => (isAbort(e) ? 'aborted' : e))));

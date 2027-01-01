@@ -154,6 +154,25 @@ fn depth_is_sea_level_minus_ground_where_flooded() {
     assert_eq!(depth[1], 0.0);
 }
 
+/// 1.1 in single precision is 1.10000002…, above a sea level of 1.1. Rounding
+/// the sea level to single precision first would flood the cell.
+#[test]
+fn sea_levels_are_compared_in_double_precision() {
+    let height = 1.1_f32;
+    let c = Grid::new(1, 2, vec![0.0, height], vec![0, 0], vec![1, 0])
+        .unwrap()
+        .connect(Four)
+        .unwrap();
+    let mut depth = Vec::new();
+    assert_eq!(flooded(&c, 1.1), 0);
+    c.depth(1.1, &mut depth).unwrap();
+    assert!(depth[1].is_nan());
+    // At the height as it is stored the cell floods, to a depth of zero.
+    assert_eq!(flooded(&c, f64::from(height)), 1);
+    c.depth(f64::from(height), &mut depth).unwrap();
+    assert_eq!(depth[1], 0.0);
+}
+
 /// Two rows at different latitudes: the area is that of the flooded cells.
 #[test]
 fn area_adds_up_the_flooded_land_cells() {

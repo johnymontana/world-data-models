@@ -132,7 +132,10 @@ thread took 230 to 370 ms (35 to 140 ms for 1 million).
 the largest size measured. It took seconds, not minutes, and the page process
 stayed below 700 MiB. Above about 1 million cells show that the computation is
 running, and compare levels on the GPU or ask the worker, not in a loop on the
-page's thread, if a slider is to move smoothly. Only desktop Chromium was
+page's thread, if a slider is to move smoothly. A shader compares in single
+precision, which breaks rule 3 and can show cells as wet that the worker's area
+leaves out. Give it the largest single-precision number that is not above the sea
+level: `Math.fround(s)`, or the next one below where that is greater than `s`. Only desktop Chromium was
 measured; a phone needs its own, smaller limit.
 
 To measure again:
