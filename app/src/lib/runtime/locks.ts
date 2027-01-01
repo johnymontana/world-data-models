@@ -6,6 +6,10 @@
 // ownership outlives a worker being replaced. A tab that finds the lock held
 // reports "owned by another tab" and queues: it is granted the store when the
 // owner closes, crashes or hands the store over on request.
+//
+// Lock requests are granted first come, first served, but a handover is for the
+// tab that asked. So every other waiting tab that hears the request gives up
+// its next turn once and queues again, behind the tab that asked.
 
 export interface ClaimEvents {
 	/** This tab now owns the store: open it. */
@@ -20,8 +24,8 @@ export interface Claim {
 	readonly owned: boolean;
 	/** Ask the owning tab to hand the store over to this one. */
 	requestHandover(): void;
-	/** Give the store up (or stop waiting for it) for good. */
-	release(): void;
+	/** Give the store up (or stop waiting for it) for good. Settles once the lock is free of this claim. */
+	release(): Promise<void>;
 }
 
 const lockName = (store: string) => `wdm:store:${store}`;
@@ -31,51 +35,82 @@ export function claimStore(store: string, events: ClaimEvents): Claim {
 	if (!locks) {
 		// No Web Locks: open anyway and let the engine's own lock arbitrate.
 		queueMicrotask(events.onGranted);
-		return { owned: true, requestHandover() {}, release() {} };
+		return { owned: true, requestHandover() {}, release: () => Promise.resolve() };
 	}
 
+	const id = crypto.randomUUID();
 	const channel = new BroadcastChannel(lockName(store));
 	const waiting = new AbortController();
 	let owned = false;
 	let released = false;
+	let handingOver = false;
+	/** This tab asked for the store and is still waiting for it. */
+	let asked = false;
+	/** Another tab asked: let the next grant pass. */
+	let yielding = false;
 	let letGo: (() => void) | undefined;
 
-	const hold = async (): Promise<void> => {
-		if (released) return;
+	/** Returns true if the turn was passed on. */
+	const hold = async (): Promise<boolean> => {
+		if (released) return false;
+		if (yielding) {
+			yielding = false;
+			return true;
+		}
 		owned = true;
+		asked = false;
 		events.onGranted();
 		// The lock is held for as long as this promise is pending.
 		await new Promise<void>((resolve) => (letGo = resolve));
 		owned = false;
+		return false;
 	};
 
-	const queue = (): void => {
-		events.onHeld();
-		// Not an error: aborting the wait is how `release()` leaves the queue.
-		locks.request(lockName(store), { signal: waiting.signal }, hold).catch(() => {});
+	// The claim has one lock request at a time: the next is made when the last has ended.
+	const run = async (): Promise<void> => {
+		await locks.request(lockName(store), { ifAvailable: true }, (lock) => lock && hold());
+		while (!released) {
+			events.onHeld();
+			while (!released && (await locks.request(lockName(store), { signal: waiting.signal }, hold)));
+		}
 	};
+	// Not an error: aborting the wait is how `release()` leaves the queue.
+	const ended = run().catch(() => {});
 
-	channel.onmessage = (event: MessageEvent<string>) => {
-		if (event.data !== 'handover' || !owned) return;
-		void events.onHandover().then(() => {
-			letGo?.();
-			// Rejoin the queue behind the tab that asked.
-			if (!released) queueMicrotask(queue);
-		});
+	channel.onmessage = (event: MessageEvent<{ from: string }>) => {
+		const { from } = event.data;
+		if (!owned) {
+			// If both asked, exactly one of the two has to step back.
+			if (!asked || from > id) yielding = true;
+			return;
+		}
+		if (handingOver) return;
+		handingOver = true;
+		void events
+			.onHandover()
+			.catch(() => {})
+			.then(() => {
+				handingOver = false;
+				letGo?.();
+			});
 	};
-
-	void locks.request(lockName(store), { ifAvailable: true }, (lock) => (lock ? hold() : queue()));
 
 	return {
 		get owned() {
 			return owned;
 		},
-		requestHandover: () => channel.postMessage('handover'),
+		requestHandover() {
+			if (owned) return;
+			asked = true;
+			yielding = false;
+			channel.postMessage({ from: id });
+		},
 		release() {
 			released = true;
 			waiting.abort();
 			letGo?.();
 			channel.close();
+			return ended;
 		}
 	};
 }
