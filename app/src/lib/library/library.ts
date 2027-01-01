@@ -1,5 +1,6 @@
 // What a user imported in this browser, in the `library` store. This module
-// holds all the Cypher for it. The contract, with what each property means, is
+// holds all the Cypher that writes it; the knowledge page reads it with its own
+// (src/lib/knowledge/queries.ts). The contract, with what each property means, is
 // in docs/features/knowledge-format.md, "The local library".
 //
 // Nobody reviews an import. Every node says so in its `label`, and nothing here
