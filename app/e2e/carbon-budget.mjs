@@ -165,7 +165,8 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 	const aboutTheSeries = (p) =>
 		p.locator('main').evaluate((main, value) => {
 			const texts = [...main.querySelectorAll('p, li, td, th, caption, figure, figure *, [aria-label]')].flatMap((el) => [el.textContent, el.getAttribute('aria-label') ?? '']);
-			const sentences = texts.flatMap((t) => t.replace(/\s+/g, ' ').split(/[.:;] /));
+			// Keep labels such as “Assessed warming: 1.38 °C” with their value, including across a semicolon.
+			const sentences = texts.flatMap((t) => t.replace(/\s+/g, ' ').split(/\. /));
 			return [...new Set(sentences.filter((s) => s.includes(value) || /human-induced warming/i.test(s)))];
 		}, warmingNow.toFixed(2));
 	await check('budget-not-assessed', 'no text on either page calls the mean of the three methods assessed', async () => {
