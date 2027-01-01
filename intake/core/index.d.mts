@@ -125,6 +125,8 @@ export interface TextDocument {
 	format: string;
 	title?: string;
 	blocks: Block[];
+	/** Lines of a PDF or a plain text that look like headings; too unsure to be a place. */
+	headings?: string[];
 	dropped: { references: number; other: number };
 	links: { xml?: string; html?: string; pdf?: string };
 }
