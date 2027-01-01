@@ -44,6 +44,8 @@ const references = new Set<string>();
 const transactions = new Set<string>();
 /** Downloads that are verified and wait for their store's `open` or `seed`. */
 const bundles = new Map<string, { bytes: Uint8Array; fetchMs: number }>();
+/** The download each store waits for now. One that its store was closed on is not kept. */
+const downloads = new Map<string, object>();
 const packs = new Map<string, { manifest: PackManifest; texts: Map<string, string>; fetchMs: number }>();
 let memory: WebAssembly.Memory | null = null;
 /** Set by the first trap: nothing in this instance can be trusted afterwards. */
@@ -104,9 +106,16 @@ function within<T>(ms: number, what: string, download: Promise<T>): Promise<T> {
 
 async function fetchSource({ store, source, timeoutMs }: Ops['fetch']['args']): Promise<Ops['fetch']['result']> {
 	const start = now();
+	const download = {};
+	downloads.set(store, download);
+	const keep = (save: () => void) => {
+		if (downloads.get(store) !== download) throw new HostError('host', `store "${store}" was closed during its download`);
+		downloads.delete(store);
+		save();
+	};
 	if (source.type === 'bundle') {
 		const bytes = await within(timeoutMs, source.url, fetchVerified(source.url, source.sha256));
-		bundles.set(store, { bytes, fetchMs: now() - start });
+		keep(() => bundles.set(store, { bytes, fetchMs: now() - start }));
 		return { placeholder: false };
 	}
 	const pack = await within(timeoutMs, source.manifestUrl, VerifiedPack.open(source.manifestUrl));
@@ -116,7 +125,7 @@ async function fetchSource({ store, source, timeoutMs }: Ops['fetch']['args']): 
 	}
 	const texts = new Map<string, string>();
 	for (const { file } of manifest.parts) texts.set(file, await within(timeoutMs, file, pack.text(file)));
-	packs.set(store, { manifest, texts, fetchMs: now() - start });
+	keep(() => packs.set(store, { manifest, texts, fetchMs: now() - start }));
 	return { placeholder: manifest.placeholder === true };
 }
 
@@ -261,7 +270,7 @@ const handlers: { [K in OpName]: (args: Ops[K]['args']) => Ops[K]['result'] | Pr
 			const json = db.execute(text, paramsJson, { readOnly: true });
 			const envelope = JSON.parse(json) as Envelope;
 			if (envelope.error) throw new HostError('engine', envelope.error);
-			return { json, rows: envelope.rows };
+			return { json, columns: envelope.columns, rows: envelope.rows };
 		};
 		const rows = carriedRows(cypher, execute, (message) => new HostError('engine', message));
 		const chunks: string[] = [];
@@ -288,7 +297,7 @@ const handlers: { [K in OpName]: (args: Ops[K]['args']) => Ops[K]['result'] | Pr
 		// `free()` checkpoints an OPFS store and releases its file handles. A store
 		// whose opening failed may have no handle; closing it is then a no-op.
 		stores.get(store)?.free();
-		for (const kept of [stores, timeouts, references, transactions, bundles, packs]) kept.delete(store);
+		for (const kept of [stores, timeouts, references, transactions, downloads, bundles, packs]) kept.delete(store);
 		return null;
 	},
 	stats({ store }) {

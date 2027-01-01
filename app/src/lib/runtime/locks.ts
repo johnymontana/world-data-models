@@ -9,7 +9,9 @@
 //
 // Lock requests are granted first come, first served, but a handover is for the
 // tab that asked. So every other waiting tab that hears the request gives up
-// its next turn once and queues again, behind the tab that asked.
+// its next turn once and queues again, behind the tab that asked. When several
+// tabs ask, the owner says which one it heard first, and the others, whose
+// request is thereby settled, give up their turn like everyone else.
 
 export interface ClaimEvents {
 	/** This tab now owns the store: open it. */
@@ -44,9 +46,9 @@ export function claimStore(store: string, events: ClaimEvents): Claim {
 	let owned = false;
 	let released = false;
 	let handingOver = false;
-	/** This tab asked for the store and is still waiting for it. */
+	/** This tab asked for the store, and no tab has been chosen since. */
 	let asked = false;
-	/** Another tab asked: let the next grant pass. */
+	/** The store is meant for another tab: let the next grant pass. */
 	let yielding = false;
 	let letGo: (() => void) | undefined;
 
@@ -77,15 +79,20 @@ export function claimStore(store: string, events: ClaimEvents): Claim {
 	// Not an error: aborting the wait is how `release()` leaves the queue.
 	const ended = run().catch(() => {});
 
-	channel.onmessage = (event: MessageEvent<{ from: string }>) => {
-		const { from } = event.data;
+	channel.onmessage = ({ data }: MessageEvent<{ from: string } | { chosen: string }>) => {
+		if ('chosen' in data) {
+			if (owned) return;
+			asked = data.chosen === id;
+			yielding = !asked;
+			return;
+		}
 		if (!owned) {
-			// If both asked, exactly one of the two has to step back.
-			if (!asked || from > id) yielding = true;
+			if (!asked) yielding = true;
 			return;
 		}
 		if (handingOver) return;
 		handingOver = true;
+		channel.postMessage({ chosen: data.from });
 		void events
 			.onHandover()
 			.catch(() => {})

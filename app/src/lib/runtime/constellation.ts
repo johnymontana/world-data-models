@@ -6,8 +6,7 @@
 // writes them into another. Everything the engine does happens in workers.
 
 import { claimStore, type Claim } from './locks';
-import { VerifiedPack } from '../packs/verified';
-import { ident, type PackManifest } from './pack';
+import { ident } from './pack';
 import {
 	RuntimeError,
 	type EngineOptions,
@@ -60,8 +59,12 @@ export class Constellation {
 	private readonly claims = new Map<string, Claim>();
 	/** Present while this tab may have the store open; aborted when it has to be closed. */
 	private readonly permits = new Map<string, AbortController>();
-	/** One chain per store: a transaction spans several calls and must not interleave. Never rejects. */
-	private readonly chains = new Map<string, Promise<void>>();
+	/**
+	 * What is under way on each store, as two promises that never reject: the last
+	 * task that had it to itself, and every task so far. A transaction spans
+	 * several calls, so nothing may run between them.
+	 */
+	private readonly chains = new Map<string, { alone: Promise<unknown>; all: Promise<unknown> }>();
 	/** The last epoch of every name ever used, so that a store made again does not repeat one. */
 	private readonly epochs = new Map<string, number>();
 	private readonly listeners = new Set<(state: ConstellationState) => void>();
@@ -207,14 +210,14 @@ export class Constellation {
 		this.assertReady(store);
 		// The engine ends a slow statement; the watchdog must not get there first.
 		const watchdog = Math.max(this.callTimeoutMs, (timeoutMs ?? 0) + this.callTimeoutMs - this.statementTimeoutMs);
-		return this.serial([store], () => this.call(store, 'query', { store, cypher, params, readOnly: true, bigint, timeoutMs }, watchdog));
+		return this.hold([store], [], () => this.call(store, 'query', { store, cypher, params, readOnly: true, bigint, timeoutMs }, watchdog));
 	}
 
 	/** A write, committed as one transaction. Records the store's new bookmark. `bigint` as for `query`. */
 	async execute(store: string, cypher: string, params?: Params, { bigint }: { bigint?: boolean } = {}): Promise<WriteResult> {
 		this.assertWritable(store);
 		this.assertReady(store);
-		return this.serial([store], async () => {
+		return this.hold([], [store], async () => {
 			const result = await this.call(store, 'write', { store, statements: [{ cypher, params }], tx: true, bigint });
 			this.committed(store, result.bookmark);
 			return result;
@@ -227,9 +230,13 @@ export class Constellation {
 	 * every row or none. The two stores share keys; that is the only join.
 	 *
 	 * Both stores are held throughout, so the rows are one state of the source
-	 * however many pages they take. Numbers, strings, booleans and lists and maps
-	 * of them arrive unchanged. A NaN, an infinity, a temporal, a point or a
-	 * vector has no form that survives the crossing, and the transfer is refused.
+	 * however many pages they take. The source can still be read meanwhile, until a
+	 * write to it is waiting: what is asked after that write waits behind it.
+	 *
+	 * Numbers, strings, booleans and lists and maps of them arrive unchanged, and a
+	 * node or relationship as the map a query returns for it. A NaN, an infinity, a
+	 * temporal, a UUID, a point or a vector has no form that survives the crossing,
+	 * and the transfer is refused.
 	 */
 	async transfer(request: TransferRequest): Promise<TransferReport> {
 		const { from, to, pageSize, chunkSize = SEED_BATCH } = request;
@@ -244,7 +251,7 @@ export class Constellation {
 		this.assertReady(to);
 		const report: TransferReport = { rows: 0, chunks: 0, readMs: 0, writeMs: 0, bookmark: null };
 
-		return this.serial([from, to], async () => {
+		return this.hold([from], [to], async () => {
 			// The transaction lives in this worker. If the worker is replaced, every
 			// later call on its link fails, and none can reach the store reopened in
 			// the next one, where each chunk would commit by itself.
@@ -281,7 +288,7 @@ export class Constellation {
 	/**
 	 * Copy a store into a new in-memory scenario store by dump and load. Every
 	 * node that has a relationship must carry a label and a `key`. The source is
-	 * held until the copy is done. Values cross as in `transfer`: the fork fails
+	 * held until the copy is done, as in `transfer`. Values cross as in `transfer`: the fork fails
 	 * if one cannot be carried unchanged, or if anything is missing at the end.
 	 */
 	async fork(from: string, name?: string): Promise<StoreInfo> {
@@ -295,7 +302,7 @@ export class Constellation {
 
 	async stats(store: string): Promise<{ nodes: number; relationships: number }> {
 		this.assertReady(store);
-		await this.serial([store], () => this.readStats(store));
+		await this.hold([store], [], () => this.readStats(store));
 		const info = this.info(store);
 		return { nodes: info.nodes ?? 0, relationships: info.relationships ?? 0 };
 	}
@@ -480,8 +487,8 @@ export class Constellation {
 	private openStore(info: StoreInfo, why: 'initial' | 'recovery'): Promise<void> {
 		const permit = this.permits.get(info.name)?.signal;
 		if (!permit) return Promise.resolve();
-		const held = info.source?.type === 'fork' && why === 'initial' ? [info.name, info.source.from] : [info.name];
-		return this.serial(held, () => this.openHeld(info, why, permit));
+		const read = info.source?.type === 'fork' && why === 'initial' ? [info.source.from] : [];
+		return this.hold(read, [info.name], () => this.openHeld(info, why, permit));
 	}
 
 	private async openHeld(info: StoreInfo, why: 'initial' | 'recovery', permit: AbortSignal): Promise<void> {
@@ -506,25 +513,23 @@ export class Constellation {
 			await unlessAborted(this.slot(info.worker).ready, permit);
 			if (source?.type === 'bundle') {
 				if (!source.sha256) throw new RuntimeError('host', `the bundle ${source.url} has no sha256 to check it against`);
-				await this.fetch(name, { type: 'bundle', url: absolute(source.url), sha256: source.sha256 });
+				await this.fetch(name, { type: 'bundle', url: absolute(source.url), sha256: source.sha256 }, permit);
 				info.placeholder = source.placeholder === true;
-				permit.throwIfAborted();
 			}
 			info.openMs = (await this.openHandle(info, permit)).openMs;
 			permit.throwIfAborted();
 
 			if (source?.type === 'pack') {
-				const manifestUrl = absolute(source.url);
 				if (info.kind !== 'opfs' || (await this.isEmpty(name))) {
 					this.set(info, 'seeding', '');
-					info.placeholder = (await this.fetch(name, { type: 'pack', manifestUrl })).placeholder;
-					permit.throwIfAborted();
+					info.placeholder = (await this.fetch(name, { type: 'pack', manifestUrl: absolute(source.url) }, permit)).placeholder;
+					// Before the rows: if they are there, so is their mark.
+					if (info.kind === 'opfs') rememberMark(name, info.placeholder);
 					info.seed = await this.call(name, 'seed', { store: name, batch: SEED_BATCH }, LONG_CALL_MS, true);
 					info.bookmark = info.seed.bookmark;
 				} else {
-					// Filled in an earlier session. The label is worth a request, not a failure.
-					const pack = await VerifiedPack.open<PackManifest>(manifestUrl).catch(() => null);
-					info.placeholder = pack?.manifest.placeholder === true;
+					// Filled earlier. Today's manifest may describe other contents, and may be out of reach.
+					info.placeholder = recallMark(name);
 				}
 			} else if (source?.type === 'fork') {
 				this.set(info, 'seeding', `copying ${source.from}`);
@@ -568,19 +573,22 @@ export class Constellation {
 		}
 	}
 
-	private fetch(store: string, source: FetchSource): Promise<{ placeholder: boolean }> {
-		return this.call(store, 'fetch', { store, source, timeoutMs: this.fetchTimeoutMs }, LONG_CALL_MS, true);
+	/** Download what a store opens from, for as long as it is wanted. */
+	private async fetch(store: string, source: FetchSource, permit: AbortSignal): Promise<{ placeholder: boolean }> {
+		permit.throwIfAborted();
+		return unlessAborted(this.call(store, 'fetch', { store, source, timeoutMs: this.fetchTimeoutMs }, LONG_CALL_MS, true), permit);
 	}
 
 	/**
 	 * Close a store for good, or until this tab owns it again. Work already queued
-	 * on it finishes first, except an opening, which is abandoned.
+	 * on it finishes first, except an opening, which is abandoned at its next step,
+	 * or at once if it is waiting for a download.
 	 */
 	private async closeStore(info: StoreInfo, status: StoreStatus, detail: string): Promise<void> {
 		this.permits.get(info.name)?.abort();
 		this.permits.delete(info.name);
 		if (info.status === 'opening' || info.status === 'seeding') this.set(info, status, detail);
-		await this.serial([info.name], async () => {
+		await this.hold([], [info.name], async () => {
 			// Without a worker there is no handle either.
 			await this.call(info.name, 'close', { store: info.name }, undefined, true).catch(() => {});
 			this.set(info, status, detail);
@@ -718,18 +726,21 @@ export class Constellation {
 	}
 
 	/**
-	 * Run a task while holding stores: after everything queued on them before, and
-	 * before everything queued after. All of a task's stores must be named here. It
-	 * takes its place in every queue at once, so two tasks cannot wait for each
-	 * other; taking a second store from inside a task could.
+	 * Run a task while holding stores, some shared with other readers and some
+	 * alone: after everything queued on them before that it cannot share with, and
+	 * before everything of that sort queued after. All of a task's stores must be
+	 * named here. It takes its place in every queue at once, so two tasks cannot
+	 * wait for each other; taking another store from inside a task could.
 	 */
-	private serial<T>(stores: string[], task: () => Promise<T>): Promise<T> {
-		const next = Promise.all(stores.map((store) => this.chains.get(store))).then(task);
-		const settled = next.then(
-			() => {},
-			() => {}
-		);
-		for (const store of stores) this.chains.set(store, settled);
+	private hold<T>(shared: string[], alone: string[], task: () => Promise<T>): Promise<T> {
+		const before = [...shared.map((store) => this.chains.get(store)?.alone), ...alone.map((store) => this.chains.get(store)?.all)];
+		const next = Promise.all(before).then(task);
+		const settled = next.catch(() => {});
+		for (const store of shared) {
+			const chain = this.chains.get(store);
+			this.chains.set(store, { alone: chain?.alone ?? Promise.resolve(), all: Promise.all([chain?.all, settled]) });
+		}
+		for (const store of alone) this.chains.set(store, { alone: settled, all: settled });
 		return next;
 	}
 
@@ -769,6 +780,27 @@ function unlessAborted<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> 
 		signal.addEventListener('abort', abort, { once: true });
 		promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
 	});
+}
+
+// Whether a durable store was filled with placeholder content is kept beside it,
+// in the same origin's storage, because the pack may have changed since.
+const markKey = (store: string) => `wdm:placeholder:${store}`;
+
+function rememberMark(store: string, placeholder: boolean): void {
+	try {
+		localStorage.setItem(markKey(store), String(placeholder));
+	} catch {
+		// Storage is off or full: the mark reads as unknown next time.
+	}
+}
+
+function recallMark(store: string): boolean | 'unknown' {
+	try {
+		const mark = localStorage.getItem(markKey(store));
+		return mark === null ? 'unknown' : mark === 'true';
+	} catch {
+		return 'unknown';
+	}
 }
 
 // A worker resolves relative URLs against its own script, not the page.

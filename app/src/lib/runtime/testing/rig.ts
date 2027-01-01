@@ -5,7 +5,7 @@
 // - a Worker that hands the host one message at a time, and can be held before
 //   any of them, crashed or terminated;
 // - OPFS, as in-memory stores that outlive a worker and have one opener each;
-// - Web Locks and BroadcastChannel, shared by the tabs of a test;
+// - Web Locks, BroadcastChannel and localStorage, shared by the tabs of a test;
 // - fetch, from a table of files.
 
 import { readFileSync } from 'node:fs';
@@ -178,6 +178,9 @@ class FakeLocks {
 	}
 }
 
+/** What `localStorage` holds. */
+export const kept = new Map<string, string>();
+
 let channels: FakeChannel[] = [];
 
 class FakeChannel {
@@ -204,6 +207,7 @@ export function reset(): void {
 	holds = [];
 	workers.length = 0;
 	disk.clear();
+	kept.clear();
 	channels = [];
 	requests.length = 0;
 	files.clear();
@@ -211,6 +215,7 @@ export function reset(): void {
 	vi.spyOn(RelateDb, 'open').mockImplementation(openDurable);
 	vi.stubGlobal('location', { href: `${ORIGIN}/` });
 	vi.stubGlobal('navigator', { locks: new FakeLocks() });
+	vi.stubGlobal('localStorage', { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value) });
 	vi.stubGlobal('BroadcastChannel', FakeChannel);
 	vi.stubGlobal('fetch', async (input: string | URL) => {
 		const url = String(input);

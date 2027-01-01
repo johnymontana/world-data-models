@@ -93,13 +93,42 @@ export default async ({ check, expect, open, newContext }) => {
 			await c.execute('workspace', 'MATCH (t:T) DELETE t');
 			await c.execute('src', 'MATCH (t:T) SET t.when = date("2027-01-01")');
 			const refused = await c.transfer(copy).then(() => 'accepted', (e) => e.message);
+			// A UUID, and a date beside properties that make the node look like a point.
+			const others = [];
+			for (const props of ['u: uuid()', 'srid: 4326, crs: "EPSG:4326", observed: date("2020-01-01")']) {
+				await c.execute('src', `MATCH (t:T) SET t = {key: "t", ${props}}`);
+				others.push(await c.transfer(copy).then(() => 'accepted', (e) => e.message));
+			}
 			const left = (await c.query('workspace', 'MATCH (t:T) RETURN count(t) AS n')).rows[0].n;
 			for (const store of ['src', 'dst']) await c.removeStore(store);
-			return { answers, refused, left };
+			return { answers, refused, others, left };
 		});
 		expect(new Set(out.answers).size === 1 && out.answers[0].includes('"half":0.5') && out.answers[0].includes('9007199254740993'), out.answers.join(' | '));
 		expect(/DATE/.test(out.refused) && out.left === 0, `${out.refused}; ${out.left} rows left`);
+		expect(/"p\.u" is of type UUID/.test(out.others[0]) && /"p\.observed" is of type DATE/.test(out.others[1]), out.others.join(' | '));
 		return out.answers[0];
+	});
+
+	await check('stores-durable-mark', 'a durable store keeps the placeholder mark of the pack it was filled from, and says so when it is lost', async () => {
+		const context = await newContext();
+		const p = await open('', { context });
+		await booted(p);
+		const label = row(p, 'kept').locator('.badge.placeholder');
+		await p.evaluate(async () => {
+			const source = { type: 'pack', url: 'packs/atlas/manifest.json' };
+			await globalThis.__wdm.constellation.addStore({ name: 'kept', kind: 'opfs', worker: 'kept', source });
+		});
+		await ready(p, 'kept');
+		const first = await label.textContent();
+		// The pack is out of reach from here on; the contents are on disk.
+		await context.route(/packs\/atlas\/manifest\.json$/, (route) => route.abort());
+		await rt(p, 'restartWorker', 'kept');
+		await ready(p, 'kept');
+		const second = await label.textContent();
+		await p.evaluate(() => localStorage.clear());
+		await rt(p, 'restartWorker', 'kept');
+		await label.filter({ hasText: 'may contain placeholders' }).waitFor({ timeout: 10_000 });
+		expect(first === 'contains placeholders' && second === first, `${first}, then ${second}`);
 	});
 
 	await check('stores-crash-limit', 'a worker that keeps failing is reported as given up, and can be tried again', async () => {

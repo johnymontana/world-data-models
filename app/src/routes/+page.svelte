@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { asset } from '$app/paths';
-	import { defaultStores, type Constellation, type ConstellationState, type QueryResult } from '../lib/runtime';
+	import { defaultStores, type Constellation, type ConstellationState, type QueryResult, type StoreInfo } from '../lib/runtime';
 	import { MEMORY_BUDGET, openStore, sharedConstellation, type StandingStore } from '../lib/runtime/shared';
 
 	const MIB = 1024 * 1024;
@@ -147,6 +147,7 @@
 	const rawJson = (JSON as unknown as { rawJSON?: (text: string) => unknown }).rawJSON ?? ((text: string) => text);
 	const cell = (value: unknown) =>
 		typeof value === 'string' || typeof value === 'bigint' ? `${value}` : JSON.stringify(value, (_k, v) => (typeof v === 'bigint' ? rawJson(v.toString()) : v));
+	const placeholderLabel = (store: StoreInfo) => (store.placeholder === 'unknown' ? 'may contain placeholders' : 'contains placeholders');
 	const time = (at: number) => new Date(at).toLocaleTimeString('en-GB');
 </script>
 
@@ -184,7 +185,7 @@
 						<tr data-store={store.name} data-status={store.status}>
 							<th scope="row">
 								{store.name}
-								{#if store.placeholder}<span class="badge placeholder">contains placeholders</span>{/if}
+								{#if store.placeholder}<span class="badge placeholder">{placeholderLabel(store)}</span>{/if}
 							</th>
 							<td>{store.kind}</td>
 							<td>{store.worker}</td>
@@ -292,7 +293,7 @@
 				Store
 				<select bind:value={consoleStore} data-testid="console-store">
 					{#each view.stores as store (store.name)}
-						<option value={store.name}>{store.name}{store.placeholder ? ' (contains placeholders)' : ''}</option>
+						<option value={store.name}>{store.name}{store.placeholder ? ` (${placeholderLabel(store)})` : ''}</option>
 					{/each}
 				</select>
 			</label>

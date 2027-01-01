@@ -17,10 +17,11 @@ are from before. What now behaves differently:
 
 - `transfer` and `fork` carry rows as the engine's own JSON text. Whole-number
   floats stay FLOAT and 64-bit integers stay exact; before, both were changed
-  without an error. NaN, infinities, temporals, points and vectors have no JSON
-  form, so a read that returns one is refused with the property's name.
+  without an error. NaN, infinities, temporals, UUIDs, points and vectors have no
+  JSON form, so a read that returns one is refused with the property's name.
 - Both hold the source store as well as the target until they finish, so a copy
-  is one state of the source, and writes to the source wait for it.
+  is one state of the source. Writes to the source wait for it; reads do not,
+  unless they were asked for after such a write.
 - A pack is loaded in one transaction, with its row counts, totals and identity
   hash checked. Its files are downloaded beside the worker's queue, and a file
   that takes more than 120 s fails its own store only.
@@ -314,7 +315,7 @@ relationships per study area sits near 560 MiB by this estimate and can stay.
 - Storage quota, eviction and `navigator.storage.persist()`.
 - Taking a store from a tab that is hung and cannot answer the handover request.
 - A store near the 4 GiB limit, and a genuine engine trap.
-- Carrying points, temporals, vectors and non-finite numbers through `transfer`
+- Carrying points, temporals, UUIDs, vectors and non-finite numbers through `transfer`
   and `fork`. They are refused; a write has to rebuild them from text or parts.
 - A store at the size of a real study area. The largest here was 150,000
   elements.

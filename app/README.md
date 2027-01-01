@@ -112,17 +112,23 @@ in one store and writes them into another. From the browser console,
 What to rely on, and what to watch for:
 
 - `transfer` writes every row or none, and reads one state of its source: both
-  stores are held until it ends. `fork` does the same for a whole store.
-- Numbers, strings, booleans, and lists and maps of them cross unchanged. NaN,
-  infinities, dates, times, durations, points and vectors are refused: return
-  them as text or parts, and rebuild them in the write.
+  stores are held until it ends. `fork` does the same for a whole store. The
+  source can be read meanwhile. A write to it waits for the copy, and a read
+  asked for after that write waits for the write.
+- Numbers, strings, booleans, and lists and maps of them cross unchanged, and a
+  node or relationship crosses as the map a query returns for it. NaN,
+  infinities, dates, times, durations, UUIDs, points and vectors are refused:
+  return them as text or parts, and rebuild them in the write. To check types,
+  the read may be run a second time as a subquery, `CALL () { … }`.
 - As a parameter, a whole JavaScript number becomes INTEGER, because 2.0 and 2
   are the same number there. Write `toFloat($x)` where FLOAT matters. NaN and
   infinite parameters are refused.
 - `query` and `execute` round integers beyond 2^53 unless called with
   `{ bigint: true }`.
 - `StoreInfo.placeholder` is true if the pack's manifest says so; a page that
-  shows the store's contents must label them.
+  shows the store's contents must label them. A durable store keeps the mark of
+  the pack it was filled from, in `localStorage`. If that record is gone the mark
+  is `'unknown'`, which needs a label too.
 
 ## Data packs
 

@@ -4,7 +4,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Constellation } from './constellation';
 import type { StoreSpec } from './types';
-import { files, hold, ORIGIN, requests, reset, soon, status, tab, until, worker, workers } from './testing/rig';
+import { files, hold, kept, ORIGIN, requests, reset, soon, status, tab, until, worker, workers } from './testing/rig';
 import { addPack } from './testing/packs';
 
 // The engine is slow to start on a busy machine; no test depends on being quick.
@@ -51,11 +51,14 @@ describe('values that cross between stores', () => {
 		['duration("P1Y2M")', /DURATION/],
 		['duration({days: -3})', /DURATION/],
 		['[date("2020-01-01")]', /DATE/],
+		['uuid()', /UUID/],
+		['[uuid()]', /UUID/],
+		['datetime("2020-01-01T00:00:00[Europe/London]")', /DATETIME/],
 		['point({x: 1, y: 2})', /POINT/],
 		['vector([1.0, 2.0], 2, FLOAT32)', /VECTOR/]
 	])('refuses %s in fork and transfer, naming the property', async (value, reason) => {
 		const c = await two();
-		await c.execute('a', `CREATE (:V {key: "a", x: "2020-01-01"}), (:V {key: "v", x: ${value}})`);
+		await c.execute('a', `CREATE (:V {key: "a", x: "plain text"}), (:V {key: "v", x: ${value}})`);
 		for (const outcome of [await message(c.transfer(COPY)), await message(c.fork('a', 'copy'))]) {
 			expect(outcome).toMatch(reason);
 			expect(outcome).toContain('p.x');
@@ -72,6 +75,73 @@ describe('values that cross between stores', () => {
 		expect(await read('[{a: [v{.*}]}] AS `o``dd`')).toMatch(/it's.*DATE/s);
 		expect(await read('[{a: [v.s]}] AS `o``dd`')).toBe('resolved');
 		expect(await read('v.s AS srid, v.s AS crs;')).toBe('resolved');
+	});
+
+	// Properties that make a map look like a point, a vector or a node.
+	const LOOKALIKES = ['srid: 4326, crs: "EPSG:4326"', 'dim: 3, values: [1.0]', 'kind: "k", id: "x1", properties: ["p1"]'];
+
+	it.each(LOOKALIKES)('checks every value next to %s', async (keys) => {
+		const c = await two();
+		for (const value of ['date("2020-01-01")', '0.0/0.0', 'uuid()']) {
+			await c.execute('a', `MATCH (n) DETACH DELETE n`);
+			await c.execute('a', `CREATE (:V {key: "v", ${keys}, x: ${value}})`);
+			expect(await message(c.transfer(COPY))).toMatch(/"p\.x" is /);
+			expect(await message(c.fork('a', 'copy'))).toMatch(/"p\.x" is /);
+			await c.removeStore('copy');
+			await c.execute('a', `MATCH (v:V) REMOVE v.x CREATE (v)-[:R {${keys}, x: ${value}}]->(:V {key: "w"})`);
+			expect(await message(c.fork('a', 'copy'))).toMatch(/"p\.x" is /);
+			await c.removeStore('copy');
+		}
+		// With nothing that would be lost, such a node crosses.
+		await c.execute('a', 'MATCH ()-[r]->() REMOVE r.x');
+		await c.fork('a', 'copy');
+		const all = 'MATCH (v:V) OPTIONAL MATCH (v)-[r]->() RETURN properties(v) AS v, properties(r) AS r ORDER BY v.key';
+		expect(await rows(c, 'copy', all)).toEqual(await rows(c, 'a', all));
+	});
+
+	it('asks the engine whether a map is a node, and looks beside its properties if not', async () => {
+		const c = await two();
+		await c.execute('a', 'CREATE (:`L1` {key: "v", s: "2020-01-01", kind: "k2"})-[:`T1` {s: "NaN"}]->(:`L1` {key: "w"})');
+		const write = 'UNWIND $rows AS row CREATE (:V {t: valueType(row.m)})';
+		const read = (r: string) => message(c.transfer({ ...COPY, write, read: `MATCH p = (v)-[r]->() RETURN ${r} AS m` }));
+		for (const fine of ['{kind: "k", id: 1, properties: {d: "2020-01-01"}}', 'v', 'r', 'p', '[v, r, {kind: "k", id: 1, properties: 3}, "x1", 1.5]']) expect(await read(fine)).toBe('resolved');
+		for (const lost of ['0.0/0.0', 'date("2020-01-01")', 'uuid()', 'point({x: 1, y: 2})']) {
+			expect(await read(`{kind: "k", id: 1, properties: {}, v: ${lost}}`)).toMatch(/"m\.v" is /);
+			expect(await read(`{kind: "k", id: 1, properties: {v: ${lost}}}`)).toMatch(/"m\.properties\.v" is /);
+			expect(await read(`{srid: 1, crs: "x", v: ${lost}}`)).toMatch(/"m\.v" is /);
+			expect(await read(`{dim: 2, values: [1.0], v: ${lost}}`)).toMatch(/"m\.v" is /);
+		}
+		await c.execute('a', 'MATCH (v {key: "v"}) SET v.when = date("2020-01-01")');
+		for (const entity of ['v', 'p', '[1, v]', '{a: v}']) expect(await read(entity)).toMatch(/properties\.when" is of type DATE/);
+	});
+
+	it.each([
+		'MATCH (v:V) RETURN v.d',
+		'MATCH (v:V) RETURN DISTINCT v.d, v.key AS k, toUpper( v.d ) /* c */ ORDER BY v.d, v.key LIMIT 5;',
+		'MATCH (v:V) RETURN *, v.d // the end',
+		'MATCH (v:V) RETURN CASE WHEN v.key = 1 THEN v.d ELSE v.d END, v.d, "a, RETURN 1", v.`d`',
+		'MATCH (v:V) RETURN v.d UNION MATCH (w:V) RETURN w.d AS `v.d`',
+		'MATCH (v:V) WHERE EXISTS { MATCH (v) RETURN v.d } RETURN v.d, v.d + "1" AS more',
+		'MATCH (v:V) WITH v.d AS limit RETURN limit, limit + "x"',
+		'CALL db.labels()',
+		'CALL db.labels() YIELD label'
+	])('takes a read whose results have no names: %s', async (read) => {
+		const c = await two();
+		await c.execute('a', 'CREATE (:V {key: 1, d: "2020-01-01"}), (:`2020-01-01`)');
+		const write = 'UNWIND $rows AS row CREATE (v:V) SET v.row = toString(keys(row))';
+		expect(await message(c.transfer({ ...COPY, read, write }))).toBe('resolved');
+	});
+
+	it('takes the text "NaN" where another row has a number', async () => {
+		const c = await two();
+		await c.execute('a', 'CREATE (:V {key: "v", x: "NaN"}), (:V {key: "w", x: 1.5})');
+		expect(await message(c.transfer(COPY))).toBe('resolved');
+	});
+
+	it('still checks the types of results that have no names', async () => {
+		const c = await two();
+		await c.execute('a', 'CREATE (:V {key: "2020-01-01", d: date("2020-01-01")})');
+		expect(await message(c.transfer({ ...COPY, read: 'MATCH (v:V) RETURN v.key, v.d' }))).toMatch(/"v\.d" is of type DATE/);
 	});
 
 	it('refuses a NaN or infinite parameter instead of deleting the property (nonfinite-params-become-null)', async () => {
@@ -160,6 +230,23 @@ describe('transfer', () => {
 		await soon(restart);
 		expect(status(c, 'b')).toBe('ready');
 		expect(await count(c, 'b')).toBe(0);
+	});
+
+	it.each(['fork', 'transfer'])('lets its source be read during a %s, in order with writes', async (how) => {
+		const c = await two();
+		await c.execute('a', 'CREATE (:V {key: "v"})');
+		const gate = hold((r, w) => w.id !== 'a' && r.op === 'write');
+		const copy: Promise<unknown> = how === 'fork' ? c.fork('a', 'copy') : c.transfer(COPY);
+		await gate.reached;
+		expect(await soon(count(c, 'a'), 3000)).toBe(1);
+		// A write waits for the copy, and a read asked for after it sees it.
+		const write = c.execute('a', 'CREATE (:V {key: "late"})');
+		const after = count(c, 'a');
+		gate.release();
+		await soon(copy);
+		await write;
+		expect(await after).toBe(2);
+		expect(await count(c, how === 'fork' ? 'copy' : 'b')).toBe(1);
 	});
 
 	it('does not deadlock with a transfer the other way (mutual-transfer-deadlock)', async () => {
@@ -363,10 +450,23 @@ describe('packs', () => {
 		expect((await open(c, 'sample')).placeholder).toBe(true);
 		expect((await open(c, 'real')).placeholder).toBe(false);
 		expect((await c.fork('sample', 'copy')).placeholder).toBe(true);
-		const kept: StoreSpec = { ...durable('kept'), source: source('sample') };
-		await c.addStore(kept);
+		const durablePack: StoreSpec = { ...durable('kept'), source: source('sample') };
+		await c.addStore(durablePack);
+		const mark = () => c.snapshot().stores.find((s) => s.name === 'kept');
 		await c.restartWorker('kept');
-		expect(c.snapshot().stores.find((s) => s.name === 'kept')).toMatchObject({ detail: 'Recovered: reopened from disk.', placeholder: true });
+		expect(mark()).toMatchObject({ detail: 'Recovered: reopened from disk.', placeholder: true });
+		// The mark belongs to the contents on disk, whatever has become of the pack.
+		for (const now of [() => Promise.reject(new TypeError('offline')), () => new Promise<Response>(() => {})]) {
+			files.set(`${ORIGIN}/packs/sample/manifest.json`, now);
+			await soon(c.restartWorker('kept'));
+			expect(mark()).toMatchObject({ status: 'ready', placeholder: true, nodes: 3 });
+		}
+		addPack('sample', { manifest: { placeholder: false } });
+		await c.restartWorker('kept');
+		expect(mark()).toMatchObject({ placeholder: true });
+		kept.clear();
+		await c.restartWorker('kept');
+		expect(mark()).toMatchObject({ status: 'ready', placeholder: 'unknown' });
 	});
 });
 
@@ -425,6 +525,41 @@ describe('tabs', () => {
 		await other.execute('w', 'CREATE (:V)');
 	});
 
+	it('gives up a store whose pack is still downloading, and does not keep the download', async () => {
+		addPack('slow');
+		const part = `${ORIGIN}/packs/slow/nodes.A.jsonl`;
+		const text = files.get(part) as string;
+		let arrive!: (response: Response) => void;
+		files.set(part, () => new Promise<Response>((resolve) => (arrive = resolve)));
+		const spec: StoreSpec = { ...durable('w'), source: { type: 'pack', url: '/packs/slow/manifest.json' } };
+		const [one, other] = [tab(), tab()];
+		const first = one.addStore(spec);
+		await until(() => requests.includes(part));
+		await other.addStore(spec);
+		files.set(part, text);
+		other.takeOver('w');
+		await until(() => status(other, 'w') === 'ready');
+		await soon(first);
+		expect(status(one, 'w')).toBe('owned-elsewhere');
+		// The first tab's download ends now. Nothing waits for it, and the worker is well.
+		arrive(new Response(text));
+		one.takeOver('w');
+		await until(() => status(one, 'w') === 'ready');
+		expect(one.snapshot().stores[0]).toMatchObject({ nodes: 3 });
+		expect(one.snapshot().workers[0]).toMatchObject({ restarts: 0 });
+	});
+
+	it('removes a store whose pack is still downloading at once', async () => {
+		addPack('slow');
+		files.set(`${ORIGIN}/packs/slow/nodes.A.jsonl`, () => new Promise<Response>(() => {}));
+		const c = tab();
+		const adding = c.addStore({ name: 'slow', kind: 'bundle-readonly', worker: 'w', source: { type: 'pack', url: '/packs/slow/manifest.json' } });
+		await until(() => requests.some((r) => r.endsWith('nodes.A.jsonl')));
+		await soon(c.removeStore('slow'), 5000);
+		await soon(adding);
+		expect(c.snapshot().stores).toEqual([]);
+	});
+
 	it('closes a handle whose opening had begun before handing over', async () => {
 		const [one, other] = [tab(), tab()];
 		const gate = hold((r) => r.op === 'open');
@@ -477,5 +612,30 @@ describe('tabs', () => {
 		const states = all.map((t) => status(t, 'w'));
 		expect(states[0]).toBe('owned-elsewhere');
 		expect(states.filter((s) => s === 'ready')).toHaveLength(1);
+	});
+
+	it('forgets a request that lost to another (takeover-three-tabs-wrong-tab)', async () => {
+		// Every order of the tabs' ids, which are random, and every pair that asks at once.
+		for (const ids of ['azyb', 'bzya', 'zayb', 'yabz', 'abyz', 'zyba']) {
+			reset();
+			const next = [...ids];
+			const random = vi.spyOn(crypto, 'randomUUID').mockImplementation(() => next.shift() as ReturnType<Crypto['randomUUID']>);
+			const all = [tab(), tab(), tab(), tab()];
+			for (const t of all) await t.addStore(durable('w'));
+			random.mockRestore();
+			const owners = () => all.flatMap((t, i) => (status(t, 'w') === 'ready' ? [i] : []));
+			all[1]!.takeOver('w');
+			all[2]!.takeOver('w');
+			await until(() => owners().length === 1 && owners()[0] !== 0);
+			for (const asker of [3, 0, 1, 3, 0, 3, 2, 3]) {
+				if (owners()[0] === asker) continue;
+				await new Promise((resolve) => setTimeout(resolve, 30));
+				all[asker]!.takeOver('w');
+				await until(() => owners().length === 1 && owners()[0] !== undefined);
+				await new Promise((resolve) => setTimeout(resolve, 60));
+				await until(() => owners().length === 1);
+				expect(owners(), `ids ${ids}`).toEqual([asker]);
+			}
+		}
 	});
 });

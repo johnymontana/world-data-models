@@ -34,8 +34,12 @@ export interface StoreInfo extends StoreSpec {
 	epoch: number;
 	openMs: number | null;
 	seed: SeedReport | null;
-	/** True if the manifest behind the contents says they are placeholder content: the interface must say so. */
-	placeholder?: boolean;
+	/**
+	 * True if the manifest behind the contents says they are placeholder content:
+	 * the interface must say so. `'unknown'` if a durable store was filled from a
+	 * pack and no record of its mark is left: treat it as a placeholder too.
+	 */
+	placeholder?: boolean | 'unknown';
 }
 
 export type WorkerStatus = 'starting' | 'ready' | 'restarting' | 'failed';
