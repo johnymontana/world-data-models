@@ -217,8 +217,8 @@ global limit, loosen a comparison or add retries.
 time: `locator.waitFor`, or `page.waitForFunction` on a title, a text or an
 attribute that only the awaited state has. What was already true before the
 action proves nothing. Clicking the link of the page already open is the trap:
-SvelteKit still navigates, and up to 100 ms later takes the focus away, with
-nothing on the page to tell when. Go to another page and wait for its title,
+SvelteKit still navigates, but waits for a frame first, and only then takes the
+focus away, with nothing on the page to tell when. Go to another page and wait for its title,
 which changes after the focus is dropped, before pressing a key that moves it.
 There are no retries here either.
 
