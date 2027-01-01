@@ -35,10 +35,10 @@ to day, which may be a coding agent. "#N" is an issue or pull request here;
 
 <!-- state:begin -->
 
-Read from GitHub on 2027-01-01, about 15:45 UTC.
+Read from GitHub on 2027-01-01, about 16:27 UTC.
 
-- **Main** here was at `23364a3` ("Show where every number came from, and record runs on all model pages (#191)"), CI: all jobs green. The site is published from main by `pages.yml`.
-- **Main of spatially-relate** was at `c2cb406` ("Rebuild the borders demo store and say which features to import again (#363)"), CI without the macOS jobs: all jobs green.
+- **Main** here was at `871c2e1` ("Add precipitation, seasons and a scaling check to the warming map (#190)"), CI: all jobs green. The site is published from main by `pages.yml`.
+- **Main of spatially-relate** was at `8c6654a` ("Retire replaced releases and preserve IDs after the final parcel removal (#366)"), CI without the macOS jobs: all jobs green.
 
 ### Milestones
 
@@ -46,7 +46,7 @@ Counted from the issues, not from GitHub's counters.
 
 | Milestone | Open | Closed |
 | --- | ---: | ---: |
-| Phase 1: the world | 37 | 10 |
+| Phase 1: the world | 37 | 11 |
 | Knowledge intake | 15 | 3 |
 | Phase 2: from the world to a place | 46 | 0 |
 | Phase 3: systems, economics and tipping | 18 | 0 |
@@ -70,18 +70,20 @@ Counted from the issues, not from GitHub's counters.
 | #34 | Closed by #189, merged as `762fdab`. Left open: #199 |
 | #35 | Closed by #187, merged as `d1a87b0`. Left open: #200 |
 | #23 | Closed by #191, merged as `23364a3`. Left open: #201 |
-| #28 | **Still open:** pull request #190, below |
+| #28 | Closed by #190, merged as `871c2e1`. Left open: #203 |
 | johnymontana/spatially-relate#319 | Closed by johnymontana/spatially-relate#363, merged as `c2cb406`. Nothing left that needed an issue |
 | johnymontana/spatially-relate#322 | Closed by johnymontana/spatially-relate#359, merged as `1713033`. Left open: johnymontana/spatially-relate#364 |
 | johnymontana/spatially-relate#345 | Closed by johnymontana/spatially-relate#360, merged as `f8a1731`. Nothing left that needed an issue |
 
 ### Open pull requests
 
-| Pull request | Branch | CI on its head | Where it stands | What is left |
-| --- | --- | --- | --- | --- |
-| #190 | `claude/map-seasons-precip` at `cab1f56` | still running: Browser checks | Implements #28: precipitation, seasons and a scaling check on the warming map, with the validation record for pattern scaling. Two independent reviews found 10 points; the fixes are pushed and main is merged in. The second look at the fixes had not finished | Read the last review comment or, if there is none, have the fixes checked by an independent reviewer against the review findings in the pull request description. Merge main again if it moved, run the checks, and merge under the gate. Then file what the reviews left open as one issue |
+None of this project's pull requests was open in either repository, apart from the one that adds this document.
 
-Every other pull request of this project is merged. The branches of the merged pull requests are still on GitHub, each squashed into main; they hold nothing that main lacks, and the owner can delete them. Only `claude/map-seasons-precip` holds unmerged work.
+The branches of the merged pull requests are still on GitHub, each squashed into main; they hold nothing that main lacks, and the owner can delete them.
+
+Main of spatially-relate has moved past this project's last merge there (`c2cb406`) through other people's work on parcels, which is not ours: see "spatially-relate".
+
+Main is green. What is known to be wrong or unfinished is in the follow-up issues named in the table above and in [the list of open items](audits/open-items.md); "Traps" lists what bites while working.
 
 The scheduled runs have not happened yet: see "What only the owner does".
 
@@ -417,14 +419,16 @@ until then; the maintainer reminds. If nobody acts, main does not change:
 
 **Before Overture withdraws release 2026-12-16.0, in February 2027:** answer question 2 of #199, whether
 the street extract behind the Charleston bundle may be kept as a public release asset. After that,
-nobody without a private copy can rebuild the bundle.
+nobody without a private copy can rebuild the bundle. A copy of the extract of the first build was handed
+to the owner on 2027-01-01, packed in the layout the builder's `--cache` expects. It is not in the
+repository.
 
 - **When.** Overture keeps a release for at most 60 days, which is until 14 February, and keeps two. Its
   [release calendar](https://docs.overturemaps.org/release-calendar/), read on 2027-01-01, has the next
   ones on 20 January and 24 February. To see what is in the bucket (on 2027-01-01: 2026-11-18.0 and
   2026-12-16.0):
   `curl "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/?list-type=2&prefix=release/&delimiter=/"`
-- **Do not publish the extract without the owner's answer.** #199 assumes yes, but publishing other
+- **Do not publish the extract without the owner's answer.** #199 says the same: publishing other
   people's data cannot be taken back, and Overture gives data protection as its reason for removing old
   releases. What needs no answer: cut the extract before the date, remove the contact details as #199
   says, and keep the files outside the repository. Then a late answer loses nothing. The builder asks for
@@ -489,12 +493,12 @@ builder, and #191 most pages with a model, so line numbers in older issues may h
 | 22 | #166 Leftovers of the energy balance pages | S | Before #201, which uses its words for a baseline | #194, #201 |
 | 23 | #181 Leftovers of stock turnover | S | No other issue waits for it. Its item on the "will be recorded" text looks settled by #191: check first | |
 | 24 | #18 Warn outside FaIR's valid range | S | After #193; #124 waits for it | #39, #193, #195 |
-| 25 | #177 Leftovers of the warming map | S | Before #203 and #29, which edit the same files | #29, #48, #203 |
-| 26 | #203 Leftovers of precipitation and seasons on the map | S | After #177, which rewrites the same knowledge entry; its other items wait for nothing. Before #29, in the same builder | #29, #47, #48, #177, #193 |
+| 25 | #177 Leftovers of the warming map | S | Before #203 and #29, which edit the same files. Its counts of 20 sources are from before #190: the pack now lists 40 from CMIP6 | #29, #48, #203 |
+| 26 | #203 Leftovers of precipitation and seasons on the map | S | After #177, which rewrites the same knowledge entry; its other items wait for nothing. Before #29, in the same builder | #29, #43, #47, #48, #177, #193 |
 | 27 | #21 Licence label on every page | S | The panel of #191 already shows licences; #156 waits for #21 | #27, #197 |
 | 28 | #146 Every documented check in CI | M | After #148 and #198; later changes then get these checks | #148, #198 |
 | 29 | #36 What floods in Charleston | L | After #199 and #200; #65 and #75 wait for it | #149, #159, #199, #200 |
-| 30 | #43 Share year and place | M | #44 waits for it, then #45 and #46 | #47, #48 |
+| 30 | #43 Share year and place | M | #44 waits for it, then #45 and #46 | #47, #48, #203 |
 | 31 | #37 World3 as a graph | L | #38 and #111 wait for it; mostly new files | |
 | 32 | #39 New FaIR calibrations | M | After #18 and #198; #40 waits for it | #18, #198 |
 | 33 | #29 Climatology and humidity patterns | M | After #177 and #203; #30 waits for it, and in Phase 2 #85 and #102 | #177, #203 |
@@ -656,5 +660,6 @@ These were on the previous maintainer's machine and are in no repository:
 - The source files that the builders had downloaded. Most can be fetched again. The U.S. EIA and Our World
   in Data replace theirs, so a rebuild of `packs/emissions-history` stops once they have done so. The
   budget packs have been rebuilt only from files already downloaded: #64, #152.
-- The cached Overture extract behind the Charleston streets. While release 2026-12-16.0 is in the public
-  bucket, `pipeline/build_coast_bundle.py` can cut it again: #199.
+- The cached Overture extract behind the Charleston streets. The owner holds a copy, handed over on
+  2027-01-01: ask for it. While release 2026-12-16.0 is in the public bucket,
+  `pipeline/build_coast_bundle.py` can also cut it again: #199.
