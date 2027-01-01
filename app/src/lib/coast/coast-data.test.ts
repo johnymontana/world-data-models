@@ -18,7 +18,11 @@ interface Manifest {
 	place: { box: number[] };
 	store: string;
 	grid: { nlat: number; nlon: number; centres: number[] };
-	elevation: { offset_added_m: number };
+	elevation: {
+		offset_added_m: number;
+		sea_level_steps: { steps: { step_m: number; confidence: number }[] };
+		known_bias: { roads: string };
+	};
 	sea_level: { scenarios: string[]; quantiles: Record<string, number>; baseline: number[] };
 	mean_sea_level: {
 		value_m: number;
@@ -101,6 +105,13 @@ test('the datum is converted on the sea level, never on the ground', async () =>
 	const rise = (await csv('sea-level.csv')).find((row) => row[0] === 'ssp585' && row[1] === '2100')!;
 	expect(Number(rise[4])).toBe(986);
 	expect(msl.value_m + Number(rise[4]) / 1000).toBeCloseTo(0.699, 3);
+});
+
+test('the manifest carries the limits the elevation\'s authors state, for a page to show', () => {
+	// Pronk et al. 2024, Usage Notes: 1.48 m or higher at 68% confidence, 1 m at 50%.
+	const { sea_level_steps, known_bias } = pack.manifest.elevation;
+	expect(sea_level_steps.steps.map((s) => [s.step_m, s.confidence])).toEqual([[1.48, 0.68], [1, 0.5]]);
+	expect(known_bias.roads).toMatch(/embankments.*too low/i);
 });
 
 test('sea level: every scenario and decade, quantiles in order', async () => {

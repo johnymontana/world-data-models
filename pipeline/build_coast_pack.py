@@ -11,7 +11,8 @@ The place, with its box, tide gauge and elevation tiles, is an entry of
 pipeline/places.json. Every input is checked against the SHA-256 in
 pipeline/coast_inputs.json, and the build stops if one has changed. `--pin` adds the
 checksums of inputs that have none yet, for a new place. Inputs are kept in the cache
-(by default a new temporary directory, removed afterwards).
+(by default a new temporary directory, removed afterwards). The files of an earlier build
+are replaced; the README.md beside them is written by hand and stays.
 
 What it does
 
@@ -58,7 +59,7 @@ import scipy
 from scipy import ndimage
 
 sys.path.insert(0, str(Path(__file__).parent))
-from pack_dir import check_replaceable, clear_pack  # noqa: E402
+from pack_dir import check_replaceable, clear_pack, pack_files  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 PLACES = HERE / "places.json"
@@ -175,7 +176,10 @@ class Inputs:
 
     def save_pins(self) -> None:
         if self.pin:
-            INPUTS.write_text(json.dumps({"sha256": dict(sorted(self.pinned.items()))}, indent="\t") + "\n", "utf-8")
+            # The file also holds the hashes of pipeline/build_coast_bundle.py.
+            pins = json.loads(INPUTS.read_text("utf-8")) if INPUTS.exists() else {}
+            pins["sha256"] = dict(sorted(self.pinned.items()))
+            INPUTS.write_text(json.dumps(pins, indent="\t") + "\n", "utf-8")
 
 
 # --- grid -------------------------------------------------------------------
@@ -388,7 +392,7 @@ def build(place: dict, out: Path, inputs: Inputs) -> dict:
 
     licences = {"sea-level.csv": CC_BY, "tide-gauge-monthly.csv": {"licence": "LicenseRef-US-public-domain", "licence_url": "https://tidesandcurrents.noaa.gov/disclaimers.html"}}
     files = []
-    for path in sorted(p for p in out.rglob("*") if p.is_file()):
+    for path in pack_files(out):
         relative, data = path.relative_to(out).as_posix(), path.read_bytes()
         files.append({"file": relative, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), **licences.get(relative, CC_BY)})
 
@@ -429,6 +433,17 @@ def build(place: dict, out: Path, inputs: Inputs) -> dict:
                 "bias_m": -0.01,
                 "against": "airborne lidar, all validation areas and land cover classes",
                 "source": "CHANGELOG.md of the data set, entry 1.1 (2024-08-25); version 1.1.1, which this is, states no new figures",
+            },
+            "sea_level_steps": {
+                "steps": [{"step_m": 1.48, "confidence": 0.68, "or_higher": True}, {"step_m": 1, "confidence": 0.5}],
+                "for_root_mean_square_m": 0.74,
+                "statement": "The rises the authors say the data can model, each with its confidence level. They state them for the version of the paper.",
+                "source": "https://doi.org/10.1038/s41597-024-03091-9, Usage Notes and Fig. 12",
+            },
+            "known_bias": {
+                "roads": "Embankments of major highways are removed, so raised roads tend to read too low.",
+                "trees": "The largest errors are under tree cover.",
+                "source": "https://doi.org/10.1038/s41597-024-03091-9, Usage Notes and Fig. 8a (the Netherlands); not measured for this place",
             },
             "range_m": [int(centimetres[ground].min()) / 100, int(centimetres[ground].max()) / 100],
         },

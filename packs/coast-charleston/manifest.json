@@ -48,6 +48,27 @@
 			"against": "airborne lidar, all validation areas and land cover classes",
 			"source": "CHANGELOG.md of the data set, entry 1.1 (2024-08-25); version 1.1.1, which this is, states no new figures"
 		},
+		"sea_level_steps": {
+			"steps": [
+				{
+					"step_m": 1.48,
+					"confidence": 0.68,
+					"or_higher": true
+				},
+				{
+					"step_m": 1,
+					"confidence": 0.5
+				}
+			],
+			"for_root_mean_square_m": 0.74,
+			"statement": "The rises the authors say the data can model, each with its confidence level. They state them for the version of the paper.",
+			"source": "https://doi.org/10.1038/s41597-024-03091-9, Usage Notes and Fig. 12"
+		},
+		"known_bias": {
+			"roads": "Embankments of major highways are removed, so raised roads tend to read too low.",
+			"trees": "The largest errors are under tree cover.",
+			"source": "https://doi.org/10.1038/s41597-024-03091-9, Usage Notes and Fig. 8a (the Netherlands); not measured for this place"
+		},
 		"range_m": [
 			-10.12,
 			22.43

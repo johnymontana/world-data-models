@@ -5,7 +5,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pack_dir import clear_pack
+from pack_dir import check_replaceable, clear_pack, pack_files
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 class ClearPack(unittest.TestCase):
@@ -49,6 +51,24 @@ class ClearPack(unittest.TestCase):
     def test_leaves_files_the_manifest_does_not_list_alone(self):
         self.write({**self.pack(), "notes.txt": "mine"})
         self.refused()
+
+    def test_keeps_the_readme_and_does_not_list_it(self):
+        self.write({**self.pack(), "README.md": "by hand"})
+        self.assertEqual(pack_files(self.out), [self.out / "old.zarr/c/0"])
+        clear_pack(self.out, "patterns")
+        self.assertEqual(self.files(), ["README.md"])
+        self.assertEqual((self.out / "README.md").read_text(), "by hand")
+
+    def test_a_readme_elsewhere_is_not_expected(self):
+        self.write({**self.pack(), "old.zarr/README.md": "mine"})
+        self.refused()
+
+    def test_the_committed_packs_can_be_built_again_in_place(self):
+        for pack, name in (("packs/coast-charleston", "coast-charleston"), ("app/static/packs/patterns", "patterns")):
+            out = ROOT / pack
+            check_replaceable(out, name)
+            listed = [f["file"] for f in json.loads((out / "manifest.json").read_text("utf-8"))["files"]]
+            self.assertEqual([p.relative_to(out).as_posix() for p in pack_files(out)], listed)
 
     def test_a_manifest_that_cannot_be_read_is_no_permission(self):
         for text in ("", "[]", "{}", '{"name": "patterns"}'):

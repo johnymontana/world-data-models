@@ -17,7 +17,7 @@ pipeline/build_atlas.sh describes:
 What it does
 
   1. Cuts the place's box out of one Overture release, read without an account:
-     street segments a car may use (STREETS below: no service roads, driveways, paths or
+     street segments a car may use (STREETS in coast_extract.py: no service roads, driveways, paths or
      railways), their connectors, and the hospitals named in pipeline/places.json.
      A connector inside a segment is kept only if it joins two streets that are kept, so
      that a street is not cut at every driveway.
@@ -35,7 +35,9 @@ What it does
 
 Overture keeps only its latest releases in the bucket. To rebuild an older one, pass the
 --cache directory of an earlier build: the extract in it is checked against the pinned
-content hash in pipeline/coast_inputs.json.
+content hash in pipeline/coast_inputs.json. Extracts are kept by what selects them
+(pipeline/coast_extract.py): another box, street class or hospital is cut anew, and its
+hashes have to be added with --pin.
 """
 
 from __future__ import annotations
@@ -54,13 +56,14 @@ from pathlib import Path
 import duckdb
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).parent))
+from coast_extract import RELEASE, STREETS, extract_id  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 APP = HERE.parent / "app"
 INPUTS = HERE / "coast_inputs.json"
-RELEASE = "2026-12-16.0"
 RETRIEVED = "2027-01-01"
 ENGINE = "1.7.0"
-STREETS = ["motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street", "unknown"]
 HOSPITAL_PROPERTIES = ["key", "name", "loc", "geom", "geomType", "bbox", "srid", "address", "locality", "region", "postcode", "country", "source"]
 
 
@@ -111,7 +114,7 @@ def check_pins(place: dict, hashes: dict[str, str], pin: bool) -> None:
     pins = json.loads(INPUTS.read_text("utf-8"))
     rows = pins.setdefault("row_sha256", {})
     for name, digest in hashes.items():
-        key = f"overture/{RELEASE}/{place['id']}/{name}"
+        key = f"{extract_id(place)}/{name}"
         if pin:
             rows.setdefault(key, digest)
         if rows.get(key) != digest:
@@ -277,7 +280,7 @@ def tools() -> tuple[str, str]:
 
 def build(place: dict, pack: Path, out: Path, cache: Path, work: Path, pin: bool) -> dict:
     binary, commit = tools()
-    directory = cache / "overture" / RELEASE / place["id"]
+    directory = cache / extract_id(place)
     hashes = extract(place, directory)
     check_pins(place, hashes, pin)
     grid = Grid(pack)

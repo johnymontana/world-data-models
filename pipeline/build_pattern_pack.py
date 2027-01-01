@@ -69,7 +69,7 @@ from pathlib import Path
 import numpy as np
 import xarray as xr
 import zarr
-from pack_dir import check_replaceable, clear_pack
+from pack_dir import check_replaceable, clear_pack, pack_files
 
 BUCKET = "https://storage.googleapis.com/cmip6/CMIP6"
 BASELINE, FUTURE = (1995, 2014), (2081, 2100)
@@ -396,8 +396,7 @@ def build(out: Path, cache: Path | None) -> dict:
 
     files = [
         {"file": p.relative_to(out).as_posix(), "bytes": p.stat().st_size, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
-        for p in sorted(out.rglob("*"))
-        if p.is_file()
+        for p in pack_files(out)
     ]
     atlas = json.loads(ATLAS.with_suffix(".json").read_text())
     atlas_source = atlas["build"]["sources"][0]

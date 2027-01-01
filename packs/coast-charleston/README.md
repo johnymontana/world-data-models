@@ -30,8 +30,17 @@ The files take 994,630 bytes, 949,751 of them the elevation.
 
 The rise by 2050 is smaller than the typical error of one cell, and the rise by
 2100 is 1.4 to 2.3 times that error. Whether one street or building floods at a
-given rise is therefore not something this data can say. Its authors put its use at
-steps of 1 m. A page that shows it has to say so next to the map.
+given rise is therefore not something this data can say. Its authors say that it can
+model a rise in steps of **1.48 m or more at 68% confidence**, and that in steps of 1 m
+the confidence is **50%** ([Pronk et al. 2024](https://doi.org/10.1038/s41597-024-03091-9),
+Usage Notes and Fig. 12, for the version of the paper, with a root mean square error of
+0.74 m). Up to 2100 only one value in this pack reaches 1.48 m: SSP5-8.5, 2100, 95%. A
+page that shows the data has to give both steps with their confidence next to the map.
+
+**Raised roads tend to read too low.** The same Usage Notes say that DeltaDTM has removed
+the embankments of major highways and so will tend to underestimate the height there; their
+example is in the Netherlands. The bias of −0.01 m above is an average over all land and
+does not show this. It was not measured for Charleston.
 
 ## Heights and the sea: one rule
 
@@ -91,6 +100,10 @@ are higher, and not in the pack.
   there is no height, `unsampled` says why: `bridge` or `tunnel` (the ground below says
   nothing about the road), `water`, or `outside` the grid. 48,519 have heights, 915 of
   them in part. 128 have none: 78 bridge, 34 outside, 16 water.
+  `sampleCm` is the height of the ground in the source, not of the road surface. Where the
+  source has removed an embankment, a raised road or causeway has the height of the land
+  around it, and a model that closes roads by these heights closes it too early. Nothing
+  in the bundle marks such roads.
 - `(:Hospital)`: the five acute-care hospitals with an emergency department in the box,
   by the Hospital General Information list of the US Centers for Medicare & Medicaid
   Services, matched by address to the Overture place. Names and
@@ -114,7 +127,8 @@ reached from outside the box. It is a test of the place, not a result to show.
 | Highest in the pack: SSP5-8.5, 2150, 95% | 2.799 m | 15,346 | four of five |
 
 So at mean sea level no hospital loses all access by 2100 in any scenario and quantile of
-the pack; the smallest rise in it that cuts one off is 1.589 m.
+the pack; the smallest rise in it that cuts one off is 1.589 m. Raised roads that read too
+low would make the rule close streets too early, so the real rise could be higher.
 
 ## Left out
 
@@ -122,6 +136,7 @@ the pack; the smallest rise in it that cuts one off is 1.589 m.
   gauge is 0.87 m above its mean sea level (1983–2001), so parts of Charleston flood
   at high tide long before they are below mean sea level.
 - Sea walls, drains, tide gates and pumps. Culverts are not in the elevation either.
+- Embankments of major highways, which the source removes (see the first section).
 - Errors of the elevation under bridges and trees and beside water. The lowest cells,
   down to −10.1 m, are pits in the source and were left as they are.
 - Changes of the land surface other than the sinking in the projections.
@@ -151,7 +166,9 @@ uv venv .venv && uv pip install --python .venv/bin/python numpy rasterio scipy n
 node pipeline/check_coast_bundle.mjs charleston     # after npm ci in app/
 ```
 
-Every input is checked against `pipeline/coast_inputs.json`. Two builds from the same
+The pack is rebuilt in place, and this README stays as it is. Every input is checked
+against `pipeline/coast_inputs.json`. The cached streets are named by box, street classes
+and hospitals, so a changed box in `places.json` cuts them anew and needs `--pin`. Two builds from the same
 cache gave identical files. Overture keeps only its two latest releases, so without
 a cached extract the streets cannot be built again from release 2026-12-16.0: a later
 release gives another network, and its hashes have to be pinned anew.
