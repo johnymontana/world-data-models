@@ -79,21 +79,18 @@ no longer matches. At most six are compared, at 3.7 MB each.
 
 ## Measured
 
-Chromium 159 headless with software rendering, Linux x64, 4 virtual cores
-**under heavy load from other builds (load average 20 to 25)**, SSP2-4.5, 841
-members, Warming view, 20 edits of the CH₄ factor. From the input event to the
-frame after the new numbers:
+SSP2-4.5, 841 members, Warming view, 20 edits of the CH₄ factor in the browser
+check. From the input event to the frame after the new numbers:
 
-| | Time |
-| --- | --- |
-| Edit to new numbers on screen, median of 20 | 831 ms (575 to 1512) |
-| Long tasks on the page's own thread, 12 edits | 58 to 128 ms each |
+| Machine | Median | Range |
+| --- | --- | --- |
+| GitHub Actions `ubuntu-latest`, Chromium 153 headless | 254 ms | 246 to 268 ms |
+| Linux x64, 4 virtual cores under heavy load from other builds (load average about 20), Chromium 159 headless | 733 to 1040 ms in five runs | 442 to 1512 ms |
 
-In a separate series of 12 edits, 580 to 1020 ms of each was the run in the
-worker, which takes 309 ms on a less loaded machine (see
-[app-foundation](../architecture/app-foundation.md#measured)). The page has
-not been timed on an idle machine. `npm run e2e -- fair-explorer` prints the
-number for yours.
+On the loaded machine most of the time was the run in the worker (580 to
+1020 ms in a separate series of 12 edits), and the longest tasks on the page's
+own thread were 58 to 128 ms. `npm run e2e -- fair-explorer` prints the number
+for yours.
 
 ## Left out
 
