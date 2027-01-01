@@ -17,13 +17,16 @@ to day, which may be a coding agent. "#N" is an issue or pull request here;
    records decisions that are already made.
 3. Read "State" below, then the open pull requests: `gh pr list`. "Access to GitHub" says what you need
    for that and for pushing.
-4. Set up the machine ("Set up a machine") and run its short test.
-5. Read [app-foundation.md](architecture/app-foundation.md) before building a page or a model, and
+4. Tell the owner now about the two things with a date: the first scheduled runs on 4 and 5 January, and
+   the Overture release that goes in February. Both are in "What only the owner does".
+5. Set up the machine ("Set up a machine") and run its short test.
+6. Read [app-foundation.md](architecture/app-foundation.md) before building a page or a model, and
    [automation.md](architecture/automation.md) before touching a workflow.
-6. Read #164, the owner's open questions with the assumption used for each.
-7. Ask the owner whether you may merge: "How a change lands", step 5.
-8. Finish what "State" lists as open before starting anything that edits the same files.
-9. Take the first free issue from "What to do next". #180 is a good first change.
+7. Read #164, the owner's open questions with the assumption used for each.
+8. Ask the owner whether you may merge: "How a change lands", step 5.
+9. Finish the open pull requests in "State". Work that edits other files can go on beside them. #31 holds
+   up only the issues that name it in the last column of the table in "What to do next".
+10. Take the first free issue from that table. #180 is a good first change.
 
 ## State on 2027-01-01
 
@@ -88,18 +91,20 @@ page is on main: "What to do next" says what is missing.
 
 ### Pages
 
-Each page is a directory in `app/src/routes/`, and its check is in `app/e2e/`.
+Each page is a directory in `app/src/routes/`, and its check is in `app/e2e/`. FaIR always reads
+`packs/scenarios`, which the table does not repeat.
 
-| Address | Shows | Model and data | Check | Document |
+| Address | Shows | Models and packs | Check | Document |
 | --- | --- | --- | --- | --- |
 | `/` | Stores: the databases in the tab, with a query console | knowledge and atlas packs | `stores.mjs` | none |
 | `/observations` | Observed indicators and dataset spread | `packs/observations` | `observations.mjs` | [observations](features/observations.md) |
-| `/fair` | Ensemble warming for an emissions scenario | FaIR | `fair.mjs`, `fair-explorer.mjs` | [fair-explorer](features/fair-explorer.md) |
-| `/globe` | Warming by place, with model spread | FaIR run, warming patterns | `warming-map.mjs` | [warming-map](features/warming-map.md) |
-| `/experiments` | Sensitivity, carbon budget and aerosols as open questions | FaIR, two-layer | `experiments.mjs` | [experiments](features/experiments.md) |
-| `/carbon-budget`, `/kaya` | CO2 left for a limit; drivers of emissions, and on `/kaya` the other greenhouse gases | TypeScript, FaIR, `packs/emissions-by-gas` | `carbon-budget.mjs`, `gases.mjs` | [carbon-budget](features/carbon-budget.md) |
+| `/fair` | Ensemble warming for an emissions scenario | FaIR, `packs/ar6-warming` | `fair.mjs`, `fair-explorer.mjs` | [fair-explorer](features/fair-explorer.md) |
+| `/globe` | Warming by place, with model spread | FaIR run, `app/static/packs/patterns`, `atlas-native.rl`, `app/static/basemap` | `warming-map.mjs` | [warming-map](features/warming-map.md) |
+| `/experiments` | Sensitivity, carbon budget and aerosols as open questions | FaIR, two-layer, `packs/observations`, `packs/ar6-budgets`, `packs/emissions-history` | `experiments.mjs` | [experiments](features/experiments.md) |
+| `/carbon-budget` | CO2 left for a limit | TypeScript, FaIR, `packs/ar6-budgets`, `packs/emissions-history` | `carbon-budget.mjs` | [carbon-budget](features/carbon-budget.md) |
+| `/kaya` | Drivers of emissions, and the other greenhouse gases | TypeScript, the same two packs; `packs/emissions-by-gas` (non-commercial) for the section on gases only | `carbon-budget.mjs`, `gases.mjs` | [carbon-budget](features/carbon-budget.md) |
 | `/energy-balance`, `/two-layer` | Ice-albedo tipping; fast and slow warming | `wdm-ebm` | `energy-balance.mjs` | [energy-balance](features/energy-balance.md) |
-| `/stock-turnover` | How long old cars and power plants keep emitting | TypeScript, FaIR | `stock-turnover.mjs` | [stock-turnover](features/stock-turnover.md) |
+| `/stock-turnover` | How long old cars and power plants keep emitting | TypeScript, FaIR, `packs/stock-turnover` | `stock-turnover.mjs` | [stock-turnover](features/stock-turnover.md) |
 | `/degree-days` | Heating and cooling degree days for a place, 1995–2014 against 2030–2049 | TypeScript, live Open-Meteo data, `app/static/packs/cities` | `degree-days.mjs` | [degree-days](features/degree-days.md) |
 | `/knowledge` | Search and read the reference graph, beside the visitor's own imported entries | knowledge store, local library | `knowledge.mjs` | [knowledge-page](features/knowledge-page.md) |
 | `/runs` | The model runs recorded in this browser: inputs, results, sources, export | run registry in the `workspace` store | `lineage.mjs` | [runs](features/runs.md) |
@@ -145,10 +150,22 @@ the steps for a new one.
 | `app/static/packs/knowledge` | The knowledge graph | `pipeline/knowledge/build.mjs` |
 | `app/static/basemap` (placeholder) | Natural Earth land and coast | none found; the manifest says unmodified copies |
 
-`app/static/bundles/` holds `knowledge.rl`, `atlas.rl` (placeholder), `atlas-native.rl`, the one the map
-uses (`pipeline/build_atlas.sh`), and `coast-charleston.rl`, streets and hospitals, 36.3 MB and
-share-alike (`pipeline/build_coast_bundle.py`). Not all data is under an open licence, and the free
-Open-Meteo service is for non-commercial use only: [data-licences.md](features/data-licences.md).
+`app/static/bundles/` holds four files:
+
+- `knowledge.rl`, built with its pack. `pipeline/knowledge/build.mjs` calls `pipeline/build_bundle.py`.
+- `atlas.rl` (placeholder), built from `app/static/packs/atlas` by `pipeline/build_bundle.py`. Only the
+  spike `app/spikes/multi-store.mjs` opens it.
+- `atlas-native.rl`, the one the map uses (`pipeline/build_atlas.sh`).
+- `coast-charleston.rl`, streets and hospitals, 36.3 MB and share-alike (`pipeline/build_coast_bundle.py`).
+
+**The rules for a new data pack** are in several places: AGENTS.md, rule 2;
+[app-foundation.md](architecture/app-foundation.md), "Packs" and "Licences";
+[data-licences.md](features/data-licences.md), "Writing it in a manifest";
+[validation/README.md](../validation/README.md), "Packs and bundles"; and
+[adding-a-model.md](features/adding-a-model.md), step 3, if a model reads it.
+
+Not all data is under an open licence, and the free Open-Meteo service is for non-commercial use only:
+[data-licences.md](features/data-licences.md).
 
 ### Knowledge, intake and workflows
 
@@ -165,6 +182,10 @@ Open-Meteo service is for non-commercial use only: [data-licences.md](features/d
   publishes the site on every push to main. `observations.yml` refreshes its pack on Mondays at 05:23
   UTC and opens a pull request. `watch.yml` looks for new sources on Tuesdays at 04:41 UTC and opens
   issues: [source-watch.md](features/source-watch.md). All can be started by hand.
+  `automation.md` covers only workflows that push a branch and how checks start. No general rule for
+  permissions or for pinning actions is written down, and the files differ. `knowledge.yml`,
+  `intake-checks.yml`, `watch.yml` and `watch-tests.yml` give permissions job by job and pin actions by
+  commit; the other three pin by version tag. Model a new workflow on the first four, the stricter ones.
 
 Other documents: [knowledge-format.md](features/knowledge-format.md) and
 [knowledge-content.md](features/knowledge-content.md) for the graph, `docs/spikes/` for measurements and
@@ -184,8 +205,10 @@ CI runs on `ubuntu-latest`. The last column is from its logs on 2027-01-01.
 | Playwright, installed **globally** | 1.63.0 | 1.63.0 with its own Chromium |
 
 This block combines the CI steps. **It has not been run as one script.** Install git, Node,
-[rustup](https://rustup.rs) and Python 3 with `venv` first, and the GitHub command-line tool
-[`gh`](https://cli.github.com) for the work on issues and pull requests.
+[rustup](https://rustup.rs), a C linker (on Debian and Ubuntu the package `build-essential`) and
+Python 3 with `venv` first, and the GitHub command-line tool [`gh`](https://cli.github.com) for the work
+on issues and pull requests. The short test builds only WebAssembly, so a missing linker shows first in
+`cargo test`.
 
 ```sh
 set -euo pipefail
@@ -221,8 +244,9 @@ Both repositories can be read without signing in. To work on them the owner has 
 account that may write to the repository, or a token.
 
 - **What it must allow,** here and in spatially-relate: push branches, open and edit pull requests, edit
-  issues and labels, and read and re-run workflow runs. Changing a file in `.github/workflows/` needs
-  the separate permission for workflows. This list was not tried with a token that has nothing else.
+  issues and labels, and read and re-run workflow runs. #199 also needs a release. Changing a file in
+  `.github/workflows/` needs the separate permission for workflows. This list was not tried with a token
+  that has nothing else.
 - **Sign in** with `gh auth login`, or set `GH_TOKEN` in the environment, then run `gh auth setup-git`
   so that `git push` uses it. Never write the token into a file here.
 - **Without `gh`,** push with git and do the rest on the website or through GitHub's REST API. If you
@@ -234,7 +258,7 @@ account that may write to the repository, or a token.
 
 | Checks | Need | CI job |
 | --- | --- | --- |
-| `cargo ...` | Rust, the WebAssembly target | CI / Rust models |
+| `cargo ...` | Rust, the WebAssembly target, a C linker | CI / Rust models |
 | `validation/check.mjs`; the checks of `docs/audits/` and `pipeline/github/` | Node; the first also git and cargo | CI / Rust models |
 | `pipeline/knowledge/validate.mjs`, `build.mjs --check`, the knowledge tests | Node, git, `.venv` | Knowledge / Entries, pack and core |
 | `check-browser.mjs`, `check-bundle.mjs` in `pipeline/knowledge/` | Playwright; `npm ci` in `app/` | Knowledge / Core in a browser, bundle in the engine |
@@ -256,6 +280,10 @@ node --test validation/check.test.mjs
 node crates/wdm-fair/js/bench.mjs --check
 node --test crates/wdm-fair/js/wdm-fair.test.mjs
 node --test crates/wdm-inundation/js/wdm-inundation.test.mjs
+# Knowledge / Entries: what the branch changes, for the reviewer. Needs full history.
+# Exit codes 10 and 11 of the first line are not failures: they say that a reviewer should look
+node pipeline/knowledge/validate.mjs --against origin/main
+node pipeline/knowledge/impact.mjs --from origin/main
 # Intake: intake-checks.yml. The second line needs Playwright
 node --test intake/test/*.test.mjs pipeline/intake/test/*.test.mjs
 node pipeline/intake/check-browser.mjs
@@ -268,8 +296,10 @@ python3 pipeline/observations/mirror.py --check
 
 ### Only to rebuild data
 
-None of this is needed for the checks. Use one virtual environment per builder, and follow the header of
-each script.
+None of this is needed for the checks. Follow the header of each script, but use one virtual environment
+per builder. Most headers write `uv venv .venv`, and that is the environment the setup above made for
+`relate-db`: give the builder's another name, such as `.venv-coast`, and do not commit it.
+[`uv`](https://docs.astral.sh/uv/) is a separate tool. `python3 -m venv` and `pip install` do the same.
 
 | To rebuild | Command or document | Needs |
 | --- | --- | --- |
@@ -279,7 +309,7 @@ each script.
 | Warming patterns | `pipeline/build_pattern_pack.py` | the same, CMIP6 downloads |
 | Emissions by gas | `python3 -I pipeline/build_gases_pack.py --cache DIR` (`--check` only compares) | `pdftotext`, about 90 MB of downloads. The download itself has not been seen to work (#196) |
 | Coast pack and bundle | "Rebuild" in [the pack's README](../packs/coast-charleston/README.md): pack first, then bundle | Python packages, network; for the bundle also the Relate CLI, an extension, and an Overture release that will be withdrawn (#199) |
-| Other packs | the builders in the table "Data" | network; `pdftotext` for budgets and turnover |
+| Other packs | the builders in the table "Data" | network; `pdftotext` for budgets and turnover, `pyarrow` 27.0.0 for turnover. A source that its publisher has replaced stops the build at its pinned checksum: check the new data, then update the pin |
 | Golden files, RCMIP inputs | the READMEs under `validation/` | Python 3.13 where a README names it; pinned packages, one environment for each requirements file |
 
 - **Relate command-line tool, exactly 1.7.0.** [04-bundle.md](spikes/04-bundle.md) builds it from the
@@ -298,13 +328,16 @@ each script.
   intake" and "Throughout". PLAN gives the reasons; the issue is the brief. Give a new issue the
   headings that the open ones have, from Summary to References.
 - **Decisions.** "Decision needed" ends with "Until decided, this issue assumes: ...". Work does not
-  wait for an answer where an assumption is stated; a late answer may mean rework.
+  wait for an answer where an assumption is stated; a late answer may mean rework. The exceptions are
+  publishing the street extract of #199 ("What only the owner does") and the defaults under "Later, some
+  defaults are to stop".
 - **Decision indexes.** #164 here and johnymontana/spatially-relate#343 there have one row per question.
   A new question gets a row and an assumption. When the owner answers, mark the row "Answered by the
   owner on <date>", write the answer under "Decision needed" in the issue, and remove `needs-decision`
   once all of that issue's questions are answered.
 - **Labels that steer work:** `needs-decision`, `owner-action`, and `blocked` (waits for another issue
-  or an answer). The others name the area.
+  or an answer). The others name the area. Only a few of the issues that wait carry `blocked`, so do not
+  filter on it: "Depends on" in each issue decides.
 
 ## How a change lands
 
@@ -316,8 +349,8 @@ each script.
 2. **Say what was run.** The pull request lists each criterion with its evidence, the checks that ran,
    and what was not verified. A model needs a validation record that `node validation/check.mjs`
    accepts: [validation/README.md](../validation/README.md) and
-   [adding-a-model.md](features/adding-a-model.md). What the change leaves undone goes into
-   [open-items.md](audits/open-items.md) with an issue or a reason, as
+   [adding-a-model.md](features/adding-a-model.md). What the change leaves undone that nobody
+   would find otherwise goes into [open-items.md](audits/open-items.md) with an issue or a reason, as
    [audits/README.md](audits/README.md) describes.
 3. **Independent review.** PLAN section 11 is binding: a clean review by an agent that did not write the
    change and that runs on a different model. In practice each change had two reviews, and the reviewers
@@ -327,13 +360,17 @@ each script.
    If you work alone, use a sub-agent or a separate session that gets the issue, the diff and AGENTS.md,
    but not your reasoning. Reading your own diff again is not a review. If you cannot run a reviewer on
    a different model, say so in the pull request and ask the owner.
-4. **Last check.** Merge main into the branch, run the quick checks and read every CI job.
+4. **Last check.** Merge main into the branch, run the checks of AGENTS.md that apply to the files you
+   touched, push, and read every CI job.
 5. **Merge gate** (PLAN section 11): all CI jobs green, a clean independent review after fixes, and a
    look at the diff by the maintainer. Main is not protected and every merge publishes the site, so
    nothing but this gate stops a bad merge.
    **Who merges is not written down.** The plan does not say whether a coding agent that is the
-   maintainer may merge its own pull requests. Ask the owner once, before the first merge, and record
-   the answer in PLAN section 11. Until then leave a finished pull request open for the owner.
+   maintainer may merge its own pull requests. Ask the owner once, before the first merge: directly, if
+   the owner is directing your work, and in any case with a row in #164. That table has no row for it
+   yet. Write "none" as the issue, and as the assumption that finished pull requests stay open for the
+   owner. When the answer comes, mark the row and add the decision to PLAN section 11 in a small pull
+   request. The owner merges that one, whatever the answer is.
 6. **Squash merge.** The message says what changed, what was not verified and the known limits.
    `git log` has examples.
 7. **Follow-up.** What a review leaves open becomes one issue per pull request, checked against main
@@ -366,11 +403,29 @@ and run the builder from "Only to rebuild data".
 
 **Before the scheduled runs:** the observations refresh is next due on Monday 4 January 2027 and the
 source watch on Tuesday 5 January. A scheduled watch run is never a dry run. #60 and #51 are the
-supervised first runs, or the workflows can be disabled until then.
+supervised first runs. They are the owner's, and so is disabling the two workflows in the Actions tab
+until then; the maintainer reminds. If nobody acts, main does not change:
 
-**Before Overture withdraws release 2026-12-16.0:** answer question 2 of #199, whether the street
-extract behind the Charleston bundle may be kept as a public release asset. Overture keeps its two
-latest releases only. After that, nobody without a private copy can rebuild the bundle.
+- The refresh pushes its branch if a source has changed. Without the setting of #60 it then fails at its
+  last step, when it opens the pull request.
+- The watch opens real issues: at most five per source, and one digest. It starts no intake, as that
+  workflow does not exist yet. #51 says to count such a run as the first real one.
+
+**Before Overture withdraws release 2026-12-16.0, in February 2027:** answer question 2 of #199, whether
+the street extract behind the Charleston bundle may be kept as a public release asset. After that,
+nobody without a private copy can rebuild the bundle.
+
+- **When.** Overture keeps a release for at most 60 days, which is until 14 February, and keeps two. Its
+  [release calendar](https://docs.overturemaps.org/release-calendar/), read on 2027-01-01, has the next
+  ones on 20 January and 24 February. To see what is in the bucket (on 2027-01-01: 2026-11-18.0 and
+  2026-12-16.0):
+  `curl "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/?list-type=2&prefix=release/&delimiter=/"`
+- **Do not publish the extract without the owner's answer.** #199 assumes yes, but publishing other
+  people's data cannot be taken back, and Overture gives data protection as its reason for removing old
+  releases. What needs no answer: cut the extract before the date, remove the contact details as #199
+  says, and keep the files outside the repository. Then a late answer loses nothing. The builder asks for
+  the Relate CLI before it cuts anything, but its function `extract` needs only `duckdb` and `numpy`.
+  Running it alone has not been tried.
 
 | Issue | What the owner does | What waits |
 | --- | --- | --- |
@@ -397,16 +452,18 @@ are in its own section below.
 
 ## What to do next
 
-Finish what "State" lists as open first: many ready issues touch the same files. #28 is there and not in
-this table, and "after #28" means after its pull request has merged. Everything that the issues in this
-table depend on is closed. The order is a judgement from size, from what waits for what, and from the
-files the issues name, so an unnamed clash is possible. "After" means better after, because of shared
-files. #191 changed most pages with a model, so line numbers in older issues may have moved.
+Finish the open pull requests in "State" first, or work beside them on other files: many ready issues
+touch the same ones. #28 is there and not in this table, and "after #28" means after its pull request has
+merged. #31 is open too, but it waits for a service and stops nothing except the issues that name it.
+Everything that the issues in this table depend on is closed. The order is a judgement from size, from
+what waits for what, and from the files the issues name, so an unnamed clash is possible. "After" means
+better after, because of shared files. #191 changed most pages with a model, so line numbers in older
+issues may have moved.
 
 | Order | Issue | Size | Why here | Not at the same time as |
 | ---: | --- | --- | --- | --- |
 | 1 | #180 "Not assessed" browser check | S | One expression; a first change | |
-| 2 | #199 Leftovers of the Charleston data | S | #36 reads this data, and the street extract has a deadline | #36 |
+| 2 | #199 Leftovers of the Charleston data | S | #36 reads this data, and the street extract goes in February. It starts with tools to build: the Relate CLI 1.7.0 and an extension from a spatially-relate checkout, see "Only to rebuild data". If they cannot be had, tell the owner and take the next row | #36 |
 | 3 | #179 Checking provider | S | Settles the interface #57 and #160 use | #160, #182, #183, #192 |
 | 4 | #178 Checks on automated branches | S | Strengthens what #54 and #55 extend | #54, #167 |
 | 5 | #54 Button that rebuilds a knowledge branch | S | #55 waits for it, then #59 and #61 | #178 |
@@ -468,10 +525,12 @@ owner's run in #60; #156 for #21; #158 for #157 and a person with a screen reade
 #157 and #160. #162 and #163 wait for the owner's schedule, and #163 also for #159 and #162. #50 closes
 Phase 1 and comes last in it.
 
-**Decisions that gate near work.** In Phase 1 only #40 and #49 stop until the owner answers. The other
-questions there have a default in #164 that lets work go on. An answer helps most before these start:
+**Decisions that gate near work.** In Phase 1 only #40, #49 and one step of #199 stop until the owner
+answers. The other questions there have a default in #164 that lets work go on. An answer helps most
+before these start:
 
-- #199: whether the street extract may be kept in public. This one has a deadline, see above.
+- #199: whether the street extract may be kept in public. This one has a deadline, and publishing waits
+  for the answer: see "What only the owner does".
 - #36: whether the page shows sea levels up to 2150, or tides come in (question 1 of #199).
 - #37 (where equations are compiled, and a store per model; #111 and #112 follow it), #39 (one FaIR
   calibration or two) and #29 (a Climate Data Store key).
@@ -523,6 +582,10 @@ repository; main was at `c2cb406`.
   merge when the Linux, browser and end-to-end jobs pass. An npm release does wait.
 - **Our work** is in the three "Climate lab" milestones, for Phase 1, Phase 2, and Phases 3 and 4. Each
   issue gives its order in its milestone.
+- **When.** No issue in the table of "What to do next" waits for an open one there, so the app's table
+  comes first. The exception is johnymontana/spatially-relate#350: do it early, because the owner can
+  make the release at any time. The rest of Phase 1 there fits in beside the app's work. Its Phase 2
+  waits until Phase 2 begins here. This is a judgement.
 - **Phase 1** (8 open issues). Ready and small, in this order by judgement:
   johnymontana/spatially-relate#350 (best before the release, johnymontana/spatially-relate#316),
   johnymontana/spatially-relate#344 (not beside johnymontana/spatially-relate#317),
@@ -563,7 +626,8 @@ holds the atlas's checksum.
 | --- | --- |
 | CI builds and runs the browser checks with `BASE_PATH=/world-data-models`. Do the same locally, for both, or a path that ignores the base passes locally and fails in CI and on the site | `app/README.md`, `app/scripts/e2e.mjs` |
 | The table in `docs/features/data-licences.md` goes stale when a manifest changes, and the licence test fails. Run `UPDATE_LICENCES=1 npm test` in `app/` | `docs/features/data-licences.md` |
-| A new unit test that runs the model, the engine or several stores sets its own time limit; the default is 5 s. Rerun a timeout alone before concluding anything. Never loosen a comparison or add retries. Under load the coast bundle test is slow (limit 360 s), and the browser check `explorer-drag` has failed | `docs/architecture/app-foundation.md`, "Tests"; #196 |
+| A new unit test that runs the model, the engine or several stores sets its own time limit; the default is 5 s. Never loosen a comparison or add retries | `docs/architecture/app-foundation.md`, "Tests" |
+| On a busy machine the coast bundle test is slow (limit 360 s), and the browser check `explorer-drag` has failed. Run a check that timed out again by itself before concluding anything | The comment in `app/src/lib/coast/coast-data.test.ts` and #199; #196. The advice is written only here |
 | A browser check waits for a state, never for a length of time. Clicking the link of the page already open takes the focus away later, with nothing to wait for | `docs/architecture/app-foundation.md`, "Tests"; #193 |
 | A browser check for a live source exports `liveOrigins` and answers every request itself. A route that passes a request on reaches the real service, and the file still passes | `app/scripts/e2e.mjs`, #197 |
 | `node validation/check.mjs` fails when a marked tolerance, a golden file or a pack file changes without its record or manifest. It only reads text: passing does not prove that no limit was loosened | `validation/README.md`, #194 |
@@ -583,5 +647,8 @@ These were on the previous maintainer's machine and are in no repository:
   review records. What mattered in them is in the follow-up issues named above.
 - A Relate command-line tool built from source, and a spatially-relate checkout with its extensions
   built. Only the atlas, the pattern pack and the coast bundle need them: "Only to rebuild data".
+- The source files that the builders had downloaded. Most can be fetched again. The U.S. EIA and Our World
+  in Data replace theirs, so a rebuild of `packs/emissions-history` stops once they have done so. The
+  budget packs have been rebuilt only from files already downloaded: #64, #152.
 - The cached Overture extract behind the Charleston streets. While release 2026-12-16.0 is in the public
   bucket, `pipeline/build_coast_bundle.py` can cut it again: #199.
