@@ -77,11 +77,13 @@ npm run spike:inundation      # time and memory, 16 million cells
 2. **Every pack has a manifest**: source URL, version or DOI, licence,
    attribution and a SHA-256 per file. The app verifies checksums before use,
    through `app/src/lib/packs/verified.ts` and nowhere else.
-   Only data whose licence allows redistribution is committed, or data with no
-   licence statement or a restricting one that a decision of the owner names: so
-   far some US Government series, inputs of the scenario pack, the CMIP7 marker
-   emissions (#40), the IBTrACS storm tracks (#105) and HydroSHEDS inside the
-   atlas (#106), each on the terms in docs/PLAN.md, section 11. No paid data.
+   Only data whose licence allows redistribution is committed. Two kinds need a
+   decision of the owner that names the source (docs/PLAN.md, section 11): data
+   with no licence statement (so far some US Government series, inputs of the
+   scenario pack, the CMIP7 marker emissions of #40 and the IBTrACS storm
+   tracks of #105), and data that may be passed on only inside a larger product
+   (so far HydroSHEDS inside the atlas, #106, on the conditions of its licence).
+   Data whose licence forbids redistribution is never committed. No paid data.
    Non-commercial and share-alike data is allowed, and labelled as such in the
    manifest, in the interface wherever it is shown, and in the docs. Write the
    licence as an SPDX identifier, and a missing licence statement as what it

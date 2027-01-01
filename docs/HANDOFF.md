@@ -34,10 +34,14 @@ to day, which may be a coding agent. "#N" is an issue or pull request here;
 7. Read #164, the owner's open questions with the assumption used for each. Build on the assumption; do
    not wait for the answer.
 8. Read "How a change lands". You merge your own pull requests, under the gate in its step 5.
-9. On GitHub, in both repositories, list your open pull requests and your branches that never had one, and
-   finish those first. On 2027-01-01 there were none: every change so far was on main. #31 is open, but it
-   holds up only #50, which waits for it, and the issues that name it in the last column of the table in
-   "What to do next".
+9. On GitHub, list this project's open pull requests and its branches that never had one, and finish
+   those first. Here that is every branch except `intake/...` and `automation/...`, which are the owner's.
+   In spatially-relate it is only work on an issue of the three "Climate lab" milestones: other people's
+   pull requests and branches there (`parcel/...`, `claude/parcels-...`, `feature/...` and the like) are
+   not yours to finish, merge or close, see "Not ours" under "spatially-relate". On 2027-01-01 this project
+   had none in either repository: every change of its own was on main. #31 is open, but it holds up only
+   #50, which waits for it, and the issues that name it in the last column of the table in "What to do
+   next".
 10. Take the first free issue from that table. #180 is a good first change. #199 comes right after it,
     because part of it has a date.
 
@@ -258,7 +262,8 @@ node pipeline/knowledge/check-browser.mjs
   the Chromium. The harness's own error message names none.
 - A sandbox must allow github.com, the npm registry, PyPI, the Rust download hosts, the apt mirrors and
   `cdn.playwright.dev`. Cutting the street extract of #199 also needs DuckDB's extension host
-  (`extensions.duckdb.org`) and the Overture bucket, which is at the address given under "What to do next".
+  (`extensions.duckdb.org` by default) and the Overture bucket, at the address given under "What to do
+  next". That list was not tried in a sandbox that allows nothing else.
 - Checks need no secret or key. That they need no network was read from the code, not tried.
 
 ### Access to GitHub
@@ -406,16 +411,23 @@ per builder. Several headers write `uv venv .venv`, and that is the environment 
    johnymontana/spatially-relate#364.
 
 **What is blocking.** A wrong number or result, a success criterion that is not met and is not the owner's,
-a broken rule of AGENTS.md, a user's data lost, or a check that fails or was weakened. Anything else may go
-into the follow-up issue of step 7.
+a broken rule of AGENTS.md, a user's data lost, a check that fails or was weakened, or a defect that could
+be exploited: a secret that can leak, or text from outside that reaches a shell in a workflow. Anything else
+may go into the follow-up issue of step 7. A defect that could be exploited is fixed before the merge and is
+not described in a public issue or pull request: if it is already on main, it goes to the owner through a
+private security advisory, as [audits/README.md](audits/README.md) says.
 
 **If main is red,** repair it before anything else is merged: find the cause, then fix it or revert the
 change, in a pull request of its own under the same gate. Re-run a job that failed for a reason outside the
-repository, and say so.
+repository, and say so. This holds for this project's changes. Main of spatially-relate also moves through
+other people's work: if one of their commits broke it, do not fix or revert it. Tell the owner, and hold
+back merges there whose checks the failure would hide.
 
 **If two texts disagree,** the owner's recorded answer holds (PLAN section 11 and "Answered by the owner" on
-an issue, the newer over the older). Then come AGENTS.md, the issue, the rest of PLAN and this document, in
-that order. Correct the text that is wrong, or put the question into the index.
+an issue, the newer over the older). Then come AGENTS.md, the rest of PLAN, the issue and this document.
+That order is a judgement, apart from AGENTS.md calling the plan the specification. An issue that departs
+from the plan on purpose says so, and its pull request changes the plan. Correct the text that is wrong, or
+put the question into the index.
 
 **Names and addresses.** No personal name or e-mail address of the owner, a user or a contributor goes
 into files, commit messages or requests to other services. The exception is the attribution that a
@@ -454,14 +466,17 @@ and a scheduled watch run is never a dry run. If one runs all the same, main doe
 
 **On the path of the work.** Two set-ups of the owner hold up work that is otherwise the maintainer's:
 
-- **The object store for large packs (#96):** a Cloudflare R2 bucket, a custom domain, and a credential as
-  a repository secret. Until then nothing is uploaded, so #66 cannot be finished, nor the large files of
+- **The object store for large packs (#96):** a Cloudflare R2 bucket, a custom domain, and a credential
+  kept as a secret: of the repository or, as #96 proposes, of a protected environment. Until then nothing
+  is uploaded, so #66 cannot be finished, nor the large files of
   #68, #69, #97 and #100. Behind #66 and #68, by "Depends on", are the place pages (#74 to #78, #80 to #82)
   and the end of Phase 2 (#110). Before the owner acts, the maintainer can build #95, the upload workflow
   and its check in #96, and the packs themselves with their tests. By judgement #74, #75 and #76 can go
   ahead too once the code of #66 and #68 is on main: their browser checks use a synthetic study area. #96
-  also names #64, but does not wait for it. Who starts the upload workflow was not asked: #96 says only
-  "started by hand". Assume the owner, as for the pack builds below.
+  also names #64, but does not wait for it. Once the set-up exists, the maintainer starts the upload
+  workflow: the owner's answer was that the maintainer "waits for the set-up to upload". The workflow
+  uploads only files named in a manifest on main, and nobody but the workflow reads the credential. If
+  the owner protects the environment with a required reviewer, each upload also waits for that approval.
 - **The Climate Data Store key (#29):** the owner registers there, adds the key as a repository secret,
   and starts the workflow that builds the pack. #30 waits for that pack, and with it the end of Phase 1
   (#50), unless #30 is moved (see "How the work is organised"); so do #85 and #102. #97 needs the same key,
@@ -476,7 +491,7 @@ and a scheduled watch run is never a dry run. If one runs all the same, main doe
 
 | Issue | What the owner does | What waits |
 | --- | --- | --- |
-| #96 | Create the bucket, the domain and the credential | The upload: see above |
+| #96 | Create the bucket, the domain and the credential; approve an upload if the environment asks for it | The upload: see above |
 | #29 | Add the Climate Data Store key, then start the workflow that builds the pack | #30, #50, #85, #102, #97: see above |
 | #60 | Allow workflows to open pull requests (a setting), enable `observations.yml` again if it is disabled, then supervise one refresh | #61, #64 |
 | #51 | Set the variable `MAX_AUTO_INTAKES` to `0`, enable `watch.yml` again if it is disabled, then run it by hand | #61 |
@@ -661,8 +676,10 @@ that main several times in the hours after, so read its state yourself: "State" 
 - **Releases** are the maintainer's: johnymontana/spatially-relate#316 as version 1.0.0, later
   johnymontana/spatially-relate#340. `docs/npm-releases.md` has the steps. Merging the pull request that
   its workflow prepares requests publication, so merge it only when the criteria of the issue that can be
-  met before publication are met, including the macOS result on that commit. The one-time setup there (the
-  `npm` environment and the trusted publisher) is a setting: if it is missing, ask the owner for it.
+  met before publication are met. Publication itself waits for CI on that commit, the macOS jobs included:
+  never force it past them. Check the other criteria after publication. The one-time setup there (the
+  `npm` environment and the trusted publisher) is a setting: if it is missing, or the environment asks
+  for an approval, that is the owner's.
 - **Phase 2** (31 open issues). The app needs few of them. johnymontana/spatially-relate#274 (threshold
   polygons) comes first in the order, then johnymontana/spatially-relate#275 (hazard routing); both are
   ready. johnymontana/spatially-relate#340 publishes them, and #80 and #81, and with them the Phase 2 exit
