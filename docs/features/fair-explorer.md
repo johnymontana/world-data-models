@@ -48,6 +48,11 @@ They are in `pathway.ts` and stated on the page.
 
 ## Beside AR6
 
+The explorer links to the [AR6 Scenarios Database](https://doi.org/10.5281/zenodo.7197970)
+for the mitigation pathways assessed by Working Group III. Its
+[redistribution terms](data-licences.md#ar6-scenario-pathways) are why
+those pathways are outside this pack.
+
 `packs/ar6-warming` holds CC BY 4.0 data behind Figures SPM.4b and SPM.8a. The
 2081–2100 values equal Table SPM.1. The two earlier periods are **not** AR6's
 assessed values: they are 20-year means of annual data, and the page marks them

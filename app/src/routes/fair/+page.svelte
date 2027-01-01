@@ -176,6 +176,11 @@
 			tipping elements.
 		</p>
 	{/if}
+	<p class="hint">
+		For mitigation pathways assessed by IPCC Working Group III, see the
+		<a href="https://doi.org/10.5281/zenodo.7197970">AR6 Scenarios Database</a>.
+		Those pathways are separate from the scenarios you can run here.
+	</p>
 	{#if lab.recordError}
 		<p class="error" role="alert">The run could not be recorded: {lab.recordError}</p>
 	{:else if lab.recorded && lab.recorded.run === run}
