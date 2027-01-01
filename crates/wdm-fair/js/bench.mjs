@@ -227,26 +227,31 @@ const show = (worst) =>
     .map(([k, v]) => `${k} ${v.toExponential(2)}`)
     .join(", ");
 let failed = false;
-// FaIR 2.3 value by value; FaIR 2.2 with the zero-crossing series on the scaled measure.
-function report(title, { worst, scaled }, series) {
-  console.log(`max relative error against Python fair ${series} (${title}): ${show(worst)}`);
-  const measured = { ...worst };
-  let limit = TOLERANCE;
-  if (series.startsWith("2.2.")) {
-    for (const k of ZERO_CROSSING) measured[k] = scaled[k];
-    limit = V2_2_FOREIGN_EXP_TOLERANCE;
-    console.log(`  ${ZERO_CROSSING.join(" and ")} relative to the series range: ${ZERO_CROSSING.map((k) => scaled[k].toExponential(2)).join(", ")}`);
-  }
-  if (Object.values(measured).some((v) => !(v < limit))) {
-    console.log(`  FAIL: exceeds ${limit}`);
+// FaIR 2.3 value by value.
+const v23 = { ...compare("2.3", "2.3").worst, ...compareSpecies() };
+for (const [title, worst] of [["golden subset", v23], ["RCMIP experiments", compareRcmip("2.3").worst]]) {
+  console.log(`max relative error against Python fair 2.3.0 (${title}): ${show(worst)}`);
+  // tolerance fair/fair-2.3: 1e-10
+  // tolerance fair/every-species: 1e-10
+  // tolerance fair/rcmip-2.3: 1e-10
+  // tolerance fair/rcmip-every-species: 1e-10
+  if (Object.values(worst).some((v) => !(v < TOLERANCE))) {
+    console.log(`  FAIL: exceeds ${TOLERANCE}`);
     failed = true;
   }
 }
-const v23 = compare("2.3", "2.3");
-report("golden subset", { ...v23, worst: { ...v23.worst, ...compareSpecies() } }, "2.3.0");
-report("golden subset", compare("2.2", "2.2"), "2.2.5");
-report("RCMIP experiments", compareRcmip("2.3"), "2.3.0");
-report("RCMIP experiments", compareRcmip("2.2"), "2.2.5");
+// FaIR 2.2 with the zero-crossing series on the scaled measure, the others value by value.
+for (const [title, { worst, scaled }] of [["golden subset", compare("2.2", "2.2")], ["RCMIP experiments", compareRcmip("2.2")]]) {
+  const measured = { ...worst, ...Object.fromEntries(ZERO_CROSSING.map((k) => [k, scaled[k]])) };
+  console.log(`max relative error against Python fair 2.2.5 (${title}): ${show(worst)}`);
+  console.log(`  ${ZERO_CROSSING.join(" and ")} relative to the series range: ${ZERO_CROSSING.map((k) => scaled[k].toExponential(2)).join(", ")}`);
+  // tolerance fair/fair-2.2: 5e-5
+  // tolerance fair/rcmip-2.2: 5e-5
+  if (Object.values(measured).some((v) => !(v < V2_2_FOREIGN_EXP_TOLERANCE))) {
+    console.log(`  FAIL: exceeds ${V2_2_FOREIGN_EXP_TOLERANCE}`);
+    failed = true;
+  }
+}
 
 // ---- correctness: a full reference dump, if given ---------------------------
 
@@ -284,6 +289,7 @@ if (fullDir) {
   // the energy imbalance) have unbounded relative error for any rounding
   // difference, so they are held to the scaled measure here.
   const strict = ["temperature", "concentration", "ocean_heat_content_change", "airborne_fraction_co2"];
+  // tolerance fair/full-ensemble: 1e-10 x2
   const ok = strict.every((k) => worst[k] < TOLERANCE) && Object.values(scaled).every((v) => v < TOLERANCE);
   if (reference === "2.3" && !ok) {
     console.log(`  FAIL: exceeds ${TOLERANCE}`);

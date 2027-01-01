@@ -4,17 +4,35 @@
 //! re-harmonised like the scenario pack (`validation/fair/rcmip_inputs.py`).
 //! The calibration was not made for them: this tests the port, and says nothing
 //! about the climate. The three idealised runs use RCMIP's emission rows only and
-//! are not the protocol's experiments, which fix the other gases' concentrations. The tolerances are those of `golden.rs`.
+//! are not the protocol's experiments, which fix the other gases' concentrations.
+//!
+//! The tolerances are those of `golden.rs`, written here again because
+//! `validation/check.mjs` ties each limit to the file of its test.
 
 mod common;
 
 use std::collections::BTreeSet;
 
 use common::{
-    assert_limits, climate_outputs, golden, load_ensemble, v2_2_tolerance, Errors,
-    DETERMINISTIC_LIMITS, TOLERANCE,
+    assert_limits, climate_outputs, exp_matches_reference, golden, load_ensemble, Errors,
 };
 use wdm_fair::{OutputSpec, Reference, RunOptions};
+
+/// The tolerance the port is held to on every model output.
+const TOLERANCE: f64 = 1e-10;
+
+/// What FaIR 2.2 is held to where `exp` is not the reference's, as in `golden.rs`.
+const V2_2_FOREIGN_EXP_TOLERANCE: f64 = 5e-5;
+
+/// The outputs compared for every year.
+const VARIABLES: [&str; 6] = [
+    "temperature",
+    "forcing_sum",
+    "concentration",
+    "ocean_heat_content_change",
+    "toa_imbalance",
+    "airborne_fraction_co2",
+];
 
 /// What the golden sets must hold; a set that lost one would otherwise pass.
 const EXPERIMENTS: [&str; 5] = [
@@ -71,18 +89,26 @@ fn compare(set: &str, reference: Reference, limit: f64) {
             check("airborne_fraction_co2", &out.airborne_fraction);
         }
     }
-    let limits = DETERMINISTIC_LIMITS.map(|(variable, _)| (variable, limit));
+    let limits = VARIABLES.map(|variable| (variable, limit));
     assert_limits(&errors, set, &golden, &limits);
 }
 
 #[test]
 fn rcmip_experiments_match_fair_2_3() {
+    // tolerance fair/rcmip-2.3: 1e-10
     compare("rcmip-fair-2.3", Reference::V2_3, TOLERANCE);
 }
 
 #[test]
 fn rcmip_experiments_match_fair_2_2() {
-    compare("rcmip-fair-2.2", Reference::V2_2, v2_2_tolerance());
+    let limit = if exp_matches_reference(&golden("rcmip-fair-2.2")) {
+        // tolerance fair/rcmip-2.2: 1e-10
+        TOLERANCE
+    } else {
+        // tolerance fair/rcmip-2.2: 5e-5
+        V2_2_FOREIGN_EXP_TOLERANCE
+    };
+    compare("rcmip-fair-2.2", Reference::V2_2, limit);
 }
 
 /// Forcing and concentration of every species at the snapshot years.
@@ -131,6 +157,7 @@ fn every_species_matches_fair_2_3_on_rcmip_experiments() {
         }
     }
     assert_eq!(seen.len(), 2 * EXPERIMENTS.len());
+    // tolerance fair/rcmip-every-species: 1e-10 x2
     errors.assert_within(
         "fair 2.3.0, all 61 species, RCMIP experiments",
         &[("forcing", TOLERANCE), ("concentration", TOLERANCE)],
@@ -163,6 +190,7 @@ fn members_that_lose_their_methane_lifetime_are_reported() {
             .run_members(&scenario, member..member + 1, &options)
             .unwrap();
         let first = out.concentration.iter().position(|c| c.is_nan()).unwrap();
+        // tolerance fair/rcmip-lost-methane: 0
         assert_eq!(scenario.start_year() + first as f64, year, "{name}");
         assert_eq!(out.nonphysical_from, [year], "{name} member {member}");
         assert!(out.temperature.iter().all(|t| t.is_finite()));

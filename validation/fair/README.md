@@ -11,6 +11,7 @@ holds what is needed to check it against the Python package
 | `upstreams.py` | The datasets behind fair-calibrate, their licences and which pack file holds their values; `build_pack.py` writes them into the manifest |
 | `test_provenance.py` | Checks the pack's checksums and licence labels, the sources the docs call usable, and the spike write-ups against their results files |
 | `rcmip_inputs.py` | Builds `rcmip/`: the emissions of five RCMIP experiments as published, in the pack's names and units. `test_rcmip_inputs.py` tests it and its table of names and units |
+| `validation.json` | The comparisons below as data, checked by `node validation/check.mjs` ([format](../README.md)) |
 | `make_golden.py` | Runs Python FaIR on the pack, or with `--rcmip` on those experiments, and writes reference outputs |
 | `verify_checksums.py` | Checks every file of the pack, of `rcmip/` and of the golden sets against its recorded SHA-256, and that what was made from RCMIP names its licence and source; `test_verify_checksums.py` tests it |
 | `golden/fair-2.2/`, `golden/fair-2.3/` | Committed reference outputs for a subset of the ensemble (1.9 MB) |

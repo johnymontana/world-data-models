@@ -420,18 +420,6 @@ impl Errors {
     }
 }
 
-/// The tolerance the port is held to on every model output.
-pub const TOLERANCE: f64 = 1e-10;
-
-pub const DETERMINISTIC_LIMITS: [(&str, f64); 6] = [
-    ("temperature", TOLERANCE),
-    ("forcing_sum", TOLERANCE),
-    ("concentration", TOLERANCE),
-    ("ocean_heat_content_change", TOLERANCE),
-    ("toa_imbalance", TOLERANCE),
-    ("airborne_fraction_co2", TOLERANCE),
-];
-
 /// Series that pass through zero.
 pub const ZERO_CROSSING: [&str; 3] = ["forcing_sum", "toa_imbalance", "stochastic_forcing"];
 
@@ -471,22 +459,6 @@ pub fn exp_matches_reference(golden: &Golden) -> bool {
         .0
         .iter()
         .all(|pair| pair[0].exp() == pair[1])
-}
-
-/// What FaIR 2.2 is held to where `exp` is not the reference's: about ten
-/// times the difference FaIR 2.2.5 shows against itself.
-pub const V2_2_FOREIGN_EXP_TOLERANCE: f64 = 5e-5;
-
-pub fn v2_2_tolerance() -> f64 {
-    if exp_matches_reference(&golden("fair-2.2")) {
-        TOLERANCE
-    } else {
-        println!(
-            "note: exp() on this platform differs from the one the fair 2.2 reference \
-             was made with; fair 2.2 results are compared to {V2_2_FOREIGN_EXP_TOLERANCE:e}"
-        );
-        V2_2_FOREIGN_EXP_TOLERANCE
-    }
 }
 
 /// A committed reference set: `fair-2.3`, for example, or `rcmip-fair-2.3`.

@@ -1,0 +1,137 @@
+{
+  "format": 1,
+  "family": "turnover",
+  "golden": {
+    "validation/turnover/moments.csv": "28f8bc2a0d602761c7aaea91498e8548540a89afec84e518f4c761fe08c52244",
+    "validation/turnover/weibull.csv": "fc434e09aa92306e9c84dcd8631f5e98a330eb085db3a20295bb2125779e7cf3"
+  },
+  "rebuild": {
+    "commands": [
+      "uv venv .venv",
+      "uv pip install --python .venv/bin/python -r validation/turnover/requirements.txt",
+      ".venv/bin/python validation/turnover/make_golden.py"
+    ],
+    "script": "validation/turnover/make_golden.py"
+  },
+  "models": [
+    {
+      "id": "stock-turnover",
+      "name": "Stock-turnover calculator",
+      "code": [
+        "app/src/lib/turnover"
+      ],
+      "knowledge": {
+        "none": "It counts units by age, with nothing calibrated. The knowledge graph has no entry for it, and the FaIR runs it compares have one."
+      },
+      "outputs": [
+        {
+          "what": "Old and new stock, their emissions and the difference in warming, for a change the visitor chooses",
+          "kind": "illustrative"
+        }
+      ],
+      "comparisons": [
+        {
+          "id": "weibull",
+          "compares": "The share still in use for 30 survival curves at up to 12 ages",
+          "reference": {
+            "kind": "software",
+            "name": "SciPy, weibull_min",
+            "version": "1.18.1",
+            "url": "https://scipy.org",
+            "licence": "BSD-3-Clause"
+          },
+          "tolerances": [
+            {
+              "value": 1e-10,
+              "measure": "relative error",
+              "why": "Criterion of the issue that asked for the model (#32). Measured: 4.4e-16."
+            }
+          ],
+          "golden": [
+            "validation/turnover/weibull.csv"
+          ],
+          "tests": [
+            {
+              "file": "app/src/lib/turnover/turnover.test.ts",
+              "name": "the Weibull curve agrees with SciPy’s weibull_min.sf to 1e-10"
+            }
+          ]
+        },
+        {
+          "id": "moments",
+          "compares": "Shape and scale of the same curves, found back from SciPy's mean and standard deviation",
+          "reference": {
+            "kind": "software",
+            "name": "SciPy, weibull_min",
+            "version": "1.18.1",
+            "url": "https://scipy.org",
+            "licence": "BSD-3-Clause"
+          },
+          "tolerances": [
+            {
+              "value": 1e-10,
+              "measure": "relative error",
+              "why": "The same as for the curves. Measured: 4.7e-14."
+            }
+          ],
+          "golden": [
+            "validation/turnover/moments.csv"
+          ],
+          "tests": [
+            {
+              "file": "app/src/lib/turnover/turnover.test.ts",
+              "name": "the curve found from a mean and a spread is the one SciPy gives those moments to"
+            }
+          ]
+        },
+        {
+          "id": "exponential",
+          "compares": "The fossil stock after the last fossil sale with exponential survival, for four lifetimes and three paths of sales",
+          "reference": {
+            "kind": "solution",
+            "title": "Geometric decline, F(T) q^(t-T) with q = exp(-1/mean)"
+          },
+          "tolerances": [
+            {
+              "value": 1e-10,
+              "measure": "relative error",
+              "why": "Criterion of the issue (#32) and rounding of the sums over vintages."
+            }
+          ],
+          "tests": [
+            {
+              "file": "app/src/lib/turnover/turnover.test.ts",
+              "name": "exponential survival: the fossil stock falls as F(T)·q^(t−T) once sales are clean, to 1e-10"
+            }
+          ]
+        },
+        {
+          "id": "fixed-lifetime",
+          "compares": "The fossil stock after the last fossil sale with a fixed lifetime, for three lifetimes",
+          "reference": {
+            "kind": "solution",
+            "title": "A straight line that reaches zero after one lifetime"
+          },
+          "tolerances": [
+            {
+              "value": 1e-10,
+              "measure": "relative error while units are left",
+              "why": "Rounding, held to the same limit as the other solution."
+            },
+            {
+              "value": 0,
+              "measure": "units after one lifetime",
+              "why": "None is left, so the sum is exactly zero."
+            }
+          ],
+          "tests": [
+            {
+              "file": "app/src/lib/turnover/turnover.test.ts",
+              "name": "fixed lifetime: the fossil stock falls in a straight line to exactly zero L years after the last fossil sale"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -14,10 +14,13 @@
 mod common;
 
 use common::{
-    assert_limits, climate_outputs, golden, load_ensemble, load_scenario, v2_2_tolerance, Errors,
-    DETERMINISTIC_LIMITS, TOLERANCE,
+    assert_limits, climate_outputs, exp_matches_reference, golden, load_ensemble, load_scenario,
+    Errors,
 };
 use wdm_fair::{EnergyBalance, Noise, OutputSpec, Reference, RunOptions};
+
+/// The tolerance the port is held to on every model output.
+const TOLERANCE: f64 = 1e-10;
 
 /// An output that is infinite or NaN where the reference has a number must
 /// not pass as having no error.
@@ -77,6 +80,16 @@ fn deterministic(series: &str, reference: Reference) -> Errors {
     errors
 }
 
+// tolerance fair/fair-2.3: 1e-10 x6
+const DETERMINISTIC_LIMITS: [(&str, f64); 6] = [
+    ("temperature", TOLERANCE),
+    ("forcing_sum", TOLERANCE),
+    ("concentration", TOLERANCE),
+    ("ocean_heat_content_change", TOLERANCE),
+    ("toa_imbalance", TOLERANCE),
+    ("airborne_fraction_co2", TOLERANCE),
+];
+
 #[test]
 fn deterministic_runs_match_fair_2_3() {
     assert_limits(
@@ -85,6 +98,26 @@ fn deterministic_runs_match_fair_2_3() {
         &golden("fair-2.3"),
         &DETERMINISTIC_LIMITS,
     );
+}
+
+/// What FaIR 2.2 is held to where `exp` is not the reference's: about ten
+/// times the difference FaIR 2.2.5 shows against itself.
+const V2_2_FOREIGN_EXP_TOLERANCE: f64 = 5e-5;
+
+fn v2_2_tolerance() -> f64 {
+    if exp_matches_reference(&golden("fair-2.2")) {
+        // tolerance fair/fair-2.2: 1e-10
+        // tolerance fair/stochastic-2.2: 1e-10
+        TOLERANCE
+    } else {
+        println!(
+            "note: exp() on this platform differs from the one the fair 2.2 reference \
+             was made with; fair 2.2 results are compared to {V2_2_FOREIGN_EXP_TOLERANCE:e}"
+        );
+        // tolerance fair/fair-2.2: 5e-5
+        // tolerance fair/stochastic-2.2: 5e-5
+        V2_2_FOREIGN_EXP_TOLERANCE
+    }
 }
 
 #[test]
@@ -147,6 +180,7 @@ fn every_species_matches_fair_2_3() {
             }
         }
     }
+    // tolerance fair/every-species: 1e-10 x2
     errors.assert_within(
         "fair 2.3.0, all 61 species",
         &[
@@ -201,6 +235,8 @@ fn energy_balance(series: &str) {
             errors.compare("noise_covariance", &context, &scaled(&got), &scaled(want));
         }
     }
+    // tolerance fair/energy-balance-2.2: 1e-10 x4
+    // tolerance fair/energy-balance-2.3: 1e-10 x4
     let mut limits = vec![
         ("eb_matrix_d", TOLERANCE),
         ("forcing_vector_d", TOLERANCE),
@@ -208,6 +244,7 @@ fn energy_balance(series: &str) {
         ("tcr", TOLERANCE),
     ];
     if golden.find("", "noise_covariance").is_some() {
+        // tolerance fair/energy-balance-2.3: 1e-10
         limits.push(("noise_covariance", TOLERANCE));
     }
     errors.assert_within(&format!("fair {series}, energy balance model"), &limits);
@@ -273,6 +310,7 @@ fn stochastic(series: &str, reference: Reference, limit: f64) {
 
 #[test]
 fn stochastic_run_with_reference_noise_matches_fair_2_3() {
+    // tolerance fair/stochastic-2.3: 1e-10
     stochastic("2.3", Reference::V2_3, TOLERANCE);
 }
 

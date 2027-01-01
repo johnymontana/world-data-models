@@ -137,7 +137,7 @@ test('decade values outside the limits are refused; those at the limits are not'
 });
 
 /** These use the model and its scenarios, which takes seconds on a busy machine. */
-const SLOW = 60_000;
+const SLOW = 180_000;
 let engine: FairEngine;
 beforeAll(async () => {
 	vi.stubGlobal('fetch', staticFetch);
@@ -164,28 +164,35 @@ test('every scenario of the pack is within the limits', async () => {
 	}
 }, SLOW);
 
-test('the strongest removal allowed leaves every member more CO2 than in 1850; the one that gave negative concentrations is refused', async () => {
-	for (const scenario of ['ssp119', 'ssp245']) {
-		const base = await read(scenario);
-		// The same fossil value in every decade from `first`, as low as is allowed.
-		const at = (first: number, value: number) => DECADES.filter((d) => d >= first).reduce<Pathway>((p, d) => setDecade(base, p, 'fossil', d, value), preset(scenario));
-		for (const first of [2030, 2060]) {
-			let [allowed, refused] = [0, CO2_LIMITS.fossil.min - 1];
-			for (let i = 0; i < 12; i += 1) {
-				const middle = (allowed + refused) / 2;
-				if (pathwayProblem(base, at(first, middle))) refused = middle;
-				else allowed = middle;
-			}
-			const edited = applyPathway(base, at(first, allowed));
-			const run = await engine.run({ scenario, edits: toEdits(base, edited), outputs: ['concentration:CO2'], memberSeries: ['concentration:CO2'] });
-			const co2 = run.series['concentration:CO2']!.members!;
-			const steps = run.years.length;
-			for (let m = 0; m < run.inputs.members.count; m += 1) {
-				const own = co2.subarray(m * steps, (m + 1) * steps);
-				if (!(Math.min(...own.subarray(2027 - 1750)) > own[1850 - 1750]!)) throw new Error(`${scenario}, ${allowed} Gt from ${first}: member ${m} falls below its value in 1850`);
-			}
-		}
-		expect(pathwayProblem(base, at(2050, -1000))).not.toBeNull();
-		expect(pathwayProblem(base, at(2030, -25))).toMatch(/more than 1000 Gt/);
+/** The same fossil value in every decade from `first`, over a scenario. */
+const from = (base: Emissions, scenario: string, first: number, value: number) => DECADES.filter((d) => d >= first).reduce<Pathway>((p, d) => setDecade(base, p, 'fossil', d, value), preset(scenario));
+
+// A test each, because each runs the whole ensemble: 0.5 s on an idle machine of 4 cores, 9 to 39 s at a load average of 27 to 55.
+test.each([
+	['ssp119', 2030],
+	['ssp119', 2060],
+	['ssp245', 2030],
+	['ssp245', 2060]
+])('the strongest removal allowed in %s from %i leaves every member more CO2 than in 1850', async (scenario, first) => {
+	const base = await read(scenario);
+	let [allowed, refused] = [0, CO2_LIMITS.fossil.min - 1];
+	for (let i = 0; i < 12; i += 1) {
+		const middle = (allowed + refused) / 2;
+		if (pathwayProblem(base, from(base, scenario, first, middle))) refused = middle;
+		else allowed = middle;
 	}
+	const edited = applyPathway(base, from(base, scenario, first, allowed));
+	const run = await engine.run({ scenario, edits: toEdits(base, edited), outputs: ['concentration:CO2'], memberSeries: ['concentration:CO2'] });
+	const co2 = run.series['concentration:CO2']!.members!;
+	const steps = run.years.length;
+	for (let m = 0; m < run.inputs.members.count; m += 1) {
+		const own = co2.subarray(m * steps, (m + 1) * steps);
+		if (!(Math.min(...own.subarray(2027 - 1750)) > own[1850 - 1750]!)) throw new Error(`${scenario}, ${allowed} Gt from ${first}: member ${m} falls below its value in 1850`);
+	}
+}, SLOW);
+
+test.each(['ssp119', 'ssp245'])('in %s the removal that gave negative concentrations is refused', async (scenario) => {
+	const base = await read(scenario);
+	expect(pathwayProblem(base, from(base, scenario, 2050, -1000))).not.toBeNull();
+	expect(pathwayProblem(base, from(base, scenario, 2030, -25))).toMatch(/more than 1000 Gt/);
 }, SLOW);

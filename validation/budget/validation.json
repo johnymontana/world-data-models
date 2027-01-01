@@ -1,0 +1,244 @@
+{
+  "format": 1,
+  "family": "budget",
+  "models": [
+    {
+      "id": "carbon-budget",
+      "name": "Carbon budget calculator",
+      "code": [
+        "app/src/lib/budget/budget.ts"
+      ],
+      "knowledge": {
+        "none": "It is arithmetic on assessed numbers and the emissions record, not a model with a structure of its own. The concept remaining-carbon-budget describes it, and the FaIR runs it compares with have an entry."
+      },
+      "outputs": [
+        {
+          "what": "Budget left and the year it runs out, from assessed budgets and recorded emissions",
+          "kind": "assessed"
+        },
+        {
+          "what": "Warming of a sketched pathway, from the assessed TCRE",
+          "kind": "illustrative"
+        }
+      ],
+      "comparisons": [
+        {
+          "id": "ar6-table",
+          "compares": "The budgets and the TCRE the calculator starts from, and the budget left at its own start date",
+          "reference": {
+            "kind": "publication",
+            "title": "IPCC AR6 WGI, Summary for Policymakers",
+            "doi": "10.1017/9781009157896.001",
+            "table": "Table SPM.2, and paragraph D.1.1 for the TCRE"
+          },
+          "tolerances": [
+            {
+              "value": 0,
+              "measure": "GtCO2 and degC per 1000 GtCO2",
+              "why": "The numbers are transcribed."
+            }
+          ],
+          "values": [
+            900,
+            650,
+            500,
+            400,
+            300,
+            1450,
+            1050,
+            850,
+            700,
+            550,
+            2300,
+            1700,
+            1350,
+            1150,
+            900,
+            0.45,
+            0.27,
+            0.63
+          ],
+          "tests": [
+            {
+              "file": "app/src/lib/budget/budget.test.ts",
+              "name": "the pack holds AR6 Table SPM.2, written out here from the report"
+            },
+            {
+              "file": "app/src/lib/budget/budget.test.ts",
+              "name": "what is left is the assessed budget minus the emissions of the years since"
+            }
+          ]
+        },
+        {
+          "id": "carried-forward",
+          "compares": "AR6's budgets at 50% carried to the start of 2027",
+          "reference": {
+            "kind": "publication",
+            "title": "Friedlingstein et al. (2026), Global Carbon Budget 2026, preprint",
+            "doi": "10.5194/essd-2026-895",
+            "table": "the section on the remaining carbon budget, lines 2098-2120"
+          },
+          "tolerances": [
+            {
+              "value": 7,
+              "measure": "absolute difference, GtCO2",
+              "why": "The paper takes off the CO2 absorbed by cement, about 0.7 GtCO2 in each of six years, and rounds to 5 GtC."
+            }
+          ],
+          "values": [
+            210,
+            560,
+            1060
+          ],
+          "values_from": "packs/ar6-budgets/budgets.json",
+          "tests": [
+            {
+              "file": "app/src/lib/budget/budget.test.ts",
+              "name": "the AR6 budget carried to 2027 is within 7 GtCO2 of the Global Carbon Budget’s own, rounded, figure"
+            }
+          ]
+        },
+        {
+          "id": "historical-emissions",
+          "compares": "World CO2 emitted in 1850-2019",
+          "reference": {
+            "kind": "publication",
+            "title": "IPCC AR6 WGI, Summary for Policymakers",
+            "doi": "10.1017/9781009157896.001",
+            "table": "paragraph D.1.1 and the notes of Table SPM.2"
+          },
+          "tolerances": [
+            {
+              "value": 240,
+              "measure": "absolute difference, GtCO2",
+              "why": "The assessed likely range."
+            }
+          ],
+          "values": [
+            2390
+          ],
+          "tests": [
+            {
+              "file": "app/src/lib/budget/budget.test.ts",
+              "name": "the historical total is inside the AR6 likely range for 1850–2019"
+            }
+          ]
+        },
+        {
+          "id": "tcre",
+          "compares": "Warming from an amount of CO2, and the peak of a made-up record and pathway worked out by hand",
+          "reference": {
+            "kind": "solution",
+            "title": "Warming is TCRE times cumulative CO2 (IPCC AR6 WGI SPM, D.1.1)",
+            "doi": "10.1017/9781009157896.001"
+          },
+          "tolerances": [
+            {
+              "value": 0,
+              "measure": "degC, for one amount of CO2",
+              "why": "The products are exact in the test's example."
+            },
+            {
+              "value": 5e-13,
+              "measure": "absolute difference of the peak, degC",
+              "why": "Rounding of a few additions and products."
+            }
+          ],
+          "tests": [
+            {
+              "file": "app/src/lib/budget/budget.test.ts",
+              "name": "TCRE turns CO2 into warming"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kaya",
+      "name": "Kaya calculator",
+      "code": [
+        "app/src/lib/budget/kaya.ts"
+      ],
+      "knowledge": {
+        "none": "It is an identity and its decomposition, with nothing estimated. The concept kaya-identity describes it."
+      },
+      "outputs": [
+        {
+          "what": "The four factors and their contributions to past changes in CO2",
+          "kind": "observed"
+        },
+        {
+          "what": "Emissions projected with the visitor's growth rates",
+          "kind": "illustrative"
+        }
+      ],
+      "comparisons": [
+        {
+          "id": "lmdi-by-hand",
+          "compares": "The contributions of the four factors in a case where doublings and halvings give exactly 100 or -100",
+          "reference": {
+            "kind": "solution",
+            "title": "Ang (2005), The LMDI approach to decomposition analysis: additive LMDI-I, worked by hand",
+            "doi": "10.1016/j.enpol.2003.10.010"
+          },
+          "tolerances": [
+            {
+              "value": 5e-11,
+              "measure": "absolute difference, Mt, of changes of 100 Mt",
+              "why": "Rounding of logarithms."
+            }
+          ],
+          "tests": [
+            {
+              "file": "app/src/lib/budget/kaya.test.ts",
+              "name": "LMDI-I on a case worked by hand"
+            }
+          ]
+        },
+        {
+          "id": "no-residual",
+          "compares": "The sum of the contributions with the change in CO2, for every country over its whole record and its last decade",
+          "reference": {
+            "kind": "solution",
+            "title": "Ang (2005): additive LMDI-I leaves no residual",
+            "doi": "10.1016/j.enpol.2003.10.010"
+          },
+          "tolerances": [
+            {
+              "value": 1e-09,
+              "measure": "difference relative to the larger of the two emissions",
+              "why": "Rounding of logarithms and of differences of nearly equal numbers."
+            }
+          ],
+          "tests": [
+            {
+              "file": "app/src/lib/budget/kaya.test.ts",
+              "name": "the parts add up to the change for every country, over its whole record and its last decade"
+            }
+          ]
+        },
+        {
+          "id": "kaya-identity",
+          "compares": "The product of the four factors with the CO2 in the pack, for every complete year of every country",
+          "reference": {
+            "kind": "solution",
+            "title": "The Kaya identity holds by construction"
+          },
+          "tolerances": [
+            {
+              "value": 5e-13,
+              "measure": "relative difference",
+              "why": "Rounding of a few additions and products."
+            }
+          ],
+          "tests": [
+            {
+              "file": "app/src/lib/budget/kaya.test.ts",
+              "name": "the four factors multiply to the emissions"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

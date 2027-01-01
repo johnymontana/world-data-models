@@ -7,6 +7,8 @@
 	import { combinedGrowth, FACTOR_INFO, FACTORS, factorsOf, growthBetween, isComplete, isRate, lmdi, MAX_RATE, periodsWithin, project, recentSpan, yearsAbove, type Factor, type Factors } from '../../lib/budget/kaya';
 	import { loadBudgetData, loadCountries, type BudgetData, type Country, type Fuel } from '../../lib/budget/packs';
 	import { fixed, REFERENCE, SeriesChart, seriesColour } from '../../lib/charts';
+	import LicenceLabel from '../../lib/packs/LicenceLabel.svelte';
+	import GasSection from '../../lib/gases/GasSection.svelte';
 
 	/** The projection is drawn to here, and searched for the year the budget is passed up to LATEST. */
 	const HORIZON = 2050;
@@ -16,6 +18,8 @@
 	let countries = $state.raw<Country[]>([]);
 	let highestFuel = $state.raw<Fuel | null>(null);
 	let loadError = $state('');
+	/** The gas section fetches its pack when it is first opened. */
+	let gasesOpen = $state(false);
 
 	let code = $state('WLD');
 	let first = $state(1990);
@@ -269,6 +273,15 @@
 			{/if}
 		</section>
 
+		<section aria-labelledby="gases">
+			<h2 id="gases">Not only CO₂: emissions by gas</h2>
+			<p>Everything above is about CO₂ alone. In some countries most of the warming emissions are methane and nitrous oxide, largely from farming, fuel production and waste.</p>
+			<details bind:open={gasesOpen} data-testid="gases">
+				<summary>Show emissions by gas for {named}</summary>
+				{#if gasesOpen}<GasSection {code} name={country.name} named={named ?? country.name} budgetCo2={country.rows} />{/if}
+			</details>
+		</section>
+
 		<section aria-labelledby="hides">
 			<h2 id="hides">What the identity hides</h2>
 			<ul>
@@ -288,7 +301,7 @@
 					between energy per GDP and CO₂ per energy is the least certain part: with another energy dataset, even the sign of an effect can change. The effects
 					still add up, whatever the energy figure.
 				</li>
-				<li><strong>Land use is left out</strong>, deforestation included, and so are methane and every other gas. Flights and ships between countries are in the world’s CO₂ but in no country’s.</li>
+				<li><strong>Land use is left out</strong>, deforestation included, and so are methane and every other gas, which <a href="#gases">emissions by gas</a> shows. Flights and ships between countries are in the world’s CO₂ but in no country’s.</li>
 				<li><strong>It averages.</strong> GDP per person says nothing about how income or emissions are shared out within a country.</li>
 			</ul>
 		</section>
@@ -299,6 +312,7 @@
 			<li>Population: United Nations, <a href="https://population.un.org/wpp/">World Population Prospects 2024</a>, by way of Our World in Data, <a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>.</li>
 			<li>GDP: <a href="https://doi.org/10.34894/INZBF2">Maddison Project Database 2023</a> (Bolt and van Zanden), by way of Our World in Data, CC BY 4.0. In international-$ at 2011 prices. It ends in 2022, and so do the four factors.</li>
 			<li>Energy: total energy consumption, <a href="https://www.eia.gov/international/data/world">U.S. Energy Information Administration</a> (March 2026), public domain. Its <a href="https://www.eia.gov/environment/emissions/co2_vol_mass.php">CO₂ coefficients</a> give the figure for {highestFuel?.name}.</li>
+			<li>Emissions by gas: <a href="https://doi.org/10.5281/zenodo.22876287">PRIMAP-hist 2.8</a>, <LicenceLabel licence="CC-BY-NC-SA-4.0" source="PRIMAP-hist" />. Nothing else on this page uses it.</li>
 			<li>The European Union is the sum of its 27 members of today. World emissions since {data.budgets.ar6.from} taken off the budget: {fixed(0)(emittedBetween(data.history, data.budgets.ar6.from, from - 1))} GtCO₂.</li>
 			<li>Method: Ang (2005), <a href="https://doi.org/10.1016/j.enpol.2003.10.010">The LMDI approach to decomposition analysis</a>.</li>
 		</ul>
@@ -312,6 +326,10 @@
 	}
 	.identity span {
 		white-space: nowrap;
+	}
+	summary {
+		width: fit-content;
+		cursor: pointer;
 	}
 	.limits {
 		margin-top: var(--space-3);
