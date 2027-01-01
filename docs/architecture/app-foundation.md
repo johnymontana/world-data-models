@@ -30,7 +30,7 @@ import type { PageMeta } from '../../lib/shell/pages';
 export const meta: PageMeta = { title: 'Budget', order: 30, description: 'One sentence.' };
 ```
 
-Order in use: FaIR 10, Globe 20, Stores 90. Each page has one `<main>` and one
+Order in use: FaIR 10, Globe 20, Degree days 60, Stores 90. Each page has one `<main>` and one
 `<h1>`. Pages are never rendered on a server (`ssr = false`), and stay within
 one document, so module state outlives a page: undo what you subscribe to.
 
@@ -144,6 +144,14 @@ read is checked against the manifest's SHA-256; do not fetch pack files any
 other way. Packs the app alone uses live in `static/packs/`. Packs a Rust crate
 also reads live in `../packs/` and are served at `asset('model-packs/<pack>/…')`.
 
+## Live sources: `src/lib/live`
+
+`openMeteo().daily(request)` gives daily series at one point from the Open-Meteo
+climate API. Call it only from a button that names the service: the request tells
+a third party the coordinates. It keeps answers for the tab, never retries, stays
+under the service's limits, and rejects with an `OpenMeteoError` whose `problem`
+says what happened. See [degree days](../features/degree-days.md#the-reader).
+
 ## Licences: `src/lib/packs/licence`
 
 Wherever a page shows third-party data, it shows the licence, with the one shared
@@ -197,7 +205,9 @@ tokens, a description and a table.
   the real module and the golden files.
 - `e2e/<feature>.mjs`: `npm run e2e -- <feature>`. The default export gets
   `{ check, expect, open, newContext, … }`; see `scripts/e2e.mjs`. The runner
-  also fails a file if a page throws or a request leaves the origin. Assert
+  also fails a file if a page throws or a request leaves the origin. A page with a live
+  source: export `liveOrigins` from the check file and answer the requests there; the
+  runner lets none through to the source. Assert
   numbers against the model or the pack, not against the page's own code.
 - `e2e/charts.mjs` mounts the shared charts with made-up numbers, without a page.
 
