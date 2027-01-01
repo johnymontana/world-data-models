@@ -1,0 +1,50 @@
+{
+	"zarr_format": 3,
+	"node_type": "array",
+	"shape": [
+		792,
+		1080
+	],
+	"data_type": "int16",
+	"chunk_grid": {
+		"name": "regular",
+		"configuration": {
+			"chunk_shape": [
+				792,
+				1080
+			]
+		}
+	},
+	"chunk_key_encoding": {
+		"name": "default",
+		"configuration": {
+			"separator": "/"
+		}
+	},
+	"fill_value": -32768,
+	"codecs": [
+		{
+			"name": "bytes",
+			"configuration": {
+				"endian": "little"
+			}
+		},
+		{
+			"name": "gzip",
+			"configuration": {
+				"level": 9
+			}
+		}
+	],
+	"attributes": {
+		"units": "m",
+		"scale_factor": 0.01,
+		"add_offset": 0,
+		"vertical_datum": "EGM2008 (EPSG:3855)",
+		"no_ground": -32768
+	},
+	"dimension_names": [
+		"lat",
+		"lon"
+	]
+}

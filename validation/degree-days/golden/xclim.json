@@ -1,0 +1,307 @@
+{
+	"library": "xclim",
+	"version": "1.0.2",
+	"unit": "K d",
+	"runs": [
+		{
+			"input": "recorded/london-2040.json",
+			"column": "temperature_2m_mean",
+			"base": -50.0,
+			"years": [
+				2040
+			],
+			"hdd": [
+				0.0
+			],
+			"cdd": [
+				22736.9
+			]
+		},
+		{
+			"input": "recorded/london-2040.json",
+			"column": "temperature_2m_mean",
+			"base": 10.0,
+			"years": [
+				2040
+			],
+			"hdd": [
+				442.90000000000003
+			],
+			"cdd": [
+				1219.8
+			]
+		},
+		{
+			"input": "recorded/london-2040.json",
+			"column": "temperature_2m_mean",
+			"base": 15.5,
+			"years": [
+				2040
+			],
+			"hdd": [
+				1624.3
+			],
+			"cdd": [
+				388.20000000000005
+			]
+		},
+		{
+			"input": "recorded/london-2040.json",
+			"column": "temperature_2m_mean",
+			"base": 18.0,
+			"years": [
+				2040
+			],
+			"hdd": [
+				2306.6
+			],
+			"cdd": [
+				155.5
+			]
+		},
+		{
+			"input": "recorded/london-2040.json",
+			"column": "temperature_2m_mean",
+			"base": 22.0,
+			"years": [
+				2040
+			],
+			"hdd": [
+				3627.5000000000005
+			],
+			"cdd": [
+				12.400000000000006
+			]
+		},
+		{
+			"input": "made/four-years.json",
+			"column": "temperature_2m_mean_MRI_AGCM3_2_S",
+			"base": -50.0,
+			"years": [
+				2039,
+				2040,
+				2041,
+				2042
+			],
+			"hdd": [
+				0.0,
+				null,
+				0.0,
+				0.0
+			],
+			"cdd": [
+				24103.899999999998,
+				null,
+				24085.8,
+				24103.8
+			]
+		},
+		{
+			"input": "made/four-years.json",
+			"column": "temperature_2m_mean_MRI_AGCM3_2_S",
+			"base": 10.0,
+			"years": [
+				2039,
+				2040,
+				2041,
+				2042
+			],
+			"hdd": [
+				457.90000000000003,
+				null,
+				475.4,
+				456.5
+			],
+			"cdd": [
+				2661.7999999999997,
+				null,
+				2661.2,
+				2660.3
+			]
+		},
+		{
+			"input": "made/four-years.json",
+			"column": "temperature_2m_mean_MRI_AGCM3_2_S",
+			"base": 15.5,
+			"years": [
+				2039,
+				2040,
+				2041,
+				2042
+			],
+			"hdd": [
+				1240.4,
+				null,
+				1258.1,
+				1240.9
+			],
+			"cdd": [
+				1436.8,
+				null,
+				1436.4,
+				1437.1999999999998
+			]
+		},
+		{
+			"input": "made/four-years.json",
+			"column": "temperature_2m_mean_MRI_AGCM3_2_S",
+			"base": 18.0,
+			"years": [
+				2039,
+				2040,
+				2041,
+				2042
+			],
+			"hdd": [
+				1723.6999999999998,
+				null,
+				1741.9,
+				1722.8
+			],
+			"cdd": [
+				1007.6000000000001,
+				null,
+				1007.7,
+				1006.5999999999999
+			]
+		},
+		{
+			"input": "made/four-years.json",
+			"column": "temperature_2m_mean_MRI_AGCM3_2_S",
+			"base": 22.0,
+			"years": [
+				2039,
+				2040,
+				2041,
+				2042
+			],
+			"hdd": [
+				2638.0,
+				null,
+				2655.0000000000005,
+				2637.2
+			],
+			"cdd": [
+				461.9,
+				null,
+				460.8,
+				461.0
+			]
+		},
+		{
+			"input": "made/four-years.json",
+			"column": "temperature_2m_mean_CMCC_CM2_VHR4",
+			"base": -50.0,
+			"years": [
+				2039,
+				2040,
+				2041,
+				2042
+			],
+			"hdd": [
+				0.0,
+				0.0,
+				0.0,
+				null
+			],
+			"cdd": [
+				23552.0,
+				23606.4,
+				23542.9,
+				null
+			]
+		},
+		{
+			"input": "made/four-years.json",
+			"column": "temperature_2m_mean_CMCC_CM2_VHR4",
+			"base": 10.0,
+			"years": [
+				2039,
+				2040,
+				2041,
+				2042
+			],
+			"hdd": [
+				834.6,
+				844.4,
+				845.8999999999999,
+				null
+			],
+			"cdd": [
+				2486.6,
+				2490.8,
+				2488.7999999999997,
+				null
+			]
+		},
+		{
+			"input": "made/four-years.json",
+			"column": "temperature_2m_mean_CMCC_CM2_VHR4",
+			"base": 15.5,
+			"years": [
+				2039,
+				2040,
+				2041,
+				2042
+			],
+			"hdd": [
+				1746.0,
+				1753.8999999999999,
+				1751.8,
+				null
+			],
+			"cdd": [
+				1390.5,
+				1387.3000000000002,
+				1387.2,
+				null
+			]
+		},
+		{
+			"input": "made/four-years.json",
+			"column": "temperature_2m_mean_CMCC_CM2_VHR4",
+			"base": 18.0,
+			"years": [
+				2039,
+				2040,
+				2041,
+				2042
+			],
+			"hdd": [
+				2258.8999999999996,
+				2273.2999999999997,
+				2264.7999999999997,
+				null
+			],
+			"cdd": [
+				990.8999999999999,
+				991.7,
+				987.7,
+				null
+			]
+		},
+		{
+			"input": "made/four-years.json",
+			"column": "temperature_2m_mean_CMCC_CM2_VHR4",
+			"base": 22.0,
+			"years": [
+				2039,
+				2040,
+				2041,
+				2042
+			],
+			"hdd": [
+				3202.0,
+				3219.8,
+				3211.5,
+				null
+			],
+			"cdd": [
+				474.0,
+				474.2,
+				474.4,
+				null
+			]
+		}
+	]
+}

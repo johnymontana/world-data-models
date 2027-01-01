@@ -1,0 +1,22 @@
+{
+	"sha256": {
+		"ar6/total_ssp119_medium_confidence_values.nc": "7d1a154100511f975b77f148daf721523cbcd67899fa4ec6bb10e76c87ed1b13",
+		"ar6/total_ssp126_medium_confidence_values.nc": "28ca163c13470047aefb75ae8f4a8bc6e06c3e44b824ff37e8743ca8d3a1b716",
+		"ar6/total_ssp245_medium_confidence_values.nc": "3f31aadb53b7962a729a839cd58e841f171e72575f9e2b802399be6656aa8cb8",
+		"ar6/total_ssp370_medium_confidence_values.nc": "f1c5019ac5fe6beb63dff724b633a82ac03b57fb3381e542b4231ae5e6374fae",
+		"ar6/total_ssp585_medium_confidence_values.nc": "b3bcf98c6a17b43fbb24d0e60ede382886f3487883022aa88b513ea582a607e0",
+		"deltadtm/DeltaDTM_v1_1_N32W080.tif": "57ed5897b0ad226fd64c34c2b8a56922060fb0c228e6bfe02928ec243275ad74",
+		"deltadtm/DeltaDTM_v1_1_N32W081.tif": "806e5f0803425045222cdb34a93385800c1407590734f7589e77738cbecc85a7",
+		"deltadtm/masks/DeltaDTM_v1_1_N32W080.tif": "9c5322c7ee5899d5c48afbd39f0a9da25eb9ff5aa008aae53100ca26ae92279e",
+		"deltadtm/masks/DeltaDTM_v1_1_N32W081.tif": "548fd852ccd6776350b28e3efe2890126bc7c8169317e0001b625219925bc691",
+		"gauge/8665530-datums.json": "23acb1d39602d5dad1aabc32df73add94c6300c2688222d559383530bfa1bac1",
+		"gauge/8665530-monthly-1995-2004.json": "76644b25657ab91815c1a0619766e971c61e2c86f53b7f415a01a71240f66cfc",
+		"gauge/8665530-monthly-2005-2014.json": "e8affc205af7bff3de9e68e766e88f37125d1350d6fc96e4e82297f33b9aa6fa",
+		"gauge/8665530-vdatum.json": "6f4565051003d17ac6f1f05cb8d3b525d44d9b21629bfc1c59a2168948c84ff7"
+	},
+	"row_sha256": {
+		"overture/2026-12-16.0/charleston-b068a87ce9aa/connector": "48c5073e0165ea72a7f3b5a52117197e426b48aea4570d6e9e58d3dae4daaa24",
+		"overture/2026-12-16.0/charleston-b068a87ce9aa/place": "f843a7af66ae66636bb97d57d4aa2f8f588a2225a113d8b9b6dd6b3442afe1f4",
+		"overture/2026-12-16.0/charleston-b068a87ce9aa/segment": "af44fc5b60c83da79b572041da5ab63deb707c97bd58020ac59c41981b523a01"
+	}
+}

@@ -1,0 +1,43 @@
+{
+	"zarr_format": 3,
+	"node_type": "array",
+	"shape": [
+		792,
+		1080
+	],
+	"data_type": "uint8",
+	"chunk_grid": {
+		"name": "regular",
+		"configuration": {
+			"chunk_shape": [
+				792,
+				1080
+			]
+		}
+	},
+	"chunk_key_encoding": {
+		"name": "default",
+		"configuration": {
+			"separator": "/"
+		}
+	},
+	"fill_value": 0,
+	"codecs": [
+		{
+			"name": "bytes"
+		},
+		{
+			"name": "gzip",
+			"configuration": {
+				"level": 9
+			}
+		}
+	],
+	"attributes": {
+		"meaning": "1 sea: the water can come from here; 0 not"
+	},
+	"dimension_names": [
+		"lat",
+		"lon"
+	]
+}

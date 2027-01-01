@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use wdm_fair::{Ensemble, Scenario, SpeciesTable};
+use wdm_fair::{Ensemble, OutputSpec, Scenario, SpeciesTable};
 
 /// A JSON value. Only what the golden index needs.
 #[derive(Debug, Clone, PartialEq)]
@@ -200,6 +200,46 @@ pub fn load_scenario(ensemble: &Ensemble, name: &str) -> Scenario {
     .unwrap()
 }
 
+/// An RCMIP experiment from `validation/fair/rcmip`, by its name in the protocol.
+///
+/// Its natural forcing is the pack's, for the years of the experiment, or zero
+/// where the manifest says so.
+pub fn load_rcmip_scenario(ensemble: &Ensemble, name: &str) -> Scenario {
+    let dir = repo().join("validation/fair/rcmip");
+    let manifest = Json::parse(&read(&dir.join("manifest.json")));
+    let entry = manifest
+        .get("files")
+        .unwrap()
+        .array()
+        .iter()
+        .find(|file| file.get("experiment").unwrap().str() == name)
+        .unwrap_or_else(|| panic!("no experiment {name}"));
+    let natural = entry.get("natural_forcing") == Some(&Json::Bool(true));
+    let emissions = read(&dir.join(entry.get("path").unwrap().str()));
+    // emissions are on mid-year points, forcing on the year boundaries around them
+    let year = |line: &str| line.split(',').next().unwrap().parse::<f64>().unwrap();
+    let (first, last) = (
+        year(emissions.lines().nth(1).unwrap()) - 0.5,
+        year(emissions.lines().last().unwrap()) + 0.5,
+    );
+    let pack = pack_text("forcing_solar_volcanic.csv");
+    let (header, rows) = pack.split_once('\n').unwrap();
+    let mut forcing = format!("{header}\n");
+    for row in rows
+        .lines()
+        .filter(|row| (first..=last).contains(&year(row)))
+    {
+        if natural {
+            forcing.push_str(row);
+        } else {
+            forcing.push_str(&year(row).to_string());
+            forcing.push_str(&",0".repeat(row.matches(',').count()));
+        }
+        forcing.push('\n');
+    }
+    Scenario::from_csv(ensemble.species(), &[&emissions], &forcing).unwrap()
+}
+
 /// One array of a reference dump.
 #[derive(Debug, Clone)]
 pub struct Array {
@@ -210,6 +250,8 @@ pub struct Array {
     pub scenarios: Vec<String>,
     pub species: Vec<String>,
     pub years: Vec<usize>,
+    /// The first timebound, where a set holds runs that start in different years.
+    pub start_year: Option<usize>,
     pub data: Vec<f64>,
 }
 
@@ -252,6 +294,7 @@ impl Golden {
                 scenarios: entry.get("scenarios").map_or(Vec::new(), Json::strings),
                 species: entry.get("species").map_or(Vec::new(), Json::strings),
                 years: entry.get("years").map_or(Vec::new(), Json::usizes),
+                start_year: entry.get("start_year").map(|y| y.num() as usize),
                 data,
             });
         }
@@ -267,6 +310,17 @@ impl Golden {
 
     pub fn find(&self, run: &str, name: &str) -> Option<&Array> {
         self.arrays.iter().find(|a| a.run == run && a.name == name)
+    }
+
+    /// The inputs a scenario of this dump was run with.
+    pub fn load_scenario(&self, ensemble: &Ensemble, name: &str) -> Scenario {
+        match self.index.get("inputs") {
+            None => load_scenario(ensemble, name),
+            Some(inputs) => {
+                assert_eq!(inputs.str(), "rcmip");
+                load_rcmip_scenario(ensemble, name)
+            }
+        }
     }
 
     pub fn fair_version(&self) -> String {
@@ -363,5 +417,66 @@ impl Errors {
     /// tolerance.
     pub fn assert_scaled_within(&self, title: &str, limits: &[(&str, f64)]) {
         self.check(title, limits, |worst| worst.scaled);
+    }
+}
+
+/// Series that pass through zero.
+pub const ZERO_CROSSING: [&str; 3] = ["forcing_sum", "toa_imbalance", "stochastic_forcing"];
+
+/// Assert `limits` on the relative error of each variable.
+///
+/// Where the platform's `exp` is not the reference's, the variables in
+/// [`ZERO_CROSSING`] are instead held to the same limit on their error
+/// relative to the largest value of the series.
+pub fn assert_limits(errors: &Errors, title: &str, golden: &Golden, limits: &[(&str, f64)]) {
+    if exp_matches_reference(golden) {
+        errors.assert_within(title, limits);
+        return;
+    }
+    println!(
+        "note: exp() on this platform differs from the one the reference was made \
+         with; {ZERO_CROSSING:?} are compared relative to the largest value of each series"
+    );
+    let (scaled, strict): (Vec<_>, Vec<_>) = limits
+        .iter()
+        .partition(|(name, _)| ZERO_CROSSING.contains(name));
+    errors.assert_within(title, &strict);
+    errors.assert_scaled_within(title, &scaled);
+}
+
+/// Whether this platform's `exp` returns what the reference's did.
+///
+/// FaIR 2.2 computes `1 − exp(−x)` with `x` near 1e-9 for CO₂'s permanent
+/// box, which turns a difference in the last bit of `exp` into a relative
+/// difference of 1e-7 in that box's uptake. Python FaIR 2.2.5 itself differs
+/// by up to 2e-6 in temperature between two builds of NumPy on one machine
+/// for this reason. The golden set therefore records what `exp` returned
+/// when it was made.
+pub fn exp_matches_reference(golden: &Golden) -> bool {
+    let probe = &golden.get("", "exp_probe").data;
+    probe
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .all(|pair| pair[0].exp() == pair[1])
+}
+
+/// A committed reference set: `fair-2.3`, for example, or `rcmip-fair-2.3`.
+pub fn golden(set: &str) -> Golden {
+    Golden::load(&repo().join("validation/fair/golden").join(set))
+}
+
+/// The outputs the reference sets hold for every year.
+pub fn climate_outputs(ensemble: &Ensemble) -> OutputSpec {
+    let species = ensemble.species();
+    let ghg: Vec<usize> = ["CO2", "CH4", "N2O"]
+        .iter()
+        .map(|n| species.index(n).unwrap())
+        .collect();
+    OutputSpec {
+        stochastic_forcing: true,
+        concentration: ghg.clone(),
+        airborne_fraction: vec![ghg[0]],
+        ..OutputSpec::climate()
     }
 }

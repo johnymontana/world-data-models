@@ -134,7 +134,7 @@
 		is not recorded twice. The record is kept in this browser and is sent nowhere. Time series are not kept: the model makes them again from the inputs.
 	</p>
 	<p data-testid="not-recording">
-		Not recorded yet: the runs of the <a href={resolve('/experiments')}>experiments</a>, and the extra runs behind a comparison or a sensitivity view on the FaIR page.
+		Not recorded yet: the runs of the <a href={resolve('/experiments')}>experiments</a>, the results of <a href={resolve('/degree-days')}>degree days</a>, and the extra runs behind a comparison or a sensitivity view on the FaIR page.
 	</p>
 
 	{#if error}<p class="error" role="alert">{error}</p>{/if}

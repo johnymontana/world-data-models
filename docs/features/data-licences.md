@@ -100,6 +100,8 @@ and quotes briefly, which it does not redistribute.
 | `app/static/basemap` | sources | `Public domain (https://www.naturalearthdata.com/about/terms-of-use/)` | open | Public domain |
 | `app/static/packs/atlas` | contents | `CC BY 4.0` | open | CC BY 4.0 |
 | `app/static/packs/atlas` | sources | `CC BY 4.0` | open | CC BY 4.0 |
+| `app/static/packs/cities` | contents | `Public domain` | open | Public domain |
+| `app/static/packs/cities` | sources | `Public domain (https://www.naturalearthdata.com/about/terms-of-use/)` | open | Public domain |
 | `app/static/packs/knowledge` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
 | `app/static/packs/knowledge` | sources | `Apache-2.0` | open | Apache-2.0 |
 | `app/static/packs/knowledge` | sources | `CC-BY-3.0` | open | CC BY 3.0 |
@@ -117,6 +119,10 @@ and quotes briefly, which it does not redistribute.
 | `packs/ar6-budgets` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
 | `packs/ar6-budgets` | sources | `LicenseRef-IPCC` | restricted | IPCC terms · no open licence |
 | `packs/ar6-warming` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/coast-charleston` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/coast-charleston` | contents | `LicenseRef-US-public-domain` | open | US Government work, public domain |
+| `packs/coast-charleston` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/coast-charleston` | sources | `LicenseRef-US-public-domain` | open | US Government work, public domain |
 | `packs/emissions-by-gas` | contents | `CC-BY-NC-SA-4.0` | non-commercial, share-alike | CC BY-NC-SA 4.0 · non-commercial use only, share-alike |
 | `packs/emissions-by-gas` | contents | `LicenseRef-IPCC AND CC-BY-4.0 AND CC-BY-3.0` | restricted | IPCC terms and CC BY 4.0 and CC BY 3.0 · no open licence |
 | `packs/emissions-by-gas` | sources | `CC-BY-3.0` | open | CC BY 3.0 |
@@ -152,6 +158,11 @@ Its Mauna Loa record is `LicenseRef-US-public-domain AND CC-BY-4.0`, because its
 header says the values to April 1974 come from the Scripps website, whose data is
 CC BY 4.0.
 
+The table lists packs, not the bundles in `app/static/bundles/`; their build reports
+give the licences. One has other data than the packs: `coast-charleston.rl` is
+`ODbL-1.0 AND CDLA-Permissive-2.0 AND CC-BY-4.0`. Its streets come from OpenStreetMap,
+so it is share-alike, and a page that shows it credits "© OpenStreetMap contributors".
+
 One committed file is limited to non-commercial use:
 `packs/emissions-by-gas/emissions.csv`, from PRIMAP-hist 2.8, which is also share-alike. It has a
 pack of its own so that `packs/emissions-history` stays under open terms.
@@ -161,6 +172,11 @@ Two committed data files are marked `restricted`, `packs/ar6-budgets/budgets.jso
 twelve data files in `packs/scenarios`, eleven are share-alike and ten contain
 values from inputs with no named licence;
 [its README](../../packs/scenarios/README.md) says which.
+
+Outside the packs, `validation/fair/rcmip` and `validation/fair/golden/rcmip-fair-*`
+are share-alike too: CC BY-SA 4.0, adapted from the RCMIP protocol v5.1.0
+(doi:10.5281/zenodo.4589756), with 13 species in four of the five files from
+`packs/scenarios`, whose credits their manifest repeats. They are test data that the app does not serve.
 
 ### Live sources
 

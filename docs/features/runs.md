@@ -2,7 +2,7 @@
 
 Pages that run a model record the run a visitor settles on: `/fair`, `/globe`,
 `/observations`, `/carbon-budget`, `/energy-balance`, `/two-layer` and `/stock-turnover`.
-`/experiments` does not yet. The same run made again is not recorded twice. This page lists
+`/experiments` and `/degree-days` do not yet. The same run made again is not recorded twice. This page lists
 them, and the panel "Where does this come from?" on the other pages leads here. The
 contract for pages is in [app-foundation.md](../architecture/app-foundation.md), under
 Lineage.

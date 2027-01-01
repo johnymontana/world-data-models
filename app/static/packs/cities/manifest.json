@@ -1,0 +1,27 @@
+{
+	"name": "cities",
+	"title": "11 cities with coordinates, from Natural Earth",
+	"description": "Name, region, country and coordinates of a few cities, to choose a place from. Values as in the source; the choice of cities is this project's.",
+	"placeholder": false,
+	"licence": "Public domain",
+	"licence_url": "https://www.naturalearthdata.com/about/terms-of-use/",
+	"attribution": "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.",
+	"built_with": "pipeline/build_cities_pack.py",
+	"sources": [
+		{
+			"name": "Natural Earth vector, 1:10m cultural: populated places (simple), version 5.1.2",
+			"url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_populated_places_simple.geojson",
+			"revision": "v5.1.2",
+			"sha256": "fd3fa867a320cbd5c5b6bb5bc550afeec2939fb2cef688e508007282a55ac42f",
+			"licence": "Public domain (https://www.naturalearthdata.com/about/terms-of-use/)",
+			"retrieved": "2027-01-01"
+		}
+	],
+	"files": [
+		{
+			"file": "cities.json",
+			"bytes": 1650,
+			"sha256": "4271e09bc3fceac57230318c83b3f88ec5fa62ddf8c035efc8b7d22ce2602159"
+		}
+	]
+}

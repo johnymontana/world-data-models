@@ -1,0 +1,20 @@
+{
+	"format": 1,
+	"places": [
+		{
+			"id": "charleston",
+			"name": "Charleston, South Carolina",
+			"box": [-80.1, 32.7, -79.8, 32.92],
+			"reason": "Chosen by the repository owner on 2027-01-01. The build checked it against the criteria: a low coast (about a quarter of the land is below 1 m in the elevation's datum), five acute-care hospitals and several roads out in the box, open elevation data, and hospitals whose road access changes between the lowest and the highest sea level shipped. pipeline/check_coast_bundle.mjs prints that last point.",
+			"gauge": { "noaa": "8665530", "psmsl": 234, "name": "Charleston, Cooper River Entrance", "lon": -79.9236, "lat": 32.7808 },
+			"elevation_tiles": ["N32W081", "N32W080"],
+			"hospitals": [
+				{ "key": "e021f034-da7e-46df-b7e4-e5894bc3d40c", "name": "MUSC - Main Hospital" },
+				{ "key": "a208b051-3032-4230-b89b-5ed6356632ed", "name": "Roper Hospital" },
+				{ "key": "7aa5659b-6723-4f90-aff7-3f561abe1a20", "name": "Ralph H. Johnson VA Health Care System" },
+				{ "key": "92409595-ecea-4b0e-a545-8fdd263a2ead", "name": "Bon Secours St. Francis Hospital" },
+				{ "key": "d6a2f1e4-a250-47e5-94f1-18bfbab4d70c", "name": "Novant Health East Cooper Medical Center" }
+			]
+		}
+	]
+}
