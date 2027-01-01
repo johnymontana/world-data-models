@@ -272,6 +272,8 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		await other.getByTestId('library-note').filter({ hasText: 'another tab has your library open' }).waitFor({ timeout: 60_000 });
 		await other.getByTestId('questions').waitFor();
 		await local.close();
+		// The browser frees a closed tab's lock a moment later, and a look before that finds the library taken.
+		await other.waitForFunction(async () => !(await navigator.locks.query()).held.some((lock) => lock.name === 'wdm:store:library'));
 		await other.getByRole('button', { name: 'Look again' }).click();
 		await other.getByTestId('hide-library').waitFor({ timeout: 30_000 });
 		await other.locator('li[data-entry="fixture-question"]').waitFor();
