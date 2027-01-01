@@ -54,6 +54,6 @@ main. If nothing but the `check` state changed, no pull request is made; the run
 summary shows the failure.
 
 - The repository must allow GitHub Actions to create pull requests.
-- Pull requests opened with the built-in token do not start other workflows:
-  close and reopen one to run its checks.
+- The workflow starts the checks of its pull request itself:
+  [automation.md](../../docs/architecture/automation.md).
 - The branch is rebuilt from main by each run, so a commit added by hand is lost.
