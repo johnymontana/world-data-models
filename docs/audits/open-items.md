@@ -15,7 +15,8 @@ automated branches), [#179](https://github.com/johnymontana/world-data-models/is
 record and this list), [#196](https://github.com/johnymontana/world-data-models/issues/196) (emissions by gas), [#197](https://github.com/johnymontana/world-data-models/issues/197) (degree days), [#198](https://github.com/johnymontana/world-data-models/issues/198) (RCMIP
 comparison of the FaIR crate), [#199](https://github.com/johnymontana/world-data-models/issues/199) (Charleston coastal data), [#200](https://github.com/johnymontana/world-data-models/issues/200) (connected
 inundation), [#201](https://github.com/johnymontana/world-data-models/issues/201) (recorded runs and the lineage panel) and [#203](https://github.com/johnymontana/world-data-models/issues/203) (precipitation and seasons
-on the map). Read those of your area as well.
+on the map). [#234](https://github.com/johnymontana/world-data-models/issues/234) tracks the
+coastal builder’s check of the street importer. Read those of your area as well.
 
 State of 2027-01-01, compared with main at 85c5b21. A row is **open**, with the
 issue that tracks it, or **accepted**, with the reason. Accepted means that no work
@@ -47,7 +48,6 @@ open items of its areas. How to change the list is in the
 | No page reads `nonphysicalFrom`, so a run that leaves the model's range is shown without a warning | [#7](https://github.com/johnymontana/world-data-models/pull/7) | Open: [#18](https://github.com/johnymontana/world-data-models/issues/18) |
 | `nonphysicalFrom` has no test for N2O (`crates/wdm-fair/tests/nonphysical.rs`) | Later review | Open: [#18](https://github.com/johnymontana/world-data-models/issues/18) |
 | Loading an ensemble checks the species properties for the default CH4 method only (`crates/wdm-fair/src/ensemble.rs`); what only another method needs is checked at the run | Later review | Open: [#18](https://github.com/johnymontana/world-data-models/issues/18) |
-| Per-species outputs are accepted for species that do not have that quantity, for example the concentration of an aerosol (`app/src/lib/models/fair/engine.ts`) | Later review | Open: [#195](https://github.com/johnymontana/world-data-models/issues/195). Pages ask for concentrations of CO₂, CH₄ and N₂O only. For sulphur the module gives NaN as the concentration, which is loud, but 0 as the airborne amount, which is not |
 | Small allocations in the WebAssembly module can still trap when memory runs out | [#7](https://github.com/johnymontana/world-data-models/pull/7) | Accepted: the trap is loud, and `crates/wdm-fair/src/ffi.rs` says to discard the instance |
 | Only Leach et al. (2021) and one table of Meinshausen et al. (2020) were checked against their text; the crate's other papers were not opened | [#7](https://github.com/johnymontana/world-data-models/pull/7) | Open: [#152](https://github.com/johnymontana/world-data-models/issues/152) |
 | The run is about 5% slower than before the fixes, and the final module was timed only on a busy machine | [#7](https://github.com/johnymontana/world-data-models/pull/7) | Open: [#150](https://github.com/johnymontana/world-data-models/issues/150) |
@@ -100,7 +100,6 @@ open items of its areas. How to change the list is in the
 
 | Item | Stated in | State |
 | --- | --- | --- |
-| A chart's reference series with two points at the same x keeps only the last in the table and the readout (`app/src/lib/charts/data.ts`) | Later review | Open: [#195](https://github.com/johnymontana/world-data-models/issues/195). No page has such a series today: x is the year, or on `/carbon-budget` the total CO₂ since 1850, which grows by more than 2 GtCO₂ a year |
 | No page was tried with a screen reader | [#8](https://github.com/johnymontana/world-data-models/pull/8), [#13](https://github.com/johnymontana/world-data-models/pull/13) | Open: [#158](https://github.com/johnymontana/world-data-models/issues/158) |
 | Only Chromium was tested | [#2](https://github.com/johnymontana/world-data-models/pull/2), [#8](https://github.com/johnymontana/world-data-models/pull/8), [#13](https://github.com/johnymontana/world-data-models/pull/13) | Open: [#162](https://github.com/johnymontana/world-data-models/issues/162), [#163](https://github.com/johnymontana/world-data-models/issues/163) |
 
@@ -167,7 +166,6 @@ open items of its areas. How to change the list is in the
 | Whether a provider bills an answer that fails half way is not documented; the intake assumes so | [#11](https://github.com/johnymontana/world-data-models/pull/11) | Open: [#61](https://github.com/johnymontana/world-data-models/issues/61) |
 | The workflow that opens pull requests and the import page do not exist | [#11](https://github.com/johnymontana/world-data-models/pull/11) | Open: [#55](https://github.com/johnymontana/world-data-models/issues/55), [#57](https://github.com/johnymontana/world-data-models/issues/57) |
 | Figures and supplements are not read, and a PDF gives pages as places, without sections | [#11](https://github.com/johnymontana/world-data-models/pull/11) | Accepted: `docs/features/paper-intake.md` says so, and a claim is still tied to its page |
-| Text hidden through a style sheet class is not noticed | [#11](https://github.com/johnymontana/world-data-models/pull/11) | Open: [#195](https://github.com/johnymontana/world-data-models/issues/195). `docs/features/paper-intake.md` says so, the text is treated as material and not as instruction, and the owner reviews every intake pull request |
 | A short letter without headings is read as an abstract | [#11](https://github.com/johnymontana/world-data-models/pull/11) | Accepted: the claim is then marked as resting on an abstract, which errs on the careful side |
 
 ## Checks and documents
@@ -208,3 +206,6 @@ Named in the same descriptions, and settled since.
 | uPlot was installed and nothing imported it | [#2](https://github.com/johnymontana/world-data-models/pull/2) | Removed in [#175](https://github.com/johnymontana/world-data-models/pull/175) |
 | Unit tests exceeded their 5 s limit on a loaded machine | [#4](https://github.com/johnymontana/world-data-models/pull/4), [#7](https://github.com/johnymontana/world-data-models/pull/7), [#9](https://github.com/johnymontana/world-data-models/pull/9), [#12](https://github.com/johnymontana/world-data-models/pull/12), [#13](https://github.com/johnymontana/world-data-models/pull/13), [#14](https://github.com/johnymontana/world-data-models/pull/14) | [#175](https://github.com/johnymontana/world-data-models/pull/175) gave the slow tests limits of at least three times their longest measured time under load, and made three tab tests wait for a state before they assert. Vitest's global limit is unchanged |
 | The browser check `shell-focus` failed again after #4 had changed it, and the cause was not known | [#3](https://github.com/johnymontana/world-data-models/pull/3), [#9](https://github.com/johnymontana/world-data-models/pull/9) | [#175](https://github.com/johnymontana/world-data-models/pull/175) found the cause: the check pressed Tab before the page had finished navigating. The failures in the CI logs all ran the version from before #4; the assertion is unchanged |
+| Per-species outputs are accepted for species that do not have that quantity, for example the concentration of an aerosol (`app/src/lib/models/fair/engine.ts`) | Later review | The engine checks the species table before running and names the unavailable quantity and species. Tests cover all four quantities for sulphur and compare supported concentrations against FaIR. |
+| A chart's reference series with two points at the same x keeps only the last in the table and the readout (`app/src/lib/charts/data.ts`) | Later review | The shared readout and table code refuses a second point at the same x within one reference series. The error names the series and x. |
+| Text hidden through a style sheet class is not noticed | [#11](https://github.com/johnymontana/world-data-models/pull/11) | The reader now handles simple class rules in the page’s own style elements. Limits on selectors, the cascade and external style sheets are in `docs/features/paper-intake.md`. |
