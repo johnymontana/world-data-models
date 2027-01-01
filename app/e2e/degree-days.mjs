@@ -190,8 +190,14 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 	await check('degree-days-memory', 'an answer is kept: the same place sends nothing, also after leaving the page; more models wait for the service’s limit and are asked for alone', async () => {
 		const { page, requests, answers } = main;
 		const nav = page.getByRole('navigation', { name: 'Pages' });
-		await nav.getByRole('link', { name: 'Energy balance' }).click();
-		await nav.getByRole('link', { name: 'Degree days' }).click();
+		// A click on a link navigates a frame later. Wait for each page: otherwise the list of cities found
+		// below can be that of the page about to go, and the place is chosen on it.
+		const goTo = async (name) => {
+			await nav.getByRole('link', { name }).click();
+			await page.waitForFunction((title) => document.title === title, `${name} · World data models`);
+		};
+		await goTo('Energy balance');
+		await goTo('Degree days');
 		await page.getByTestId('city').locator('option').nth(1).waitFor({ state: 'attached' });
 		await choose(page);
 		expect(/nothing will be sent/.test(await page.getByTestId('what-is-sent').textContent()), 'the page does not say that it holds the answer');
