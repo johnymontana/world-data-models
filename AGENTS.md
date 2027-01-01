@@ -114,6 +114,14 @@ npm run spike:inundation      # time and memory, 16 million cells
 - One topic per branch and pull request. Keep a page's code in its own route
   directory and its own directory under `app/src/lib/`, so parallel work does
   not collide.
+- The maintainer, which may be a coding agent, squash-merges its own pull
+  request when all CI jobs are green, an independent review has nothing blocking
+  left, and it has read the final diff. Pull requests on `intake/...` and
+  `automation/...` branches are the owner's to review and merge.
+- The review is two reviewers that did not write the change and get only the
+  issue, the diff and this file: one tries to break it, one checks it against
+  the criteria and the science. They may run on the author's model family; the
+  pull request says which was used.
 - A page is discovered from the `page.meta.ts` in its route directory; do not
   edit a shared list to add one.
 - Tests come with the change: Rust tests for models, a browser check for
