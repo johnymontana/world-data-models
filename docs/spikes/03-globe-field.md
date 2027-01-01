@@ -7,14 +7,22 @@ only machine available renders WebGL in software, where the basemap alone takes
 [What this settles](#what-this-settles), and how to finish the test on real
 hardware under [Not covered](#not-covered).
 
+> **Since then.** This is the record of the spike as it was run. The page, the
+> pack and the harness have been rebuilt as the
+> [warming map](../features/warming-map.md): ten models instead of one, no
+> `?impl=zarr-layer` route, and the picture checks in
+> [`app/e2e/warming-map.mjs`](../../app/e2e/warming-map.mjs), which
+> `npm run spike:globe-field` now runs. The timings are not repeated there;
+> `app/spikes/globe-field.mjs` is in the history at commit 2faa6df.
+
 - Page: [`app/src/routes/globe/`](../../app/src/routes/globe/+page.svelte), with
   its parts in [`app/src/lib/globe/`](../../app/src/lib/globe/)
 - Pack: [`app/static/packs/patterns/`](../../app/static/packs/patterns/manifest.json),
   built by [`pipeline/build_pattern_pack.py`](../../pipeline/build_pattern_pack.py)
-- Harness: [`app/spikes/globe-field.mjs`](../../app/spikes/globe-field.mjs)
+- Harness: `app/spikes/globe-field.mjs` (removed, see above)
 - Raw numbers from the last run: [`03-globe-field.results.json`](03-globe-field.results.json)
 
-Reproduce with `cd app && npm install && npm run spike:globe-field`. On a
+Reproduced at that commit with `cd app && npm install && npm run spike:globe-field`. On a
 machine with a graphics card add `-- --headed`.
 
 ![The warming pattern scaled to 3 °C of global warming, on the globe](img/03-globe-field.png)
