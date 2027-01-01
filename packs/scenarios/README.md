@@ -50,3 +50,6 @@ per file. If you use the pack, cite the Zenodo record and Smith et al.
 
 The pack is rebuilt byte for byte by `validation/fair/fetch_sources.py` and
 `validation/fair/build_pack.py`; see `validation/fair/README.md`.
+
+The app serves a copy of these files, made and checked at build time by
+`app/scripts/sync-packs.mjs`. Edit them here only.
