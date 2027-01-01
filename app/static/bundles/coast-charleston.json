@@ -1,0 +1,135 @@
+{
+	"bundle": "coast-charleston.rl",
+	"bytes": 36298752,
+	"gzip_bytes": 6620207,
+	"sha256": "a7c630bef7b9a0ce5290edbab840995f15e167005f1e203ac3ce785506414e64",
+	"nodes": 19740,
+	"relationships": 48647,
+	"snapshot_format": "json",
+	"engine": "1.7.0",
+	"labels": {
+		"Connector": 19735,
+		"Hospital": 5,
+		"Junction": 19735,
+		"Place": 5
+	},
+	"relationship_types": {
+		"SEGMENT": 48647
+	},
+	"build": {
+		"name": "coast-charleston",
+		"builder": "pipeline/build_coast_bundle.py",
+		"built": "2027-01-01",
+		"place": {
+			"id": "charleston",
+			"name": "Charleston, South Carolina",
+			"box": [
+				-80.1,
+				32.7,
+				-79.8,
+				32.92
+			]
+		},
+		"licence": "ODbL-1.0 AND CDLA-Permissive-2.0 AND CC-BY-4.0",
+		"licence_note": "The streets are a database derived from OpenStreetMap, under ODbL 1.0: share-alike. The hospitals are under CDLA Permissive 2.0 and the heights under CC BY 4.0.",
+		"attribution": "© OpenStreetMap contributors, Overture Maps Foundation. Heights: DeltaDTM, see the pack's manifest.",
+		"sources": [
+			{
+				"name": "Overture Maps, transportation theme",
+				"url": "s3://overturemaps-us-west-2/release/2026-12-16.0/theme=transportation/",
+				"version": "2026-12-16.0",
+				"licence": "ODbL-1.0",
+				"licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+				"attribution": "© OpenStreetMap contributors. Available under the Open Database License. Some speed and access attributes from TomTom, by way of Overture Maps Foundation, overturemaps.org.",
+				"row_sha256": {
+					"segment": "af44fc5b60c83da79b572041da5ab63deb707c97bd58020ac59c41981b523a01",
+					"connector": "48c5073e0165ea72a7f3b5a52117197e426b48aea4570d6e9e58d3dae4daaa24"
+				},
+				"selection": {
+					"classes": [
+						"motorway",
+						"trunk",
+						"primary",
+						"secondary",
+						"tertiary",
+						"unclassified",
+						"residential",
+						"living_street",
+						"unknown"
+					],
+					"connectors": "ends of a segment, and those shared with another kept street"
+				},
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Overture Maps, places theme",
+				"url": "s3://overturemaps-us-west-2/release/2026-12-16.0/theme=places/",
+				"version": "2026-12-16.0",
+				"licence": "CDLA-Permissive-2.0",
+				"licence_url": "https://cdla.dev/permissive-2-0/",
+				"attribution": "Overture Maps Foundation, overturemaps.org. Data from Meta.",
+				"row_sha256": {
+					"place": "f843a7af66ae66636bb97d57d4aa2f8f588a2225a113d8b9b6dd6b3442afe1f4"
+				},
+				"selection": "the hospitals named in pipeline/places.json",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "The pack coast-charleston: DeltaDTM v1.1.1",
+				"url": "https://data.4tu.nl/datasets/1da2e70f-6c4d-4b03-86bd-b53e789cc629",
+				"version": "1.1.1 (repository version 4, 2024-12-12)",
+				"doi": "10.4121/21997565.v4",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "Pronk, M. (2024): DeltaDTM v1.1: A global coastal digital terrain model. 4TU.ResearchData. Pronk, M., Hooijer, A., Eilander, D. et al. DeltaDTM: A global coastal digital terrain model. Scientific Data 11, 273 (2024), https://doi.org/10.1038/s41597-024-03091-9. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+				"sha256": "b562920d1a19bca173ce458dc107a3697da8d148b803bac248adfef687fe08e2"
+			}
+		],
+		"tools": {
+			"relate": "1.7.0",
+			"spatially-relate": {
+				"commit": "69dc6a396188fd97394e14cab40ecc83ef8f478e",
+				"overture-to-graph": "0.4.0"
+			},
+			"duckdb": "2.0.1"
+		},
+		"runs": [
+			{
+				"tool": "overture-to-graph",
+				"status": "complete",
+				"nodesCreated": 19735,
+				"relationshipsCreated": 48647,
+				"skipped": 0,
+				"warnings": []
+			},
+			{
+				"tool": "overture-to-graph",
+				"status": "complete",
+				"nodesCreated": 5,
+				"relationshipsCreated": 0,
+				"skipped": 0,
+				"warnings": []
+			}
+		],
+		"streets": {
+			"in_extract": 24416,
+			"restricted_and_not_imported": 601,
+			"note": "The importer leaves out streets whose access depends on a condition, here private roads. They have no arcs and so no heights."
+		},
+		"heights": {
+			"properties": {
+				"sampleCells": "row * nlon + column of the pack's grid, in order of travel",
+				"sampleCm": "ground height of each cell, centimetres above EGM2008, as in the pack",
+				"unsampled": "why part or all of the street has no height: bridge, tunnel, water, outside"
+			},
+			"segments": 48647,
+			"with_heights": 48519,
+			"without_heights_by_reason": {
+				"bridge": 78,
+				"outside": 34,
+				"water": 16
+			}
+		},
+		"placeholder": false
+	}
+}

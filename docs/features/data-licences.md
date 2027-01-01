@@ -119,6 +119,10 @@ and quotes briefly, which it does not redistribute.
 | `packs/ar6-budgets` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
 | `packs/ar6-budgets` | sources | `LicenseRef-IPCC` | restricted | IPCC terms · no open licence |
 | `packs/ar6-warming` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/coast-charleston` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/coast-charleston` | contents | `LicenseRef-US-public-domain` | open | US Government work, public domain |
+| `packs/coast-charleston` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/coast-charleston` | sources | `LicenseRef-US-public-domain` | open | US Government work, public domain |
 | `packs/emissions-by-gas` | contents | `CC-BY-NC-SA-4.0` | non-commercial, share-alike | CC BY-NC-SA 4.0 · non-commercial use only, share-alike |
 | `packs/emissions-by-gas` | contents | `LicenseRef-IPCC AND CC-BY-4.0 AND CC-BY-3.0` | restricted | IPCC terms and CC BY 4.0 and CC BY 3.0 · no open licence |
 | `packs/emissions-by-gas` | sources | `CC-BY-3.0` | open | CC BY 3.0 |
@@ -153,6 +157,11 @@ NOAA's greenhouse gas records in `packs/observations` are marked public domain, 
 Its Mauna Loa record is `LicenseRef-US-public-domain AND CC-BY-4.0`, because its
 header says the values to April 1974 come from the Scripps website, whose data is
 CC BY 4.0.
+
+The table lists packs, not the bundles in `app/static/bundles/`; their build reports
+give the licences. One has other data than the packs: `coast-charleston.rl` is
+`ODbL-1.0 AND CDLA-Permissive-2.0 AND CC-BY-4.0`. Its streets come from OpenStreetMap,
+so it is share-alike, and a page that shows it credits "© OpenStreetMap contributors".
 
 One committed file is limited to non-commercial use:
 `packs/emissions-by-gas/emissions.csv`, from PRIMAP-hist 2.8, which is also share-alike. It has a
