@@ -23,7 +23,7 @@ export const PACK_META = {
 
 function description(entries, placeholders) {
 	const base =
-		'Claims, sources, concepts, models, scenarios, datasets and open questions, built from knowledge/entries/ by pipeline/knowledge/build.mjs. ' +
+		'Claims, sources, concepts, models, scenarios, datasets, open questions and the experiments that address them, built from knowledge/entries/ by pipeline/knowledge/build.mjs. ' +
 		'Statements are in the project\'s own words; each claim names its source and the place in it. The graph is a first set of entries and not yet a full account of the field.';
 	return placeholders.length === 0 ? base : `${base} Entries still waiting for a source are marked as placeholders: ${placeholders.join(', ')}.`;
 }

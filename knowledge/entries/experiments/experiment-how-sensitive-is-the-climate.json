@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "type": "Experiment",
+  "id": "experiment-how-sensitive-is-the-climate",
+  "name": "How sensitive is the climate?",
+  "summary": "Choose a climate sensitivity and a strength for the cooling by aerosols, and run a two-layer climate model with them. See which pairs stay close to the temperature record since 1850, and how far apart those same pairs are by 2100.",
+  "addresses": "how-sensitive-is-the-climate",
+  "uses_models": [
+    "fair",
+    "two-layer-ebm"
+  ],
+  "uses_scenarios": [
+    "ssp245"
+  ],
+  "uses_datasets": [
+    "fair-scenarios-pack"
+  ],
+  "shows": [
+    "ar6-aerosol-erf-2019",
+    "ar6-co2-doubling-forcing",
+    "ar6-ecs",
+    "ar6-internal-variability-warming",
+    "ar6-tcr",
+    "hansen-2025-ecs",
+    "igcc-2025-aerosol-erf-2025",
+    "sherwood-2020-ecs",
+    "zelinka-2026-ecs"
+  ],
+  "leaves_out": [
+    "Every line of evidence but one. Only the record of global surface temperature is used here: not ocean heat, the energy imbalance, past climates or cloud physics.",
+    "Uncertainty in anything but the two sliders. How fast the ocean takes up heat, the forcing of CO2 and of the other gases, and the shape of the aerosol cooling over time stay fixed.",
+    "Feedbacks that change with the amount or the pattern of warming. In this model one degree always has the same effect.",
+    "El Niño, slow ocean swings and weather. Part of the difference from the record is theirs, and no pair can remove it.",
+    "The uncertainty of the record itself, beyond the difference between three datasets that share many of their thermometers and ships."
+  ]
+}
