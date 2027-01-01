@@ -292,6 +292,11 @@ export class Constellation {
 	 * `to`, in bounded chunks inside one transaction, so the target either gets
 	 * every row or none. The two stores share keys; that is the only join.
 	 *
+	 * If the target worker dies, traps or times out after the commit is sent but
+	 * before it is confirmed, the RuntimeError has kind `outcome-unknown`. The
+	 * rows may already be in the target. Check before retrying or use a write
+	 * that can be repeated safely, such as MERGE on a unique key.
+	 *
 	 * Both stores are held throughout, so the rows are one state of the source
 	 * however many pages they take. The source can still be read meanwhile, until a
 	 * write to it is waiting: what is asked after that write waits behind it.
@@ -337,7 +342,8 @@ export class Constellation {
 				}
 				report.bookmark = (await link.call('commit', { store: to }, this.callTimeoutMs)).bookmark;
 			} catch (err) {
-				// If the worker died the transaction died with it.
+				// Roll back on the original worker if it is still alive. A dead worker
+				// may already have committed, in which case the link reports uncertainty.
 				await link.call('rollback', { store: to }, this.callTimeoutMs).catch(() => {});
 				throw err;
 			}
@@ -671,7 +677,7 @@ export class Constellation {
 	}
 
 	/**
-	 * Dump `from` and load it into the empty store `to`, one label set and one
+	 * Dump `from` and load it into the empty store `to`, one label list and one
 	 * relationship pattern at a time. Relationships find their endpoints by the
 	 * first label and `key`.
 	 */
@@ -685,11 +691,13 @@ export class Constellation {
 				await this.callWrite(to, { cypher: `CREATE CONSTRAINT IF NOT EXISTS FOR (n:${ident(label)}) REQUIRE n.key IS UNIQUE` });
 			}
 			const pattern = labels.map((l) => `:${ident(l)}`).join('');
+			// DISTINCT keeps label order, but the pattern matches any order.
 			await this.copyPart(
 				from,
-				`MATCH (n${pattern}) WHERE size(labels(n)) = ${labels.length} RETURN properties(n) AS p ORDER BY n.key, id(n) SKIP $skip LIMIT $limit`,
+				`MATCH (n${pattern}) WHERE labels(n) = $labels RETURN properties(n) AS p ORDER BY n.key, id(n) SKIP $skip LIMIT $limit`,
 				to,
-				`UNWIND $rows AS row CREATE (n${pattern}) SET n = row.p`
+				`UNWIND $rows AS row CREATE (n${pattern}) SET n = row.p`,
+				{ labels }
 			);
 		}
 		const patterns = await this.call(from, 'query', {

@@ -118,7 +118,7 @@ A user's import in the browser goes into a store of its own:
 | `source_id` | id of the source whose text was read, in the library or in the shared graph |
 | `imported_at` | UTC time |
 | `provider`, `model` | `anthropic` or `openai`, and the id of the model that was called |
-| `check_provider`, `check_model` | the same two for the independent check, if another provider did it. Both are absent if one provider did both steps, or if nothing was checked |
+| `check_provider`, `check_model` | the other provider and its model, only if at least one claim passed that provider's check. Both are absent if one provider did both steps, nothing was checked, or the other provider rejected every claim |
 | `tool_version` | version of the import tool |
 | `evidence_basis` | `full-text` or `abstract`; a claim states its own |
 | `text_sha256` | SHA-256 of the exact text that was used |

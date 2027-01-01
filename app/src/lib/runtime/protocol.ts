@@ -133,7 +133,7 @@ export type Response =
 
 export class RuntimeError extends Error {
 	constructor(
-		readonly kind: ErrorKind | 'unavailable' | 'read-only',
+		readonly kind: ErrorKind | 'unavailable' | 'read-only' | 'outcome-unknown',
 		message: string
 	) {
 		super(message);
