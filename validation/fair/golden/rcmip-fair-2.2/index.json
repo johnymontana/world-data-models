@@ -1,0 +1,870 @@
+{
+ "format": 1,
+ "dtype": "<f8",
+ "reference": {
+  "fair": "2.2.5",
+  "numpy": "2.6.0",
+  "scipy": "1.18.1",
+  "pandas": "3.1.2",
+  "xarray": "2026.12.0",
+  "python": "3.13.18",
+  "machine": "x86_64",
+  "transcendentals": "C library (NumPy AVX-512 kernels disabled)"
+ },
+ "calibration": "fair-calibrate v1.4.1",
+ "n_members_total": 841,
+ "pack_sha256": {
+  "calibrated_constrained_parameters.csv": "76e2b9156ed26aa2730aa7023f1e40025a3637fe479df18e822120eff001848c",
+  "emissions_historical.csv": "dd14c87f1a102e35cd0d296883320e219a07f050732d8483f94c4249673176bd",
+  "emissions_ssp119.csv": "618dc9d0768b86776c0c0dea88da3bd84f56736a034b57c05133509bb150722c",
+  "emissions_ssp126.csv": "f6a8d279a7704a3d1f2c1284cafd9569b1da42f86659bd40cfa7e4e9c9a9302c",
+  "emissions_ssp245.csv": "bbd993a884d68b1d1dc3c52a437e71739f6e1b7046962872ab9634f90556777f",
+  "emissions_ssp370.csv": "b455c07af6550b44d62364f289f5cc3e80732cffc243e8eddb604521771f7515",
+  "emissions_ssp434.csv": "3055cc1d7b2ca24ec4ee151f570873ea00039e7fc4986ca8251d9c8e22c1c5a3",
+  "emissions_ssp460.csv": "a1be8aecd639a18df4560edf2eadc4970c3978742527fad6bcdfeabbd722d3ca",
+  "emissions_ssp534-over.csv": "e8ebbba938f52254f9b8c940a23938fbce9b7b241f668b3ed5d0e4d43eb6206a",
+  "emissions_ssp585.csv": "0ca11a0f04bd575e15500e6b400bc2fdc748a1b194fff3b38be00027ac56923c",
+  "forcing_solar_volcanic.csv": "f54f61b6742546dc8e860fe19c091b2405848b7f3a5eab4acb576b08d5970029",
+  "species_configs_properties.csv": "890090ebb4751eaa2ebb03150c1160545f7f98181a524b1e4da3730365490a29"
+ },
+ "inputs": "rcmip",
+ "inputs_sha256": {
+  "emissions_esm-bell-1000PgC.csv": "60f7844034e27abd0fc1482b2cf9430fd86cf79b118f796766e7d0e5d8b083b1",
+  "emissions_esm-pi-CO2pulse.csv": "9e2a1ee136263820dd7f8d5efd062a98d7054d474c838811f7ce0898d90e098f",
+  "emissions_esm-pi-cdr-pulse.csv": "f9aa08b74b2f586ac01b4c79cd992171c8e51aed93ef992ebdb14c81ab800e28",
+  "emissions_esm-rcp85-allGHG.csv": "9b08d9ed3d7ea3eb9f7e4e612a1f9bae9cf0f8fa5db738825eca3e6c3d537320",
+  "emissions_esm-ssp370-lowNTCF-gidden-allGHG.csv": "7fe2fb51d5d7cc7b0ab9ea71803b28d79723101016cdd013ce4b0ed54f792984"
+ },
+ "licence": {
+  "spdx": "CC-BY-SA-4.0",
+  "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+ },
+ "attribution": "Adapted from the Reduced Complexity Model Intercomparison Project (RCMIP) protocol v5.1.0, Nicholls, Z. and Lewis, J. (2021), https://doi.org/10.5281/zenodo.4589756, CC BY-SA 4.0, described in Nicholls, Z. et al. (2020), https://doi.org/10.5194/gmd-13-5175-2020.",
+ "source": {
+  "url": "https://zenodo.org/records/4589756/files/rcmip-emissions-annual-means-v5-1-0.csv",
+  "doi": "10.5281/zenodo.4589756",
+  "version": "5.1.0",
+  "upstream_sha256": "2af9f90c42f9baa813199a902cdd83513fff157a0f96e1d1e6c48b58ffb8b0c1"
+ },
+ "scenarios": [
+  "esm-bell-1000PgC",
+  "esm-pi-CO2pulse",
+  "esm-pi-cdr-pulse",
+  "esm-rcp85-allGHG",
+  "esm-ssp370-lowNTCF-gidden-allGHG"
+ ],
+ "files_sha256": {
+  "deterministic.bin": "6c03dc300282ca184389d7f6e39fc2dfb4ae32f9550f59550be2b2eb27e3ad3d",
+  "libm.bin": "560eafc34a280d9154da569e0d5c268017ac488f7cc8773c25c2c05a8cffc7ac"
+ },
+ "arrays": [
+  {
+   "name": "temperature",
+   "file": "deterministic.bin",
+   "offset": 0,
+   "shape": [
+    1,
+    3,
+    201,
+    3
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time",
+    "layer"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-bell-1000PgC"
+   ],
+   "start_year": 1850
+  },
+  {
+   "name": "forcing_sum",
+   "file": "deterministic.bin",
+   "offset": 1809,
+   "shape": [
+    1,
+    3,
+    201
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-bell-1000PgC"
+   ],
+   "start_year": 1850
+  },
+  {
+   "name": "concentration",
+   "file": "deterministic.bin",
+   "offset": 2412,
+   "shape": [
+    1,
+    3,
+    201,
+    3
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time",
+    "ghg"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-bell-1000PgC"
+   ],
+   "start_year": 1850,
+   "species": [
+    "CO2",
+    "CH4",
+    "N2O"
+   ]
+  },
+  {
+   "name": "ocean_heat_content_change",
+   "file": "deterministic.bin",
+   "offset": 4221,
+   "shape": [
+    1,
+    3,
+    201
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-bell-1000PgC"
+   ],
+   "start_year": 1850
+  },
+  {
+   "name": "toa_imbalance",
+   "file": "deterministic.bin",
+   "offset": 4824,
+   "shape": [
+    1,
+    3,
+    201
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-bell-1000PgC"
+   ],
+   "start_year": 1850
+  },
+  {
+   "name": "airborne_fraction_co2",
+   "file": "deterministic.bin",
+   "offset": 5427,
+   "shape": [
+    1,
+    3,
+    201
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-bell-1000PgC"
+   ],
+   "start_year": 1850
+  },
+  {
+   "name": "temperature",
+   "file": "deterministic.bin",
+   "offset": 6030,
+   "shape": [
+    1,
+    3,
+    252,
+    3
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time",
+    "layer"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-pi-CO2pulse"
+   ],
+   "start_year": 1850
+  },
+  {
+   "name": "forcing_sum",
+   "file": "deterministic.bin",
+   "offset": 8298,
+   "shape": [
+    1,
+    3,
+    252
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-pi-CO2pulse"
+   ],
+   "start_year": 1850
+  },
+  {
+   "name": "concentration",
+   "file": "deterministic.bin",
+   "offset": 9054,
+   "shape": [
+    1,
+    3,
+    252,
+    3
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time",
+    "ghg"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-pi-CO2pulse"
+   ],
+   "start_year": 1850,
+   "species": [
+    "CO2",
+    "CH4",
+    "N2O"
+   ]
+  },
+  {
+   "name": "ocean_heat_content_change",
+   "file": "deterministic.bin",
+   "offset": 11322,
+   "shape": [
+    1,
+    3,
+    252
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-pi-CO2pulse"
+   ],
+   "start_year": 1850
+  },
+  {
+   "name": "toa_imbalance",
+   "file": "deterministic.bin",
+   "offset": 12078,
+   "shape": [
+    1,
+    3,
+    252
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-pi-CO2pulse"
+   ],
+   "start_year": 1850
+  },
+  {
+   "name": "airborne_fraction_co2",
+   "file": "deterministic.bin",
+   "offset": 12834,
+   "shape": [
+    1,
+    3,
+    252
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-pi-CO2pulse"
+   ],
+   "start_year": 1850
+  },
+  {
+   "name": "temperature",
+   "file": "deterministic.bin",
+   "offset": 13590,
+   "shape": [
+    1,
+    3,
+    252,
+    3
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time",
+    "layer"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-pi-cdr-pulse"
+   ],
+   "start_year": 1850
+  },
+  {
+   "name": "forcing_sum",
+   "file": "deterministic.bin",
+   "offset": 15858,
+   "shape": [
+    1,
+    3,
+    252
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-pi-cdr-pulse"
+   ],
+   "start_year": 1850
+  },
+  {
+   "name": "concentration",
+   "file": "deterministic.bin",
+   "offset": 16614,
+   "shape": [
+    1,
+    3,
+    252,
+    3
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time",
+    "ghg"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-pi-cdr-pulse"
+   ],
+   "start_year": 1850,
+   "species": [
+    "CO2",
+    "CH4",
+    "N2O"
+   ]
+  },
+  {
+   "name": "ocean_heat_content_change",
+   "file": "deterministic.bin",
+   "offset": 18882,
+   "shape": [
+    1,
+    3,
+    252
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-pi-cdr-pulse"
+   ],
+   "start_year": 1850
+  },
+  {
+   "name": "toa_imbalance",
+   "file": "deterministic.bin",
+   "offset": 19638,
+   "shape": [
+    1,
+    3,
+    252
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-pi-cdr-pulse"
+   ],
+   "start_year": 1850
+  },
+  {
+   "name": "airborne_fraction_co2",
+   "file": "deterministic.bin",
+   "offset": 20394,
+   "shape": [
+    1,
+    3,
+    252
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-pi-cdr-pulse"
+   ],
+   "start_year": 1850
+  },
+  {
+   "name": "temperature",
+   "file": "deterministic.bin",
+   "offset": 21150,
+   "shape": [
+    1,
+    3,
+    536,
+    3
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time",
+    "layer"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-rcp85-allGHG"
+   ],
+   "start_year": 1765
+  },
+  {
+   "name": "forcing_sum",
+   "file": "deterministic.bin",
+   "offset": 25974,
+   "shape": [
+    1,
+    3,
+    536
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-rcp85-allGHG"
+   ],
+   "start_year": 1765
+  },
+  {
+   "name": "concentration",
+   "file": "deterministic.bin",
+   "offset": 27582,
+   "shape": [
+    1,
+    3,
+    536,
+    3
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time",
+    "ghg"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-rcp85-allGHG"
+   ],
+   "start_year": 1765,
+   "species": [
+    "CO2",
+    "CH4",
+    "N2O"
+   ]
+  },
+  {
+   "name": "ocean_heat_content_change",
+   "file": "deterministic.bin",
+   "offset": 32406,
+   "shape": [
+    1,
+    3,
+    536
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-rcp85-allGHG"
+   ],
+   "start_year": 1765
+  },
+  {
+   "name": "toa_imbalance",
+   "file": "deterministic.bin",
+   "offset": 34014,
+   "shape": [
+    1,
+    3,
+    536
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-rcp85-allGHG"
+   ],
+   "start_year": 1765
+  },
+  {
+   "name": "airborne_fraction_co2",
+   "file": "deterministic.bin",
+   "offset": 35622,
+   "shape": [
+    1,
+    3,
+    536
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-rcp85-allGHG"
+   ],
+   "start_year": 1765
+  },
+  {
+   "name": "temperature",
+   "file": "deterministic.bin",
+   "offset": 37230,
+   "shape": [
+    1,
+    3,
+    551,
+    3
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time",
+    "layer"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-ssp370-lowNTCF-gidden-allGHG"
+   ],
+   "start_year": 1750
+  },
+  {
+   "name": "forcing_sum",
+   "file": "deterministic.bin",
+   "offset": 42189,
+   "shape": [
+    1,
+    3,
+    551
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-ssp370-lowNTCF-gidden-allGHG"
+   ],
+   "start_year": 1750
+  },
+  {
+   "name": "concentration",
+   "file": "deterministic.bin",
+   "offset": 43842,
+   "shape": [
+    1,
+    3,
+    551,
+    3
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time",
+    "ghg"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-ssp370-lowNTCF-gidden-allGHG"
+   ],
+   "start_year": 1750,
+   "species": [
+    "CO2",
+    "CH4",
+    "N2O"
+   ]
+  },
+  {
+   "name": "ocean_heat_content_change",
+   "file": "deterministic.bin",
+   "offset": 48801,
+   "shape": [
+    1,
+    3,
+    551
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-ssp370-lowNTCF-gidden-allGHG"
+   ],
+   "start_year": 1750
+  },
+  {
+   "name": "toa_imbalance",
+   "file": "deterministic.bin",
+   "offset": 50454,
+   "shape": [
+    1,
+    3,
+    551
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-ssp370-lowNTCF-gidden-allGHG"
+   ],
+   "start_year": 1750
+  },
+  {
+   "name": "airborne_fraction_co2",
+   "file": "deterministic.bin",
+   "offset": 52107,
+   "shape": [
+    1,
+    3,
+    551
+   ],
+   "dims": [
+    "scenario",
+    "member",
+    "time"
+   ],
+   "run": "deterministic",
+   "members": [
+    0,
+    420,
+    840
+   ],
+   "scenarios": [
+    "esm-ssp370-lowNTCF-gidden-allGHG"
+   ],
+   "start_year": 1750
+  },
+  {
+   "name": "exp_probe",
+   "file": "libm.bin",
+   "offset": 0,
+   "shape": [
+    2000,
+    2
+   ],
+   "dims": [
+    "sample",
+    "x_and_exp"
+   ]
+  }
+ ]
+}
