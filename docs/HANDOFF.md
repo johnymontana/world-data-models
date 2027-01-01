@@ -34,11 +34,16 @@ to day, which may be a coding agent. "#N" is an issue or pull request here;
 7. Read #164, the owner's open questions with the assumption used for each. Build on the assumption; do
    not wait for the answer.
 8. Read "How a change lands". You merge your own pull requests, under the gate in its step 5.
-9. Look in "State" for pull requests to finish. If it names none, no work is half done: every change so
-   far is on main, and you start with the table in "What to do next". #31 is open, but it holds up only
-   #50, which waits for it, and the issues that name it in the last column of that table.
+9. On GitHub, in both repositories, list your open pull requests and your branches that never had one, and
+   finish those first. On 2027-01-01 there were none: every change so far was on main. #31 is open, but it
+   holds up only #50, which waits for it, and the issues that name it in the last column of the table in
+   "What to do next".
 10. Take the first free issue from that table. #180 is a good first change. #199 comes right after it,
     because part of it has a date.
+
+**In every later session,** read AGENTS.md and this document again, look at CI on main in both
+repositories, and do steps 3, 4 and 9 before you take a new issue. GitHub holds the state; "State" is only
+a snapshot.
 
 ## State on 2027-01-01
 
@@ -252,7 +257,8 @@ node pipeline/knowledge/check-browser.mjs
 - Playwright is not in `app/package.json`, so `npm ci` does not install it. Keep the version: it decides
   the Chromium. The harness's own error message names none.
 - A sandbox must allow github.com, the npm registry, PyPI, the Rust download hosts, the apt mirrors and
-  `cdn.playwright.dev`.
+  `cdn.playwright.dev`. Cutting the street extract of #199 also needs DuckDB's extension host
+  (`extensions.duckdb.org`) and the Overture bucket, which is at the address given under "What to do next".
 - Checks need no secret or key. That they need no network was read from the code, not tried.
 
 ### Access to GitHub
@@ -348,6 +354,12 @@ per builder. Several headers write `uv venv .venv`, and that is the environment 
   and Phase 4, in that order, with the issues of "Throughout" and of spatially-relate that each phase
   needs. At the end of a phase it writes a status report in the pull request that closes the phase (#50,
   #110, #128 and #144), replaces the State block here, and goes on without waiting.
+- **When only the owner's steps are left in a phase,** do not wait for them. Write the report in a pull
+  request that replaces the State block, and start the next phase. Knowledge intake and the second audit
+  have no closing issue, so their reports always go that way. For Phase 1, step 4 of #50 says what to do
+  with an issue that is still open, such as #30: move it to a later milestone and name it in the plan as
+  not done. By judgement the plan names the measurements still missing from #150 in the same way. The
+  other closing issues have no such step: they stay open until the owner's part is done.
 - **Decisions.** "Decision needed" ends with "Until decided, this issue assumes: ...". Work does not wait
   for an answer: build on the assumption, name it in the pull request, and redo that part if the owner
   later answers differently. The exceptions are under "Where the work still stops" in "What to do next".
@@ -381,9 +393,10 @@ per builder. Several headers write `uv venv .venv`, and that is the environment 
    touched, push, and read every CI job.
 5. **Merge gate** (PLAN section 11): all CI jobs green, an independent review with nothing blocking left
    after fixes, and the final diff read by the maintainer. Then the maintainer merges its own pull
-   request, here and in spatially-relate. Those on `intake/...` and `automation/...` branches are the
-   owner's. Main is not protected and every merge publishes the site, so nothing but this gate stops a bad
-   merge.
+   request, here and in spatially-relate. The one exception to "all" is there: queued macOS jobs do not
+   hold up a merge (see "spatially-relate"). Pull requests on `intake/...` and `automation/...` branches
+   are the owner's. Main is not protected and every merge publishes the site, so nothing but this gate
+   stops a bad merge.
 6. **Squash merge.** The message says what changed, what was not verified and the known limits.
    `git log` has examples.
 7. **Follow-up.** What a review leaves open becomes one issue per pull request, checked against main
@@ -391,6 +404,18 @@ per builder. Several headers write `uv venv .venv`, and that is the environment 
    #166, #167, #177 to #183, #192 to #201, #203, johnymontana/spatially-relate#344,
    johnymontana/spatially-relate#349, johnymontana/spatially-relate#350 and
    johnymontana/spatially-relate#364.
+
+**What is blocking.** A wrong number or result, a success criterion that is not met and is not the owner's,
+a broken rule of AGENTS.md, a user's data lost, or a check that fails or was weakened. Anything else may go
+into the follow-up issue of step 7.
+
+**If main is red,** repair it before anything else is merged: find the cause, then fix it or revert the
+change, in a pull request of its own under the same gate. Re-run a job that failed for a reason outside the
+repository, and say so.
+
+**If two texts disagree,** the owner's recorded answer holds (PLAN section 11 and "Answered by the owner" on
+an issue, the newer over the older). Then come AGENTS.md, the issue, the rest of PLAN and this document, in
+that order. Correct the text that is wrong, or put the question into the index.
 
 **Names and addresses.** No personal name or e-mail address of the owner, a user or a contributor goes
 into files, commit messages or requests to other services. The exception is the attribution that a
@@ -431,20 +456,30 @@ and a scheduled watch run is never a dry run. If one runs all the same, main doe
 
 - **The object store for large packs (#96):** a Cloudflare R2 bucket, a custom domain, and a credential as
   a repository secret. Until then nothing is uploaded, so #66 cannot be finished, nor the large files of
-  #68, #69, #97 and #100. Before the owner acts, the maintainer can build #95, the upload workflow and its
-  check in #96, and the packs themselves with their tests. #96 also names #64, which waits for the owner's
-  run in #60, so that run is on this path too.
+  #68, #69, #97 and #100. Behind #66 and #68, by "Depends on", are the place pages (#74 to #78, #80 to #82)
+  and the end of Phase 2 (#110). Before the owner acts, the maintainer can build #95, the upload workflow
+  and its check in #96, and the packs themselves with their tests. By judgement #74, #75 and #76 can go
+  ahead too once the code of #66 and #68 is on main: their browser checks use a synthetic study area. #96
+  also names #64, but does not wait for it. Who starts the upload workflow was not asked: #96 says only
+  "started by hand". Assume the owner, as for the pack builds below.
 - **The Climate Data Store key (#29):** the owner registers there, adds the key as a repository secret,
   and starts the workflow that builds the pack. #30 waits for that pack, and with it the end of Phase 1
-  (#50); so do #85 and #102. #97 needs the same key, and #98 waits for #97. Before the owner acts, the
-  maintainer can prepare the builder, its tests and the workflow.
+  (#50), unless #30 is moved (see "How the work is organised"); so do #85 and #102. #97 needs the same key,
+  and #98 waits for #97. Before the owner acts, the maintainer can prepare the builder, its tests and the
+  workflow. A workflow can be started by hand only once it is on main, so this takes two pull requests:
+  first the builder and the workflow, without "Closes", then the pack with the criteria that need its data.
+  The first one also settles two things and writes them on the issue: the name of the secret, and how the
+  built files reach the repository. By judgement the simplest way is an artifact of the run, which the
+  maintainer checks and commits: it needs no write permission. The large files of #97 go to the store of
+  #96 instead. A workflow that pushes a branch follows [automation.md](architecture/automation.md), and
+  the owner merges that branch.
 
 | Issue | What the owner does | What waits |
 | --- | --- | --- |
 | #96 | Create the bucket, the domain and the credential | The upload: see above |
 | #29 | Add the Climate Data Store key, then start the workflow that builds the pack | #30, #50, #85, #102, #97: see above |
-| #60 | Allow workflows to open pull requests (a setting), then supervise one refresh | #61, #64, and #96 through #64 |
-| #51 | Set the variable `MAX_AUTO_INTAKES` to `0`, then run the source watch by hand | #61 |
+| #60 | Allow workflows to open pull requests (a setting), enable `observations.yml` again if it is disabled, then supervise one refresh | #61, #64 |
+| #51 | Set the variable `MAX_AUTO_INTAKES` to `0`, enable `watch.yml` again if it is disabled, then run it by hand | #61 |
 | #150 | Name a laptop and a phone. Run the measurements once `npm run perf` is built | #50 |
 | #194 | On GitHub choose New issue, then New model, and note whether the form shows its seven questions | one criterion |
 | #196 | Tell the authors of PRIMAP-hist that the project uses their dataset, as its Zenodo record asks | one criterion |
@@ -460,13 +495,14 @@ spatially-relate are in its own section below.
 
 ## What to do next
 
-Start with the first row, unless "State" names a pull request to finish. #31 is open and not in this
-table: it waits for a service and stops nothing except the issues that name it. Everything that the issues
-in this table depend on is closed, except that one step of #203 waits for #177. #29 and #150 end with a
-step of the owner's: do the rest and go on. The order is a judgement from size, from what waits for what,
-and from the files the issues name, so an unnamed clash is possible. "After" means better after, because
-of shared files. #190 changed the warming map and its builder, and #191 most pages with a model, so line
-numbers in older issues may have moved.
+Start with the first row whose issue is open, unless step 9 of "Start here" finds something to finish. #31
+is open and not in this table: it waits for a service and stops nothing except the issues that name it.
+Finish it as soon as the service answers, at the latest with row 20. Everything that the issues in this
+table depend on is closed, except that one step of #203 waits for #177. #29 and #150 end with a step of
+the owner's: do the rest and go on. The order is a judgement from size, from what waits for what, and from
+the files the issues name, so an unnamed clash is possible. "After" means better after, because of shared
+files. #190 changed the warming map and its builder, and #191 most pages with a model, so line numbers in
+older issues may have moved.
 
 | Order | Issue | Size | Why here | Not at the same time as |
 | ---: | --- | --- | --- | --- |
@@ -581,8 +617,10 @@ These wait for no open issue:
 - Phase 2: #67, #70, #84, #86, #91, #92, #95, #99, #105 and #108. Start with #95, then #96 as far as it
   goes without the owner: #66, #68 and #69 come after them, because their large files go to the store.
   Building and testing those packs does not wait for the upload. #74 and #75 wait for #66, the street
-  basemap. #67, the real atlas bundle, is next, and #69, #72, #90, #98, #106, #107 and #126 wait for it.
-  #68 and #70 should reuse the findings and the code behind `packs/coast-charleston`.
+  basemap: for its code, not for the upload (see "On the path of the work"). #67, the real atlas bundle,
+  is next, and #69, #72, #90, #98, #106, #107 and #126 wait for it. #68 and #70 should reuse the findings
+  and the code behind `packs/coast-charleston`. #105 names neither the first year of its tracks nor the
+  size limit of the pack: choose both and write them into the issue, with the reason, before the build.
 - Second audit: #154 first, then #152, #153 and #155. They fix nothing: each adds a record and files
   issues.
 - Phase 3: #117, #120, #121 and #122. Phase 4: #129, #130, #134, #135, #138, #141 and #142. The stretch
@@ -637,8 +675,12 @@ that main several times in the hours after, so read its state yourself: "State" 
 - **Phases 3 and 4** (7 open issues). No issue of the app waits for one, so leave them until the work
   above is done. Only johnymontana/spatially-relate#277 waits for others
   (johnymontana/spatially-relate#276 and johnymontana/spatially-relate#329).
-- **The owner's:** johnymontana/spatially-relate#315 (macOS jobs; johnymontana/spatially-relate#340 names
-  it under "Depends on") and johnymontana/spatially-relate#320 (decision records; 0080 after
+- **macOS jobs** (johnymontana/spatially-relate#315): the choice is the owner's and still open, but it has
+  a row in johnymontana/spatially-relate#343, so the general answer applies: build on its assumption, which
+  is to cancel superseded runs and to run macOS only on main and nightly. Do it before
+  johnymontana/spatially-relate#340, which names it under "Depends on". A release still waits for the macOS
+  result on its commit.
+- **The owner's:** johnymontana/spatially-relate#320 (decision records; 0080 after
   johnymontana/spatially-relate#317). Of the 19 questions in johnymontana/spatially-relate#343, those of
   johnymontana/spatially-relate#316 and johnymontana/spatially-relate#317 are answered.
 - **Not ours:** the milestones "Spatially-relate review" and "Parcel data", and their branches

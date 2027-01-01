@@ -90,7 +90,7 @@ Zenodo returned 429 on every attempt on 2026-12-31. On 2027-01-01 a real browser
 
 ### 2.5 Hazards
 
-- **IBTrACS v04r01:** NCEI, LIVE [T]; the last-three-years CSV is 12 MB. Asks for citation (doi:10.25921/82ty-9e16); no licence found [L]. Settle the terms before baking full tracks to GeoParquet: it merges records from agencies of several countries, so it is not simply a US Government work.
+- **IBTrACS v04r01:** NCEI, LIVE [T]; the last-three-years CSV is 12 MB. Asks for citation (doi:10.25921/82ty-9e16); no licence found [L]. It merges records from agencies of several countries, so it is not simply a US Government work. The owner decided on 2027-01-01 that a pack of tracks may be committed, marked unresolved (PLAN section 11, #105).
 - **FIRMS:** 24-hour CSV is 852 KB with no CORS [T]. Licence not read: the NASA Earthdata pages refused the request. Settle the terms before mirroring it on a schedule.
 - **Aqueduct 4.0:** `files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip` is 261 MB with no CORS [T]; CC BY 4.0, per https://github.com/wri/Aqueduct40 [L]. BAKE.
 - **JRC flood maps:** licence not read, the JRC catalogue was unavailable. BAKE; current version UNVERIFIED.
@@ -222,7 +222,7 @@ Inference, not tested: interleaving deck.gl with MapLibre shares MapLibre's WebG
 - Terrain tiles; Earth Search and Planetary Computer STAC; NEX-GDDP COGs.
 - **Non-commercial use only:** Berkeley Earth's summary series (CC BY-NC 4.0) and the free Open-Meteo climate API (data CC BY 4.0).
 
-No licence was found for the three NCEI sources (they ask for citation). NOAAGlobalTemp may be committed under the exception in the legend (section 0). Ocean heat content is a NOAA series too, but the decision does not name it: ask the owner before committing it. Do not commit copies of IBTrACS until its terms are settled.
+No licence was found for the three NCEI sources (they ask for citation). NOAAGlobalTemp may be committed under the exception in the legend (section 0). Ocean heat content is a NOAA series too, but the decision does not name it: ask the owner before committing it. IBTrACS may be committed by the owner's decision of 2027-01-01, marked unresolved (#105).
 
 How a licence is labelled, and the class of every source the probe reads, is in [features/data-licences.md](../features/data-licences.md).
 
@@ -239,7 +239,7 @@ How a licence is labelled, and the class of every source the probe reads, is in 
 | `downscaled-indices` | NEX-GDDP-CMIP6 0.25° indices (hot days, wet-bulb, Rx1day, CDD and others) by warming level, ensemble quantiles, land only | Zarr v3 with 3–4 level pyramid | 50–100 MB |
 | `basemap` | Protomaps world z0–6, regional extracts on demand; Natural Earth 50 m; AR6 regions | PMTiles, TopoJSON | 60–100 MB |
 | `exposure` | Population on H3 res 5 (and 6), city centres, power plants, basins | GeoParquet, PMTiles | 30–120 MB |
-| `hazards` | Aqueduct flood depths, IBTrACS tracks (once their terms are settled), AR6 sea-level quantiles, Köppen now and future, FIRMS rolling (likewise) | COG or raster PMTiles, GeoParquet | 100–200 MB |
+| `hazards` | Aqueduct flood depths, IBTrACS tracks (marked unresolved, #105), AR6 sea-level quantiles, Köppen now and future, FIRMS rolling (once its terms are settled) | COG or raster PMTiles, GeoParquet | 100–200 MB |
 
 Chunk rules: keep compressed chunks at about 0.25–1 MB, use shards of 50–200 MB, and prefer zstd. Lazy-load each pack; the first paint should need only `indicators`, the world basemap and the coarsest `cmip6-gwl` level, under about 5 MB.
 

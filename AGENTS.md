@@ -77,7 +77,11 @@ npm run spike:inundation      # time and memory, 16 million cells
 2. **Every pack has a manifest**: source URL, version or DOI, licence,
    attribution and a SHA-256 per file. The app verifies checksums before use,
    through `app/src/lib/packs/verified.ts` and nowhere else.
-   Only data whose licence allows redistribution is committed. No paid data.
+   Only data whose licence allows redistribution is committed, or data with no
+   licence statement or a restricting one that a decision of the owner names: so
+   far some US Government series, inputs of the scenario pack, the CMIP7 marker
+   emissions (#40), the IBTrACS storm tracks (#105) and HydroSHEDS inside the
+   atlas (#106), each on the terms in docs/PLAN.md, section 11. No paid data.
    Non-commercial and share-alike data is allowed, and labelled as such in the
    manifest, in the interface wherever it is shown, and in the docs. Write the
    licence as an SPDX identifier, and a missing licence statement as what it
@@ -136,9 +140,8 @@ npm run spike:inundation      # time and memory, 16 million cells
 - An issue is the brief for its change. Write "Closes #N" only if every success
   criterion is met that does not need the owner. Put those that do into a
   follow-up issue labelled `owner-action`: the merge closes this one.
-- A question for the owner goes into the index, issue #164, with the assumption
-  used until it is answered.
+- A question for the owner goes into the index, issue #164 (for the library,
+  johnymontana/spatially-relate#343), with the assumption used until it is
+  answered.
 - Bring a pushed branch up to date by merging main, never by rebasing. Rebuild
   generated files with their builder; never merge them by hand.
-- Pull requests on `intake/...` and `automation/...` branches are the owner's to
-  review and merge.
