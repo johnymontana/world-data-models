@@ -1,0 +1,63 @@
+name: Intake checks
+
+# Checks the code of the paper intake: unit tests on recorded data, and the same
+# modules in a browser. It imports nothing, asks no registry or provider and
+# needs no secret.
+on:
+  pull_request:
+    paths: &paths
+      - 'intake/**'
+      - 'pipeline/intake/**'
+      - 'pipeline/knowledge/tree.mjs'
+      - 'knowledge/**'
+      - '.github/workflows/intake-checks.yml'
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    concurrency:
+      group: intake-unit-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Unit tests
+        run: node --test intake/test/*.test.mjs pipeline/intake/test/*.test.mjs
+
+  browser:
+    name: The same modules in a browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    concurrency:
+      group: intake-browser-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      # Global, so that it is not a dependency of the repository.
+      - name: Install Chromium
+        run: |
+          npm install --global playwright@1.63.0
+          playwright install --with-deps chromium
+      - name: Whole intakes of an invented article, as in Node
+        run: node pipeline/intake/check-browser.mjs
