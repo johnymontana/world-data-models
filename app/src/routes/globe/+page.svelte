@@ -1,4 +1,4 @@
-<!-- The warming map: local warming = a model's pattern x global warming from the current FaIR run. -->
+<!-- The warming map: local change = a model's pattern x global warming from the current FaIR run. -->
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
 	import { asset, resolve } from '$app/paths';
@@ -7,12 +7,12 @@
 	import { bilinear, cellAt, cellCentre } from '../../lib/globe/grid';
 	import Legend from '../../lib/globe/Legend.svelte';
 	import { MapView } from '../../lib/globe/map-view';
-	import { openPatterns, type PatternPack } from '../../lib/globe/pattern-pack';
-	import { SPREAD_RAMP, WARMING_RAMP } from '../../lib/globe/ramp';
+	import { openPatterns, type PatternField, type PatternPack } from '../../lib/globe/pattern-pack';
+	import { QUANTITIES, SEASONS, type Season, type Variable } from '../../lib/globe/quantity';
 	import { loadRegions, outline, type Region } from '../../lib/globe/regions';
 	import RegionPanel from '../../lib/globe/RegionPanel.svelte';
 	import RegionTable, { type RegionRow } from '../../lib/globe/RegionTable.svelte';
-	import { csv, latitude, longitude, mean, signed, size, spreadAt, step } from '../../lib/globe/warming';
+	import { csv, latitude, longitude, mean, scale, signed, size, spreadAt, step } from '../../lib/globe/warming';
 	import { valueAt, type FairRun } from '../../lib/models/fair';
 	import LicenceLabel from '../../lib/packs/LicenceLabel.svelte';
 	import { sharedConstellation } from '../../lib/runtime/shared';
@@ -37,6 +37,9 @@
 	let container: HTMLDivElement;
 	let view = $state.raw<MapView | null>(null);
 	let pack = $state.raw<PatternPack | null>(null);
+	/** What is on the page: one variable in one season. It changes only once the next one has arrived, and every label follows it, not the controls. */
+	let pattern = $state.raw<PatternField | null>(null);
+	/** Each model's own pattern, for `pattern`. */
 	let layers = $state.raw<Float32Array[] | null>(null);
 	let regions = $state.raw<Region[]>([]);
 
@@ -45,6 +48,9 @@
 	let basemapError = $state('');
 	let regionError = $state('');
 	let layersError = $state('');
+	let fieldError = $state('');
+	/** Names the field on its way, or nothing. */
+	let loading = $state('');
 	let drawing = $state(true);
 
 	// What the visitor chose.
@@ -53,6 +59,8 @@
 	let percentile = $state<number>(50);
 	let level = $state(2);
 	let playing = $state(false);
+	let variable = $state<Variable>('tas');
+	let season = $state<Season>('annual');
 	/** `mean`, `sd` or a model's name. */
 	let show = $state('mean');
 	let hatching = $state(true);
@@ -86,13 +94,24 @@
 
 	const model = $derived(pack ? pack.models.indexOf(show) : -1);
 	const layerName = $derived(model >= 0 ? show : 'Mean of the models');
-	const agreement = $derived(pack?.manifest.agreement);
+	const entry = $derived(pattern?.entry);
+	const agreement = $derived(entry?.agreement);
+	const quantity = $derived(QUANTITIES[entry?.variable ?? 'tas']);
+	const during = $derived(SEASONS[entry?.season ?? 'annual'].during);
+	const change = (value: number) => signed(value, quantity.digits);
+	/** The scaling error of what is on the map: of a single model, or of their mean. */
+	const missed = $derived(entry?.scaling_error[model >= 0 ? 'one_model' : 'mean_of_models']);
+	/** The annual error as a share of the simulated change. */
+	const errorShare = (v: Variable) => {
+		const annual = pack?.manifest.fields.find((f) => f.variable === v && f.season === 'annual')?.scaling_error.mean_of_models;
+		return annual ? `${((100 * annual.error) / annual.change).toFixed(0)}%` : '–';
+	};
 	const isHatched = $derived(hatching && show === 'mean');
 
 	const field = $derived.by(() => {
-		if (!pack) return null;
-		const data = model >= 0 ? layers?.[model] : show === 'sd' ? pack.sd : pack.mean;
-		return data ? { grid: pack.grid, data, ramp: show === 'sd' ? SPREAD_RAMP : WARMING_RAMP, hatched: pack.disagree } : null;
+		if (!pack || !pattern) return null;
+		const data = model >= 0 ? layers?.[model] : show === 'sd' ? pattern.sd : pattern.mean;
+		return data ? { grid: pack.grid, data, ramp: show === 'sd' ? quantity.spreadRamp : quantity.ramp, hatched: pattern.disagree } : null;
 	});
 
 	$effect(() => {
@@ -102,22 +121,61 @@
 	$effect(() => view?.setLook({ delta: show === 'sd' ? Math.abs(globalWarming) : globalWarming, hatching: isHatched, rawCells }));
 	$effect(() => view?.setRegions(outlines ? regions.map(outline) : []));
 
+	// ---- variable and season -------------------------------------------------
+
+	function put(next: PatternField, each: Float32Array[] | null) {
+		pattern = next;
+		layers = each;
+		layersError = '';
+		if (each) return;
+		next.layers().then(
+			(all) => pattern === next && (layers = all),
+			(err: unknown) => pattern === next && (layersError = message(err))
+		);
+	}
+
+	const fieldName = (v: Variable, s: Season) => `${QUANTITIES[v].label.toLowerCase()}, ${SEASONS[s].during}`;
+	let asked = 0;
+	async function choose() {
+		if (!pack) return;
+		const turn = ++asked;
+		fieldError = '';
+		loading = fieldName(variable, season);
+		try {
+			const next = await pack.field(variable, season);
+			// A single model on the map stays on the map, so wait for its pattern too.
+			const each = model >= 0 ? await next.layers() : null;
+			if (turn === asked) put(next, each);
+		} catch (err) {
+			if (turn !== asked || !pattern) return;
+			fieldError = `${loading}: ${message(err)}`;
+			// The controls say again what is on the map, and choosing once more tries once more.
+			({ variable, season } = pattern.entry);
+		} finally {
+			if (turn === asked) loading = '';
+		}
+	}
+
 	// ---- one point ---------------------------------------------------------
 
 	const probe = $derived.by(() => {
-		if (!pack || !point) return null;
+		if (!pack || !pattern || !point) return null;
 		const { grid } = pack;
 		const { i, j } = cellAt(grid, point.lon, point.lat);
 		const k = j * grid.nlon + i;
 		const lon = wrapLongitude(point.lon);
 		const each = layers?.map((layer) => layer[k]!);
+		const here = (model >= 0 ? layers?.[model]?.[k] : pattern.mean[k]) ?? NaN;
 		return {
 			...point,
 			centre: cellCentre(grid, i, j),
-			pattern: (model >= 0 ? layers?.[model]?.[k] : pack.mean[k]) ?? NaN,
-			sd: pack.sd[k]! * Math.abs(globalWarming),
-			spread: each && spreadAt(each, globalWarming),
-			agree: pack.agree[k]!,
+			/** Too dry for a percentage. */
+			dry: Number.isNaN(pattern.mean[k]!),
+			pattern: here,
+			local: scale(here, globalWarming, quantity.floor),
+			sd: pattern.sd[k]! * Math.abs(globalWarming),
+			spread: each && spreadAt(each, globalWarming, quantity.floor),
+			agree: pattern.agree[k]!,
 			region: regions.find((r) => contains(r.shape, lon, point!.lat))
 		};
 	});
@@ -134,29 +192,31 @@
 		pin({ lat: typedLat, lon: typedLon });
 		view?.map.jumpTo({ center: [typedLon, typedLat] });
 		await tick();
-		if (probe) announcement = `${latitude(probe.lat)}, ${longitude(probe.lon)}: local warming ${signed(probe.pattern * globalWarming)} °C${probe.region ? `, in ${probe.region.name}` : ''}.`;
+		if (probe) announcement = `${latitude(probe.lat)}, ${longitude(probe.lon)}: ${probe.dry ? 'too dry for a percentage' : `${quantity.local} ${change(probe.local)}${quantity.suffix}`}, ${during}${probe.region ? `, in ${probe.region.name}` : ''}.`;
 	}
 
 	// ---- regions -----------------------------------------------------------
 
-	const patternsOf = $derived(new Map(pack?.regions.map((r) => [r.key, r]) ?? []));
+	const patternsOf = $derived(new Map(pattern?.regions.map((r) => [r.key, r]) ?? []));
 	const valueOf = (key: string): number => {
 		const means = patternsOf.get(key)?.means;
-		return means ? (model >= 0 ? means[model]! : mean(means)) * globalWarming : NaN;
+		return means ? scale(model >= 0 ? means[model]! : mean(means), globalWarming, quantity.floor) : NaN;
 	};
 	/** The chosen region, or else the one under the pointer. */
 	const region = $derived(regions.find((r) => r.key === selected) ?? (pinned ? undefined : probe?.region));
 	const rows = $derived.by((): RegionRow[] =>
-		(pack?.regions ?? [])
-			.map(({ key, means }) => ({ key, name: regions.find((r) => r.key === key)?.name ?? key, value: valueOf(key), ...spreadAt(means, globalWarming) }))
-			.sort((a, b) => b.value - a.value)
+		(pattern?.regions ?? [])
+			.map(({ key, means }) => ({ key, name: regions.find((r) => r.key === key)?.name ?? key, value: valueOf(key), ...spreadAt(means, globalWarming, quantity.floor) }))
+			// Regions too dry for a percentage come last.
+			.sort((a, b) => (Number.isNaN(a.value) || Number.isNaN(b.value) ? Number(Number.isNaN(a.value)) - Number(Number.isNaN(b.value)) : b.value - a.value))
 	);
 
 	$effect(() => view?.setRegion(region ? outline(region) : null));
 
 	/** Every row says what it is and where it comes from, because a file travels without this page. */
 	function download() {
-		if (!pack || !scaled || waiting) return;
+		if (!pack || !entry || !scaled || waiting) return;
+		const { columnUnit, variable: v, floor } = quantity;
 		const { manifest, identity, models } = pack;
 		const surface = new Map(regions.map((r) => [r.key, r.surface]));
 		const origin = [
@@ -169,19 +229,20 @@
 		];
 		const text = csv(
 			[
-				'region', 'name', 'surface', 'global_warming_degC', 'basis', 'layer', 'local_warming_degC', 'sd_degC', 'min_degC', 'max_degC',
-				...models.map((m) => `${m}_pattern_scaled_degC`),
+				'region', 'name', 'surface', 'global_warming_degC', 'basis', 'variable', 'season', 'layer',
+				v === 'tas' ? 'local_warming_degC' : 'local_precipitation_change_percent', ...['sd', 'min', 'max'].map((name) => `${name}_${columnUnit}`),
+				...models.map((m) => `${m}_pattern_scaled_${columnUnit}`),
 				'kind', 'fair_run', 'pattern_pack', 'pattern_pack_sha256', 'pattern_licence', 'pattern_attribution'
 			],
 			rows.map((r) => [
-				r.key, r.name, surface.get(r.key)!, globalWarming, `${basis}, ${baseline}`, layerName,
-				...[r.value, r.sd, r.min, r.max, ...patternsOf.get(r.key)!.means.map((m) => m * globalWarming)].map((v) => Number(v.toFixed(4))),
+				r.key, r.name, surface.get(r.key)!, globalWarming, `${basis}, ${baseline}`, v, entry.season, layerName,
+				...[r.value, r.sd, r.min, r.max, ...patternsOf.get(r.key)!.means.map((m) => scale(m, globalWarming, floor))].map((n) => (Number.isNaN(n) ? '' : Number(n.toFixed(4)))),
 				...origin
 			])
 		);
 		const link = document.createElement('a');
 		link.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
-		link.download = 'regional-warming.csv';
+		link.download = `regional-${v === 'tas' ? 'warming' : 'precipitation'}${entry.season === 'annual' ? '' : `-${entry.season}`}.csv`;
 		link.click();
 		setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
 	}
@@ -225,7 +286,8 @@
 	/** What the table's file would still lack. */
 	const waiting = $derived(!regions.length ? 'the region names' : mode === 'run' && !runRecord && !recordError ? 'the run’s id' : '');
 
-	const modelSources = $derived(pack?.manifest.sources.filter((s) => s.model && (model < 0 || s.model === show)) ?? []);
+	/** A percentage of rain per degree needs the run's temperature too. */
+	const modelSources = $derived(pack?.manifest.sources.filter((s) => s.model && (model < 0 || s.model === show) && (s.variable === 'tas' || s.variable === entry?.variable)) ?? []);
 	const regionSource = $derived(pack?.manifest.sources.find((s) => !s.model));
 
 	// ---- start ---------------------------------------------------------------
@@ -253,6 +315,7 @@
 		openPatterns(asset('packs/patterns/manifest.json')).then(
 			(opened) => {
 				pack = opened;
+				put(opened.first, null);
 				// A handle for the browser console and for the end-to-end check.
 				((globalThis as { __wdm?: Record<string, unknown> }).__wdm ??= {}).globe = {
 					view: started,
@@ -260,7 +323,9 @@
 					session: session(),
 					runs: registry,
 					colours: { ocean: OCEAN, land: LAND },
-					ramps: { warming: WARMING_RAMP, spread: SPREAD_RAMP },
+					quantities: QUANTITIES,
+					/** The variable and season on the page. */
+					shown: () => pattern,
 					regions: () => regions,
 					query: async (cypher: string) => (await sharedConstellation().query('atlas', cypher)).rows,
 					globalWarming: () => globalWarming,
@@ -271,10 +336,6 @@
 						return { i, j, pattern: data[j * opened.grid.nlon + i], interpolated: bilinear(data, opened.grid, lon, lat) };
 					}
 				};
-				opened.layers().then(
-					(all) => (layers = all),
-					(err: unknown) => (layersError = message(err))
-				);
 			},
 			(err: unknown) => (packError = message(err))
 		);
@@ -290,7 +351,7 @@
 <main>
 	<h1>Warming map</h1>
 	<p>
-		How much each place warms for a given global warming. Emulated by pattern scaling: each climate model’s local change per degree of its
+		How much temperature and precipitation change at each place for a given global warming, over the year and by season. Emulated by pattern scaling: each climate model’s local change per degree of its
 		global change, times the global warming you choose. It is not a climate model run of this pathway.
 	</p>
 
@@ -353,11 +414,23 @@
 
 	<div class="controls">
 		<label class="field">
+			Variable
+			<select bind:value={variable} onchange={choose} disabled={!pack} data-testid="variable">
+				{#each Object.values(QUANTITIES) as q (q.variable)}<option value={q.variable}>{q.label}</option>{/each}
+			</select>
+		</label>
+		<label class="field">
+			Season
+			<select bind:value={season} onchange={choose} disabled={!pack} data-testid="season">
+				{#each Object.entries(SEASONS) as [value, { name }] (value)}<option {value}>{name}</option>{/each}
+			</select>
+		</label>
+		<label class="field">
 			Show
 			<select bind:value={show} data-testid="show">
-				<option value="mean">Local warming, mean of the models</option>
+				<option value="mean">Local change, mean of the models</option>
 				<option value="sd">Spread between the models (standard deviation)</option>
-				<optgroup label="Local warming in one model">
+				<optgroup label="Local change in one model">
 					{#each pack?.models ?? [] as name (name)}<option value={name} disabled={!layers}>{name}</option>{/each}
 				</optgroup>
 			</select>
@@ -378,26 +451,40 @@
 			The browser took the graphics context away. Waiting to draw again…
 		{:else if !scaled}
 			No field is drawn: {$current.error ? 'there is no run' : 'waiting for the climate model’s run'}.
+		{:else if loading}
+			Loading {loading}…
 		{:else}
 			Field ready.
 		{/if}
 	</p>
 	{#if basemapError}<p class="error" role="alert">The coastlines could not be loaded: {basemapError}</p>{/if}
 	{#if regionError}<p class="error" role="alert">The regions could not be loaded: {regionError}</p>{/if}
+	{#if fieldError}<p class="error" role="alert">That field could not be loaded, {fieldError}. The page still shows {fieldName(variable, season)}.</p>{/if}
 	{#if layersError}<p class="error" role="alert">The single models could not be loaded: {layersError}</p>{/if}
 
 	<div class="layout">
 		<div class="left">
 			<div class={['map', { off: mapError }]} bind:this={container} data-testid="map"></div>
 			<Legend
-				ramp={show === 'sd' ? SPREAD_RAMP : WARMING_RAMP}
+				ramp={show === 'sd' ? quantity.spreadRamp : quantity.ramp}
 				title={show === 'sd'
-					? `Standard deviation of local warming between the models, °C. Emulated (pattern scaling).`
-					: `Local change in near-surface air temperature, °C ${baseline}. Emulated (pattern scaling, ${model >= 0 ? show : `mean of ${pack?.models.length ?? '…'} models`}).`}
+					? `Standard deviation of ${quantity.local} between the models, ${during}, ${quantity.unit}. Emulated (pattern scaling).`
+					: `${quantity.variable === 'pr' ? `Local change in precipitation, ${during}, % of the 1995–2014 mean, for the global warming ${baseline}` : `Local change in near-surface air temperature, ${during}, °C ${baseline}`}. Emulated (pattern scaling, ${model >= 0 ? show : `mean of ${pack?.models.length ?? '…'} models`}).`}
 				hatching={isHatched && agreement && pack
-					? `Hatched: fewer than ${Math.ceil(agreement.share * pack.models.length)} of ${pack.models.length} models are within ${agreement.within * 100}% of their mean (${(agreement.disagreeing_area_share * 100).toFixed(0)}% of the globe).`
+					? `Hatched: fewer than ${Math.ceil(agreement.share * pack.models.length)} of ${pack.models.length} models ${agreement.within === undefined ? 'agree on whether it gets wetter or drier' : `are within ${agreement.within * 100}% of their mean`} (${(agreement.disagreeing_area_share * 100).toFixed(0)}% of the ${entry?.dry_area_share ? 'area with a value' : 'globe'}).`
+					: ''}
+				gaps={pack && entry?.dry_area_share
+					? `No colour: too dry for a percentage, under ${pack.manifest.dry.threshold_mm_per_day} mm/day in 1995–2014 in at least one of the models (${(entry.dry_area_share * 100).toFixed(0)}% of the globe).`
 					: ''}
 			/>
+			{#if pack && entry && missed}
+				<p class="hint" data-testid="scaling-here">
+					At {pack.manifest.scaling_check.level_degC} °C of global warming, this method misses the regional changes that
+					{model >= 0 ? 'single models' : 'the same models, averaged,'} simulate by {missed.error.toFixed(quantity.digits)}{quantity.suffix}, where the changes themselves are
+					{missed.change.toFixed(quantity.digits)}{quantity.suffix} ({quantity.label.toLowerCase()}, {during}; root mean squares over {entry.scaling_error.regions} regions).
+					<a href="#scaling">All seasons</a>
+				</p>
+			{/if}
 			<p class="hint" data-testid="reference-period">
 				Patterns come from the change between 1995–2014 and 2081–2100. Applying them to warming since {baseline.replace('above ', '') || 'an earlier period'} assumes the
 				same pattern held before. Basemap: coarse placeholder outlines from Natural Earth.
@@ -421,18 +508,25 @@
 						{/if}
 					</p>
 					<dl>
-						<dt>Pattern here</dt>
-						<dd><span data-testid="probe-pattern">{signed(probe.pattern, 3)}</span> °C per °C</dd>
-						<dt>× global warming</dt>
-						<dd><span data-testid="probe-global">{signed(globalWarming)}</span> °C</dd>
-						<dt>= local warming</dt>
-						<dd><strong><span data-testid="probe-local">{signed(probe.pattern * globalWarming)}</span> °C</strong></dd>
-						<dt>Spread of models</dt>
-						<dd>
-							standard deviation <span data-testid="probe-sd">{size(probe.sd)}</span> °C{#if probe.spread}, from
-								<span data-testid="probe-min">{signed(probe.spread.min)}</span> to <span data-testid="probe-max">{signed(probe.spread.max)}</span> °C{/if};
-							{probe.agree} of {pack?.models.length} within {(agreement?.within ?? 0) * 100}% of the mean
-						</dd>
+						<dt>Shown</dt>
+						<dd data-testid="probe-field">{quantity.label}, {during}</dd>
+						{#if probe.dry}
+							<dt>Pattern here</dt>
+							<dd data-testid="probe-dry">none: under {pack?.manifest.dry.threshold_mm_per_day} mm/day in at least one model, too dry for a percentage</dd>
+						{:else}
+							<dt>Pattern here</dt>
+							<dd><span data-testid="probe-pattern">{signed(probe.pattern, quantity.patternDigits)}</span>{quantity.suffix} per °C</dd>
+							<dt>× global warming</dt>
+							<dd><span data-testid="probe-global">{signed(globalWarming)}</span> °C</dd>
+							<dt>= {quantity.local}</dt>
+							<dd><strong><span data-testid="probe-local">{change(probe.local)}</span>{quantity.suffix}</strong></dd>
+							<dt>Spread of models</dt>
+							<dd>
+								standard deviation <span data-testid="probe-sd">{size(probe.sd, quantity.digits)}</span>{quantity.suffix}{#if probe.spread}, from
+									<span data-testid="probe-min">{change(probe.spread.min)}</span> to <span data-testid="probe-max">{change(probe.spread.max)}</span>{quantity.suffix}{/if};
+								{probe.agree} of {pack?.models.length} {agreement?.within === undefined ? 'agree on the sign' : `within ${agreement.within * 100}% of the mean`}
+							</dd>
+						{/if}
 						<dt>Region</dt>
 						<dd data-testid="probe-region">{probe.region ? `${probe.region.name} (${probe.region.key})` : regions.length ? 'none' : '–'}</dd>
 						<dt>Grid cell</dt>
@@ -449,8 +543,8 @@
 							<code>{pack.identity.name}</code>, manifest SHA-256 <code data-testid="pack-hash">{pack.identity.sha256}</code>. Every file is checked against it.
 						</p>
 						<ul>
-							{#each modelSources as source (source.doi)}
-								<li>{source.model}, {source.experiment}: <a href="https://doi.org/{source.doi}">{source.doi}</a>, {source.version} <LicenceLabel licence={source} source="{source.model} {source.experiment}" /></li>
+							{#each modelSources as source (source.name)}
+								<li>{source.model}, {source.experiment}, {source.variable}: <a href="https://doi.org/{source.doi}">{source.doi}</a>, {source.version} <LicenceLabel licence={source} source="{source.model} {source.experiment}" /></li>
 							{/each}
 						</ul>
 					{/if}
@@ -477,6 +571,7 @@
 			{#if region && patternsOf.has(region.key)}
 				<RegionPanel
 					{region}
+					{quantity}
 					patterns={patternsOf.get(region.key)!.means}
 					cells={patternsOf.get(region.key)!.cells}
 					models={pack!.models}
@@ -487,19 +582,20 @@
 					onselect={(key) => (selected = key)}
 				/>
 			{:else if regions.length}
-				<p class="hint">Point at a region, or choose one in the table, to see its mean warming, the spread of models and its neighbours.</p>
+				<p class="hint">Point at a region, or choose one in the table, to see its mean change, the spread of models and its neighbours.</p>
 			{/if}
 		</div>
 	</div>
 
-	<h2>Regions, warmest first</h2>
+	<h2>Regions, {quantity.variable === 'pr' ? 'largest increase in precipitation' : 'warmest'} first</h2>
 	{#if pack && !scaled}
 		<p class="hint" data-testid="no-table">The table needs a global warming: {$current.error ? 'choose a fixed warming level' : 'the climate model is still running'}.</p>
 	{:else if pack}
 		<RegionTable
 			{rows}
+			{quantity}
 			of={model >= 0 ? show : 'Mean of models'}
-			caption="Area-weighted mean local warming in the 58 IPCC AR6 reference regions at {signed(globalWarming)} °C of global warming {baseline} ({basis})"
+			caption="{quantity.variable === 'pr' ? 'Change in total precipitation, % of 1995–2014,' : 'Area-weighted mean local warming'} in the 58 IPCC AR6 reference regions, {during}, at {signed(globalWarming)} °C of global warming {baseline} ({basis})"
 			{selected}
 			{waiting}
 			onselect={(key) => (selected = key)}
@@ -507,8 +603,51 @@
 		/>
 	{/if}
 
+	{#if pack}
+		<h2 id="scaling">How far pattern scaling is from the models</h2>
+		<p data-testid="scaling-says">
+			Precipitation scales less well than temperature. Here is how far pattern × warming is from what the same ten models simulate when they reach
+			{pack.manifest.scaling_check.level_degC} °C above 1850–1900: for the annual mean of the models, the error is {errorShare('pr')} of the change in precipitation, and
+			{errorShare('tas')} of the change in temperature.
+		</p>
+		<div class="scroll">
+			<table data-testid="scaling-table">
+				<caption>Error at {pack.manifest.scaling_check.level_degC} °C of global warming, and the simulated change it belongs to: root mean squares over the reference regions</caption>
+				<thead>
+					<tr>
+						<th scope="col">Variable</th>
+						<th scope="col">Season</th>
+						<th scope="col" class="num">Regions</th>
+						<th scope="col" class="num">Error, mean of models</th>
+						<th scope="col" class="num">Change, mean of models</th>
+						<th scope="col" class="num">Error, one model</th>
+						<th scope="col" class="num">Change, one model</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each pack.manifest.fields as { variable: v, season: s, scaling_error: e } (v + s)}
+						<tr data-field="{v}-{s}">
+							<th scope="row">{QUANTITIES[v].label}</th>
+							<td>{SEASONS[s].name}</td>
+							<td class="num">{e.regions}</td>
+							{#each [e.mean_of_models.error, e.mean_of_models.change, e.one_model.error, e.one_model.change] as value, k (k)}
+								<td class="num">{value.toFixed(QUANTITIES[v].digits)}{QUANTITIES[v].suffix}</td>
+							{/each}
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+		<p class="hint">{pack.manifest.scaling_check.method} Regions too dry for a percentage are left out.</p>
+	{/if}
+
 	<h2>What this leaves out</h2>
 	<ul>
+		<li>
+			Precipitation is scaled in proportion, which real rain need not follow. In a dry place a small amount is a large percentage. Where scaling would take away more than
+			all of it, the page shows −100%.
+		</li>
+		<li>A region’s precipitation change is that of its total, so it is not the average of the percentages on the map, and wet places count for more.</li>
 		<li>
 			The patterns come from one pathway only, SSP5-8.5, a stress test of very high emissions. The map assumes that the pattern is the same at
 			every level of warming and on every pathway.
@@ -527,7 +666,12 @@
 			<p>{pack.manifest.description}</p>
 			<p>
 				Grid: {pack.grid.nlon} × {pack.grid.nlat} cells of <span data-testid="grid-step">{step(pack.grid.dlon)}° × {step(pack.grid.dlat)}°</span>.
-				{agreement?.rule} The share of models follows the IPCC AR6 convention for agreement; the distance from the mean is this project’s choice.
+				{agreement?.rule}
+				{#if agreement?.within !== undefined}The share of models follows the IPCC AR6 convention for agreement; the distance from the mean is this project’s choice.{/if}
+			</p>
+			<p>
+				{pack.manifest.dry.rule} The limit follows the <a href={pack.manifest.dry.source.url}>{pack.manifest.dry.source.text}</a>.
+				December counts with the January and February of the same calendar year, so the four seasons add up to the year.
 			</p>
 			<p>Licence: <a href={pack.manifest.licence_url}><LicenceLabel licence={pack.manifest} /></a> {pack.manifest.attribution}</p>
 			<ul>

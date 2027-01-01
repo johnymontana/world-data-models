@@ -2,7 +2,8 @@
 //
 // Three things are recomputed here without the app's code: the pack's layers,
 // decoded from the files on disk; the regional means, from the region outlines
-// and those layers; and the colour every pixel of the globe should have.
+// and those layers; and the colour every pixel of the globe should have. That is
+// done for temperature and for precipitation.
 // Headless Chromium draws with a software rasteriser, so nothing here says
 // how fast the map is.
 
@@ -17,7 +18,7 @@ const COLOUR_TOLERANCE = 6;
 const EDGE_TOLERANCE = 1;
 /** Warming used for the picture: large enough to exercise the ramp. */
 const CHECK_DELTA = 4;
-/** °C per °C: what rounding the pack's regional means to six decimals leaves. */
+/** °C per °C, or % per °C: what rounding the pack's regional means to six decimals leaves. */
 const REGION_TOLERANCE = 2e-6;
 
 // ---- independent readings ---------------------------------------------------
@@ -30,23 +31,42 @@ export function readPack(appDir) {
 	for (const { file, sha256 } of manifest.files) {
 		if (createHash('sha256').update(readFileSync(join(dir, file))).digest('hex') !== sha256) throw new Error(`${file}: checksum differs from the manifest`);
 	}
-	const read = (name, chunk = 'c/0/0') => {
-		const meta = JSON.parse(readFileSync(join(dir, manifest.store, name, 'zarr.json')));
-		const scale = meta.codecs.find((c) => c.name === 'scale_offset')?.configuration.scale;
-		const raw = gunzipSync(readFileSync(join(dir, manifest.store, name, chunk)));
+	const read = (store, name, chunk = 'c/0/0') => {
+		const meta = JSON.parse(readFileSync(join(dir, store, name, 'zarr.json')));
+		const codec = (kind) => meta.codecs.find((c) => c.name === kind)?.configuration;
+		const scale = codec('scale_offset')?.scale;
+		const raw = gunzipSync(readFileSync(join(dir, store, name, chunk)));
 		if (!scale) return Array.from(raw);
-		return Array.from({ length: raw.length / 2 }, (_, k) => raw.readInt16LE(2 * k) / scale);
+		const { data_type: type, scalar_map: map } = codec('cast_value');
+		const [missing] = map?.decode.find(([, value]) => value === 'NaN') ?? [];
+		return Array.from({ length: raw.length / 2 }, (_, k) => {
+			const step = type === 'uint16' ? raw.readUInt16LE(2 * k) : raw.readInt16LE(2 * k);
+			return step === missing ? NaN : step / scale;
+		});
 	};
 	const models = manifest.models.map((m) => m.id);
+	const field = (variable, season) => {
+		const entry = manifest.fields.find((f) => f.variable === variable && f.season === season);
+		const perModel = (name) => models.map((_, k) => read(entry.store, name, `c/${k}/0/0`));
+		const out = {
+			entry,
+			mean: read(entry.store, 'mean'),
+			sd: read(entry.store, 'sd'),
+			agree: read(entry.store, 'agree'),
+			regions: JSON.parse(readFileSync(join(dir, entry.regions))).regions
+		};
+		if (variable === 'tas') return { ...out, layers: perModel('pattern') };
+		const [change, baseline] = [perModel('change'), perModel('baseline')];
+		const dry = change[0].map((_, k) => baseline.some((layer) => layer[k] < manifest.dry.threshold_mm_per_day));
+		return { ...out, change, baseline, dry, layers: change.map((layer, m) => layer.map((v, k) => (dry[k] ? NaN : (100 * v) / baseline[m][k]))) };
+	};
 	return {
 		manifest,
 		sha256: createHash('sha256').update(text).digest('hex'),
 		models,
-		layers: models.map((_, k) => read('pattern', `c/${k}/0/0`)),
-		mean: read('mean'),
-		sd: read('sd'),
-		agree: read('agree'),
-		regions: JSON.parse(readFileSync(join(dir, manifest.regions.file))).regions
+		field,
+		// The first view.
+		...field('tas', 'annual')
 	};
 }
 
@@ -147,6 +167,13 @@ function expectedColour(ramp, value) {
 	return a.map((channel, k) => channel + (b[k] - channel) * (t - lower));
 }
 
+/** As the page offers them. */
+const FIELDS = ['tas', 'pr'].flatMap((variable) => ['annual', 'djf', 'mam', 'jja', 'son'].map((season) => [variable, season]));
+const SEASON_TEXT = { annual: 'annual mean', djf: 'December–February', mam: 'March–May', jja: 'June–August', son: 'September–November' };
+/** Half the last digit the page shows, and a little. */
+const ROUNDING = { tas: 5.01e-3, pr: 5.01e-2 };
+/** Pattern × warming, and for rain no lower than −100%. */
+const scaled = (variable, pattern, warming) => (variable === 'pr' ? Math.max(-100, pattern * warming) : pattern * warming);
 const average = (values) => values.reduce((a, b) => a + b, 0) / values.length;
 const number = (text) => Number(text.replace('−', '-').match(/[-+]?[\d.]+/)[0]);
 
@@ -161,6 +188,21 @@ async function settled(page) {
 	await fieldReady(page);
 	await page.locator('[data-testid=run-id]').waitFor({ state: 'attached', timeout: 90_000 });
 	await page.waitForFunction(() => globalThis.__wdm.globe.regions().length === 58);
+	await page.locator('[data-testid=show] option[value=GFDL-ESM4]:not([disabled])').waitFor({ state: 'attached' });
+}
+
+/** Choose a variable and season, and wait until they are on the page. */
+async function choose(page, variable, season) {
+	await page.getByTestId('variable').selectOption(variable);
+	await page.getByTestId('season').selectOption(season);
+	await arrived(page, variable, season);
+}
+async function arrived(page, variable, season) {
+	await page.waitForFunction(([v, s]) => {
+		const { entry } = globalThis.__wdm.globe.shown();
+		return entry.variable === v && entry.season === s;
+	}, [variable, season]);
+	await fieldReady(page);
 	await page.locator('[data-testid=show] option[value=GFDL-ESM4]:not([disabled])').waitFor({ state: 'attached' });
 }
 
@@ -274,10 +316,10 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 	const near = (a, b, tolerance, what) => expect(Math.abs(a - b) <= tolerance, `${what}: ${a} against ${b}`);
 
 	/** Compare a view's pixels with the colours their values should have; missing cells must show the background. */
-	async function verifyView(p, { name, center, zoom, rawCells, stride = 11, along = [], reach = 4, minLandmarks = 0, margin, ramp = 'warming' }) {
+	async function verifyView(p, { name, center, zoom, rawCells, stride = 11, along = [], reach = 4, minLandmarks = 0, margin, variable = 'tas' }) {
 		await globe(p, (g, look) => g.view.setLook(look), { delta: CHECK_DELTA, hatching: false, rawCells });
 		await lookAt(p, center, zoom);
-		const { ramps, colours } = await globe(p, (g) => ({ ramps: g.ramps, colours: g.colours }));
+		const { ramp, colours } = await globe(p, (g, v) => ({ ramp: g.quantities[v].ramp, colours: g.colours }), variable);
 		const { pixels, landmarks } = await describePixels(p, { stride, along, reach, margin });
 		const seen = await screenshotPixels(p, pixels.map(({ x, y }) => [x, y]));
 		const background = hexRgb(colours.ocean);
@@ -287,7 +329,7 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 			if (pixel.rim || (rawCells && pixel.straddles)) return;
 			const value = rawCells ? pixel.pattern : pixel.interpolated;
 			const missing = value === null || Number.isNaN(value);
-			const want = missing ? background : expectedColour(ramps[ramp], CHECK_DELTA * value);
+			const want = missing ? background : expectedColour(ramp, CHECK_DELTA * value);
 			const distance = Math.max(...want.map((channel, c) => Math.abs(channel - seen[k][c])));
 			out.compared += 1;
 			if (missing) out.gaps += 1;
@@ -349,7 +391,7 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 			expect(text.includes(`${disk.agree[k]} of 10 within 25% of the mean`), text);
 		}
 		// Every cell of every layer, not just the chosen ones.
-		const sums = await globe(page, async (g) => ({ mean: Array.from(g.pack.mean), last: Array.from((await g.pack.layers())[9]) }));
+		const sums = await globe(page, async (g) => ({ mean: Array.from(g.shown().mean), last: Array.from((await g.shown().layers())[9]) }));
 		const differing = (a, b) => a.reduce((n, v, k) => n + (Math.abs(v - b[k]) < 1e-6 ? 0 : 1), 0);
 		expect(differing(sums.mean, disk.mean) === 0 && differing(sums.last, disk.layers[9]) === 0, 'cells differ from the files');
 		return `${points.length} points; all ${disk.mean.length} cells of two layers equal the files`;
@@ -370,23 +412,86 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		return seen.join(', ');
 	});
 
-	await check('map-regions', `regional means equal an independent computation from the outlines and the layers, within ${REGION_TOLERANCE} °C per °C`, async () => {
+	await check('map-seasons-probe', 'for each variable and season the probe shows the pack’s value and spread, decoded independently, and says where it is too dry', async () => {
+		const points = [[0.4, 359.9], [-71.5, 179.9], [90, 12], [40, 15], [-33.9, 151.2], [12, 77], [23, 10], [-10, -60]];
+		const seen = { values: 0, dry: 0 };
+		for (const [variable, season] of FIELDS.slice(1)) {
+			await choose(page, variable, season);
+			const field = disk.field(variable, season);
+			const where = `${variable} ${season}`;
+			expect((await page.getByTestId('probe-field').textContent()).endsWith(SEASON_TEXT[season]), `${where}: the probe does not say what it shows`);
+			for (const [lat, lon] of points) {
+				await readAt(page, lat, lon);
+				const k = cellOf(lon, lat);
+				if (Number.isNaN(field.mean[k])) {
+					expect(field.dry[k] && /too dry/.test(await page.getByTestId('probe-dry').textContent()) && (await page.getByTestId('probe-local').count()) === 0, `${where} at ${lat}, ${lon}: not marked as too dry`);
+					seen.dry += 1;
+					continue;
+				}
+				const tolerance = ROUNDING[variable];
+				near(await shown(page, 'probe-pattern'), field.mean[k], variable === 'tas' ? 5e-4 : 5.01e-3, `${where}, pattern at ${lat}, ${lon}`);
+				near(await shown(page, 'probe-local'), scaled(variable, field.mean[k], 3), tolerance, `${where}, change at ${lat}, ${lon}`);
+				near(await shown(page, 'probe-sd'), 3 * field.sd[k], tolerance, `${where}, spread at ${lat}, ${lon}`);
+				const models = field.layers.map((layer) => scaled(variable, layer[k], 3));
+				near(await shown(page, 'probe-min'), Math.min(...models), tolerance, `${where}, lowest model`);
+				near(await shown(page, 'probe-max'), Math.max(...models), tolerance, `${where}, highest model`);
+				const text = await page.getByTestId('probe').textContent();
+				expect(text.includes(variable === 'tas' ? `${field.agree[k]} of 10 within 25% of the mean` : `${field.agree[k]} of 10 agree on the sign`), text);
+				seen.values += 1;
+			}
+			// Every cell, and not just the chosen ones.
+			const all = await globe(page, async (g) => ({ mean: Array.from(g.shown().mean), last: Array.from((await g.shown().layers())[9]) }));
+			const differing = (a, b) => a.reduce((n, v, k) => n + (v === null || Number.isNaN(v) ? !Number.isNaN(b[k]) : !(Math.abs(v - b[k]) < 1e-5 * (1 + Math.abs(b[k])))), 0);
+			expect(differing(all.mean, field.mean) === 0 && differing(all.last, field.layers[9]) === 0, `${where}: cells differ from the files`);
+		}
+		expect(seen.dry >= 3 && seen.values > 50, JSON.stringify(seen));
+		// One model stays on the map when the season changes.
+		await page.getByTestId('show').selectOption('MIROC6');
+		await choose(page, 'pr', 'djf');
+		await readAt(page, 40, 15);
+		near(await shown(page, 'probe-pattern'), disk.field('pr', 'djf').layers[disk.models.indexOf('MIROC6')][cellOf(15, 40)], 5.01e-3, 'MIROC6 in winter');
+		near(await shown(page, 'region-mean'), 3 * average(Object.values(disk.field('pr', 'djf').regions.find((r) => r.key === 'MED').means)), ROUNDING.pr, 'the Mediterranean in winter');
+		await page.getByTestId('show').selectOption('mean');
+		await choose(page, 'tas', 'annual');
+		return `${seen.values} values and ${seen.dry} dry points; all cells of two layers of nine fields equal the files`;
+	});
+
+	await check('map-regions', `regional means of both variables in every season equal an independent computation from the outlines and the layers, within ${REGION_TOLERANCE} per °C`, async () => {
 		const outlines = await page.evaluate(async () => (await globalThis.__wdm.globe.query('MATCH (r:Region) RETURN r.key AS key, r.geom AS geom')));
 		expect(outlines.length === 58, `${outlines.length} regions`);
+		const fields = FIELDS.map(([variable, season]) => ({ name: `${variable} ${season}`, variable, ...disk.field(variable, season) }));
+		// One pass over the cells for all layers: a model's pattern, or its change and then its baseline.
+		const layers = fields.flatMap((f) => (f.variable === 'tas' ? f.layers : [...f.change, ...f.baseline]));
 		let worst = { difference: 0 };
 		let cells = 0;
+		let compared = 0;
+		const dry = Object.fromEntries(fields.map((f) => [f.name, 0]));
 		for (const { key, geom } of outlines) {
-			const mine = regionMeans(geom, disk.layers);
-			const packed = disk.regions.find((r) => r.key === key);
-			expect(mine.cells === packed.cells, `${key}: ${mine.cells} cells here, ${packed.cells} in the pack`);
+			const mine = regionMeans(geom, layers);
 			cells += mine.cells;
-			mine.means.forEach((value, m) => {
-				const difference = Math.abs(value - packed.means[disk.models[m]]);
-				if (difference > worst.difference) worst = { key, model: disk.models[m], difference };
-			});
+			let at = 0;
+			for (const field of fields) {
+				const packed = field.regions.find((r) => r.key === key);
+				expect(mine.cells === packed.cells, `${key}: ${mine.cells} cells here, ${packed.cells} in the pack`);
+				const first = mine.means.slice(at, at + 10);
+				const second = field.variable === 'pr' ? mine.means.slice(at + 10, at + 20) : null;
+				at += second ? 20 : 10;
+				if (second?.some((v) => v < disk.manifest.dry.threshold_mm_per_day)) {
+					dry[field.name] += 1;
+					expect(disk.models.every((m) => packed.means[m] === null), `${key}, ${field.name}: too dry, but the pack has a percentage`);
+					continue;
+				}
+				first.forEach((value, m) => {
+					const difference = Math.abs((second ? (100 * value) / second[m] : value) - packed.means[disk.models[m]]);
+					expect(packed.means[disk.models[m]] !== null, `${key}, ${field.name}: no mean in the pack`);
+					compared += 1;
+					if (difference > worst.difference) worst = { key, field: field.name, model: disk.models[m], difference };
+				});
+			}
 		}
 		expect(worst.difference < REGION_TOLERANCE, JSON.stringify(worst));
-		return `58 regions, 10 models, ${cells} cells; worst ${worst.difference.toExponential(1)} (${worst.key}, ${worst.model})`;
+		const left = Object.entries(dry).filter(([, n]) => n).map(([name, n]) => `${name} ${n}`);
+		return `58 regions, 10 models, 10 fields, ${cells} cells, ${compared} means; worst ${worst.difference.toExponential(1)} (${worst.key}, ${worst.field}, ${worst.model}); too dry: ${left.join(', ')}`;
 	});
 
 	await check('map-table', 'the table ranks all regions by the pack’s means at the chosen warming, and the CSV holds the same numbers for every model', async () => {
@@ -411,6 +516,67 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 			expect(/CMIP6.*reference regions.*DOIs: http\S+\/packs\/patterns\/manifest\.json$/.test(row.pattern_attribution), row.pattern_attribution);
 		});
 		return `warmest ${want[0].key} ${average(want[0].values).toFixed(2)} °C, least ${want.at(-1).key} ${average(want.at(-1).values).toFixed(2)} °C at 3 °C`;
+	});
+
+	await check('map-tables', 'the table is the map in words for every variable and season: the same numbers as the pack, in order, with the dry regions last', async () => {
+		const seen = [];
+		for (const [variable, season] of FIELDS) {
+			await choose(page, variable, season);
+			const { regions } = disk.field(variable, season);
+			const caption = await page.locator('[data-testid=region-table] caption').textContent();
+			expect(caption.includes(SEASON_TEXT[season]) && caption.includes(variable === 'pr' ? 'precipitation, % of 1995–2014' : 'warming'), caption);
+			const value = (r) => scaled(variable, average(disk.models.map((m) => r.means[m])), 3);
+			const wet = regions.filter((r) => r.means[disk.models[0]] !== null).sort((a, b) => value(b) - value(a));
+			const rows = await page.locator('[data-testid=region-table] tbody tr').evaluateAll((all) => all.map((tr) => ({ key: tr.dataset.key, cells: [...tr.querySelectorAll('td.num')].map((td) => td.textContent) })));
+			expect(rows.length === 58 && rows.slice(0, wet.length).map((r) => r.key).join() === wet.map((r) => r.key).join(), `${variable} ${season}: wrong regions or order`);
+			wet.forEach((region, k) => {
+				const values = disk.models.map((m) => 3 * region.means[m]);
+				const mean = average(values);
+				const limited = values.map((v) => (variable === 'pr' ? Math.max(v, -100) : v));
+				const expected = [k + 1, value(region), Math.sqrt(average(values.map((v) => (v - mean) ** 2))), Math.min(...limited), Math.max(...limited)];
+				expected.forEach((v, c) => near(number(rows[k].cells[c]), v, ROUNDING[variable], `${variable} ${season}, ${region.key}, column ${c}`));
+			});
+			expect(rows.slice(wet.length).every((r) => r.cells[0] === '–' && r.cells[1] === 'too dry'), `${variable} ${season}: a dry region has a number`);
+			seen.push(`${variable} ${season}: ${wet[0].key} ${value(wet[0]).toFixed(1)}`);
+		}
+		await choose(page, 'pr', 'jja');
+		const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('csv').click()]);
+		expect(download.suggestedFilename() === 'regional-precipitation-jja.csv', download.suggestedFilename());
+		const file = parseCsv(readFileSync(await download.path(), 'utf8'));
+		const { regions } = disk.field('pr', 'jja');
+		expect(file.rows.length === 58 && !file.header.some((name) => /degC$/.test(name) && name !== 'global_warming_degC'), file.header.join());
+		for (const row of file.rows) {
+			const { means } = regions.find((r) => r.key === row.region);
+			expect(row.variable === 'pr' && row.season === 'jja', JSON.stringify(row));
+			for (const m of disk.models) {
+				const text = row[`${m}_pattern_scaled_percent`];
+				if (means[m] === null) expect(text === '' && row.local_precipitation_change_percent === '', `${row.region} has a number`);
+				else near(Number(text), scaled('pr', means[m], 3), 5.01e-5, `${row.region}, ${m}`);
+			}
+		}
+		await choose(page, 'tas', 'annual');
+		return seen.join(', ');
+	});
+
+	await check('map-scaling-error', 'the page says that precipitation scales less well than temperature, and gives the pack’s error for each variable and season', async () => {
+		const rows = await page.locator('[data-testid=scaling-table] tbody tr').evaluateAll((all) => all.map((tr) => ({ field: tr.dataset.field, cells: [...tr.querySelectorAll('td.num')].map((td) => td.textContent) })));
+		expect(rows.map((r) => r.field).join() === FIELDS.map((f) => f.join('-')).join(), JSON.stringify(rows));
+		const share = {};
+		disk.manifest.fields.forEach(({ variable, season, scaling_error: e }, k) => {
+			const want = [e.regions, e.mean_of_models.error, e.mean_of_models.change, e.one_model.error, e.one_model.change];
+			want.forEach((v, c) => near(number(rows[k].cells[c]), v, ROUNDING[variable], `${variable} ${season}, column ${c}`));
+			share[`${variable} ${season}`] = e.mean_of_models.error / e.mean_of_models.change;
+		});
+		for (const season of Object.keys(SEASON_TEXT)) expect(share[`pr ${season}`] > share[`tas ${season}`], `${season}: precipitation does not scale less well: ${JSON.stringify(share)}`);
+		const said = await page.getByTestId('scaling-says').innerText();
+		const percent = (name) => `${(100 * share[name]).toFixed(0)}%`;
+		expect(/Precipitation scales less well than temperature/.test(said) && said.includes(`${percent('pr annual')} of the change in precipitation`) && said.includes(`${percent('tas annual')} of the change in temperature`), said);
+		await choose(page, 'pr', 'jja');
+		const here = await page.getByTestId('scaling-here').innerText();
+		const e = disk.field('pr', 'jja').entry.scaling_error.mean_of_models;
+		expect(here.includes(`${e.error.toFixed(1)}%`) && here.includes(`${e.change.toFixed(1)}%`) && here.includes('June–August'), here);
+		await choose(page, 'tas', 'annual');
+		return said;
 	});
 
 	await check('map-borders', 'the atlas graph records a shared border exactly where two outlines meet, the circumpolar regions included', async () => {
@@ -452,8 +618,12 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		await page.getByTestId('mode-run').check();
 		expect((await page.getByTestId('pack-hash').textContent()) === disk.sha256, 'pack checksum');
 		const text = await page.getByTestId('provenance').textContent();
-		const missing = disk.manifest.sources.filter((s) => s.model && !(text.includes(s.doi) && text.includes(s.version)));
+		const missing = disk.manifest.sources.filter((s) => s.model && s.variable === 'tas' && !(text.includes(s.doi) && text.includes(s.version)));
 		expect(missing.length === 0, `not named: ${missing.map((s) => s.doi)}`);
+		await choose(page, 'pr', 'annual');
+		const both = await page.getByTestId('provenance').textContent();
+		expect(disk.manifest.sources.every((s) => !s.model || both.includes(`${s.model}, ${s.experiment}, ${s.variable}`)), 'a source of the percentages is not named');
+		await choose(page, 'tas', 'annual');
 		const id = await page.getByTestId('run-id').textContent();
 		const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('csv').click()]);
 		const { rows } = parseCsv(readFileSync(await download.path(), 'utf8'));
@@ -490,7 +660,7 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		near(after.global, value, 5.01e-3, 'global warming');
 		near(after.first, value * average(Object.values(disk.regions.find((r) => r.key === 'ARO').means)), 5.01e-3, 'the Arctic Ocean');
 		const pattern = (await globe(page, (g) => g.field(60, 62))).interpolated;
-		const ramp = await globe(page, (g) => g.ramps.warming);
+		const ramp = await globe(page, (g) => g.quantities.tas.ramp);
 		for (const s of [before, after]) {
 			const want = expectedColour(ramp, s.global * pattern);
 			expect(want.every((c, k) => Math.abs(c - s.colour[k]) <= COLOUR_TOLERANCE), `colour ${s.colour}, expected ${want.map(Math.round)}`);
@@ -517,6 +687,20 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		expect((await level.getAttribute('aria-valuetext')) === '1.5 °C' && (await page.getByTestId('delta-value').textContent()) === '1.5 °C', 'preset');
 		await level.press('ArrowRight');
 		expect((await shown(page, 'global')) === 1.6, 'arrow key');
+	});
+
+	await check('map-keyboard-fields', 'variable and season work by keyboard alone, and pressing on faster than the data arrives ends on the last choice', async () => {
+		await page.getByRole('combobox', { name: 'Variable', exact: true }).focus();
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('Tab');
+		const focused = await page.evaluate(() => document.activeElement.dataset.testid);
+		expect(focused === 'season', `Tab goes from the variable to ${focused}`);
+		for (let k = 0; k < 4; k += 1) await page.keyboard.press('ArrowDown');
+		await arrived(page, 'pr', 'son');
+		const caption = await page.locator('[data-testid=region-table] caption').textContent();
+		expect(/precipitation.*September–November/.test(caption), caption);
+		expect(/precipitation, September–November, % of the 1995–2014 mean/.test(await page.getByTestId('legend').textContent()), 'the legend does not follow');
+		await choose(page, 'tas', 'annual');
 	});
 
 	await check('map-keyboard-probe', 'a position typed and entered is read, and announced', async () => {
@@ -546,7 +730,8 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 	});
 
 	await check('map-legend', 'each legend label is centred where the ramp has its value, and the ends stay inside', async () => {
-		for (const show of ['mean', 'sd']) {
+		for (const [variable, show] of [['tas', 'mean'], ['tas', 'sd'], ['pr', 'mean'], ['pr', 'sd']]) {
+			await choose(page, variable, 'annual');
 			await page.getByTestId('show').selectOption(show);
 			const { ramp, ticks } = await page.getByTestId('legend').evaluate((figure) => {
 				const box = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, centre: (r.left + r.right) / 2 }; };
@@ -558,6 +743,7 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 			near(ticks.at(-1).right, ramp.right, 1, 'last label');
 		}
 		await page.getByTestId('show').selectOption('mean');
+		await choose(page, 'tas', 'annual');
 	});
 
 	await check('map-says', 'the page states the reference periods, that the field is emulated, the placeholder basemap and the grid without float noise', async () => {
@@ -618,7 +804,7 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		await globe(shots, (g, look) => {
 			const { nlon } = g.pack.grid;
 			g.view.setLook(look);
-			g.view.layer.setData(g.pack.mean.map((_, k) => (((k % nlon) + Math.floor(k / nlon)) % 2 ? 2 : -2)));
+			g.view.layer.setData(g.shown().mean.map((_, k) => (((k % nlon) + Math.floor(k / nlon)) % 2 ? 2 : -2)));
 			g.view.map.setMaxZoom(11);
 		}, { delta: CHECK_DELTA, hatching: false, rawCells: true });
 		const REACH = 14;
@@ -651,7 +837,7 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		expect(edges >= 40, `only ${edges} edges`);
 		await globe(shots, (g) => {
 			g.view.map.setMaxZoom(8);
-			g.view.layer.setData(g.pack.mean, g.pack.disagree);
+			g.view.layer.setData(g.shown().mean, g.shown().disagree);
 		});
 		return `${edges} edges, worst ${worst.toFixed(2)} px; ${views.map((v) => v.text).join('; ')}`;
 	});
@@ -659,42 +845,65 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 	await check('map-missing', 'missing cells show the background and do not bleed into their neighbours', async () => {
 		await globe(shots, (g) => {
 			const { nlon } = g.pack.grid;
-			globalThis.__kept = g.pack.mean.slice();
+			globalThis.__kept = g.shown().mean.slice();
 			// A block across the grid's seam, and one lone cell. The probe reads the same array the layer draws.
-			for (let j = 100; j <= 112; j += 1) for (let i = -6; i <= 9; i += 1) g.pack.mean[j * nlon + ((i + nlon) % nlon)] = NaN;
-			g.pack.mean[120 * nlon + 20] = NaN;
-			g.view.layer.setData(g.pack.mean);
+			for (let j = 100; j <= 112; j += 1) for (let i = -6; i <= 9; i += 1) g.shown().mean[j * nlon + ((i + nlon) % nlon)] = NaN;
+			g.shown().mean[120 * nlon + 20] = NaN;
+			g.view.layer.setData(g.shown().mean);
 		});
 		const views = await both(shots, [{ name: 'hole across the seam', center: [3, 20], zoom: 4.6, stride: 5 }]);
 		expect(views.every((v) => v.gaps > 2000), `gap pixels: ${views.map((v) => v.gaps)}`);
 		await globe(shots, (g) => {
-			g.pack.mean.set(globalThis.__kept);
-			g.view.layer.setData(g.pack.mean, g.pack.disagree);
+			g.shown().mean.set(globalThis.__kept);
+			g.view.layer.setData(g.shown().mean, g.shown().disagree);
 		});
 		return views.map((v) => `${v.text}, ${v.gaps} gap px`).join('; ');
 	});
 
-	await check('map-hatching', 'hatching marks exactly the cells where fewer than 8 of 10 models are near the mean', async () => {
+	/** Count the pixels with a hatch line, inside cells to hatch and inside the others. */
+	async function verifyHatching(variable, season) {
 		await globe(shots, (g, look) => g.view.setLook(look), { delta: CHECK_DELTA, hatching: true, rawCells: true });
 		await lookAt(shots, [-20, 50], 3);
-		const ramp = await globe(shots, (g) => g.ramps.warming);
+		const ramp = await globe(shots, (g, v) => g.quantities[v].ramp, variable);
+		const { agree } = disk.field(variable, season);
 		const { pixels } = await describePixels(shots, { stride: 7, along: [], reach: 0, margin: 1.5 });
 		// Away from cell edges by more than the pixel by which the drawn mesh can be off near the limb:
 		// neighbours differ little in colour but fully in hatching.
-		const inside = pixels.filter((p) => !p.straddles);
+		const inside = pixels.filter((p) => !p.straddles && p.pattern !== null && !Number.isNaN(p.pattern));
 		const seen = await screenshotPixels(shots, inside.map(({ x, y }) => [x, y]));
 		const counts = { marked: [0, 0], plain: [0, 0] };
 		inside.forEach((p, k) => {
 			const want = expectedColour(ramp, CHECK_DELTA * p.pattern);
 			const lined = want.some((c, n) => Math.abs(c - seen[k][n]) > COLOUR_TOLERANCE);
-			const group = counts[disk.agree[p.j * GRID.nlon + p.i] < 8 ? 'marked' : 'plain'];
+			const group = counts[agree[p.j * GRID.nlon + p.i] < 8 ? 'marked' : 'plain'];
 			group[0] += 1;
 			if (lined) group[1] += 1;
 		});
 		const share = counts.marked[1] / counts.marked[0];
 		expect(counts.plain[0] > 1000 && counts.plain[1] === 0, `${counts.plain[1]} of ${counts.plain[0]} pixels hatched where models agree`);
 		expect(counts.marked[0] > 1000 && share > 0.2 && share < 0.45, `lines cover ${share} of ${counts.marked[0]} pixels where models disagree`);
-		return `${counts.marked[0]} px in disagreeing cells, ${Math.round(share * 100)}% of them on a line; none of ${counts.plain[0]} elsewhere`;
+		return `${variable} ${season}: ${counts.marked[0]} px in disagreeing cells, ${Math.round(share * 100)}% of them on a line; none of ${counts.plain[0]} elsewhere`;
+	}
+
+	await check('map-hatching', 'hatching marks exactly the cells where fewer than 8 of 10 models are near the mean', () => verifyHatching('tas', 'annual'));
+
+	await check('map-precipitation-pixels', 'precipitation has its own ramp, its pixels have the colours their values should have, dry cells show the background, and hatching marks exactly the cells where fewer than 8 of 10 models agree on the sign', async () => {
+		const done = [];
+		const ramps = await globe(shots, (g) => ({ tas: g.quantities.tas.ramp.stops, pr: g.quantities.pr.ramp.stops }));
+		expect(ramps.pr.every((stop) => !ramps.tas.includes(stop)), 'the two ramps share a colour');
+		for (const season of ['annual', 'jja']) {
+			await choose(shots, 'pr', season);
+			const views = await both(shots, [
+				{ name: `pr ${season}, Africa and Europe`, center: [15, 30], zoom: 2.1, variable: 'pr' },
+				{ name: `pr ${season}, Pacific`, center: [-150, -10], zoom: 2.1, variable: 'pr', along: meridian(180), minLandmarks: 100 }
+			]);
+			expect(views[0].gaps > 100, `${season}: ${views[0].gaps} pixels of dry cells in view of the Sahara`);
+			done.push(...views.map((v) => `${v.text}, ${v.gaps} dry`), await verifyHatching('pr', season));
+		}
+		await choose(shots, 'tas', 'djf');
+		done.push((await verifyView(shots, { name: 'tas djf, Africa and Europe', center: [15, 30], zoom: 2.1, rawCells: false })).text, await verifyHatching('tas', 'djf'));
+		await choose(shots, 'tas', 'annual');
+		return done.join('; ');
 	});
 
 	await check('map-context-loss', 'after the browser takes the WebGL context away and gives it back, the same picture returns', async () => {
@@ -746,11 +955,50 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		await context.unrouteAll({ behavior: 'ignoreErrors' });
 	});
 
+	await check('map-first-view', 'the first view fetches the annual temperature and the longer manifest, and nothing of the other fields', async () => {
+		const context = await newContext();
+		const files = new Map();
+		const pack = `${base}/packs/patterns/`;
+		context.on('response', async (response) => {
+			const { pathname } = new URL(response.url());
+			if (pathname.startsWith(pack)) files.set(pathname.slice(pack.length), response);
+		});
+		const p = await open('globe', { context });
+		await settled(p);
+		const want = disk.manifest.files.filter((f) => f.file === 'regions.json' || f.file.startsWith('tas-patterns.zarr/')).map((f) => f.file);
+		const got = [...files.keys()].filter((f) => f !== 'manifest.json');
+		expect(got.every((f) => want.includes(f)), `also fetched: ${got.filter((f) => !want.includes(f))}`);
+		const bytes = disk.manifest.files.filter((f) => got.includes(f.file)).reduce((sum, f) => sum + f.bytes, 0);
+		const manifest = (await files.get('manifest.json').body()).length;
+		await choose(p, 'pr', 'mam');
+		const added = [...files.keys()].filter((f) => f !== 'manifest.json' && !got.includes(f));
+		expect(added.length > 0 && added.every((f) => f === 'regions-pr-mam.json' || f.startsWith('pr-mam-patterns.zarr/')), `for one more field: ${added}`);
+		const more = disk.manifest.files.filter((f) => added.includes(f.file)).reduce((sum, f) => sum + f.bytes, 0);
+		return `${got.length} files, ${bytes} bytes, and a manifest of ${manifest}; one precipitation field adds ${more}`;
+	});
+
+	await check('map-field-fails', 'a field that does not arrive is named, the page keeps the one it has with its labels, and choosing again tries again', async () => {
+		const context = await newContext();
+		await context.route('**/pr-djf-patterns.zarr/mean/**', (route) => route.fulfill({ status: 503, body: '' }));
+		const p = await open('globe', { context });
+		await settled(p);
+		await p.getByTestId('variable').selectOption('pr');
+		await arrived(p, 'pr', 'annual');
+		await p.getByTestId('season').selectOption('djf');
+		const alert = p.getByRole('alert').filter({ hasText: 'could not be loaded' });
+		await alert.waitFor();
+		expect(/precipitation, December–February.*503.*still shows precipitation, annual mean/.test(await alert.textContent()), await alert.textContent());
+		expect((await p.getByTestId('season').inputValue()) === 'annual' && /precipitation, annual mean/.test(await p.getByTestId('legend').textContent()), 'controls and labels do not match the map');
+		await context.unrouteAll();
+		await choose(p, 'pr', 'djf');
+		expect((await p.getByRole('alert').count()) === 0, 'the error stays');
+	});
+
 	await check('map-missing-chunk', 'a chunk the manifest does not list stops the page with its name, instead of drawing zeros', async () => {
 		const context = await newContext();
 		await context.route('**/packs/patterns/manifest.json', async (route) => {
 			const manifest = await (await route.fetch()).json();
-			manifest.files = manifest.files.filter((f) => !f.file.includes('/mean/c/'));
+			manifest.files = manifest.files.filter((f) => !f.file.includes('tas-patterns.zarr/mean/c/'));
 			await route.fulfill({ json: manifest });
 		});
 		const p = await open('globe', { context });

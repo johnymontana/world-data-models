@@ -70,7 +70,7 @@ e2e/                 browser checks, one file per feature; lib/ has the shared h
                      fixtures/ what a check bundles for itself
 scripts/             asset builds and the e2e runner
 static/packs/        atlas (a placeholder sample, built from seed/) and knowledge (built from ../knowledge/entries/)
-static/packs/patterns/  one real gridded field as Zarr, built by ../pipeline/build_pattern_pack.py
+static/packs/patterns/  temperature and precipitation patterns as Zarr, built by ../pipeline/build_pattern_pack.py
 static/basemap/      Natural Earth land and coastline, served from this origin
 static/bundles/      a prebuilt read-only .rl bundle of the knowledge pack
 seed/                sources of the seed packs
@@ -170,14 +170,14 @@ npm run spike:globe-field -- --no-build    # reuse build/
 npm run spike:globe-field -- --headed      # in a window, to time frames on a real graphics card
 ```
 
-The Globe page reads `static/packs/patterns/` (a warming pattern from one CMIP6
-model, CC BY 4.0; source, citation and checksums are in its manifest), verifies
+The Globe page reads `static/packs/patterns/` (temperature and precipitation patterns from ten CMIP6
+models, CC BY 4.0 and CC0; source, citation and checksums are in its manifest), verifies
 each file against the manifest, and draws `warming × pattern` in a shader.
 `/globe?impl=zarr-layer` draws the same pack with `@carbonplan/zarr-layer`, kept
 as a dev dependency for comparison only. Rebuild the pack with:
 
 ```sh
-uv venv .venv && uv pip install --python .venv/bin/python xarray zarr numpy fsspec aiohttp cftime
+uv venv .venv && uv pip install --python .venv/bin/python xarray zarr numpy fsspec aiohttp cftime cast-value-rs h5netcdf
 .venv/bin/python ../pipeline/build_pattern_pack.py static/packs/patterns
 ```
 

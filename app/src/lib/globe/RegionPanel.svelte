@@ -1,10 +1,12 @@
-<!-- One reference region: its mean local warming in every model, and its neighbours in the atlas graph. -->
+<!-- One reference region: its mean change in every model, and its neighbours in the atlas graph. -->
 <script lang="ts">
+	import type { Quantity } from './quantity';
 	import { neighboursOf, NEIGHBOURS, type Region } from './regions';
-	import { mean, signed, size, spreadAt } from './warming';
+	import { mean, scale, signed, size, spreadAt } from './warming';
 
 	let {
 		region,
+		quantity,
 		patterns,
 		models,
 		cells,
@@ -15,7 +17,8 @@
 		onselect
 	}: {
 		region: Region;
-		/** Mean pattern over the region, one per model. */
+		quantity: Quantity;
+		/** Mean pattern over the region, one per model. NaN if the region is too dry for a percentage. */
 		patterns: number[];
 		models: string[];
 		cells: number;
@@ -24,7 +27,7 @@
 		globalWarming: number;
 		/** False while it only follows the pointer. */
 		selected: boolean;
-		/** Local warming of another region, as the map's table shows it. */
+		/** Local change of another region, as the map's table shows it. */
 		valueOf: (key: string) => number;
 		onselect: (key: string | null) => void;
 	} = $props();
@@ -45,20 +48,27 @@
 	});
 
 	const all = $derived(`the mean of ${models.length} models`);
-	const spread = $derived(spreadAt(patterns, globalWarming));
-	const ranked = $derived(models.map((model, k) => ({ model, value: patterns[k]! * globalWarming })).sort((a, b) => b.value - a.value));
+	const spread = $derived(spreadAt(patterns, globalWarming, quantity.floor));
+	const dry = $derived(patterns.some(Number.isNaN));
+	const change = (value: number) => signed(value, quantity.digits);
+	const ranked = $derived(models.map((model, k) => ({ model, value: scale(patterns[k]!, globalWarming, quantity.floor) })).sort((a, b) => b.value - a.value));
 </script>
 
 <section aria-labelledby="region-heading" data-testid="region" data-key={region.key} data-selected={selected}>
 	<h2 id="region-heading">{region.name} <span class="hint">{region.key}, {region.surface.toLowerCase()}</span></h2>
-	<p>
-		<strong><span data-testid="region-value">{signed(valueOf(region.key))}</span> °C</strong> on average over the region, in {shown ?? all}.
-		{#if shown}The mean of {models.length} models is <span data-testid="region-mean">{signed(mean(patterns) * globalWarming)}</span> °C.{/if}
-		Standard deviation between the models <span data-testid="region-sd">{size(spread.sd)}</span> °C; they range from
-		<span data-testid="region-min">{signed(spread.min)}</span> to <span data-testid="region-max">{signed(spread.max)}</span> °C.
-	</p>
+	{#if dry}
+		<p data-testid="region-dry">Too dry here in this season for a percentage.</p>
+	{:else}
+		<p>
+			<strong><span data-testid="region-value">{change(valueOf(region.key))}</span>{quantity.suffix}</strong>
+			{quantity.variable === 'pr' ? 'of the precipitation over the region' : 'on average over the region'}, in {shown ?? all}.
+			{#if shown}The mean of {models.length} models is <span data-testid="region-mean">{change(scale(mean(patterns), globalWarming, quantity.floor))}</span>{quantity.suffix}.{/if}
+			Standard deviation between the models <span data-testid="region-sd">{size(spread.sd, quantity.digits)}</span>{quantity.suffix}; they range from
+			<span data-testid="region-min">{change(spread.min)}</span> to <span data-testid="region-max">{change(spread.max)}</span>{quantity.suffix}.
+		</p>
+	{/if}
 
-	<h3>Neighbours <span class="hint" data-testid="neighbours-of">local warming in {shown ?? all}</span></h3>
+	<h3>Neighbours <span class="hint" data-testid="neighbours-of">{quantity.local} in {shown ?? all}</span></h3>
 	{#if error}
 		<p class="error" role="alert">The graph query failed: {error}</p>
 	{:else if neighbours === null}
@@ -68,7 +78,7 @@
 			{#each neighbours as neighbour (neighbour.key)}
 				<li>
 					<button type="button" onclick={() => onselect(neighbour.key)} data-key={neighbour.key}>{neighbour.name}</button>
-					<span class="num">{signed(valueOf(neighbour.key))} °C</span>
+					<span class="num">{Number.isNaN(valueOf(neighbour.key)) ? 'too dry' : change(valueOf(neighbour.key)) + quantity.suffix}</span>
 				</li>
 			{/each}
 		</ul>
@@ -78,18 +88,20 @@
 		<pre>{NEIGHBOURS}</pre>
 		<p class="hint">Run in the <code>atlas</code> store in this tab, with <code>$key</code> = <code>{region.key}</code>. Regions that meet only at a corner count.</p>
 	</details>
-	<details>
+	{#if !dry}<details>
 		<summary>Each model over this region</summary>
 		<table>
-			<thead><tr><th scope="col">Model</th><th scope="col" class="num">Local warming, °C</th></tr></thead>
+			<thead><tr><th scope="col">Model</th><th scope="col" class="num">Local change, {quantity.unit}</th></tr></thead>
 			<tbody>
 				{#each ranked as { model, value } (model)}
-					<tr><th scope="row">{model}</th><td class="num">{signed(value)}</td></tr>
+					<tr><th scope="row">{model}</th><td class="num">{change(value)}</td></tr>
 				{/each}
 			</tbody>
 		</table>
-		<p class="hint">Area-weighted over the {cells} grid cells whose centre is inside the region.</p>
-	</details>
+		<p class="hint">
+			{quantity.variable === 'pr' ? 'The change of the region’s total as a percentage of that total,' : 'Area-weighted'} over the {cells} grid cells whose centre is inside the region.
+		</p>
+	</details>{/if}
 	{#if selected}
 		<button type="button" onclick={() => onselect(null)} data-testid="region-clear">Clear the selection</button>
 	{/if}

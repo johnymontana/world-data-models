@@ -1,9 +1,11 @@
-// The colour ramp for temperature change: diverging, centred on zero.
+// The colour ramps for change: diverging, centred on zero.
 //
-// ColorBrewer's 11-class RdBu, cold to warm (Cynthia Brewer and Mark Harrower,
-// colorbrewer2.org, Apache-2.0). It is colour-blind safe, and its neutral
-// middle marks "no change". The same stops make the shader's lookup texture and
-// the legend's CSS gradient, so the legend is the ramp and not a copy of it.
+// Temperature is ColorBrewer's 11-class RdBu, cold to warm, and precipitation
+// its 11-class BrBG, brown for drier and green for wetter (Cynthia Brewer and
+// Mark Harrower, colorbrewer2.org, Apache-2.0). ColorBrewer lists both as
+// colour-blind safe, and their neutral middle marks "no change". The same stops
+// make the shader's lookup texture and the legend's CSS gradient, so the legend
+// is the ramp and not a copy of it.
 
 export const TEMPERATURE_CHANGE = [
 	'#053061',
@@ -17,6 +19,20 @@ export const TEMPERATURE_CHANGE = [
 	'#d6604d',
 	'#b2182b',
 	'#67001f'
+] as const;
+
+export const PRECIPITATION_CHANGE = [
+	'#543005',
+	'#8c510a',
+	'#bf812d',
+	'#dfc27d',
+	'#f6e8c3',
+	'#f5f5f5',
+	'#c7eae5',
+	'#80cdc1',
+	'#35978f',
+	'#01665e',
+	'#003c30'
 ] as const;
 
 /** For a quantity that starts at zero, such as a spread: ColorBrewer's 9-class Purples. */
@@ -34,6 +50,10 @@ export interface Ramp {
 export const WARMING_RAMP: Ramp = { stops: TEMPERATURE_CHANGE, domain: [-10, 10], ticks: [-10, -5, 0, 5, 10] };
 /** Standard deviation between models, °C. */
 export const SPREAD_RAMP: Ramp = { stops: SPREAD, domain: [0, 3], ticks: [0, 1, 2, 3] };
+/** Local precipitation change, %. */
+export const PRECIPITATION_RAMP: Ramp = { stops: PRECIPITATION_CHANGE, domain: [-60, 60], ticks: [-60, -30, 0, 30, 60] };
+/** Standard deviation between models of precipitation change, %. */
+export const PRECIPITATION_SPREAD_RAMP: Ramp = { stops: SPREAD, domain: [0, 60], ticks: [0, 20, 40, 60] };
 
 /** Where a value sits along the ramp, in percent from its left end. */
 export const rampPosition = ({ domain: [low, high] }: Ramp, value: number): number => (Math.min(Math.max((value - low) / (high - low), 0), 1)) * 100;

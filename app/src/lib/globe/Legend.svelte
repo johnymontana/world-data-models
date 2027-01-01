@@ -3,7 +3,7 @@
 	import { rampCss, rampPosition, type Ramp } from './ramp';
 	import { signed } from './warming';
 
-	let { ramp, title, hatching = '' }: { ramp: Ramp; title: string; hatching?: string } = $props();
+	let { ramp, title, hatching = '', gaps = '' }: { ramp: Ramp; title: string; hatching?: string; /** What a place without a colour means. */ gaps?: string } = $props();
 
 	const diverging = $derived(ramp.domain[0] < 0);
 	const label = (value: number) => {
@@ -22,6 +22,9 @@
 	</div>
 	{#if hatching}
 		<p class="hint"><span class="swatch" aria-hidden="true"></span>{hatching}</p>
+	{/if}
+	{#if gaps}
+		<p class="hint" data-testid="legend-gaps">{gaps}</p>
 	{/if}
 </figure>
 
