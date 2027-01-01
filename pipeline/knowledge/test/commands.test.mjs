@@ -111,11 +111,11 @@ test('exit codes tell additive, editing, protected and invalid changes apart', (
 	result = validate(root, '--against', 'main');
 	assert.equal(result.status, 1, 'a paper cannot update an assessed value at all');
 
-	rmSync(join(root, entryPath(entry('question'))));
+	rmSync(join(root, entryPath(entry('try-it'))));
 	put(root, { ...entry('study'), id: 'new-study' });
 	result = validate(root, '--against', 'main');
-	assert.deepEqual([result.status, result.problems[0].rule, result.problems[0].id], [1, 'id-retired', 'question']);
-	write(root, 'knowledge/retired/question.json', JSON.stringify({ id: 'question', retired: '2027-01-01', reason: 'Asked twice.' }));
+	assert.deepEqual([result.status, result.problems[0].rule, result.problems[0].id], [1, 'id-retired', 'try-it']);
+	write(root, 'knowledge/retired/try-it.json', JSON.stringify({ id: 'try-it', retired: '2027-01-01', reason: 'Tried.' }));
 	assert.equal(validate(root, '--against', 'main').status, 10);
 });
 

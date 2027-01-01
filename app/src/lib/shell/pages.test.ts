@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { collectPages } from './pages';
+import { collectPages, pageAt } from './pages';
 
 const meta = (title: string, order: number) => ({ meta: { title, order, description: '' } });
 
@@ -10,4 +10,10 @@ test('pages are ordered, and routes come from their directories', () => {
 		'./a/b/page.meta.ts': meta('Alpha', 20)
 	});
 	expect(pages.map((p) => [p.title, p.route])).toEqual([['Alpha', '/a/b'], ['Globe', '/globe'], ['Stores', '/']]);
+});
+
+test('a route below a listed page belongs to it, and the start page owns only itself', () => {
+	const pages = collectPages({ './page.meta.ts': meta('Stores', 90), './globe/page.meta.ts': meta('Globe', 20), './globe/a/page.meta.ts': meta('A', 21) });
+	const at = (route: string | null) => pageAt(pages, route)?.title;
+	expect([at('/'), at('/globe'), at('/globe/[id]'), at('/globe/a/[id]'), at('/globes'), at(null)]).toEqual(['Stores', 'Globe', 'Globe', 'A', undefined, undefined]);
 });
