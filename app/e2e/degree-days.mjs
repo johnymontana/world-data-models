@@ -1,8 +1,6 @@
 // The degree days page against a separate calculation from the same answers.
-// The service is never asked: every request is answered here. The answers have
-// the form of the ones recorded in validation/degree-days/recorded, and made-up
-// temperatures (`answer`), because the page needs 55 years of up to seven models.
-// The HTTP 429 is a recorded one.
+// Replay the full Charleston response and the HTTP 429 from validation/degree-days/recorded.
+// The other cases use synthetic temperatures (`answer`). No request reaches the service.
 
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -137,6 +135,27 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 			}
 		}
 	};
+
+	await check('degree-days-recorded', 'every table and chart value agrees with the recorded 55 years for Charleston', async () => {
+		const raw = recorded('charleston-1995-2049.json');
+		const { page, requests } = await visit(() => (route) => route.fulfill({
+			contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: raw
+		}));
+		await choose(page);
+		await page.getByTestId('base').fill('18');
+		await get(page);
+		await state(page, 'ready');
+		const expected = new URLSearchParams({
+			latitude: '32.79', longitude: '-79.99', start_date: '1995-01-01', end_date: '2049-12-31',
+			models: FIRST.join(), daily: KEY
+		});
+		expect(requests.length === 1 && requests[0] === `${SERVICE}/v1/climate?${expected}`, `recording does not match ${requests}`);
+		compared = 0;
+		await showsAnswers(page, [{ url: requests[0], body: JSON.parse(raw) }], 18, FIRST);
+		expect(compared === 4 * 6 + 3 * 6 + 2 * 55 * 4, `${compared} numbers compared`);
+		await page.close();
+		return `${compared} numbers`;
+	});
 
 	const main = await visit();
 
