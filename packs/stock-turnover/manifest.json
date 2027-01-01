@@ -6,8 +6,8 @@
   "files": [
     {
       "path": "cases.json",
-      "bytes": 2284,
-      "sha256": "e73a16d4d2d69d5e775a528e1a463b72ca30b2c5dd9c11caf5dd75f564568616",
+      "bytes": 2378,
+      "sha256": "018cf4769b539f12b35a84035b09ea400f9df600bbd4d5bca3e2246f354fc5e6",
       "title": "Lifetimes, numbers in use and emissions of cars and coal power plants",
       "description": "Each number names the `sources` entry it comes from and says how. `starting_choices` are positions of the page's controls, not data.",
       "sources": {
