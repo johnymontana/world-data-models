@@ -6,7 +6,8 @@ import { RuntimeError, type OpName, type Ops, type Request, type Response } from
 interface Pending {
 	resolve: (value: unknown) => void;
 	reject: (error: RuntimeError) => void;
-	timeoutMs: number;
+	/** Null for a call the host serves beside its queue: it can wait on the network without holding anything up. */
+	timeoutMs: number | null;
 }
 
 export interface LinkEvents {
@@ -39,10 +40,18 @@ export class WorkerLink {
 	call<K extends OpName>(op: K, args: Ops[K]['args'], timeoutMs: number): Promise<Ops[K]['result']> {
 		if (this.dead) return Promise.reject(this.dead);
 		const id = this.nextId++;
-		return new Promise<Ops[K]['result']>((resolve, reject) => {
-			this.pending.set(id, { resolve: resolve as (value: unknown) => void, reject, timeoutMs });
+		try {
 			this.worker.postMessage({ id, op, args } as Request);
-			if (this.pending.size === 1) this.arm();
+		} catch (err) {
+			// Nothing was sent, so nothing may be left waiting: the watchdog would
+			// time it, and kill a healthy worker.
+			const why = err instanceof Error ? err.message : String(err);
+			return Promise.reject(new RuntimeError('engine', `the parameters cannot be sent to a worker; pass plain objects ($state.snapshot for Svelte state): ${why}`));
+		}
+		return new Promise<Ops[K]['result']>((resolve, reject) => {
+			const idle = this.head() === undefined;
+			this.pending.set(id, { resolve: resolve as (value: unknown) => void, reject, timeoutMs: op === 'fetch' ? null : timeoutMs });
+			if (idle) this.arm();
 		});
 	}
 
@@ -56,23 +65,27 @@ export class WorkerLink {
 		this.pending.clear();
 	}
 
-	// The host serves one request at a time, so only the oldest pending call can
-	// be running: time that one, and start the clock for the next when it ends.
+	/** The time allowed for the oldest queued call, or undefined when none waits. */
+	private head(): number | undefined {
+		for (const { timeoutMs } of this.pending.values()) if (timeoutMs !== null) return timeoutMs;
+		return undefined;
+	}
+
+	// The host serves queued requests one at a time, so only the oldest can be
+	// running: time that one, and start the clock for the next when it ends.
 	private arm(): void {
 		clearTimeout(this.watchdog);
-		const head = this.pending.values().next().value;
-		if (!head) return;
-		this.watchdog = setTimeout(
-			() => this.fail(new RuntimeError('timeout', `worker did not answer within ${head.timeoutMs} ms`)),
-			head.timeoutMs
-		);
+		const timeoutMs = this.head();
+		if (timeoutMs === undefined) return;
+		this.watchdog = setTimeout(() => this.fail(new RuntimeError('timeout', `worker did not answer within ${timeoutMs} ms`)), timeoutMs);
 	}
 
 	private receive(message: Response): void {
 		const call = this.pending.get(message.id);
 		if (!call) return;
 		this.pending.delete(message.id);
-		this.arm();
+		// A reply from beside the queue says nothing about the call being timed.
+		if (call.timeoutMs !== null) this.arm();
 		this.events.onMemory(message.wasmBytes);
 		if (message.ok) return call.resolve(message.result);
 		const error = new RuntimeError(message.error.kind, message.error.message);

@@ -372,16 +372,9 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const other = await open('fair', { context });
 		await settled(other);
 		const file = '**/emissions_ssp585.csv*';
-		let reads = 0;
-		await context.route(file, (route) => {
-			reads += 1;
-			return route.abort();
-		});
+		await context.route(file, (route) => route.abort());
 		await other.getByTestId('scenario').selectOption('ssp585');
 		await other.getByTestId('base-error').waitFor({ timeout: 60_000 });
-		// The run has given up as well, and has not asked for the file again.
-		await other.locator('[data-testid=run-status][data-status=failed]').waitFor({ timeout: 60_000 });
-		expect(reads === 1, `the emissions were asked for ${reads} times for one choice`);
 		expect((await other.getByTestId('fossil-2050').count()) === 0, 'another scenario’s emissions are on show');
 		await context.unroute(file);
 		await other.getByTestId('retry-base').click();
@@ -398,6 +391,29 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		expect(Math.abs(used) < 1e-9, `0 was typed, the run used ${used}`);
 		await context.close();
 		return `fossil CO2 in 2050: ${shown} Gt, then 0`;
+	});
+
+	await check('explorer-base-read-once', 'emissions that cannot be read are asked for once per choice, so an error on show is final until someone tries again', async () => {
+		const context = await newContext();
+		const other = await open('fair', { context });
+		await settled(other);
+		let asked = 0;
+		await context.route('**/emissions_ssp585.csv*', (route) => {
+			asked += 1;
+			return route.abort();
+		});
+		const times = [];
+		for (const attempt of [() => other.getByTestId('scenario').selectOption('ssp585'), () => other.getByTestId('retry-base').click()]) {
+			asked = 0;
+			await attempt();
+			await other.getByTestId('base-error').waitFor({ timeout: 60_000 });
+			// The run starts a moment after the choice and needs the emissions too.
+			await other.waitForTimeout(500);
+			times.push(asked);
+		}
+		expect(times.join() === '1,1', `read ${times.join(' and ')} times`);
+		await context.close();
+		return 'one read for the choice, one for the retry';
 	});
 
 	await check('explorer-net-zero', 'peak 2030 and net zero 2060 gives the run of that straight line, and the page names the year', async () => {
