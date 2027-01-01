@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "ocean-heat-uptake",
+  "name": "Ocean heat uptake",
+  "aliases": [
+    "ocean heat content"
+  ],
+  "definition": "The flow of heat into the ocean as the planet gains energy. It delays surface warming, because much of the extra heat goes into deep water.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

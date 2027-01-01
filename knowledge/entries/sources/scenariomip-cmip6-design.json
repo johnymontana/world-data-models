@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "scenariomip-cmip6-design",
+  "kind": "journal-article",
+  "title": "The Scenario Model Intercomparison Project (ScenarioMIP) for CMIP6",
+  "authors": [
+    "Brian C. O'Neill",
+    "Claudia Tebaldi",
+    "Detlef P. van Vuuren",
+    "Veronika Eyring",
+    "Pierre Friedlingstein",
+    "George Hurtt",
+    "Reto Knutti",
+    "Elmar Kriegler",
+    "Jean-Francois Lamarque",
+    "Jason Lowe",
+    "Gerald A. Meehl",
+    "Richard Moss",
+    "Keywan Riahi",
+    "Benjamin M. Sanderson"
+  ],
+  "year": 2016,
+  "container": "Geoscientific Model Development",
+  "doi": "10.5194/gmd-9-3461-2016",
+  "url": "https://gmd.copernicus.org/articles/9/3461/2016/",
+  "peer_reviewed": "yes",
+  "peer_review_basis": "The journal describes a full peer review of every paper on its review process page.",
+  "licence": "CC-BY-3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0/",
+  "open_access": "open",
+  "as_of": "2027-01-01"
+}

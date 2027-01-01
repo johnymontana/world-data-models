@@ -5,6 +5,7 @@
   "code": "L",
   "name": "Low",
   "design": "Consistent with holding warming likely below 2 °C, without returning to 1.5 °C before the end of the century.",
+  "framing": "For studying the impacts of warming held likely below 2 °C, the emission cuts that takes, and what greenhouse gas emissions held at net zero do in the long term.",
   "in_set": "cmip7-scenariomip",
   "described_in": [
     "cmip7-scenariomip-design"

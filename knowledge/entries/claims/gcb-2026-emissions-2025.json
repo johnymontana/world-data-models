@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "gcb-2026-emissions-2025",
+  "statement": "People emitted 42.8 GtCO2 in 2025.",
+  "basis": "synthesis",
+  "quantity": {
+    "value": 42.8,
+    "ranges": [
+      {
+        "low": 39.6,
+        "high": 46,
+        "meaning": "one standard deviation, from the stated ± 3.2"
+      }
+    ],
+    "unit": "GtCO2 per year",
+    "period": "2025"
+  },
+  "status": "current",
+  "as_of": "2026-11",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "global-carbon-budget-2026",
+      "locator": {
+        "section": "Executive Summary",
+        "page": "8"
+      },
+      "evidence_basis": "full-text",
+      "quote": "(42.8 ± 3.2 GtCO2 yr-1) in 2025"
+    }
+  ],
+  "about": [
+    "emissions"
+  ]
+}

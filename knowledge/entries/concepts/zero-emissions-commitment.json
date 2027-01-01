@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "zero-emissions-commitment",
+  "name": "Zero emissions commitment",
+  "aliases": [
+    "ZEC"
+  ],
+  "definition": "The further global warming, or cooling, after human emissions are set to zero. It depends on the inertia of the ocean, ice and land surface and on that of the carbon cycle.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ssp-co2-range-2100",
+  "statement": "The SSP scenarios reach CO2 concentrations from 393 ppm (SSP1-1.9) to 1135 ppm (SSP5-8.5) by 2100.",
+  "basis": "model-result",
+  "quantity": {
+    "ranges": [
+      {
+        "low": 393,
+        "high": 1135,
+        "meaning": "lowest to highest scenario, not an uncertainty range"
+      }
+    ],
+    "unit": "ppm",
+    "period": "2100",
+    "conditions": "computed with the MAGICC7.0 model"
+  },
+  "status": "current",
+  "as_of": "2020-08",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ssp-greenhouse-gas-concentrations",
+      "locator": {
+        "section": "Abstract",
+        "page": "3571"
+      },
+      "evidence_basis": "full-text",
+      "quote": "CO2 concentrations by 2100 range from 393 to 1135 ppm for the lowest (SSP1-1.9) and highest (SSP5-8.5) emission scenarios"
+    }
+  ],
+  "about": [
+    "concentrations",
+    "ssp-rcp"
+  ]
+}

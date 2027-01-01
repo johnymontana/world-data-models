@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "type": "Dataset",
+  "id": "warming-pattern-pack",
+  "name": "Warming pattern per degree of global warming (GFDL-ESM4)",
+  "summary": "Change in air temperature near the surface per degree of global warming, from one member of one CMIP6 model: 2081-2100 under SSP5-8.5 minus 1995-2014, divided by its global mean. It includes that member's natural variability and is not a multi-model pattern.",
+  "manifest": "app/static/packs/patterns/manifest.json",
+  "version": "v20180701",
+  "licences": [
+    "CC BY 4.0"
+  ],
+  "provides": [
+    "local-temperature-change",
+    "ssp585"
+  ],
+  "described_in": [
+    "gfdl-esm4-historical",
+    "gfdl-esm4-ssp585"
+  ]
+}

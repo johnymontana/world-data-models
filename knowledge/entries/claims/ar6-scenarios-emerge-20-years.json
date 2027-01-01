@@ -1,0 +1,34 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-scenarios-emerge-20-years",
+  "statement": "The warming trends of very low and high emission scenarios would begin to differ visibly from natural variability within around 20 years.",
+  "basis": "assessed",
+  "quantity": {
+    "value": 20,
+    "unit": "years",
+    "conditions": "SSP1-1.9 or SSP1-2.6 against SSP3-7.0 or SSP5-8.5"
+  },
+  "confidence": [
+    "high confidence"
+  ],
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Summary for Policymakers, D.2",
+        "page": "30"
+      },
+      "evidence_basis": "full-text",
+      "quote": "would begin to emerge from natural variability within around 20 years"
+    }
+  ],
+  "about": [
+    "gmst",
+    "internal-variability",
+    "time-of-emergence"
+  ]
+}

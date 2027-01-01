@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "pattern-scaling",
+  "name": "Pattern scaling",
+  "aliases": [
+    "linear pattern scaling"
+  ],
+  "definition": "Estimating local climate change by multiplying a fixed map of change per degree of global warming by the global warming itself.",
+  "described_in": [
+    "ipcc-ar6-wg1",
+    "lutjens-2024-emulators-preprint"
+  ]
+}

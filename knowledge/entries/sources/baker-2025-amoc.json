@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "baker-2025-amoc",
+  "kind": "journal-article",
+  "title": "Continued Atlantic overturning circulation even under climate extremes",
+  "authors": [
+    "J. A. Baker",
+    "M. J. Bell",
+    "L. C. Jackson",
+    "G. K. Vallis",
+    "A. J. Watson",
+    "R. A. Wood"
+  ],
+  "year": 2025,
+  "container": "Nature",
+  "doi": "10.1038/s41586-024-08544-0",
+  "peer_reviewed": "yes",
+  "peer_review_basis": "The article thanks the anonymous reviewers for the peer review of this work.",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "open_access": "open",
+  "as_of": "2027-01-01"
+}

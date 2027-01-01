@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "lutjens-2024-emulators-preprint",
+  "kind": "preprint",
+  "title": "The impact of internal variability on benchmarking deep learning climate emulators",
+  "authors": [
+    "Björn Lütjens",
+    "Raffaele Ferrari",
+    "Duncan Watson-Parris",
+    "Noelle Selin"
+  ],
+  "year": 2024,
+  "container": "arXiv",
+  "doi": "10.48550/arxiv.2408.05288",
+  "url": "https://arxiv.org/abs/2408.05288",
+  "version": "2",
+  "peer_reviewed": "no",
+  "licence": "arXiv non-exclusive distribution licence",
+  "licence_url": "https://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  "open_access": "free-to-read",
+  "as_of": "2027-01-01",
+  "is_preprint_of": [
+    "lutjens-2025-emulators"
+  ]
+}

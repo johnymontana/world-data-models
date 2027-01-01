@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "permafrost",
+  "name": "Permafrost",
+  "definition": "Ground that stays at or below 0 °C for at least two years in a row. When it thaws, carbon stored in it can reach the atmosphere as CO2 and methane.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

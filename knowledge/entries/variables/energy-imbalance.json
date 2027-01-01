@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "type": "Variable",
+  "id": "energy-imbalance",
+  "name": "Earth's energy imbalance",
+  "aliases": [
+    "EEI",
+    "energy imbalance"
+  ],
+  "unit": "W m-2",
+  "definition": "The net flow of energy into the climate system at the top of the atmosphere. While it is positive the planet gains heat.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "cumulative-co2-emissions",
+  "name": "Cumulative CO2 emissions",
+  "aliases": [
+    "cumulative emissions"
+  ],
+  "definition": "All the CO2 released over a stated period, added up. CO2-caused warming follows this total rather than the emissions of any one year.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

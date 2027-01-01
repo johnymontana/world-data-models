@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "overshoot",
+  "name": "Overshoot",
+  "aliases": [
+    "overshoot pathway"
+  ],
+  "definition": "Going above a stated level of warming, forcing or concentration and coming back to it, or below it, before the end of a stated period such as the century.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-cloud-feedback",
+  "statement": "The net cloud feedback is assessed at 0.42 W m-2 °C-1. It amplifies warming (high confidence), and it contributes most to the uncertainty of the net feedback.",
+  "basis": "assessed",
+  "quantity": {
+    "value": 0.42,
+    "ranges": [
+      {
+        "low": -0.1,
+        "high": 0.94,
+        "meaning": "very likely range"
+      }
+    ],
+    "unit": "W m-2 °C-1"
+  },
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Chapter 7, Executive Summary",
+        "page": "926"
+      },
+      "evidence_basis": "full-text",
+      "quote": "0.42 [–0.10 to +0.94] W m–2 °C–1. A net negative cloud feedback is very unlikely (high confidence)"
+    }
+  ],
+  "about": [
+    "cloud-feedback"
+  ]
+}

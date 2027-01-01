@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "gcb-2026-co2-2025",
+  "statement": "The atmosphere held 425.6 ppm of CO2 on average in 2025.",
+  "basis": "observation",
+  "quantity": {
+    "value": 425.6,
+    "ranges": [
+      {
+        "low": 425.5,
+        "high": 425.7,
+        "meaning": "one standard deviation, from the stated ± 0.1"
+      }
+    ],
+    "unit": "ppm",
+    "period": "2025"
+  },
+  "status": "current",
+  "as_of": "2026-11",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "global-carbon-budget-2026",
+      "locator": {
+        "section": "Abstract",
+        "page": "6"
+      },
+      "evidence_basis": "full-text",
+      "quote": "atmospheric CO2 concentration averaged over 2025 reached 425.6 ± 0.1 ppm"
+    }
+  ],
+  "about": [
+    "concentrations"
+  ]
+}

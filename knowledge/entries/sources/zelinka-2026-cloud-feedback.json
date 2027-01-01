@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "zelinka-2026-cloud-feedback",
+  "kind": "journal-article",
+  "title": "Recent cloud trends and extremes reaffirm established bounds on cloud feedback and aerosol-cloud interactions",
+  "authors": [
+    "Mark D. Zelinka",
+    "Timothy A. Myers",
+    "Yi Qin",
+    "Li-Wei Chao",
+    "Stephen A. Klein",
+    "Stephen Po-Chedley",
+    "Po-Lun Ma",
+    "Casey J. Wall",
+    "Paulo Ceppi",
+    "Andrew Gettelman"
+  ],
+  "year": 2026,
+  "container": "Communications Earth & Environment",
+  "doi": "10.1038/s43247-026-03461-8",
+  "peer_reviewed": "yes",
+  "peer_review_basis": "The article thanks its anonymous reviewers and says that a peer review file is available.",
+  "licence": "CC-BY-NC-ND-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+  "open_access": "open",
+  "as_of": "2027-01-01"
+}

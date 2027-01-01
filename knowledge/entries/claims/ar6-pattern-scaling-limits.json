@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-pattern-scaling-limits",
+  "statement": "Pattern scaling works better for temperature than for rainfall, has less skill where variability is large, and misses moving boundaries such as the sea-ice edge.",
+  "basis": "assessed",
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Chapter 4, 4.2.4",
+        "page": "565"
+      },
+      "evidence_basis": "full-text",
+      "quote": "temperature change patterns conform better to pattern scaling approximation than precipitation patterns"
+    }
+  ],
+  "about": [
+    "pattern-scaling"
+  ]
+}
