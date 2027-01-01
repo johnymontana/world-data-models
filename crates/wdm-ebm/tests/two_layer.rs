@@ -7,7 +7,7 @@ use common::{largest_difference, validation, Golden};
 use wdm_ebm::TwoLayer;
 
 /// Geoffroy et al. (2013a), the general parameters and the step solution,
-/// written as in the paper and apart from the crate's own algebra (ε = 1):
+/// in their standard form and apart from the crate's own algebra (ε = 1):
 /// `b`, `b*` and `δ`, then `φ`, `τ` and `a` of the two modes.
 struct Geoffroy {
     tau: [f64; 2],

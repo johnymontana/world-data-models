@@ -87,7 +87,10 @@ of the snowball at today's sunlight, where climlab 0.9.2 and this model have
 The defaults are the multi-model mean of Geoffroy et al. (2013a),
 <https://doi.org/10.1175/JCLI-D-12-00195.1>, read from Table 2 of
 <https://arxiv.org/abs/2411.10768>, which reproduces them: C = 7.3 and
-C₀ = 106 W yr m⁻² K⁻¹, γ = 0.73 and λ = 1.13 W m⁻² K⁻¹.
+C₀ = 106 W yr m⁻² K⁻¹, γ = 0.73 and λ = 1.13 W m⁻² K⁻¹. The paper itself could not
+be opened from the build machine. Its closed-form solution in `two_layer.rs` is
+written out from memory of the standard form, which is why the independent
+integrator checks the same runs.
 
 ### Against FaIR
 

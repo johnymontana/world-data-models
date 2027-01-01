@@ -424,7 +424,7 @@
 		</p>
 		<p class="hint">
 			The model is this project’s <code>wdm-ebm</code>. It is checked against the climlab package, North’s exact solution and published runs with the same
-			settings; at the reference settings its tipping points are within 0.05 W m⁻² of the exact ones.
+			settings. With the simplified sunlight that solution uses, and otherwise the reference settings, its tipping points are within 0.05 W m⁻² of the exact ones.
 		</p>
 	</section>
 </main>

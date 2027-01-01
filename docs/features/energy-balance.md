@@ -39,7 +39,7 @@ value to a millionth of the range:
 | no ice to ice caps | 1364.9 | 278 ppm |
 | ice caps to snowball | 1258.1 | 13.6 ppm |
 | snowball to no ice | 1840.1 | 2.7 million ppm |
-| ice caps to no ice | 1371.7 | see the page |
+| ice caps to no ice | 1371.7 | 332 ppm |
 
 The last CO₂ value of the loop is far outside where the logarithmic formula
 holds, and the page says so.
