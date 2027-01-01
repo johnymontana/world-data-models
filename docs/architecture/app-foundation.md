@@ -205,25 +205,32 @@ measurement, the same tokens, a description and a table.
 
 **When a unit test sets its own time limit.** When it takes more than about half
 a second on an idle machine: in practice, when it runs all 841 members, drives
-several stores, or waits on a real timer. Vitest's default of 5 s stays for
-every other test, so that a hang shows soon. Give the limit to the test
-(`test(name, fn, 30_000)`), or to the file if all of it is heavy
-(`vi.setConfig`). Time the test idle and at a load average of 25 or more, write
-both figures beside the limit, and choose at least three times the loaded one. A
-longer limit is for a slow machine, never for a wrong answer: do not raise the
-global limit, loosen a comparison or add retries.
+several stores, or waits on a real timer. The first test of a file that asks the
+Relate engine something also waits for the engine to start, so a file that loads
+it sets a limit whatever its tests do. Vitest's default of 5 s stays for every
+other test, so that a hang shows soon. Give the limit to the test (`test(name,
+fn, 30_000)`), or to the file if all of it is heavy (`vi.setConfig`). If a test
+loops over cases that are each slow, make each case a test (`test.each`), so
+that the limit covers one. Time the test idle and at a load average of 25 or
+more, write both figures beside the limit, and choose at least three times the
+loaded one. Start the busy loops in the same session as the tests: Linux may
+share the processor out by session first, and loops in sessions of their own
+then press less at the same load average. A longer limit is for a slow machine,
+never for a wrong answer: do not raise the global limit, loosen a comparison or
+add retries.
 
 **How a browser check waits.** For a state the page shows, never for a length of
 time: `locator.waitFor`, or `page.waitForFunction` on a title, a text or an
 attribute that only the awaited state has. What was already true before the
 action proves nothing. Clicking the link of the page already open is the trap:
 SvelteKit still navigates, but waits for a frame first, and only then takes the
-focus away, with nothing on the page to tell when. Go to another page and wait for its title,
-which changes after the focus is dropped, before pressing a key that moves it.
-There are no retries here either.
+focus away, with nothing on the page to tell when. Go to another page and wait
+for its title, which changes after the focus is dropped, before pressing a key
+that moves it. There are no retries here either.
 
-The same holds for a unit test that waits: for a state (`vi.waitFor`), and only
-then a fixed time if it must show that nothing more happens.
+The same holds for a unit test that waits: for a state (`vi.waitFor`, which
+gives up after 1 s unless given a `timeout`), and only then a fixed time if it
+must show that nothing more happens.
 
 ## Measured
 

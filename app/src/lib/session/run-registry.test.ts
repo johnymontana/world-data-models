@@ -7,6 +7,11 @@ import { beforeAll, expect, test, vi } from 'vitest';
 import { RuntimeError, type ConstellationState, type Params } from '../runtime';
 import { canonicalJson, inputsHash, RunRegistry, type NewRun, type RegistryRuntime } from './run-registry';
 
+// Whichever test asks the engine first also waits for it to start: 0.2 s on an idle machine of 4 cores, 1.6 to 3.7 s at a
+// load average of 27 to 42, and once more than the default limit of 5 s.
+vi.setConfig({ testTimeout: 30_000 });
+/** For `vi.waitFor`, which gives up after 1 s unless told otherwise. */
+const WAIT = { timeout: 10_000 };
 beforeAll(() => {
 	initSync({ module: readFileSync(createRequire(import.meta.url).resolve('@relate/relate-wasm/relate_bg.wasm')) });
 });
@@ -118,8 +123,8 @@ test('a run waits while another tab owns the workspace, and is stored once it is
 	expect(await registry.list()).toEqual({ runs: [record], available: false, reason: 'store "workspace" is owned-elsewhere' });
 	expect(await registry.get(record.id)).toEqual(record);
 	become('ready');
-	await vi.waitFor(async () => expect((await run('MATCH (r:Run) RETURN count(r) AS n')).rows).toEqual([{ n: 1 }]));
-	await vi.waitFor(async () => expect((await registry.list()).runs).toEqual([{ ...record, stored: true }]));
+	await vi.waitFor(async () => expect((await run('MATCH (r:Run) RETURN count(r) AS n')).rows).toEqual([{ n: 1 }]), WAIT);
+	await vi.waitFor(async () => expect((await registry.list()).runs).toEqual([{ ...record, stored: true }]), WAIT);
 });
 
 test('while writes fail on a ready store, retries back off one timer at a time', async () => {
@@ -210,6 +215,6 @@ test('a run pinned while it waits for the store is stored with its pin', async (
 	await registry.setPin(record.id, { label: 'Later' });
 	expect((await registry.list({ pinned: true })).runs.map((r) => r.pin!.label)).toEqual(['Later']);
 	become('ready');
-	await vi.waitFor(async () => expect((await registry.get(record.id))!.stored).toBe(true));
+	await vi.waitFor(async () => expect((await registry.get(record.id))!.stored).toBe(true), WAIT);
 	expect((await registry.get(record.id))!.pin).toMatchObject({ label: 'Later', state: null });
 });

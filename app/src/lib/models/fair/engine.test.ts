@@ -7,9 +7,9 @@ import { sha256Hex, VerifiedPack } from '../../packs/verified';
 import { FairEngine, type ScenarioManifest } from './engine';
 import { bandAt, periodSummary, valueAt } from './read';
 
-// For the tests that run all 841 members. The slowest took 0.5 to 1.2 s on an idle machine of 4 cores and 3.6 s at a load
-// average of 35; busier machines have passed the default limit of 5 s.
-const FULL_ENSEMBLE = 30_000;
+// For the tests that run all 841 members. The slowest took 0.5 to 0.9 s on an idle machine of 4 cores, and 4 to 18 s at a
+// load average of 27 to 42.
+const FULL_ENSEMBLE = 60_000;
 
 const app = process.cwd();
 const golden = join(app, '../validation/fair/golden/fair-2.3');
