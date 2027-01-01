@@ -185,9 +185,11 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const p = await open(path, { context: own });
 		const initial = await recorded(p, handle, key);
 		if (handle === 'energyBalance') await recorded(p, handle, 'sweep');
-		await p.waitForTimeout(SETTLED);
 		const count = async () => (await runsOf(p, handle)).length;
 		const before = await count();
+		expect(before === (handle === 'energyBalance' ? 2 : 1), `${before} runs on load`);
+		await p.waitForTimeout(SETTLED);
+		expect((await count()) === before, 'the page recorded another run without an edit');
 		await p.getByTestId(testid).fill(String(one));
 		const changed = await recorded(p, handle, key, initial);
 		await p.waitForTimeout(SETTLED);
