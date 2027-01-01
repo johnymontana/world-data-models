@@ -33,7 +33,7 @@ test('every pattern has an area-weighted mean of 1, and mean, sd and agreement f
 		// Half a stored step would be 5e-4 per cell; over the globe the rounding averages out.
 		expect(Math.abs(sum - 1)).toBeLessThan(1e-4);
 	}
-	const worst = { mean: 0, sd: 0, agree: 0 };
+	const worst = { mean: 0, sd: 0, agree: 0, disagree: 0 };
 	for (let k = 0; k < nlon * nlat; k += 1) {
 		const steps = layers.map((layer) => Math.round(layer[k]! * 1000));
 		const total = steps.reduce((a, b) => a + b);
@@ -45,12 +45,12 @@ test('every pattern has an area-weighted mean of 1, and mean, sd and agreement f
 		worst.mean = Math.max(worst.mean, Math.abs(mean - pack.mean[k]!));
 		worst.sd = Math.max(worst.sd, Math.abs(sd - pack.sd[k]!));
 		if (agree !== pack.agree[k]) worst.agree += 1;
-		expect(pack.disagree[k]).toBe(pack.agree[k]! < 8 ? 1 : 0);
+		if (pack.disagree[k] !== (agree < 8 ? 1 : 0)) worst.disagree += 1;
 	}
 	// Stored in steps of 0.001.
 	expect(worst.mean).toBeLessThan(5.01e-4);
 	expect(worst.sd).toBeLessThan(5.01e-4);
-	expect(worst.agree).toBe(0);
+	expect([worst.agree, worst.disagree]).toEqual([0, 0]);
 });
 
 test('a chunk missing from the manifest is an error, not a field of zeros', async () => {
