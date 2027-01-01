@@ -1,0 +1,3 @@
+{"key":"amoc","name":"Atlantic Meridional Overturning Circulation","aliases":["AMOC","Atlantic overturning"]}
+{"key":"equilibrium-climate-sensitivity","name":"Equilibrium climate sensitivity","aliases":["ECS","climate sensitivity"],"definition":"The long-term rise in global mean surface temperature after atmospheric CO2 is doubled from its pre-industrial level and held there, once the energy budget is back in balance."}
+{"key":"transient-climate-response","name":"Transient climate response","aliases":["TCR"],"definition":"The rise in global mean surface temperature at the time CO2 has doubled, when its concentration grows by 1% a year from the pre-industrial level."}

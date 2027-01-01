@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "sherwood-2020-ecs",
+  "statement": "Combining process understanding, the historical record and the paleoclimate record gives an effective climate sensitivity of 2.6 to 3.9 K (66% range) in the baseline calculation.",
+  "basis": "synthesis",
+  "quantity": {
+    "ranges": [
+      {
+        "low": 2.6,
+        "high": 3.9,
+        "meaning": "66% range"
+      },
+      {
+        "low": 2.3,
+        "high": 4.7,
+        "meaning": "5-95% range"
+      }
+    ],
+    "unit": "K",
+    "conditions": "effective sensitivity per doubling of CO2, baseline calculation"
+  },
+  "status": "current",
+  "as_of": "2020-09",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "sherwood-2020-sensitivity",
+      "locator": {
+        "section": "Abstract"
+      },
+      "evidence_basis": "abstract",
+      "quote": "The 66% range is 2.6–3.9 K for our Baseline calculation"
+    }
+  ],
+  "about": [
+    "equilibrium-climate-sensitivity"
+  ],
+  "supports": [
+    "ar6-ecs"
+  ]
+}

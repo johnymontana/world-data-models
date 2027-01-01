@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "type": "Scenario",
+  "id": "cmip7-m",
+  "code": "M",
+  "name": "Medium",
+  "design": "Current policies and trends extended into the future.",
+  "in_set": "cmip7-scenariomip",
+  "described_in": [
+    "cmip7-scenariomip-design"
+  ]
+}

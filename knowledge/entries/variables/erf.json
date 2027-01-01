@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "type": "Variable",
+  "id": "erf",
+  "name": "Effective radiative forcing",
+  "aliases": [
+    "ERF"
+  ],
+  "unit": "W m-2"
+}
