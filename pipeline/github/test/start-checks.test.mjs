@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { ALWAYS, PATHS, checkBranch, chooseWorkflows, pathPattern, startChecks } from '../start-checks.mjs';
+import { ALWAYS, PATHS, checkBranch, chooseWorkflows, pathPattern, pullRequestHead, startChecks } from '../start-checks.mjs';
 
 const workflows = new URL('../../../.github/workflows/', import.meta.url);
 const read = (name) => readFileSync(new URL(name, workflows), 'utf8');
@@ -32,12 +32,13 @@ function pullRequestPaths(name) {
 /** The steps of a job, each as its text from the dash on. */
 const steps = (job) => block(job, 'steps', 4).split(/^ {6}- /m).slice(1);
 
-/** `gh` stand-in: answers the comparison and records the workflows started. */
-function fakeGh(changed, { refuse } = {}) {
+/** `gh` stand-in: answers the PR lookup and comparison and records the workflows started. */
+function fakeGh(changed, { refuse, pull } = {}) {
   const calls = [];
   const exec = async (args) => {
     calls.push(args);
     if (refuse && args.includes(refuse)) throw new Error('refused');
+    if (args[0] === 'api' && args[3].includes('/pulls/')) return JSON.stringify(pull);
     return args[0] === 'api' ? JSON.stringify(changed) : '';
   };
   return { calls, exec, started: () => calls.filter(([command]) => command === 'workflow').map((args) => args[2]) };
@@ -63,11 +64,73 @@ test('any other branch name is refused, before gh is called', async () => {
 });
 
 test('the command refuses a wrong name and a missing one with exit code 1', () => {
-  for (const args of [['main'], [''], ['--help'], [], ['intake/a', 'intake/b']]) {
+  for (const args of [['main'], [''], ['--help'], [], ['intake/a', 'intake/b'], ['--pr'], ['--pr', '54'], ['--pr', '54', 'bad', 'branch']]) {
     // No PATH, so gh could not be reached even if the name were let through.
     const { status, stderr } = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', env: { PATH: '', GITHUB_REPOSITORY: 'owner/repo' } });
     assert.equal(status, 1);
     assert.match(stderr, /Not a branch that automation uses|Usage:/);
+  }
+});
+
+const repo = { full_name: 'owner/repo' };
+const pull = {
+  number: 54, state: 'open',
+  base: { repo, ref: 'main', sha: 'a'.repeat(40) },
+  head: { repo, ref: 'Fixes/pack#54+%/$(id)&', sha: 'b'.repeat(40) }
+};
+const startPull = (exec, extra) => startChecks({ repository: repo.full_name, pr: '54', expectedSha: pull.head.sha, exec, log() {}, ...extra });
+const lookup = ['api', '--method', 'GET', 'repos/owner/repo/pulls/54'];
+
+test('a rebuild gets both exact commits and the branch from the pull request', async () => {
+  const { exec, calls } = fakeGh([], { pull });
+  const head = await pullRequestHead({ repository: repo.full_name, number: 54, exec });
+  assert.deepEqual(head, { branch: pull.head.ref, sha: pull.head.sha, base: pull.base.sha });
+  assert.deepEqual(calls, [lookup]);
+});
+
+test('an open PR at the pushed commit uses an encoded comparison and one literal --ref argument', async () => {
+  const { exec, calls } = fakeGh([['.github/workflows/rebuild-knowledge.yml']], { pull });
+  assert.deepEqual(await startPull(exec), ['ci.yml', 'knowledge.yml']);
+  assert.deepEqual(calls, [
+    lookup,
+    ['api', '--method', 'GET', 'repos/owner/repo/compare/main...Fixes%2Fpack%2354%2B%25%2F%24(id)%26?per_page=1',
+      '--jq', '[.files[] | [.filename, .previous_filename // empty]]'],
+    ...['ci.yml', 'knowledge.yml'].map((name) => ['workflow', 'run', name, '--repo', 'owner/repo', '--ref', pull.head.ref])
+  ]);
+});
+
+test('bad PR arguments and an extra branch never reach gh', async () => {
+  const { calls, exec } = fakeGh([], { pull });
+  for (const pr of ['', undefined, '0', '-1', '54/../1', '54\n', '9'.repeat(30), ['54']]) {
+    await assert.rejects(startPull(exec, { pr }), /pull request number/);
+  }
+  for (const expectedSha of [undefined, '1234', 'x'.repeat(40), [pull.head.sha]]) {
+    await assert.rejects(startPull(exec, { expectedSha }), /pushed commit SHA/);
+  }
+  await assert.rejects(startPull(exec, { branch: 'intake/a' }), /pull request number/);
+  await assert.rejects(startPull(exec, { repository: 'owner/name/other' }), /GITHUB_REPOSITORY/);
+  assert.deepEqual(calls, []);
+});
+
+test('a failed lookup, ineligible PR or changed head stops before comparison or dispatch', async () => {
+  const fork = { full_name: 'other/repo' };
+  for (const [response, reason] of [
+    [undefined, /refused/], [null, /open pull request/],
+    [{ ...pull, number: 55 }, /open pull request/],
+    [{ ...pull, state: 'closed' }, /open pull request/],
+    [{ ...pull, base: { ...pull.base, ref: 'next' } }, /target main/],
+    [{ ...pull, base: { ...pull.base, repo: fork } }, /no forks/],
+    [{ ...pull, head: { ...pull.head, repo: fork } }, /no forks/],
+    [{ ...pull, head: { ...pull.head, repo: null } }, /no forks/],
+    [{ ...pull, base: { ...pull.base, sha: undefined } }, /commit SHA/],
+    [{ ...pull, head: { ...pull.head, sha: 'abc' } }, /commit SHA/],
+    [{ ...pull, head: { ...pull.head, sha: 'c'.repeat(40) } }, /no longer at the pushed commit/],
+    ...['main', 'refs/heads/main', 'HEAD', '--ref', '@{-1}', 'a/../b', 'a\nb', '', null].map((ref) =>
+      [{ ...pull, head: { ...pull.head, ref } }, /Invalid head branch/])
+  ]) {
+    const { calls, exec } = fakeGh([], { pull: response, refuse: response === undefined ? 'api' : undefined });
+    await assert.rejects(startPull(exec), reason);
+    assert.deepEqual(calls, [lookup]);
   }
 });
 
@@ -224,10 +287,11 @@ test('pull request triggers are distinguished from comments, target events and n
   }
 });
 
-// Only these jobs may dispatch workflows. The refresh hands off to a job
+// Only these jobs may dispatch workflows. Each push hands off to a job
 // running reviewed code. The watch can request a paper intake.
 const writers = new Map([
   ['observations.yml/start-checks', 'start checks on a pushed branch'],
+  ['rebuild-knowledge.yml/start-checks', 'start checks on a rebuilt pull request'],
   ['watch.yml/watch', 'start paper intake']
 ]);
 
