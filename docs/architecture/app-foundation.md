@@ -30,9 +30,13 @@ import type { PageMeta } from '../../lib/shell/pages';
 export const meta: PageMeta = { title: 'Budget', order: 30, description: 'One sentence.' };
 ```
 
-Order in use: FaIR 10, Globe 20, Stock turnover 42, Degree days 60, Stores 90. Each page has one `<main>` and one
+Order in use: FaIR 10, Globe 20, Experiments 30, Stock turnover 42, Degree days 60, Stores 90. Each page has one `<main>` and one
 `<h1>`. Pages are never rendered on a server (`ssr = false`), and stay within
 one document, so module state outlives a page: undo what you subscribe to.
+
+A page below a listed one, such as `/experiments/[id]`, has no `page.meta.ts`. The
+navigation marks the listed page above it, and the page names itself by returning
+`title` and `description` from the `load` in its `+page.ts`.
 
 ## Styles
 

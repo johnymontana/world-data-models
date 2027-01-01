@@ -32,7 +32,11 @@ export const validGraph = () => [
 	{ format: 1, type: 'ScenarioSet', id: 'set', name: 'Set', as_of: '2024-05' },
 	{ format: 1, type: 'Scenario', id: 'path', code: 'P', name: 'Path', in_set: 'set' },
 	{ format: 1, type: 'Dataset', id: 'pack', name: 'Pack', manifest: 'packs/test/manifest.json', version: '1.0', licences: ['CC-BY-4.0'], provides: ['path'], described_in: ['data'] },
-	{ format: 1, type: 'OpenQuestion', id: 'question', question: 'How sensitive?', about: ['sensitivity'] }
+	{ format: 1, type: 'OpenQuestion', id: 'question', question: 'How sensitive?', about: ['sensitivity'] },
+	{
+		format: 1, type: 'Experiment', id: 'try-it', name: 'Try it', summary: 'Move a slider.', addresses: 'question',
+		uses_models: ['model'], uses_scenarios: ['path'], uses_datasets: ['pack'], shows: ['assessed', 'study'], leaves_out: ['Everything else.']
+	}
 ].map((entry) => JSON.parse(JSON.stringify(entry)));
 
 export const validManifests = () =>
@@ -99,7 +103,6 @@ export const failingCases = [
 	{ rule: 'text', name: 'hidden letters, as tag characters', entries: edit('study', (e) => (e.statement = 'One\u{e0068}\u{e0069} two.')) },
 	{ rule: 'schema', name: 'an address with a hidden character', entries: edit('code', (e) => (e.url = 'https://example.org/\u{e0041}')) },
 	{ rule: 'text', name: 'text over its limit', entries: edit('study', (e) => (e.statement = 'a'.repeat(601))) },
-	{ rule: 'reserved-type', name: 'an Experiment', entries: addEntry({ format: 1, type: 'Experiment', id: 'x' }) },
 	{ rule: 'reserved-type', name: 'a TippingElement', entries: addEntry({ format: 1, type: 'TippingElement', id: 'x' }) },
 	{ rule: 'id-unique', name: 'one id for two types', items: (items) => [...items, ...asItems([{ format: 1, type: 'Concept', id: 'path', name: 'X' }])] },
 	{ rule: 'id-retired', name: 'an id that was retired', options: { retired: [{ path: 'knowledge/retired/path.json', entry: { id: 'path', retired: '2027-01-01', reason: 'Merged.' } }] } },
@@ -111,6 +114,13 @@ export const failingCases = [
 	{ rule: 'link', name: 'a link to nothing', entries: edit('study', (e) => (e.about = ['nothing'])) },
 	{ rule: 'link', name: 'a source that does not exist', entries: edit('study', (e) => (e.supported_by[0].source = 'nothing')) },
 	{ rule: 'link', name: 'a link to the wrong type', entries: edit('path', (e) => (e.in_set = 'model')) },
+	{ rule: 'link', name: 'an experiment on an unknown question', entries: edit('try-it', (e) => (e.addresses = 'nothing')) },
+	{ rule: 'link', name: 'an experiment with an unknown model', entries: edit('try-it', (e) => (e.uses_models = ['nothing'])) },
+	{ rule: 'link', name: 'an experiment that shows an unknown claim', entries: edit('try-it', (e) => (e.shows = ['assessed', 'nothing'])) },
+	{ rule: 'link', name: 'an experiment that addresses a concept', entries: edit('try-it', (e) => (e.addresses = 'sensitivity')) },
+	{ rule: 'schema', name: 'an experiment without a question', entries: edit('try-it', (e) => delete e.addresses) },
+	{ rule: 'schema', name: 'an experiment that does not say what it leaves out', entries: edit('try-it', (e) => delete e.leaves_out) },
+	{ rule: 'schema', name: 'an experiment that shows no claim', entries: edit('try-it', (e) => delete e.shows) },
 	{ rule: 'cycle', name: 'a claim that supports itself', entries: edit('study', (e) => (e.supports = ['study'])) },
 	{ rule: 'cycle', name: 'claims that update each other', entries: (graph) => edit('study', (e) => (e.updates = ['old-study']))(edit('old-study', (e) => (e.updates = ['study']))(graph)) },
 	{ rule: 'claim-source', name: 'a source without a place in it', entries: edit('study', (e) => (e.supported_by[0].locator = {})) },

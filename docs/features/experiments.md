@@ -1,0 +1,99 @@
+# Experiments
+
+An experiment turns one open question into something to try: a few controls, a
+model that runs in the tab, the assessed values beside it, and a list of what
+the model leaves out. `/experiments` lists them and `/experiments/<id>` is one.
+Each is a teaching comparison with simple models, not an assessment.
+
+| Experiment | Runs | Compares with |
+| --- | --- | --- |
+| How sensitive is the climate? | the two-layer model under FaIR's median forcing, for 399 pairs of sensitivity and aerosol strength | the temperature datasets of `packs/observations` |
+| How much carbon is left? | FaIR for five scenarios | the budgets of `packs/ar6-budgets` |
+| How much warming do aerosols hide? | FaIR with sulphur cut on two schedules, and with CO2 stopped | the same scenario unchanged |
+
+## Adding one
+
+1. An entry of type `Experiment` in `knowledge/entries/experiments/`, with the id
+   `experiment-<id>`. It names the question, the models, scenarios and datasets, the
+   claims to show and what is left out ([types](../../knowledge/README.md#types)).
+2. A directory `app/src/lib/experiments/<id>/` with an `Experiment.svelte`. It gets
+   the claims as a property, so that an assessed value in the text comes from the
+   graph. Put `<Kind>` beside every chart to say what in it is observed, assessed,
+   emulated or illustrative, and `<PackSources>` at the end for data and licences.
+   `fairFiles(scenarios)` names the files every FaIR run reads.
+3. Checks in `app/e2e/experiments.mjs`. Evidence, labels, keyboard and charts are
+   checked for every entry without more work.
+
+No list has to be edited. A test fails if an entry has no directory or the other
+way round. The page around the component shows the title, what is left out, and
+the claims with their sources, dates and the Cypher that found them.
+
+An experiment uses its own `supersede` keys and never changes the session's
+scenario, so it does not disturb another page.
+
+## Sensitivity: the measure of fit
+
+Written down before the first run, and not changed since to make a result look
+better or worse.
+
+**Model.** The two-layer model with the CMIP5 mean for everything but λ, driven
+by FaIR's median forcing for SSP2-4.5: total forcing + (factor − 1) × aerosol
+forcing. λ = 3.93 / ECS (W m⁻², IPCC AR6, for a doubling of CO₂).
+
+**Record.** The IGCC multi-dataset mean. Both are taken relative to their own
+mean over 1850–1900. A model year is the mean of its two ends.
+
+**Error of a pair, E.** The root-mean-square difference between model and record
+over ten-year means: the ten years that end in the record's last complete year,
+the ten before those, and so on, as far as full decades reach back to 1850. Ten
+years, because the model has no El Niño and no weather, and a single year's
+scatter would hide the difference between pairs.
+
+**Spread between datasets, S.** HadCRUT5, ERA5 and JMA, on the common baseline of
+the observations page. In each of those decades that at least two of them cover:
+the highest minus the lowest ten-year mean. S is the root mean square of these.
+
+**Close.** A pair is close if E ≤ E(best) + S, with E(best) the smallest error
+among all pairs the two sliders can make: sensitivity 1.5 to 6 °C in steps of
+0.25, aerosol factor 0 to 2 in steps of 0.1. In words: the datasets differ from
+each other by more than this pair differs in fit from the best one, so the record
+cannot tell them apart.
+
+It is a teaching comparison and not an assessment.
+
+### What it gives
+
+As of 2027-01-01, with the observations pack of that date: S is 0.09 °C over 13
+decades and the smallest error is 0.06 °C, for 2.5 °C and a factor of 0.9. 112 of
+the 399 pairs are close. They reach both ends of the sensitivity slider, so this
+record, judged this way, rules out no value from 1.5 to 6 °C. By 2081-2100 the
+close pairs warm by 1.5 to 3.9 °C under the same emissions.
+
+The rule is generous. It weighs 1856-1865 like 2016-2025, so close pairs have
+0.87 to 1.70 °C in the last ten years where the record has 1.26. S is also a lower
+bound of the datasets' disagreement: ERA5 and JMA do not reach back to 1850 and are
+set level with the multi-dataset mean over 1981-2010. The page says the first; the
+observations page says the second.
+
+## Carbon: slope and bend
+
+The median warming at the start of a year against all CO2 emitted from 1850 to the
+end of the year before. From the start of 2020 until cumulative CO2 is highest, at
+the latest 2100, the **slope** joins the two ends and the **bend** is the largest
+distance from that line, with its sign. With the box ticked, each pathway's CO2
+from 2022 on runs with the other emissions of SSP2-4.5.
+
+AR6's budgets are placed at the scenarios' CO2 up to 2020 plus the budget, so a
+bar starts where the budget for an 83% chance is used up, not at the CO2 emitted
+before it. The
+update counts from 2026, so the emissions recorded for 2020 to 2025 in
+`packs/emissions-history` are added first. The ranges are chances of staying below
+the limit, not error bars.
+
+## Aerosols: the differences
+
+Sulphur is multiplied by a factor phased in from 2026 in a straight line, and
+applies in full from the schedule's year. "CO2 still emitted" is the scenario less
+the same scenario with no CO2 from 2027. Every difference is taken member by member
+and then summarised. At a factor of 1 the model is still run with edited emissions,
+and the difference is exactly zero in every year.
