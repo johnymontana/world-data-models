@@ -207,12 +207,11 @@ try {
 		await page.getByTestId('run').click();
 		const message = await page.getByTestId('query-error').textContent();
 		expect(/syntax error/i.test(message), message);
-		const big = await page.evaluate(async () => {
-			const r = await globalThis.__wdm.constellation.query('atlas', 'RETURN 9007199254740993 AS n', undefined, { bigint: true });
-			return `${typeof r.rows[0].n}:${r.rows[0].n}`;
-		});
-		expect(big === 'bigint:9007199254740993', `64-bit integer came back as ${big}`);
-		return `${rows} rows rendered; error shown: "${message.split('\n')[0]}"; 64-bit integer ${big}`;
+		await page.getByTestId('cypher').fill('RETURN 9007199254740993 AS n');
+		await page.getByTestId('run').click();
+		const big = await page.locator('[data-testid=result] tbody td').textContent();
+		expect(big === '9007199254740993', `64-bit integer shown as ${big}`);
+		return `${rows} rows rendered; error shown: "${message.split('\n')[0]}"; 64-bit integer shown as ${big}`;
 	});
 
 	// (c) OPFS durability

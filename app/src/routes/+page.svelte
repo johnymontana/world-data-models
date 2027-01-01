@@ -27,6 +27,8 @@
 	let result = $state<QueryResult | null>(null);
 	let queryError = $state('');
 	let queryMs = $state(0);
+	/** Counts the console's runs: only the latest may show its answer. */
+	let run = 0;
 
 	let victim = $state('reference');
 	let failure = $state<'crash' | 'trap' | 'hang'>('crash');
@@ -50,11 +52,22 @@
 		return stop;
 	});
 
-	/** The bundle's URL and the checksum its build report states. */
-	async function knowledgeBundle(): Promise<{ url: string; sha256: string }> {
-		const report = (await (await fetch(asset('bundles/knowledge.json'))).json()) as { sha256: string };
-		return { url: asset('bundles/knowledge.rl'), sha256: report.sha256 };
+	/** The bundle's URL and what its build report states, or undefined, with a notice, if the report cannot be read. */
+	async function knowledgeBundle(): Promise<{ url: string; sha256: string; placeholder: boolean } | undefined> {
+		try {
+			const response = await fetch(asset('bundles/knowledge.json'));
+			if (!response.ok) throw new Error(`HTTP ${response.status}`);
+			const report = (await response.json()) as { sha256?: unknown; pack?: { placeholder?: boolean } };
+			if (typeof report.sha256 !== 'string') throw new Error('it states no checksum');
+			return { url: asset('bundles/knowledge.rl'), sha256: report.sha256, placeholder: report.pack?.placeholder === true };
+		} catch (err) {
+			notice = `The bundle's build report could not be read (${err instanceof Error ? err.message : String(err)}). Opening knowledge from its pack instead.`;
+			return undefined;
+		}
 	}
+
+	const isReady = (name: string) => view.stores.some((s) => s.name === name && s.status === 'ready');
+	const isRunning = (id: string) => view.workers.some((w) => w.id === id && w.status === 'ready');
 
 	async function act(label: string, task: (runtime: Constellation) => Promise<string>) {
 		if (!constellation) return;
@@ -85,7 +98,15 @@
 		act('Kill', async (runtime) => {
 			// A hang is only noticed when the watchdog runs out; keep the demo short.
 			await runtime.injectFailure(victim, failure, failure === 'hang' ? 3000 : undefined);
+			const worker = runtime.snapshot().workers.find((w) => w.id === victim);
+			if (worker?.status !== 'ready') throw new Error(`worker "${victim}" was not replaced, because it keeps failing. Use its Try again button.`);
 			return `Worker "${victim}" was killed (${failure}) and replaced.`;
+		});
+
+	const restart = (id: string) =>
+		act('Restart', async (runtime) => {
+			await runtime.restartWorker(id);
+			return `Worker "${id}" was restarted.`;
 		});
 
 	const refresh = () =>
@@ -97,15 +118,21 @@
 	async function runQuery(event: SubmitEvent) {
 		event.preventDefault();
 		if (!constellation) return;
+		const mine = ++run;
 		queryError = '';
 		const start = performance.now();
+		let answer: QueryResult | null = null;
+		let failed = '';
 		try {
 			// Typed-in queries get a short leash; the engine ends them and the store stays usable.
-			result = await constellation.query(consoleStore, cypher, undefined, { timeoutMs: 10_000 });
+			answer = await constellation.query(consoleStore, cypher, undefined, { timeoutMs: 10_000, bigint: true });
 		} catch (err) {
-			result = null;
-			queryError = err instanceof Error ? err.message : String(err);
+			failed = err instanceof Error ? err.message : String(err);
 		}
+		// A slower, older run must not replace the answer to this one.
+		if (mine !== run) return;
+		result = answer;
+		queryError = failed;
 		queryMs = performance.now() - start;
 	}
 
@@ -116,7 +143,10 @@
 		return worker ? `${mib(worker.wasmBytes)} MiB` : '–';
 	};
 	const count = (n: number | null) => (n === null ? '–' : n.toLocaleString('en'));
-	const cell = (value: unknown) => (typeof value === 'string' ? value : JSON.stringify(value, (_k, v) => (typeof v === 'bigint' ? v.toString() : v)));
+	// An integer beyond 2^53 is a bigint, which JSON.stringify refuses: write its digits, without the quotes of a string.
+	const rawJson = (JSON as unknown as { rawJSON?: (text: string) => unknown }).rawJSON ?? ((text: string) => text);
+	const cell = (value: unknown) =>
+		typeof value === 'string' || typeof value === 'bigint' ? `${value}` : JSON.stringify(value, (_k, v) => (typeof v === 'bigint' ? rawJson(v.toString()) : v));
 	const time = (at: number) => new Date(at).toLocaleTimeString('en-GB');
 </script>
 
@@ -125,7 +155,8 @@
 		<h1>Stores</h1>
 		<p>
 			Every graph database this tab runs, each inside a worker. Nothing leaves the browser: the engine, the data packs
-			and the queries are all served from this site and run here.
+			and the queries are all served from this site and run here. A store marked as a placeholder sample holds
+			small hand-made or partial content, not the finished reference data.
 		</p>
 		<p class="status" role="status" data-testid="boot-status">
 			{booted ? 'Runtime ready.' : 'Starting the runtime…'}
@@ -151,7 +182,10 @@
 				<tbody>
 					{#each view.stores as store (store.name)}
 						<tr data-store={store.name} data-status={store.status}>
-							<th scope="row">{store.name}</th>
+							<th scope="row">
+								{store.name}
+								{#if store.placeholder}<span class="badge placeholder">placeholder sample</span>{/if}
+							</th>
 							<td>{store.kind}</td>
 							<td>{store.worker}</td>
 							<td>
@@ -195,7 +229,12 @@
 					{#each view.workers as worker (worker.id)}
 						<tr data-worker={worker.id} data-status={worker.status} data-restarts={worker.restarts}>
 							<th scope="row">{worker.id}</th>
-							<td><span class="badge {worker.status}">{worker.status}</span></td>
+							<td>
+								<span class="badge {worker.status}">{worker.status}</span>
+								{#if worker.status === 'failed'}
+									<button type="button" onclick={() => restart(worker.id)} disabled={busy !== ''}>Try again</button>
+								{/if}
+							</td>
 							<td>
 								<meter min="0" max={MEMORY_BUDGET} high={MEMORY_BUDGET * 0.75} value={worker.wasmBytes}
 									>{mib(worker.wasmBytes)} MiB</meter
@@ -214,13 +253,13 @@
 	<section aria-labelledby="actions-heading">
 		<h2 id="actions-heading">Try it</h2>
 		<div class="controls">
-			<button type="button" onclick={copyRows} disabled={!booted || busy !== ''} data-testid="copy">
+			<button type="button" onclick={copyRows} disabled={!isReady(COPY.from) || !isReady(COPY.to) || busy !== ''} data-testid="copy">
 				Copy sample rows knowledge → workspace
 			</button>
-			<button type="button" onclick={forkScenario} disabled={!booted || busy !== ''} data-testid="fork">
+			<button type="button" onclick={forkScenario} disabled={!isReady('atlas') || busy !== ''} data-testid="fork">
 				Fork scenario
 			</button>
-			<button type="button" onclick={refresh} disabled={!booted || busy !== ''}>Refresh counts</button>
+			<button type="button" onclick={refresh} disabled={busy !== ''}>Refresh counts</button>
 		</div>
 		<fieldset class="controls">
 			<legend>Kill and restart a worker</legend>
@@ -240,7 +279,7 @@
 					<option value="hang">hang (3 s watchdog)</option>
 				</select>
 			</label>
-			<button type="button" onclick={killWorker} disabled={!booted || busy !== ''} data-testid="kill">Kill worker</button>
+			<button type="button" onclick={killWorker} disabled={!isRunning(victim) || busy !== ''} data-testid="kill">Kill worker</button>
 		</fieldset>
 		<p class="status" role="status" data-testid="notice">{busy ? `${busy}…` : notice}</p>
 	</section>
@@ -253,7 +292,7 @@
 				Store
 				<select bind:value={consoleStore} data-testid="console-store">
 					{#each view.stores as store (store.name)}
-						<option value={store.name}>{store.name}</option>
+						<option value={store.name}>{store.name}{store.placeholder ? ' (placeholder sample)' : ''}</option>
 					{/each}
 				</select>
 			</label>
@@ -261,7 +300,7 @@
 				Query
 				<textarea bind:value={cypher} rows="3" spellcheck="false" data-testid="cypher"></textarea>
 			</label>
-			<button type="submit" disabled={!booted} data-testid="run">Run</button>
+			<button type="submit" disabled={!isReady(consoleStore)} data-testid="run">Run</button>
 		</form>
 		{#if queryError}
 			<p class="error" role="alert" data-testid="query-error">{queryError}</p>
@@ -317,6 +356,7 @@
 	}
 	.badge.owned-elsewhere,
 	.badge.restarting,
+	.badge.placeholder,
 	.log .warn {
 		color: var(--warning);
 	}
