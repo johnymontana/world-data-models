@@ -22,7 +22,13 @@ export interface GasYear {
 export interface Context {
 	metric: { id: string; label: string; gwp100: Record<'CH4' | 'N2O', number>; gwp20: Record<'CH4' | 'N2O', number> };
 	/** Plus or minus, percent. */
-	uncertainty: { world: Record<Gas, number>; national: Record<'ch4' | 'n2o', { oecd: number; other: number }> };
+	uncertainty: {
+		/** Lowest and highest for world totals, as the dataset's own paper indicates them. */
+		dataset: Record<Gas | 'total', [low: number, high: number]>;
+		/** World totals and single countries, as a later review gives them for other inventories. */
+		world: Record<Gas, number>;
+		national: Record<'ch4' | 'n2o', { oecd: number; other: number }>;
+	};
 }
 
 /** The manifest's entry for the table. */

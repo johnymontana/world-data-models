@@ -118,7 +118,8 @@ and quotes briefly, which it does not redistribute.
 | `packs/ar6-budgets` | sources | `LicenseRef-IPCC` | restricted | IPCC terms · no open licence |
 | `packs/ar6-warming` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
 | `packs/emissions-by-gas` | contents | `CC-BY-NC-SA-4.0` | non-commercial, share-alike | CC BY-NC-SA 4.0 · non-commercial use only, share-alike |
-| `packs/emissions-by-gas` | contents | `LicenseRef-IPCC AND CC-BY-4.0` | restricted | IPCC terms and CC BY 4.0 · no open licence |
+| `packs/emissions-by-gas` | contents | `LicenseRef-IPCC AND CC-BY-4.0 AND CC-BY-3.0` | restricted | IPCC terms and CC BY 4.0 and CC BY 3.0 · no open licence |
+| `packs/emissions-by-gas` | sources | `CC-BY-3.0` | open | CC BY 3.0 |
 | `packs/emissions-by-gas` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
 | `packs/emissions-by-gas` | sources | `LicenseRef-IPCC` | restricted | IPCC terms · no open licence |
 | `packs/emissions-history` | contents | `CC-BY-4.0 AND CC-BY-3.0-IGO AND LicenseRef-US-public-domain` | open | CC BY 4.0 and CC BY 3.0 IGO and US Government work, public domain |

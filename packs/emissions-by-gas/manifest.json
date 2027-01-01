@@ -43,8 +43,8 @@
     },
     {
       "path": "context.json",
-      "bytes": 721,
-      "sha256": "a9e78f2a5d86379f35e47b4965e7b875a1b9fa7611ecb149dc809562b83d7e93",
+      "bytes": 1243,
+      "sha256": "a37514c1392263305005b8c708e63ffdf85ec6331903d2b3197b96c90d23013e",
       "title": "Global warming potentials of CH4 and N2O, and the uncertainty of emissions by gas",
       "description": "Numbers the page quotes beside the emissions. Each part names the `sources` entry it comes from.",
       "sources": {
@@ -77,13 +77,25 @@
             "url": "https://creativecommons.org/licenses/by/4.0/"
           },
           "attribution": "Minx, J. C., et al. (2021): A comprehensive and synthetic dataset for global, regional, and national greenhouse gas emissions by sector 1970-2018 with an extension to 2019. Earth Syst. Sci. Data, 13, 5213-5252, https://doi.org/10.5194/essd-13-5213-2021"
+        },
+        "guetschow-2016": {
+          "url": "https://essd.copernicus.org/articles/8/571/2016/essd-8-571-2016.pdf",
+          "retrieved": "2027-01-01",
+          "upstream_sha256": "5ebec20dd4f96b169b526adf56eabffc22dc8fda425e1e156fc8ede15f433ebd",
+          "doi": "10.5194/essd-8-571-2016",
+          "where": "section 7 and Table 10, row 0EL",
+          "licence": {
+            "spdx": "CC-BY-3.0",
+            "url": "https://creativecommons.org/licenses/by/3.0/"
+          },
+          "attribution": "Gütschow, J., et al. (2016): The PRIMAP-hist national historical emissions time series. Earth Syst. Sci. Data, 8, 571-603, https://doi.org/10.5194/essd-8-571-2016"
         }
       },
       "licence": {
-        "spdx": "LicenseRef-IPCC AND CC-BY-4.0",
+        "spdx": "LicenseRef-IPCC AND CC-BY-4.0 AND CC-BY-3.0",
         "note": "By source; see `sources`."
       },
-      "attribution": "Smith, C., et al. (2021): The Earth's Energy Budget, Climate Feedbacks, and Climate Sensitivity Supplementary Material. In: Climate Change 2021: The Physical Science Basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change; Minx, J. C., et al. (2021): A comprehensive and synthetic dataset for global, regional, and national greenhouse gas emissions by sector 1970-2018 with an extension to 2019. Earth Syst. Sci. Data, 13, 5213-5252, https://doi.org/10.5194/essd-13-5213-2021",
+      "attribution": "Smith, C., et al. (2021): The Earth's Energy Budget, Climate Feedbacks, and Climate Sensitivity Supplementary Material. In: Climate Change 2021: The Physical Science Basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change; Minx, J. C., et al. (2021): A comprehensive and synthetic dataset for global, regional, and national greenhouse gas emissions by sector 1970-2018 with an extension to 2019. Earth Syst. Sci. Data, 13, 5213-5252, https://doi.org/10.5194/essd-13-5213-2021; Gütschow, J., et al. (2016): The PRIMAP-hist national historical emissions time series. Earth Syst. Sci. Data, 8, 571-603, https://doi.org/10.5194/essd-8-571-2016",
       "modified": true
     }
   ]

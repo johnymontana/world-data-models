@@ -80,6 +80,13 @@ test('the manifest names version, DOI, licence and the choices, and the pack sta
 	expect(bytes).toBeLessThan(10e6);
 });
 
+test('the uncertainty is the range that the dataset’s own paper gives for national totals without land use', () => {
+	// Gütschow et al. 2016, 10.5194/essd-8-571-2016, Table 10, row 0EL.
+	expect(context.uncertainty.dataset).toMatchObject({ source: 'guetschow-2016', co2: [8.4, 14], ch4: [45, 55], n2o: [35, 65], fgases: [20, 20], total: [20, 30] });
+	const { sources } = manifest.files.find((f: { path: string }) => f.path === 'context.json');
+	expect(sources['guetschow-2016']).toMatchObject({ doi: '10.5194/essd-8-571-2016', licence: { spdx: 'CC-BY-3.0' } });
+});
+
 test('shares and places', () => {
 	const row = (co2: number, ch4: number, fgases = NaN): GasYear => ({ year: 2025, co2e: { co2, ch4, n2o: 0, fgases }, total: co2 + ch4, mass: { co2: 0, ch4: 0, n2o: 0 } });
 	expect(sumOf(row(1, 3))).toBe(4);

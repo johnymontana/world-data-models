@@ -19,6 +19,9 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 	const share = (r) => 1 - parts(r).co2 / sum(r);
 	const place = (own, value) => 1 + latest.filter((r) => value(r) > value(own)).length;
 
+	/** The dataset's own range, as printed. */
+	const range = (gas) => `±${[...new Set(context.uncertainty.dataset[gas])].join('–')} %`;
+
 	const number = (text) => Number(text.replace(/[+,\s%±]/g, '').replace('−', '-'));
 	const page = await open('kaya');
 	const requested = [];
@@ -67,8 +70,10 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 				same(cells[1], value, `${code} ${gas}`);
 				same(cells[2].replace(' %', ''), (100 * value) / sum(own), `${code} ${gas} share`);
 				if (gas !== 'fgases') same(cells[0], +own[`${gas}_kt`], `${code} ${gas} mass`);
-				same(cells[3].replace(' %', ''), context.uncertainty.world[gas], `${code} ${gas} uncertainty`);
+				expect(cells[3] === range(gas), `${code} ${gas} uncertainty: page ${cells[3]}, expected ${range(gas)}`);
 			}
+			const ofAll = await page.locator('[data-testid=gas-table] tr[data-gas=total] td').last().textContent();
+			expect(ofAll === range('total'), `${code} total uncertainty: page ${ofAll}, expected ${range('total')}`);
 			shares.push(`${code} ${(100 * share(own)).toFixed(0)} %`);
 		}
 		expect(share(latest.find((r) => r.code === 'NZL')) > 0.5 && share(latest.find((r) => r.code === 'ETH')) > 0.5, 'no country here has less than half CO2');
@@ -120,10 +125,14 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 
 	await check('gases-text', 'the section says what is left out, what CO2 equivalent hides and how uncertain methane and nitrous oxide are, with a source', async () => {
 		const text = (await page.getByTestId('gases').textContent()).replace(/\s+/g, ' ');
-		for (const wanted of [/Left out: land use/, /flights and ships/, /CFCs and HCFCs/, `Over 20 years, methane counts ${context.metric.gwp20.CH4}`, `±${context.uncertainty.world.ch4} % for methane and ±${context.uncertainty.world.n2o} % for nitrous oxide`, /Much of 2025 is estimated/])
+		for (const wanted of [/Left out: land use/, /flights and ships/, /the ozone-depleting gases that the Montreal Protocol controls, such as CFCs and HCFCs/, /Fluorinated gases are HFCs/, `${range('ch4')} for methane and ${range('n2o')} for nitrous oxide, against ${range('co2')} for CO₂`, `Over 20 years, methane counts ${context.metric.gwp20.CH4}`, `±${context.uncertainty.world.ch4} % for methane, ±${context.uncertainty.world.n2o} % for nitrous oxide`, /Much of 2025 is estimated/])
 			expect(typeof wanted === 'string' ? text.includes(wanted) : wanted.test(text), `missing: ${wanted}`);
-		const source = JSON.parse(read('emissions-by-gas/manifest.json')).files.find((f) => f.path === 'context.json').sources['minx-2021'].doi;
-		expect((await page.getByTestId('gases').locator(`a[href="https://doi.org/${source}"]`).count()) === 1, 'the uncertainty has no source');
+		const { sources } = JSON.parse(read('emissions-by-gas/manifest.json')).files.find((f) => f.path === 'context.json');
+		const uncertain = page.getByTestId('gases').getByRole('listitem').filter({ hasText: 'much less certain than CO₂' });
+		for (const part of ['dataset', 'world', 'national']) {
+			const { doi } = sources[context.uncertainty[part].source];
+			expect((await uncertain.locator(`a[href="https://doi.org/${doi}"]`).count()) === 1, `the uncertainty (${part}) has no source`);
+		}
 	});
 
 	await check('gases-every-country', 'every country can be chosen with the section open, and one the dataset lacks is said to be missing', async () => {

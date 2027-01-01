@@ -34,6 +34,9 @@ Things to know:
 - An empty cell means that the dataset has no series. It is not a zero.
 - The dataset does not say which weights it uses for CH₄ and N₂O. AR6's 27.9 and 273 reproduce every
   total; the separate AR6 value of 27.0 for methane that is not fossil does not.
+- The source file has no uncertainties. `context.json` has the indicative ranges of the dataset's paper
+  ([Gütschow et al. 2016](https://doi.org/10.5194/essd-8-571-2016), Table 10, row 0EL: world totals, first version), which the page's
+  table shows, and those of a review of other inventories (Minx et al. 2021).
 - International flights and ships are in no row, the world's included. Antarctica and six groups
   of countries are left out. The Netherlands Antilles have a row, as in the source.
 - The authors ask users to tell them about the use; the address is in the Zenodo record.

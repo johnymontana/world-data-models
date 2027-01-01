@@ -85,6 +85,10 @@ building it.
   the world, which includes flights and ships between countries there, and 2.3 % below it for
   India. For small countries the gap can be larger than the figure itself: Côte d'Ivoire has 47.7
   against 18.7 Mt. The page shows the difference and does not rescale either.
+- **Uncertainty** in the table is the indicative range that the dataset's own paper gives for world
+  totals (Gütschow et al. 2016, Table 10, row 0EL): ±45–55 % for methane, ±35–65 % for nitrous oxide, ±8.4–14 % for
+  CO₂. The text adds the narrower range for methane of a later review of other inventories, and its
+  estimates for single countries (Minx et al. 2021).
 - Palestine is in the Kaya list and not in PRIMAP-hist; the section says so.
 
 ## Left out

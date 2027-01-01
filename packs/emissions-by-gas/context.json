@@ -13,16 +13,41 @@
   }
  },
  "uncertainty": {
-  "source": "minx-2021",
   "unit": "plus or minus percent",
+  "dataset": {
+   "source": "guetschow-2016",
+   "note": "Lowest and highest, for world totals without land use. The dataset's authors call them indicative: put together from published values, with average shares of the gases in 1990-2014, for the first version of the dataset.",
+   "co2": [
+    8.4,
+    14.0
+   ],
+   "ch4": [
+    45.0,
+    55.0
+   ],
+   "n2o": [
+    35.0,
+    65.0
+   ],
+   "fgases": [
+    20.0,
+    20.0
+   ],
+   "total": [
+    20.0,
+    30.0
+   ]
+  },
   "world": {
-   "note": "90 % confidence interval",
+   "source": "minx-2021",
+   "note": "Of other inventories. 90 % confidence interval",
    "co2": 8,
    "ch4": 30,
    "n2o": 60,
    "fgases": 30
   },
   "national": {
+   "source": "minx-2021",
    "note": "For the EDGAR inventory, which fills gaps in PRIMAP-hist. 24 OECD countries, and up to this for the others. 95 % confidence interval for N2O; the paper does not name the interval for CH4.",
    "ch4": {
     "oecd": 32,

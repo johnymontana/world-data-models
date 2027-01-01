@@ -39,12 +39,14 @@ DATA = "Guetschow_et_al_2026-PRIMAP-hist_v2.8_final_22-Sep-2026.csv"
 DESCRIPTION = "PRIMAP-hist_v2.8_data-description.pdf"
 IPCC = "IPCC_AR6_WGI_Chapter07_SM.pdf"
 MINX = "essd-13-5213-2021.pdf"
+PAPER_PDF = "essd-8-571-2016.pdf"
 
 SOURCES = {
     DATA: (f"{RECORD}/{DATA}/content", "e9e48cf9977ca034507e5fb163e47c7f8b4dc14980df43a6fe1c28ad16bded7f"),
     DESCRIPTION: (f"{RECORD}/{DESCRIPTION}/content", "2c3cba229f30068aee2e50f6af861a38dbb75406dcee805c62e9940b5a1da85c"),
     IPCC: (f"https://www.ipcc.ch/report/ar6/wg1/downloads/report/{IPCC}", "4290518ef9418a4157ddb9481e589131eeb110614c3aa7b62641d3241d39ce58"),
     MINX: (f"https://essd.copernicus.org/articles/13/5213/2021/{MINX}", "f7e6d5addfdc7a0e7424bf74396b7dbea07072842283ca62dc4e53e94a9286d3"),
+    PAPER_PDF: (f"https://essd.copernicus.org/articles/8/571/2016/{PAPER_PDF}", "5ebec20dd4f96b169b526adf56eabffc22dc8fda425e1e156fc8ede15f433ebd"),
 }
 
 # What the choices below and the numbers in context.json rest on, as pdftotext gives it with spaces collapsed.
@@ -61,6 +63,11 @@ SENTENCES = {
         "national anthropogenic emissions of about ±32 % for the 24 member countries of OECD and up to ±57 % for other countries",
         "±42 % for 24 OECD90 countries and at ±93 % for other countries for a 95 % confidence interval",
         "the Creative Commons Attribution 4.0 License",
+    ],
+    PAPER_PDF: [
+        "present an indicative uncertainty range for individual gases and sectors based on literature values",
+        "using average global emissions gas shares of the period 1990–2014",
+        "CC Attribution 3.0 License",
     ],
 }
 
@@ -135,6 +142,16 @@ def methane_and_nitrous_oxide(cache: Path) -> dict[str, tuple[str, str]]:
         # lifetime, radiative efficiency, AGWP-20, GWP-20, AGWP-100, GWP-100
         out[formula] = (cells[3], cells[5])
     return out
+
+
+def own_ranges(cache: Path) -> dict[str, list[float]]:
+    """Table 10 of the dataset's paper, row 0EL (national total without land use): lowest and highest, plus or minus percent."""
+    text = pdf_text(fetch(cache, PAPER_PDF), "-layout")
+    row = next(line for line in text[text.index("Table 10. Uncertainties") :].splitlines() if re.match(r"\s*0EL\s", line))
+    # A cell is "45 %e –55 %e" or "20 %b": the letters are notes on the origin of a number.
+    cells = re.findall(r"([\d.]+) %[a-g](?: –([\d.]+) %[a-g])?", row)
+    need(len(cells) == 5, f"Table 10 has another row 0EL: {row}")
+    return {gas: [float(low), float(high or low)] for gas, (low, high) in zip(("co2", "ch4", "n2o", "fgases", "total"), cells)}
 
 
 def plain(value: Decimal) -> str:
@@ -221,10 +238,15 @@ def main() -> None:
             "gwp20": {gas: float(twenty) for gas, (twenty, _) in gwp.items()},
         },
         "uncertainty": {
-            "source": "minx-2021",
             "unit": "plus or minus percent",
-            "world": {"note": "90 % confidence interval", "co2": 8, "ch4": 30, "n2o": 60, "fgases": 30},
+            "dataset": {
+                "source": "guetschow-2016",
+                "note": "Lowest and highest, for world totals without land use. The dataset's authors call them indicative: put together from published values, with average shares of the gases in 1990-2014, for the first version of the dataset.",
+                **own_ranges(args.cache),
+            },
+            "world": {"source": "minx-2021", "note": "Of other inventories. 90 % confidence interval", "co2": 8, "ch4": 30, "n2o": 60, "fgases": 30},
             "national": {
+                "source": "minx-2021",
                 "note": "For the EDGAR inventory, which fills gaps in PRIMAP-hist. 24 OECD countries, and up to this for the others. 95 % confidence interval for N2O; the paper does not name the interval for CH4.",
                 "ch4": {"oecd": 32, "other": 57},
                 "n2o": {"oecd": 42, "other": 93},
@@ -276,9 +298,10 @@ def main() -> None:
                         attribution=AR6,
                     ),
                     "minx-2021": source(MINX, doi="10.5194/essd-13-5213-2021", where="sections 3.1 to 3.5", licence={"spdx": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/"}, attribution=MINX_CITED),
+                    "guetschow-2016": source(PAPER_PDF, doi="10.5194/essd-8-571-2016", where="section 7 and Table 10, row 0EL", licence={"spdx": "CC-BY-3.0", "url": "https://creativecommons.org/licenses/by/3.0/"}, attribution=PAPER),
                 },
-                "licence": {"spdx": "LicenseRef-IPCC AND CC-BY-4.0", "note": "By source; see `sources`."},
-                "attribution": f"{AR6}; {MINX_CITED}",
+                "licence": {"spdx": "LicenseRef-IPCC AND CC-BY-4.0 AND CC-BY-3.0", "note": "By source; see `sources`."},
+                "attribution": f"{AR6}; {MINX_CITED}; {PAPER}",
                 "modified": True,
             },
         ),
