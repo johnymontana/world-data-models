@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-crossing-1-5",
+  "statement": "In 2021-2040, 1.5 °C of warming is very likely to be exceeded under SSP5-8.5, likely under SSP2-4.5 and SSP3-7.0, and more likely than not under SSP1-2.6. Under SSP1-1.9 it is more likely than not to be reached.",
+  "basis": "assessed",
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Summary for Policymakers, B.1.3",
+        "page": "15"
+      },
+      "evidence_basis": "full-text",
+      "quote": "the 1.5°C global warming level is very likely to be exceeded under the very high GHG emissions scenario (SSP5-8.5)"
+    }
+  ],
+  "about": [
+    "gmst",
+    "ssp119",
+    "ssp126",
+    "ssp245",
+    "ssp370",
+    "ssp585",
+    "warming-level"
+  ]
+}

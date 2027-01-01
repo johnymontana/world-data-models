@@ -2,9 +2,10 @@
   "format": 1,
   "type": "Claim",
   "id": "sherwood-2020-ecs",
-  "statement": "Combining process understanding, the historical record and the paleoclimate record gives an effective climate sensitivity of 2.6 to 3.9 K (66% range) in the baseline calculation.",
+  "statement": "Combining process understanding, the historical record and the paleoclimate record gives an effective climate sensitivity of 3.1 K in the baseline calculation.",
   "basis": "synthesis",
   "quantity": {
+    "value": 3.1,
     "ranges": [
       {
         "low": 2.6,
@@ -27,10 +28,10 @@
     {
       "source": "sherwood-2020-sensitivity",
       "locator": {
-        "section": "Abstract"
+        "section": "Section 7.1, accepted manuscript"
       },
-      "evidence_basis": "abstract",
-      "quote": "The 66% range is 2.6–3.9 K for our Baseline calculation"
+      "evidence_basis": "full-text",
+      "quote": "The 66% (17-83%) range for S, given all lines of evidence included, is 2.6-3.9 K with a median of 3.1 K. The 90% (5-95%) range is 2.3-4.7 K."
     }
   ],
   "about": [

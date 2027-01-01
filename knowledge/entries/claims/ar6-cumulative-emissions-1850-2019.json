@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-cumulative-emissions-1850-2019",
+  "statement": "People emitted 2390 GtCO2 over 1850-2019.",
+  "basis": "assessed",
+  "quantity": {
+    "value": 2390,
+    "ranges": [
+      {
+        "low": 2150,
+        "high": 2630,
+        "meaning": "likely range, from the stated ± 240"
+      }
+    ],
+    "unit": "GtCO2",
+    "period": "1850-2019"
+  },
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Summary for Policymakers, D.1.2",
+        "page": "29"
+      },
+      "evidence_basis": "full-text",
+      "quote": "Over the period 1850–2019, a total of 2390 ± 240 (likely range) GtCO2 of anthropogenic CO2 was emitted"
+    }
+  ],
+  "about": [
+    "cumulative-co2-emissions"
+  ]
+}

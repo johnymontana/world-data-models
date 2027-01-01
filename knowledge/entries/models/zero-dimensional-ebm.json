@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "type": "Model",
+  "id": "zero-dimensional-ebm",
+  "name": "Zero-dimensional energy balance model",
+  "family": "energy-balance-models",
+  "summary": "Change in global mean temperature from the change in radiation. It leaves out geography, the deep ocean and the carbon cycle.",
+  "structure": "One equation for one global temperature, with no spatial dimension.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-hot-extremes-50-year",
+  "statement": "A hot extreme over land that came once in 50 years without human influence comes 8.6 times as often at 1.5 °C of warming, 13.9 times at 2 °C and 39.2 times at 4 °C.",
+  "basis": "assessed",
+  "quantity": {
+    "value": 8.6,
+    "unit": "times as frequent",
+    "baseline": "1850-1900",
+    "conditions": "1.5 °C of global warming, hot temperature extremes over land"
+  },
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Summary for Policymakers",
+        "figure": "Figure SPM.6",
+        "page": "18"
+      },
+      "evidence_basis": "full-text"
+    }
+  ],
+  "about": [
+    "return-period",
+    "warming-level"
+  ]
+}

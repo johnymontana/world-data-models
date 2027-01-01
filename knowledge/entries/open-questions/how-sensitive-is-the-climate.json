@@ -3,8 +3,21 @@
   "type": "OpenQuestion",
   "id": "how-sensitive-is-the-climate",
   "question": "How sensitive is the climate to a doubling of CO2?",
+  "summary": "The IPCC assessed a best estimate of 3 °C. Two independent syntheses recorded here, from 2020 and 2026, agree with it. One study argues for 4.5 °C, and others test models against the energy imbalance. The sensitivity and the strength of aerosol cooling trade off against each other in the historical record, which is why the record alone does not settle it.",
   "about": [
+    "aerosol-forcing",
+    "climate-feedback",
+    "cloud-feedback",
+    "emergent-constraint",
     "equilibrium-climate-sensitivity",
-    "transient-climate-response"
+    "fair",
+    "transient-climate-response",
+    "two-layer-ebm"
+  ],
+  "described_in": [
+    "hansen-2025-acceleration",
+    "ipcc-ar6-wg1",
+    "sherwood-2020-sensitivity",
+    "zelinka-2026-cloud-feedback"
   ]
 }

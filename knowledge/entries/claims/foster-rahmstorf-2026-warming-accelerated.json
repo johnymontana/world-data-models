@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "foster-rahmstorf-2026-warming-accelerated",
+  "statement": "Global warming has accelerated with over 98% confidence, once the effects of El Niño, volcanoes and the sun are removed from the record.",
+  "basis": "single-study",
+  "quantity": {
+    "value": 98,
+    "unit": "% confidence, at least"
+  },
+  "status": "current",
+  "as_of": "2026-03",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "foster-rahmstorf-2026-acceleration",
+      "locator": {
+        "section": "Abstract",
+        "page": "1"
+      },
+      "evidence_basis": "full-text",
+      "quote": "there has been acceleration with over 98% confidence, with faster warming over the last 10+ years than during any previous decade"
+    }
+  ],
+  "about": [
+    "gmst",
+    "internal-variability",
+    "warming-rate"
+  ]
+}

@@ -4,7 +4,7 @@
   "id": "two-layer-ebm",
   "name": "Two-layer energy balance model (Geoffroy/Held)",
   "family": "energy-balance-models",
-  "summary": "Global mean surface temperature from forcing; separates the fast response from the slow one, and so transient climate response from equilibrium climate sensitivity.",
+  "summary": "Global mean surface temperature from forcing. It separates the fast response from the slow one, and so transient climate response from equilibrium climate sensitivity. Its authors tuned it to 16 CMIP5 models. It has no carbon cycle and no geography, and in this form it represents the energy imbalance during warming poorly.",
   "structure": "Two coupled heat reservoirs, an upper and a deep layer.",
   "takes": [
     "erf"

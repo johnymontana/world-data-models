@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "type": "Model",
+  "id": "magicc6",
+  "name": "MAGICC",
+  "family": "reduced-complexity-models",
+  "aliases": [
+    "MAGICC6",
+    "Model for the Assessment of Greenhouse Gas Induced Climate Change"
+  ],
+  "summary": "Emissions to global and hemispheric temperature, tuned to complex climate and carbon cycle models. IPCC Working Group III used version 7.5.3 with FaIR to sort mitigation scenarios by warming. It is listed here for comparison and is not planned for this app.",
+  "structure": "A hemispherically averaged upwelling-diffusion ocean coupled to an atmosphere layer, and a globally averaged carbon cycle.",
+  "described_in": [
+    "kikstra-2022-scenario-assessment",
+    "meinshausen-2011-magicc6"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "dice-2023-damages-at-3-degrees",
+  "statement": "The damage estimates behind DICE-2023 imply a loss of 1.6% of world output at 3 °C of warming. Most studies they rest on leave out many kinds of harm.",
+  "basis": "synthesis",
+  "quantity": {
+    "value": 1.6,
+    "unit": "% of world output",
+    "baseline": "pre-industrial",
+    "conditions": "3 °C of global warming"
+  },
+  "status": "current",
+  "as_of": "2024-03",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "barrage-nordhaus-2024-dice",
+      "locator": {
+        "section": "3.3, Damages"
+      },
+      "evidence_basis": "full-text",
+      "quote": "The updated results imply a 1.6% GDP-equivalent loss at 3 °C warming over preindustrial temperatures"
+    }
+  ],
+  "about": [
+    "damage-function",
+    "dice"
+  ]
+}

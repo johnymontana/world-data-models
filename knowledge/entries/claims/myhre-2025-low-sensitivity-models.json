@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "myhre-2025-low-sensitivity-models",
+  "statement": "Climate models with a sensitivity below 2.5 K do not reproduce the satellite-observed trend in the energy imbalance over 2001-2023.",
+  "basis": "single-study",
+  "quantity": {
+    "value": 2.5,
+    "unit": "K",
+    "period": "2001-2023",
+    "conditions": "sensitivity below which models fail, not an estimate of the climate sensitivity"
+  },
+  "status": "current",
+  "as_of": "2025-06",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "myhre-2025-energy-imbalance",
+      "locator": {
+        "section": "Main text"
+      },
+      "evidence_basis": "full-text",
+      "quote": "the models with ECS below 2.5 K all show very weak LW and SW EEI trends"
+    }
+  ],
+  "about": [
+    "energy-imbalance",
+    "equilibrium-climate-sensitivity"
+  ]
+}

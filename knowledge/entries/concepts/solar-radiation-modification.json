@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "solar-radiation-modification",
+  "name": "Solar radiation modification",
+  "aliases": [
+    "SRM",
+    "solar geoengineering"
+  ],
+  "definition": "Ways to limit warming without cutting greenhouse gases, mostly by reducing the sunlight that reaches the surface.",
+  "described_in": [
+    "ipcc-ar6-wg1"
+  ]
+}

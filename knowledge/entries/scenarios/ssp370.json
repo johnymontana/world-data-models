@@ -4,5 +4,12 @@
   "id": "ssp370",
   "code": "SSP3-7.0",
   "name": "SSP3-7.0",
-  "in_set": "ssp-rcp"
+  "design": "High emissions in a world of regional rivalry: CO2 roughly doubles by 2100, with high aerosol emissions and loss of forest.",
+  "framing": "A case without new climate policy, used to measure what mitigation would avoid. It is not a forecast.",
+  "in_set": "ssp-rcp",
+  "described_in": [
+    "ipcc-ar6-wg1",
+    "scenariomip-cmip6-design",
+    "ssp-greenhouse-gas-concentrations"
+  ]
 }

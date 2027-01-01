@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "type": "Claim",
+  "id": "ar6-permafrost-co2",
+  "statement": "Thawing permafrost is projected to release 18 PgC as CO2 per degree of global warming by 2100.",
+  "basis": "assessed",
+  "quantity": {
+    "value": 18,
+    "ranges": [
+      {
+        "low": 3.1,
+        "high": 41,
+        "meaning": "5-95% range"
+      }
+    ],
+    "unit": "PgC per °C",
+    "period": "by 2100"
+  },
+  "status": "current",
+  "as_of": "2021",
+  "verification": "checked",
+  "supported_by": [
+    {
+      "source": "ipcc-ar6-wg1",
+      "locator": {
+        "section": "Chapter 5, 5.4.3",
+        "page": "728"
+      },
+      "evidence_basis": "full-text",
+      "quote": "CO2 released from permafrost will be 18 (3.1–41) PgC °C–1 by 2100"
+    }
+  ],
+  "about": [
+    "permafrost"
+  ]
+}

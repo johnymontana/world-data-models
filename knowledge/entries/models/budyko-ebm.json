@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "type": "Model",
+  "id": "budyko-ebm",
+  "name": "Budyko latitude-band energy balance model",
+  "family": "energy-balance-models",
+  "summary": "Temperature by latitude from sunlight, with reflecting ice that spreads as it cools. It shows how a small loss of sunlight can spread ice far towards the equator. It gives averages by latitude only, with no weather.",
+  "structure": "Energy balance for each latitude zone, with outgoing radiation and the heat exchange between zones as simple functions of temperature, and an albedo that depends on ice cover.",
+  "described_in": [
+    "budyko-1969-solar-radiation"
+  ]
+}

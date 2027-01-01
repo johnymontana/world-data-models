@@ -1,17 +1,52 @@
 {
 	"bundle": "knowledge.rl",
-	"bytes": 69632,
-	"sha256": "a63c7c016073cb597ad59ff36deb32a4b155d3031c4195696cc2f7ca22fbf508",
-	"nodes": 53,
-	"relationships": 81,
+	"bytes": 258048,
+	"sha256": "cac66aff482e4aa1895aafae0811f2ba4dad49a6e94d83b4e1c19736a342406e",
+	"nodes": 267,
+	"relationships": 608,
 	"snapshot_format": "json",
 	"engine": "1.7.0",
 	"pack": {
 		"name": "knowledge",
-		"sha256": "99f95803beb84be7634d15b36fcfa3b4585224ae41278e03f19d5a1b410177e6",
+		"sha256": "3b69cd76f50cc6682f6e0630156fc3e5b73605a36ee665edf394252da485e652",
 		"built": "2027-01-01",
 		"licence": "CC-BY-4.0",
 		"sources": [
+			{
+				"name": "Exceeding 1.5°C global warming could trigger multiple climate tipping points",
+				"url": "https://doi.org/10.1126/science.abn7950",
+				"doi": "10.1126/science.abn7950",
+				"licence": "publisher terms",
+				"attribution": "David I. Armstrong McKay, Arie Staal, Jesse F. Abrams, Ricarda Winkelmann, Boris Sakschewski, Sina Loriani, Ingo Fetzer, Sarah E. Cornell, Johan Rockström, Timothy M. Lenton (2022). Exceeding 1.5°C global warming could trigger multiple climate tipping points. Science. https://doi.org/10.1126/science.abn7950",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Continued Atlantic overturning circulation even under climate extremes",
+				"url": "https://doi.org/10.1038/s41586-024-08544-0",
+				"doi": "10.1038/s41586-024-08544-0",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "J. A. Baker, M. J. Bell, L. C. Jackson, G. K. Vallis, A. J. Watson, R. A. Wood (2025). Continued Atlantic overturning circulation even under climate extremes. Nature. https://doi.org/10.1038/s41586-024-08544-0",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Policies, projections, and the social cost of carbon: Results from the DICE-2023 model",
+				"url": "https://doi.org/10.1073/pnas.2312030121",
+				"doi": "10.1073/pnas.2312030121",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "Lint Barrage, William Nordhaus (2024). Policies, projections, and the social cost of carbon: Results from the DICE-2023 model. Proceedings of the National Academy of Sciences. https://doi.org/10.1073/pnas.2312030121",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Emulating Earth system model temperatures with MESMER: from global mean temperature trajectories to grid-point-level realizations on land",
+				"url": "https://esd.copernicus.org/articles/11/139/2020/",
+				"doi": "10.5194/esd-11-139-2020",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "Lea Beusch, Lukas Gudmundsson, Sonia I. Seneviratne (2020). Emulating Earth system model temperatures with MESMER: from global mean temperature trajectories to grid-point-level realizations on land. Earth System Dynamics. https://doi.org/10.5194/esd-11-139-2020",
+				"retrieved": "2027-01-01"
+			},
 			{
 				"name": "Climate models with moderate climate sensitivity best simulate the magnitude of Earth's energy imbalance",
 				"url": "https://doi.org/10.5194/esd-17-877-2026",
@@ -31,12 +66,38 @@
 				"retrieved": "2027-01-01"
 			},
 			{
+				"name": "Observational constraints imply limited future Atlantic meridional overturning circulation weakening",
+				"url": "https://doi.org/10.1038/s41561-025-01709-0",
+				"doi": "10.1038/s41561-025-01709-0",
+				"licence": "publisher terms",
+				"attribution": "David B. Bonan, Andrew F. Thompson, Tapio Schneider, Laure Zanna, Kyle C. Armour, Shantong Sun (2025). Observational constraints imply limited future Atlantic meridional overturning circulation weakening. Nature Geoscience. https://doi.org/10.1038/s41561-025-01709-0",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "The effect of solar radiation variations on the climate of the Earth",
+				"url": "https://tellusjournal.org/articles/10.3402/tellusa.v21i5.10109",
+				"doi": "10.1111/j.2153-3490.1969.tb00466.x",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "M. I. BUDYKO (1969). The effect of solar radiation variations on the climate of the Earth. Tellus. https://doi.org/10.1111/j.2153-3490.1969.tb00466.x",
+				"retrieved": "2027-01-01"
+			},
+			{
 				"name": "The Scenario Model Intercomparison Project for CMIP7 (ScenarioMIP-CMIP7)",
 				"url": "https://gmd.copernicus.org/articles/19/2627/2026/",
 				"doi": "10.5194/gmd-19-2627-2026",
 				"licence": "CC-BY-4.0",
 				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 				"attribution": "Detlef P. Van Vuuren, Brian C. O'Neill, Claudia Tebaldi, Benjamin M. Sanderson, Louise P. Chini, Pierre Friedlingstein, Tomoko Hasegawa, Keywan Riahi, Bala Govindasamy, Nico Bauer, et al. (2026). The Scenario Model Intercomparison Project for CMIP7 (ScenarioMIP-CMIP7). Geoscientific Model Development. https://doi.org/10.5194/gmd-19-2627-2026",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "The Earth4All scenarios: human wellbeing on a finite planet towards 2100",
+				"url": "https://doi.org/10.1017/sus.2025.10013",
+				"doi": "10.1017/sus.2025.10013",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "Per Espen Stoknes, David Collste, Sarah E. Cornell, Ben Callegari, Nathalie Spittler, Owen Gaffney, Jorgen Randers (2025). The Earth4All scenarios: human wellbeing on a finite planet towards 2100. Global Sustainability. https://doi.org/10.1017/sus.2025.10013",
 				"retrieved": "2027-01-01"
 			},
 			{
@@ -77,11 +138,102 @@
 				"retrieved": "2027-01-01"
 			},
 			{
+				"name": "Global Warming Has Accelerated Significantly",
+				"url": "https://doi.org/10.1029/2025gl118804",
+				"doi": "10.1029/2025gl118804",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "G. Foster, S. Rahmstorf (2026). Global Warming Has Accelerated Significantly. Geophysical Research Letters. https://doi.org/10.1029/2025gl118804",
+				"retrieved": "2027-01-01"
+			},
+			{
 				"name": "Transient Climate Response in a Two-Layer Energy-Balance Model. Part I: Analytical Solution and Parameter Calibration Using CMIP5 AOGCM Experiments",
 				"url": "https://doi.org/10.1175/jcli-d-12-00195.1",
 				"doi": "10.1175/jcli-d-12-00195.1",
 				"licence": "unknown",
 				"attribution": "O. Geoffroy, D. Saint-Martin, D. J. L. Olivié, A. Voldoire, G. Bellon, S. Tytéca (2013). Transient Climate Response in a Two-Layer Energy-Balance Model. Part I: Analytical Solution and Parameter Calibration Using CMIP5 AOGCM Experiments. Journal of Climate. https://doi.org/10.1175/jcli-d-12-00195.1",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "NOAA-GFDL GFDL-ESM4 model output prepared for CMIP6 CMIP historical",
+				"url": "https://doi.org/10.22033/esgf/cmip6.8597",
+				"doi": "10.22033/esgf/cmip6.8597",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "John P. Krasting, Jasmin G John, Chris Blanton, Colleen McHugh, Serguei Nikonov, Aparna Radhakrishnan, Kristopher Rand, Niki T. Zadeh, V Balaji, Jeff Durachta, et al. (2018). NOAA-GFDL GFDL-ESM4 model output prepared for CMIP6 CMIP historical. Earth System Grid Federation. Version v20190726. https://doi.org/10.22033/esgf/cmip6.8597",
+				"revision": "v20190726",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "NOAA-GFDL GFDL-ESM4 model output prepared for CMIP6 ScenarioMIP ssp585",
+				"url": "https://doi.org/10.22033/esgf/cmip6.8706",
+				"doi": "10.22033/esgf/cmip6.8706",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "Jasmin G John, Chris Blanton, Colleen McHugh, Aparna Radhakrishnan, Kristopher Rand, Hans Vahlenkamp, Chandin Wilson, Niki T. Zadeh, John P. Dunne, Raphael Dussin, et al. (2018). NOAA-GFDL GFDL-ESM4 model output prepared for CMIP6 ScenarioMIP ssp585. Earth System Grid Federation. Version v20180701. https://doi.org/10.22033/esgf/cmip6.8706",
+				"revision": "v20180701",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Global Carbon Budget 2026",
+				"url": "https://doi.org/10.5194/essd-2026-895",
+				"doi": "10.5194/essd-2026-895",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "Pierre Friedlingstein, Michael O'Sullivan, Robbie M. Andrew, Judith Hauck, Matthew W. Jones, Peter Landschützer, Corinne Le Quéré, Hongmei Li, Ingrid T. Luijkx, Are Olsen, et al. (2026). Global Carbon Budget 2026. Earth System Science Data Discussions. https://doi.org/10.5194/essd-2026-895",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Recent global temperature surge intensified by record-low planetary albedo",
+				"url": "https://doi.org/10.1126/science.adq7280",
+				"doi": "10.1126/science.adq7280",
+				"licence": "publisher terms",
+				"attribution": "Helge F. Goessling, Thomas Rackow, Thomas Jung (2025). Recent global temperature surge intensified by record-low planetary albedo. Science. https://doi.org/10.1126/science.adq7280",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "The Monash Simple Climate Model experiments (MSCM-DB v1.0): an interactive database of mean climate, climate change, and scenario simulations",
+				"url": "https://gmd.copernicus.org/articles/12/2155/2019/",
+				"doi": "10.5194/gmd-12-2155-2019",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "Dietmar Dommenget, Kerry Nice, Tobias Bayr, Dieter Kasang, Christian Stassen, Michael Rezny (2019). The Monash Simple Climate Model experiments (MSCM-DB v1.0): an interactive database of mean climate, climate change, and scenario simulations. Geoscientific Model Development. https://doi.org/10.5194/gmd-12-2155-2019",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "A hydrological cycle model for the Globally Resolved Energy Balance (GREB) model v1.0",
+				"url": "https://gmd.copernicus.org/articles/12/425/2019/",
+				"doi": "10.5194/gmd-12-425-2019",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "Christian Stassen, Dietmar Dommenget, Nicholas Loveday (2019). A hydrological cycle model for the Globally Resolved Energy Balance (GREB) model v1.0. Geoscientific Model Development. https://doi.org/10.5194/gmd-12-425-2019",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Global Warming Has Accelerated: Are the United Nations and the Public Well-Informed?",
+				"url": "https://doi.org/10.1080/00139157.2025.2434494",
+				"doi": "10.1080/00139157.2025.2434494",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "James E. Hansen, Pushker Kharecha, Makiko Sato, George Tselioudis, Joseph Kelly, Susanne E. Bauer, Reto Ruedy, Eunbi Jeong, Qinjian Jin, Eric Rignot, et al. (2025). Global Warming Has Accelerated: Are the United Nations and the Public Well-Informed?. Environment: Science and Policy for Sustainable Development. https://doi.org/10.1080/00139157.2025.2434494",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Update to limits to growth: Comparing the World3 model with empirical data",
+				"url": "https://doi.org/10.1111/jiec.13084",
+				"doi": "10.1111/jiec.13084",
+				"licence": "publisher terms",
+				"licence_url": "https://onlinelibrary.wiley.com/termsAndConditions",
+				"attribution": "Gaya Herrington (2020). Update to limits to growth: Comparing the World3 model with empirical data. Journal of Industrial Ecology. https://doi.org/10.1111/jiec.13084",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Indicators of Global Climate Change 2025: annual update of key indicators of the state of the climate system and human influence",
+				"url": "https://essd.copernicus.org/articles/18/3889/2026/",
+				"doi": "10.5194/essd-18-3889-2026",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "Piers M. Forster, Tristram Walsh, Chris Smith, William F. Lamb, Robin Lamboll, Christophe Cassou, Mathias Hauser, Zeke Hausfather, June-Yi Lee, Matthew D. Palmer, et al. (2026). Indicators of Global Climate Change 2025: annual update of key indicators of the state of the climate system and human influence. Earth System Science Data. https://doi.org/10.5194/essd-18-3889-2026",
 				"retrieved": "2027-01-01"
 			},
 			{
@@ -94,12 +246,137 @@
 				"retrieved": "2027-01-01"
 			},
 			{
+				"name": "Climate Change 2022 - Mitigation of Climate Change: Working Group III Contribution to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change",
+				"url": "https://www.ipcc.ch/report/ar6/wg3/",
+				"doi": "10.1017/9781009157926",
+				"licence": "publisher terms",
+				"licence_url": "https://www.cambridge.org/core/terms",
+				"attribution": "Intergovernmental Panel on Climate Change (IPCC) (2022). Climate Change 2022 - Mitigation of Climate Change: Working Group III Contribution to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change. Cambridge University Press. https://doi.org/10.1017/9781009157926",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "IPCC WGI AR6 Atlas repository",
+				"url": "https://github.com/IPCC-WG1/Atlas",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "IPCC Working Group I Atlas team (2022). IPCC WGI AR6 Atlas repository. Version ed29da33d38ae767d19caafd4cde06042cbe00f4. https://github.com/IPCC-WG1/Atlas",
+				"revision": "ed29da33d38ae767d19caafd4cde06042cbe00f4",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Implementation of FAIR principles in the IPCC: the WGI AR6 Atlas repository",
+				"url": "https://doi.org/10.1038/s41597-022-01739-y",
+				"doi": "10.1038/s41597-022-01739-y",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "Maialen Iturbide, Jesús Fernández, José M. Gutiérrez, Anna Pirani, David Huard, Alaa Al Khourdajie, Jorge Baño-Medina, Joaquin Bedia, Ana Casanueva, Ezequiel Cimadevilla, et al. (2022). Implementation of FAIR principles in the IPCC: the WGI AR6 Atlas repository. Scientific Data. https://doi.org/10.1038/s41597-022-01739-y",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "The IPCC Sixth Assessment Report WGIII climate assessment of mitigation pathways: from emissions to global temperatures",
+				"url": "https://gmd.copernicus.org/articles/15/9075/2022/",
+				"doi": "10.5194/gmd-15-9075-2022",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "Jarmo S. Kikstra, Zebedee R. J. Nicholls, Christopher J. Smith, Jared Lewis, Robin D. Lamboll, Edward Byers, Marit Sandstad, Malte Meinshausen, Matthew J. Gidden, Joeri Rogelj, et al. (2022). The IPCC Sixth Assessment Report WGIII climate assessment of mitigation pathways: from emissions to global temperatures. Geoscientific Model Development. https://doi.org/10.5194/gmd-15-9075-2022",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "The impact of internal variability on benchmarking deep learning climate emulators",
+				"url": "https://arxiv.org/abs/2408.05288",
+				"doi": "10.48550/arxiv.2408.05288",
+				"licence": "arXiv non-exclusive distribution licence",
+				"licence_url": "https://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+				"attribution": "Björn Lütjens, Raffaele Ferrari, Duncan Watson-Parris, Noelle Selin (2024). The impact of internal variability on benchmarking deep learning climate emulators. arXiv. Version 2. https://doi.org/10.48550/arxiv.2408.05288",
+				"revision": "2",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "The Impact of Internal Variability on Benchmarking Deep Learning Climate Emulators",
+				"url": "https://doi.org/10.1029/2024ms004619",
+				"doi": "10.1029/2024ms004619",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "Björn Lütjens, Raffaele Ferrari, Duncan Watson-Parris, Noelle E. Selin (2025). The Impact of Internal Variability on Benchmarking Deep Learning Climate Emulators. Journal of Advances in Modeling Earth Systems. https://doi.org/10.1029/2024ms004619",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Emulating coupled atmosphere-ocean and carbon cycle models with a simpler model, MAGICC6 – Part 1: Model description and calibration",
+				"url": "https://acp.copernicus.org/articles/11/1417/2011/",
+				"doi": "10.5194/acp-11-1417-2011",
+				"licence": "CC-BY-3.0",
+				"licence_url": "https://creativecommons.org/licenses/by/3.0/",
+				"attribution": "M. Meinshausen, S. C. B. Raper, T. M. L. Wigley (2011). Emulating coupled atmosphere-ocean and carbon cycle models with a simpler model, MAGICC6 – Part 1: Model description and calibration. Atmospheric Chemistry and Physics. https://doi.org/10.5194/acp-11-1417-2011",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Observed trend in Earth energy imbalance may provide a constraint for low climate sensitivity models",
+				"url": "https://eprints.whiterose.ac.uk/id/eprint/228333/",
+				"doi": "10.1126/science.adt0647",
+				"licence": "publisher terms (accepted manuscript: CC-BY)",
+				"attribution": "Gunnar Myhre, Øivind Hodnebrog, Norman Loeb, Piers M. Forster (2025). Observed trend in Earth energy imbalance may provide a constraint for low climate sensitivity models. Science. https://doi.org/10.1126/science.adt0647",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Reduced Complexity Model Intercomparison Project Phase 1: introduction and evaluation of global-mean temperature response",
+				"url": "https://gmd.copernicus.org/articles/13/5175/2020/",
+				"doi": "10.5194/gmd-13-5175-2020",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "Zebedee R. J. Nicholls, Malte Meinshausen, Jared Lewis, Robert Gieseke, Dietmar Dommenget, Kalyn Dorheim, Chen-Shuo Fan, Jan S. Fuglestvedt, Thomas Gasser, Ulrich Golüke, et al. (2020). Reduced Complexity Model Intercomparison Project Phase 1: introduction and evaluation of global-mean temperature response. Geoscientific Model Development. https://doi.org/10.5194/gmd-13-5175-2020",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Observational constraints project a ~50% AMOC weakening by the end of this century",
+				"url": "https://doi.org/10.1126/sciadv.adx4298",
+				"doi": "10.1126/sciadv.adx4298",
+				"licence": "CC-BY-NC-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+				"attribution": "Valentin Portmann, Didier Swingedouw, Omar Khattab, Marie Chavent (2026). Observational constraints project a ~50% AMOC weakening by the end of this century. Science Advances. https://doi.org/10.1126/sciadv.adx4298",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "The Scenario Model Intercomparison Project (ScenarioMIP) for CMIP6",
+				"url": "https://gmd.copernicus.org/articles/9/3461/2016/",
+				"doi": "10.5194/gmd-9-3461-2016",
+				"licence": "CC-BY-3.0",
+				"licence_url": "https://creativecommons.org/licenses/by/3.0/",
+				"attribution": "Brian C. O'Neill, Claudia Tebaldi, Detlef P. van Vuuren, Veronika Eyring, Pierre Friedlingstein, George Hurtt, Reto Knutti, Elmar Kriegler, Jean-Francois Lamarque, Jason Lowe, et al. (2016). The Scenario Model Intercomparison Project (ScenarioMIP) for CMIP6. Geoscientific Model Development. https://doi.org/10.5194/gmd-9-3461-2016",
+				"retrieved": "2027-01-01"
+			},
+			{
 				"name": "An Assessment of Earth's Climate Sensitivity Using Multiple Lines of Evidence",
 				"url": "https://doi.org/10.1029/2019rg000678",
 				"doi": "10.1029/2019rg000678",
 				"licence": "publisher terms",
 				"licence_url": "https://onlinelibrary.wiley.com/termsAndConditions",
 				"attribution": "S. C. Sherwood, M. J. Webb, J. D. Annan, K. C. Armour, P. M. Forster, J. C. Hargreaves, G. Hegerl, S. A. Klein, K. D. Marvel, E. J. Rohling, et al. (2020). An Assessment of Earth's Climate Sensitivity Using Multiple Lines of Evidence. Reviews of Geophysics. https://doi.org/10.1029/2019rg000678",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "An adaptability limit to climate change due to heat stress",
+				"url": "https://doi.org/10.1073/pnas.0913352107",
+				"doi": "10.1073/pnas.0913352107",
+				"licence": "publisher terms",
+				"attribution": "Steven C. Sherwood, Matthew Huber (2010). An adaptability limit to climate change due to heat stress. Proceedings of the National Academy of Sciences. https://doi.org/10.1073/pnas.0913352107",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "The shared socio-economic pathway (SSP) greenhouse gas concentrations and their extensions to 2500",
+				"url": "https://gmd.copernicus.org/articles/13/3571/2020/",
+				"doi": "10.5194/gmd-13-3571-2020",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "Malte Meinshausen, Zebedee R. J. Nicholls, Jared Lewis, Matthew J. Gidden, Elisabeth Vogel, Mandy Freund, Urs Beyerle, Claudia Gessner, Alexander Nauels, Nico Bauer, et al. (2020). The shared socio-economic pathway (SSP) greenhouse gas concentrations and their extensions to 2500. Geoscientific Model Development. https://doi.org/10.5194/gmd-13-3571-2020",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Thermohaline Convection with Two Stable Regimes of Flow",
+				"url": "https://tellusjournal.org/articles/10.3402/tellusa.v13i2.9491",
+				"doi": "10.1111/j.2153-3490.1961.tb00079.x",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "HENRY STOMMEL (1961). Thermohaline Convection with Two Stable Regimes of Flow. Tellus. https://doi.org/10.1111/j.2153-3490.1961.tb00079.x",
 				"retrieved": "2027-01-01"
 			},
 			{
@@ -119,8 +396,34 @@
 				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 				"attribution": "René M. van Westen, Reyk Börner, Henk A. Dijkstra (2026). Failure to track a stable AMOC state under rapid climate change. arXiv. https://doi.org/10.48550/arxiv.2602.09964",
 				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Evaluating the 35°C wet-bulb temperature adaptability threshold for young, healthy subjects (PSU HEAT Project)",
+				"url": "https://doi.org/10.1152/japplphysiol.00738.2021",
+				"doi": "10.1152/japplphysiol.00738.2021",
+				"licence": "publisher terms",
+				"attribution": "Daniel J. Vecellio, S. Tony Wolf, Rachel M. Cottle, W. Larry Kenney (2022). Evaluating the 35°C wet-bulb temperature adaptability threshold for young, healthy subjects (PSU HEAT Project). Journal of Applied Physiology. https://doi.org/10.1152/japplphysiol.00738.2021",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Interacting tipping elements increase risk of climate domino effects under global warming",
+				"url": "https://esd.copernicus.org/articles/12/601/2021/",
+				"doi": "10.5194/esd-12-601-2021",
+				"licence": "CC-BY-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
+				"attribution": "Nico Wunderling, Jonathan F. Donges, Jürgen Kurths, Ricarda Winkelmann (2021). Interacting tipping elements increase risk of climate domino effects under global warming. Earth System Dynamics. https://doi.org/10.5194/esd-12-601-2021",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "Recent cloud trends and extremes reaffirm established bounds on cloud feedback and aerosol-cloud interactions",
+				"url": "https://doi.org/10.1038/s43247-026-03461-8",
+				"doi": "10.1038/s43247-026-03461-8",
+				"licence": "CC-BY-NC-ND-4.0",
+				"licence_url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+				"attribution": "Mark D. Zelinka, Timothy A. Myers, Yi Qin, Li-Wei Chao, Stephen A. Klein, Stephen Po-Chedley, Po-Lun Ma, Casey J. Wall, Paulo Ceppi, Andrew Gettelman (2026). Recent cloud trends and extremes reaffirm established bounds on cloud feedback and aerosol-cloud interactions. Communications Earth & Environment. https://doi.org/10.1038/s43247-026-03461-8",
+				"retrieved": "2027-01-01"
 			}
 		],
-		"placeholder": true
+		"placeholder": false
 	}
 }

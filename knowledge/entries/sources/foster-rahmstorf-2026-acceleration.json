@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "foster-rahmstorf-2026-acceleration",
+  "kind": "journal-article",
+  "title": "Global Warming Has Accelerated Significantly",
+  "authors": [
+    "G. Foster",
+    "S. Rahmstorf"
+  ],
+  "year": 2026,
+  "container": "Geophysical Research Letters",
+  "doi": "10.1029/2025gl118804",
+  "peer_reviewed": "yes",
+  "peer_review_basis": "The article thanks the anonymous reviewers of the manuscript in its acknowledgments.",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "open_access": "open",
+  "as_of": "2027-01-01"
+}

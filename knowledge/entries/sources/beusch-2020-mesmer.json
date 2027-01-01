@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "beusch-2020-mesmer",
+  "kind": "journal-article",
+  "title": "Emulating Earth system model temperatures with MESMER: from global mean temperature trajectories to grid-point-level realizations on land",
+  "authors": [
+    "Lea Beusch",
+    "Lukas Gudmundsson",
+    "Sonia I. Seneviratne"
+  ],
+  "year": 2020,
+  "container": "Earth System Dynamics",
+  "doi": "10.5194/esd-11-139-2020",
+  "url": "https://esd.copernicus.org/articles/11/139/2020/",
+  "peer_reviewed": "yes",
+  "peer_review_basis": "The journal describes a full peer review of every paper on its review process page.",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "open_access": "open",
+  "as_of": "2027-01-01"
+}

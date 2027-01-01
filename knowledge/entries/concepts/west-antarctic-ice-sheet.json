@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "Concept",
+  "id": "west-antarctic-ice-sheet",
+  "name": "West Antarctic Ice Sheet",
+  "aliases": [
+    "WAIS"
+  ],
+  "definition": "The western part of the Antarctic ice. Studies of tipping points treat its collapse as a process that takes centuries to thousands of years once started.",
+  "described_in": [
+    "armstrong-mckay-2022-tipping"
+  ]
+}

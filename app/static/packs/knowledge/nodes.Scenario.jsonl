@@ -5,8 +5,11 @@
 {"key":"cmip7-m","code":"M","name":"Medium","design":"Current policies and trends extended into the future."}
 {"key":"cmip7-ml","code":"ML","name":"Medium-to-Low","design":"Mitigation increases after a delay; net-zero CO2 by the end of the century and net negative after it."}
 {"key":"cmip7-vl","code":"VL","name":"Very Low","design":"Warming as low as is plausible: peak warming as close to 1.5 °C as is plausible, and 1.5 °C by the end of the century."}
-{"key":"ssp119","code":"SSP1-1.9","name":"SSP1-1.9"}
-{"key":"ssp126","code":"SSP1-2.6","name":"SSP1-2.6"}
-{"key":"ssp245","code":"SSP2-4.5","name":"SSP2-4.5"}
-{"key":"ssp370","code":"SSP3-7.0","name":"SSP3-7.0"}
-{"key":"ssp585","code":"SSP5-8.5","name":"SSP5-8.5","framing":"A stress test, not business as usual: the CMIP7 scenario design calls such high emissions implausible."}
+{"key":"ssp119","code":"SSP1-1.9","name":"SSP1-1.9","design":"Very low emissions: CO2 falls to net zero around or after 2050 and goes net negative after that. It is the scenario closest to a 1.5 °C goal.","framing":"The low end of the set, for studying what strong, early cuts can achieve. The IPCC did not assess how feasible it is."}
+{"key":"ssp126","code":"SSP1-2.6","name":"SSP1-2.6","design":"Low emissions in a world that moves towards sustainability: CO2 falls to net zero around or after 2050 and goes net negative after that.","framing":"Used to study the goal of holding warming below 2 °C. The IPCC did not assess how feasible it is."}
+{"key":"ssp245","code":"SSP2-4.5","name":"SSP2-4.5","design":"Intermediate emissions in a middle-of-the-road world: CO2 stays near present levels until the middle of the century.","framing":"A central reference case, used by other experiments for that reason. It is not a forecast."}
+{"key":"ssp370","code":"SSP3-7.0","name":"SSP3-7.0","design":"High emissions in a world of regional rivalry: CO2 roughly doubles by 2100, with high aerosol emissions and loss of forest.","framing":"A case without new climate policy, used to measure what mitigation would avoid. It is not a forecast."}
+{"key":"ssp434","code":"SSP4-3.4","name":"SSP4-3.4","design":"Mitigation that reaches about 3.4 W m-2 by 2100, between the 2.6 and 4.5 levels.","framing":"For comparing the cost and benefit of nearby mitigation levels."}
+{"key":"ssp460","code":"SSP4-6.0","name":"SSP4-6.0","design":"A medium forcing pathway that updates RCP6.0. Its nominal 6.0 W m-2 is a level reached after 2100.","framing":"For comparing impacts across nearby levels of forcing."}
+{"key":"ssp534-over","code":"SSP5-3.4-OS","name":"SSP5-3.4-OS","design":"Follows SSP5-8.5 through 2040, then cuts emissions hard to reach zero by about 2070.","framing":"For studying a large overshoot and what follows it. Its first decades share the cautions about SSP5-8.5."}
+{"key":"ssp585","code":"SSP5-8.5","name":"SSP5-8.5","design":"Very high emissions from fossil-fuelled development: CO2 roughly doubles by 2050. It is the upper edge of the set.","framing":"A stress test, not business as usual: the CMIP7 scenario design calls such high emissions implausible."}

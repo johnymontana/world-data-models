@@ -4,6 +4,8 @@
   "id": "world3",
   "name": "World3 / World3-03",
   "family": "system-dynamics-models",
-  "summary": "The Limits to Growth model.",
-  "placeholder": true
+  "summary": "The model behind The Limits to Growth. It follows interactions between food production, industrial output, population, resources and pollution through this century under different assumptions. It treats the world as a whole and compares scenarios; it is not a forecast.",
+  "described_in": [
+    "herrington-2021-limits-to-growth"
+  ]
 }

@@ -2,5 +2,9 @@
   "format": 1,
   "type": "ModelFamily",
   "id": "system-dynamics-models",
-  "name": "system dynamics"
+  "name": "system dynamics",
+  "definition": "Models built from stocks, flows and the feedback loops between them, here used for population, industry, resources and the environment of the whole world.",
+  "described_in": [
+    "herrington-2021-limits-to-growth"
+  ]
 }
