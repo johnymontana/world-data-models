@@ -116,6 +116,11 @@ test('a part of a pack is its files or sources, and a file it does not have is a
 	const history = facts('packs/emissions-history/manifest.json');
 	expect(narrow(history, { files: ['warming.csv'] }).files.map((f) => f.path)).toEqual(['warming.csv']);
 	expect(() => narrow(history, { files: ['no.csv'] })).toThrow('no.csv is not in the pack emissions-history');
+	// In CMIP6 a DOI covers every variable of an experiment, so the DOI alone does not tell them apart.
+	const patterns = facts('app/static/packs/patterns/manifest.json');
+	const { doi } = patterns.sources.find((x) => x.name === 'CanESM5, ssp585, pr')!;
+	expect(narrow(patterns, { dois: [doi] }).sources.map((x) => x.name)).toEqual(['CanESM5, ssp585, tas', 'CanESM5, ssp585, pr']);
+	expect(narrow(patterns, { dois: [doi], variables: ['tas'] }).sources.map((x) => x.name)).toEqual(['CanESM5, ssp585, tas']);
 	// `source` and `sources` name the same address: one entry, with the licence of the fuller one.
 	const [budgets] = facts('packs/ar6-budgets/manifest.json').files;
 	expect(budgets!.sources.filter((s) => s.doi === '10.1017/9781009157896.001')).toMatchObject([{ licence: { licence: { spdx: 'LicenseRef-IPCC' } } }]);

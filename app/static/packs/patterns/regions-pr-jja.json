@@ -1,0 +1,1699 @@
+{
+	"layers": [
+		"CanESM5",
+		"EC-Earth3-Veg-LR",
+		"GFDL-ESM4",
+		"GISS-E2-1-G",
+		"INM-CM5-0",
+		"MIROC6",
+		"MPI-ESM1-2-LR",
+		"MRI-ESM2-0",
+		"NorESM2-LM",
+		"UKESM1-0-LL"
+	],
+	"units": "% degC-1",
+	"regions": [
+		{
+			"key": "ARO",
+			"means": {
+				"CanESM5": 6.027846,
+				"EC-Earth3-Veg-LR": 6.81521,
+				"GFDL-ESM4": 4.743191,
+				"GISS-E2-1-G": 5.238286,
+				"INM-CM5-0": 6.140395,
+				"MIROC6": 6.661343,
+				"MPI-ESM1-2-LR": 4.955006,
+				"MRI-ESM2-0": 3.969765,
+				"NorESM2-LM": 8.52936,
+				"UKESM1-0-LL": 3.578311
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 1.063063,
+				"EC-Earth3-Veg-LR": 1.000432,
+				"GFDL-ESM4": 1.066772,
+				"GISS-E2-1-G": 1.068282,
+				"INM-CM5-0": 0.965928,
+				"MIROC6": 1.09598,
+				"MPI-ESM1-2-LR": 1.049459,
+				"MRI-ESM2-0": 1.115896,
+				"NorESM2-LM": 1.035491,
+				"UKESM1-0-LL": 1.08418
+			},
+			"cells": 3386,
+			"cell_area_km2": 6211400
+		},
+		{
+			"key": "ARP",
+			"means": {
+				"CanESM5": null,
+				"EC-Earth3-Veg-LR": null,
+				"GFDL-ESM4": null,
+				"GISS-E2-1-G": null,
+				"INM-CM5-0": null,
+				"MIROC6": null,
+				"MPI-ESM1-2-LR": null,
+				"MRI-ESM2-0": null,
+				"NorESM2-LM": null,
+				"UKESM1-0-LL": null
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 0.079159,
+				"EC-Earth3-Veg-LR": 0.129538,
+				"GFDL-ESM4": 0.079697,
+				"GISS-E2-1-G": 0.315043,
+				"INM-CM5-0": 0.733507,
+				"MIROC6": 0.388426,
+				"MPI-ESM1-2-LR": 0.176809,
+				"MRI-ESM2-0": 0.081435,
+				"NorESM2-LM": 0.070466,
+				"UKESM1-0-LL": 0.04495
+			},
+			"cells": 239,
+			"cell_area_km2": 3403027
+		},
+		{
+			"key": "ARS",
+			"means": {
+				"CanESM5": 17.846412,
+				"EC-Earth3-Veg-LR": 9.857678,
+				"GFDL-ESM4": 7.465018,
+				"GISS-E2-1-G": -3.459013,
+				"INM-CM5-0": 2.123864,
+				"MIROC6": 5.886196,
+				"MPI-ESM1-2-LR": 11.952279,
+				"MRI-ESM2-0": 6.145325,
+				"NorESM2-LM": 4.220403,
+				"UKESM1-0-LL": 6.395537
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 2.674218,
+				"EC-Earth3-Veg-LR": 1.991949,
+				"GFDL-ESM4": 3.333884,
+				"GISS-E2-1-G": 4.208846,
+				"INM-CM5-0": 3.586608,
+				"MIROC6": 5.282916,
+				"MPI-ESM1-2-LR": 4.076627,
+				"MRI-ESM2-0": 2.819946,
+				"NorESM2-LM": 2.363696,
+				"UKESM1-0-LL": 2.367457
+			},
+			"cells": 214,
+			"cell_area_km2": 3195310
+		},
+		{
+			"key": "BOB",
+			"means": {
+				"CanESM5": 10.97263,
+				"EC-Earth3-Veg-LR": 4.86873,
+				"GFDL-ESM4": 1.139257,
+				"GISS-E2-1-G": 1.085396,
+				"INM-CM5-0": 1.174038,
+				"MIROC6": 2.494801,
+				"MPI-ESM1-2-LR": 5.37497,
+				"MRI-ESM2-0": 6.138631,
+				"NorESM2-LM": 1.377657,
+				"UKESM1-0-LL": 2.821808
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 4.270321,
+				"EC-Earth3-Veg-LR": 7.350168,
+				"GFDL-ESM4": 7.683238,
+				"GISS-E2-1-G": 5.657993,
+				"INM-CM5-0": 7.366722,
+				"MIROC6": 10.731899,
+				"MPI-ESM1-2-LR": 10.315636,
+				"MRI-ESM2-0": 5.554145,
+				"NorESM2-LM": 8.346745,
+				"UKESM1-0-LL": 5.562797
+			},
+			"cells": 92,
+			"cell_area_km2": 1382339
+		},
+		{
+			"key": "CAF",
+			"means": {
+				"CanESM5": 2.723135,
+				"EC-Earth3-Veg-LR": 0.315898,
+				"GFDL-ESM4": -2.80482,
+				"GISS-E2-1-G": 0.958258,
+				"INM-CM5-0": 6.371227,
+				"MIROC6": 3.923546,
+				"MPI-ESM1-2-LR": 5.494249,
+				"MRI-ESM2-0": -4.483208,
+				"NorESM2-LM": -1.919951,
+				"UKESM1-0-LL": 3.170131
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 4.9802,
+				"EC-Earth3-Veg-LR": 3.05293,
+				"GFDL-ESM4": 4.439155,
+				"GISS-E2-1-G": 2.943643,
+				"INM-CM5-0": 2.899719,
+				"MIROC6": 3.532282,
+				"MPI-ESM1-2-LR": 3.410063,
+				"MRI-ESM2-0": 3.154699,
+				"NorESM2-LM": 3.273141,
+				"UKESM1-0-LL": 3.346991
+			},
+			"cells": 351,
+			"cell_area_km2": 5359613
+		},
+		{
+			"key": "CAR",
+			"means": {
+				"CanESM5": -10.748042,
+				"EC-Earth3-Veg-LR": -8.056442,
+				"GFDL-ESM4": -7.602027,
+				"GISS-E2-1-G": -15.567497,
+				"INM-CM5-0": -6.607455,
+				"MIROC6": -13.239057,
+				"MPI-ESM1-2-LR": -18.456395,
+				"MRI-ESM2-0": -16.161837,
+				"NorESM2-LM": -8.615407,
+				"UKESM1-0-LL": -9.069428
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 4.732716,
+				"EC-Earth3-Veg-LR": 1.461344,
+				"GFDL-ESM4": 2.272961,
+				"GISS-E2-1-G": 2.44702,
+				"INM-CM5-0": 1.437961,
+				"MIROC6": 2.736476,
+				"MPI-ESM1-2-LR": 3.630176,
+				"MRI-ESM2-0": 3.72114,
+				"NorESM2-LM": 2.670223,
+				"UKESM1-0-LL": 2.480874
+			},
+			"cells": 208,
+			"cell_area_km2": 3032661
+		},
+		{
+			"key": "CAU",
+			"means": {
+				"CanESM5": null,
+				"EC-Earth3-Veg-LR": null,
+				"GFDL-ESM4": null,
+				"GISS-E2-1-G": null,
+				"INM-CM5-0": null,
+				"MIROC6": null,
+				"MPI-ESM1-2-LR": null,
+				"MRI-ESM2-0": null,
+				"NorESM2-LM": null,
+				"UKESM1-0-LL": null
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 0.62249,
+				"EC-Earth3-Veg-LR": 0.295351,
+				"GFDL-ESM4": 0.367528,
+				"GISS-E2-1-G": 0.596663,
+				"INM-CM5-0": 0.953515,
+				"MIROC6": 1.232583,
+				"MPI-ESM1-2-LR": 0.238649,
+				"MRI-ESM2-0": 0.42476,
+				"NorESM2-LM": 1.008707,
+				"UKESM1-0-LL": 0.52872
+			},
+			"cells": 285,
+			"cell_area_km2": 3975202
+		},
+		{
+			"key": "CNA",
+			"means": {
+				"CanESM5": -0.647823,
+				"EC-Earth3-Veg-LR": -2.563748,
+				"GFDL-ESM4": -3.414174,
+				"GISS-E2-1-G": -4.906205,
+				"INM-CM5-0": -3.363439,
+				"MIROC6": 0.705504,
+				"MPI-ESM1-2-LR": -9.125559,
+				"MRI-ESM2-0": 0.346885,
+				"NorESM2-LM": -3.763165,
+				"UKESM1-0-LL": -4.541952
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 2.630055,
+				"EC-Earth3-Veg-LR": 2.624438,
+				"GFDL-ESM4": 2.622717,
+				"GISS-E2-1-G": 2.705335,
+				"INM-CM5-0": 2.453221,
+				"MIROC6": 2.623803,
+				"MPI-ESM1-2-LR": 2.921816,
+				"MRI-ESM2-0": 3.279769,
+				"NorESM2-LM": 2.114173,
+				"UKESM1-0-LL": 2.677794
+			},
+			"cells": 247,
+			"cell_area_km2": 2928787
+		},
+		{
+			"key": "EAN",
+			"means": {
+				"CanESM5": 7.10225,
+				"EC-Earth3-Veg-LR": 5.769664,
+				"GFDL-ESM4": 7.449583,
+				"GISS-E2-1-G": 8.183944,
+				"INM-CM5-0": 8.258321,
+				"MIROC6": 3.237071,
+				"MPI-ESM1-2-LR": 5.178176,
+				"MRI-ESM2-0": 8.945456,
+				"NorESM2-LM": 2.548022,
+				"UKESM1-0-LL": 6.581159
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 0.780367,
+				"EC-Earth3-Veg-LR": 1.064232,
+				"GFDL-ESM4": 0.889165,
+				"GISS-E2-1-G": 0.868239,
+				"INM-CM5-0": 0.880489,
+				"MIROC6": 1.31099,
+				"MPI-ESM1-2-LR": 0.948706,
+				"MRI-ESM2-0": 0.82374,
+				"NorESM2-LM": 1.01368,
+				"UKESM1-0-LL": 0.887636
+			},
+			"cells": 5200,
+			"cell_area_km2": 15450205
+		},
+		{
+			"key": "EAO",
+			"means": {
+				"CanESM5": -2.814734,
+				"EC-Earth3-Veg-LR": -1.889694,
+				"GFDL-ESM4": 2.477951,
+				"GISS-E2-1-G": -3.94122,
+				"INM-CM5-0": 0.219848,
+				"MIROC6": 0.13425,
+				"MPI-ESM1-2-LR": -6.913313,
+				"MRI-ESM2-0": 7.131686,
+				"NorESM2-LM": -4.426705,
+				"UKESM1-0-LL": 0.906732
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 3.62056,
+				"EC-Earth3-Veg-LR": 4.738813,
+				"GFDL-ESM4": 3.972524,
+				"GISS-E2-1-G": 5.320432,
+				"INM-CM5-0": 4.409284,
+				"MIROC6": 4.821737,
+				"MPI-ESM1-2-LR": 5.676727,
+				"MRI-ESM2-0": 3.754809,
+				"NorESM2-LM": 4.348114,
+				"UKESM1-0-LL": 4.891633
+			},
+			"cells": 606,
+			"cell_area_km2": 9287941
+		},
+		{
+			"key": "EAS",
+			"means": {
+				"CanESM5": 4.355016,
+				"EC-Earth3-Veg-LR": 3.593733,
+				"GFDL-ESM4": 4.524901,
+				"GISS-E2-1-G": 2.960858,
+				"INM-CM5-0": 3.270333,
+				"MIROC6": 1.519677,
+				"MPI-ESM1-2-LR": 4.380275,
+				"MRI-ESM2-0": 4.366019,
+				"NorESM2-LM": 3.827651,
+				"UKESM1-0-LL": 4.591771
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 6.354947,
+				"EC-Earth3-Veg-LR": 5.424078,
+				"GFDL-ESM4": 5.138787,
+				"GISS-E2-1-G": 5.387319,
+				"INM-CM5-0": 6.961991,
+				"MIROC6": 6.774441,
+				"MPI-ESM1-2-LR": 5.42582,
+				"MRI-ESM2-0": 5.37619,
+				"NorESM2-LM": 6.134857,
+				"UKESM1-0-LL": 6.426706
+			},
+			"cells": 722,
+			"cell_area_km2": 9307041
+		},
+		{
+			"key": "EAU",
+			"means": {
+				"CanESM5": -3.199471,
+				"EC-Earth3-Veg-LR": -2.437059,
+				"GFDL-ESM4": -5.93587,
+				"GISS-E2-1-G": -1.357933,
+				"INM-CM5-0": -3.595879,
+				"MIROC6": 1.665295,
+				"MPI-ESM1-2-LR": -4.765478,
+				"MRI-ESM2-0": -9.00029,
+				"NorESM2-LM": -2.384053,
+				"UKESM1-0-LL": -2.948634
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 1.234807,
+				"EC-Earth3-Veg-LR": 1.274808,
+				"GFDL-ESM4": 1.16623,
+				"GISS-E2-1-G": 1.473408,
+				"INM-CM5-0": 2.191587,
+				"MIROC6": 2.712411,
+				"MPI-ESM1-2-LR": 0.824698,
+				"MRI-ESM2-0": 1.548709,
+				"NorESM2-LM": 1.869101,
+				"UKESM1-0-LL": 1.651835
+			},
+			"cells": 123,
+			"cell_area_km2": 1674126
+		},
+		{
+			"key": "ECA",
+			"means": {
+				"CanESM5": 5.927668,
+				"EC-Earth3-Veg-LR": 6.936868,
+				"GFDL-ESM4": 3.960133,
+				"GISS-E2-1-G": 0.581115,
+				"INM-CM5-0": 1.590213,
+				"MIROC6": 2.284366,
+				"MPI-ESM1-2-LR": -1.246467,
+				"MRI-ESM2-0": 2.420706,
+				"NorESM2-LM": 6.455794,
+				"UKESM1-0-LL": 5.387983
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 1.289615,
+				"EC-Earth3-Veg-LR": 0.764401,
+				"GFDL-ESM4": 0.91246,
+				"GISS-E2-1-G": 1.57532,
+				"INM-CM5-0": 1.734917,
+				"MIROC6": 1.625079,
+				"MPI-ESM1-2-LR": 0.640076,
+				"MRI-ESM2-0": 1.099201,
+				"NorESM2-LM": 1.445164,
+				"UKESM1-0-LL": 0.927518
+			},
+			"cells": 240,
+			"cell_area_km2": 2794813
+		},
+		{
+			"key": "EEU",
+			"means": {
+				"CanESM5": 1.296766,
+				"EC-Earth3-Veg-LR": 2.732168,
+				"GFDL-ESM4": 1.918095,
+				"GISS-E2-1-G": -3.49861,
+				"INM-CM5-0": -3.383565,
+				"MIROC6": -3.342259,
+				"MPI-ESM1-2-LR": -2.883994,
+				"MRI-ESM2-0": -0.06984,
+				"NorESM2-LM": -7.034466,
+				"UKESM1-0-LL": -4.861613
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 2.185366,
+				"EC-Earth3-Veg-LR": 1.585504,
+				"GFDL-ESM4": 1.642933,
+				"GISS-E2-1-G": 1.836796,
+				"INM-CM5-0": 1.607197,
+				"MIROC6": 1.577647,
+				"MPI-ESM1-2-LR": 1.864774,
+				"MRI-ESM2-0": 2.221713,
+				"NorESM2-LM": 1.555512,
+				"UKESM1-0-LL": 1.671521
+			},
+			"cells": 320,
+			"cell_area_km2": 2834534
+		},
+		{
+			"key": "EIO",
+			"means": {
+				"CanESM5": 0.12824,
+				"EC-Earth3-Veg-LR": 2.353047,
+				"GFDL-ESM4": -1.397447,
+				"GISS-E2-1-G": -1.704479,
+				"INM-CM5-0": 0.232391,
+				"MIROC6": -2.503102,
+				"MPI-ESM1-2-LR": 4.523029,
+				"MRI-ESM2-0": -5.20087,
+				"NorESM2-LM": 4.429889,
+				"UKESM1-0-LL": 0.335348
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 4.950275,
+				"EC-Earth3-Veg-LR": 4.295352,
+				"GFDL-ESM4": 4.501334,
+				"GISS-E2-1-G": 4.882222,
+				"INM-CM5-0": 5.548048,
+				"MIROC6": 5.199291,
+				"MPI-ESM1-2-LR": 4.060317,
+				"MRI-ESM2-0": 6.608285,
+				"NorESM2-LM": 4.129459,
+				"UKESM1-0-LL": 4.813531
+			},
+			"cells": 615,
+			"cell_area_km2": 9425814
+		},
+		{
+			"key": "ENA",
+			"means": {
+				"CanESM5": -0.815245,
+				"EC-Earth3-Veg-LR": 0.155968,
+				"GFDL-ESM4": -0.628373,
+				"GISS-E2-1-G": -1.530591,
+				"INM-CM5-0": 0.482478,
+				"MIROC6": 1.062023,
+				"MPI-ESM1-2-LR": 0.021542,
+				"MRI-ESM2-0": 1.595185,
+				"NorESM2-LM": -2.622468,
+				"UKESM1-0-LL": -1.156772
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 4.586829,
+				"EC-Earth3-Veg-LR": 3.698409,
+				"GFDL-ESM4": 3.821101,
+				"GISS-E2-1-G": 3.409307,
+				"INM-CM5-0": 3.634141,
+				"MIROC6": 4.21624,
+				"MPI-ESM1-2-LR": 4.238299,
+				"MRI-ESM2-0": 3.992708,
+				"NorESM2-LM": 3.71167,
+				"UKESM1-0-LL": 4.058654
+			},
+			"cells": 483,
+			"cell_area_km2": 5702807
+		},
+		{
+			"key": "EPO",
+			"means": {
+				"CanESM5": 10.103225,
+				"EC-Earth3-Veg-LR": 10.181365,
+				"GFDL-ESM4": 10.915772,
+				"GISS-E2-1-G": 7.988767,
+				"INM-CM5-0": 7.631799,
+				"MIROC6": 4.807345,
+				"MPI-ESM1-2-LR": 9.881886,
+				"MRI-ESM2-0": 10.397447,
+				"NorESM2-LM": 11.714815,
+				"UKESM1-0-LL": 10.164041
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 4.174106,
+				"EC-Earth3-Veg-LR": 3.804098,
+				"GFDL-ESM4": 4.025481,
+				"GISS-E2-1-G": 4.985366,
+				"INM-CM5-0": 4.342777,
+				"MIROC6": 5.790027,
+				"MPI-ESM1-2-LR": 3.638898,
+				"MRI-ESM2-0": 3.972955,
+				"NorESM2-LM": 4.141445,
+				"UKESM1-0-LL": 4.458968
+			},
+			"cells": 1920,
+			"cell_area_km2": 29422715
+		},
+		{
+			"key": "ESAF",
+			"means": {
+				"CanESM5": -5.553666,
+				"EC-Earth3-Veg-LR": -9.400364,
+				"GFDL-ESM4": -5.584438,
+				"GISS-E2-1-G": -4.366863,
+				"INM-CM5-0": 4.299897,
+				"MIROC6": -6.981138,
+				"MPI-ESM1-2-LR": -9.080734,
+				"MRI-ESM2-0": -7.074822,
+				"NorESM2-LM": -4.783751,
+				"UKESM1-0-LL": -4.22215
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 0.97577,
+				"EC-Earth3-Veg-LR": 0.850274,
+				"GFDL-ESM4": 0.78719,
+				"GISS-E2-1-G": 1.00821,
+				"INM-CM5-0": 1.22146,
+				"MIROC6": 0.924877,
+				"MPI-ESM1-2-LR": 0.730791,
+				"MRI-ESM2-0": 0.777074,
+				"NorESM2-LM": 0.732661,
+				"UKESM1-0-LL": 1.098394
+			},
+			"cells": 286,
+			"cell_area_km2": 4096736
+		},
+		{
+			"key": "ESB",
+			"means": {
+				"CanESM5": 4.889723,
+				"EC-Earth3-Veg-LR": 5.579472,
+				"GFDL-ESM4": 3.082695,
+				"GISS-E2-1-G": 1.648714,
+				"INM-CM5-0": 3.093185,
+				"MIROC6": 2.590291,
+				"MPI-ESM1-2-LR": 0.134485,
+				"MRI-ESM2-0": 4.137197,
+				"NorESM2-LM": 0.791483,
+				"UKESM1-0-LL": 0.699003
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 2.905177,
+				"EC-Earth3-Veg-LR": 2.407888,
+				"GFDL-ESM4": 2.786726,
+				"GISS-E2-1-G": 1.772234,
+				"INM-CM5-0": 3.459746,
+				"MIROC6": 2.787297,
+				"MPI-ESM1-2-LR": 3.053244,
+				"MRI-ESM2-0": 2.927285,
+				"NorESM2-LM": 2.689297,
+				"UKESM1-0-LL": 2.888597
+			},
+			"cells": 640,
+			"cell_area_km2": 5669067
+		},
+		{
+			"key": "GIC",
+			"means": {
+				"CanESM5": 8.316958,
+				"EC-Earth3-Veg-LR": 7.359744,
+				"GFDL-ESM4": 6.595629,
+				"GISS-E2-1-G": 2.048124,
+				"INM-CM5-0": 6.499482,
+				"MIROC6": 6.016883,
+				"MPI-ESM1-2-LR": 5.517346,
+				"MRI-ESM2-0": 6.179893,
+				"NorESM2-LM": 6.485875,
+				"UKESM1-0-LL": 5.86974
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 1.598456,
+				"EC-Earth3-Veg-LR": 1.551534,
+				"GFDL-ESM4": 1.579747,
+				"GISS-E2-1-G": 1.636845,
+				"INM-CM5-0": 1.366418,
+				"MIROC6": 1.599647,
+				"MPI-ESM1-2-LR": 1.565038,
+				"MRI-ESM2-0": 1.704096,
+				"NorESM2-LM": 1.898637,
+				"UKESM1-0-LL": 1.641511
+			},
+			"cells": 1111,
+			"cell_area_km2": 4760049
+		},
+		{
+			"key": "MDG",
+			"means": {
+				"CanESM5": -2.806705,
+				"EC-Earth3-Veg-LR": -7.153773,
+				"GFDL-ESM4": -8.560729,
+				"GISS-E2-1-G": -2.383215,
+				"INM-CM5-0": 0.895978,
+				"MIROC6": -6.056568,
+				"MPI-ESM1-2-LR": -10.733624,
+				"MRI-ESM2-0": -0.987055,
+				"NorESM2-LM": -6.582284,
+				"UKESM1-0-LL": -3.661969
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 1.288355,
+				"EC-Earth3-Veg-LR": 1.415868,
+				"GFDL-ESM4": 1.539853,
+				"GISS-E2-1-G": 1.4351,
+				"INM-CM5-0": 1.801094,
+				"MIROC6": 1.422996,
+				"MPI-ESM1-2-LR": 1.156114,
+				"MRI-ESM2-0": 0.935061,
+				"NorESM2-LM": 1.378047,
+				"UKESM1-0-LL": 1.589669
+			},
+			"cells": 150,
+			"cell_area_km2": 2167279
+		},
+		{
+			"key": "MED",
+			"means": {
+				"CanESM5": -1.226108,
+				"EC-Earth3-Veg-LR": -10.508696,
+				"GFDL-ESM4": -14.650295,
+				"GISS-E2-1-G": -13.465172,
+				"INM-CM5-0": -8.05641,
+				"MIROC6": -11.68462,
+				"MPI-ESM1-2-LR": -19.236333,
+				"MRI-ESM2-0": -6.493801,
+				"NorESM2-LM": -12.135962,
+				"UKESM1-0-LL": -7.291984
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 0.501477,
+				"EC-Earth3-Veg-LR": 0.407499,
+				"GFDL-ESM4": 0.836167,
+				"GISS-E2-1-G": 0.597794,
+				"INM-CM5-0": 0.383568,
+				"MIROC6": 0.569657,
+				"MPI-ESM1-2-LR": 0.291752,
+				"MRI-ESM2-0": 0.705253,
+				"NorESM2-LM": 0.309938,
+				"UKESM1-0-LL": 0.336199
+			},
+			"cells": 600,
+			"cell_area_km2": 7339292
+		},
+		{
+			"key": "NAO",
+			"means": {
+				"CanESM5": -0.612274,
+				"EC-Earth3-Veg-LR": -0.259228,
+				"GFDL-ESM4": -2.807655,
+				"GISS-E2-1-G": -5.974698,
+				"INM-CM5-0": -1.400358,
+				"MIROC6": -4.400717,
+				"MPI-ESM1-2-LR": -5.705751,
+				"MRI-ESM2-0": -2.486202,
+				"NorESM2-LM": -0.915968,
+				"UKESM1-0-LL": -1.789783
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 2.103683,
+				"EC-Earth3-Veg-LR": 1.862046,
+				"GFDL-ESM4": 2.240007,
+				"GISS-E2-1-G": 1.997417,
+				"INM-CM5-0": 1.71666,
+				"MIROC6": 2.221826,
+				"MPI-ESM1-2-LR": 1.968036,
+				"MRI-ESM2-0": 2.269332,
+				"NorESM2-LM": 1.934215,
+				"UKESM1-0-LL": 2.084757
+			},
+			"cells": 1979,
+			"cell_area_km2": 24365504
+		},
+		{
+			"key": "NAU",
+			"means": {
+				"CanESM5": -2.330371,
+				"EC-Earth3-Veg-LR": 4.038443,
+				"GFDL-ESM4": 1.589319,
+				"GISS-E2-1-G": -1.294589,
+				"INM-CM5-0": -7.362802,
+				"MIROC6": -0.542283,
+				"MPI-ESM1-2-LR": -0.480851,
+				"MRI-ESM2-0": -4.688067,
+				"NorESM2-LM": -9.628768,
+				"UKESM1-0-LL": -4.846163
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 0.673294,
+				"EC-Earth3-Veg-LR": 0.616421,
+				"GFDL-ESM4": 0.5011,
+				"GISS-E2-1-G": 0.84975,
+				"INM-CM5-0": 1.489804,
+				"MIROC6": 1.022448,
+				"MPI-ESM1-2-LR": 0.382205,
+				"MRI-ESM2-0": 0.371993,
+				"NorESM2-LM": 1.209995,
+				"UKESM1-0-LL": 0.820801
+			},
+			"cells": 360,
+			"cell_area_km2": 5348483
+		},
+		{
+			"key": "NCA",
+			"means": {
+				"CanESM5": -4.900654,
+				"EC-Earth3-Veg-LR": -5.428301,
+				"GFDL-ESM4": -10.057492,
+				"GISS-E2-1-G": -5.485219,
+				"INM-CM5-0": 1.322128,
+				"MIROC6": -2.553081,
+				"MPI-ESM1-2-LR": -10.201437,
+				"MRI-ESM2-0": -4.326895,
+				"NorESM2-LM": -2.12358,
+				"UKESM1-0-LL": -1.461713
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 4.929366,
+				"EC-Earth3-Veg-LR": 2.161941,
+				"GFDL-ESM4": 2.838225,
+				"GISS-E2-1-G": 2.114922,
+				"INM-CM5-0": 2.113483,
+				"MIROC6": 3.65701,
+				"MPI-ESM1-2-LR": 3.061153,
+				"MRI-ESM2-0": 2.861025,
+				"NorESM2-LM": 3.109187,
+				"UKESM1-0-LL": 2.550299
+			},
+			"cells": 231,
+			"cell_area_km2": 3177307
+		},
+		{
+			"key": "NEAF",
+			"means": {
+				"CanESM5": 8.731784,
+				"EC-Earth3-Veg-LR": 6.866807,
+				"GFDL-ESM4": 4.794467,
+				"GISS-E2-1-G": 2.182564,
+				"INM-CM5-0": 6.599087,
+				"MIROC6": 5.929106,
+				"MPI-ESM1-2-LR": 9.393138,
+				"MRI-ESM2-0": -1.794865,
+				"NorESM2-LM": -7.151148,
+				"UKESM1-0-LL": 8.461137
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 2.801358,
+				"EC-Earth3-Veg-LR": 2.494164,
+				"GFDL-ESM4": 2.885281,
+				"GISS-E2-1-G": 2.294467,
+				"INM-CM5-0": 3.118808,
+				"MIROC6": 4.092679,
+				"MPI-ESM1-2-LR": 2.066806,
+				"MRI-ESM2-0": 2.426185,
+				"NorESM2-LM": 2.494555,
+				"UKESM1-0-LL": 2.472413
+			},
+			"cells": 236,
+			"cell_area_km2": 3586205
+		},
+		{
+			"key": "NEN",
+			"means": {
+				"CanESM5": 2.108025,
+				"EC-Earth3-Veg-LR": 4.871147,
+				"GFDL-ESM4": 2.61783,
+				"GISS-E2-1-G": 3.162976,
+				"INM-CM5-0": 2.578998,
+				"MIROC6": 6.276723,
+				"MPI-ESM1-2-LR": 1.275852,
+				"MRI-ESM2-0": 4.866145,
+				"NorESM2-LM": 0.81272,
+				"UKESM1-0-LL": 0.333862
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 2.264005,
+				"EC-Earth3-Veg-LR": 2.138308,
+				"GFDL-ESM4": 2.60863,
+				"GISS-E2-1-G": 1.89428,
+				"INM-CM5-0": 2.538298,
+				"MIROC6": 2.043514,
+				"MPI-ESM1-2-LR": 2.315285,
+				"MRI-ESM2-0": 2.286365,
+				"NorESM2-LM": 1.884272,
+				"UKESM1-0-LL": 2.372553
+			},
+			"cells": 1160,
+			"cell_area_km2": 7678226
+		},
+		{
+			"key": "NES",
+			"means": {
+				"CanESM5": -7.133449,
+				"EC-Earth3-Veg-LR": -5.555631,
+				"GFDL-ESM4": -7.49923,
+				"GISS-E2-1-G": -3.300207,
+				"INM-CM5-0": -7.6357,
+				"MIROC6": -5.596127,
+				"MPI-ESM1-2-LR": -16.171772,
+				"MRI-ESM2-0": -3.979852,
+				"NorESM2-LM": -14.625011,
+				"UKESM1-0-LL": -6.777037
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 0.524781,
+				"EC-Earth3-Veg-LR": 1.23219,
+				"GFDL-ESM4": 0.584762,
+				"GISS-E2-1-G": 1.340477,
+				"INM-CM5-0": 1.783353,
+				"MIROC6": 0.619764,
+				"MPI-ESM1-2-LR": 0.627385,
+				"MRI-ESM2-0": 0.605163,
+				"NorESM2-LM": 0.931361,
+				"UKESM1-0-LL": 1.451982
+			},
+			"cells": 260,
+			"cell_area_km2": 3921749
+		},
+		{
+			"key": "NEU",
+			"means": {
+				"CanESM5": 0.206516,
+				"EC-Earth3-Veg-LR": 2.313659,
+				"GFDL-ESM4": -0.747468,
+				"GISS-E2-1-G": 0.469245,
+				"INM-CM5-0": 0.969198,
+				"MIROC6": 0.4749,
+				"MPI-ESM1-2-LR": 0.025009,
+				"MRI-ESM2-0": -0.614171,
+				"NorESM2-LM": -4.448167,
+				"UKESM1-0-LL": -1.009196
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 1.893165,
+				"EC-Earth3-Veg-LR": 2.219224,
+				"GFDL-ESM4": 2.3234,
+				"GISS-E2-1-G": 1.992468,
+				"INM-CM5-0": 2.067875,
+				"MIROC6": 1.994532,
+				"MPI-ESM1-2-LR": 2.188937,
+				"MRI-ESM2-0": 2.260969,
+				"NorESM2-LM": 1.980519,
+				"UKESM1-0-LL": 2.164501
+			},
+			"cells": 740,
+			"cell_area_km2": 5132454
+		},
+		{
+			"key": "NPO",
+			"means": {
+				"CanESM5": 2.624539,
+				"EC-Earth3-Veg-LR": 0.97009,
+				"GFDL-ESM4": 0.317837,
+				"GISS-E2-1-G": 1.916677,
+				"INM-CM5-0": 0.188862,
+				"MIROC6": 1.969901,
+				"MPI-ESM1-2-LR": 0.659884,
+				"MRI-ESM2-0": 4.595571,
+				"NorESM2-LM": 5.904235,
+				"UKESM1-0-LL": 4.035614
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 4.416292,
+				"EC-Earth3-Veg-LR": 4.124658,
+				"GFDL-ESM4": 4.479934,
+				"GISS-E2-1-G": 4.483098,
+				"INM-CM5-0": 4.288209,
+				"MIROC6": 3.352347,
+				"MPI-ESM1-2-LR": 4.384234,
+				"MRI-ESM2-0": 4.686749,
+				"NorESM2-LM": 3.765424,
+				"UKESM1-0-LL": 4.534718
+			},
+			"cells": 3908,
+			"cell_area_km2": 50882742
+		},
+		{
+			"key": "NSA",
+			"means": {
+				"CanESM5": -6.294297,
+				"EC-Earth3-Veg-LR": -3.189532,
+				"GFDL-ESM4": -3.173386,
+				"GISS-E2-1-G": -4.441522,
+				"INM-CM5-0": -2.187294,
+				"MIROC6": -6.559687,
+				"MPI-ESM1-2-LR": -8.047075,
+				"MRI-ESM2-0": 1.843191,
+				"NorESM2-LM": -6.862909,
+				"UKESM1-0-LL": -2.538854
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 4.809024,
+				"EC-Earth3-Veg-LR": 5.514624,
+				"GFDL-ESM4": 4.505095,
+				"GISS-E2-1-G": 3.934269,
+				"INM-CM5-0": 6.087854,
+				"MIROC6": 5.241037,
+				"MPI-ESM1-2-LR": 3.141235,
+				"MRI-ESM2-0": 6.6207,
+				"NorESM2-LM": 5.046819,
+				"UKESM1-0-LL": 6.690116
+			},
+			"cells": 350,
+			"cell_area_km2": 5357144
+		},
+		{
+			"key": "NWN",
+			"means": {
+				"CanESM5": 6.023926,
+				"EC-Earth3-Veg-LR": 4.516793,
+				"GFDL-ESM4": 2.119726,
+				"GISS-E2-1-G": 5.853637,
+				"INM-CM5-0": 4.411734,
+				"MIROC6": 1.976545,
+				"MPI-ESM1-2-LR": 1.861956,
+				"MRI-ESM2-0": 5.659495,
+				"NorESM2-LM": 2.373047,
+				"UKESM1-0-LL": 0.708985
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 2.25473,
+				"EC-Earth3-Veg-LR": 2.400449,
+				"GFDL-ESM4": 2.635784,
+				"GISS-E2-1-G": 1.66486,
+				"INM-CM5-0": 2.408831,
+				"MIROC6": 2.385664,
+				"MPI-ESM1-2-LR": 2.527727,
+				"MRI-ESM2-0": 2.542797,
+				"NorESM2-LM": 2.301799,
+				"UKESM1-0-LL": 2.576215
+			},
+			"cells": 1113,
+			"cell_area_km2": 7515430
+		},
+		{
+			"key": "NWS",
+			"means": {
+				"CanESM5": 0.521874,
+				"EC-Earth3-Veg-LR": -0.070787,
+				"GFDL-ESM4": -4.614186,
+				"GISS-E2-1-G": 8.176219,
+				"INM-CM5-0": 1.611559,
+				"MIROC6": 5.110565,
+				"MPI-ESM1-2-LR": 4.644019,
+				"MRI-ESM2-0": 3.953582,
+				"NorESM2-LM": 7.122986,
+				"UKESM1-0-LL": 1.539502
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 4.765778,
+				"EC-Earth3-Veg-LR": 5.372049,
+				"GFDL-ESM4": 3.806839,
+				"GISS-E2-1-G": 4.420804,
+				"INM-CM5-0": 5.02628,
+				"MIROC6": 6.119591,
+				"MPI-ESM1-2-LR": 2.479129,
+				"MRI-ESM2-0": 4.779824,
+				"NorESM2-LM": 3.434724,
+				"UKESM1-0-LL": 6.910163
+			},
+			"cells": 197,
+			"cell_area_km2": 3006810
+		},
+		{
+			"key": "NZ",
+			"means": {
+				"CanESM5": -0.939373,
+				"EC-Earth3-Veg-LR": 1.253589,
+				"GFDL-ESM4": 2.720301,
+				"GISS-E2-1-G": 0.903517,
+				"INM-CM5-0": -0.100828,
+				"MIROC6": 2.601478,
+				"MPI-ESM1-2-LR": -0.407202,
+				"MRI-ESM2-0": -0.101131,
+				"NorESM2-LM": -1.344735,
+				"UKESM1-0-LL": -1.160149
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 3.454402,
+				"EC-Earth3-Veg-LR": 3.409921,
+				"GFDL-ESM4": 3.34655,
+				"GISS-E2-1-G": 3.306896,
+				"INM-CM5-0": 4.05877,
+				"MIROC6": 4.560528,
+				"MPI-ESM1-2-LR": 3.687156,
+				"MRI-ESM2-0": 3.730079,
+				"NorESM2-LM": 3.47546,
+				"UKESM1-0-LL": 3.926898
+			},
+			"cells": 400,
+			"cell_area_km2": 4716396
+		},
+		{
+			"key": "RAR",
+			"means": {
+				"CanESM5": 3.705552,
+				"EC-Earth3-Veg-LR": 6.880619,
+				"GFDL-ESM4": 4.391684,
+				"GISS-E2-1-G": 2.677053,
+				"INM-CM5-0": 8.0103,
+				"MIROC6": 4.01118,
+				"MPI-ESM1-2-LR": 5.928747,
+				"MRI-ESM2-0": 6.654927,
+				"NorESM2-LM": 4.762612,
+				"UKESM1-0-LL": 2.687115
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 1.631785,
+				"EC-Earth3-Veg-LR": 1.634132,
+				"GFDL-ESM4": 1.983092,
+				"GISS-E2-1-G": 1.340057,
+				"INM-CM5-0": 1.785251,
+				"MIROC6": 1.877294,
+				"MPI-ESM1-2-LR": 1.691686,
+				"MRI-ESM2-0": 1.73883,
+				"NorESM2-LM": 1.48065,
+				"UKESM1-0-LL": 1.709967
+			},
+			"cells": 1501,
+			"cell_area_km2": 7415414
+		},
+		{
+			"key": "RFE",
+			"means": {
+				"CanESM5": 5.607001,
+				"EC-Earth3-Veg-LR": 5.157055,
+				"GFDL-ESM4": 3.817774,
+				"GISS-E2-1-G": 6.607772,
+				"INM-CM5-0": 3.352954,
+				"MIROC6": 6.403955,
+				"MPI-ESM1-2-LR": 2.11642,
+				"MRI-ESM2-0": 7.085706,
+				"NorESM2-LM": 6.047159,
+				"UKESM1-0-LL": 2.487591
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 2.824185,
+				"EC-Earth3-Veg-LR": 2.687152,
+				"GFDL-ESM4": 2.824734,
+				"GISS-E2-1-G": 2.575155,
+				"INM-CM5-0": 2.97835,
+				"MIROC6": 2.882245,
+				"MPI-ESM1-2-LR": 3.113177,
+				"MRI-ESM2-0": 2.562952,
+				"NorESM2-LM": 2.697519,
+				"UKESM1-0-LL": 2.740841
+			},
+			"cells": 607,
+			"cell_area_km2": 5174465
+		},
+		{
+			"key": "SAH",
+			"means": {
+				"CanESM5": null,
+				"EC-Earth3-Veg-LR": null,
+				"GFDL-ESM4": null,
+				"GISS-E2-1-G": null,
+				"INM-CM5-0": null,
+				"MIROC6": null,
+				"MPI-ESM1-2-LR": null,
+				"MRI-ESM2-0": null,
+				"NorESM2-LM": null,
+				"UKESM1-0-LL": null
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 0.376443,
+				"EC-Earth3-Veg-LR": 0.09324,
+				"GFDL-ESM4": 0.294319,
+				"GISS-E2-1-G": 0.435219,
+				"INM-CM5-0": 0.432061,
+				"MIROC6": 0.422426,
+				"MPI-ESM1-2-LR": 0.131648,
+				"MRI-ESM2-0": 0.341326,
+				"NorESM2-LM": 0.34277,
+				"UKESM1-0-LL": 0.15123
+			},
+			"cells": 689,
+			"cell_area_km2": 9798286
+		},
+		{
+			"key": "SAM",
+			"means": {
+				"CanESM5": null,
+				"EC-Earth3-Veg-LR": null,
+				"GFDL-ESM4": null,
+				"GISS-E2-1-G": null,
+				"INM-CM5-0": null,
+				"MIROC6": null,
+				"MPI-ESM1-2-LR": null,
+				"MRI-ESM2-0": null,
+				"NorESM2-LM": null,
+				"UKESM1-0-LL": null
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 0.476953,
+				"EC-Earth3-Veg-LR": 0.791681,
+				"GFDL-ESM4": 0.385165,
+				"GISS-E2-1-G": 0.562354,
+				"INM-CM5-0": 0.760345,
+				"MIROC6": 0.368011,
+				"MPI-ESM1-2-LR": 0.709978,
+				"MRI-ESM2-0": 0.479733,
+				"NorESM2-LM": 0.068598,
+				"UKESM1-0-LL": 1.393298
+			},
+			"cells": 202,
+			"cell_area_km2": 3016485
+		},
+		{
+			"key": "SAO",
+			"means": {
+				"CanESM5": 1.621528,
+				"EC-Earth3-Veg-LR": 0.529132,
+				"GFDL-ESM4": 1.042509,
+				"GISS-E2-1-G": 3.153535,
+				"INM-CM5-0": 0.135971,
+				"MIROC6": 0.392116,
+				"MPI-ESM1-2-LR": -1.533674,
+				"MRI-ESM2-0": 0.985565,
+				"NorESM2-LM": 3.336567,
+				"UKESM1-0-LL": 2.156753
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 1.980659,
+				"EC-Earth3-Veg-LR": 2.280723,
+				"GFDL-ESM4": 2.002791,
+				"GISS-E2-1-G": 2.177032,
+				"INM-CM5-0": 2.346404,
+				"MIROC6": 2.538999,
+				"MPI-ESM1-2-LR": 1.770511,
+				"MRI-ESM2-0": 2.235765,
+				"NorESM2-LM": 1.875423,
+				"UKESM1-0-LL": 2.296791
+			},
+			"cells": 1482,
+			"cell_area_km2": 19365715
+		},
+		{
+			"key": "SAS",
+			"means": {
+				"CanESM5": 12.173669,
+				"EC-Earth3-Veg-LR": 6.561954,
+				"GFDL-ESM4": 5.288942,
+				"GISS-E2-1-G": 6.04243,
+				"INM-CM5-0": 6.971585,
+				"MIROC6": 3.85085,
+				"MPI-ESM1-2-LR": 9.082983,
+				"MRI-ESM2-0": 4.177467,
+				"NorESM2-LM": 5.866926,
+				"UKESM1-0-LL": 4.53341
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 3.348122,
+				"EC-Earth3-Veg-LR": 5.358661,
+				"GFDL-ESM4": 5.607493,
+				"GISS-E2-1-G": 7.098479,
+				"INM-CM5-0": 7.334983,
+				"MIROC6": 7.918477,
+				"MPI-ESM1-2-LR": 5.52725,
+				"MRI-ESM2-0": 4.326965,
+				"NorESM2-LM": 6.335058,
+				"UKESM1-0-LL": 5.225929
+			},
+			"cells": 362,
+			"cell_area_km2": 5157419
+		},
+		{
+			"key": "SAU",
+			"means": {
+				"CanESM5": -0.901305,
+				"EC-Earth3-Veg-LR": 1.095153,
+				"GFDL-ESM4": -2.38476,
+				"GISS-E2-1-G": -1.131319,
+				"INM-CM5-0": -2.196041,
+				"MIROC6": 0.140441,
+				"MPI-ESM1-2-LR": -2.389535,
+				"MRI-ESM2-0": 1.224333,
+				"NorESM2-LM": -2.34318,
+				"UKESM1-0-LL": -1.991166
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 2.406626,
+				"EC-Earth3-Veg-LR": 2.481791,
+				"GFDL-ESM4": 2.435601,
+				"GISS-E2-1-G": 2.224745,
+				"INM-CM5-0": 2.345248,
+				"MIROC6": 3.096462,
+				"MPI-ESM1-2-LR": 2.353882,
+				"MRI-ESM2-0": 2.223915,
+				"NorESM2-LM": 2.280891,
+				"UKESM1-0-LL": 2.57244
+			},
+			"cells": 420,
+			"cell_area_km2": 5126625
+		},
+		{
+			"key": "SCA",
+			"means": {
+				"CanESM5": -6.488704,
+				"EC-Earth3-Veg-LR": -4.828255,
+				"GFDL-ESM4": -5.248827,
+				"GISS-E2-1-G": -4.641094,
+				"INM-CM5-0": -5.499809,
+				"MIROC6": -4.084881,
+				"MPI-ESM1-2-LR": -2.114203,
+				"MRI-ESM2-0": -3.795788,
+				"NorESM2-LM": -3.692047,
+				"UKESM1-0-LL": -3.305743
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 9.567657,
+				"EC-Earth3-Veg-LR": 6.207083,
+				"GFDL-ESM4": 7.480032,
+				"GISS-E2-1-G": 4.021433,
+				"INM-CM5-0": 3.416651,
+				"MIROC6": 8.300192,
+				"MPI-ESM1-2-LR": 6.640348,
+				"MRI-ESM2-0": 8.638416,
+				"NorESM2-LM": 7.493332,
+				"UKESM1-0-LL": 8.83723
+			},
+			"cells": 260,
+			"cell_area_km2": 3874404
+		},
+		{
+			"key": "SEA",
+			"means": {
+				"CanESM5": -0.777694,
+				"EC-Earth3-Veg-LR": 1.743723,
+				"GFDL-ESM4": -0.817156,
+				"GISS-E2-1-G": -1.299514,
+				"INM-CM5-0": 2.3288,
+				"MIROC6": 2.183344,
+				"MPI-ESM1-2-LR": 0.691348,
+				"MRI-ESM2-0": -0.819474,
+				"NorESM2-LM": -2.814488,
+				"UKESM1-0-LL": -2.867003
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 7.746789,
+				"EC-Earth3-Veg-LR": 7.522799,
+				"GFDL-ESM4": 7.421309,
+				"GISS-E2-1-G": 7.400891,
+				"INM-CM5-0": 7.632329,
+				"MIROC6": 6.824545,
+				"MPI-ESM1-2-LR": 8.689492,
+				"MRI-ESM2-0": 7.320513,
+				"NorESM2-LM": 7.943582,
+				"UKESM1-0-LL": 7.653606
+			},
+			"cells": 1059,
+			"cell_area_km2": 16092365
+		},
+		{
+			"key": "SEAF",
+			"means": {
+				"CanESM5": 4.480204,
+				"EC-Earth3-Veg-LR": -6.550515,
+				"GFDL-ESM4": -3.235854,
+				"GISS-E2-1-G": -4.634013,
+				"INM-CM5-0": 6.916353,
+				"MIROC6": -3.122296,
+				"MPI-ESM1-2-LR": 1.738033,
+				"MRI-ESM2-0": -6.583213,
+				"NorESM2-LM": -6.647406,
+				"UKESM1-0-LL": 0.245641
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 0.879683,
+				"EC-Earth3-Veg-LR": 1.334091,
+				"GFDL-ESM4": 1.082155,
+				"GISS-E2-1-G": 1.798604,
+				"INM-CM5-0": 1.913079,
+				"MIROC6": 0.961285,
+				"MPI-ESM1-2-LR": 0.39791,
+				"MRI-ESM2-0": 1.055915,
+				"NorESM2-LM": 0.901124,
+				"UKESM1-0-LL": 1.301355
+			},
+			"cells": 180,
+			"cell_area_km2": 2758060
+		},
+		{
+			"key": "SES",
+			"means": {
+				"CanESM5": -4.831432,
+				"EC-Earth3-Veg-LR": 1.832787,
+				"GFDL-ESM4": -4.576248,
+				"GISS-E2-1-G": 15.819632,
+				"INM-CM5-0": 0.570868,
+				"MIROC6": 7.042804,
+				"MPI-ESM1-2-LR": -3.98913,
+				"MRI-ESM2-0": 5.421022,
+				"NorESM2-LM": 2.338551,
+				"UKESM1-0-LL": 1.530849
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 1.431557,
+				"EC-Earth3-Veg-LR": 1.837251,
+				"GFDL-ESM4": 1.336751,
+				"GISS-E2-1-G": 1.25527,
+				"INM-CM5-0": 0.924655,
+				"MIROC6": 1.242395,
+				"MPI-ESM1-2-LR": 1.514244,
+				"MRI-ESM2-0": 1.434153,
+				"NorESM2-LM": 1.134802,
+				"UKESM1-0-LL": 2.199907
+			},
+			"cells": 373,
+			"cell_area_km2": 5024757
+		},
+		{
+			"key": "SIO",
+			"means": {
+				"CanESM5": -2.017453,
+				"EC-Earth3-Veg-LR": -2.882661,
+				"GFDL-ESM4": -2.56434,
+				"GISS-E2-1-G": -1.977692,
+				"INM-CM5-0": -3.142923,
+				"MIROC6": -3.590907,
+				"MPI-ESM1-2-LR": -9.064094,
+				"MRI-ESM2-0": -3.211869,
+				"NorESM2-LM": -5.536017,
+				"UKESM1-0-LL": -0.960375
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 1.456513,
+				"EC-Earth3-Veg-LR": 1.491096,
+				"GFDL-ESM4": 1.576309,
+				"GISS-E2-1-G": 1.815847,
+				"INM-CM5-0": 2.196166,
+				"MIROC6": 2.01542,
+				"MPI-ESM1-2-LR": 1.157025,
+				"MRI-ESM2-0": 1.221123,
+				"NorESM2-LM": 1.927953,
+				"UKESM1-0-LL": 1.768089
+			},
+			"cells": 1333,
+			"cell_area_km2": 18628005
+		},
+		{
+			"key": "SOO",
+			"means": {
+				"CanESM5": 3.594893,
+				"EC-Earth3-Veg-LR": 3.0501,
+				"GFDL-ESM4": 3.082269,
+				"GISS-E2-1-G": 3.453814,
+				"INM-CM5-0": 2.72165,
+				"MIROC6": 2.058296,
+				"MPI-ESM1-2-LR": 3.593578,
+				"MRI-ESM2-0": 3.978021,
+				"NorESM2-LM": 2.391238,
+				"UKESM1-0-LL": 3.044278
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 2.800742,
+				"EC-Earth3-Veg-LR": 3.080535,
+				"GFDL-ESM4": 3.082321,
+				"GISS-E2-1-G": 3.234359,
+				"INM-CM5-0": 3.15307,
+				"MIROC6": 3.549995,
+				"MPI-ESM1-2-LR": 2.844961,
+				"MRI-ESM2-0": 3.016317,
+				"NorESM2-LM": 3.147735,
+				"UKESM1-0-LL": 3.200896
+			},
+			"cells": 5933,
+			"cell_area_km2": 51638573
+		},
+		{
+			"key": "SPO",
+			"means": {
+				"CanESM5": -1.715738,
+				"EC-Earth3-Veg-LR": -1.370066,
+				"GFDL-ESM4": -1.464457,
+				"GISS-E2-1-G": -1.600796,
+				"INM-CM5-0": -0.875437,
+				"MIROC6": -1.912228,
+				"MPI-ESM1-2-LR": -1.809869,
+				"MRI-ESM2-0": -1.451609,
+				"NorESM2-LM": -3.558924,
+				"UKESM1-0-LL": -0.756603
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 2.836779,
+				"EC-Earth3-Veg-LR": 3.121721,
+				"GFDL-ESM4": 3.206906,
+				"GISS-E2-1-G": 3.213495,
+				"INM-CM5-0": 3.200779,
+				"MIROC6": 3.298071,
+				"MPI-ESM1-2-LR": 2.97397,
+				"MRI-ESM2-0": 3.015339,
+				"NorESM2-LM": 3.284313,
+				"UKESM1-0-LL": 3.419116
+			},
+			"cells": 4166,
+			"cell_area_km2": 53276635
+		},
+		{
+			"key": "SSA",
+			"means": {
+				"CanESM5": 1.007942,
+				"EC-Earth3-Veg-LR": 1.230416,
+				"GFDL-ESM4": -0.625738,
+				"GISS-E2-1-G": -0.373028,
+				"INM-CM5-0": -0.385256,
+				"MIROC6": 0.097917,
+				"MPI-ESM1-2-LR": 0.408252,
+				"MRI-ESM2-0": 0.313904,
+				"NorESM2-LM": -0.207933,
+				"UKESM1-0-LL": 0.643339
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 2.116807,
+				"EC-Earth3-Veg-LR": 2.474462,
+				"GFDL-ESM4": 2.58982,
+				"GISS-E2-1-G": 2.453987,
+				"INM-CM5-0": 2.592682,
+				"MIROC6": 3.07548,
+				"MPI-ESM1-2-LR": 2.636411,
+				"MRI-ESM2-0": 2.669569,
+				"NorESM2-LM": 2.439158,
+				"UKESM1-0-LL": 2.492774
+			},
+			"cells": 244,
+			"cell_area_km2": 2482335
+		},
+		{
+			"key": "SWS",
+			"means": {
+				"CanESM5": -3.813892,
+				"EC-Earth3-Veg-LR": -5.063565,
+				"GFDL-ESM4": -5.068883,
+				"GISS-E2-1-G": -2.439036,
+				"INM-CM5-0": -3.587706,
+				"MIROC6": -7.753356,
+				"MPI-ESM1-2-LR": -5.92921,
+				"MRI-ESM2-0": -2.809437,
+				"NorESM2-LM": -3.736832,
+				"UKESM1-0-LL": -1.665976
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 1.815537,
+				"EC-Earth3-Veg-LR": 2.72019,
+				"GFDL-ESM4": 2.457561,
+				"GISS-E2-1-G": 2.764011,
+				"INM-CM5-0": 2.576676,
+				"MIROC6": 3.198794,
+				"MPI-ESM1-2-LR": 2.442911,
+				"MRI-ESM2-0": 3.157972,
+				"NorESM2-LM": 2.290021,
+				"UKESM1-0-LL": 2.586838
+			},
+			"cells": 201,
+			"cell_area_km2": 2632300
+		},
+		{
+			"key": "TIB",
+			"means": {
+				"CanESM5": 13.792644,
+				"EC-Earth3-Veg-LR": 7.827983,
+				"GFDL-ESM4": 4.272131,
+				"GISS-E2-1-G": 2.281058,
+				"INM-CM5-0": 7.95811,
+				"MIROC6": 5.109954,
+				"MPI-ESM1-2-LR": 2.403404,
+				"MRI-ESM2-0": 8.495625,
+				"NorESM2-LM": 10.654132,
+				"UKESM1-0-LL": 5.453117
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 1.88683,
+				"EC-Earth3-Veg-LR": 4.930415,
+				"GFDL-ESM4": 4.568306,
+				"GISS-E2-1-G": 5.098561,
+				"INM-CM5-0": 5.542311,
+				"MIROC6": 5.841775,
+				"MPI-ESM1-2-LR": 5.978177,
+				"MRI-ESM2-0": 4.733867,
+				"NorESM2-LM": 4.589535,
+				"UKESM1-0-LL": 4.78302
+			},
+			"cells": 181,
+			"cell_area_km2": 2357982
+		},
+		{
+			"key": "WAF",
+			"means": {
+				"CanESM5": 0.135253,
+				"EC-Earth3-Veg-LR": 0.407361,
+				"GFDL-ESM4": -2.339964,
+				"GISS-E2-1-G": -3.599471,
+				"INM-CM5-0": 3.095416,
+				"MIROC6": 2.655496,
+				"MPI-ESM1-2-LR": 2.402946,
+				"MRI-ESM2-0": -3.549769,
+				"NorESM2-LM": 0.986154,
+				"UKESM1-0-LL": -0.173342
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 9.476193,
+				"EC-Earth3-Veg-LR": 6.569715,
+				"GFDL-ESM4": 9.66332,
+				"GISS-E2-1-G": 4.973912,
+				"INM-CM5-0": 5.561781,
+				"MIROC6": 8.911181,
+				"MPI-ESM1-2-LR": 6.953333,
+				"MRI-ESM2-0": 6.61403,
+				"NorESM2-LM": 6.73386,
+				"UKESM1-0-LL": 5.580995
+			},
+			"cells": 295,
+			"cell_area_km2": 4472353
+		},
+		{
+			"key": "WAN",
+			"means": {
+				"CanESM5": 7.008526,
+				"EC-Earth3-Veg-LR": 5.90867,
+				"GFDL-ESM4": 4.788114,
+				"GISS-E2-1-G": 9.270683,
+				"INM-CM5-0": 7.365625,
+				"MIROC6": 3.135492,
+				"MPI-ESM1-2-LR": 6.757399,
+				"MRI-ESM2-0": 7.68101,
+				"NorESM2-LM": 5.555647,
+				"UKESM1-0-LL": 8.413689
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 1.247556,
+				"EC-Earth3-Veg-LR": 1.681391,
+				"GFDL-ESM4": 1.443129,
+				"GISS-E2-1-G": 1.540368,
+				"INM-CM5-0": 1.645046,
+				"MIROC6": 2.039925,
+				"MPI-ESM1-2-LR": 1.431866,
+				"MRI-ESM2-0": 1.464041,
+				"NorESM2-LM": 1.598634,
+				"UKESM1-0-LL": 1.502482
+			},
+			"cells": 1391,
+			"cell_area_km2": 5313345
+		},
+		{
+			"key": "WCA",
+			"means": {
+				"CanESM5": null,
+				"EC-Earth3-Veg-LR": null,
+				"GFDL-ESM4": null,
+				"GISS-E2-1-G": null,
+				"INM-CM5-0": null,
+				"MIROC6": null,
+				"MPI-ESM1-2-LR": null,
+				"MRI-ESM2-0": null,
+				"NorESM2-LM": null,
+				"UKESM1-0-LL": null
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 0.312503,
+				"EC-Earth3-Veg-LR": 0.452814,
+				"GFDL-ESM4": 0.365737,
+				"GISS-E2-1-G": 0.49166,
+				"INM-CM5-0": 0.650014,
+				"MIROC6": 0.432169,
+				"MPI-ESM1-2-LR": 0.16401,
+				"MRI-ESM2-0": 0.617413,
+				"NorESM2-LM": 0.21156,
+				"UKESM1-0-LL": 0.340269
+			},
+			"cells": 453,
+			"cell_area_km2": 5587906
+		},
+		{
+			"key": "WCE",
+			"means": {
+				"CanESM5": 0.736743,
+				"EC-Earth3-Veg-LR": -3.73611,
+				"GFDL-ESM4": -4.023291,
+				"GISS-E2-1-G": -6.77169,
+				"INM-CM5-0": -7.756718,
+				"MIROC6": -6.872209,
+				"MPI-ESM1-2-LR": -10.904016,
+				"MRI-ESM2-0": -5.09808,
+				"NorESM2-LM": -12.284419,
+				"UKESM1-0-LL": -6.532092
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 2.1859,
+				"EC-Earth3-Veg-LR": 2.149179,
+				"GFDL-ESM4": 2.614669,
+				"GISS-E2-1-G": 2.245996,
+				"INM-CM5-0": 1.276514,
+				"MIROC6": 2.082224,
+				"MPI-ESM1-2-LR": 2.079086,
+				"MRI-ESM2-0": 2.897155,
+				"NorESM2-LM": 1.554565,
+				"UKESM1-0-LL": 1.780992
+			},
+			"cells": 380,
+			"cell_area_km2": 3737576
+		},
+		{
+			"key": "WNA",
+			"means": {
+				"CanESM5": 5.725955,
+				"EC-Earth3-Veg-LR": -0.836574,
+				"GFDL-ESM4": -3.14915,
+				"GISS-E2-1-G": -1.20891,
+				"INM-CM5-0": -0.892362,
+				"MIROC6": -0.103322,
+				"MPI-ESM1-2-LR": -14.379143,
+				"MRI-ESM2-0": 1.53467,
+				"NorESM2-LM": 8.611032,
+				"UKESM1-0-LL": 0.968381
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 0.854381,
+				"EC-Earth3-Veg-LR": 1.203927,
+				"GFDL-ESM4": 1.231077,
+				"GISS-E2-1-G": 0.894785,
+				"INM-CM5-0": 1.423267,
+				"MIROC6": 1.27455,
+				"MPI-ESM1-2-LR": 0.839084,
+				"MRI-ESM2-0": 1.878767,
+				"NorESM2-LM": 0.679625,
+				"UKESM1-0-LL": 1.284702
+			},
+			"cells": 272,
+			"cell_area_km2": 3096084
+		},
+		{
+			"key": "WSAF",
+			"means": {
+				"CanESM5": -7.975571,
+				"EC-Earth3-Veg-LR": -8.376803,
+				"GFDL-ESM4": -9.021071,
+				"GISS-E2-1-G": -5.50344,
+				"INM-CM5-0": -1.835377,
+				"MIROC6": -7.015256,
+				"MPI-ESM1-2-LR": -9.463644,
+				"MRI-ESM2-0": -6.374526,
+				"NorESM2-LM": -4.736325,
+				"UKESM1-0-LL": -4.76794
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 0.374645,
+				"EC-Earth3-Veg-LR": 0.561637,
+				"GFDL-ESM4": 0.503599,
+				"GISS-E2-1-G": 0.494104,
+				"INM-CM5-0": 0.550528,
+				"MIROC6": 0.56337,
+				"MPI-ESM1-2-LR": 0.401699,
+				"MRI-ESM2-0": 0.502877,
+				"NorESM2-LM": 0.265958,
+				"UKESM1-0-LL": 0.561798
+			},
+			"cells": 364,
+			"cell_area_km2": 5122206
+		},
+		{
+			"key": "WSB",
+			"means": {
+				"CanESM5": 2.292121,
+				"EC-Earth3-Veg-LR": 4.994267,
+				"GFDL-ESM4": 1.900456,
+				"GISS-E2-1-G": 2.310008,
+				"INM-CM5-0": -0.853002,
+				"MIROC6": -0.547123,
+				"MPI-ESM1-2-LR": -2.569264,
+				"MRI-ESM2-0": 1.064332,
+				"NorESM2-LM": -7.076218,
+				"UKESM1-0-LL": -2.864161
+			},
+			"baseline_mm_per_day": {
+				"CanESM5": 1.976029,
+				"EC-Earth3-Veg-LR": 1.383047,
+				"GFDL-ESM4": 1.556147,
+				"GISS-E2-1-G": 1.113389,
+				"INM-CM5-0": 1.92993,
+				"MIROC6": 1.653096,
+				"MPI-ESM1-2-LR": 1.912581,
+				"MRI-ESM2-0": 2.006344,
+				"NorESM2-LM": 1.372361,
+				"UKESM1-0-LL": 1.581678
+			},
+			"cells": 480,
+			"cell_area_km2": 4251800
+		}
+	]
+}

@@ -56,7 +56,7 @@ export class MapView {
 			zoom: container.clientWidth > 700 ? 2 : 1,
 			maxZoom: MAX_ZOOM,
 			attributionControl: { compact: true, customAttribution: BASEMAP_CREDIT },
-			locale: { 'Map.Title': 'Globe of local warming. Arrow keys move it, plus and minus zoom.' }
+			locale: { 'Map.Title': 'Globe of local change. Arrow keys move it, plus and minus zoom.' }
 		});
 		// Fires for the first style and again for the one MapLibre rebuilds after a lost context.
 		this.map.on('style.load', () => {
