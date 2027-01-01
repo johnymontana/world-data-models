@@ -2464,11 +2464,6 @@
 	},
 	"files": [
 		{
-			"file": "README.md",
-			"bytes": 3184,
-			"sha256": "90f2374dc144744a2a2f8c01f3c6d66cb1f07b4c3ae041493031ceeb09364935"
-		},
-		{
 			"file": "pr-annual-patterns.zarr/agree/c/0/0",
 			"bytes": 7578,
 			"sha256": "17b96139fbc08bf5126a2f8acc69513d0fb51fe4f1fda5ae91eaedef31d236f7"
@@ -3899,6 +3894,6 @@
 			"sha256": "000ce559dabf461022345580f1be80d662fb4a28b441f7126cd88f8f6440168a"
 		}
 	],
-	"bytes": 11683341,
-	"sha256": "c4cf20b3432ffe8c7d8474147c72f88136364f896b12cf8e52597958e5077451"
+	"bytes": 11680157,
+	"sha256": "8dcc172453ef4d64d12535a683857bf712ae4d02f39286cd9ed5540460ba348d"
 }

@@ -130,7 +130,7 @@ mm/day, from which the percentage follows. Each has `mean`, `sd` (divided by 10)
 `baseline` and 0.01 for percentages. The files of the annual temperature are
 byte for byte those of the pack before it had seasons.
 
-*Size.* 11.7 MB in 287 files. The first view reads the annual temperature, 0.76 MB, and the manifest, which grew from
+*Size.* 11.7 MB in 286 files. The first view reads the annual temperature, 0.76 MB, and the manifest, which grew from
 70 to 189 kB (15 to 37 kB with gzip). Any other field is fetched when it is chosen: 0.8 MB
 for a season of temperature and 1.5 to 1.6 MB for one of precipitation. The mean,
 spread and agreement come first and the single models after that.
