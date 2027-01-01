@@ -217,7 +217,7 @@ describe('licences in the repository', () => {
 		const doc = readFileSync(DOC, 'utf8');
 		const writing = doc.split('## Writing it in a manifest')[1]!.split('\n## ')[0];
 		const found = PACKS.flatMap(({ manifest }) => licences(manifest));
-		const markers = found.flatMap(({ entry }) => licenceString(entry)!.split(' AND ')).filter((part) => /^(LicenseRef-|NOASSERTION|unknown|publisher terms)/.test(part));
+		const markers = found.flatMap(({ entry }) => licenceString(entry)!.split(' AND ')).filter((part) => /^(LicenseRef-|NOASSERTION|unknown|publisher terms|arXiv )/.test(part));
 		expect(markers).toContain('LicenseRef-IPCC');
 		for (const marker of new Set(markers)) expect(writing).toContain(`\`${marker}\``);
 

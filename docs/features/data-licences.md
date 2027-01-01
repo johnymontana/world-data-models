@@ -52,7 +52,7 @@ licence. `npm test` fails on anything left out.
 | US Government work, no licence statement | `LicenseRef-US-Government-no-statement`, and the requested citation in `attribution` |
 | US Government work its publisher calls public domain | `LicenseRef-US-public-domain` |
 | Cited numbers from an IPCC report | `LicenseRef-IPCC`, with the copyright notice found and where; `LicenseRef-IPCC AND CC-BY-4.0` if the file also holds open data |
-| A paper the knowledge pack cites, with no open licence | `publisher terms`, or `unknown` if its terms were not found |
+| A paper the knowledge pack cites, with no open licence | `publisher terms`; `publisher terms (accepted manuscript: CC-BY)` if that version alone is open; `arXiv non-exclusive distribution licence` for a preprint under it; `unknown` if its terms were not found |
 | No licence named | `NOASSERTION`, with the wording found, where and when |
 | The file's licence is known, an input's is not | the file's licence, and beside it `"licence_status": "unresolved"` |
 | The service restricts use, not the data | the data's licence, and beside it `"service_terms": "non-commercial"` and `"service_terms_url"` |
@@ -100,7 +100,12 @@ and quotes briefly, which it does not redistribute.
 | `app/static/packs/atlas` | sources | `CC BY 4.0` | open | CC BY 4.0 |
 | `app/static/packs/knowledge` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
 | `app/static/packs/knowledge` | sources | `Apache-2.0` | open | Apache-2.0 |
+| `app/static/packs/knowledge` | sources | `CC-BY-3.0` | open | CC BY 3.0 |
 | `app/static/packs/knowledge` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
+| `app/static/packs/knowledge` | sources | `CC-BY-NC-4.0` | non-commercial | CC BY-NC 4.0 · non-commercial use only |
+| `app/static/packs/knowledge` | sources | `CC-BY-NC-ND-4.0` | non-commercial, restricted | CC BY-NC-ND 4.0 · non-commercial use only, no adapted versions |
+| `app/static/packs/knowledge` | sources | `arXiv non-exclusive distribution licence` | restricted | arXiv distribution licence · no open licence |
+| `app/static/packs/knowledge` | sources | `publisher terms (accepted manuscript: CC-BY)` | restricted | Publisher’s terms, accepted manuscript CC BY · no open licence |
 | `app/static/packs/knowledge` | sources | `publisher terms` | restricted | Publisher’s terms · no open licence |
 | `app/static/packs/knowledge` | sources | `unknown` | unresolved | Licence unknown · unresolved |
 | `app/static/packs/patterns` | contents | `CC BY 4.0` | open | CC BY 4.0 |
@@ -108,6 +113,7 @@ and quotes briefly, which it does not redistribute.
 | `packs/ar6-budgets` | contents | `LicenseRef-IPCC AND CC-BY-4.0` | restricted | IPCC terms and CC BY 4.0 · no open licence |
 | `packs/ar6-budgets` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
 | `packs/ar6-budgets` | sources | `LicenseRef-IPCC` | restricted | IPCC terms · no open licence |
+| `packs/ar6-warming` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
 | `packs/emissions-history` | contents | `CC-BY-4.0 AND CC-BY-3.0-IGO AND LicenseRef-US-public-domain` | open | CC BY 4.0 and CC BY 3.0 IGO and US Government work, public domain |
 | `packs/emissions-history` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
 | `packs/emissions-history` | contents | `LicenseRef-US-public-domain` | open | US Government work, public domain |
@@ -124,6 +130,7 @@ and quotes briefly, which it does not redistribute.
 <!-- packs:end -->
 
 As of 2027-01-01 no committed file is limited to non-commercial use.
+The knowledge pack's `non-commercial` rows are papers it cites, not files in it.
 `packs/ar6-budgets/budgets.json` is the one committed data file marked `restricted`:
 it holds numbers cited from the IPCC's AR6 report beside open data. Of the
 twelve data files in `packs/scenarios`, eleven are share-alike and ten contain
