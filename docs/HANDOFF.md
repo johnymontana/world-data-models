@@ -5,21 +5,25 @@ the owner who directs the work. The block "State" is a snapshot of that day; the
 rest describes how the project works and what comes next. It was checked against
 main at `85c5b21`. Whoever next hands over replaces the State block and the date.
 
-"The owner" is the owner of the repository on GitHub. "#N" is an issue or pull
-request here; `johnymontana/spatially-relate#N` is one in the library this app uses.
+"The owner" is the owner of the repository on GitHub. "The maintainer" is whoever runs the
+work from day to day, which may be a coding agent. "#N" is an issue or pull request here;
+`johnymontana/spatially-relate#N` is one in the library this app uses. The published site is
+<https://johnymontana.github.io/world-data-models/>.
 
 ## Start here
 
 1. Read [AGENTS.md](../AGENTS.md): layout, checks and rules.
 2. Read [PLAN.md](PLAN.md), sections 1 to 3, 8, 9 and 11. It is the specification,
    and section 11 records decisions that are already made.
-3. Read "State" below, then the open pull requests: `gh pr list`.
+3. Read "State" below, then the open pull requests: `gh pr list`. "Access to GitHub" says
+   what you need for that and for pushing.
 4. Set up the machine ("Set up a machine") and run its short test.
 5. Read [app-foundation.md](architecture/app-foundation.md) before building a page
    or a model, and [automation.md](architecture/automation.md) before touching a workflow.
 6. Read #164, the owner's open questions with the assumption used for each.
-7. Finish what "State" lists as open before starting anything that edits the same files.
-8. Take the first free issue from "What to do next". #180 is a good first change.
+7. Ask the owner whether you may merge: "How a change lands", step 5.
+8. Finish what "State" lists as open before starting anything that edits the same files.
+9. Take the first free issue from "What to do next". #180 is a good first change.
 
 ## State on 2027-01-01
 
@@ -84,10 +88,11 @@ pack is under an open licence: [data-licences.md](features/data-licences.md).
   The workflow (#55) and the page (#57) are not built: [paper-intake.md](features/paper-intake.md).
 - **Workflows** (`.github/workflows/`). None refers to a repository secret. `ci.yml` runs on
   every pull request and push to main. `knowledge.yml`, `intake-checks.yml` and
-  `watch-tests.yml` run on pull requests that touch their paths. `pages.yml` publishes the
-  site on every push to main. `observations.yml` refreshes its pack on Mondays at 05:23 UTC and
-  opens a pull request. `watch.yml` looks for new sources on Tuesdays at 04:41 UTC and opens
-  issues: [source-watch.md](features/source-watch.md). All can be started by hand.
+  `watch-tests.yml` run on pull requests that touch their paths, and so does the offline
+  self-test of `observations.yml`. `pages.yml` publishes the site on every push to main.
+  `observations.yml` refreshes its pack on Mondays at 05:23 UTC and opens a pull request.
+  `watch.yml` looks for new sources on Tuesdays at 04:41 UTC and opens issues:
+  [source-watch.md](features/source-watch.md). All can be started by hand.
 
 Other documents: [knowledge-format.md](features/knowledge-format.md) and
 [knowledge-content.md](features/knowledge-content.md) for the graph, [audits](audits/README.md)
@@ -108,7 +113,8 @@ CI runs on `ubuntu-latest`. The last column is from its logs on 2027-01-01.
 | Playwright, installed **globally** | 1.63.0 | 1.63.0 with its own Chromium |
 
 This block combines the CI steps. **It has not been run as one script.** Install git,
-Node, [rustup](https://rustup.rs) and Python 3 with `venv` first.
+Node, [rustup](https://rustup.rs) and Python 3 with `venv` first, and the GitHub command-line
+tool [`gh`](https://cli.github.com) for the work on issues and pull requests.
 
 ```sh
 set -euo pipefail
@@ -136,6 +142,21 @@ node pipeline/knowledge/check-browser.mjs
   apt mirrors and `cdn.playwright.dev`.
 - Checks need no secret or key. That they need no network was read from the code, not tried.
 
+### Access to GitHub
+
+Both repositories can be read without signing in. To work on them the owner has to give you
+access: an account that may write to the repository, or a token.
+
+- **What it must allow,** here and in spatially-relate: push branches, open and edit pull
+  requests, edit issues and labels (the rows of #164, follow-up issues), and read and re-run
+  workflow runs. Changing a file in `.github/workflows/` needs the separate permission for
+  workflows. This list was not tried with a token that has nothing else.
+- **Sign in** with `gh auth login`, or set `GH_TOKEN` in the environment, then run
+  `gh auth setup-git` so that `git push` uses it. Never write the token into a file here.
+- **Without `gh`,** push with git and do the rest on the website or through GitHub's REST API.
+  If you cannot open pull requests or edit issues at all, push the branch and give the owner
+  the text.
+
 ### Checks
 
 [AGENTS.md](../AGENTS.md) lists the checks. This table says what each group needs.
@@ -148,22 +169,23 @@ node pipeline/knowledge/check-browser.mjs
 | `npm run check`, `npm test`, `npm run build` | `npm ci`; Rust for the last two | CI / Web app |
 | `npm run e2e` | as the build, and Playwright; about 7 minutes on GitHub's runner | CI / Browser checks |
 
-No workflow runs `npm run spike:multi-store` (#146). CI also runs the checks below, which
-AGENTS.md does not list. Run them from the root:
+No workflow runs `npm run spike:multi-store` (#146). Workflows also run the checks below,
+which AGENTS.md does not list. Run them from the root:
 
 ```sh
 # CI / Rust models. The two lines on the FaIR module need the WebAssembly build first
-node --test pipeline/github/test/*.test.mjs
 python3 validation/fair/verify_checksums.py
 python3 validation/fair/test_verify_checksums.py
 python3 validation/fair/test_provenance.py
 python3 pipeline/test_pack_dir.py
 node crates/wdm-fair/js/bench.mjs --check
 node --test crates/wdm-fair/js/wdm-fair.test.mjs
-# Intake, source watch and observations (Python 3.11 or newer for the last two)
+# Intake: intake-checks.yml. The second line needs Playwright
 node --test intake/test/*.test.mjs pipeline/intake/test/*.test.mjs
 node pipeline/intake/check-browser.mjs
+# Source watch: watch-tests.yml
 node --test pipeline/watch/test/*.test.mjs
+# Observations: observations.yml. Python 3.11 or newer
 python3 -m unittest discover -s pipeline/observations
 python3 pipeline/observations/mirror.py --check
 ```
@@ -187,8 +209,10 @@ the header of each script.
   instead (`.github/actions/install-relate/action.yml` there). Whether the download works
   from a new machine was not confirmed.
 - **Extensions** `geo-import`, `geo-enrich` and `geo-analyze`, built from a clean
-  spatially-relate checkout. The header of `pipeline/build_atlas.sh` has the commands. The
-  committed data was built at `f7724adb51c2c902649534872e20012bec6984ff`.
+  spatially-relate checkout. The header of `pipeline/build_atlas.sh` has the commands for the
+  first two and for installing them; the header of `pipeline/build_pattern_pack.py` has the
+  build command for `geo-analyze`, which is installed the same way. The committed data was
+  built at `f7724adb51c2c902649534872e20012bec6984ff`.
 
 ## How the work is organised
 
@@ -209,23 +233,41 @@ the header of each script.
 ## How a change lands
 
 1. **One issue, one branch, one pull request.** Branch from main. Write "Closes #N" only if
-   every success criterion that an agent can meet is met. Report a criterion that only the
-   owner can meet as the owner's; it does not block.
+   every success criterion that an agent can meet is met. A criterion that only the owner can
+   meet does not block, but the merge closes the issue, and the criterion would be lost with it.
+   Name it in the pull request and put it into a follow-up issue labelled `owner-action`. #178
+   holds one that was left behind by #52.
 2. **Say what was run.** The pull request lists each criterion with its evidence, the checks
    that ran, and what was not verified.
-3. **Two reviews**, by reviewers who did not write the change and work independently. One
-   tries to break it: inputs, timing, failure paths. The other checks it against the success
-   criteria, the science and AGENTS.md. Findings are fixed on the branch.
+3. **Independent review.** PLAN section 11 is binding: a clean review by an agent that did not
+   write the change and that runs on a different model. In practice each change had two
+   reviews, and the reviewers worked independently. One tried to break it: inputs, timing,
+   failure paths. The other checked it against the success criteria, the science and
+   AGENTS.md. Keep both where you can. Findings are fixed on the branch.
+   If you work alone, use a sub-agent or a separate session that gets the issue, the diff and
+   AGENTS.md, but not your reasoning. Reading your own diff again is not a review. If you
+   cannot run a reviewer on a different model, say so in the pull request and ask the owner.
 4. **Last check.** Merge main into the branch, run the quick checks and read every CI job.
 5. **Merge gate** (PLAN section 11): all CI jobs green, a clean independent review after
-   fixes, and a look at the diff by the maintainer.
+   fixes, and a look at the diff by the maintainer. Main is not protected and every merge
+   publishes the site, so nothing but this gate stops a bad merge.
+   **Who merges is not written down.** The plan does not say whether a coding agent that is
+   the maintainer may merge its own pull requests. Ask the owner once, before the first merge,
+   and record the answer in PLAN section 11. Until then leave a finished pull request open
+   for the owner.
 6. **Squash merge.** The message says what changed, what was not verified and the known
-   limits. `git log` has examples. No names or e-mail addresses go into files, commits or
-   requests to other services.
+   limits. `git log` has examples.
 7. **Follow-up.** What a review leaves open becomes one issue per pull request, checked
    against main before it is filed. These exist: #165, #166, #167, #177 to #183,
    johnymontana/spatially-relate#344, johnymontana/spatially-relate#345,
    johnymontana/spatially-relate#349 and johnymontana/spatially-relate#350.
+
+**Names and addresses.** No personal name or e-mail address of the owner, a user or a
+contributor goes into files, commit messages or requests to other services. The exception is
+the attribution that a source needs: manifests and knowledge entries name the authors of data
+and papers (AGENTS.md, rule 2). The repository requires no trailer in a commit message. Older
+commits end with lines about the tool that wrote them; do not copy those. Add only what your
+own tool or the owner asks for.
 
 **Bringing a branch up to date.** Merge main into it. Never rebase or force-push a pushed
 branch. In a conflict, lists and tables keep both sides. Generated files are never merged by
@@ -235,8 +277,12 @@ hand: keep either side and run the builder from "Only to rebuild data".
 
 - Reviews and merges pull requests on `intake/...` and `automation/...` branches. A coding
   agent never approves or merges them.
-- Adds secrets. Keys for model providers exist only as repository secrets or as a user's own
-  key typed into the browser. An agent never asks for, stores or handles one.
+- Adds secrets and holds the keys for model providers. An agent never asks for, stores or
+  handles one. In the finished design a key is a repository secret, or a user's own key typed
+  into the browser. Today only the command `node pipeline/intake/intake.mjs` uses one: it reads
+  `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` from the environment, so a run with a key is the
+  owner's. An agent can use `--dry-run` or `--provider file`, which need none:
+  [intake/README.md](../intake/README.md).
 - Changes repository settings, answers the questions in the two indexes, measures on real
   hardware and releases packages.
 
@@ -258,7 +304,8 @@ and the source watch on Tuesday 5 January. A scheduled watch run is never a dry 
 | #96, #97 | Choose a host for large packs and create its credential; Climate Data Store key | #97, #98, #100 |
 | #102, #105, #106 | Choose map variables; settle the terms of storm tracks and of river basins | themselves |
 | #126, #128, #144 | Confirm the country model and the exit criteria of Phases 3 and 4 | themselves |
-| #130, #131 | Ask the GREB authors for a licence | nothing; the default is our own code and inputs |
+| #130 | Ask the GREB authors for a licence | nothing; the default is our own code and inputs |
+| #131 | The same licence, or agree that the published source may be read for the numerics the papers leave out | itself, then #132 and #133: no code is written without one of the two |
 | #133, #136 | Measure on one integrated and one discrete graphics card | #137, #144 |
 
 #34 still carries `owner-action`, but its two questions are answered. The owner's actions in
@@ -310,21 +357,41 @@ or the built knowledge pack. Nearly every issue touches one of them.
 
 **Waiting for another issue:** #30 for #29; #36 for #34 and #35; #38 for #37; #40 for #39 and
 the owner; #41 for #40; #44 for #43; #45 for #27 and #44; #46 for #23 and #44; #55 for #54;
-#58 for #57; #59 for #55 and #57; #61 to #64 for the owner's first runs; #146 for #17; #152 to
+#58 for #57; #59 for #55 and #57; #61 for #54 and #55 and the owner's runs in #51 and #60; #62
+for #57, #58, #59 and #61; #63 for #61; #64 for the owner's run in #60; #146 for #17; #152 to
 #155 (second audit) for #151; #156 for #21; #161 for #57, #156, #157 and #160. #50 closes
 Phase 1 and comes last in it.
 
-**Decisions that gate near work.** Only #40 and #49 stop work. The others have a default in
-#164. An answer helps most before these start: #28 (the three questions of #177 about the
-map), #37 (where equations are compiled, and a store per model; #111 and #112 follow it), #39
-(one FaIR calibration or two), #29 (a Climate Data Store key), #167 and #22 (terms of some
-observation series), #38 (the page's address), #55 (assessment reports) and #59 (what a user
-may offer back). #35 asks what a grid without a sea cell returns.
+**Decisions that gate near work.** In Phase 1 only #40 and #49 stop until the owner answers.
+The other questions there have a default in #164 that lets work go on. An answer helps most
+before these start: #28 and #72 (decisions 1 and 3 of #177: the agreement rule of the map, and
+the two models left out because their files say non-commercial), #37 (where equations are
+compiled, and a store per model; #111 and #112 follow it), #39 (one FaIR calibration or two),
+#29 (a Climate Data Store key), #167 and #22 (terms of some observation series), #38 (the
+page's address), #55 (assessment reports) and #59 (what a user may offer back). #35 asks what a
+grid without a sea cell returns.
 
-**Later phases.** The next wave is Phase 2, a second audit and Phase 3 (PLAN section 8).
-Ready in Phase 2: #95, #99 and #108. In Phase 3: #117, #120, #121 and #122. In Phase 4: #129,
-#130, #135, #138, and the stretch work #141 and #142. Many issues of Phase 2 start from #34.
-Ask the owner early about #66 (where large files go) and #96.
+**Later, some defaults are to stop.** Do not read a default in #164 as leave to start these:
+
+| Issue | Until the owner answers | Also held |
+| --- | --- | --- |
+| #96 | No upload: the host and its credential are the owner's | #97, #100 |
+| #97 | Not built without a Climate Data Store key | #98 |
+| #105, #106 | No data is committed and the issue stays `blocked` | |
+| #131 | No code is written | #132, #133 |
+| #128, #144 | The closing check is not written | closing Phases 3 and 4 |
+
+**Later phases.** The next wave is Phase 2, a second audit and Phase 3 (PLAN section 8). These
+wait for no open issue:
+
+- Phase 2: #67, #70, #84, #86, #91, #92, #95, #99 and #108. #67, the real atlas bundle, comes
+  first in the milestone's order among them, and #69, #72, #90, #98, #106, #107 and #126 wait
+  for it. #84 can start, but its coastal site comes from the entry that #34 writes.
+- Phase 3: #117, #120, #121 and #122.
+- Phase 4: #129, #130, #134, #135, #138, and the stretch work #141 and #142.
+
+Many other issues of Phase 2 start from #34. Ask the owner early about #66 (where large files
+go) and #96.
 
 ## spatially-relate
 
@@ -337,21 +404,46 @@ that repository; main was at `88400e0`.
   a new heading requests publication.
 - **Decision records** are in `docs/adr/ADR/`; `docs/adr/README.md` says when one is needed.
   A new one starts as `proposed`, and only the owner accepts. The highest number on main is
-  0089. Take the next one above the highest, after looking at open branches: 0091 to 0093 may
-  be in use by the three issues named under "Our work".
+  0089. Take the next one above the highest, after looking at open branches and pull requests.
 - **CI.** Two macOS jobs can queue for hours (johnymontana/spatially-relate#315). They do not
   block a merge when the Linux, browser and end-to-end jobs pass. An npm release does wait.
 - **Our work** is in the three "Climate lab" milestones, for Phase 1, Phase 2, and Phases 3
-  and 4. Being worked on, see "State": johnymontana/spatially-relate#319,
+  and 4. Each issue gives its order in its milestone.
+- **Phase 1** (10 open issues). Being worked on, see "State": johnymontana/spatially-relate#319,
   johnymontana/spatially-relate#322 and johnymontana/spatially-relate#345. Ready next:
   johnymontana/spatially-relate#344 (not beside johnymontana/spatially-relate#317),
   johnymontana/spatially-relate#349, and johnymontana/spatially-relate#350 after
   johnymontana/spatially-relate#322.
+- **Phase 2** (31 open issues). The app needs few of them. johnymontana/spatially-relate#274
+  (threshold polygons) comes first in the order, then johnymontana/spatially-relate#275 (hazard
+  routing); both are ready. johnymontana/spatially-relate#340 publishes them, and #80 and #81, and
+  with them the Phase 2 exit check #110, wait for it. Start these two when Phase 2 starts here,
+  before the app reaches #76. johnymontana/spatially-relate#280 is ready too; #106 needs it, but is
+  blocked by the owner's answer. No other open issue of this milestone blocks one of the app.
+  They are improvements, or replace code the app has of its own, and 22 of the 31 wait for no
+  open issue. Nine do wait:
+
+  | Issue | Waits for |
+  | --- | --- |
+  | johnymontana/spatially-relate#266 | johnymontana/spatially-relate#267 |
+  | johnymontana/spatially-relate#268 | johnymontana/spatially-relate#267, johnymontana/spatially-relate#338 |
+  | johnymontana/spatially-relate#325 | johnymontana/spatially-relate#269 |
+  | johnymontana/spatially-relate#326 | johnymontana/spatially-relate#266, johnymontana/spatially-relate#267, johnymontana/spatially-relate#269 |
+  | johnymontana/spatially-relate#327 | johnymontana/spatially-relate#319 |
+  | johnymontana/spatially-relate#329 | johnymontana/spatially-relate#276 |
+  | johnymontana/spatially-relate#333 | johnymontana/spatially-relate#331 |
+  | johnymontana/spatially-relate#339 | johnymontana/spatially-relate#274 |
+  | johnymontana/spatially-relate#340 | johnymontana/spatially-relate#274, johnymontana/spatially-relate#275, johnymontana/spatially-relate#315, johnymontana/spatially-relate#316 |
+
+- **Phases 3 and 4** (7 open issues). No issue of the app waits for one, so leave them until the
+  work above is done. Only johnymontana/spatially-relate#277 waits for others
+  (johnymontana/spatially-relate#276 and johnymontana/spatially-relate#329).
 - **The owner's:** johnymontana/spatially-relate#315 (macOS jobs),
   johnymontana/spatially-relate#316 (npm release, version 1.0.0 or 0.7.0),
-  johnymontana/spatially-relate#317 (the rule for rings round a pole) and
-  johnymontana/spatially-relate#320 (decision records). None of the 19 questions in
-  johnymontana/spatially-relate#343 was answered.
+  johnymontana/spatially-relate#320 (decision records) and
+  johnymontana/spatially-relate#340 (the later npm release, for #80 and #81). The owner also
+  decides the rule for rings round a pole in johnymontana/spatially-relate#317; the fix itself is
+  not the owner's. None of the 19 questions in johnymontana/spatially-relate#343 was answered.
 - **Not ours:** the milestones "Spatially-relate review" and "Parcel data", and their branches.
 
 **How the app uses it.** `app/package.json` pins `@johnymontana/spatially-relate` at 0.6.0. On

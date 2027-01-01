@@ -110,7 +110,8 @@ npm run spike:globe-field
 - Write measured numbers with what they were measured on, and keep measured
   apart from quoted.
 - An issue is the brief for its change. Write "Closes #N" only if every success
-  criterion is met that does not need the owner, and name those that do.
+  criterion is met that does not need the owner. Put those that do into a
+  follow-up issue labelled `owner-action`: the merge closes this one.
 - A question for the owner goes into the index, issue #164, with the assumption
   used until it is answered.
 - Bring a pushed branch up to date by merging main, never by rebasing. Rebuild
