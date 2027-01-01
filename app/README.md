@@ -26,9 +26,11 @@ npm run e2e        # browser checks in Chromium: builds, serves, asserts
 ```
 
 `dev`, `build` and `test` first run `npm run assets`, which builds the model
-crates (`npm run wasm`, into `src/lib/models/wasm/`) and copies the model input
-packs from `../packs/` (`npm run model-packs`, into `static/model-packs/`).
-Neither output is committed. Without Rust, modules built earlier are reused; if
+crates (`npm run wasm`, into `src/lib/models/wasm/`), copies the model input
+packs from `../packs/` (`npm run model-packs`, into `static/model-packs/`) and
+writes the entries of `../knowledge/` into one file that imports are checked
+against (`npm run knowledge-entries`, into `static/knowledge-entries/`).
+None of the output is committed. Without Rust, modules built earlier are reused; if
 there are none, the command says what to install.
 
 OPFS needs a secure context; `http://localhost` counts as one.
@@ -53,6 +55,7 @@ src/lib/runtime/     the runtime: framework-independent TypeScript
   protocol.ts        the message contract between the two
   carry.ts           rows from one store to another without changing a value
   locks.ts           one owner per durable store across tabs (Web Locks)
+  durable-files.ts   whether a durable store has files, and removing them
   pack.ts            pack format 1: manifest types and load statements
   spawn.ts           the two bundler-specific lines (worker and .wasm URLs)
   shared.ts          the app's one coordinator; pages open stores through it
@@ -63,6 +66,7 @@ src/lib/models/      climate models: module lookup, ensemble percentiles
 src/lib/live/        readers of live sources; one so far, the Open-Meteo climate API
 src/lib/degree-days/ yearly heating and cooling degree days, and the list of cities
 src/lib/session/     the current scenario and its run; the registry of runs
+src/lib/library/     what the user imported in this browser: the `library` store
 src/lib/charts/      PlumeChart and SeriesChart, over Observable Plot
 src/lib/shell/       page metadata for the navigation
 src/lib/styles/      the one global stylesheet, with the design tokens
@@ -107,8 +111,9 @@ Relate has no cross-database query, so the page-thread coordinator is the
 federation layer. Every store is opened in a dedicated worker, because an
 engine trap kills the whole WebAssembly instance and replacing the worker is
 the only recovery. `knowledge` and `atlas` (read-only reference data) share a
-worker, `workspace` (durable, OPFS) has its own, and scenario forks (in memory)
-go to a third. Stores share stable keys and nothing else: `transfer` reads rows
+worker, `workspace` (durable, OPFS) has its own, which `library` (durable, only
+there once something was imported) shares, and scenario forks (in memory) go to
+a third. Stores share stable keys and nothing else: `transfer` reads rows
 in one store and writes them into another. From the browser console,
 `__wdm.constellation` is the live coordinator.
 

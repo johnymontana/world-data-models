@@ -138,6 +138,9 @@ and quotes briefly, which it does not redistribute.
 | `packs/scenarios` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
 | `packs/scenarios` | sources | `CC-BY-SA-4.0` | share-alike | CC BY-SA 4.0 · share-alike |
 | `packs/scenarios` | sources | `NOASSERTION` | unresolved | No named licence · unresolved |
+| `packs/stock-turnover` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/stock-turnover` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/stock-turnover` | sources | `LicenseRef-US-public-domain` | open | US Government work, public domain |
 <!-- packs:end -->
 
 NOAA's greenhouse gas records in `packs/observations` are marked public domain, not

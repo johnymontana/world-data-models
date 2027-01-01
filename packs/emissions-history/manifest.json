@@ -43,8 +43,8 @@
       "path": "warming.csv",
       "bytes": 5265,
       "sha256": "405a5b181752fd7408d9ed9323d471a3d0acce43a90598de42b2a62c619e1fae",
-      "title": "Human-induced warming, 1850-2025",
-      "description": "degC above 1850-1900, global mean surface temperature, annual. The median of each of the three attribution methods, and their mean, which is computed here.",
+      "title": "Human-induced warming, 1850-2025, by three attribution methods and their mean",
+      "description": "degC above 1850-1900, global mean surface temperature, annual. The median of each of the three attribution methods for each calendar year, and their mean, which is computed here. Not the authors' headline for 2025, which has another definition: see warming-headline.json.",
       "source": {
         "url": "https://zenodo.org/api/records/20499280/files/ClimateIndicator/data-v2026.06.02.zip/content",
         "retrieved": "2027-01-01",
@@ -57,6 +57,41 @@
         "url": "https://creativecommons.org/licenses/by/4.0/"
       },
       "attribution": "Smith, C., et al. (2026): Indicators of Global Climate Change 2025 [data set]. Zenodo. https://doi.org/10.5281/zenodo.20499280",
+      "modified": true
+    },
+    {
+      "path": "warming-headline.json",
+      "bytes": 225,
+      "sha256": "ff1ad8203bf7f92efb2ad34d3e439a4d792e027af003bba21980b92c63e4afc6",
+      "title": "Human-induced warming in 2025, as assessed",
+      "description": "degC above 1850-1900, global mean surface temperature: the best estimate and likely range of the Indicators of Global Climate Change 2025, for a single year by the definition of the IPCC's SR1.5 (a 30-year mean centred on the year, or the trend's present value).",
+      "source": {
+        "url": "https://zenodo.org/api/records/20499280/files/ClimateIndicator/data-v2026.06.02.zip/content",
+        "retrieved": "2027-01-01",
+        "upstream_sha256": "395f155c5bbb8bbdd0fc0efca0780ffde9a4616b5e75457a2a9e28faae46eb71",
+        "doi": "10.5281/zenodo.20499280",
+        "version": "v2026.06.02",
+        "where": "data/anthropogenic_warming/Assessment-Update-2025_GMST_headlines.csv, the row for 2025 with the note 'SR15 definition': anthropogenic_p50, and anthropogenic_p05 to anthropogenic_p95, which the paper calls the likely range"
+      },
+      "sources": {
+        "paper": {
+          "url": "https://essd.copernicus.org/articles/18/3889/2026/essd-18-3889-2026-t06.xlsx",
+          "retrieved": "2027-01-01",
+          "upstream_sha256": "7cdf3f33428c40e654003e5cf6e38bf88d120d986a6bdd1ed3c84e111e8623d4",
+          "doi": "10.5194/essd-18-3889-2026",
+          "where": "Table 6, anthropogenic, column (b)(iii); also section 8.1, page 3906. Compared when built.",
+          "licence": {
+            "spdx": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "attribution": "Forster, P. M., et al. (2026): Indicators of Global Climate Change 2025. Earth Syst. Sci. Data, 18, 3889, https://essd.copernicus.org/articles/18/3889/2026/"
+        }
+      },
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "attribution": "Smith, C., et al. (2026): Indicators of Global Climate Change 2025 [data set]. Zenodo. https://doi.org/10.5281/zenodo.20499280 ; Forster, P. M., et al. (2026): Indicators of Global Climate Change 2025. Earth Syst. Sci. Data, 18, 3889, https://essd.copernicus.org/articles/18/3889/2026/",
       "modified": true
     },
     {
@@ -146,10 +181,10 @@
     },
     {
       "path": "coal.csv",
-      "bytes": 124,
-      "sha256": "5e8c87ad9fa2f8ffac0e61bca63e24b21a3ee5f93de59efa4fa71789b5d3b4be",
-      "title": "CO2 per unit of heat, by type of coal",
-      "description": "kg_co2_per_mmbtu: kilograms of CO2 per million Btu, as published. g_co2_per_mj: the same in g per MJ, computed here with 1 Btu = 1055.05585262 J.",
+      "bytes": 142,
+      "sha256": "d0f198350ebced193b81af2dac1fdd322d12253b288013745f1868c8749c40af",
+      "title": "CO2 per unit of heat, by type of coal, and of coke",
+      "description": "kg_co2_per_mmbtu: kilograms of CO2 per million Btu, as published. g_co2_per_mj: the same in g per MJ, computed here with 1 Btu = 1055.05585262 J. Coke is made from coal; it has the highest value of every fuel in the source's table.",
       "source": {
         "url": "https://www.eia.gov/environment/emissions/co2_vol_mass.php",
         "retrieved": "2027-01-01",

@@ -297,11 +297,15 @@ export function createProvider({ provider, key, fetch, browser = false, signal, 
 	return {
 		name: provider,
 		listModels,
-		/** @returns {extract, check, notes}: what the caller wants, or the newest of each line this key can see */
-		async chooseModels(wanted = {}) {
+		/**
+		 * @param wanted  {extract?, check?}: models the caller names
+		 * @param steps   the steps this provider will answer. The notes are about these only
+		 * @returns {extract, check, notes}: what the caller wants, or the newest of each line this key can see
+		 */
+		async chooseModels(wanted = {}, steps = ['extract', 'check']) {
 			const notes = [];
 			const chosen = { extract: wanted.extract, check: wanted.check };
-			if (chosen.extract && chosen.check) return { ...chosen, notes };
+			if (steps.every((step) => chosen[step])) return { ...chosen, notes };
 			let ids = [];
 			try {
 				ids = await listModels();
@@ -314,13 +318,13 @@ export function createProvider({ provider, key, fetch, browser = false, signal, 
 				if (chosen[step]) continue;
 				const { family, fallback } = MODELS[provider][step];
 				const newest = ids.map((id) => family.exec(id)).filter(Boolean).sort((a, b) => b[1] - a[1] || b[2] - a[2])[0]?.[0];
-				if (!newest && ids.length > 0 && !ids.includes(fallback)) notes.push(`The list of models this key can use has none of the expected kind for the ${step} step`);
+				if (steps.includes(step) && !newest && ids.length > 0 && !ids.includes(fallback)) notes.push(`The list of models this key can use has none of the expected kind for the ${step} step`);
 				chosen[step] = newest ?? fallback;
 			}
 			// A key that sees one line only still gets a check, by the same model.
 			if (ids.length > 0 && !wanted.check && !ids.includes(chosen.check) && ids.includes(chosen.extract)) chosen.check = chosen.extract;
 			if (ids.length > 0 && !wanted.extract && !ids.includes(chosen.extract) && ids.includes(chosen.check)) chosen.extract = chosen.check;
-			if (chosen.check === chosen.extract) notes.push('Extraction and check use the same model, so the check is less independent');
+			if (steps.length > 1 && chosen.check === chosen.extract) notes.push('Extraction and check use the same model, so the check is less independent');
 			return { ...chosen, notes };
 		},
 		/**
@@ -331,5 +335,47 @@ export function createProvider({ provider, key, fetch, browser = false, signal, 
 		 *          zero if the provider gave none, and `again: true` if another try may help
 		 */
 		call: (input) => request(api.path, api.body(input), input.model, (response, usage, begin) => api.read(noticing(readEvents(response.body), api.waiting, begin), input.model, usage))
+	};
+}
+
+/**
+ * Two providers as one: the first answers the extraction, the second the check.
+ * Neither stands in for the other, so if one fails, the run ends with its error.
+ * Each keeps its own key and its own address; a request is only handed on.
+ *
+ * Two clients of the same provider are not two providers, and the first is returned.
+ * @returns {name, checkName, chooseModels(wanted), call(request)}. `name` is that
+ *          of the extracting provider, `checkName` that of the checking one
+ */
+export function crossProvider(extracting, checking) {
+	if (extracting.name === checking.name) return extracting;
+	// Its answers are read by hand and are no provider's, which reports would have to tell apart.
+	if ([extracting.name, checking.name].includes('file')) throw new IntakeError('bad-request', 'The file provider answers both steps or none');
+	const answering = { extract: extracting, check: checking };
+	const choose = async (step, wanted) => {
+		const provider = answering[step];
+		if (!provider.chooseModels) return { model: wanted ?? provider.name, notes: [] };
+		const chosen = await provider.chooseModels({ [step]: wanted }, [step]);
+		return { model: chosen[step], notes: (chosen.notes ?? []).map((note) => `${provider.name}: ${note}`) };
+	};
+	return {
+		name: extracting.name,
+		checkName: checking.name,
+		/**
+		 * Asks the checking provider before anything is paid for, also if its model is named,
+		 * so a bad key for the check is noticed first. A bad key for the extraction costs
+		 * nothing: the first request for an answer is turned away.
+		 */
+		async chooseModels(wanted = {}) {
+			const extract = await choose('extract', wanted.extract);
+			const check = await choose('check', wanted.check);
+			// A named model is not looked up, which would leave the key untried until the check.
+			if (wanted.check) await choose('check');
+			return { extract: extract.model, check: check.model, notes: [...extract.notes, ...check.notes] };
+		},
+		async call(request) {
+			if (!Object.hasOwn(answering, request.step)) throw new IntakeError('bad-request', 'A request to two providers must say which step it belongs to');
+			return answering[request.step].call(request);
+		}
 	};
 }

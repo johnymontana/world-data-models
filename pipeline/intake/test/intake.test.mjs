@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { DOI, articleHtml, fakeHost, modelClaim } from '../../../intake/test/cases.mjs';
-import { anthropicStream, lists, stream } from '../../../intake/test/streams.mjs';
+import { anthropicStream, lists, openaiStream, stream } from '../../../intake/test/streams.mjs';
 import { repoRoot } from '../../knowledge/tree.mjs';
 import { main } from '../intake.mjs';
 import { fileProvider, nodeHost, pdfToText, userAgent } from '../lib/host.mjs';
@@ -71,6 +71,35 @@ test('with a provider, the key goes to the provider and into no file or line', a
 	assert.deepEqual([read(out).models.extract, read(out).provenance.provider], ['claude-test', 'anthropic']);
 });
 
+test('with --check-provider, one provider extracts and the other checks, each with its own key', async () => {
+	const out = fresh();
+	const env = { ANTHROPIC_API_KEY: KEY, OPENAI_API_KEY: 'sk-proj-test-9876543210' };
+	const sent = [];
+	const host = fakeHost({ providerFetch: async (url, init) => {
+		sent.push(`${init.method} ${new URL(url).host} ${init.headers['x-api-key'] ?? init.headers.authorization}`);
+		if (url.includes('/models')) return Response.json(url.includes('openai') ? lists.openai : lists.anthropic);
+		return url.includes('openai') ? stream(openaiStream(JSON.stringify({ claims: [claim()], outputs: [], follow_up: [] }))) : stream(anthropicStream(JSON.stringify({ verdicts: [{ claim: 1, difference: null, verdict: 'yes' }] })));
+	} });
+	const argv = [DOI, '--out', out, '--provider', 'openai', '--check-provider', 'anthropic'];
+	const { code, lines } = await command(argv, { host, env });
+	assert.equal(code, 0, lines.join('\n'));
+	const [openai, anthropic] = [`api.openai.com Bearer ${env.OPENAI_API_KEY}`, `api.anthropic.com ${KEY}`];
+	assert.deepEqual(sent, [`GET ${openai}`, `GET ${anthropic}`, `POST ${openai}`, `POST ${anthropic}`]);
+	const { provenance } = read(out);
+	assert.deepEqual([provenance.provider, provenance.model, provenance.check_provider, provenance.check_model], ['openai', 'gpt-test', 'anthropic', 'claude-test']);
+	const report = readFileSync(join(out, 'report.md'), 'utf8');
+	assert.match(report, /Provider of the extraction: openai\. Provider of the check: anthropic/);
+	for (const text of [lines.join('\n'), report, readFileSync(join(out, 'result.json'), 'utf8')]) for (const key of Object.values(env)) assert.ok(!text.includes(key));
+	// Both keys are needed, and the message names the variable that is missing.
+	for (const name of Object.keys(env)) {
+		const before = sent.length;
+		await assert.rejects(command(argv, { host, env: { ...env, [name]: undefined } }), (error) => error.message.includes(name));
+		assert.equal(sent.length, before);
+	}
+	// A dry run needs none.
+	assert.equal((await command([...argv, '--dry-run'])).code, 0);
+});
+
 test('exit codes', async () => {
 	const code = async (doi, host, ...more) => (await command([doi, '--out', fresh(), ...more], { host })).code;
 	assert.equal(await code(DOI), 0);
@@ -85,7 +114,9 @@ test('a wrong call says so before anything is asked', async () => {
 	mkdirSync(strange);
 	writeFileSync(join(strange, 'thesis.md'), 'Mine.');
 	for (const argv of [[], [DOI], ['--out', fresh()], [DOI, DOI, '--out', fresh()], [DOI, '--out', fresh(), '--provider', 'other'], [DOI, '--out', fresh(), '--provider', 'constructor'], [DOI, '--out', fresh(), '--provider', 'openai'], [DOI, '--out', fresh(), '--key', KEY],
-		[DOI, '--out', repoRoot], [DOI, '--out', join(repoRoot, 'knowledge')], [DOI, '--out', strange], [DOI, '--out', fresh(), '--text', join(base, 'none.xml')], [DOI, '--out', fresh(), '--provider', 'file', '--check-model', 'a b']]) {
+		[DOI, '--out', repoRoot], [DOI, '--out', join(repoRoot, 'knowledge')], [DOI, '--out', strange], [DOI, '--out', fresh(), '--text', join(base, 'none.xml')], [DOI, '--out', fresh(), '--provider', 'file', '--check-model', 'a b'],
+		[DOI, '--out', fresh(), '--check-provider', 'openai'], [DOI, '--out', fresh(), '--provider', 'file', '--check-provider', 'openai'], ...['file', 'other', 'constructor'].map((name) => [DOI, '--out', fresh(), '--provider', 'openai', '--check-provider', name, '--dry-run']),
+		[DOI, '--out', fresh(), '--provider', 'openai', '--check-provider', 'anthropic', '--no-check', '--dry-run']]) {
 		const host = fakeHost();
 		await assert.rejects(command(argv, { host }), (error) => !error.message.includes(KEY), JSON.stringify(argv));
 		assert.deepEqual(host.asked, []);

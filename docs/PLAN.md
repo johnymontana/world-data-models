@@ -153,7 +153,7 @@ to three weeks, L is a month or more. Licences and sources are in
 | --- | --- | --- | --- | --- |
 | 1 | FaIR v2.2 with its constrained ensemble | Emissions to concentrations to forcing to temperature, with assessed uncertainty | Rust | M |
 | 1 | Two-layer and zero-dimensional energy balance | Sensitivity, transient response, ocean lag | Rust | S |
-| 1 | Carbon budget, Kaya identity, stock turnover | How policy levers reach temperature; inertia | Rust | S |
+| 1 | Carbon budget, Kaya identity, stock turnover | How policy levers reach temperature; inertia | TypeScript | S |
 | 1 | Pattern scaling and warming-level maps | Global to regional, with model agreement | GPU | S, plus an offline pipeline |
 | 1 | Heat stress and degree days | Human-scale impact from temperature and humidity | GPU | S |
 | 2 | Sea-level rise with connected inundation | The most tangible local impact | Rust | M |
@@ -261,11 +261,10 @@ Anything with a DOI may enter, labelled by kind and peer-review status. A
 single study is recorded beside an assessed value and never replaces it.
 
 Built so far: the entry format, its rules, the shared core, the pack and bundle
-builder, the impact report and the contract of the `library` store
+builder, the impact report and the `library` store with its contract
 ([knowledge/README.md](../knowledge/README.md),
 [features/knowledge-format.md](features/knowledge-format.md)). Being built next:
-the watch, the intake workflow, the import page and the `library` store itself,
-and the full set of entries.
+the watch, the intake workflow, the import page, and the full set of entries.
 
 ## 6. Maps and visualisation
 

@@ -83,7 +83,7 @@ its user agreed to.
 | `host.fetch` | For the three registries, with a generic name | The browser's `fetch`. All three let a page read their answers |
 | `host.readUrl` | `pipeline/intake/lib/host.mjs`: robots.txt, crawl delay, size and time limits, redirects checked one by one | Left out: publishers rarely allow a page to read them. The user gives the text through `text`, or the abstract is used |
 | `host.pdfToText` | `pdftotext`, if installed. It gets only `PATH` and a locale, no key | Left out, or a library the app ships |
-| `provider` | `createProvider({provider, key, fetch})` | The same with `browser: true` and a `signal` to stop |
+| `provider` | `createProvider({provider, key, fetch})`, or two of them in `crossProvider(extracting, checking)` | The same with `browser: true` and a `signal` to stop |
 | `known`, `retired` | All entries and retired ids | The entries of the shared pack, plus those of the local library |
 | `local` | Left out | `{library, replaces?}`; `result.provenance` and `result.entries` then go to `toLibraryRows` |
 | `confirm` | Left out | A person sees the source and its doubts before anything is read or paid for |
@@ -133,6 +133,28 @@ only at the end, so there they can be zero, and the report says so.
 | In a page | Needs the header `anthropic-dangerous-direct-browser-access`; an organisation can forbid it, which has its own error | Allowed by its answers to a page; `retry-after` is not visible there |
 | Data | The default extraction model needs 30 days of data retention; an organisation without it names another model | The response is not stored for later use; other retention terms of the account apply |
 
+**One provider or two.** A key for either provider alone is enough: it then
+answers both steps, with two models of its own. With keys for both, one can
+extract and the other check, which makes the check more independent of the
+extraction. The command takes `--provider` for the extraction and
+`--check-provider` for the check; a program joins two clients with
+`crossProvider(extracting, checking)`. Then
+
+- every request goes to one provider by its step, with that provider's key. The
+  other one never sees that key, and the limit of eight answers is the same;
+- the checking provider is asked for its list of models at the start, also if its
+  model is named, so a key it does not accept stops the run before anything is
+  paid for. What a list does not show, such as a spending limit or a named model
+  that does not exist, is noticed only at the check;
+- neither stands in for the other. If the checking provider fails, the run ends
+  with its stop code, and no unchecked claim is proposed;
+- the report names the provider of each step, and the provenance of a local
+  import has `check_provider` and `check_model`. Without them, one provider did
+  both steps.
+
+Two keys are not used together unless the host asks for it. The `file` provider
+answers both steps or none.
+
 The model is chosen from the provider's own list, which the key may see. The
 defaults above are used if the key may not read the list. They were compared with
 the documentation on 2027-01-01. Any model can be named instead.
@@ -156,7 +178,8 @@ Tried on 2027-01-01, with Node 22 and headless Chromium 159 on Linux:
 
 - Unit tests of every stage on recorded registry records (an article, a
   preprint, a dataset, a retracted article, an assessment report), on an invented
-  article, and on provider answers written in the documented shapes.
+  article, and on provider answers written in the documented shapes, from one
+  provider and from two.
 - One request without a key to each provider, from Node and from Chromium. Both
   answered 401 with the documented error, and the page could read it. Both allow
   a page to send the headers of a real call. The page could also read one record

@@ -42,8 +42,19 @@ export interface GlobalYear {
 
 export interface WarmingYear {
 	year: number;
-	/** °C above 1850–1900: the mean of three attribution methods. */
+	/** °C above 1850–1900, in this calendar year: the mean of three attribution methods. */
 	mean: number;
+}
+
+/** What to call the series of `WarmingYear`. It is not the authors' headline, which is `WarmingHeadline`. */
+export const WARMING_SERIES = 'Human-induced warming, mean of three attribution methods';
+
+/** The assessed value for one year, with its likely range, °C above 1850–1900. */
+export interface WarmingHeadline extends Range {
+	year: number;
+	/** Which of the definitions in use, in the words of the observations pack. */
+	definition: string;
+	table: string;
 }
 
 export interface KayaYear {
@@ -106,6 +117,11 @@ export const parseGlobal = (text: string): GlobalYear[] =>
 
 export const parseWarming = (text: string): WarmingYear[] => parseCsv(text).map((r) => ({ year: number(r.year), mean: number(r.mean_degc) }));
 
+export function parseHeadline(text: string): WarmingHeadline {
+	const { year, best, likely, definition, table } = JSON.parse(text);
+	return { year, best, low: likely[0], high: likely[1], definition, table };
+}
+
 export function parseCountries(table: string, names: string): Country[] {
 	const countries = new Map(parseCsv(names).map((r) => [r.code!, { code: r.code!, name: r.name!, rows: [] as KayaYear[] }]));
 	for (const r of parseCsv(table)) {
@@ -125,6 +141,7 @@ export interface BudgetData {
 	budgets: Budgets;
 	history: GlobalYear[];
 	warming: WarmingYear[];
+	headline: WarmingHeadline;
 }
 
 /** Where a pack's manifest is: in a page, `(pack) => asset(`model-packs/${pack}/manifest.json`)`. */
@@ -132,15 +149,29 @@ export type ManifestUrl = (pack: 'ar6-budgets' | 'emissions-history') => string;
 
 export async function loadBudgetData(manifest: ManifestUrl): Promise<BudgetData> {
 	const [assessed, emissions] = await Promise.all([VerifiedPack.open(manifest('ar6-budgets')), VerifiedPack.open(manifest('emissions-history'))]);
-	const [budgets, history, warming] = await Promise.all([assessed.text('budgets.json'), emissions.text('global.csv'), emissions.text('warming.csv')]);
-	return { budgets: parseBudgets(budgets), history: parseGlobal(history), warming: parseWarming(warming) };
+	const [budgets, history, warming, headline] = await Promise.all([
+		assessed.text('budgets.json'),
+		emissions.text('global.csv'),
+		emissions.text('warming.csv'),
+		emissions.text('warming-headline.json')
+	]);
+	return { budgets: parseBudgets(budgets), history: parseGlobal(history), warming: parseWarming(warming), headline: parseHeadline(headline) };
 }
 
-/** g CO2 per MJ of the coal that gives off the most. */
-export const parseHighestCoal = (text: string): number => Math.max(...parseCsv(text).map((r) => number(r.g_co2_per_mj)));
+export interface Fuel {
+	name: string;
+	/** g CO2 per MJ. */
+	intensity: number;
+}
 
-export async function loadCountries(manifest: ManifestUrl): Promise<{ countries: Country[]; highestCoal: number }> {
+/** The fuel in the coal table that gives off the most CO2 for its heat. */
+export const parseHighestFuel = (text: string): Fuel =>
+	parseCsv(text)
+		.map((r) => ({ name: r.coal!, intensity: number(r.g_co2_per_mj) }))
+		.reduce((top, fuel) => (fuel.intensity > top.intensity ? fuel : top));
+
+export async function loadCountries(manifest: ManifestUrl): Promise<{ countries: Country[]; highestFuel: Fuel }> {
 	const pack = await VerifiedPack.open(manifest('emissions-history'));
 	const [table, names, coal] = await Promise.all([pack.text('countries.csv'), pack.text('names.csv'), pack.text('coal.csv')]);
-	return { countries: parseCountries(table, names), highestCoal: parseHighestCoal(coal) };
+	return { countries: parseCountries(table, names), highestFuel: parseHighestFuel(coal) };
 }

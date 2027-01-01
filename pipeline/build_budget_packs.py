@@ -10,13 +10,16 @@ ar6-budgets: remaining carbon budgets and the TCRE, transcribed by hand below
 from the reports that assess them. The script fetches each report and refuses
 to write the pack if a transcribed row is not in it.
 
-emissions-history: four trimmed tables.
+emissions-history: trimmed tables, and one assessed value.
   global.csv     world CO2 from fossil fuels and land use, 1850-2025, with the
                  projection for 2026 marked as one
-  warming.csv    human-induced warming, 1850-2025
+  warming.csv    human-induced warming, 1850-2025, by three attribution methods
+                 and their mean
+  warming-headline.json  the single value the same authors give for 2025, with
+                 its range and definition
   countries.csv  the Kaya inputs, 1980-2025, by ISO 3166-1 alpha-3 code
-  coal.csv       CO2 per unit of heat for each type of coal, the yardstick for
-                 CO2 per energy that burning fuel cannot explain
+  coal.csv       CO2 per unit of heat for each type of coal and for coke, the
+                 yardstick for CO2 per energy that the energy data do not explain
 
 Energy comes straight from the U.S. EIA, not from the Our World in Data table
 that has the other columns: that column is largely the Energy Institute's, whose
@@ -50,6 +53,7 @@ SOURCES = {
     # The report's imprint page. The SPM's own PDF has no copyright notice.
     "frontmatter.pdf": ("https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_FrontMatter.pdf", "e564ba9b82f9661a955e30108be2b66f19e2b2d2bcafe541147f3aa3016809e6"),
     "igcc-table8.xlsx": ("https://essd.copernicus.org/articles/18/3889/2026/essd-18-3889-2026-t08.xlsx", "4046cb9953b6e76be6147178438f361b84d59901860a8573ed6687c89a2fd5f9"),
+    "igcc-table6.xlsx": ("https://essd.copernicus.org/articles/18/3889/2026/essd-18-3889-2026-t06.xlsx", "7cdf3f33428c40e654003e5cf6e38bf88d120d986a6bdd1ed3c84e111e8623d4"),
     "gcb2026.pdf": ("https://essd.copernicus.org/preprints/essd-2026-895/essd-2026-895.pdf", "7c031e2616d5e9e0884c1364320cbaa7cb480a2bf15a07e0124b4f7dd9b9f76e"),
     "igcc-data.zip": ("https://zenodo.org/api/records/20499280/files/ClimateIndicator/data-v2026.06.02.zip/content", "395f155c5bbb8bbdd0fc0efca0780ffde9a4616b5e75457a2a9e28faae46eb71"),
     "owid-co2-data.csv": ("https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv", "300fb68fe6b0d514ed7f5cf773df77d7e24a495438d84b76e2f39eba1584a0f7"),
@@ -230,17 +234,44 @@ def eia_energy(cache: Path) -> dict[str, dict[int, float]]:
 
 
 def coal_factors(cache: Path) -> list[list]:
-    """EIA's CO2 coefficients for coal: kg per million Btu as published, and g per MJ (1 Btu = 1055.05585262 J)."""
+    """EIA's CO2 coefficients for coal and coke: kg per million Btu as published, and g per MJ (1 Btu = 1055.05585262 J)."""
     page = fetch(cache, "eia-coefficients.html").read_text(encoding="utf-8", errors="replace")
     need(bool(re.search(r"Kilograms\s+CO.{0,200}Per Million Btu", re.sub(r"<[^>]+>|\s+", " ", page))), "EIA coefficients: unexpected columns")
     rows = []
-    for coal in ("Anthracite", "Bituminous", "Subbituminous", "Lignite"):
+    for coal in ("Anthracite", "Bituminous", "Subbituminous", "Lignite", "Coke"):
         cells = re.search(rf"<td>{coal}</td>(.*?)</tr>", page, re.S)
         need(cells is not None, f"EIA coefficients: no row for {coal}")
         pounds, kilograms = map(float, re.findall(r"<td>([\d.]+)</td>", cells[1])[-2:])
         need(abs(pounds * 0.45359237 - kilograms) < 0.01, f"EIA coefficients: the {coal} row does not agree with itself")
         rows.append([coal.lower(), f"{kilograms:.2f}", f"{kilograms * 1000 / 1055.05585262:.1f}"])
+    # The page calls coke the highest of the whole table, not only of the rows kept here. Last column: kg per million Btu.
+    numbers = [re.findall(r"<td>([\d.,]+)[^<]*</td>", row) for row in re.findall(r"<tr.*?</tr>", page, re.S)]
+    highest = max(float(cells[-1]) for cells in numbers if len(cells) >= 2)
+    need(rows[-1][0] == "coke" and float(rows[-1][1]) == highest, "EIA coefficients: coke is not the highest of the table")
     return rows
+
+
+def warming_headline(cache: Path) -> dict:
+    """The assessed single-year value, from the data release, compared with Table 6 of the paper."""
+    with zipfile.ZipFile(fetch(cache, "igcc-data.zip")) as archive:
+        name = next(n for n in archive.namelist() if n.endswith("/Assessment-Update-2025_GMST_headlines.csv"))
+        rows = list(csv.DictReader(io.StringIO(archive.read(name).decode("utf-8-sig"))))
+    found = [r for r in rows if (r["timebound_lower"], r["timebound_upper"], r["notes"]) == ("2025", "2026", "SR15 definition")]
+    need(len(found) == 1, "warming headline: no single row for 2025 by the SR1.5 definition")
+    best, low, high = (found[0][f"anthropogenic_{p}"] for p in ("p50", "p05", "p95"))
+
+    table6 = xlsx_rows(fetch(cache, "igcc-table6.xlsx"))
+    period, row = (next(r for r in table6 if r and r[0] == head) for head in ("Period →", "Anthropogenic"))
+    need(period[-1] == "(iii) 2025" and row[-1] == f"{best} [{low} to {high}]", "IGCC Table 6: the value for 2025 does not match")
+    return {
+        "year": 2025,
+        "best": float(best),
+        "likely": [float(low), float(high)],
+        "unit": "degC above 1850-1900",
+        # The words the observations pack uses for the same row.
+        "definition": "single year, SR1.5 definition: the trend's present value",
+        "table": "Forster et al. (2026) Table 6",
+    }
 
 
 def emissions_history(cache: Path) -> dict[str, bytes]:
@@ -306,6 +337,7 @@ def emissions_history(cache: Path) -> dict[str, bytes]:
     return {
         "global.csv": table(["year", "fossil_gtco2", "land_use_gtco2", "status"], global_rows),
         "warming.csv": table(["year", "gillett_degc", "ribes_degc", "walsh_degc", "mean_degc"], warming_rows),
+        "warming-headline.json": (json.dumps(warming_headline(cache), indent=2) + "\n").encode(),
         "countries.csv": table(["code", "year", "population", "gdp_million", "energy_tj", "co2_mt", "consumption_co2_mt"], country_rows),
         "names.csv": table(["code", "name"], [[c, names[c]] for c in codes]),
         "coal.csv": table(["coal", "kg_co2_per_mmbtu", "g_co2_per_mj"], coal_factors(cache)),
@@ -406,11 +438,26 @@ def main() -> None:
             "warming.csv": (
                 data["warming.csv"],
                 {
-                    "title": "Human-induced warming, 1850-2025",
-                    "description": "degC above 1850-1900, global mean surface temperature, annual. The median of each of the three attribution methods, and their mean, which is computed here.",
+                    "title": "Human-induced warming, 1850-2025, by three attribution methods and their mean",
+                    "description": "degC above 1850-1900, global mean surface temperature, annual. The median of each of the three attribution methods for each calendar year, and their mean, which is computed here. Not the authors' headline for 2025, which has another definition: see warming-headline.json.",
                     "source": source("igcc-data.zip", doi="10.5281/zenodo.20499280", version="v2026.06.02"),
                     "licence": CC_BY,
                     "attribution": "Smith, C., et al. (2026): Indicators of Global Climate Change 2025 [data set]. Zenodo. https://doi.org/10.5281/zenodo.20499280",
+                    "modified": True,
+                },
+            ),
+            "warming-headline.json": (
+                data["warming-headline.json"],
+                {
+                    "title": "Human-induced warming in 2025, as assessed",
+                    "description": "degC above 1850-1900, global mean surface temperature: the best estimate and likely range of the Indicators of Global Climate Change 2025, for a single year by the definition of the IPCC's SR1.5 (a 30-year mean centred on the year, or the trend's present value).",
+                    "source": {
+                        **source("igcc-data.zip", doi="10.5281/zenodo.20499280", version="v2026.06.02"),
+                        "where": "data/anthropogenic_warming/Assessment-Update-2025_GMST_headlines.csv, the row for 2025 with the note 'SR15 definition': anthropogenic_p50, and anthropogenic_p05 to anthropogenic_p95, which the paper calls the likely range",
+                    },
+                    "sources": {"paper": {**source("igcc-table6.xlsx", doi="10.5194/essd-18-3889-2026"), "where": "Table 6, anthropogenic, column (b)(iii); also section 8.1, page 3906. Compared when built.", "licence": CC_BY, "attribution": IGCC_CITATION}},
+                    "licence": CC_BY,
+                    "attribution": f"Smith, C., et al. (2026): Indicators of Global Climate Change 2025 [data set]. Zenodo. https://doi.org/10.5281/zenodo.20499280 ; {IGCC_CITATION}",
                     "modified": True,
                 },
             ),
@@ -463,8 +510,8 @@ def main() -> None:
             "coal.csv": (
                 data["coal.csv"],
                 {
-                    "title": "CO2 per unit of heat, by type of coal",
-                    "description": "kg_co2_per_mmbtu: kilograms of CO2 per million Btu, as published. g_co2_per_mj: the same in g per MJ, computed here with 1 Btu = 1055.05585262 J.",
+                    "title": "CO2 per unit of heat, by type of coal, and of coke",
+                    "description": "kg_co2_per_mmbtu: kilograms of CO2 per million Btu, as published. g_co2_per_mj: the same in g per MJ, computed here with 1 Btu = 1055.05585262 J. Coke is made from coal; it has the highest value of every fuel in the source's table.",
                     "source": source("eia-coefficients.html", version="released 18 September 2024"),
                     "licence": eia_licence,
                     "attribution": "Source: U.S. Energy Information Administration, Carbon Dioxide Emissions Coefficients (September 2024), with factors from the U.S. Environmental Protection Agency",
