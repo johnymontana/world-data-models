@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -20,7 +20,12 @@ function problemsAfter(t, edit) {
 	const copy = mkdtempSync(join(tmpdir(), 'audits-'));
 	t.after(() => rmSync(copy, { recursive: true }));
 	cpSync(here, copy, { recursive: true });
-	edit((file) => readFileSync(join(copy, file), 'utf8'), (file, text) => writeFileSync(join(copy, file), text));
+	const write = (file, text) => {
+		const path = join(copy, file);
+		mkdirSync(dirname(path), { recursive: true });
+		writeFileSync(path, text);
+	};
+	edit((file) => readFileSync(join(copy, file), 'utf8'), write);
 	return checkDirectory(copy).problems;
 }
 
@@ -101,7 +106,45 @@ test('a path of the machine is found in a record, a status list and the open ite
 		assert.equal(problems.length, 1, `${file}: ${problems}`);
 		assert.ok(problems[0].startsWith(file) && problems[0].includes(path(directory)), problems[0]);
 	}
-	assert.deepEqual(machinePaths('see app/src/home and https://example.org/rooted/tmpfile'), []);
+});
+
+test('machine paths start at a boundary, including on macOS', () => {
+	const path = ['', 'Users', 'a', 'b'].join('/');
+	for (const text of [path, `See \`${path}\``, `[source](${path})`, JSON.stringify({ file: path }), `--file=${path}`]) {
+		assert.deepEqual(machinePaths(text), [path], text);
+	}
+});
+
+test('repository paths and URLs may contain the names of home and temporary directories', () => {
+	for (const text of ['app/src/routes/home/+page.svelte', 'https://example.org/home/page', './tmp/file', 'app/src/home', 'https://example.org/rooted/tmpfile']) {
+		assert.deepEqual(machinePaths(text), [], text);
+	}
+});
+
+test('a path of the machine in a subdirectory is reported', (t) => {
+	const file = join('sub', 'a.md');
+	const path = ['', 'home', 'a', 'b'].join('/');
+	const problems = problemsAfter(t, (_, write) => write(file, path));
+	assert.deepEqual(problems, [`${file}: holds a path of the machine it was made on: ${path}`]);
+});
+
+test('a broken record in a subdirectory is reported', (t) => {
+	const file = join('sub', 'b.json');
+	const problems = problemsAfter(t, (_, write) => write(file, '{'));
+	assert.equal(problems.length, 1);
+	assert.ok(problems[0].startsWith(`${file}: not JSON:`), problems[0]);
+});
+
+test('a nested record must have its own status list and name the audited commit', (t) => {
+	const file = join('sub', 'deeper', RECORD);
+	const missingCommit = problemsAfter(t, (read, write) => write(file, read(RECORD)));
+	assert.ok(missingCommit.some((problem) => problem.startsWith(file) && problem.includes('"commit"')));
+	const missingList = problemsAfter(t, (_, write) => {
+		const record = first();
+		for (const area of record) area.commit = '0'.repeat(40);
+		write(file, JSON.stringify(record));
+	});
+	assert.deepEqual(missingList, [`${file}: no status list ${join('sub', 'deeper', STATUS)}`]);
 });
 
 test('the status list has each confirmed finding once, with a state that says enough', (t) => {

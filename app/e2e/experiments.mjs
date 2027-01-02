@@ -188,6 +188,116 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 
 	// ---- sensitivity ----
 	const sensitivity = pages[SENSITIVITY];
+	const choose = async (ecs, factor) => {
+		await slide(sensitivity, 'ecs', ecs);
+		await slide(sensitivity, 'aerosol', factor);
+		await sensitivity.waitForFunction(([e, f]) => { const c = globalThis.__wdm.sensitivity.chosen(); return c?.ecs === e && c.factor === f; }, [ecs, factor]);
+	};
+
+	await check('experiments-description', 'the chart describes the chosen run, close pairs and record before and after moving the sliders', async () => {
+		const title = 'Your pair, every close pair, and the record';
+		const figure = sensitivity.locator('figure').filter({ has: sensitivity.getByText(title, { exact: true }) });
+		await sensitivity.getByTestId('verdict').waitFor({ timeout: 90_000 });
+		const describe = async () => {
+			const { ecs, factor, first, last, low, high, from, to } = await sensitivity.evaluate(() => {
+				const { chosen, results } = globalThis.__wdm.sensitivity;
+				const { ecs, factor, warming } = chosen();
+				const { start, close, record } = results();
+				const ends = close.map((p) => p.warming[2100 - start]);
+				const observed = record.mean.rows.filter((r) => r.complete);
+				return { ecs, factor, first: warming[1850 - start], last: warming[2100 - start], low: Math.min(...ends), high: Math.max(...ends), from: observed[0], to: observed.at(-1) };
+			});
+			const label = await figure.locator('[role=img]').first().getAttribute('aria-label');
+			const text = await figure.locator('p.visually-hidden').textContent();
+			expect(label.includes(text) && !/the median/i.test(label) && text.includes('Your pair'), label);
+			const temperature = (v) => `${v.toFixed(2).replace('-', '−')} °C`;
+			const pair = `${temperature(first)} in 1850 to ${temperature(last)} in 2100`;
+			expect(text.includes(`sensitivity ${temperature(ecs)}`) && text.includes(`aerosol factor ${factor.toFixed(1)}`) && text.includes(pair), text);
+			expect(text.includes(`In 2100 the close pairs range from ${temperature(low)} to ${temperature(high)}`), text);
+			expect(text.includes(`record goes from ${temperature(from.value)} in ${from.year} to ${temperature(to.value)} in ${to.year}`), text);
+			return pair;
+		};
+		const initial = await describe();
+		await choose(5, 1.6);
+		const edited = await describe();
+		expect(edited !== initial, 'the endpoints did not change');
+		return `${initial}, then ${edited}`;
+	});
+
+	// Leave while either of the two inputs is outstanding. When FaIR answers
+	// first, aborting its request alone cannot prevent the two-layer calls.
+	for (const [id, file, answered] of [
+		['cancel', 'scenarios/emissions_ssp245.csv', false],
+		['late-record', 'observations/data/temperature-igcc.csv', true]
+	]) {
+		await check(`experiments-${id}`, `leaving while waiting for ${file} stops the experiment and returning gives the full result`, async () => {
+			const context = await newContext();
+			try {
+				await context.addInitScript(() => {
+					const log = (globalThis.__experiment = { runs: [], layers: 0 });
+					// Observe replies before the service registers onmessage. Its promise
+					// callbacks may send all 38 two-layer calls before a later listener runs.
+					globalThis.Worker = class extends Worker {
+						constructor(...args) {
+							super(...args);
+							this.runs = new Map();
+							this.addEventListener('message', ({ data }) => {
+								const run = this.runs.get(data?.id);
+								if (run) {
+									run.ok = data.ok;
+									run.layersBefore = log.layers;
+								}
+							});
+						}
+						postMessage(message, ...rest) {
+							super.postMessage(message, ...rest);
+							if (message?.type === 'call' && message.op === 'run' && message.args?.scenario === 'ssp245') {
+								const run = { id: message.id, cancelled: false, ok: null };
+								this.runs.set(message.id, run);
+								log.runs.push(run);
+							} else if (message?.type === 'cancel') {
+								const run = this.runs.get(message.id);
+								if (run) run.cancelled = true;
+							} else if (message?.op === 'twoLayer') log.layers += 1;
+						}
+					};
+					new MutationObserver(() => {
+						const alert = document.querySelector('main [role=alert]');
+						if (alert) log.error = alert.textContent || 'empty alert';
+					}).observe(document, { childList: true, subtree: true });
+				});
+				const page = await open('experiments', { context });
+				const link = page.getByTestId('experiments').getByRole('link', { name: experiments.find((e) => slug(e) === SENSITIVITY).name });
+				let held;
+				await context.route(`**/model-packs/${file}`, (route) => {
+					held = route;
+					return page.evaluate(() => { globalThis.__experiment.waiting = true; });
+				}, { times: 1 });
+				await link.click();
+				await page.waitForFunction((answered) => {
+					const { runs, waiting } = globalThis.__experiment;
+					return waiting && runs.length && (!answered || runs[0].ok) && globalThis.__wdm?.sensitivity;
+				}, answered, { timeout: 90_000 });
+				await page.getByRole('link', { name: 'All experiments' }).click();
+				await link.waitFor();
+				const left = await page.evaluate(() => globalThis.__experiment);
+				expect(left.runs.length === 1 && left.layers === 0 && !left.error, JSON.stringify(left));
+				const [first] = left.runs;
+				expect(answered ? first.ok : first.ok === null && first.cancelled, JSON.stringify(first));
+				await held.continue();
+				if (answered) await (await held.request().response()).finished();
+				await link.click();
+				await page.getByTestId('verdict').waitFor({ timeout: 90_000 });
+				const back = await page.evaluate(() => ({ ...globalThis.__experiment, pairs: globalThis.__wdm.sensitivity.results().pairs.length }));
+				expect(back.runs.length === 2 && back.runs[1].ok && back.runs[1].layersBefore === 0, JSON.stringify(back));
+				expect(back.layers === 38 && back.pairs === 399 && !back.error, JSON.stringify(back));
+				return `${answered ? 'record released' : 'FaIR cancelled'}, ${back.layers} two-layer runs for ${back.pairs} pairs on return`;
+			} finally {
+				await context.close();
+			}
+		});
+	}
+
 	await check('experiments-fit', 'the error, the spread and the verdict equal a separate calculation from the observations files and the two modules', async () => {
 		const { out } = fair('ssp245');
 		const byYear = (pick) => Float64Array.from(range(0, out.timebounds - 1), (t) => percentile(range(0, out.members - 1).map((m) => pick(m, t)), 50));
@@ -224,10 +334,8 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		await sensitivity.getByTestId('verdict').waitFor({ timeout: 90_000 });
 		const compared = [];
 		for (const [ecs, factor] of [[3, 1], [2, 0.4], [5, 1.6], [5.5, 0.3], [1.5, 2]]) {
-			await slide(sensitivity, 'ecs', ecs);
-			await slide(sensitivity, 'aerosol', factor);
+			await choose(ecs, factor);
 			const want = grid.find((p) => p.ecs === ecs && Math.abs(p.factor - factor) < 1e-9);
-			await sensitivity.waitForFunction(([e, f]) => { const c = globalThis.__wdm.sensitivity.chosen(); return c?.ecs === e && c.factor === f; }, [ecs, factor]);
 			const what = `${ecs} °C, ×${factor}`;
 			equal(await shown(sensitivity, 'error'), want.error, 2, `${what}, error`);
 			equal(await shown(sensitivity, 'now'), want.now, 2, `${what}, last ten years`);

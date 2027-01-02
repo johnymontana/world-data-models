@@ -8,7 +8,7 @@
 // whether a statement is true.
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -172,7 +172,9 @@ export function checkOpenItems(markdown) {
 
 /** Paths of the machine a file was written on: temporary and home directories. */
 export function machinePaths(text) {
-	return [...new Set([...text.matchAll(/\/(?:tmp|root|home)\/[^\s"'`)]*/g)].map(([path]) => path))];
+	// Require a path boundary before the first slash, so a segment of a URL or repository path is left alone.
+	const path = /(?<=^|[\s"'`([{<:=|])\/(?:tmp|root|home|Users)\/[^\s"'`)\]}>|]*/g;
+	return [...new Set(text.match(path))];
 }
 
 /** Check a whole directory. Returns what was counted, one line per file, and the problems. */
@@ -181,7 +183,10 @@ export function checkDirectory(directory) {
 	const problems = [];
 	const report = (file, found) => problems.push(...found.map((problem) => `${file}: ${problem}`));
 	const read = (file) => readFileSync(join(directory, file), 'utf8');
-	const files = readdirSync(directory, { withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => entry.name).sort();
+	const files = readdirSync(directory, { withFileTypes: true, recursive: true })
+		.filter((entry) => entry.isFile())
+		.map((entry) => relative(directory, join(entry.parentPath, entry.name)))
+		.sort();
 
 	for (const file of files) report(file, machinePaths(read(file)).map((path) => `holds a path of the machine it was made on: ${path}`));
 

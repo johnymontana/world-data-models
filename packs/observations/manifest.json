@@ -200,6 +200,147 @@
       }
     },
     {
+      "path": "data/temperature-berkeley.csv",
+      "bytes": 10167,
+      "sha256": "8bd7d21f7a2f21f548026bc372d58170d3e0e8bb4c1ab2cd58f10abcb3fe4e13",
+      "id": "temperature-berkeley",
+      "indicator": "temperature",
+      "title": "Berkeley Earth high-resolution global mean (beta)",
+      "publisher": "Berkeley Earth",
+      "homepage": "https://berkeleyearth.org/data/",
+      "version": "BEST-HR beta, land analysis 15-Dec-2026 14:03:23",
+      "retrieved": "2027-01-02",
+      "rows": 176,
+      "first": 1850,
+      "last": 2025,
+      "lastComplete": 2025,
+      "unit": "°C",
+      "baseline": "1951–1980 mean",
+      "baselineYears": [
+        1951,
+        1980
+      ],
+      "uncertainty": "95% interval for statistical and spatial undersampling and ocean biases",
+      "source": [
+        {
+          "url": "https://storage.googleapis.com/berkeley-earth-temperature-hr/global/Global_TAVG_annual.txt",
+          "sha256": "9001925c0bf7fddb9d94a2d5d6515b8ef1753a7b5cf38471b31997f472ca7a22",
+          "bytes": 15386
+        }
+      ],
+      "licence": {
+        "checked": "2027-01-02",
+        "spdx": "CC-BY-NC-4.0",
+        "name": "Creative Commons Attribution-NonCommercial 4.0 International",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "found": "For non-commercial use only. Credit Berkeley Earth and refer to www.berkeleyearth.org.",
+        "foundAt": "https://berkeleyearth.org/data/"
+      },
+      "citation": "Berkeley Earth, https://www.berkeleyearth.org/. Rohde, R. A., Calvert, B., and Hausfather, Z. (2026). Berkeley Earth Surface Temperature - High-Resolution (BEST-HR): a 0.25° Global Gridded Temperature Data Set for Climate Monitoring. Earth Syst. Sci. Data Discuss., preprint in review, https://doi.org/10.5194/essd-2026-412.",
+      "attribution": "Berkeley Earth, https://www.berkeleyearth.org/. Rohde, R. A., Calvert, B., and Hausfather, Z. (2026). Berkeley Earth Surface Temperature - High-Resolution (BEST-HR): a 0.25° Global Gridded Temperature Data Set for Climate Monitoring. Earth Syst. Sci. Data Discuss., preprint in review, https://doi.org/10.5194/essd-2026-412.",
+      "modified": true,
+      "transformation": "Annual global anomaly from the summary. Limits are the value minus and plus its reported annual uncertainty.",
+      "note": "The publisher ended updates to the older one-degree summary in 2025. This replacement uses air temperature above sea ice. It is a beta release and may change during review.",
+      "check": {
+        "state": "current",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "path": "data/temperature-noaaglobaltemp.csv",
+      "bytes": 8864,
+      "sha256": "8ffa885bc63b2b353cd8bcef0f5dfe8e60c39dc51f31cb7bd4aa10890251e41c",
+      "id": "temperature-noaaglobaltemp",
+      "indicator": "temperature",
+      "title": "NOAAGlobalTemp",
+      "publisher": "NOAA National Centers for Environmental Information",
+      "homepage": "https://www.ncei.noaa.gov/products/land-based-station/noaa-global-temp",
+      "version": "NOAAGlobalTemp 6.1.0, release 202611",
+      "retrieved": "2027-01-02",
+      "rows": 177,
+      "first": 1850,
+      "last": 2026,
+      "lastComplete": 2025,
+      "unit": "°C",
+      "baseline": "1991–2020 mean",
+      "baselineYears": [
+        1991,
+        2020
+      ],
+      "uncertainty": "No annual uncertainty in this series",
+      "source": [
+        {
+          "url": "https://www.ncei.noaa.gov/data/noaa-global-surface-temperature/v6.1/access/timeseries/aravg.ann.land_ocean.90S.90N.v6.1.0.202611.asc",
+          "sha256": "0d4bc73cbbadd5dfefffbe95bbb971043166b67f2b451f9af5bc513a8acd2565",
+          "bytes": 11505
+        }
+      ],
+      "licence": {
+        "checked": "2027-01-02",
+        "spdx": "LicenseRef-US-Government-no-statement",
+        "name": "US Government work, no licence statement",
+        "url": "https://www.ncei.noaa.gov/products/land-based-station/noaa-global-temp",
+        "foundAt": "https://www.ncei.noaa.gov/products/land-based-station/noaa-global-temp",
+        "found": "No licence statement found. The version 6.1.0 page asks for a citation naming the subset used."
+      },
+      "citation": "Huang, B., X. Yin, M. J. Menne, R. Vose. NOAA Global Surface Temperature Dataset (NOAAGlobalTemp), Version 6.1.0 [global land and ocean, 90°S–90°N, annual]. NOAA National Centers for Environmental Information. https://doi.org/10.25921/vvaa-wq11. Accessed 2027-01-02.",
+      "attribution": "Huang, B., X. Yin, M. J. Menne, R. Vose. NOAA Global Surface Temperature Dataset (NOAAGlobalTemp), Version 6.1.0 [global land and ocean, 90°S–90°N, annual]. NOAA National Centers for Environmental Information. https://doi.org/10.25921/vvaa-wq11. Accessed 2027-01-02.",
+      "modified": true,
+      "transformation": "Annual global land and ocean anomalies copied at six decimal places. The final month in the release name dates the running year.",
+      "note": "",
+      "check": {
+        "state": "current",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "path": "data/temperature-gistemp.csv",
+      "bytes": 6732,
+      "sha256": "7331f4fe579bcf3d0028596015c1abab47ea50dd016b24e8091f112801f85089",
+      "id": "temperature-gistemp",
+      "indicator": "temperature",
+      "title": "NASA GISTEMP v4",
+      "publisher": "NASA Goddard Institute for Space Studies",
+      "homepage": "https://data.giss.nasa.gov/gistemp/",
+      "version": "GISTEMP v4",
+      "retrieved": "2027-01-02",
+      "rows": 147,
+      "first": 1880,
+      "last": 2026,
+      "lastComplete": 2025,
+      "unit": "°C",
+      "baseline": "1951–1980 mean",
+      "baselineYears": [
+        1951,
+        1980
+      ],
+      "uncertainty": "No annual uncertainty in this table",
+      "source": [
+        {
+          "url": "https://data.giss.nasa.gov/gistemp/tabledata_v4/GLB.Ts+dSST.csv",
+          "sha256": "ce80db83cf8cb6ecd1c4eb64bade7d5c50f0e27436cba01f3c8cbce64fbbb342",
+          "bytes": 12890
+        }
+      ],
+      "licence": {
+        "checked": "2027-01-02",
+        "spdx": "LicenseRef-US-Government-no-statement",
+        "name": "US Government work, no licence statement",
+        "url": "https://data.giss.nasa.gov/gistemp/",
+        "foundAt": "https://data.giss.nasa.gov/gistemp/",
+        "found": "No data licence statement found. GISS asks for citations of the dated page and the 2024 uncertainty paper."
+      },
+      "citation": "GISTEMP Team, 2026. GISS Surface Temperature Analysis (GISTEMP), version 4. NASA Goddard Institute for Space Studies. Dataset accessed 2027-01-02 at https://data.giss.nasa.gov/gistemp/. Lenssen, N., G. A. Schmidt, M. Hendrickson, P. Jacobs, M. Menne, and R. Ruedy (2024). A GISTEMPv4 observational uncertainty ensemble. J. Geophys. Res. Atmos., 129, e2023JD040179. https://doi.org/10.1029/2023JD040179.",
+      "attribution": "GISTEMP Team, 2026. GISS Surface Temperature Analysis (GISTEMP), version 4. NASA Goddard Institute for Space Studies. Dataset accessed 2027-01-02 at https://data.giss.nasa.gov/gistemp/. Lenssen, N., G. A. Schmidt, M. Hendrickson, P. Jacobs, M. Menne, and R. Ruedy (2024). A GISTEMPv4 observational uncertainty ensemble. J. Geophys. Res. Atmos., 129, e2023JD040179. https://doi.org/10.1029/2023JD040179.",
+      "modified": true,
+      "transformation": "Complete years use the published J-D column. A partial year is the mean of its published months, rounded to four decimals.",
+      "note": "",
+      "check": {
+        "state": "current",
+        "date": "2027-01-02"
+      }
+    },
+    {
       "path": "data/co2-noaa-global.csv",
       "bytes": 4303,
       "sha256": "80bb323d1421ce8eefd70693a888679eccbdc22d90ca133ca75b43a48d4a24ff",
@@ -931,11 +1072,6 @@
   "missing": [],
   "excluded": [
     {
-      "name": "Berkeley Earth global temperature",
-      "reason": "Not yet included. CC BY-NC 4.0, for non-commercial use only: allowed here if labelled so.",
-      "url": "https://berkeleyearth.org/data/"
-    },
-    {
       "name": "NSIDC Sea Ice Index (G02135, version 4)",
       "reason": "The dataset page requires citation but states no licence, and NSIDC is a university centre, not a federal agency. Terms unclear. Sea ice therefore has one dataset.",
       "url": "https://nsidc.org/data/g02135/versions/4"
@@ -974,16 +1110,6 @@
       "name": "Ice-sheet mass balance (IMBIE)",
       "reason": "Checked 2027-01-01. The 2026 Greenland and Antarctica dataset linked from https://imbie.org/science/ is available under the Open Government Licence v3.0 according to the UK Polar Data Centre. The pack does not include an ice-sheet indicator.",
       "url": "https://data.bas.ac.uk/full-record.php?id=GB/NERC/BAS/PDC/02074"
-    },
-    {
-      "name": "NOAAGlobalTemp (NOAA NCEI)",
-      "reason": "Not yet included. A US Government work whose metadata asks for citation but states no licence: allowed here if labelled so.",
-      "url": "https://www.ncei.noaa.gov/products/land-based-station/noaa-global-temp"
-    },
-    {
-      "name": "GISTEMP v4 (NASA GISS)",
-      "reason": "Not yet included. A US Government work whose page asks for citation but states no licence: allowed here if labelled so.",
-      "url": "https://data.giss.nasa.gov/gistemp/"
     },
     {
       "name": "Ocean heat content of NOAA NCEI",

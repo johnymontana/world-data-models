@@ -119,12 +119,22 @@ node docs/audits/check.mjs
 node --test docs/audits/*.test.mjs
 ```
 
-Both run in CI. The check fails if a record lacks a field, if a confirmed finding is
-missing from the status list or has a state without its link or reason, if an open
-item has neither an issue nor a reason, or if a file here holds a path of the
-machine it was made on. In the two kinds of list, a row starts and ends with `|` at
-the margin, and a blank line follows each table; anything else that could be a row is
-a problem, so that none is skipped. It cannot tell whether a statement is true.
+Both run in CI. The check covers this directory and all its subdirectories. Each
+record needs its status list beside it. There is one [list of open items](open-items.md)
+at the top level.
+
+The check looks in every file for paths of the machine it was made on. It flags
+an absolute path whose first directory is `tmp`, `root`, `home` or `Users`. The
+first slash must start the text or follow whitespace, a quote, a backtick, an
+opening bracket, a colon, an equals sign or a table pipe. A directory further
+along a path, as in `app/src/routes/home/+page.svelte` or
+`https://example.org/home/page`, is fine.
+
+The check also fails if a record lacks a field, if a confirmed finding is missing
+from the status list or has a state without its link or reason, or if an open item
+has neither an issue nor a reason. In both kinds of list, a row starts and ends
+with `|` at the margin, and a blank line follows each table. The check reports
+anything else that could be a row. It cannot tell whether a statement is true.
 
 ## The first record
 

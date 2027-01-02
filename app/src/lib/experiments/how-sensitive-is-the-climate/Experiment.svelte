@@ -6,7 +6,7 @@
 	import { fixed, PlumeChart } from '../../charts';
 	import Slider from '../../energy-balance/Slider.svelte';
 	import { ebmService } from '../../models/ebm';
-	import { bandAt, fairService, type SeriesId } from '../../models/fair';
+	import { bandAt, fairService, isAbort, type SeriesId } from '../../models/fair';
 	import { loadObservations } from '../../observations/pack';
 	import type { ExperimentProps } from '../catalogue';
 	import { fairFiles } from '../fair-files';
@@ -40,11 +40,13 @@
 	let ecs = $state(3);
 	let factor = $state(1);
 
-	async function load(): Promise<Results> {
+	async function load(signal: AbortSignal): Promise<Results> {
 		const [observations, fair] = await Promise.all([
 			loadObservations(asset('model-packs/observations/manifest.json')),
-			fairService().run({ scenario: SCENARIO, outputs: ['forcing', AEROSOLS], percentiles: [50] })
+			fairService().run({ scenario: SCENARIO, outputs: ['forcing', AEROSOLS], percentiles: [50] }, { supersede: 'experiment-sensitivity', signal })
 		]);
+		// The visitor may have left while the observations were still loading.
+		signal.throwIfAborted();
 		const record = readRecord(observations.datasets);
 		const [forcing, aerosol] = [bandAt(fair, 'forcing', 50), bandAt(fair, AEROSOLS, 50)];
 		const start = fair.years[0]!;
@@ -55,6 +57,7 @@
 				return { sensitivity, tcr: total!.tcr, responses: { start, total: annualMeans(total!.surface), aerosol: annualMeans(alone!.surface) } satisfies Responses };
 			})
 		);
+		signal.throwIfAborted();
 		return {
 			record,
 			start,
@@ -88,14 +91,25 @@
 		const { start, close, record } = results;
 		const from = BASELINE.from - start;
 		const years = Array.from({ length: LATE.to - BASELINE.from + 1 }, (_, i) => BASELINE.from + i);
+		const warming = chosen.warming.subarray(from, from + years.length);
 		const ranges = years.map((_, i) => extent(close.map((p) => p.warming[from + i]!)));
 		const observed = record.mean.rows.filter((r) => r.complete);
+		const last = years.length - 1;
+		const [low, high] = ranges[last]!;
+		const firstObserved = observed[0]!;
+		const lastObserved = observed.at(-1)!;
 		return {
 			years,
-			chosen: chosen.warming.subarray(from, from + years.length),
+			chosen: warming,
 			low: ranges.map((r) => r[0]),
 			high: ranges.map((r) => r[1]),
-			observed: { x: observed.map((r) => r.year), y: observed.map((r) => r.value) }
+			observed: { x: observed.map((r) => r.year), y: observed.map((r) => r.value) },
+			description: [
+				`Your pair (sensitivity ${two(chosen.ecs)} °C, aerosol factor ${chosen.factor.toFixed(1)}) goes from ${two(warming[0]!)} °C in ${years[0]} to ${two(warming[last]!)} °C in ${years[last]}.`,
+				`In ${years[last]} the close pairs range from ${two(low)} °C to ${two(high)} °C.`,
+				`The IGCC record goes from ${two(firstObserved.value)} °C in ${firstObserved.year} to ${two(lastObserved.value)} °C in ${lastObserved.year}.`,
+				`Warming is relative to the ${BASELINE.from}–${BASELINE.to} mean.`
+			].join(' ')
 		};
 	});
 	const lastTen = $derived(results?.record.decades[0]);
@@ -106,14 +120,19 @@
 	}
 
 	onMount(() => {
-		let gone = false;
-		load().then(
-			(found) => gone || (results = found),
-			(err: unknown) => gone || (failed = err instanceof Error ? err.message : String(err))
+		const controller = new AbortController();
+		const { signal } = controller;
+		load(signal).then(
+			(found) => {
+				if (!signal.aborted) results = found;
+			},
+			(err: unknown) => {
+				if (!signal.aborted && !isAbort(err)) failed = err instanceof Error ? err.message : String(err);
+			}
 		);
 		const hide = expose('sensitivity', { results: () => results, chosen: () => chosen });
 		return () => {
-			gone = true;
+			controller.abort();
 			hide();
 		};
 	});
@@ -171,6 +190,7 @@
 			x={chart.years}
 			median={chart.chosen}
 			medianLabel="Your pair"
+			description={chart.description}
 			bands={[{ label: 'Range of the close pairs', low: chart.low, high: chart.high }]}
 			series={[{ label: 'Record: IGCC multi-dataset mean', x: chart.observed.x, y: chart.observed.y }]}
 		/>

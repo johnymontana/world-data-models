@@ -72,9 +72,14 @@ its user agreed to.
   which the check and the reviewer see. The existing claims stand between such
   marks too: in a local library a model wrote them from papers.
 - **Mail addresses are taken out of the text** before it goes to a provider.
-- **Text that a page hides** with the `hidden` attribute, `aria-hidden` or an
-  inline style is not read. Text hidden through a class in a style sheet is not
-  noticed.
+- **Text that a page hides** with `hidden` or `aria-hidden="true"` is left out
+  (the latter has an exception for `math`). The intake also skips text under
+  `display: none`, `visibility: hidden` or a zero `font-size` in an inline style
+  or a class rule in the page's own `<style>` elements. It recognises single
+  classes such as `.x`, including in lists such as `.x, .y`. It skips selectors
+  such as `p.x` and `.x .y`, conditional rules such as `@media` and print-only
+  styles. It never fetches external style sheets. It does not resolve the CSS
+  cascade, so it can miss a later rule that makes the text visible again.
 
 ## What a host supplies
 

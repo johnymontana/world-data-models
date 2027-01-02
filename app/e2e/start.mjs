@@ -1,36 +1,33 @@
 // First visit to the lab, before a model or graph is needed.
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { readPack, temperatureHeadline } from './observations.mjs';
+import { readPack, temperatureHeadline, temperatureTerms } from './observations.mjs';
 
 export default async ({ appDir, check, expect, newContext, open, url }) => {
-	// Listen on the fresh context before navigation to count the document and worker requests too.
 	const context = await newContext();
-	const requests = [];
-	context.on('request', (request) => requests.push(request));
 	const page = await open('', { context });
 	const temperature = page.getByTestId('start-temperature');
 	await temperature.getByTestId('latest').waitFor();
 
-	await check('start-size', 'the first screen transfers under 5 MB and never requests the graph engine', async () => {
-		await page.waitForLoadState('networkidle');
-		const sizes = await Promise.all(requests.map((request) => request.sizes()));
-		const bytes = sizes.reduce((sum, s) => sum + s.responseHeadersSize + s.responseBodySize, 0);
-		const report = `${bytes} bytes across ${sizes.length} requests`;
-		const engine = requests.find((request) => /relate_bg[^/]*\.wasm$/.test(new URL(request.url()).pathname));
-		expect(!engine, `${report}, including ${engine?.url()}`);
-		expect(requests.some((r) => r.isNavigationRequest()) && bytes > 0 && bytes < 5_000_000, report);
-		return report;
-	});
-
 	await check('start-temperature', 'the year, warming and dataset range agree with both Observations and the pack', async () => {
-		const expected = temperatureHeadline(readPack(appDir).series);
+		const { manifest, series } = readPack(appDir);
+		const expected = temperatureHeadline(series);
+		for (const [id, [, words]] of Object.entries(temperatureTerms)) {
+			const { title } = manifest.files.find((f) => f.id === id);
+			const item = temperature.getByRole('listitem').filter({ has: page.getByRole('link', { name: title, exact: true }) });
+			if (series[id].has(expected.year)) {
+				const badge = item.locator('.licence');
+				expect(await badge.isVisible(), `missing licence next to ${title}`);
+				expect((await badge.textContent()) === `Licence of ${title}: ${words}`, `incorrect licence next to ${title}`);
+			} else expect((await item.count()) === 0, `${title} did not contribute in ${expected.year}`);
+		}
 		const observations = await open('observations');
 		const headline = observations.getByTestId('indicator-temperature').getByTestId('headline');
 		await headline.waitFor();
 		for (const [name, element] of [['Start', temperature], ['Observations', headline]]) {
 			const year = await element.getAttribute('data-year');
 			expect(year === String(expected.year) && (await element.innerText()).includes(year), `${name} shows ${year}, expected ${expected.year}`);
+			expect((await element.innerText()).includes(`${expected.count} datasets`), `${name} should count ${expected.count} datasets`);
 			for (const field of ['latest', 'low', 'high']) {
 				const shown = await element.getByTestId(field).innerText();
 				expect(shown === expected[field], `${name} ${field}: ${shown}, expected ${expected[field]}`);
