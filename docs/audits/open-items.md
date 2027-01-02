@@ -76,7 +76,6 @@ open items of its areas. How to change the list is in the
 | 2026 emissions are a projection that takes off uptake by cement, and earlier years do not | [#6](https://github.com/johnymontana/world-data-models/pull/6) | Accepted: about 5 GtCO₂, stated in `docs/features/carbon-budget.md` |
 | Budgets count from the start of 2027 and need a new pack each year | [#6](https://github.com/johnymontana/world-data-models/pull/6) | Open: [#64](https://github.com/johnymontana/world-data-models/issues/64) |
 | The budget packs were rebuilt from files already downloaded, not from a fresh download | [#6](https://github.com/johnymontana/world-data-models/pull/6) | Open: [#64](https://github.com/johnymontana/world-data-models/issues/64), [#152](https://github.com/johnymontana/world-data-models/issues/152) |
-| Runs of `/experiments` and results of `/degree-days` are not recorded, and these pages have no panel "Where does this come from?" | [#191](https://github.com/johnymontana/world-data-models/pull/191) | Open: [#201](https://github.com/johnymontana/world-data-models/issues/201) |
 | The papers of Geoffroy et al. and North were not opened; the two-layer defaults come from a table in another paper | [#13](https://github.com/johnymontana/world-data-models/pull/13) | Open: [#166](https://github.com/johnymontana/world-data-models/issues/166) |
 | The two-layer page uses 3.93 W/m² for a doubling of CO₂, its default parameters were fitted with 3.45, and the latitude model uses 3.71 | [#13](https://github.com/johnymontana/world-data-models/pull/13) | Open: [#166](https://github.com/johnymontana/world-data-models/issues/166) |
 
@@ -180,6 +179,7 @@ Named in the same descriptions, and settled since.
 
 | Item | Stated in | How |
 | --- | --- | --- |
+| Experiments and degree days lacked source panels | [#191](https://github.com/johnymontana/world-data-models/pull/191) | The three experiments record the runs behind their results. Degree days shows the live response without recording a model run ([#201](https://github.com/johnymontana/world-data-models/issues/201)). |
 | ERA5 and JMA are shifted to a common baseline, so the headline range understates the uncertainty | [#14](https://github.com/johnymontana/world-data-models/pull/14) | Three headline datasets now reach 1850–1900. The page identifies which series use an overlap and explains the remaining uncertainty ([#22](https://github.com/johnymontana/world-data-models/issues/22)) |
 | Berkeley Earth, NOAAGlobalTemp and GISTEMP are allowed and not included | [#14](https://github.com/johnymontana/world-data-models/pull/14) | All three series have licence labels, citations and weekly parsers ([#22](https://github.com/johnymontana/world-data-models/issues/22)) |
 | Pack file paths | [#9](https://github.com/johnymontana/world-data-models/pull/9) | Graph, array and model packs check every path against the same directory rule at open time ([#165](https://github.com/johnymontana/world-data-models/issues/165)) |

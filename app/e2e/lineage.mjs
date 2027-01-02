@@ -88,6 +88,8 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		expect(empty === 0, `${empty} elements without text`);
 		const lines = await panel.locator('dt').allTextContents();
 		for (const label of ['Recorded', 'Scenario', 'Edit 1', 'Model', 'What the model is']) expect(lines.includes(label), `no "${label}" in ${lines}`);
+		const entry = await textOf(panel.getByTestId('trace-entry'));
+		expect(entry.startsWith('FaIR.') && entry.includes('The app follows FaIR 2.3.') && !entry.includes('FaIR v2.2'), entry);
 	});
 
 	await check('lineage-runs-open', 'the panel’s link opens the run on /runs by keyboard, with the focus on it', async () => {
@@ -98,6 +100,9 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const times = await rows(page).locator('th').allTextContents();
 		expect(times.length === 2 && (await rows(page).first().getAttribute('data-run')) === fairId, `newest first: ${times}`);
 		await page.locator('[data-testid=opened] [data-testid=trace][data-state=ready]').waitFor();
+		const omitted = await textOf(page.getByTestId('not-recording'));
+		expect(/degree days/i.test(omitted) && /live data/.test(omitted) && /extra runs/.test(omitted) && /comparisons and sensitivity/.test(omitted) && /FaIR/.test(omitted), omitted);
+		expect(!/experiment|\byet\b/i.test(omitted), omitted);
 	});
 
 	await check('lineage-runs-pin', '/runs shows pin labels, asks before it removes a pinned run, and removes another at once, all by keyboard', async () => {
@@ -270,9 +275,42 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const again = ebm.twoLayer({ params, doublingForcing, forcing: new Float64Array(forcing.years + 1).fill(forcing.level) });
 		same(run, 'climate sensitivity (ECS)', again.ecs);
 		same(run, 'transient response (TCR)', again.tcr);
-		same(run, `surface temperature change, year ${forcing.years}`, again.surface.at(-1));
+		same(run, `surface temperature change since year 0, year ${forcing.years}`, again.surface.at(-1));
+		same(run, `deep-ocean temperature change since year 0, year ${forcing.years}`, again.deep.at(-1));
 		await own.close();
 		return note;
+	});
+
+	await check('lineage-two-layer-baselines', 'Runs and the exported file distinguish late-century warming from changes since year 1750', async () => {
+		const own = await newContext();
+		const p = await open('two-layer', { context: own });
+		await p.getByTestId('scenario-fair').check();
+		await p.waitForFunction(() => {
+			const record = globalThis.__wdm?.twoLayer?.recorded();
+			return record?.stored && record.inputs.forcing.kind === 'fair';
+		}, undefined, { timeout: 90_000 });
+		const run = await p.evaluate(() => globalThis.__wdm.twoLayer.recorded());
+		await toRuns(p);
+		const row = p.locator(`[data-testid=runs] tr[data-run="${run.id}"]`);
+		await row.getByTestId('open').click();
+		const names = [
+			'warming 2081–2100 relative to the 1850–1900 mean',
+			'surface temperature change since year 1750, year 2300',
+			'deep-ocean temperature change since year 1750, year 2300'
+		];
+		const table = p.getByTestId('results');
+		await table.waitFor();
+		const shown = await table.locator('tbody th').allTextContents();
+		const [download] = await Promise.all([p.waitForEvent('download'), row.getByTestId('export').click()]);
+		const saved = JSON.parse(readFileSync(await download.path(), 'utf8')).run;
+		expect(saved.id === run.id && saved.inputsHash === run.inputsHash, 'the export changed the run or its inputs');
+		for (const name of names) {
+			expect(shown.includes(name), `missing reference in results: ${name}`);
+			const original = run.summary.find((s) => s.name === name);
+			expect(original && original.unit === '°C', name);
+			same(saved, name, original.value);
+		}
+		await own.close();
 	});
 
 	await check('lineage-observations', '/observations records its FaIR run once, and a second visit adds none', async () => {

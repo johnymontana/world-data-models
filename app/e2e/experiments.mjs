@@ -2,6 +2,7 @@
 // Node, the packs and the entries of the knowledge graph. The measure of fit, the
 // medians and the differences are written out here again, apart from the app's code.
 
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { instantiate as instantiateEbm } from '../../crates/wdm-ebm/js/wdm-ebm.mjs';
@@ -551,6 +552,134 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		expect(/observed emissions to 2021/i.test(text) && /illustrative the scenario from 2022 on/i.test(text), text);
 		return text;
 	});
+
+	// ---- records, in a fresh workspace for each experiment ----
+	const read = (path) => readFileSync(join(appDir, '..', path));
+	const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
+	const sorted = (items) => [...items].sort().join();
+	function checkModule(model, crate) {
+		const version = /^version\s*=\s*"([^"]+)"/m.exec(read(`crates/${crate}/Cargo.toml`)) ?? /\[workspace\.package\][^[]*?^version\s*=\s*"([^"]+)"/ms.exec(read('Cargo.toml'));
+		expect(model.crate === crate && model.version === version[1], `expected ${crate} ${version[1]}, got ${model.crate} ${model.version}`);
+		expect(model.sha256 === sha(read(`app/src/lib/models/wasm/${crate}.wasm`)), `${crate} module checksum`);
+	}
+	function checkRecord(run, experiment) {
+		const fit = experiment === SENSITIVITY;
+		checkModule(run.model, fit ? 'wdm-ebm' : 'wdm-fair');
+		expect(sorted(run.packs.map((p) => p.name)) === (fit ? 'observations,scenarios' : 'scenarios'), `unexpected packs for ${run.id}`);
+		for (const pack of run.packs) {
+			const manifest = read(`packs/${pack.name}/manifest.json`);
+			expect(pack.sha256 === sha(manifest), `${pack.name} checksum`);
+			if (fit) {
+				const paths = pack.name === 'observations'
+					? ['igcc', 'hadcrut5', 'era5', 'jma'].map((name) => `data/temperature-${name}.csv`)
+					: JSON.parse(manifest).files.filter((f) => !f.scenario || f.scenario === 'ssp245').map((f) => f.path);
+				expect(sorted(pack.files) === sorted(paths), `${pack.name} files: ${pack.files}`);
+			}
+		}
+		if (fit) {
+			const { forcing, sensitivities, factors } = run.inputs;
+			checkModule(forcing.model, 'wdm-fair');
+			expect(forcing.output === 'forcing' && forcing.aerosols === `speciesForcing:${AEROSOL_SPECIES.join('+')}` && forcing.percentile === 50, 'wrong forcing pair');
+			expect(sensitivities.length === 19 && factors.length === 21, 'incomplete grid');
+		}
+	}
+	async function panelIds(page, count) {
+		await page.waitForFunction((n) => document.querySelectorAll('[data-stored=true] [data-testid=lineage] [data-testid=run-id]').length === n, count, { timeout: 120_000 });
+		const panels = page.getByTestId('lineage');
+		const ids = await panels.getByTestId('run-id').allTextContents();
+		expect(new Set(ids).size === count, `expected ${count} distinct records, got ${ids}`);
+		const links = await panels.locator('a[href*="runs#"]').evaluateAll((anchors) => anchors.map((a) => a.hash.slice(1)));
+		expect(links.join() === ids.join(), `links ${links} instead of ${ids}`);
+		return ids;
+	}
+	async function visitRuns(page, ids, experiment) {
+		const panel = page.getByTestId('lineage').first();
+		await panel.locator('summary').first().click();
+		await panel.locator('[data-testid=trace][data-state=ready]').waitFor({ timeout: 90_000 });
+		await panel.getByRole('link', { name: 'Open it in the list of runs' }).click();
+		await page.locator(`[data-testid=opened][data-run="${ids[0]}"]`).waitFor();
+		const rows = page.getByTestId('runs').locator('tbody tr');
+		await rows.first().waitFor();
+		const listed = await rows.evaluateAll((items) => items.map((row) => row.dataset.stored === 'true' ? row.dataset.run : 'waiting'));
+		expect(sorted(listed) === sorted(ids), `expected ${ids}, found ${listed}`);
+		const { available, runs } = await page.evaluate(() => globalThis.__wdm.runs.list());
+		expect(available && sorted(runs.map((r) => r.id)) === sorted(ids), 'the registry disagrees with the list');
+		for (const run of runs) checkRecord(run, experiment);
+		return ids.map((id) => runs.find((r) => r.id === id));
+	}
+	for (const [experiment, count] of [[CARBON, 5], [AEROSOLS, 4], [SENSITIVITY, 1]]) {
+		await check(`experiments-records-${experiment}`, 'the panels lead to the runs with the build’s module versions and checksums, and a second visit adds none', async () => {
+			const context = await newContext();
+			try {
+				const page = await open(`experiments/${experiment}`, { context });
+				const first = await panelIds(page, count);
+				const best = experiment === SENSITIVITY && await page.evaluate(() => globalThis.__wdm.sensitivity.results().best.error);
+				const initial = await visitRuns(page, first, experiment);
+				if (experiment === CARBON) expect(initial.map((r) => r.scenario.id).join() === PATHS.join(), 'wrong carbon pathways');
+				else expect(initial.every((r) => r.scenario.id === 'ssp245'), 'wrong scenario');
+				if (experiment === SENSITIVITY) expect(initial[0].summary.find((s) => s.name === 'RMS error of the best pair').value === best, 'the best fit differs');
+
+				await page.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: 'Experiments' }).click();
+				await page.getByTestId('experiments').getByRole('link', { name: experiments.find((e) => slug(e) === experiment).name }).click();
+				const second = await panelIds(page, count);
+				expect(first.join() === second.join(), `changed ids: ${first} to ${second}`);
+				if (experiment === SENSITIVITY) {
+					await slide(page, 'ecs', 5);
+					await page.waitForFunction(() => globalThis.__wdm.sensitivity.chosen().ecs === 5);
+					await visitRuns(page, first, experiment);
+					return 'one record for both forcings and all 399 pairs';
+				}
+				if (experiment === CARBON) {
+					const budget = page.getByTestId('lineage-budget');
+					await budget.locator('summary').first().click();
+					for (const name of ['ar6-budgets', 'emissions-history', 'scenarios']) {
+						const hash = await budget.locator(`[data-pack="${name}"]`).getByTestId('pack-hash').textContent();
+						expect(hash === sha(read(`packs/${name}/manifest.json`)), `wrong ${name} checksum`);
+					}
+					await page.getByTestId('same-others').check();
+					await page.locator('[data-testid=status][data-state=ready][data-same=true]').waitFor({ state: 'attached', timeout: 120_000 });
+					const switched = await panelIds(page, count);
+					const records = await visitRuns(page, [...switched, ...first], experiment);
+					for (const [index, id] of PATHS.entries()) {
+						const { scenario, inputs } = records[index];
+						expect(scenario.id === 'ssp245' && inputs.edits.length === 2, `${id} base and edits`);
+						for (const species of ['CO2 FFI', 'CO2 AFOLU']) {
+							const edit = inputs.edits.find((e) => e.species === species);
+							expect(edit.from === 2022 && edit.values.length === 278 && edit.values.every((v, i) => v === co2[id](species, 2022 + i)), `${id} ${species} edit`);
+						}
+					}
+					return 'five pathways, then five runs with the other emissions of SSP2-4.5';
+				}
+				// Interrupt a completed result while it waits to be recorded, then drag
+				// through the remaining values. Only the two settled sulphur cuts change.
+				await slide(page, 'left', 100);
+				await page.waitForFunction(() => globalThis.__wdm.aerosols.shown().fast.factor === 1 && document.querySelectorAll('[data-testid=not-recorded]').length === 4, null, { timeout: 120_000 });
+				await page.getByTestId('left').evaluate(async (el) => {
+					for (let left = 95; left >= 5; left -= 5) {
+						el.value = String(left);
+						el.dispatchEvent(new Event('input', { bubbles: true }));
+						await new Promise((resolve) => requestAnimationFrame(resolve));
+					}
+				});
+				await page.waitForFunction(() => globalThis.__wdm.aerosols.shown().fast.factor === 0.05, null, { timeout: 120_000 });
+				const end = await panelIds(page, count);
+				expect(end[0] === first[0] && end[1] === first[1], 'the baseline or the no-CO₂ run changed');
+				const edited = await page.evaluate(() => {
+					const { fast, slow } = globalThis.__wdm.aerosols.shown().runs;
+					return [fast, slow].map((r) => r.inputs.edits[0].values);
+				});
+				const records = await visitRuns(page, [...end, ...first.slice(2)], experiment);
+				expect(records[0].inputs.edits.length === 0 && records[1].inputs.edits.length === 2, 'wrong baseline pair');
+				for (const [i, values] of edited.entries()) {
+					const [edit] = records[i + 2].inputs.edits;
+					expect(edit.species === 'Sulfur' && edit.from === 2027 && edit.values.join() === values.join(), 'wrong sulphur schedule');
+				}
+				return 'four records on both visits, two more after twenty slider values';
+			} finally {
+				await context.close();
+			}
+		});
+	}
 
 	// ---- data ----
 	const scenarioFiles = new Map(JSON.parse(readFileSync(join(appDir, '..', 'packs', 'scenarios', 'manifest.json'), 'utf8')).files.map((f) => [f.path, f.title]));

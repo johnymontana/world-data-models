@@ -5,6 +5,7 @@
 	import { fixed, seriesColour, SeriesChart } from '../../lib/charts';
 	import { loadCities, type City } from '../../lib/degree-days/cities';
 	import { periodMean, spread, yearlyDegreeDays, type Period } from '../../lib/degree-days/degree-days';
+	import { LineagePanel } from '../../lib/lineage';
 	import { callsFor, CLIMATE_MODELS, LIMITS, OPEN_METEO, openMeteo, OpenMeteoError, type ClimateModelId, type DailyRequest, type DailySeries } from '../../lib/live/open-meteo';
 	import LicenceLabel from '../../lib/packs/LicenceLabel.svelte';
 
@@ -294,9 +295,22 @@
 
 			<p data-testid="source">
 				Data: <a href={OPEN_METEO.documentation}>{OPEN_METEO.name} climate API</a>, from CMIP6 model output,
-				<LicenceLabel licence={OPEN_METEO.licence} source="Open-Meteo" /> Models: {result.models.map((m) => m.name).join(', ')}. Received
+				<LicenceLabel licence={OPEN_METEO.licence} source="Open-Meteo" /> Models: {result.models.map((m) => m.name).join(', ')}. Earliest reply received
 				{new Date(Math.min(...result.series.models.map((m) => m.received.getTime()))).toISOString().slice(0, 16).replace('T', ' ')} UTC. The degree days are computed in this tab.
 			</p>
+			<LineagePanel of="these degree days" live={{
+				service: OPEN_METEO,
+				place: `${result.place || 'Chosen point'} (${result.series.latitude}° north, ${result.series.longitude}° east)`,
+				from: result.series.time[0]!,
+				to: result.series.time.at(-1)!,
+				models: result.series.models.map(({ id, received }) => ({ name: nameOf(id), received }))
+			}}>
+				<p>
+					This tab sums the daily differences from {base} °C for heating and cooling, then compares {span(PAST)} with {span(FUTURE)}.
+					The climate models ran elsewhere. No model run is saved here.
+					See <code>validation/degree-days/</code> in the repository for the check against xclim.
+				</p>
+			</LineagePanel>
 		</section>
 	{/if}
 

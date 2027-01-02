@@ -153,9 +153,8 @@ other runs use them. `/runs` shows all of it.
 
 ## Lineage: `src/lib/lineage`
 
-"Where does this come from?" beside the numbers a page shows, on every page with a model
-or a calculator except `/experiments` and `/degree-days`, which neither record their runs
-nor have the panel yet. Two rules:
+Show "Where does this come from?" beside the numbers a page shows, including
+[experiments](../features/experiments.md). The source determines what the panel needs.
 
 1. **A number from a model run is recorded, once the visitor has settled**: 1.5 s
    after the last change, or at once for a button or a run that nothing on the page
@@ -164,6 +163,10 @@ nor have the panel yet. Two rules:
    registry looks for the same run first. Runs that only serve a comparison or a
    sensitivity view beside the page's run are not recorded.
 2. **A number worked out from packs without a model shows the packs**, not a run.
+3. **For live calculations, pass the response details in `live`.** The
+   [degree-days panel](../features/degree-days.md) displays the service,
+   licence, place, dates and each model's receipt time. Opening it sends
+   nothing. There is no local model run for the registry.
 
 ```svelte
 <script lang="ts">
@@ -191,7 +194,9 @@ the module or a pack has changed since.
 
 A new model:
 
-- adds one `describe…Run` in `src/lib/models/<model>/describe.ts`. `inputs` must be
+- adds one `describe…Run` in `src/lib/models/<model>/describe.ts`. A composite
+  experiment can describe its grid in `src/lib/experiments/<id>/describe.ts`.
+  `inputs` must be
   enough to run it again and get the same numbers bit for bit. `summary` holds the main
   results, never a time series. `scenario` is null for a model that takes none. Inputs that
   a page made from another pack name that pack in `packs`, with the `files` it read, as
