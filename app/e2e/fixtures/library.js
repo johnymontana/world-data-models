@@ -1,4 +1,4 @@
-// The library and its stores, for a browser check to call (e2e/lib/library.mjs): no page imports yet.
+// The library and its stores, for a browser check to call (e2e/lib/library.mjs).
 import { formatEntry } from '../../../knowledge/core/index.mjs';
 import { library } from '../../src/lib/library';
 import { openStore, sharedConstellation } from '../../src/lib/runtime/shared';

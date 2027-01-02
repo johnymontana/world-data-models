@@ -141,7 +141,7 @@ export default async ({ appDir, base, check, expect, newContext, open, url }) =>
 				}
 				await ready(page, path);
 				if (![...requests.keys()].some((key) => key.endsWith('/manifest.json') || key.includes('/bundles/'))) {
-					expect(path === '/experiments' || path === '/runs', `no manifest requested on ${path}`);
+					expect(['/experiments', '/runs', '/import'].includes(path), `no manifest requested on ${path}`);
 					return 'No pack requested';
 				}
 				const section = await openSection(page, expect);

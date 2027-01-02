@@ -1,5 +1,5 @@
 // The local library in a real browser: private storage, a worker that is really
-// stopped, and two tabs. No page imports anything yet, so lib/library.mjs mounts
+// stopped, and two tabs. For independent store checks, lib/library.mjs mounts
 // the module on a page that opens no store. The rules and the Cypher are tested in src/lib/library/library.test.ts.
 // The papers and every number in them are invented.
 
