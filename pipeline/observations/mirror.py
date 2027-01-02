@@ -140,7 +140,7 @@ def tidy(source: Source, files: parsers.Files, previous: bytes | None, today: st
         last = int(list(csv.DictReader(io.StringIO(previous.decode())))[-1]["year"])
         if parsed[-1].year < last:
             raise ValueError(f"ends in {parsed[-1].year}, but the file already here goes to {last}")
-    rows = parsers.rounded(parsed)
+    rows = parsers.rounded(parsed, source.digits)
     complete = [r.year for r in rows if r.complete]
     if not complete:
         raise ValueError("no full year")
@@ -170,8 +170,9 @@ def entry_for(source: Source, files: parsers.Files, data: bytes, extent: dict, c
         "baselineYears": list(source.baseline_years) if source.baseline_years else None,
         "uncertainty": source.uncertainty,
         "source": [{"url": f.url, "sha256": sha256(f.data), "bytes": len(f.data)} for f in files.values()],
-        "licence": source.licence | {"checked": sources.CHECKED},
+        "licence": {"checked": sources.CHECKED} | source.licence,
         "citation": citation,
+        **({"attribution": citation} if source.licence["spdx"] in ("LicenseRef-US-Government-no-statement", "CC-BY-NC-4.0") else {}),
         "modified": True,
         "transformation": source.transformation,
         "note": source.note,
@@ -217,6 +218,8 @@ def refresh(pack: Path, get: Get, today: str, only: list[str] | None = None, log
             # A new release with the same data keeps the old version, and so its citation.
             keys = ["version", "retrieved", "source"] + (["citation"] if fresh["version"] != entry["version"] else [])
             fresh = fresh | {k: entry[k] for k in keys}
+            if "attribution" in fresh:
+                fresh["attribution"] = fresh["citation"]
         else:
             log(f"changed  {source.id}: {extent}")
             changed.append(source.id)

@@ -1,0 +1,4 @@
+% Land + Ocean temperature anomaly
+% Year, Annual Anomaly, Annual Unc., Five-year Anomaly, Five-year Unc.
+  2024       0.750        0.125           0.650           0.075
+  2025       1.000        0.050             NaN             NaN

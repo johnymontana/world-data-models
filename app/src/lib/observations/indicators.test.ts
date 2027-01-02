@@ -2,7 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { headlineDatasets, INDICATORS } from './indicators';
+import { comparisonTemperatures, headlineDatasets, INDICATORS } from './indicators';
 import { parseObservations, type Dataset, type ObservationsManifest } from './pack';
 import { align, changeSince, latestYear, onSharedYears } from './series';
 
@@ -33,4 +33,16 @@ describe.each(INDICATORS)('$id', (indicator) => {
 it('every dataset in the pack is on the page', () => {
 	const known = new Set([...INDICATORS.map((i) => i.id), 'human-induced-warming']);
 	expect(manifest.files.filter((f) => !known.has(f.indicator))).toEqual([]);
+});
+
+it('adds direct baselines to the headline and preserves the three model comparison series', () => {
+	const temperature = INDICATORS.find((i) => i.id === 'temperature')!;
+	const aligned = align(datasets('temperature'), temperature.alignment);
+	const headline = headlineDatasets(temperature, aligned);
+	expect(aligned).toHaveLength(7);
+	expect(headline).toHaveLength(6);
+	const ids = (method: string) => headline.filter((d) => d.method === method).map((d) => d.info.id).sort();
+	expect(ids('direct')).toEqual(['temperature-berkeley', 'temperature-hadcrut5', 'temperature-noaaglobaltemp']);
+	expect(ids('overlap')).toEqual(['temperature-era5', 'temperature-gistemp', 'temperature-jma']);
+	expect(comparisonTemperatures(aligned).map((d) => d.info.id)).toEqual(['temperature-hadcrut5', 'temperature-era5', 'temperature-jma']);
 });

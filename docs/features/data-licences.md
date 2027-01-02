@@ -90,6 +90,14 @@ second by hand.
 
 ### Packs
 
+In `packs/observations`, the annual global land and ocean series of
+[NOAAGlobalTemp 6.1.0](https://www.ncei.noaa.gov/products/land-based-station/noaa-global-temp)
+and [NASA GISTEMP v4](https://data.giss.nasa.gov/gistemp/) are US Government
+works with no licence statement. The publisher pages checked on 2027-01-02
+ask for citations, recorded in the manifest. This exception does not
+cover NCEI ocean heat. [Berkeley Earth](https://berkeleyearth.org/data/)
+states the non-commercial terms on the same date.
+
 "Contents" is what the pack holds. "Sources" are the datasets and inputs its
 manifest names; for the knowledge pack they are the papers and software it cites
 and quotes briefly, which it does not redistribute.
@@ -164,7 +172,10 @@ give the licences. One has other data than the packs: `coast-charleston.rl` is
 `ODbL-1.0 AND CDLA-Permissive-2.0 AND CC-BY-4.0`. Its streets come from OpenStreetMap,
 so it is share-alike, and a page that shows it credits "© OpenStreetMap contributors".
 
-One committed file is limited to non-commercial use:
+Two committed data files are limited to non-commercial use.
+`packs/observations/data/temperature-berkeley.csv` is CC BY-NC 4.0.
+Credit [Berkeley Earth](https://www.berkeleyearth.org/) and the BEST-HR
+preprint named in the manifest. The other file is
 `packs/emissions-by-gas/emissions.csv`, from PRIMAP-hist 2.8, which is also share-alike. It has a
 pack of its own so that `packs/emissions-history` stays under open terms.
 The knowledge pack's `non-commercial` rows are papers it cites, not files in it.
@@ -198,7 +209,7 @@ to write if data from it is baked into a pack.
 | IPCC reference regions (GitHub raw) | `CC-BY-4.0` | – | open | The Atlas repository |
 | Terrarium elevation tile | `NOASSERTION` | – | unresolved | A mosaic of national datasets under their own terms, with no licence for the whole; the attribution list is in tilezen/joerd, `docs/attribution.md` |
 | Planet PMTiles (Source Cooperative) | `ODbL-1.0` | – | share-alike | OpenStreetMap data |
-| NOAAGlobalTemp listing | `LicenseRef-US-Government-no-statement` | – | no-statement | No licence found; cite doi:10.25921/rzxg-p717 |
+| NOAAGlobalTemp listing | `LicenseRef-US-Government-no-statement` | – | no-statement | No licence found. The survey used version 6.0.0 (10.25921/rzxg-p717). The pack uses 6.1.0 (10.25921/vvaa-wq11) with the named global subset |
 | Berkeley Earth summary | `CC-BY-NC-4.0` | – | non-commercial | berkeleyearth.org/data, read 2027-01-01; credit Berkeley Earth with a reference to its site |
 | NASA GISTEMP table | `LicenseRef-US-Government-no-statement` | – | no-statement | No licence found; asks for citation. The browser refuses this route |
 | Our World in Data CO2 (GitHub raw) | `CC-BY-4.0` | – | open | For its own work. Third-party series keep their terms: check each column used |

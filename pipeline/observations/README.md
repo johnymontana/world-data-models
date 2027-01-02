@@ -16,7 +16,7 @@ python3 -m unittest discover -s pipeline/observations   # offline self-test
 | `sources.py` | The datasets, their licences as found, citations, and what is left out and why |
 | `parsers.py` | One parser per published format, and the checks a series must pass |
 | `mirror.py` | Fetching, writing, the manifest |
-| `fixtures/` | Short excerpts of the published files, for the tests |
+| `fixtures/` | Short excerpts from published files and synthetic parser inputs (filenames beginning with `synthetic-`) |
 
 - **One source failing does not stop the others.** Its previous file stays and is
   marked `stale`, whatever went wrong. Nothing is written until every source was
@@ -44,6 +44,30 @@ files have the release in their URL (`IGCC_TAG`, the citation and the name of th
 headlines file) and need an edit when a new one appears, and so do the OSI SAF
 sea-ice files (`v3p0`). Both turn `stale` if nobody
 does it.
+
+## Temperature releases
+
+- [Berkeley Earth](https://berkeleyearth.org/data/) stopped updating the
+  older summary in Q2 2025. Use the annual BEST-HR beta series. Its first
+  two value columns give the annual anomaly and the radius of the 95%
+  interval. The last two are five-year figures. Cite the preprint and keep
+  the non-commercial label with any use.
+- [NOAAGlobalTemp](https://www.ncei.noaa.gov/products/land-based-station/noaa-global-temp)
+  now lists version 6.1.0 and DOI 10.25921/vvaa-wq11. Follow the newest
+  dated file within that version for annual global land and ocean data.
+  Keep the six published decimals. The filename ends in the year and
+  month of the release, so an annual value in a November file is partial
+  for its last year. Review the layout, citation and baseline before
+  changing versions. Version 6.0.0 had a different reference period.
+- [GISTEMP v4](https://data.giss.nasa.gov/gistemp/) gives the calendar year
+  in J-D. Use the mean of contiguous months from January for the partial
+  year. The citation follows the year printed on the publisher's page
+  and includes the requested uncertainty paper.
+
+For the last two datasets the publisher asks for a citation and gives no
+licence statement. The owner's decision names them individually. The
+mirror records the requested citation under `attribution` as well as
+`citation`. A change to either publisher's terms needs a fresh check.
 
 ## The weekly run
 

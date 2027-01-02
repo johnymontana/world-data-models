@@ -342,6 +342,53 @@ class Refresh(unittest.TestCase):
         self.assertEqual(mirror.verify(self.pack), ["data/one.csv: does not match its checksum"])
 
 
+
+class TemperatureRefresh(unittest.TestCase):
+    """Synthetic histories cover the real calendar years, so all the normal checks run."""
+
+    def test_an_outage_keeps_just_the_failed_temperature_series_stale(self):
+        ids = ["temperature-berkeley", "temperature-noaaglobaltemp", "temperature-gistemp"]
+        berkeley, noaa, nasa = [next(s for s in sources.SOURCES if s.id == name) for name in ids]
+        b, listing, g = (s.files["annual"] for s in (berkeley, noaa, nasa))
+        filename = "aravg.ann.land_ocean.90S.90N.v6.1.0.202611.asc"
+        n = listing.listing + filename
+        fixtures = HERE / "fixtures"
+        csv_header = (fixtures / "synthetic-gistemp.csv").read_text().splitlines()[:2]
+        best_header = (fixtures / "synthetic-berkeley-earth.txt").read_text().splitlines()[:2]
+
+        def web(value):
+            return {
+                b: ("\n".join(["% The land analysis was run on 01-Jan-2026", *best_header, *(
+                    f"{y} {value if y == 2025 else 0} 0.03 NaN NaN" for y in range(1850, 2026)
+                )]) + "\n").encode(),
+                listing.listing: f'<a href="{filename}">global</a>'.encode(),
+                n: "".join(f"{y} {value if y == 2025 else 0} -999.000000 -999.000000 -999.000000 -999.000000\n"
+                           for y in range(1850, 2027)).encode(),
+                g: ("\n".join([*csv_header, *(
+                    str(y) + ("," + str(value if y == 2025 else 0)) * 18 for y in range(1880, 2026)
+                )]) + "\n").encode(),
+                sources.GISTEMP: b"GISTEMP Team, 2026:",
+            }
+
+        for name, missing in zip(ids, (b, n, g), strict=True):
+            with self.subTest(source=name), tempfile.TemporaryDirectory() as tmp:
+                pack = Path(tmp)
+                result = mirror.refresh(pack, web(0.123456).__getitem__, "2027-01-02", only=ids, log=lambda _: None)
+                self.assertEqual(result["changed"], ids)
+                self.assertIn("0.123456", (pack / "data/temperature-noaaglobaltemp.csv").read_text())
+                saved = pack / f"data/{name}.csv"
+                first = saved.read_bytes()
+                changed = web(0.8)
+                del changed[missing]
+                result = mirror.refresh(pack, changed.__getitem__, "2027-01-09", only=ids, log=lambda _: None)
+                self.assertEqual(result["failed"], [name])
+                self.assertEqual(result["changed"], [i for i in ids if i != name])
+                self.assertEqual(first, saved.read_bytes())
+                entries = json.loads((pack / "manifest.json").read_text())["files"]
+                self.assertEqual([f["id"] for f in entries if f["check"]["state"] == "stale"], [name])
+                self.assertEqual(mirror.verify(pack), [])
+
+
 class ShippedPack(unittest.TestCase):
     def test_pack_matches_its_manifest(self):
         self.assertEqual(mirror.verify(mirror.PACK), [])
@@ -351,11 +398,24 @@ class ShippedPack(unittest.TestCase):
             with open(mirror.PACK / f"data/{pole}-sea-ice-osisaf.csv") as file:
                 self.assertEqual({r["months"] for r in csv.DictReader(file)}, {"1"})
 
-    def test_no_dataset_with_a_non_commercial_licence(self):
+    def test_only_the_three_named_temperature_series_have_these_terms(self):
         manifest = json.loads((mirror.PACK / "manifest.json").read_text())
         allowed = {"CC-BY-4.0", "OGL-UK-3.0", "LicenseRef-Japan-PDL-1.0", "LicenseRef-US-public-domain", "LicenseRef-NOAA-STAR", "LicenseRef-US-public-domain AND CC-BY-4.0"}
-        self.assertEqual({f["licence"]["spdx"] for f in manifest["files"]} - allowed, set())
-        self.assertFalse([f["id"] for f in manifest["files"] if "berkeley" in json.dumps(f).lower()])
+        exceptions = {
+            "temperature-berkeley": "CC-BY-NC-4.0",
+            "temperature-noaaglobaltemp": "LicenseRef-US-Government-no-statement",
+            "temperature-gistemp": "LicenseRef-US-Government-no-statement",
+        }
+        by_id = {f["id"]: f for f in manifest["files"]}
+        self.assertEqual({k: f["licence"]["spdx"] for k, f in by_id.items() if f["licence"]["spdx"] not in allowed}, exceptions)
+        for name in exceptions:
+            self.assertEqual(by_id[name]["attribution"], by_id[name]["citation"])
+            self.assertEqual(by_id[name]["licence"]["checked"], "2027-01-02")
+        self.assertIn("www.berkeleyearth.org", by_id["temperature-berkeley"]["citation"])
+        self.assertIn("10.25921/vvaa-wq11", by_id["temperature-noaaglobaltemp"]["citation"])
+        self.assertIn("10.1029/2023JD040179", by_id["temperature-gistemp"]["citation"])
+        self.assertFalse(exceptions.keys() & {e.get("id") for e in manifest["missing"]})
+        self.assertFalse(any("berkeley" in json.dumps(f).lower() for k, f in by_id.items() if k != "temperature-berkeley"))
 
     def test_noaa_mauna_loa_carries_the_licence_of_its_scripps_values(self):
         manifest = json.loads((mirror.PACK / "manifest.json").read_text())
