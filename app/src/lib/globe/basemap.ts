@@ -10,7 +10,7 @@ import type { GeoJSON } from 'geojson';
 import type { StyleSpecification } from 'maplibre-gl';
 import { VerifiedPack } from '../packs/verified';
 
-/** Shown where no field is drawn, also in dry places. The neutral greys distinguish gaps from the colours of the field. */
+/** Shown where no field is drawn, also in dry places. Neutral greys, darker than the pale middle of the ramps, whose dark ends are coloured, so a gap cannot pass for a value. */
 export const OCEAN = '#4d4d4d';
 export const LAND = '#777777';
 
