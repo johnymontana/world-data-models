@@ -300,7 +300,7 @@ function domainOf(from: Float64Array, includeMembers: boolean): FairRun['domain'
 	// The copy made from the module is ours to sort once the original order is saved.
 	let count = 0;
 	for (const year of from.sort()) {
-		if (year === Infinity) break;
+		if (year === Infinity) continue;
 		if (!Number.isInteger(year)) throw new Error('invalid first year outside the FaIR model range');
 		count += 1;
 		const previous = changes.at(-1);

@@ -65,7 +65,7 @@ where the other side has a number counts as an infinite error.
 
 On Linux with glibc the port reproduces both versions of the reference **bit
 for bit** on all of the above (maximum error 0), apart from ECS and TCR
-(4e-15, computed by a different eigenvalue method) the noise covariance
+(4e-15, computed by a different eigenvalue method), the noise covariance
 (5e-16) and the edited N2O case below (relative error 1.27e-15
 on Linux x86-64 with Rust 1.101 and Python 3.13.5).
 

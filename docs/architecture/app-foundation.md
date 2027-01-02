@@ -98,7 +98,8 @@ periodSummary(run, 'warming', 2081, 2100)(50); // median of the members' period 
   for the count at the start of a particular year. A request for
   `memberSeries` also returns `domain.memberYears` in member order,
   with null for members in range throughout. `describeFairRun` records
-  the count and, if any member left the range, the first year.
+  the count and, if any member left the range, the first year and total
+  ensemble size. The Runs page shows this warning with the saved result.
 - **Superseding.** With the same `supersede` key the latest run wins, and the
   older promise rejects with an abort; test for it with `isAbort(err)` and show
   nothing. Runs with different keys, or none, share the worker in slices of 64
