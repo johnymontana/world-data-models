@@ -11,7 +11,8 @@ shows the claims of the knowledge graph behind it and says what is left out: see
 
 **Knowledge**, at `/knowledge`, searches and shows the entries of the knowledge
 graph with their sources, experiments among them, and those of a visitor's own
-library beside them:
+library beside them. An open page notices the first import in another tab and
+shows the entries when that tab releases the library. See
 [docs/features/knowledge-page.md](../docs/features/knowledge-page.md).
 
 Building a feature? Read

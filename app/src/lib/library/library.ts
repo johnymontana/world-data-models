@@ -28,6 +28,7 @@ import {
 	type Provider
 } from '../../../../knowledge/core/index.mjs';
 import { RuntimeError, type Params, type QueryResult, type Statement, type StoreInfo, type WriteResult } from '../runtime';
+import { announceImport } from './import-notices';
 import type { Reference } from './reference';
 
 /** What the library needs from the app: the coordinator, and the ways to open the stores. */
@@ -182,6 +183,7 @@ export class Library {
 				plan = this.plan(entries, provenance, each, reference, await this.stored());
 			}
 			await this.host.runtime.transaction(LIBRARY_STORE, plan.statements);
+			announceImport();
 			return plan.report;
 		});
 	}
