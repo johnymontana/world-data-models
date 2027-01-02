@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { ready } from './sizes.mjs';
 import { checkKeys } from './lib/access-keys.mjs';
 import { checkCharts } from './lib/access-charts.mjs';
+import { coastReference } from './lib/coast.mjs';
 import { readPack } from './warming-map.mjs';
 
 // NODE_PATH and the global npm prefix need not agree in an npm script.
@@ -77,6 +78,26 @@ async function keyboardMap(page, disk, expect) {
 	return said;
 }
 
+// The map of Charleston has the hospital table and the flooded area as its text.
+// Type a rise, and compare both with a flood and routes worked out in Node.
+async function keyboardCoast(page, reference, expect) {
+	const { start, hospitals, cases: [flood] } = reference;
+	expect(await page.getByTestId('coast-map').evaluate((map) => /hospital table/.test(map.closest('[role=img]')?.getAttribute('aria-label'))), 'The map does not name its table');
+	const rise = page.getByLabel('Exact rise (mm)');
+	await rise.press('ControlOrMeta+a');
+	await page.keyboard.type(String(flood.riseMm));
+	await page.keyboard.press('Tab');
+	const table = page.locator(`[data-testid=access-table][data-rise="${flood.riseMm}"]`);
+	await table.waitFor({ timeout: 120_000 });
+	expect(await page.evaluate(() => globalThis.__wdm.coast.snapshot().start) === start.key, 'Another start than the reference');
+	const area = await page.getByTestId('flood-area').innerText();
+	expect(flood.areaM2 > 0 && Number(area.replaceAll(',', '')) === Number((flood.areaM2 / 1e6).toFixed(3)), `${area} km², expected ${flood.areaM2} m²`);
+	const shown = await table.getByTestId('inbound').allInnerTexts();
+	const expected = flood.inbound.map((d) => (d === null ? 'Unreachable' : Math.round(d) + ' m'));
+	expect(hospitals.length > 0 && JSON.stringify(shown.map((s) => s.replaceAll(',', ''))) === JSON.stringify(expected), `${shown}, expected ${expected}`);
+	return `${area} km², ${shown.join(', ')}`;
+}
+
 export default async ({ appDir, base, check, expect, newContext, open, url }) => {
 	const start = await open();
 	const links = start.getByRole('navigation', { name: 'Pages' }).getByRole('link');
@@ -91,6 +112,7 @@ export default async ({ appDir, base, check, expect, newContext, open, url }) =>
 	await experiments.close();
 	expect(hrefs.every((h) => h.startsWith(url)), 'Unexpected destination in the navigation');
 	const pack = readPack(appDir);
+	const coast = await coastReference(appDir, [986]);
 	for (const colorScheme of ['light', 'dark']) for (const href of hrefs) {
 		const path = new URL(href).pathname.slice(base.length);
 		const name = path + ' ' + colorScheme;
@@ -109,6 +131,7 @@ export default async ({ appDir, base, check, expect, newContext, open, url }) =>
 			await check('access-focus', name, async () => String(await checkKeys(page)));
 			await check('access-charts', name, async () => `${await checkCharts(page)} charts checked`);
 			if (path === '/globe') await check('access-map', name, () => keyboardMap(page, pack, expect));
+			else if (path === '/coast') await check('access-map', name, () => keyboardCoast(page, coast, expect));
 			else await check('access-map-coverage', name, async () => {
 				expect(await page.locator('main canvas').count() === 0, 'Add a keyboard and value check for this canvas');
 			});

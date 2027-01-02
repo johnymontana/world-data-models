@@ -71,7 +71,8 @@ async function withTable(details, name, inspect) {
 }
 
 export async function checkCharts(page) {
-	const figures = page.locator('figure:not([data-testid=legend])');
+	// A figure around a canvas is a map. The audit checks those one by one.
+	const figures = page.locator('figure:not([data-testid=legend], :has(canvas))');
 	const count = await figures.count();
 	for (let i = 0; i < count; i++) {
 		const figure = figures.nth(i);

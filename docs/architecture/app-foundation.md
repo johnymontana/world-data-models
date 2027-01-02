@@ -511,7 +511,8 @@ For a new page, add a wait for its first result to `ready` in
   The test opens the table and checks a displayed cell at its printed
   precision. Keep feature-specific comparisons for other views and edits.
 - Give maps a keyboard alternative with the same numbers. Extend the
-  canvas check with a reading verified against the pack, as for the globe.
+  canvas check with a reading verified against the pack, as for the globe
+  and for Charleston's flood map. A canvas without one fails the check.
 - The checker runs WCAG 2.0, 2.1 and 2.2 A and AA tags in axe-core.
   Any exception needs the rule, element, reason and tracking issue.
   There are no rule exemptions. Automation covers the initial page and
