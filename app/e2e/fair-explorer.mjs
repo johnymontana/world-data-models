@@ -77,6 +77,13 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 
 	await settled();
 
+	await check('explorer-scenario-database', 'the mitigation pathways link goes to the AR6 database record', async () => {
+		const link = page.getByRole('link', { name: 'AR6 Scenarios Database', exact: true });
+		expect(await link.isVisible(), 'no link to the database');
+		const href = await link.getAttribute('href');
+		expect(href === 'https://doi.org/10.5281/zenodo.7197970', `unexpected record: ${href}`);
+	});
+
 	await check('explorer-headlines', 'the three periods equal a direct run of the module, for three scenarios', async () => {
 		const seen = [];
 		for (const scenario of ['ssp126', 'ssp585', 'ssp245']) {

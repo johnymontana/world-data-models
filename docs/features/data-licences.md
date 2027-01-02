@@ -27,6 +27,20 @@ The label goes in three places: the manifest, the interface wherever the data is
 shown, and the docs. The [README](../../README.md#licences) warns anyone who
 wants to use the packs or run the site commercially.
 
+## AR6 scenario pathways
+
+The [AR6 Scenarios Database, version 1.1](https://doi.org/10.5281/zenodo.7197970)
+record allows scientific research and science communication, with restrictions
+on redistributing substantial parts of the database. Access to the files is
+restricted. This is the record summary read on 1 January 2027
+([#49](https://github.com/johnymontana/world-data-models/issues/49)).
+The full legal terms were not reviewed.
+
+The owner dropped the planned subset on that date. The explorer links to
+the database and ships none of its files. The emissions inputs in
+`packs/scenarios` and the report figure data in `packs/ar6-warming`
+have separate sources and terms.
+
 ## Writing it in a manifest
 
 Every manifest gives a licence for what the pack holds, and one for each source.

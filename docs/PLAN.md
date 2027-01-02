@@ -317,7 +317,7 @@ or badly chunked for maps:
 | Pack | Holds | Estimated size |
 | --- | --- | --- |
 | `indicators` | Observed temperature from five datasets, greenhouse gases, ocean heat, sea level, sea ice; refreshed weekly | under 3 MB |
-| `scenarios` | Scenario emissions and forcing, the FaIR calibration, a subset of assessed scenarios | 20–40 MB |
+| `scenarios` | Scenario emissions and forcing, the FaIR calibration | 20–40 MB |
 | `emissions-energy` | National emissions and energy series | 10–25 MB |
 | `warming-levels` | Model-ensemble median, range and sign agreement by warming level and season, about six variables at 1° | 30–60 MB |
 | `climatology` | Observed monthly fields and 30-year normals | 80–120 MB |
@@ -326,6 +326,11 @@ or badly chunked for maps:
 | `exposure` | Population on H3 cells, cities, power plants, basins | 30–120 MB |
 | `hazards` | Flood depths, storm tracks, sea-level quantiles, climate classes | 100–200 MB |
 | `knowledge`, `atlas` | The two Relate bundles | to be measured |
+
+The explorer links to the [AR6 Scenarios Database](https://doi.org/10.5281/zenodo.7197970).
+Its terms restrict redistribution of substantial parts of the data. The owner
+dropped the planned subset on 1 January 2027 (#49). No pathway from that
+database goes into the pack.
 
 The sizes are estimates. Packs load lazily. The first screen at `/` stays
 under 5 MB. It loads indicators and the questions. The basemap and

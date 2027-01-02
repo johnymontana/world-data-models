@@ -66,7 +66,8 @@ Zenodo returned 429 on every attempt on 2026-12-31. On 2027-01-01 a real browser
 | Open-Meteo APIs | `climate-api`, `archive-api`; point time series, no key; `ACAO: *` [T] but at times 429 from a shared IP. The data are CC BY 4.0, but the free API is for non-commercial use only, under 10,000 calls a day [L] | LIVE for the climate API (real browser, 2027-01-01, [spike 5](../spikes/05-live-data.md)); `archive-api` not tested there. Usable, **flagged non-commercial**; it answered one run of three, so handle 429 and failed requests |
 | IPCC WGI Atlas | https://github.com/IPCC-WG1/Atlas: regional aggregate CSVs; `reference-regions/IPCC-WGI-reference-regions-v4.geojson`, 696 KB; CC BY 4.0 | LIVE [T]; bake anyway |
 | AR6 sea-level projections | `gs://ar6-lsl-simulations-public-standard` Zarr; CC BY 4.0, doi:10.5281/zenodo.5914710 [L] | LIVE via JSON API [T]; bake quantiles |
-| AR6 Scenario Explorer, SSP database | IIASA `data.ece.iiasa.ac.at`; registration; CC BY 4.0 [M] | BAKE |
+| AR6 Scenarios Database, version 1.1 | [DOI record](https://doi.org/10.5281/zenodo.7197970) [L], read 2027-01-01 (#49). Files restricted. Scientific research and science communication allowed. Redistribution of substantial parts is restricted. Full legal text unverified. | Link only. The owner dropped the subset. |
+| SSP database | IIASA `data.ece.iiasa.ac.at`. Registration and terms unverified [M]. | Check the terms before any use |
 | RCMIP | `rcmip-protocols-au.s3-ap-southeast-2.amazonaws.com/v5.1.0/…csv`, 48 MB; **CC BY-SA 4.0**, doi:10.5281/zenodo.4589756 [L]: anything adapted from it is share-alike | No CORS [T]: BAKE |
 | FaIR calibration | Zenodo `fair-calibrate`, which states CC BY 4.0 but holds RCMIP and CMIP6 forcing values under CC BY-SA 4.0 [L], see `packs/scenarios/README.md`; `fair` 2.3.0 on PyPI (2026-12-30) [R] | BAKE (a few MB) |
 | CarbonPlan | `carbonplan-maps.s3.us-west-2.amazonaws.com` demo pyramids LIVE [T]; the Azure account now returns "Public access is not permitted" [T]; OSN path UNVERIFIED | Use as a format reference |
@@ -232,7 +233,7 @@ How a licence is labelled, and the class of every source the probe reads, is in 
 |---|---|---|---|
 | `indicators` | Global temperature (several datasets; Berkeley Earth flagged non-commercial), CO2/CH4/N2O, ocean heat, sea level, sea ice, IGCC, GCB global; nightly refresh | Parquet (zstd) plus JSON manifest | under 3 MB |
 | `emissions-energy` | OWID CO2 and energy, PRIMAP-hist (2.8 flagged non-commercial, or 2.6.1 under CC BY 4.0), Ember, Climate TRACE country and sector | Parquet, sorted by ISO3 and year | 10–25 MB |
-| `scenarios-scm` | RCMIP SSP emissions, concentrations and forcing (CC BY-SA 4.0); FaIR posterior; AR6 scenario subset with categories | Parquet | 20–40 MB |
+| `scenarios-scm` | RCMIP SSP emissions, concentrations and forcing (CC BY-SA 4.0) and FaIR posterior | Parquet | 20–40 MB |
 | `cmip6-gwl` | Ensemble p10/p50/p90 and sign agreement for about six variables, by warming level (1.5, 2, 3, 4 °C) and season, 1° | Zarr v3, int16 scale/offset, zstd, sharded, 2-level multiscales, `proj:`/`spatial:` attributes | 30–60 MB |
 | `cmip6-time` | Annual anomalies 1850–2100 by SSP at 2°, written twice: map-chunked `[10,90,180]` and series-chunked `[251,15,15]` | Zarr v3 sharded | about 50 MB |
 | `era5-clim` | Monthly 1940–2026 temperature and precipitation at 1°, plus 1991–2020 normals at 0.25° | Zarr v3 with pyramids | 80–120 MB |
