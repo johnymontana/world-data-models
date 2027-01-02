@@ -25,6 +25,9 @@ export function overshoot(bounds: Float64Array, members: Float64Array, table: Em
 	if (start < 0 || table.years[start + steps - 1] !== to || emissions?.length !== steps || !emissions.every(Number.isFinite)) {
 		throw new Error(`missing CO₂ emissions in ${from}–${to}`);
 	}
+	for (let i = 0; i < steps; i += 1) {
+		if (years[i] !== from + i || table.years[start + i] !== from + i) throw new Error('warming and emissions need consecutive years');
+	}
 	// Ignore a spell at or below zero followed by renewed positive emissions.
 	let since = 0;
 	for (let i = 0; i < steps; i += 1) if (emissions[i]! > 0) since = i + 1;

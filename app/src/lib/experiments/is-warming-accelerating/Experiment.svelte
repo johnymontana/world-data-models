@@ -134,7 +134,7 @@
 		<h3>What if we remove natural fluctuations?</h3>
 		<p>
 			We use the published record without removing the effects of El Niño, volcanoes or changes in the Sun.
-			The study below made those adjustments. A change in the raw series alone cannot tell us what caused it.
+			A change in the raw series alone cannot tell us what caused it.
 		</p>
 		{#if study}<p><span class="badge">One study</span> {study.statement} (As of <time datetime={study.as_of}>{study.as_of}</time>.)</p>{/if}
 		<PackSources files={{ observations: loaded.records.map((r) => r.info.path) }} />

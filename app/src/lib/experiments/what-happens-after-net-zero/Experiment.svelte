@@ -89,7 +89,8 @@
 		{/if}
 	</p>
 	{#if shown}
-		<div class="scroll">
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<div class="scroll" role="region" aria-label="Net zero, warming and duration" tabindex="0">
 			<table data-testid="net-zero">
 				<caption class="hint">
 					FaIR, {WINDOW.from}–{WINDOW.to}. Median and 5th to 95th percentiles across {shown[0]!.count} members.

@@ -12,6 +12,15 @@ const analyse = (rows: number[][], co2 = [-1, 1, 0, -1, 5]) =>
 		{ from: 2022, to: 2025 }
 	);
 
+test('inside a complete-looking window, a repeated year cannot stand in for a missing one', () => {
+	const good = Float64Array.of(2022, 2023, 2024, 2025);
+	const gap = Float64Array.of(2022, 2024, 2024, 2025);
+	for (const [bounds, years] of [[good, gap], [gap, good]] as const) {
+		const table = { years, series: { CO2: Float64Array.of(2, 1, 0, -1) } };
+		expect(() => overshoot(bounds, new Float64Array(4), table, { from: 2022, to: 2024 })).toThrow('consecutive');
+	}
+});
+
 test('only the sustained crossing counts, and the last year includes its end', () => {
 	const result = analyse([[3, 1, 2, 3, 1]]);
 	expect([...result.years]).toEqual([2022, 2023, 2024, 2025]);
