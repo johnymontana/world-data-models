@@ -202,9 +202,9 @@ write-ups are `docs/spikes/02-multi-store.md` and `docs/spikes/04-bundle.md`.
 ## Spike: a field on the globe
 
 ```sh
-npm run spike:globe-field                  # builds, serves, drives Chromium, asserts, times frames
+npm run spike:globe-field                  # builds, serves, drives Chromium, asserts
 npm run spike:globe-field -- --no-build    # reuse build/
-npm run spike:globe-field -- --headed      # in a window, to time frames on a real graphics card
+npm run spike:globe-field -- --headed      # watch the same checks in a window
 ```
 
 The Globe page reads `static/packs/patterns/` (temperature and precipitation patterns from ten CMIP6
@@ -218,5 +218,66 @@ uv venv .venv && uv pip install --python .venv/bin/python xarray zarr numpy fssp
 .venv/bin/python ../pipeline/build_pattern_pack.py static/packs/patterns
 ```
 
-Results go to `docs/spikes/03-globe-field.results.json` and two screenshots to
-`docs/spikes/img/`; the write-up is `docs/spikes/03-globe-field.md`.
+The command now runs `e2e/warming-map.mjs`. It checks the picture and
+data in memory. The [earlier measurements](../docs/spikes/03-globe-field.md)
+and screenshots are from the original spike.
+
+## Where checks run
+
+Run commands from the repository root, except npm and Vitest commands in
+`app/`. The [workflows](../.github/workflows/) use the same checks.
+`ci.yml` runs on every pull request and push to main. Knowledge, intake
+and watch tests use their own path filters. A command for one crate,
+test directory or browser feature is also covered when CI runs the suite.
+
+| Command | Workflow | Coverage or reason to run by hand |
+| --- | --- | --- |
+| `cargo fmt --all -- --check` | `ci.yml` | Rust models |
+| `cargo clippy --locked --workspace --all-targets -- -D warnings` | `ci.yml` | Rust models |
+| `cargo test --locked --workspace` | `ci.yml` | Native tests including `cargo test -p wdm-ebm -- --nocapture`, `cargo test -p wdm-inundation -- --nocapture` and the regular FaIR tests. The workspace run uses the test profile. |
+| `cargo build --locked --workspace --release --target wasm32-unknown-unknown` | `ci.yml` | Includes the individual FaIR and inundation module builds. |
+| `node validation/check.mjs` | `ci.yml` | Includes all records and pack files. Also runs `node --test validation/check.test.mjs`. |
+| `node pipeline/knowledge/validate.mjs` | `knowledge.yml` | On branches, `--against origin/main` and `node pipeline/knowledge/impact.mjs --from origin/main` also report changes for review. |
+| `node --test knowledge/test/*.test.mjs pipeline/knowledge/test/*.test.mjs` | `knowledge.yml` | Includes rebuilds on temporary branches. |
+| `node pipeline/knowledge/build.mjs --check --python .venv/bin/python` | `knowledge.yml` | Compares the pack, schema, bundle and report. CI uses its own pinned wheel environment and calls `pipeline/build_bundle.py` for knowledge. |
+| `node pipeline/knowledge/check-browser.mjs` | `knowledge.yml` | Shared core in Chromium |
+| `node pipeline/knowledge/check-bundle.mjs` | `knowledge.yml` | Read-only store with the app's engine |
+| `node docs/audits/check.mjs` | `ci.yml` | Rust models |
+| `node --test docs/audits/*.test.mjs` | `ci.yml` | Rust models |
+| `node --test pipeline/github/test/*.test.mjs` | `ci.yml` | Checks which workflows run on branches pushed by automation. |
+| `cd app` | `ci.yml` | Working directory for Web app and Browser checks |
+| `npm ci` | `ci.yml` | Installs from the lock file. |
+| `npm run check` | `ci.yml` | Web app |
+| `npm test` | `ci.yml` | Includes the degree-day comparisons and `npx vitest run src/lib/turnover`. |
+| `npm run build` | `ci.yml` | Uses `BASE_PATH=/world-data-models`. Also runs `npm run assets`, which calls `npm run wasm`, `npm run model-packs` and `npm run knowledge-entries`. |
+| `npm run e2e` | `ci.yml` | All browser files, including `npm run e2e -- inundation`, `npm run e2e -- sizes` and the replay of recorded climate data. |
+| `npm run spike:multi-store` | `ci.yml` | All checks in Chromium. The runner discards its timings. |
+| `npm run spike:globe-field` | `ci.yml` | Browser checks include `e2e/warming-map.mjs` as part of `npm run e2e`. |
+| `npm run spike:inundation` | Manual | The 16-million-cell benchmark measures renderer peak memory through Linux `/proc`. Use a machine with recorded specifications. CI checks inundation against the reference grids. |
+| `npm run packs` | `ci.yml` | Compares the atlas and knowledge packs and entry schema with a fresh build. |
+| `python pipeline/build_bundle.py app/static/packs/atlas app/static/bundles/atlas.rl` | `ci.yml` | Compares the sample atlas bundle and report byte for byte. |
+| `node pipeline/check_atlas_bundle.mjs` | `ci.yml` | Native atlas bundle with the app's engine |
+| `actionlint` | `ci.yml` | All workflows with a pinned version |
+| `node pipeline/check_engine_version.mjs`, `node --test pipeline/check_engine_version.test.mjs` | `ci.yml` | Relate pins and mismatch cases |
+| `python3 validation/fair/verify_checksums.py`, `python3 validation/fair/test_verify_checksums.py`, `python3 validation/fair/test_rcmip_inputs.py`, `python3 validation/fair/test_provenance.py` | `ci.yml` | Scenario inputs, golden files, attribution and spike reports |
+| `node crates/wdm-fair/js/bench.mjs --check`, `node --test crates/wdm-fair/js/wdm-fair.test.mjs`, `node --test crates/wdm-inundation/js/wdm-inundation.test.mjs` | `ci.yml` | WebAssembly against committed references and wrapper tests |
+| `python3 pipeline/test_pack_dir.py`, `python3 pipeline/test_coast_extract.py` | `ci.yml` | Pack replacement and coast extract |
+| `node --test intake/test/*.test.mjs pipeline/intake/test/*.test.mjs`, `node pipeline/intake/check-browser.mjs` | `intake-checks.yml` | Offline intake in Node and Chromium |
+| `node --test pipeline/watch/test/*.test.mjs` | `watch-tests.yml` | Offline tests, independent of the scheduled watch |
+| `python3 -m unittest discover -s pipeline/observations`, `python3 pipeline/observations/mirror.py --check` | `observations.yml` | Offline self-test on matching pull requests when enabled. Run these locally while the workflow is disabled. |
+| `validation/fair/fetch_sources.py`, `validation/fair/build_pack.py` | `validation.yml` | Weekly and on demand. Verify the pinned upstream inputs and rebuild the scenario pack with FaIR 2.2.5. Compare the bytes with the checkout. |
+| `validation/fair/make_golden.py --full DIR`, also with `--rcmip` | `validation.yml` | Python FaIR 2.2.5 and 2.3.0, separately for the eight scenarios and five RCMIP experiments. |
+| `WDM_FAIR_FULL_REFERENCE=DIR cargo test -p wdm-fair --release --test ensemble -- --ignored --nocapture` | `validation.yml` | Native release build against each full dump. Use an absolute directory. |
+| `node crates/wdm-fair/js/bench.mjs --check --full DIR` | `validation.yml` | The [FaIR limits](../validation/fair/README.md#other-platforms-and-webassembly) apply unchanged. The full 2.2 comparison reports errors without a verdict. The committed members are checked in both modes. |
+| `cargo test -p wdm-fair --release` | Manual | Run the ordinary tests with optimisations to investigate build differences. CI runs them in the test profile and checks the full ensemble separately in release mode. |
+| `validation/fair/rcmip_inputs.py` and `--cross-check` | Manual | Rebuild and compare input tables with FaIR's reader when updating the RCMIP source or conversion. |
+| `validation/fair/make_golden.py` with or without `--rcmip`, without `--full` | Manual | These commands replace committed references. Review the platform, package versions and differences when updating them. |
+| `validation/degree-days/make_golden.py --check`, `validation/ebm/make_golden.py`, `validation/turnover/make_golden.py`, `validation/inundation/make_golden.py`, `UPDATE_NATIVE=1 cargo test -p wdm-inundation --test golden` | Manual | Reference rebuilds need separate scientific Python environments. Inundation's `--fetch` also contacts the elevation provider. CI compares against committed files. |
+| `npm run spike:store-upgrade -- OLD_BUILD NEW_BUILD`, `node pipeline/check_coast_bundle.mjs charleston` | Manual | The [upgrade rehearsal](../docs/architecture/relate-upgrade.md) uses two chosen builds and checks the study area’s routing and memory with the machine specifications recorded. |
+| `pipeline/build_pattern_pack.py` | Manual | Rebuilding patterns requires large upstream model datasets. CI checks the committed pack and map. |
+| `node pipeline/knowledge/query.mjs doi DOI`, `node pipeline/knowledge/validate.mjs --fix`, `node pipeline/knowledge/build.mjs --python .venv/bin/python` | Manual | Look up a particular source or edit the checkout. The knowledge workflow validates and compares generated files without changing the branch. |
+
+Use `npm run dev` and `npm run preview` for local inspection. For an
+existing build, `--no-build` reuses the same browser checks. Use
+`--headed` to watch Chromium locally. The warming-map tests check the
+picture and data. Measuring the graphics hardware is a separate task.

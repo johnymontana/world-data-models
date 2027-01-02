@@ -1,6 +1,6 @@
 {
   "name": "atlas",
-  "title": "Atlas graph (placeholder sample)",
+  "title": "Atlas Graph (placeholder sample)",
   "description": "The 58 IPCC AR6 WGI reference regions (version 4) with their names, acronyms, surface type and corner polygons, grouped by continent or ocean. A sample of the atlas store: countries, cities, basins and H3 cells are not in it yet.",
   "placeholder": true,
   "licence": "CC BY 4.0",
