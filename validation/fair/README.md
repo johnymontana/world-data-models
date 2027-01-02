@@ -436,9 +436,17 @@ reference's own last bits depend on how it is run. Three things matter.
    balance model's one-year propagator with matrix products and a linear
    solve from OpenBLAS, whose x86-64 kernels use fused multiply-add. The port
    reproduces that arithmetic (`linalg.rs`), which is what makes the matrices
-   identical rather than equal to 1e-15. A BLAS without fused multiply-add
-   would give a reference that differs in the last bits; temperatures would
-   then agree to about 1e-10 rather than exactly.
+   identical rather than equal to 1e-15. OpenBLAS picks its kernel by the
+   processor, and its kernels differ in the last bits. Measured on GitHub's
+   runners on 2 January 2027, with FaIR 2.3.0 and all 841 members of eight
+   scenarios: with the kernel `SkylakeX` the port equals the reference to the
+   last bit, on Intel and on AMD. With `Haswell` the largest differences are
+   8.7e-11 in temperature and 1.4e-9 in ocean heat content, which fails the
+   limit of 1e-10. That value is 1.2e17 J, next to a zero crossing. Relative to
+   the series range the difference is 8.5e-14. `make_golden.py` therefore asks
+   for `SkylakeX` and stops if SciPy did not load it, which needs a processor
+   with AVX-512. Some GitHub runners have none: then the weekly run says so
+   and fails, and its failed job has to be run again.
 3. **The shape of the run.** NumPy adds up a contiguous array in blocks of
    eight and a non-contiguous one left to right. In FaIR the sums over
    subsets of species (stratospheric chlorine, ozone, the methane lifetime)
