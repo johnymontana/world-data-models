@@ -192,7 +192,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 	const choose = async (ecs, factor) => {
 		await slide(sensitivity, 'ecs', ecs);
 		await slide(sensitivity, 'aerosol', factor);
-		await sensitivity.waitForFunction(([e, f]) => { const c = globalThis.__wdm.sensitivity.chosen(); return c?.ecs === e && c.factor === f; }, [ecs, factor]);
+		await sensitivity.waitForFunction(([e, f]) => { const c = globalThis.__wdm?.sensitivity?.chosen(); return c?.ecs === e && c.factor === f; }, [ecs, factor]);
 	};
 
 	await check('experiments-description', 'the chart describes the chosen run, close pairs and record before and after moving the sliders', async () => {
