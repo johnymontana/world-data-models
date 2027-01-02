@@ -342,6 +342,7 @@
 <style>
 	.panel {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--space-4);
 		justify-items: start;
 		margin: var(--space-4) 0;
@@ -357,6 +358,7 @@
 	}
 	fieldset {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--space-2);
 		box-sizing: border-box;
 		width: 100%;
@@ -371,6 +373,7 @@
 	}
 	.models {
 		display: grid;
+		overflow-wrap: anywhere;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
 		gap: var(--space-1) var(--space-4);
 		font-size: var(--text-sm);

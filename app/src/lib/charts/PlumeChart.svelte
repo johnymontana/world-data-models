@@ -93,9 +93,18 @@ optionally series and assessed ranges to compare with.
 		].join('\n')
 	});
 	const tips = $derived(plumeReadouts(rows, references).map(tip).filter((t) => t.y !== undefined));
+	function sample() {
+		for (const line of [{ label: medianLabel, x, y: median }, ...series]) {
+			for (let i = 0; i < line.x.length; i++) {
+				const row = line.x[i]!;
+				if (domain && (row < domain[0] || row > domain[1])) continue;
+				if (Number.isFinite(line.y[i])) return { row, column: line.label, value: line.y[i]! };
+			}
+		}
+	}
 </script>
 
-<ChartFrame {title} {legend} description={text} table={() => plumeTable(rows, bands, references, xLabel, medianLabel, format)}>
+<ChartFrame {title} {legend} {sample} description={text} table={() => plumeTable(rows, bands, references, xLabel, medianLabel, format)}>
 	<PlotArea
 		label="{title}. {text}"
 		{height}

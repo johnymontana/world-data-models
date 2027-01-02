@@ -149,8 +149,13 @@ to the `workspace` store through the runtime below. Charts take plain arrays.
   `async ({ check, expect, open }) => {}`, and run `npm run e2e -- <feature>`.
   `scripts/e2e.mjs` documents the rest.
 
-Browser checks and spikes need Playwright and Chromium installed globally; they
-are deliberately not dependencies here.
+Browser checks and spikes use global tools. Install them once with
+`npm install --global playwright@1.63.0 axe-core@4.14.1` followed by
+`playwright install chromium`. On a minimal Linux system the browser can
+also need system libraries from `playwright install --with-deps chromium`.
+Run `npm run e2e -- accessibility` for the [page checks](../docs/architecture/app-foundation.md#accessibility)
+in both themes. Run `node --test e2e/lib/access-*.test.mjs` for their
+keyboard and chart fixtures.
 
 ## The runtime in one paragraph
 
