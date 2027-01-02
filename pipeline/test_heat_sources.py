@@ -130,6 +130,23 @@ class Acquisition(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "index checksum"):
             list(sources.models(self.cache, self.patterns))
 
+    def test_humidity_pins_are_independent_of_temperature_releases(self):
+        # Use all committed pins, independent of the two-model network fixture.
+        manifest = json.loads((PATTERNS / "manifest.json").read_bytes())
+        self.assertEqual({m["id"] for m in manifest["models"]}, sources.HURS.keys())
+        for pin in manifest["sources"]:
+            if pin.get("variable") != "tas":
+                continue
+            release = sources.variable_pin(pin, "hurs")
+            expected = "v20190815" if pin["model"] == "MPI-ESM1-2-LR" else pin["version"]
+            self.assertEqual(release["version"], expected)
+            self.assertEqual(release["url"], pin["url"].replace("/tas/", "/hurs/").replace(pin["version"], expected))
+            self.assertIn(f"Version {expected[1:]}.", release["attribution"])
+            self.assertEqual(release["doi"], pin["doi"])
+            with patch.object(sources, "_get", side_effect=HTTPError("fixture", 404, "missing", {}, None)) as fetch:
+                self.assertIsNone(sources._metadata(pin, "hurs")[1])
+                fetch.assert_called_once_with(release["url"] + ".zmetadata")
+
     def test_refusal_rate_limit_and_missing_temperature_stop_without_retry(self):
         for code, variable in ((403, "hurs"), (429, "hurs"), (500, "hurs"), (404, "tas")):
             with self.subTest(code=code):

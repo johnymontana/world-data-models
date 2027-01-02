@@ -1,8 +1,8 @@
 """CMIP6 inputs for heat-climatology. Fetch once, then replay the same cache offline.
 
 Keep the warming map's exact experiments, members, grids and versions. Each
-tas series must match the SHA-256 in its manifest. Ask for hurs at the same
-release. A missing consolidated hurs store is an explicit omission for this
+tas series must match the SHA-256 in its manifest. Pin hurs independently.
+A missing consolidated hurs store is an explicit omission for this
 model only. Refusals, missing chunks or bad metadata stop the entire build.
 """
 
@@ -27,6 +27,38 @@ EXPERIMENTS = {
     "ssp585": ("ScenarioMIP", (2015, 2100), existing.FUTURE),
 }
 UNITS = {"tas": "K", "hurs": "%"}
+# Amon hurs, historical then ssp585, same member and grid as the map.
+# See heat-climatology.md for the catalogue date and checksum.
+HURS = {
+    "CanESM5": ("v20190429", "v20190429"),
+    "EC-Earth3-Veg-LR": ("v20200217", "v20201201"),
+    "GFDL-ESM4": ("v20190726", "v20180701"),
+    "GISS-E2-1-G": ("v20190702", "v20200115"),
+    "INM-CM5-0": ("v20190610", "v20190724"),
+    "MIROC6": ("v20181212", "v20190627"),
+    "MPI-ESM1-2-LR": ("v20190815", "v20190815"),
+    "MRI-ESM2-0": ("v20190222", "v20191108"),
+    "NorESM2-LM": ("v20190815", "v20191108"),
+    "UKESM1-0-LL": ("v20190406", "v20190507"),
+}
+
+
+def variable_pin(pin: dict, variable: str) -> dict:
+    """Adjust the archive path and citation together. The experiment DOI is shared."""
+    if variable == "tas":
+        return pin
+    if variable != "hurs":
+        raise ValueError("unexpected CMIP6 variable")
+    version = HURS[pin["model"]][list(EXPERIMENTS).index(pin["experiment"])]
+    base, previous, _ = pin["url"].rsplit("/", 2)
+    citation = f"Version {previous[1:]}."
+    if previous != pin["version"] or citation not in pin["attribution"]:
+        raise ValueError("check the CMIP6 version in the citation")
+    return {
+        **pin, "variable": variable, "version": version,
+        "url": base.replace("/Amon/tas/", "/Amon/hurs/") + f"/{version}/",
+        "attribution": pin["attribution"].replace(citation, f"Version {version[1:]}."),
+    }
 
 
 def _get(url: str) -> bytes:
@@ -93,7 +125,7 @@ def _rights(pin: dict, vocabulary: dict) -> str:
 
 
 def _metadata(pin: dict, variable: str) -> tuple[str, dict | None]:
-    url = pin["url"].replace("/Amon/tas/", f"/Amon/{variable}/")
+    url = variable_pin(pin, variable)["url"]
     try:
         metadata = json.loads(_get(url + ".zmetadata"))
     except urllib.error.HTTPError as error:
@@ -198,7 +230,7 @@ def _download(cache: Path, index: int, pin: dict, variable: str, url: str, entri
     years = pin["years"] if variable == "tas" else list(EXPERIMENTS[experiment][2])
     name = f"CMIP6 {pin['model']} {experiment} {pin['member']} Amon {variable} {attrs['grid_label']}, {years[0]}-{years[1]}"
     return {
-        **pin, "name": name, "url": url, "variable": variable, "years": years,
+        **variable_pin(pin, variable), "name": name, "url": url, "variable": variable, "years": years,
         "sha256": checksum, "retrieved": retrieved, "licence_note": terms,
         "tracking_id": tracking, "further_info_url": attrs.get("further_info_url"),
         "slice_sha256": _sha(file),
@@ -252,11 +284,12 @@ def models(cache: Path, patterns_path: Path):
         runs = {}
         omission = model["omission"]
         variables = ["tas"] if omission else list(UNITS)
-        expected = [(v, p) for v in variables for p in pair]
+        expected = [(v, variable_pin(p, v)) for v in variables for p in pair]
         for (variable, pin), source in zip(expected, model["sources"], strict=True):
             experiment = pin["experiment"]
             if (source["variable"] != variable or (variable == "tas" and source["sha256"] != pin["sha256"])
-                    or any(source[k] != pin[k] for k in ("experiment", "member", "model", "doi", "licence", "version"))):
+                    or any(source[k] != pin[k] for k in ("experiment", "member", "model", "doi", "licence",
+                                                         "version", "url", "attribution"))):
                 raise ValueError(f"{pin['model']}: wrong run in CMIP6 cache")
             file = cache / f"{index}-{variable}-{experiment}.npz"
             if _sha(file) != source["slice_sha256"]:

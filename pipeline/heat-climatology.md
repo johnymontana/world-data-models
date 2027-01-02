@@ -97,8 +97,15 @@ and rounding. Record all errors and stop if any exceed the limit.
 
 Reuse the warming map's ten members, native grids, calendar ordering,
 licence checks and first-order conservative remapping. Verify all full
-temperature hashes against `patterns`. For humidity look for the same
-member, release and grid for both historical and SSP5-8.5. A missing
+temperature hashes against `patterns`. For humidity use the same member
+and grid for both historical and SSP5-8.5. Each variable has its own release.
+On 2027-01-02 I checked all twenty humidity paths against the
+[CMIP6 Zarr catalogue](https://storage.googleapis.com/cmip6/pangeo-cmip6.csv)
+(SHA-256 `a19a343d57f3137d11ce89e07e4c66586ed02e3d396361bf209eb7a324328b89`).
+The Amon hurs records for MPI-ESM1-2-LR use v20190815 for both experiments.
+The temperature versions are v20190710. The other eighteen releases match.
+The separate pins in `heat_sources.py` determine both URLs and citations.
+A missing
 consolidated humidity store (HTTP 404) omits that model from humidity alone
 and records the reason. Stop on missing chunks, changed terms, bad calendars
 or an empty humidity ensemble. The model centres' newer terms are recorded

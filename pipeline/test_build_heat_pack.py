@@ -91,7 +91,7 @@ def model_inputs(cache, patterns):
                         data[2::12] += 5
                 path = cache / f"{index}-{var}-{experiment}.npz"
                 np.savez(path, data=data, days=days, lat=[-90, 0, 90], lon=[0, 180, 360])
-                entry = dict(pin, variable=var, url=pin["url"].replace("/tas/", f"/{var}/"),
+                entry = dict(heat.cmip.variable_pin(pin, var),
                              sha256=sha(data), slice_sha256=sha(path.read_bytes()))
                 if var == "tas":
                     annual["sources"].append(entry)
