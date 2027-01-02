@@ -292,7 +292,9 @@ account that may write to the repository, or a token.
 | `npm run check`, `npm test`, `npm run build` | `npm ci`; Rust for the last two | CI / Web app |
 | `npm run e2e` | as the build, and Playwright; 12 to 19 minutes on GitHub's runner | CI / Browser checks |
 
-No workflow runs `npm run spike:multi-store` (#146) or `npm run spike:inundation`. Workflows also run
+The CI job Seed packs and stores runs `npm run spike:multi-store` in a separate checkout.
+Run `npm run spike:inundation` by hand. [The checks table](../app/README.md#where-checks-run)
+lists the workflows and the manual checks. Workflows also run
 the checks below, which AGENTS.md does not list. Run them from the root:
 
 ```sh
@@ -728,7 +730,7 @@ holds the atlas's checksum.
 | A pull request opened by a workflow starts no checks by itself. `pipeline/github/start-checks.mjs` starts them | `docs/architecture/automation.md` |
 | Workflows can open pull requests only if the owner has allowed it in the settings. Whether it is on could not be read | #60 |
 | Two tabs share durable stores through locks, and a page must not make its own coordinator. Read this before touching `app/src/lib/runtime/` | `docs/architecture/app-foundation.md`, "Stores" |
-| `npm run spike:multi-store` overwrites the committed `docs/spikes/02-multi-store.results.json`. Restore it unless you mean to update the write-up too. Whether it passes on today's main is not known | `docs/spikes/02-multi-store.md`, #146 |
+| `npm run spike:multi-store` overwrites the committed `docs/spikes/02-multi-store.results.json`. Restore it unless you mean to update the write-up too. CI discards its measurements | `docs/spikes/02-multi-store.md`, #146 |
 | Rust is not pinned and Clippy fails on warnings, so a new stable release can break CI, and an older one on your machine can fail where CI passes: 1.97.1 did on 2027-01-02, CI used 1.101.0. Compare `rustc --version` first | `.github/workflows/ci.yml` |
 | On macOS an arrow key on a closed list opens it instead of changing its value, so four browser checks fail there and pass on Linux: `map-keyboard-fields`, `turnover-access` and two named `experiments-accessible-...`. Do not change the page for them | Measured with a bare page on 2027-01-02; written only here |
 | A private WebKit window cannot keep the `workspace` and `library` stores, so runs are not saved there. With an ordinary profile they are | Measured with Playwright's WebKit on 2027-01-02; written only here |
