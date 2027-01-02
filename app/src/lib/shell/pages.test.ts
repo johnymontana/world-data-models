@@ -5,15 +5,16 @@ const meta = (title: string, order: number) => ({ meta: { title, order, descript
 
 test('pages are ordered, and routes come from their directories', () => {
 	const pages = collectPages({
-		'./page.meta.ts': meta('Stores', 90),
+		'./page.meta.ts': meta('Start', 0),
+		'./stores/page.meta.ts': meta('Stores', 90),
 		'./globe/page.meta.ts': meta('Globe', 20),
 		'./a/b/page.meta.ts': meta('Alpha', 20)
 	});
-	expect(pages.map((p) => [p.title, p.route])).toEqual([['Alpha', '/a/b'], ['Globe', '/globe'], ['Stores', '/']]);
+	expect(pages.map((p) => [p.title, p.route])).toEqual([['Start', '/'], ['Alpha', '/a/b'], ['Globe', '/globe'], ['Stores', '/stores']]);
 });
 
 test('a route below a listed page belongs to it, and the start page owns only itself', () => {
-	const pages = collectPages({ './page.meta.ts': meta('Stores', 90), './globe/page.meta.ts': meta('Globe', 20), './globe/a/page.meta.ts': meta('A', 21) });
+	const pages = collectPages({ './page.meta.ts': meta('Start', 0), './globe/page.meta.ts': meta('Globe', 20), './globe/a/page.meta.ts': meta('A', 21) });
 	const at = (route: string | null) => pageAt(pages, route)?.title;
-	expect([at('/'), at('/globe'), at('/globe/[id]'), at('/globe/a/[id]'), at('/globes'), at(null)]).toEqual(['Stores', 'Globe', 'Globe', 'A', undefined, undefined]);
+	expect([at('/'), at('/globe'), at('/globe/[id]'), at('/globe/a/[id]'), at('/globes'), at(null)]).toEqual(['Start', 'Globe', 'Globe', 'A', undefined, undefined]);
 });

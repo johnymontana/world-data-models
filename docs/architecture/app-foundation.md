@@ -30,7 +30,13 @@ import type { PageMeta } from '../../lib/shell/pages';
 export const meta: PageMeta = { title: 'Budget', order: 30, description: 'One sentence.' };
 ```
 
-Order in use: Observations 5, FaIR 10, Warming map 20, Experiments 30, Carbon budget
+The navigation and the directory on Start share `src/routes/pages.ts`.
+It reads the metadata and resolves links under the site's base path. Start
+at `/` uses the experiment catalogue and the same observation series and
+headline functions as `/observations`. It must stay below 5 MB on a fresh
+visit without requesting the graph engine. See `e2e/start.mjs`.
+
+Order in use: Start 0, Observations 5, FaIR 10, Warming map 20, Experiments 30, Carbon budget
 and Energy balance 40, Kaya 41, Stock turnover 42, Two-layer 50, Degree days 60,
 Knowledge 70, Runs 80, Stores 90. Each page has one `<main>` and one
 `<h1>`. Pages are never rendered on a server (`ssr = false`), and stay within
@@ -203,6 +209,9 @@ entries from `knowledge`; `load.ts` does the reading. Recording opens `workspace
 that records loads the 17 MB engine, after its result is on screen.
 
 ## Stores: `src/lib/runtime/shared`
+
+Stores at `/stores` opens the default stores. Use `/stores?knowledge=bundle`
+in a fresh tab to start from the knowledge bundle.
 
 `sharedConstellation()` is the app's only coordinator. Never construct a
 `Constellation` in a page: a second one finds `workspace` locked by the first.

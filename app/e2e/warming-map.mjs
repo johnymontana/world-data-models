@@ -1089,7 +1089,7 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 	});
 
 	await check('map-after-stores', 'the map has its outlines when the Stores page opened the atlas first', async () => {
-		const p = await open('', { context: await newContext() });
+		const p = await open('stores', { context: await newContext() });
 		await p.getByTestId('boot-status').filter({ hasText: 'Runtime ready.' }).waitFor({ timeout: 90_000 });
 		await p.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: 'Warming map' }).click();
 		await settled(p);

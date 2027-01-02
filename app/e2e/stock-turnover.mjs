@@ -91,7 +91,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 	const number = (text) => Number(text.replace(/[+,\s]/g, '').replace('−', '-'));
 	const near = (got, want, digits, what) => expect(Math.abs(got - want) <= 0.5001 * 10 ** -digits, `${what}: page ${got}, expected ${want}`);
 	// By way of the Stores page, which leaves the coordinator of this document at hand for reading the registry.
-	const page = await open('');
+	const page = await open('stores');
 	await page.waitForFunction(() => globalThis.__wdm?.constellation);
 	await page.getByRole('link', { name: 'Stock turnover', exact: true }).first().click();
 	await page.getByTestId('committed').waitFor();
