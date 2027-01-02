@@ -4,7 +4,7 @@
 	import { bundleCredits } from '../../lib/runtime/pack';
 	import { atlasSpec } from '../../lib/globe/regions';
 	import { defaultStores, type Constellation, type ConstellationState, type QueryResult, type StoreInfo } from '../../lib/runtime';
-	import { MEMORY_BUDGET, openStore, sharedConstellation, type StandingStore } from '../../lib/runtime/shared';
+	import { openStore, sharedConstellation, type StandingStore } from '../../lib/runtime/shared';
 
 	const MIB = 1024 * 1024;
 
@@ -224,8 +224,8 @@
 	<section aria-labelledby="workers-heading">
 		<h2 id="workers-heading">Workers</h2>
 		<p class="hint">
-			All stores in one worker share one WebAssembly memory. It only grows; restarting the worker is how memory is
-			given back.
+			Stores in one worker share its memory. When reference or workspace exceeds its budget, queued work finishes,
+			the worker restarts and the stores reopen. New work waits. A worker holding an in-memory scenario stays open.
 		</p>
 		<div class="scroll">
 			<table data-testid="workers">
@@ -235,6 +235,7 @@
 						<th scope="col">Status</th>
 						<th scope="col">Wasm memory</th>
 						<th scope="col" class="num">Restarts</th>
+						<th scope="col">Last memory restart</th>
 						<th scope="col">Last failure</th>
 					</tr>
 				</thead>
@@ -249,12 +250,20 @@
 								{/if}
 							</td>
 							<td>
-								<meter min="0" max={MEMORY_BUDGET} high={MEMORY_BUDGET * 0.75} value={worker.wasmBytes}
+								<meter aria-label={`${worker.id} memory`} min="0" max={worker.memoryBudgetBytes} high={worker.memoryBudgetBytes * 0.75} value={worker.wasmBytes}
 									>{mib(worker.wasmBytes)} MiB</meter
 								>
-								<span class="num">{mib(worker.wasmBytes)} MiB</span>
+								<span class="num">{mib(worker.wasmBytes)} MiB of {mib(worker.memoryBudgetBytes)} MiB</span>
 							</td>
 							<td class="num">{worker.restarts}</td>
+							<td data-testid="memory-restart">
+								{#if worker.lastMemoryReplacement !== null}
+									<time datetime={new Date(worker.lastMemoryReplacement).toISOString()}>{time(worker.lastMemoryReplacement)}</time>
+									after exceeding the budget
+								{:else}
+									–
+								{/if}
+							</td>
 							<td>{worker.lastFailure ?? '–'}</td>
 						</tr>
 					{/each}

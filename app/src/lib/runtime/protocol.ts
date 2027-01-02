@@ -117,6 +117,8 @@ export interface Ops {
 	begin: { args: { store: string }; result: null };
 	commit: { args: { store: string }; result: { bookmark: string | null } };
 	rollback: { args: { store: string }; result: null };
+	/** Only after a confirmed commit. The engine refuses this inside a transaction. */
+	checkpoint: { args: { store: string }; result: null };
 	close: { args: { store: string }; result: null };
 	stats: { args: { store: string }; result: StoreStats };
 	memory: { args: Record<string, never>; result: null };
