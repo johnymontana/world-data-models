@@ -1,9 +1,10 @@
-// What the visitor is looking at: the current emissions path and its latest
-// FaIR run, shared by every page. See docs/architecture/app-foundation.md for
+// The current year, place, emissions path and latest FaIR run, shared by
+// every page. See docs/architecture/app-foundation.md for
 // the contract; `session()` in ./index is the app's instance.
 
 import { isAbort, type RunControl } from '../models/fair/service';
 import type { EmissionsPath, FairRequest, FairRun } from '../models/fair/types';
+import { placeProblem, yearProblem, type Place } from './selection';
 import { writable, type Readable } from './store';
 
 export interface SessionState {
@@ -29,6 +30,8 @@ export const DEFAULT_PATH: EmissionsPath = { scenario: 'ssp245' };
 
 export class Session {
 	private readonly state = writable<SessionState>({ path: DEFAULT_PATH, status: 'idle', run: null, error: null });
+	private readonly selectedYear = writable(2050);
+	private readonly selectedPlace = writable<Place | null>(null);
 	private sequence = 0;
 	private options: SessionRunOptions = {};
 
@@ -37,6 +40,33 @@ export class Session {
 	/** Subscribe to this from any page: `const { current } = session()`, then `$current`. */
 	get current(): Readable<SessionState> {
 		return this.state;
+	}
+
+	// Browsing a result must not notify subscribers to the path or rerun it.
+	get year(): Readable<number> {
+		return this.selectedYear;
+	}
+
+	get place(): Readable<Place | null> {
+		return this.selectedPlace;
+	}
+
+	setYear(year: number): void {
+		const problem = yearProblem(year);
+		if (problem) throw new RangeError(problem);
+		if (year !== this.selectedYear.get()) this.selectedYear.set(year);
+	}
+
+	setPlace(place: Place | null): void {
+		const problem = placeProblem(place);
+		if (problem) throw new RangeError(problem);
+		// Keep only the reference, even if a page passed an entire region.
+		if (!place) this.selectedPlace.set(null);
+		else if (place.kind === 'point') {
+			this.selectedPlace.set(Object.freeze({ kind: place.kind, name: place.name, lon: place.lon, lat: place.lat }));
+		} else {
+			this.selectedPlace.set(Object.freeze({ kind: place.kind, name: place.name, key: place.key }));
+		}
 	}
 
 	/**

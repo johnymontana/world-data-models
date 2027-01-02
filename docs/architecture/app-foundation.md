@@ -132,6 +132,57 @@ as `$current`. It is the one place that says which scenario is on screen.
 - Runs that are not the current scenario (comparisons, sensitivity views) go to
   `fairService()` directly.
 
+### Calendar year and place
+
+The tab starts at 2050 with no place selected. These are two separate
+readable stores on the same session. A change to either leaves `current`
+alone. Read a finished run at the chosen year without asking the worker
+for another run. Keep elapsed time, such as years after a step in forcing,
+and scenario inputs such as the year emissions reach zero separate.
+
+```svelte
+<script lang="ts">
+    import { clampYear, session } from '../../lib/session';
+    import TimeScrubber from '../../lib/session/TimeScrubber.svelte';
+
+    const { year, place } = session();
+    const shown = $derived(clampYear($year, first, last));
+</script>
+
+<TimeScrubber {first} {last} />
+```
+
+Supply the first and last calendar years available in the view. The
+scrubber tells the visitor when it shows a nearer year. Keep the original
+selection so a wider view can show it again. Only a deliberate choice,
+such as the visitor pressing an arrow, calls `session().setYear(year)`.
+Use `valueText` to announce the year with a measurement and its unit.
+The number field commits on Enter or leaving the field. Page Up and Page
+Down move ten years. Playback stops on leaving the page, on disabling
+the control, at the last year or when the range changes. With reduced
+motion it advances one year per second.
+
+Pass `markerYear={$year}` to a PlumeChart or SeriesChart with calendar
+years. Its line and text follow the nearest visible sample and show the
+corresponding median or series values. The warming map and the FaIR
+explorer read from the same selection. The two-layer page uses it when
+driven by a FaIR scenario.
+
+Read `$place` and use `session().setPlace(place)` to retain a deliberate
+choice. Hover stays on the page. A region, country or city has a `kind`,
+a stable `key` and a display `name`. A point has `kind: 'point'`, `name`,
+`lat` and `lon` in degrees, longitude from −180 to 180. Use `null` to
+clear. The setters reject invalid inputs with the explanation from
+`yearProblem` or `placeProblem`. Neither choice is persisted.
+
+Run `npm run e2e -- time-scrubber` in `app/` to check the round trip, chart
+values and absence of new model calls. For a hardware check, allow the
+warming map to finish drawing. In Chromium Performance, record a drag from
+2025 to 2100. Examine main-thread tasks longer than 50 ms between the
+first and last input. Record the revision, renderer, browser version,
+viewport and pixel ratio with the result. Software rendering cannot settle
+the hardware target in #43.
+
 ### Run registry
 
 `await runRegistry().recordOnce(describeFairRun(run))` writes a run into the
