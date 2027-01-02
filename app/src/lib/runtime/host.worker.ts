@@ -46,7 +46,7 @@ const transactions = new Set<string>();
 const bundles = new Map<string, { bytes: Uint8Array; fetchMs: number }>();
 /** The download each store waits for now. One that its store was closed on is not kept. */
 const downloads = new Map<string, object>();
-const packs = new Map<string, { manifest: PackManifest; texts: Map<string, string>; fetchMs: number }>();
+const packs = new Map<string, { manifest: PackManifest; url: string; sha256: string; texts: Map<string, string>; fetchMs: number }>();
 let memory: WebAssembly.Memory | null = null;
 /** Set by the first trap: nothing in this instance can be trusted afterwards. */
 let trapped: string | null = null;
@@ -125,7 +125,7 @@ async function fetchSource({ store, source, timeoutMs }: Ops['fetch']['args']): 
 	}
 	const texts = new Map<string, string>();
 	for (const { file } of manifest.parts) texts.set(file, await within(timeoutMs, file, pack.text(file)));
-	keep(() => packs.set(store, { manifest, texts, fetchMs: now() - start }));
+	keep(() => packs.set(store, { manifest, url: pack.url, sha256: pack.sha256, texts, fetchMs: now() - start }));
 	return { placeholder: manifest.placeholder === true };
 }
 
@@ -187,6 +187,7 @@ function seed({ store, batch }: Ops['seed']['args']): SeedReport {
 		throw err;
 	}
 	return {
+		opened: { url: pack.url, sha256: pack.sha256, manifest },
 		pack: manifest.name,
 		sha256: manifest.sha256,
 		parts: manifest.parts.length,

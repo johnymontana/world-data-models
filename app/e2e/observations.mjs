@@ -298,6 +298,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 			for (const row of records) {
 				same(row[header.indexOf('licence')], file.licence.spdx, `${file.id} licence for ${row[1]}`);
 				same(row[header.indexOf('citation')], file.citation, `${file.id} citation for ${row[1]}`);
+				same(row[header.indexOf('source')], file.source.map((s) => s.url).join(' '), `${file.id} source for ${row[1]}`);
 			}
 		}
 		const cells = data.find((row) => row[0] === 'HadCRUT5 analysis' && row[1] === '2000');

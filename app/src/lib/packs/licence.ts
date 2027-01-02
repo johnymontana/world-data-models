@@ -137,3 +137,12 @@ export function describeLicence(from: string | LicenceEntry): LicenceInfo {
 	const name = [...new Set(known.map((k) => k.name))].join(' and ');
 	return { class: classes[0]!, classes, label: terms.size ? `${name} · ${[...terms].join(', ')}` : name };
 }
+
+/** Display unknown terms as a warning. Validation still calls describeLicence and fails. */
+export function licenceLabel(from: string | LicenceEntry): string {
+	try {
+		return describeLicence(from).label;
+	} catch {
+		return `${licenceString(from) ?? 'No licence stated'} · not recognised, check its terms`;
+	}
+}

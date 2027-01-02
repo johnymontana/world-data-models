@@ -3,6 +3,8 @@
 // build a `Constellation` of its own: a second one in the same tab would find
 // `workspace` locked by the first.
 
+import { pageReader } from '../packs/usage';
+import { packFacts } from '../lineage/pack-facts';
 import { asset } from '$app/paths';
 import { Constellation, defaultStores } from './constellation';
 import { storeOpener } from './opener';
@@ -44,5 +46,11 @@ export function sharedConstellation(): Constellation {
 export function openStore(name: StandingStore, spec?: StoreSpec): Promise<StoreInfo> {
 	open ??= storeOpener(sharedConstellation());
 	const standard = [...defaultStores((pack) => asset(`packs/${pack}/manifest.json`)), LIBRARY].find((s) => s.name === name)!;
-	return open(spec ?? standard);
+	const add = pageReader();
+	return open(spec ?? standard).then((store) => {
+		// The first caller may have opened a different source in this tab.
+		const opened = store.source?.type === 'bundle' ? store.source.report : store.seed?.opened;
+		if (opened) add(packFacts(opened.manifest, opened));
+		return store;
+	});
 }

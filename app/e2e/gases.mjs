@@ -119,6 +119,8 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const lines = readFileSync(await download.path(), 'utf8').trim().split('\n');
 		expect(download.suggestedFilename() === 'emissions-by-gas-NZL.csv' && lines.length === 277, `${download.suggestedFilename()}, ${lines.length} lines`);
 		expect(lines.slice(1).every((l) => l.includes(label) && l.includes('10.5281/zenodo.22876287')), 'a row has no licence or citation');
+		const source = JSON.parse(read('emissions-by-gas/manifest.json')).files.find((f) => f.path === 'emissions.csv');
+		expect(source.attribution.includes(source.source.doi) && lines.slice(1).every((l) => l.endsWith(`"${source.attribution.replaceAll('"', '""')}"`)), 'a row lacks the full source attribution');
 		const raw = read('emissions-by-gas/emissions.csv').split('\n').filter((l) => l.startsWith('NZL,'));
 		expect(raw.every((l, i) => lines[i + 1].startsWith(`${l},`)), 'the rows are not those of the pack');
 	});

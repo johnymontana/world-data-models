@@ -186,7 +186,7 @@ describe('licences in the repository', () => {
 		expect(misspelt).toEqual([]);
 	});
 
-	test('graph and array packs write licences as plain strings, which is all their loaders read', () => {
+	test('committed graph and array packs still write licences as plain strings', () => {
 		for (const { path, manifest } of PACKS) {
 			if (manifest.parts) expect(() => checkManifest(manifest), path).not.toThrow();
 			if (!manifest.parts && manifest.kind !== 'array') continue;
