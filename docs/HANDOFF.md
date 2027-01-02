@@ -1,12 +1,12 @@
 # Handoff
 
 Written on 2027-01-01 for the next maintainer, who may be a coding agent, and for the owner who directs
-the work. The block "State" is a snapshot of that day; the rest describes how the project works and what
-comes next. It was checked against main at `871c2e1`; the one commit since, `d10906b`, changes one browser
-check (#204). The dated facts outside State are of the same day: the follow-up issues in "How a change
-lands", the counts and record numbers in "spatially-relate", the dates of the scheduled runs and the retry
-time for #31. At the end of each phase, and at the next handover, the State block and its date are replaced
-and those facts checked again.
+the work. Brought up to date on 2027-01-02, after a second maintainer had worked from it for a day and
+stopped with 21 pull requests open. The block "State" is a snapshot of that day, with main at `992eacf`;
+the rest describes how the project works and what comes next. These parts were checked again on 2027-01-02:
+"State", "What exists on main", "What to do next" and the lists of issues. The rest of "spatially-relate"
+and the sections on the set-up are of 2027-01-01. At the end of each phase, and at the next handover, the
+State block and its date are replaced and the dated facts checked again.
 
 **The owner answered sixteen questions at the handover,** after this document was first merged. The answers
 are the last table of [PLAN.md](PLAN.md), section 11, and those about an issue's question are also on the
@@ -26,8 +26,9 @@ to day, which may be a coding agent. "#N" is an issue or pull request here;
 3. Read "State" below, then the open pull requests: `gh pr list`. "Access to GitHub" says what you need
    for that and for pushing.
 4. Look whether the two scheduled workflows are disabled, and remind the owner if they are not: the first
-   runs are due on 4 and 5 January. Remind the owner too of the two set-ups that work waits for, the object
-   store and the Climate Data Store key. All three are in "What only the owner does".
+   runs are due on 4 and 5 January, and on 2027-01-02 both were still active. Remind the owner too of the
+   street extract that waits for publication (#199) and of the two set-ups that work waits for, the object
+   store and the Climate Data Store key. All are in "What only the owner does".
 5. Set up the machine ("Set up a machine") and run its short test.
 6. Read [app-foundation.md](architecture/app-foundation.md) before building a page or a model, and
    [automation.md](architecture/automation.md) before touching a workflow.
@@ -39,25 +40,23 @@ to day, which may be a coding agent. "#N" is an issue or pull request here;
    owner's. A pull request from a fork is not yours either: leave it, and tell the owner.
    In spatially-relate it is only work on an issue of the three "Climate lab" milestones: other people's
    pull requests and branches there (`parcel/...`, `claude/parcels-...`, `feature/...` and the like) are
-   not yours to finish, merge or close, see "Not ours" under "spatially-relate". On 2027-01-01 this project
-   had none in either repository: every change of its own was on main. #31 is open, but it holds up only
-   #50, which waits for it, and the issues that name it in the last column of the table in "What to do
-   next".
-10. Take the first free issue from that table. #180 is a good first change. #199 comes right after it,
-    because part of it has a date.
+   not yours to finish, merge or close, see "Not ours" under "spatially-relate". On 2027-01-02 that list
+   is long: 21 drafts here, in the table under "What to do next".
+10. Finish those drafts in the order of that table before you take a new issue. Most of what Phase 1 still
+    lacks is in them.
 
 **In every later session,** read AGENTS.md and this document again, look at CI on main in both
 repositories, and do steps 3, 4 and 9 before you take a new issue. GitHub holds the state; "State" is only
 a snapshot.
 
-## State on 2027-01-01
+## State on 2027-01-02
 
 <!-- state:begin -->
 
-Read from GitHub on 2027-01-01, about 17:39 UTC.
+Read from GitHub on 2027-01-02, about 15:50 UTC.
 
-- **Main** here was at `d10906b` ("Make the degree-days memory check wait for each page it opens (#204)"), CI: all jobs green. The site is published from main by `pages.yml`.
-- **Main of spatially-relate** was at `97f647f` ("Keep verified county stores across approved batches of one release (#369)"), CI without the macOS jobs: still running: browser-e2e.
+- **Main** here was at `992eacf` ("Keep degree-day spreads and notices current (#221)"), CI: all jobs green. The site is published from main by `pages.yml`, and the last deployment, of that commit, succeeded.
+- **Main of spatially-relate** was at `b1414b0` ("Document private security reports and parcel removal requests (#381)"), CI: green.
 
 ### Milestones
 
@@ -65,54 +64,50 @@ Counted from the issues, not from GitHub's counters.
 
 | Milestone | Open | Closed |
 | --- | ---: | ---: |
-| Phase 1: the world | 37 | 11 |
-| Knowledge intake | 15 | 3 |
+| Phase 1: the world | 41 | 23 |
+| Knowledge intake | 13 | 8 |
 | Phase 2: from the world to a place | 46 | 0 |
 | Phase 3: systems, economics and tipping | 18 | 0 |
 | Phase 4: spatial physics | 16 | 0 |
-| Throughout: validation, offline, accessibility, browsers | 20 | 2 |
-| spatially-relate: Climate lab: world (Phase 1 support) | 8 | 5 |
+| Throughout: validation, offline, accessibility, browsers | 17 | 9 |
+| spatially-relate: Climate lab: world (Phase 1 support) | 7 | 6 |
 | spatially-relate: Climate lab: place (Phase 2 support) | 31 | 0 |
 | spatially-relate: Climate lab: systems and physics (Phase 3-4 support) | 7 | 0 |
 
-### The issues that were being worked on
+Phase 1 grew from 48 to 64 issues in that day because questions and steps for the owner were split into issues of their own.
 
-| Issue | How it ended |
-| --- | --- |
-| #17 | Closed by #175, merged as `e727440`. What the reviews left open: #193 |
-| #24 | Closed by #170, merged as `db81eb6`. Left open: #192 |
-| #145 | Closed by #176, merged as `32ce8ab`. Left open: #194 |
-| #151 | Closed by #186, merged as `c23a3cb`. Left open: #195 |
-| #33 | Closed by #188, merged as `12a1f36`. Left open: #196 |
-| #31 | **Still open.** #185 merged as `fc460b1` and built the page; one criterion is left, see "What to do next". Left open by the reviews: #197 |
-| #42 | Closed by #184, merged as `8f242be`. Left open: #198 |
-| #34 | Closed by #189, merged as `762fdab`. Left open: #199 |
-| #35 | Closed by #187, merged as `d1a87b0`. Left open: #200 |
-| #23 | Closed by #191, merged as `23364a3`. Left open: #201 |
-| #28 | Closed by #190, merged as `871c2e1`. Left open: #203 |
-| johnymontana/spatially-relate#319 | Closed by johnymontana/spatially-relate#363, merged as `c2cb406`. Nothing left that needed an issue |
-| johnymontana/spatially-relate#322 | Closed by johnymontana/spatially-relate#359, merged as `1713033`. Left open: johnymontana/spatially-relate#364 |
-| johnymontana/spatially-relate#345 | Closed by johnymontana/spatially-relate#360, merged as `f8a1731`. Nothing left that needed an issue |
+### What changed since 2027-01-01
+
+25 pull requests were merged after the handoff, besides #205, which corrected it. They closed #22, #27, #31, #54, #147, #148, #165, #167, #178, #179, #180, #182, #183, #192 to #195, #197, #198 and #200, and four issues filed on the way. What a visitor notices:
+
+- **Start** is the page at the root, and the databases moved to `/stores`.
+- The observations show six temperature datasets beside the multi-dataset mean, and stay usable if a series is missing.
+- Degree days are checked against a 55-year answer of the service, recorded for Charleston.
+
+Behind the pages: budgets for page and site sizes in CI, one pinned Relate version with a rehearsed upgrade of a visitor's store, a workflow that rebuilds the knowledge pack of a branch, and firmer handling of two tabs.
+
+### Checks run on main on 2027-01-02
+
+On one Mac (Apple Silicon, macOS, Node 26.13, Rust 1.97.1, Python 3.15.2), not on the versions CI uses:
+
+- Passed: the Rust tests and formatting, type checks, 648 unit tests (one skipped: it needs the PRIMAP input), the validation, audit, knowledge and workflow checks.
+- **Clippy failed locally** with a lint (`needless_range_loop` in `crates/wdm-fair`) that CI's newer Rust does not raise. See "Traps".
+- Browser checks: 283 of 287 passed. The four failures all press an arrow key on a closed list, which opens it on macOS and changes its value on Linux. CI passes all of them. See "Traps".
+- The published site: all 14 pages load in Chromium without an error and without a request to another origin. They also load in Playwright's Firefox and WebKit builds, which is not a test of Safari.
 
 ### Open pull requests
 
-None of this project's pull requests was open in either repository, apart from the one that adds this document.
+21 here, all drafts on `climate/...` branches: see "What to do next". CI is green on 20 and fails on #274. In spatially-relate two drafts are this project's: johnymontana/spatially-relate#376 (for johnymontana/spatially-relate#344) and johnymontana/spatially-relate#384 (for johnymontana/spatially-relate#317).
 
-#204, merged as `d10906b`, belongs to no issue: it made one browser check wait for each page it opens, after that check had failed once on CI (see "Traps").
+What is known to be wrong or unfinished is in the issues and in [the list of open items](audits/open-items.md); "Traps" lists what bites while working.
 
-The branches of the merged pull requests are still on GitHub, each squashed into main; they hold nothing that main lacks, and the owner can delete them.
-
-Main of spatially-relate has moved past this project's last merge there (`c2cb406`) through other people's work on parcels, which is not ours: see "spatially-relate".
-
-Main is green. What is known to be wrong or unfinished is in the follow-up issues named in the table above and in [the list of open items](audits/open-items.md); "Traps" lists what bites while working.
-
-The scheduled runs have not happened yet: see "What only the owner does".
+Neither scheduled workflow has run on its schedule yet: see "What only the owner does".
 
 <!-- state:end -->
 
 ## What exists on main
 
-#31 is still open, but its page is on main and in these tables: "What to do next" says what is missing.
+Main has 14 pages. What is only in a draft pull request is not in these tables.
 
 ### Pages
 
@@ -122,8 +117,8 @@ Each page is a directory in `app/src/routes/`, and its check is in `app/e2e/`. F
 | Address | Shows | Models and packs | Check | Document |
 | --- | --- | --- | --- | --- |
 | `/` | Start with questions, climate indicators and links to all pages | `packs/observations`, experiment entries | `start.mjs` | [pages](architecture/app-foundation.md#pages) |
-| `/stores` | Stores: the databases in the tab, with a query console | knowledge and atlas packs | `stores.mjs` | none |
-| `/observations` | Observed indicators and dataset spread | `packs/observations` | `observations.mjs` | [observations](features/observations.md) |
+| `/stores` | Stores: the databases in the tab, with a query console | knowledge pack, `atlas-native.rl` | `stores.mjs` | none |
+| `/observations` | Observed indicators and dataset spread, with seven temperature series, beside a FaIR run | `packs/observations`, FaIR | `observations.mjs` | [observations](features/observations.md) |
 | `/fair` | Ensemble warming for an emissions scenario | FaIR, `packs/ar6-warming` | `fair.mjs`, `fair-explorer.mjs` | [fair-explorer](features/fair-explorer.md) |
 | `/globe` | Change in temperature or precipitation by place, for the year or a season, with model spread and the error of the scaling | FaIR run, `app/static/packs/patterns`, `atlas-native.rl`, `app/static/basemap` | `warming-map.mjs` | [warming-map](features/warming-map.md) |
 | `/experiments` | Sensitivity, carbon budget and aerosols as open questions | FaIR, two-layer, `packs/observations`, `packs/ar6-budgets`, `packs/emissions-history` | `experiments.mjs` | [experiments](features/experiments.md) |
@@ -206,19 +201,21 @@ Not all data is under an open licence, and the free Open-Meteo service is for no
   request and push to main. `knowledge.yml` and `intake-checks.yml` run on pull requests and on pushes to
   main that touch their paths. `watch-tests.yml` and `observations.yml` do not run on pushes to main. They
   run their offline tests on pull requests that touch their paths. The observations self-test also runs
-  before every refresh. `pages.yml` publishes the site on every push to main. `observations.yml` refreshes
+  before every refresh. `rebuild-knowledge.yml` is started by hand with the number of a pull request and
+  rebuilds the knowledge pack on its branch. `pages.yml` publishes the site on every push to main. `observations.yml` refreshes
   its pack on Mondays at 05:23 UTC and opens a pull request. `watch.yml` looks for new sources on Tuesdays
   at 04:41 UTC and opens issues: [source-watch.md](features/source-watch.md). All can be started by hand,
   but these two are to be disabled for now and are not the maintainer's to start: see "What only the owner
   does". `automation.md` covers only workflows that push a branch and how checks start. No general rule
   for permissions or for pinning actions is written down, and the files differ. `knowledge.yml`,
-  `intake-checks.yml`, `watch.yml` and `watch-tests.yml` give permissions job by job and pin actions by
-  commit; the other three pin by version tag. Model a new workflow on the first four, the stricter ones.
+  `rebuild-knowledge.yml`, `intake-checks.yml`, `watch.yml` and `watch-tests.yml` give permissions job by job and pin actions by
+  commit; the other three pin by version tag. Model a new workflow on the first five, the stricter ones.
 
 Other documents: [knowledge-format.md](features/knowledge-format.md) and
 [knowledge-content.md](features/knowledge-content.md) for the graph, `docs/spikes/` for measurements and
-`docs/research/` for the background. `README.md`, `app/README.md` and the layout in PLAN section 12 are
-stale in places. #20 corrects them.
+`docs/research/` for the background. `README.md`, `AGENTS.md`, `app/README.md`, the plan and this document
+were brought in line with main on 2027-01-02. #20 stays open for its remaining criteria and for what the
+open pull requests change.
 
 ## Set up a machine
 
@@ -385,8 +382,8 @@ per builder. Several headers write `uv venv .venv`, and that is the environment 
 1. **One issue, one branch, one pull request.** Branch from main. Write "Closes #N" only if every
    success criterion that an agent can meet is met. A criterion that only the owner can meet does not
    block, but the merge closes the issue, and the criterion would be lost with it. Name it in the pull
-   request and put it into a follow-up issue labelled `owner-action`. #178 holds one that was left
-   behind by #52, and #194 one that was left behind by #145.
+   request and put it into a follow-up issue labelled `owner-action`. #209 holds one that was left
+   behind by #52, and #241 one that was left behind by #145.
    Two exceptions. If the result itself cannot exist without the owner's step, such as a pack that needs
    the owner's key or an upload that needs the owner's store, merge what can be built without "Closes" and
    leave the issue open, with a note of what the owner has to do. And an issue that says itself that it
@@ -418,9 +415,8 @@ per builder. Several headers write `uv venv .venv`, and that is the environment 
    pull request, checked against main before it is filed, with the milestone of the work it belongs to (in
    spatially-relate, a "Climate lab" milestone). What would only be nicer is named in the pull request and
    dropped: otherwise the work never ends. Its questions for the owner become rows of the index issue.
-   These are open: #165, #166, #167, #177 to #183, #192 to #201, #203, johnymontana/spatially-relate#344,
-   johnymontana/spatially-relate#349, johnymontana/spatially-relate#350 and
-   johnymontana/spatially-relate#364.
+   These are open: #166, #177, #181, #196, #199, #201, #203, #234, johnymontana/spatially-relate#344,
+   johnymontana/spatially-relate#349 and johnymontana/spatially-relate#364.
 
 The next three paragraphs are the maintainer's wording. They are not decisions of the owner.
 
@@ -471,8 +467,8 @@ and run the builder from "Only to rebuild data".
 
 **The scheduled runs.** The owner wants to supervise the first observations refresh (#60) and the first
 source watch (#51), and decided that `observations.yml` and `watch.yml` are to be disabled until then. The
-owner disables them in the Actions tab. The maintainer does not enable or start them. On 2027-01-01, when
-this was written, GitHub still listed both as active. To look:
+owner disables them in the Actions tab. The maintainer does not enable or start them. On 2027-01-02
+GitHub still listed both as active. To look:
 `gh api repos/johnymontana/world-data-models/actions/workflows --jq '.workflows[] | [.path, .state]'`.
 While they are active, the refresh is next due on Monday 4 January 2027 and the watch on Tuesday 5 January,
 and a scheduled watch run is never a dry run. If one runs all the same, main does not change:
@@ -514,124 +510,106 @@ and a scheduled watch run is never a dry run. If one runs all the same, main doe
 | #29 | Add the Climate Data Store key, then start the workflow that builds the pack | #30, #50, #85, #102, #97: see above |
 | #60 | Allow workflows to open pull requests (a setting), enable `observations.yml` again if it is disabled, then supervise one refresh | #61, #64 |
 | #51 | Set the variable `MAX_AUTO_INTAKES` to `0`, enable `watch.yml` again if it is disabled, then run it by hand | #61 |
+| #199 | Publish the reviewed street extract as a release asset. The maintainer's upload was refused (HTTP 401). The ZIP was returned to the owner; its SHA-256 and the command are in the last comments of #199 | The address in the pack's README |
 | #150 | Name a laptop and a phone. Run the measurements once `npm run perf` is built | Its own results. #50 does not wait: see "How the work is organised" |
-| #194 | On GitHub choose New issue, then New model, and note whether the form shows its seven questions | one criterion |
-| #196 | Tell the authors of PRIMAP-hist that the project uses their dataset, as its Zenodo record asks | one criterion |
-| #177, #178 | Look at map lines on a real graphics card; start `ci.yml` by hand on a branch | one criterion each |
+| #241 | On GitHub choose New issue, then New model, and note whether the form shows its seven questions | one criterion |
+| #239 | Tell the authors of PRIMAP-hist that the project uses their dataset, as its Zenodo record asks | one criterion |
+| #231, #209 | Look at map lines on a real graphics card; start `ci.yml` by hand on a branch | one criterion each |
 | #61 | Add `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` as a secret, then supervise the first intakes | #62, #63 |
 | #62, #161, #158 | Try the browser import and the Ask page with a real key; do, or name a person for, the screen-reader pass | themselves |
 | #162, #163 | Say when Firefox and Safari start; provide a Mac and an iPhone or iPad | themselves |
 | #133, #136 | Measure on one integrated and one discrete graphics card | #137, #144 |
 
 #102 and #126 carry `owner-action` only for a question that has an assumption, so they do not wait for the
-owner. What keeps #31 open is not the owner's: see "What to do next". The owner's actions in
+owner. Neither do the questions split into issues of their own on 2027-01-02: #222 to #225, #227, #229,
+#237, #242, #245, #248, #250 and #257. Other new steps for the owner are #217 (try the knowledge
+rebuild on a branch) and #263 (time the map on a graphics card). The owner's actions in
 spatially-relate are in its own section below.
 
 ## What to do next
 
-Start with the first row whose issue is open, unless step 9 of "Start here" finds something to finish. #31
-is open and not in this table: it waits for a service and stops nothing except the issues that name it.
-Finish it as soon as the service answers, at the latest with row 20. Everything that the issues in this
-table depend on is closed, except that one step of #203 waits for #177. #29 and #150 end with a step of
-the owner's: do the rest and go on. The order is a judgement from size, from what waits for what, and from
-the files the issues name, so an unnamed clash is possible. "After" means better after, because of shared
-files. #190 changed the warming map and its builder, and #191 most pages with a model, so line numbers in
-older issues may have moved.
+### First: the open pull requests
 
-| Order | Issue | Size | Why here | Not at the same time as |
-| ---: | --- | --- | --- | --- |
-| 1 | #180 "Not assessed" browser check | S | One expression; a first change | |
-| 2 | #199 Leftovers of the Charleston data | S | #36 reads this data, and publishing the street extract has a date: see below the table. It starts with tools to build: the Relate CLI 1.7.0 and an extension from a spatially-relate checkout, see "Only to rebuild data". If they cannot be had, cut at least the extract, tell the owner and take the next row | #36 |
-| 3 | #179 Checking provider | S | Settles the interface #57 and #160 use | #160, #182, #183, #192 |
-| 4 | #178 Checks on automated branches | S | Strengthens what #54 and #55 extend | #54, #167 |
-| 5 | #54 Button that rebuilds a knowledge branch | S | #55 waits for it, then #59 and #61 | #178 |
-| 6 | #182 Faults of the local library | S | Saves #57 and #59 workarounds. Its text says that no page uses the library; `/knowledge` now does | #149, #159, #165, #179, #192, #193 |
-| 7 | #192 Leftovers of the knowledge page | S | After #182, and before #57 makes libraries common | #179, #182, #193 |
-| 8 | #165 Gaps in the store runtime | S | Before #95 and #149 | #149, #159, #182 |
-| 9 | #193 Leftovers of the foundation fixes | S | Settles how a browser check waits; before #18, in the same file | #18, #27, #150, #182, #192, #194, #195, #196, #203 |
-| 10 | #194 Gaps in the validation check | S | Before #37 and #39 add validation records | #166, #193, #198, #200 |
-| 11 | #200 Leftovers of the inundation model | S | Before #36 and #76 build on the service. Its question is about the function that #194 changes | #36, #194 |
-| 12 | #198 Notes and limit of the RCMIP comparison | S | #146 should follow its decision | #39, #146, #150, #194 |
-| 13 | #148 One pinned Relate version | S | #79 waits for it | #146 |
-| 14 | #27 Start page at the root | S | Answered by the owner; #45 waits for it | #21, #147, #167, #193 |
-| 15 | #147 Page and site sizes in CI | S | Simpler after #27; #96 waits for it | #27 |
-| 16 | #183 Leftovers of the experiments | S | #26 copies this structure | #26, #179, #201 |
-| 17 | #167 Leftovers of the observations | S | Before #22 builds on that code | #22, #27, #178 |
-| 18 | #22 Three temperature datasets | S | After #167 | #167 |
-| 19 | #195 Gaps in the audit record | S | Its question 3 and its check come before the second audit. Two of its items are done: `docs/audits/open-items.md` names the newer follow-up issues, and AGENTS.md asks for the same as `docs/audits/README.md` | #18, #193, #152 to #155 |
-| 20 | #197 Leftovers of the degree-days page | S | Can share a day of the service's limit with #31 | #21, #31, #57, #159, #201 |
-| 21 | #196 Leftovers of emissions by gas | S | Steadies `explorer-drag`, which can fail under load: see "Traps" | #150, #193 |
-| 22 | #166 Leftovers of the energy balance pages | S | Before #201, which uses its words for a baseline | #194, #201 |
-| 23 | #181 Leftovers of stock turnover | S | No other issue waits for it. Its item on the "will be recorded" text looks settled by #191: check first | |
-| 24 | #18 Warn outside FaIR's valid range | S | After #193; #124 waits for it | #39, #49, #193, #195 |
-| 25 | #177 Leftovers of the warming map | S | Before #203 and #29, which edit the same files. Its counts of 20 sources are from before #190: the pack now lists 40 from CMIP6 | #29, #48, #203 |
-| 26 | #203 Leftovers of precipitation and seasons on the map | S | After #177, which rewrites the same knowledge entry; its other items wait for nothing. Before #29, in the same builder | #29, #43, #47, #48, #177, #193 |
-| 27 | #21 Licence label on every page | S | The panel of #191 already shows licences; #156 waits for #21 | #27, #197 |
-| 28 | #49 Terms of the AR6 scenario database | S | The owner dropped the data, so only its first three success criteria and a link from the explorer are left. Closes an item of Phase 1 | #18, #201 |
-| 29 | #146 Every documented check in CI | M | After #148 and #198; later changes then get these checks | #148, #198 |
-| 30 | #36 What floods in Charleston | L | After #199 and #200; #65 and #75 wait for it | #149, #159, #199, #200 |
-| 31 | #43 Share year and place | M | #44 waits for it, then #45 and #46 | #47, #48, #203 |
-| 32 | #37 World3 as a graph | L | #38 and #111 wait for it; mostly new files | |
-| 33 | #39 New FaIR calibrations | M | After #18 and #198; #40 waits for it, then #41 | #18, #198 |
-| 34 | #29 Climatology and humidity patterns | M | After #177 and #203. Prepare the builder, its tests and the workflow; the owner adds the key and starts it. #30 waits for the pack, and in Phase 2 #85 and #102 | #177, #203 |
-| 35 | #201 Lineage panel for experiments and degree days | M | After #166, #183 and #197, on the same pages. Before #26 | #26, #31, #49, #166, #183, #197 |
-| 36 | #26 Three more experiments | M | After #183 and #201, whose rule for recording it follows; #125 waits for it | #183, #201 |
-| 37 | #57 Import a paper in the browser | M | After #179, #182 and #192; #58 and #59 wait for it | #31, #159, #197 |
-| 38 | #160 The explainer's question loop | M | After #179; #161 waits for it | #179 |
-| 39 | #149 Replace workers over their memory budget | M | After #165 and #182; #65 and #127 wait for it | #36, #159, #165, #182 |
-| 40 | #150 Measuring command, `npm run perf` | M | The contributor's part only, merged without "Closes"; then the owner measures. #50 does not wait for that: see "How the work is organised" | #193, #196, #198 |
-| 41 | #157 Accessibility checks in CI | M | After the page changes; #158 waits for it | any page work |
-| 42 | #159 Offline use | M | After #57, #149 and #165 | #31, #36, #57, #149, #165, #182, #197 |
-| 43 | #47 Detailed world map | M | After #43 | #43, #48, #203 |
-| 44 | #48 Equal-area world view | M | After #43 | #43, #47, #177, #203 |
-| 45 | #20 Bring the documents in line | S | Last of Phase 1 but #50: it checks them against main | all document changes |
+Each is a draft whose text says what was checked and what remains. For all but two, two independent reviews
+are recorded as done. What is left is the last check and the merge gate of "How a change lands": merge main,
+rebuild generated files, run the checks, read the final diff. Merge one at a time.
 
-**The street extract in #199 has a date.** The owner's answer is to publish it, and #199 has the steps: as
-a release asset of this repository, with a licence, an attribution and a SHA-256 per file, and its address
-in the pack's README. Publishing cannot be taken back, so check first that the files hold no phone number,
-e-mail address, website or social link. Cut the extract while Overture still serves release 2026-12-16.0.
-After that nobody without a private copy can rebuild the bundle. The owner holds a copy of the extract of
-the first build, packed in the layout the builder's `--cache` expects: if the release is gone, ask for it.
+A trial on 2027-01-02 merged all 21 into main in the order of their numbers, in a throwaway copy, without
+running any check. Nine merged without a conflict: #230, #232, #236, #240, #259, #262, #265, #266 and #267.
+Most conflicts of the others are in the built knowledge pack, which the builder settles, and in
+`docs/audits/open-items.md`, which keeps both sides. Those in code are named in the table.
 
-- **When.** Overture keeps a release for at most 60 days, which is until 14 February, and keeps two. Its
-  [release calendar](https://docs.overturemaps.org/release-calendar/), read on 2027-01-01, has the next
-  ones on 20 January and 24 February. To see what is in the bucket (on 2027-01-01: 2026-11-18.0 and
-  2026-12-16.0):
-  `curl "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/?list-type=2&prefix=release/&delimiter=/"`
-- **Without the Relate CLI.** The builder asks for it before it cuts anything, but its function `extract`
-  needs only `duckdb` and `numpy`. Running it alone has not been tried.
+The order is a judgement: small corrections first, then what the pull requests themselves ask to come after
+something else, then what touches every page.
 
-**#31 is open for one criterion.** One real, full-length answer of Open-Meteo must still be recorded and
-used in the browser check. On 2027-01-01 at 09:48 UTC the service refused the request for its daily
-limit, until about 00:00 UTC on 2 January. The limit counts per address, so another machine may not have
-to wait. Ask once, not in a loop: the request counts as 574 of the 600 calls a minute. #197 wants two
-more requests; leave more than a minute between them.
+| Order | Pull request | What it brings | What to know |
+| ---: | --- | --- | --- |
+| 1 | #236 | Finite results on the energy balance pages, and live charts while dragging | Closes #166 |
+| 2 | #230 | Clearer stock-turnover differences and car lifetimes | Closes #181 |
+| 3 | #233 | Terms of the AR6 scenario database and a link to it | Closes #49. Conflicts in PLAN.md |
+| 4 | #232 | Map builder checks its extensions; the ten-model patterns documented | For #177 |
+| 5 | #259 | Map legend checked, the threshold for dry places explained | After #232. **Reviews not finished** |
+| 6 | #262 | Every documented check in CI, and a weekly full FaIR comparison | #146 stays open until the first run by hand |
+| 7 | #258 | Warns when edited emissions exhaust a gas in FaIR | For #18 |
+| 8 | #266 | FaIR calibration chosen by release | After #258. Part of #39: v1.6.1 itself is not built, because Zenodo refused the download |
+| 9 | #261 | A section on every page with its data and their licences | For #21. Overlaps #273 on the map page |
+| 10 | #264 | **New page `/coast`**: what floods in Charleston and which hospitals stay reachable | After #261. The first page to use the inundation model and a street graph. Overlaps #247 in `app/src/lib/lineage/` |
+| 11 | #268 | Lineage for experiments and degree days | For #201. Overlaps #269 in the experiments |
+| 12 | #269 | **Three more experiments**: acceleration, overshoot, high-emission scenarios | After #268, with a fresh build of the knowledge pack |
+| 13 | #265 | One year and place shared by the climate pages, with a time scrubber | For #43 |
+| 14 | #267 | Workflow that builds the heat climatology | After #259 and #265. Part of #29: the owner adds the key and starts it |
+| 15 | #270 | **Paper import in the browser** with the visitor's own key | For #57. Trying it with a real key is the owner's (#62) |
+| 16 | #271 | The explainer's question loop over the stores, no page yet | For #160 |
+| 17 | #272 | Store workers over their memory budget are replaced | After #271, whose limit it uses. Overlaps it in `app/src/lib/runtime/` |
+| 18 | #247 | World3 of 1974 as a graph, run in WebAssembly; engine only | For #37. The page is #38 |
+| 19 | #273 | `npm run perf` and timings on the map | #150 stays open for the owner's measurements |
+| 20 | #274 | Accessibility checks on every page | Last, so that it covers the new pages. **CI fails**: `/observations` is wider than its window in the check `access-width`, light and dark. **Reviews not finished.** Overlaps #265 in `PlumeChart.svelte`. It also narrows `/globe`, which is 23 pixels too wide at 360 |
+| – | #240 | Small gas amounts kept apart from zero, national uncertainty labelled | Stays a draft: the rebuild from all five sources has not been seen to work, because one service refuses. Part of #196 |
+
+### Then: the issues without a pull request
+
+| Issue | What | Waits for |
+| --- | --- | --- |
+| #234 | Verify the street importer before a coast bundle is stamped | #232 |
+| #38 | World3's page with the loop explorer | #247 |
+| #40, then #41 | CMIP7 scenarios in a pack, then in the explorer | #266, and calibration v1.6.1 of #39, whose download Zenodo refused |
+| #44, then #45 and #46 | Share a view by its address; a guided tour; saved views and notes | #265 |
+| #47, #48 | A detailed world map; an equal-area view | #265. Not at the same time |
+| #30 | Heat stress on the map | #267 and the owner's run |
+| #55 | Paper intake as a workflow | Nothing |
+| #58, #59 | Encrypted storage of the key; export from the library | #270; #59 also #55 |
+| #159 | Offline use | #270, #272 |
+| #156 | Observed, assessed, emulated or illustrative on every output | #261 |
+| #20, then #50 | Documents in line with main; the exit check of Phase 1 | Everything above that can be built |
+
+**The street extract in #199 has a date.** Main has the bundle rebuilt from Overture release 2026-12-16.0
+(#211), and the reviewed extract is packed. Publishing it is the owner's step: see "What only the owner
+does". Overture keeps a release for at most 60 days, which is until 14 February. After that nobody without a
+copy of the extract can rebuild the bundle. Publishing cannot be taken back.
 
 **Merge one at a time** whatever edits `docs/architecture/app-foundation.md`,
 `docs/features/data-licences.md`, `docs/audits/open-items.md`, `validation/README.md`, `AGENTS.md`,
 `app/README.md`, `.github/workflows/ci.yml` or the built knowledge pack. Nearly every issue touches one
 of them.
 
-**Waiting for another issue:** #30 for #29 and the owner's key; #38 for #37; #40 for #39; #41 for #40; #44
-for #43; #45 for #27 and #44; #46 for #44; #55 for #54; #58 for #57; #59 for #55 and #57; #61 for #54 and
-#55 and the owner's runs in #51 and #60; #62 for #57, #58, #59 and #61; #63 for #61; #64 for the owner's
-run in #60; #156 for #21; #158 for #157 and a person with a screen reader; #161 for #57, #156, #157 and
-#160. #162 and #163 wait for the owner's schedule, and #163 also for #159 and #162. #50 closes Phase 1 and
-comes last in it.
+**Waiting for the owner or a later issue:** #61 for #55 and the owner's runs in #51 and #60; #62 for #57,
+#58, #59 and #61; #63 for #61; #64 for the owner's run in #60; #158 for #157 and a person with a screen
+reader; #161 for #57, #156, #157 and #160. #162 and #163 wait for the owner's schedule, and #163 also for
+#159 and #162. #50 closes Phase 1 and comes last in it.
 
 **Open questions near this work.** None of them stops work: build on the assumption in #164. An answer
 helps most before these start, because a late one costs the most rework there:
 
 - #36: whether the page shows sea levels up to 2150, or tides come in (question 1 of #199).
-- #37 (where equations are compiled, and a store per model; #111 and #112 follow it) and #39 (one FaIR
+- #37 (where equations are compiled, and a store per model, now #245; #111 and #112 follow it) and #39 (one FaIR
   calibration or two).
 - #72: the agreement rule of the map, and the two models left out because their files say non-commercial
-  (decisions 1 and 3 of #177). The rule for dry places (#203) is best answered with them, because another
+  (decisions 1 and 3 of #177). The rule for dry places (#203, now #257) is best answered with them, because another
   answer to any of the three means a rebuild of the pattern pack.
 - #66: whether a live public basemap may be used.
 - #201: whether a degree-days result is recorded as a run or only gets a panel, and whether the extra
   runs on `/fair` are recorded.
-- Also #22 (terms of one ocean heat series), #38 (the page's address), #55 (assessment reports), #59
+- Also #248 (terms of one ocean heat series), #38 (the page's address), #55 (assessment reports), #59
   (what a user may offer back), #146 (a limit for one FaIR comparison: #198), #152 to #155 (the audit
   format: #195), #156 (a fifth word, for output of climate models: #197), #200 (what the
   validation check accepts as a test for equality) and #167.
@@ -660,7 +638,7 @@ These wait for no open issue:
 - Phase 3: #117, #120, #121 and #122. Phase 4: #129, #130, #134, #135, #138, #141 and #142. The stretch
   models #141, #142 and #143 hold the phase open.
 
-The way to the place pages starts in the table above: #36 and #149 open #65; #65 and #66 open #74; then
+The way to the place pages starts in the table of pull requests: #36 (#264) and #149 (#272) open #65; #65 and #66 open #74; then
 comes #75, and #76 after #68, #70 and #75. #85 and #102 wait for #29.
 
 ## spatially-relate
@@ -687,11 +665,12 @@ that main several times in the hours after, so read its state yourself: "State" 
   and the release johnymontana/spatially-relate#340; of Phases 3 and 4, none. The other issues stay open,
   unless an issue of the app turns out to need one.
 - **When.** No issue in the table of "What to do next" waits for an open one there, so the app's table
-  comes first. The exceptions are johnymontana/spatially-relate#350 and then the release,
-  johnymontana/spatially-relate#316: do them early, because #79 waits for the release. The rest of Phase 1
+  comes first. The exception is the release, johnymontana/spatially-relate#316: do it early, because #79
+  waits for it. The rest of Phase 1
   there fits in beside the app's work. Its Phase 2 waits until Phase 2 begins here. This is a judgement.
-- **Phase 1** (8 open issues). Ready and small, in this order by judgement:
-  johnymontana/spatially-relate#350, johnymontana/spatially-relate#316 (the release),
+- **Phase 1** (7 open issues; johnymontana/spatially-relate#350 is closed, and drafts are open for
+  johnymontana/spatially-relate#344 and johnymontana/spatially-relate#317). In this order by judgement:
+  johnymontana/spatially-relate#316 (the release),
   johnymontana/spatially-relate#344 (not beside johnymontana/spatially-relate#317),
   johnymontana/spatially-relate#317 (measure first; then the stored values may change for the extreme
   rings only), johnymontana/spatially-relate#349 (expect small conflicts with the two before it) and
@@ -732,7 +711,7 @@ that main several times in the hours after, so read its state yourself: "State" 
 imports it: only a spike, the two bundle checkers in `pipeline/` and
 `app/src/lib/coast/coast-data.test.ts` do. The atlas, the pattern pack and the coast bundle are built
 with its native extensions and record the commit. #79 is the brief for a newer release; it waits for
-#148 and johnymontana/spatially-relate#316. Rebuild the atlas first, then the patterns, whose manifest
+johnymontana/spatially-relate#316. Rebuild the atlas first, then the patterns, whose manifest
 holds the atlas's checksum.
 
 ## Traps
@@ -750,7 +729,9 @@ holds the atlas's checksum.
 | Workflows can open pull requests only if the owner has allowed it in the settings. Whether it is on could not be read | #60 |
 | Two tabs share durable stores through locks, and a page must not make its own coordinator. Read this before touching `app/src/lib/runtime/` | `docs/architecture/app-foundation.md`, "Stores" |
 | `npm run spike:multi-store` overwrites the committed `docs/spikes/02-multi-store.results.json`. Restore it unless you mean to update the write-up too. Whether it passes on today's main is not known | `docs/spikes/02-multi-store.md`, #146 |
-| Rust is not pinned and Clippy fails on warnings, so a new stable release can break CI. Compare `rustc --version` first | `.github/workflows/ci.yml` |
+| Rust is not pinned and Clippy fails on warnings, so a new stable release can break CI, and an older one on your machine can fail where CI passes: 1.97.1 did on 2027-01-02, CI used 1.101.0. Compare `rustc --version` first | `.github/workflows/ci.yml` |
+| On macOS an arrow key on a closed list opens it instead of changing its value, so four browser checks fail there and pass on Linux: `map-keyboard-fields`, `turnover-access` and two named `experiments-accessible-...`. Do not change the page for them | Measured with a bare page on 2027-01-02; written only here |
+| A private WebKit window cannot keep the `workspace` and `library` stores, so runs are not saved there. With an ordinary profile they are | Measured with Playwright's WebKit on 2027-01-02; written only here |
 | The three builders that use spatially-relate (atlas, patterns, coast bundle) refuse a checkout with uncommitted changes. The extension version does not identify the code; the commit does | `pipeline/build_atlas.sh` |
 | GitHub's counters on milestones lag behind: count the issues. In spatially-relate other people's work goes on at the same time, so main moves under you | not written elsewhere |
 
