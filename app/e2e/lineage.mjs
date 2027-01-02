@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { instantiate } from '../../crates/wdm-ebm/js/wdm-ebm.mjs';
+import { waitForState } from './lib/wait.mjs';
 
 /** Watch for a duplicate after the record appears, allowing another 1.5 s rest, search and write. */
 const SETTLED = 4000;
@@ -22,6 +23,11 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const id = (k ? value?.[k] : value)?.id;
 		return id && id !== old ? id : null;
 	}, [handle, key, previous], { timeout: 90_000 }).then((h) => h.jsonValue());
+	// The registry can resolve an old id to a different run after deduplication.
+	const stored = (page, handle, id) => waitForState(page, `${handle} run ${id} to be stored`, async ([h, i]) => {
+		const run = await globalThis.__wdm[h].runs.get(i);
+		return run?.id === i && run.stored;
+	}, { arg: [handle, id] });
 	/** To /runs without leaving the document, as a visitor does: the same tab keeps the store. */
 	const toRuns = async (page) => {
 		await page.getByRole('navigation').getByRole('link', { name: 'Runs', exact: true }).click();
@@ -314,7 +320,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const own = await newContext();
 		const owner = await open('two-layer', { context: own });
 		const id = await recorded(owner, 'twoLayer');
-		await owner.waitForFunction(async (i) => (await globalThis.__wdm.twoLayer.runs.get(i))?.stored, id);
+		await stored(owner, 'twoLayer', id);
 		const [waits, asks] = [await open(`runs#${id}`, { context: own }), await open('runs', { context: own })];
 		for (const p of [waits, asks]) await p.getByTestId('unavailable').waitFor({ timeout: 60_000 });
 		await waits.getByTestId('open-error').waitFor();
@@ -334,7 +340,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const own = await newContext();
 		const owner = await open('observations', { context: own });
 		const id = await recorded(owner, 'observations');
-		await owner.waitForFunction(async (i) => (await globalThis.__wdm.observations.runs.get(i))?.stored, id);
+		await stored(owner, 'observations', id);
 		const second = await open('observations', { context: own });
 		const waiting = await recorded(second, 'observations');
 		expect(waiting !== id, 'the second tab read the store of the first');

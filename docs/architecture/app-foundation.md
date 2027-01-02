@@ -295,8 +295,9 @@ also reads live in `../packs/` and are served at `asset('model-packs/<pack>/…'
 ## Live sources: `src/lib/live`
 
 `openMeteo().daily(request)` gives daily series at one point from the Open-Meteo
-climate API. Call it only from a button that names the service: the request tells
-a third party the coordinates. It keeps answers for the tab, never retries, stays
+climate API. A request sends the coordinates to a third party. Require a button
+press and name the service when the press would send a request. For an answer
+already in memory, say that the tab will reuse it. The reader never retries, stays
 under the service's limits, and rejects with an `OpenMeteoError` whose `problem`
 says what happened. See [degree days](../features/degree-days.md#the-reader).
 
@@ -366,10 +367,13 @@ measurement, the same tokens, a description and a table.
   the real module and the golden files.
 - `e2e/<feature>.mjs`: `npm run e2e -- <feature>`. The default export gets
   `{ check, expect, open, newContext, … }`; see `scripts/e2e.mjs`. The runner
-  also fails a file if a page throws or a request leaves the origin. A page with a live
-  source: export `liveOrigins` from the check file and answer the requests there; the
-  runner lets none through to the source. Assert
-  numbers against the model or the pack, not against the page's own code.
+  fails the file on a page error or a request to an undeclared external origin.
+  For a live source, export `liveOrigins` from the check file and answer
+  every request there with a fixture or simulated failure. The runner stops
+  unhandled requests to those sources and fails the file. Calling
+  `route.continue()` or `route.fetch()` could reach the service even in a
+  passing check. Compare numbers with the model or pack independently of
+  the page's calculation.
 - `e2e/charts.mjs` mounts the shared charts with made-up numbers, without a page.
 
 **When a unit test sets its own time limit.** When it takes more than about half
@@ -404,6 +408,13 @@ SvelteKit still navigates, but waits for a frame first, and only then takes the
 focus away, with nothing on the page to tell when. Go to another page and wait
 for its title, which changes after the focus is dropped, before pressing a key
 that moves it. There are no retries here either.
+
+Keep the callback to `page.waitForFunction` synchronous. Playwright 1.63.0
+checks its return value for truthiness before awaiting it. A promise passes
+even if it resolves to false. For an asynchronous read such as a lock query,
+use `waitForState` in `app/e2e/lib/wait.mjs`. It awaits each result, checks
+again on the next frame only after a false result, and lets errors through.
+One deadline covers the entire wait, including any read that never finishes.
 
 ## Measured
 
