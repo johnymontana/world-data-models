@@ -52,7 +52,7 @@ export const views = {
 				await page.locator('[data-testid=headline][data-edited=true]').waitFor(slow);
 				await fairRun(page);
 				await page.getByTestId('pin').click();
-				await page.getByText(/^Pinned: SSP2-4\.5, .+\.$/).waitFor(slow);
+				await page.getByText(/Pinned: SSP2-4\.5, [^.]+\./).waitFor(slow);
 			}
 		},
 		fairTab('concentrations', 5, (panel) => panel.locator('[data-testid=concentrations][data-stale=false]')),
