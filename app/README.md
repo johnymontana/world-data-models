@@ -113,6 +113,7 @@ src/lib/lineage/     where a number comes from: recorder, trace and the panel be
 src/lib/library/     what the user imported in this browser: the `library` store
 src/lib/charts/      PlumeChart and SeriesChart, over Observable Plot
 src/lib/experiments/ one directory per experiment, found by its entry in ../knowledge/; their shared parts
+src/lib/explainer/   read-only question loop, evidence checks and scripted question set
 src/lib/shell/       page metadata for the navigation
 src/lib/styles/      the one global stylesheet, with the design tokens
 src/lib/knowledge/   the knowledge page: all its Cypher, its addresses, what it says about an entry
@@ -153,6 +154,11 @@ Browser checks and spikes need Playwright and Chromium installed globally; they
 are deliberately not dependencies here.
 
 ## The runtime in one paragraph
+
+The [explainer](../docs/features/explainer.md) reads through the same coordinator.
+The app sets a 16 MiB single-expression limit on its handles, including those
+available to the Stores console. Its scripted evaluation runs in `npm test`.
+The Ask page is still to come.
 
 Relate has no cross-database query, so the page-thread coordinator is the
 federation layer. Every store is opened in a dedicated worker, because an

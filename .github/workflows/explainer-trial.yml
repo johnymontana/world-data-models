@@ -1,0 +1,38 @@
+name: Explainer question set
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: Provider for the public question set (live calls can cost money)
+        required: true
+        default: scripted
+        type: choice
+        options:
+          - scripted
+          - anthropic
+          - openai
+
+permissions:
+  contents: read
+
+jobs:
+  trial:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Run the question set for manual scoring
+        env:
+          EXPLAINER_PROVIDER: ${{ inputs.provider }}
+          EXPLAINER_TRIAL_KEY: ${{ inputs.provider == 'openai' && secrets.OPENAI_API_KEY || inputs.provider == 'anthropic' && secrets.ANTHROPIC_API_KEY || '' }}
+        run: ./node_modules/.bin/vitest run --config scripts/explainer.config.ts
