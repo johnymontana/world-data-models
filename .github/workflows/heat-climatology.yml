@@ -1,0 +1,86 @@
+name: Heat climatology
+
+# Owner-run preparation for #29. No raw inputs in the review artifact.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: heat-climatology
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    env:
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PIP_RETRIES: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      npm_config_fetch_retries: '0'
+      CARGO_NET_RETRY: '0'
+      PACK: app/static/packs/heat-climatology
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12.14'
+      - name: Install the pinned build tools
+        run: |
+          test ! -e "$PACK"
+          python -m pip install --only-binary :all: -r pipeline/requirements-heat.txt
+          python -m venv "$RUNNER_TEMP/relate"
+          "$RUNNER_TEMP/relate/bin/python" -m pip install --only-binary :all: relate-db==1.7.0
+          npm ci --prefix app --ignore-scripts --no-audit --no-fund
+      - name: Run offline fixtures
+        run: |
+          python -m unittest discover -s pipeline -p 'test_*heat*.py'
+          node --test pipeline/test_heat_knowledge.mjs
+      - name: Check the public product terms and the pinned daily series
+        run: python pipeline/build_heat_pack.py public "$RUNNER_TEMP/inputs"
+      - name: Request the ERA5 monthly means
+        env:
+          ECMWF_DATASTORES_KEY: ${{ secrets.CDS_API_KEY }}
+        run: python pipeline/heat_era5.py "$RUNNER_TEMP/inputs/era5"
+      - name: Verify CMIP6 terms and fetch each input once
+        run: python pipeline/build_heat_pack.py models "$RUNNER_TEMP/inputs"
+      - name: Build and check every byte twice from the same inputs
+        run: |
+          python pipeline/build_heat_pack.py build "$RUNNER_TEMP/inputs" "$PACK"
+          python pipeline/build_heat_pack.py build "$RUNNER_TEMP/inputs" "$RUNNER_TEMP/second"
+          diff --recursive --brief "$PACK" "$RUNNER_TEMP/second"
+      - name: Generate and verify the graph entries and licence table
+        run: |
+          node pipeline/heat_knowledge.mjs
+          node pipeline/knowledge/validate.mjs
+          node pipeline/knowledge/build.mjs --python "$RUNNER_TEMP/relate/bin/python"
+          node pipeline/knowledge/build.mjs --check --python "$RUNNER_TEMP/relate/bin/python"
+          node validation/check.mjs
+          cd app
+          UPDATE_LICENCES=1 npx --no-install vitest run src/lib/packs/licence.test.ts
+          npx --no-install vitest run src/lib/packs/licence.test.ts
+      - name: Assemble the files for a maintainer pull request
+        run: |
+          mkdir "$RUNNER_TEMP/result"
+          cp -r --parents "$PACK" knowledge/entries/datasets/heat-climatology.json \
+            knowledge/entries/variables/near-surface-relative-humidity.json \
+            knowledge/entries/sources/era5-monthly-single-levels.json \
+            docs/features/data-licences.md "$RUNNER_TEMP/result"
+          echo "Input commit \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+          sha256sum "$PACK/manifest.json" >> "$GITHUB_STEP_SUMMARY"
+          du -sb "$PACK" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: heat-climatology
+          path: ${{ runner.temp }}/result
+          if-no-files-found: error
+          retention-days: 30
