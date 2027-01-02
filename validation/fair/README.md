@@ -82,7 +82,8 @@ model's physical range.
 ### Running the full-ensemble comparison
 
 [Full FaIR validation](../../.github/workflows/validation.yml) runs weekly
-and on request. It runs both sets of experiments for each Python version
+and on request. It first rebuilds the committed reference files and compares
+them byte for byte. Then it runs both sets of experiments for each Python version
 and compares both the native and WebAssembly builds with each dump. The
 [limits below](#other-platforms-and-webassembly) apply. The full WebAssembly
 comparison for 2.2.5 reports the size of the errors without a pass limit.
