@@ -220,8 +220,12 @@ the first opener decides for the tab, and the standard `atlas` has neither.
 
 `library` is not among `defaultStores`, which the Stores page opens. If nothing
 was imported, `openStore('library')` gives the status `absent`, creates nothing
-and loads no engine. An import that starts meanwhile waits for that look and then
-creates the store; call `openStore` again to get it.
+and loads no engine. A look checks for files before asking for the lock, so
+another tab can still make its first import. The owner checks again under the
+lock in case a deletion finished in between. If a waiting tab discovers that
+the previous owner deleted the store, it gives up the name. An explicit
+import that arrives in that tab during the release waits for it to finish
+before creating a new library. Waiting alone never re-creates a library.
 
 On the coordinator: `transaction(store, statements)` writes several statements or
 none. `deleteStore(store)` closes a durable store, removes its files and frees its
@@ -251,6 +255,10 @@ await library().delete();                       // the store and its files
   rule, the entry and the field. Importing a work again replaces its entries.
 - If another tab owns the library, `list` has `available: false` and a `reason`,
   and everything else rejects with that reason. `takeOver()` asks for it.
+- In one tab, `list` waits behind imports, removals and deletions so the store
+  cannot disappear halfway through the read. A page can keep its previous list
+  visible during a long import. When the promise resolves it gets the committed
+  list, even if the import failed.
 - `referenceEntries()` downloads the shared graph as entries (153 KB). Call it
   only on a page that imports; `import` calls it by itself.
 - Show `label` with every local entry. Never pass a provider's key: only the
