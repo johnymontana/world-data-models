@@ -6,167 +6,167 @@
       </title>
       <canvas>
         <container id="bt" pos="0 0" size="1250 438" class="zsrc">
-          <text id="Itl5" pos="16 6" size="393 18" class="z font-14-14-400-inter" wrap-width="900">
+          <text id="nQdP" pos="16 6" size="393 18" class="z font-14-14-400-inter" wrap-width="900">
             Build time: native tools, output committed with a manifest
           </text>
           <container id="sr" pos="390 41" size="447 377" class="zrel">
-            <text id="Yv6r" pos="21 6" size="336 18" class="z font-14-14-400-inter" wrap-width="900">
+            <text id="Dyxv" pos="21 6" size="336 18" class="z font-14-14-400-inter" wrap-width="900">
               Relate 1.7.0, with extensions from spatially-relate
             </text>
             <container id="wh" pos="35 44" size="390 58" class="rel">
-              <text id="YBoS" pos="16 12" size="204 34" xml:space="preserve" wrap-width="700">**relate-db** (Python wheel)
-loads the pack, writes the bundle</text>
+              <text id="UWRE" pos="16 12" size="280 34" xml:space="preserve" wrap-width="700">**pipeline/knowledge/build.mjs**
+writes the pack; with **relate-db**, also a bundle</text>
             </container>
             <container id="gi" pos="35 124" size="390 58" class="rel">
-              <text id="EJXi" pos="16 10" size="330 34" xml:space="preserve" wrap-width="700">**geo-import, geo-enrich**
+              <text id="mzWW" pos="16 10" size="330 34" xml:space="preserve" wrap-width="700">**geo-import, geo-enrich**
 polygons → (:Region), shared borders → [:TOUCHES]</text>
             </container>
             <container id="an" pos="35 219" size="390 58" class="rel">
-              <text id="pkp0" pos="16 14" size="326 34" xml:space="preserve" wrap-width="700">**geo-analyze**
+              <text id="LBdD" pos="16 14" size="326 34" xml:space="preserve" wrap-width="700">**geo-analyze**
 area-weighted mean of every pattern in every region</text>
             </container>
             <container id="ov" pos="35 299" size="390 58" class="rel">
-              <text id="fUEQ" pos="16 12" size="291 34" xml:space="preserve" wrap-width="700">**overture-to-graph**
+              <text id="hDHE" pos="16 12" size="291 34" xml:space="preserve" wrap-width="700">**overture-to-graph**
 streets → a (:Junction)-[:SEGMENT]-&gt; network</text>
             </container>
-            <path id="tfWf" segments="225">
+            <path id="ELJ5" segments="225">
               <from block="#gi" attach="bottom"/>
               <to block="#an" attach="top"/>
             </path>
           </container>
           <container id="e" pos="25 95" size="270 58" class="src">
-            <text id="cUjK" pos="16 12" size="162 34" xml:space="preserve" wrap-width="700">**knowledge/entries**
+            <text id="sz0B" pos="16 12" size="162 34" xml:space="preserve" wrap-width="700">**knowledge/entries**
 277 sourced JSON entries</text>
           </container>
           <container id="kb" pos="935 95" size="290 58" class="step">
-            <text id="B1fd" pos="16 12" size="178 34" xml:space="preserve" wrap-width="700">**knowledge**
+            <text id="ZFM2" pos="16 12" size="178 34" xml:space="preserve" wrap-width="700">**knowledge** pack
 277 nodes, 669 relationships</text>
           </container>
           <container id="r" pos="25 173" size="270 58" class="src">
-            <text id="u9Rs" pos="16 12" size="178 34" xml:space="preserve" wrap-width="700">**IPCC AR6 reference regions**
+            <text id="uqLA" pos="16 12" size="178 34" xml:space="preserve" wrap-width="700">**IPCC AR6 reference regions**
 58 polygons</text>
           </container>
           <container id="ab" pos="935 173" size="290 58" class="step">
-            <text id="Vsr0" pos="16 12" size="171 34" xml:space="preserve" wrap-width="700">**atlas-native.rl**
+            <text id="H0TF" pos="16 12" size="171 34" xml:space="preserve" wrap-width="700">**atlas-native.rl**
 72 nodes, 232 relationships</text>
           </container>
           <container id="p" pos="25 251" size="270 58" class="src">
-            <text id="HMCu" pos="16 12" size="190 34" xml:space="preserve" wrap-width="700">**CMIP6 change patterns**
+            <text id="QhR2" pos="16 12" size="190 34" xml:space="preserve" wrap-width="700">**CMIP6 change patterns**
 10 models, year and 4 seasons</text>
           </container>
           <container id="pb" pos="935 251" size="290 58" class="step">
-            <text id="dOHM" pos="16 12" size="215 34" xml:space="preserve" wrap-width="700">**patterns**
+            <text id="hOzb" pos="16 12" size="215 34" xml:space="preserve" wrap-width="700">**patterns**
 region means for the warming map</text>
           </container>
           <container id="o" pos="25 329" size="270 58" class="src">
-            <text id="tYet" pos="16 12" size="193 34" xml:space="preserve" wrap-width="700">**Overture streets and hospitals**
+            <text id="FcC6" pos="16 12" size="193 34" xml:space="preserve" wrap-width="700">**Overture streets and hospitals**
 DeltaDTM ground heights</text>
           </container>
           <container id="cb" pos="935 329" size="290 58" class="later dashed-20">
-            <text id="h7gZ" pos="16 12" size="215 34" xml:space="preserve" wrap-width="700">**coast-charleston.rl**, no page yet
+            <text id="uP3J" pos="16 12" size="215 34" xml:space="preserve" wrap-width="700">**coast-charleston.rl**, no page yet
 19,740 nodes, 48,645 relationships</text>
           </container>
-          <path id="ghvE" segments="120">
+          <path id="axLD" segments="120">
             <from block="#wh" attach="right"/>
             <to block="#kb" attach="left"/>
           </path>
-          <path id="zfja" segments="118">
+          <path id="r0Co" segments="118">
             <from block="#e" attach="right"/>
             <to block="#wh" attach="left"/>
           </path>
-          <path id="M2RX" segments="198">
+          <path id="ofiY" segments="198">
             <from block="#gi" attach="right"/>
             <to block="#ab" attach="left"/>
           </path>
-          <path id="eGeK" segments="198">
+          <path id="UFXy" segments="198">
             <from block="#r" attach="right"/>
             <to block="#gi" attach="left"/>
           </path>
-          <path id="KERz" segments="285">
+          <path id="ZPjm" segments="285">
             <from block="#p" attach="right"/>
             <to block="#an" attach="left"/>
           </path>
-          <path id="E7Gc" segments="284">
+          <path id="GGNU" segments="284">
             <from block="#an" attach="right"/>
             <to block="#pb" attach="left"/>
           </path>
-          <path id="I4Uo" segments="364.5">
+          <path id="Q5AN" segments="364.5">
             <from block="#o" attach="right"/>
             <to block="#ov" attach="left"/>
           </path>
-          <path id="Wrh2" segments="362.5">
+          <path id="ZBgw" segments="362.5">
             <from block="#ov" attach="right"/>
             <to block="#cb" attach="left"/>
           </path>
         </container>
         <container id="rt" pos="0 520" size="1250 345" class="zui">
-          <text id="fiUI" pos="16 10" size="423 18" class="z font-14-14-400-inter" wrap-width="900">
+          <text id="PpAN" pos="16 10" size="423 18" class="z font-14-14-400-inter" wrap-width="900">
             Run time: the Relate engine in WebAssembly, in Web Workers
           </text>
           <container id="ref" pos="25 50" size="410 270" class="zrel">
-            <text id="gtFY" pos="16 10" size="211 18" class="z font-14-14-400-inter" wrap-width="900">
+            <text id="RU1N" pos="16 10" size="211 18" class="z font-14-14-400-inter" wrap-width="900">
               Worker “reference”: read-only
             </text>
             <container id="k" pos="20 45" size="370 95" class="rel">
-              <text id="VvMV" pos="16 13" size="295 68" xml:space="preserve" wrap-width="700">**knowledge**
+              <text id="p1OT" pos="16 13" size="295 68" xml:space="preserve" wrap-width="700">**knowledge**
 (:Claim)-[:SUPPORTED_BY]-&gt;(:Source)
 (:Claim)-[:ABOUT]-&gt;(:Concept)
 (:Experiment)-[:ADDRESSES]-&gt;(:OpenQuestion)</text>
             </container>
             <container id="a" pos="20 160" size="370 80" class="rel">
-              <text id="qXC2" pos="16 14" size="249 51" xml:space="preserve" wrap-width="700">**atlas**
+              <text id="V7o6" pos="16 14" size="249 51" xml:space="preserve" wrap-width="700">**atlas**
 (:Region)-[:TOUCHES]-(:Region)
 (:Region)-[:IN_GROUP]-&gt;(:RegionGroup)</text>
             </container>
           </container>
           <container id="ws" pos="815 50" size="410 180" class="zrel">
-            <text id="CmTt" pos="16 10" size="266 18" class="z font-14-14-400-inter" wrap-width="900">
+            <text id="lwRP" pos="16 10" size="266 18" class="z font-14-14-400-inter" wrap-width="900">
               Worker “workspace”: durable, in OPFS
             </text>
             <container id="w" pos="20 42" size="370 62" class="rel">
-              <text id="nupO" pos="16 14" size="335 34" xml:space="preserve" wrap-width="700">**workspace**  (:Run)-[:USED_MODEL]-&gt;(:ModelVersion)
+              <text id="dIjw" pos="16 14" size="335 34" xml:space="preserve" wrap-width="700">**workspace**  (:Run)-[:USED_MODEL]-&gt;(:ModelVersion)
 (:Run)-[:USED_PACK]-&gt;(:PackVersion)</text>
             </container>
             <container id="l" pos="20 118" size="370 45" class="rel">
-              <text id="xIxC" pos="16 14" size="290 17" wrap-width="700">
+              <text id="rwtd" pos="16 14" size="290 17" wrap-width="700">
                 **library**  a visitor’s imports; no page writes it yet
               </text>
             </container>
           </container>
           <container id="co" pos="515 115" size="220 130" class="ui">
-            <text id="r7Xu" pos="16 22" size="169 85" xml:space="preserve" wrap-width="700">**Coordinator**, page thread
+            <text id="y53F" pos="16 22" size="169 85" xml:space="preserve" wrap-width="700">**Coordinator**, page thread
 opens and recovers stores,
 joins them on shared keys,
 copies rows with transfer,
 forks a store</text>
           </container>
           <container id="sc" pos="815 245" size="410 80" class="zrel">
-            <text id="PT7h" pos="16 10" size="217 18" class="z font-14-14-400-inter" wrap-width="900">
+            <text id="q1NI" pos="16 10" size="217 18" class="z font-14-14-400-inter" wrap-width="900">
               Worker “scenarios”: in memory
             </text>
             <container id="f" pos="20 36" size="370 34" class="rel">
-              <text id="CzBi" pos="16 8" size="109 17" wrap-width="700">
-                forks of any store
+              <text id="rhOd" pos="16 8" size="200 17" wrap-width="700">
+                forks, for example of knowledge
               </text>
             </container>
           </container>
-          <path id="BbQt" segments="180">
+          <path id="xauQ" segments="180">
             <from block="#co" attach="left"/>
             <to block="#ref" attach="right"/>
           </path>
-          <path id="nV20" segments="165">
+          <path id="esCZ" segments="165">
             <from block="#co" attach="right"/>
             <to block="#ws" attach="left"/>
           </path>
-          <path id="Qq4D" segments="187 775 285">
+          <path id="VT0s" segments="187 775 285">
             <from block="#co" attach="right"/>
             <to block="#sc" attach="left"/>
           </path>
         </container>
-        <path id="UIle" segments="625">
+        <path id="gsEP" segments="625">
           <from block="#bt" attach="bottom"/>
           <to block="#rt" attach="top"/>
-          <text id="WXip" size="257 17" place="midpoint" wrap-width="700">
+          <text id="rh7D" size="257 17" place="midpoint" wrap-width="700">
             fetched from the site, checksums verified
           </text>
         </path>
@@ -325,8 +325,8 @@ forks a store</text>
   </g>
   <path d="M 426.6360389693211 86.63603896932108 C 428.32386637535336 84.94821156328877 430.6130515914441 84 433 84 H 807 C 811.9705627484772 84 816 88.02943725152286 816 93 V 135 C 816 139.97056274847714 811.9705627484772 144 807 144 H 432.99999999999994 C 428.02943725152284 144 424 139.97056274847714 424 135 V 93 C 424 90.61305159144412 424.94821156328874 88.32386637535342 426.636038969321 86.6360389693211 Z" fill="none" stroke="#10b981" stroke-width="2" stroke-linejoin="miter"/>
   <g fill="#1e293b" class="select-none">
-    <text x="441" y="110" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">relate-db</tspan><tspan> (Python wheel)</tspan></text>
-    <text x="441" y="127" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan>loads the pack, writes the bundle</tspan></text>
+    <text x="441" y="110" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">pipeline/knowledge/build.mjs</tspan></text>
+    <text x="441" y="127" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan>writes the pack; with </tspan><tspan font-weight="700">relate-db</tspan><tspan>, also a bundle</tspan></text>
   </g>
   <path d="M 426.6360389693211 166.63603896932108 C 428.32386637535336 164.94821156328877 430.6130515914441 164 433 164 H 807 C 811.9705627484772 164 816 168.02943725152286 816 173 V 215 C 816 219.97056274847714 811.9705627484772 224 807 224 H 432.99999999999994 C 428.02943725152284 224 424 219.97056274847714 424 215 V 173 C 424 170.61305159144413 424.94821156328874 168.32386637535342 426.636038969321 166.6360389693211 Z" fill="none" stroke="#10b981" stroke-width="2" stroke-linejoin="miter"/>
   <g fill="#1e293b" class="select-none">
@@ -345,7 +345,7 @@ forks a store</text>
   </g>
   <path d="M 936.636038969321 96.63603896932108 C 938.3238663753533 94.94821156328877 940.6130515914441 94 943 94 H 1217 C 1221.970562748477 94 1226 98.02943725152286 1226 103 V 145 C 1226 149.97056274847714 1221.970562748477 154 1217 154 H 943 C 938.0294372515228 154 934 149.97056274847714 934 145 V 103 C 934 100.61305159144412 934.9482115632887 98.32386637535342 936.636038969321 96.6360389693211 Z" fill="none" stroke="#6366f1" stroke-width="2" stroke-linejoin="miter"/>
   <g fill="#1e293b" class="select-none">
-    <text x="951" y="120" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">knowledge</tspan></text>
+    <text x="951" y="120" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">knowledge</tspan><tspan> pack</tspan></text>
     <text x="951" y="137" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan>277 nodes, 669 relationships</tspan></text>
   </g>
   <path d="M 936.636038969321 174.63603896932108 C 938.3238663753533 172.94821156328877 940.6130515914441 172 943 172 H 1217 C 1221.970562748477 172 1226 176.02943725152286 1226 181 V 223 C 1226 227.97056274847714 1221.970562748477 232 1217 232 H 943 C 938.0294372515228 232 934 227.97056274847714 934 223 V 181 C 934 178.61305159144413 934.9482115632887 176.32386637535342 936.636038969321 174.6360389693211 Z" fill="none" stroke="#6366f1" stroke-width="2" stroke-linejoin="miter"/>
@@ -414,7 +414,7 @@ forks a store</text>
   </g>
   <path d="M 836.636038969321 802.636038969321 C 838.3238663753533 800.9482115632887 840.6130515914441 800 843 800 H 1197 C 1201.970562748477 800 1206 804.0294372515228 1206 809 V 827 C 1206 831.9705627484772 1201.970562748477 836 1197 836 H 843 C 838.0294372515228 836 834 831.9705627484772 834 827 V 809 C 834 806.6130515914441 834.9482115632887 804.3238663753534 836.636038969321 802.6360389693211 Z" fill="none" stroke="#10b981" stroke-width="2" stroke-linejoin="miter"/>
   <g fill="#1e293b" class="select-none">
-    <text x="851" y="822" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan>forks of any store</tspan></text>
+    <text x="851" y="822" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan>forks, for example of knowledge</tspan></text>
   </g>
   <path d="M 615 225 V 245" stroke="#64748b" stroke-width="1.75" stroke-linecap="butt" fill="none" style=""/>
   <path d="M 0 0 L -11 4.5 L -11 -4.5 Z" transform="translate(615 256) rotate(90 0 0)" fill="#64748b" stroke="#64748b" stroke-width="0" stroke-linejoin="miter" stroke-miterlimit="1000"/>
