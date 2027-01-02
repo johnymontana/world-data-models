@@ -18,6 +18,9 @@
 {"a":"experiment-how-much-warming-do-aerosols-hide","b":"igcc-2025-aerosol-acceleration","p":{}}
 {"a":"experiment-how-much-warming-do-aerosols-hide","b":"igcc-2025-aerosol-erf-2025","p":{}}
 {"a":"experiment-how-much-warming-do-aerosols-hide","b":"igcc-2025-warming-rate","p":{}}
+{"a":"experiment-how-plausible-are-high-scenarios","b":"ar6-high-scenario-likelihood","p":{}}
+{"a":"experiment-how-plausible-are-high-scenarios","b":"ar6-wg3-ssp585-reversal","p":{}}
+{"a":"experiment-how-plausible-are-high-scenarios","b":"cmip7-high-emissions-implausible","p":{}}
 {"a":"experiment-how-sensitive-is-the-climate","b":"ar6-aerosol-erf-2019","p":{}}
 {"a":"experiment-how-sensitive-is-the-climate","b":"ar6-co2-doubling-forcing","p":{}}
 {"a":"experiment-how-sensitive-is-the-climate","b":"ar6-ecs","p":{}}
@@ -27,3 +30,8 @@
 {"a":"experiment-how-sensitive-is-the-climate","b":"igcc-2025-aerosol-erf-2025","p":{}}
 {"a":"experiment-how-sensitive-is-the-climate","b":"sherwood-2020-ecs","p":{}}
 {"a":"experiment-how-sensitive-is-the-climate","b":"zelinka-2026-ecs","p":{}}
+{"a":"experiment-is-warming-accelerating","b":"foster-rahmstorf-2026-warming-accelerated","p":{}}
+{"a":"experiment-is-warming-accelerating","b":"igcc-2025-aerosol-acceleration","p":{}}
+{"a":"experiment-what-happens-after-net-zero","b":"ar6-net-zero-co2-needed","p":{}}
+{"a":"experiment-what-happens-after-net-zero","b":"ar6-overshoot-reversal","p":{}}
+{"a":"experiment-what-happens-after-net-zero","b":"ar6-zero-emissions-commitment","p":{}}

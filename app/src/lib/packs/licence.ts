@@ -45,6 +45,7 @@ const publisher = (name: string): Known => ({ name, classes: ['restricted'], ter
 
 const KNOWN = new Map<string, Known>([
 	['Apache-2.0', open('Apache-2.0')],
+	['BSD-3-Clause', open('BSD 3-Clause')],
 	['MIT', open('MIT')],
 	['CC0-1.0', open('CC0 1.0')],
 	['OGL-UK-3.0', open('Open Government Licence 3.0 (UK)')],

@@ -25,6 +25,7 @@ name do that, in the other steps of CI.
 | [`turnover/`](turnover/README.md) | the stock-turnover calculator | SciPy, two closed-form solutions |
 | [`degree-days/`](degree-days/README.md) | the degree-days calculator, and its reader of live temperatures | xclim 1.0.2, cases worked by hand, recorded answers of the service |
 | `pattern-scaling/` | the warming map ([feature page](../docs/features/warming-map.md)) | the ten CMIP6 models at 2 °C of warming, the IPCC Atlas table of warming levels |
+| [`trends/`](trends/README.md) | annual warming trends | statsmodels 0.14.6 with lag-one Newey–West errors and an exact line |
 
 How a new model gets in, step by step: [Adding a model](../docs/features/adding-a-model.md).
 

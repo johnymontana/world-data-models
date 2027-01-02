@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "statsmodels-0-14-6",
+  "kind": "software",
+  "title": "statsmodels",
+  "authors": [
+    "statsmodels developers"
+  ],
+  "year": 2025,
+  "url": "https://pypi.org/project/statsmodels/0.14.6/",
+  "version": "0.14.6",
+  "peer_reviewed": "unknown",
+  "licence": "BSD-3-Clause",
+  "licence_url": "https://github.com/statsmodels/statsmodels/blob/v0.14.6/LICENSE.txt",
+  "open_access": "open",
+  "as_of": "2027-01-02"
+}

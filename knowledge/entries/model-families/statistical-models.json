@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "type": "ModelFamily",
+  "id": "statistical-models",
+  "name": "statistical model",
+  "definition": "Models that describe patterns in data and represent the variation around those patterns. Their assumptions about that variation affect the uncertainty estimates.",
+  "described_in": [
+    "statsmodels-0-14-6"
+  ]
+}

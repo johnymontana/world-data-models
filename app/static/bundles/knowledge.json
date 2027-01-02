@@ -1,15 +1,15 @@
 {
 	"bundle": "knowledge.rl",
-	"bytes": 278528,
-	"sha256": "f5c8eb2ff1e467c928190ec038bfd070d429a0f0ed08ad733a331af81039593e",
-	"nodes": 277,
-	"relationships": 669,
+	"bytes": 282624,
+	"sha256": "67380863197c5d356a60f1325d3c515cdf6a3690a86403dfde0c28bc8284e73f",
+	"nodes": 284,
+	"relationships": 700,
 	"snapshot_format": "json",
 	"engine": "1.7.0",
 	"pack": {
 		"name": "knowledge",
-		"sha256": "4e02f4bdd9b60ee40bb25449b0eb343fe645d97a5a9528426df8bbc4914d5d2b",
-		"built": "2027-01-01",
+		"sha256": "e4d45d0390a46919465a6f7527c2bb6d03317f02380b4e1ec37e4fcd23f18b7a",
+		"built": "2027-01-02",
 		"licence": "CC-BY-4.0",
 		"sources": [
 			{
@@ -326,6 +326,14 @@
 				"retrieved": "2027-01-01"
 			},
 			{
+				"name": "A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix",
+				"url": "https://doi.org/10.2307/1913610",
+				"doi": "10.2307/1913610",
+				"licence": "unknown",
+				"attribution": "W. K. Newey, K. D. West (1987). A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix. Econometrica. https://doi.org/10.2307/1913610",
+				"retrieved": "2027-01-02"
+			},
+			{
 				"name": "Reduced Complexity Model Intercomparison Project Phase 1: introduction and evaluation of global-mean temperature response",
 				"url": "https://gmd.copernicus.org/articles/13/5175/2020/",
 				"doi": "10.5194/gmd-13-5175-2020",
@@ -385,6 +393,15 @@
 				"licence_url": "https://creativecommons.org/licenses/by/4.0/",
 				"attribution": "Malte Meinshausen, Zebedee R. J. Nicholls, Jared Lewis, Matthew J. Gidden, Elisabeth Vogel, Mandy Freund, Urs Beyerle, Claudia Gessner, Alexander Nauels, Nico Bauer, et al. (2020). The shared socio-economic pathway (SSP) greenhouse gas concentrations and their extensions to 2500. Geoscientific Model Development. https://doi.org/10.5194/gmd-13-3571-2020",
 				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "statsmodels",
+				"url": "https://pypi.org/project/statsmodels/0.14.6/",
+				"licence": "BSD-3-Clause",
+				"licence_url": "https://github.com/statsmodels/statsmodels/blob/v0.14.6/LICENSE.txt",
+				"attribution": "statsmodels developers (2025). statsmodels. Version 0.14.6. https://pypi.org/project/statsmodels/0.14.6/",
+				"revision": "0.14.6",
+				"retrieved": "2027-01-02"
 			},
 			{
 				"name": "Thermohaline Convection with Two Stable Regimes of Flow",
