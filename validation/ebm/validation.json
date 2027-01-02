@@ -77,7 +77,13 @@
           "tests": [
             {
               "file": "crates/wdm-ebm/tests/golden.rs",
-              "name": "equilibria_match_climlab"
+              "name": "equilibria_match_climlab",
+              "counts": [
+                3,
+                1,
+                1,
+                2
+              ]
             }
           ]
         },
@@ -104,7 +110,10 @@
           "tests": [
             {
               "file": "crates/wdm-ebm/tests/golden.rs",
-              "name": "transient_matches_climlab"
+              "name": "transient_matches_climlab",
+              "counts": [
+                2
+              ]
             }
           ]
         },
@@ -205,14 +214,14 @@
             "kind": "publication",
             "title": "climlab documentation: Snowball Earth in the EBM",
             "url": "https://climlab.readthedocs.io/en/main/courseware/Snowball_Earth_in_the_EBM.html",
-            "accessed": "2027-01-01",
-            "table": "the text and the figures of the page; it has no numbered table"
+            "accessed": "2027-01-02",
+            "table": "Snowball equator and the 1830 W/m² experiment in the text, 1845 W/m² in input [23] and its global mean in output [24]"
           },
           "tolerances": [
             {
               "value": 0.06,
               "measure": "absolute difference in the global mean after melting, K",
-              "why": "The test and validation/ebm/README.md give the number and no derivation."
+              "why": "Empirical regression margin. The 180-band equilibrium is 58.1760 °C. The example runs ten years at 1845 W/m² and prints 58.1717 °C, rounded to 58.17 here. The margin allows for grid, stopping and rounding differences. No formal error bound is known."
             },
             {
               "value": 2,
@@ -270,7 +279,10 @@
           "tests": [
             {
               "file": "crates/wdm-ebm/tests/two_layer.rs",
-              "name": "step_forcing_matches_the_closed_form"
+              "name": "step_forcing_matches_the_closed_form",
+              "counts": [
+                3
+              ]
             }
           ]
         },
