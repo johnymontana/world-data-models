@@ -172,6 +172,8 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 	await check('experiments-cypher', 'both queries printed on a page run on the Stores page and find what the entry names', async () => {
 		const [e] = experiments;
 		const printed = await Promise.all(['claims-query', 'links-query'].map((id) => pages[slug(e)].getByTestId(id).textContent()));
+		const consoleUrl = await pages[slug(e)].getByTestId('evidence').getByText('Stores page', { exact: true }).evaluate((a) => a.href);
+		expect(consoleUrl === new URL('stores', list.url()).href, `the queries link to ${consoleUrl}`);
 		await list.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: 'Stores' }).click();
 		await list.getByTestId('boot-status').filter({ hasText: 'Runtime ready.' }).waitFor({ timeout: 90_000 });
 		const supports = e.shows.flatMap((id) => entry('claims', id).supported_by.map(({ source }) => `${id} ${source}`));

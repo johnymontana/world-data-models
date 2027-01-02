@@ -85,7 +85,7 @@ A practical ML niche is a small (<20 MB) network you train yourself for super-re
 
 | Model | Method | Data and licence | Browser cost | Port |
 |---|---|---|---|---|
-| **Sea-level rise + bathtub inundation** | Priority-flood from ocean cells gives each cell the lowest water level at which it connects to the sea; the slider is then a threshold. Add tide datum and return-level offsets. | AR6 projections, CC BY 4.0, 18.9 GB full ✔ https://doi.org/10.5281/zenodo.5914710; a 1° quantile subset is a few MB. DEMs: Copernicus GLO-30 (free with attribution; two-country exception ✔); **FABDEM is CC BY-NC-SA 4.0** ✔; **CoastalDEM is a paid licence** ✔; **DeltaDTM is CC BY 4.0** per its data paper ✔ https://www.nature.com/articles/s41597-024-03091-9 | 16M-cell tile: 0.1–0.5 s once, then instant (estimate). Measured since, on a busy 4-core machine: 1.7 s natively and 3.3 s in Chromium for made-up coastal terrain ([wdm-inundation](../../crates/wdm-inundation/README.md#time-and-memory)). | **S–M** |
+| **Sea-level rise + bathtub inundation** | Priority-flood from ocean cells gives each cell the lowest water level at which it connects to the sea; the slider is then a threshold. Add tide datum and return-level offsets. | AR6 projections, CC BY 4.0, 18.9 GB full ✔ https://doi.org/10.5281/zenodo.5914710; a 1° quantile subset is a few MB. DEMs: Copernicus GLO-30 (free with attribution; two-country exception ✔); **FABDEM is CC BY-NC-SA 4.0** ✔; **CoastalDEM is a paid licence** ✔; **DeltaDTM is CC BY 4.0** per its data paper ✔ https://www.nature.com/articles/s41597-024-03091-9 | 16M-cell tile: 0.1–0.5 s once, then instant (estimate). For made-up coastal terrain the native and Chromium medians were 1.7 s and 3.3 s on a busy 4-core machine, and 1.95 s and 2.81 s on an otherwise idle VM. A new level on that VM took 29 ms in the worker ([wdm-inundation](../../crates/wdm-inundation/README.md#time-and-memory)). | **S–M** |
 | **Flood** | HAND (flow direction, accumulation, height above nearest drainage); 2-D local-inertial solver on WebGPU; rain-on-grid. | DEM; rainfall intensity curves; land cover. Reference code: LISFLOOD-FP (GPL-3 ✔), SFINCS (GPL-3 ✔), whitebox-tools (Rust, MIT ✔). | HAND 1–5 s per tile; solver real-time at 1–4k². Deluge reports 0.92% flooded-area difference and 6 cm median depth error against a 4096² reference ✔. | HAND **M**; solver **M–L** |
 | **Urban heat island** | Slab surface energy balance per land-cover fraction, or land-surface-temperature regression. SUEWS is MPL-2.0 ✔ but heavy. | Land cover, Landsat temperature, building height. | ms per tile. | **M** |
 | **Heat stress** | Wet-bulb (Stull, Davies-Jones), WBGT, UTCI polynomial, Humidex, Heat Index. | T, humidity, wind, radiation. Libraries: thermofeel (Apache-2.0 ✔), pythermalcomfort (MIT ✔), **jsthermalcomfort** (JS, MIT ✔) https://github.com/FedericoTartarini/jsthermalcomfort, a Rust port NairAssoc/thermalcomfort (MIT ✔). | Per-pixel shader. | **S** |
@@ -185,7 +185,11 @@ A practical ML niche is a small (<20 MB) network you train yourself for super-re
 
 - MCE, EMGC, OSCAR and konrad licences and repos; GREB code licence; official DICE GAMS licence.
 - MESMER calibrated-bundle sizes; LUCIE and NeuralGCM weight sizes; the ACE2 parameter count (secondary source only).
-- HITRAN redistribution terms; DeltaDTM licence on the repository page itself (confirmed only via the data paper).
+- HITRAN redistribution terms.
 - NEX-GDDP and Pangeo CMIP6 browser/CORS access; the Atlas repo licence.
 - Current Pyodide bundle sizes and whether `fair` installs cleanly under it.
 - `gh api` was blocked for external repositories, so licences marked ✔ for repos come from GitHub search metadata rather than LICENSE files.
+
+The [Charleston pack manifest](../../packs/coast-charleston/manifest.json) records
+the checks of DeltaDTM v1.1.1 on 1 January 2027. The download page, the repository
+record and the dataset README all state CC BY 4.0.

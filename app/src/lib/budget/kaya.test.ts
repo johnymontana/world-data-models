@@ -58,6 +58,7 @@ test('the four factors multiply to the emissions', () => {
 	// tolerance budget/kaya-identity: 5e-13
 	for (const { rows } of countries) for (const row of rows.filter(isComplete)) expect(co2Of(factorsOf(row)) / row.co2).toBeCloseTo(1, 12);
 	// An assertion for each of thousands of years: 0.4 to 0.9 s at a load average of 17 to 33 on 4 cores, and up to 4 s at 27 to 55.
+	// Three runs on otherwise idle Linux (5 logical CPUs, 4-CPU quota), 77 to 84 ms at a one-minute load of 1.28 to 1.34.
 }, 15_000);
 
 test('the pack: world, EU and countries by ISO3, with the units it says', () => {

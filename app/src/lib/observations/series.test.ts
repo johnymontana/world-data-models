@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Dataset, DatasetInfo, Observation } from './pack';
 import { parseCsv, parseObservations } from './pack';
-import { align, changeSince, lastComplete, latestDecade, latestYear, onSharedYears, periodMean, running, spread, toCsv, valueIn } from './series';
+import { align, changeSince, compareYears, lastComplete, latestDecade, latestYear, onSharedYears, periodMean, running, spread, toCsv, valueIn } from './series';
 
 const row = (year: number, value: number, more: Partial<Observation> = {}): Observation => ({ year, value, lower: null, upper: null, complete: true, months: 12, ...more });
 const dataset = (id: string, from: number, values: number[], more: Partial<DatasetInfo> = {}): Dataset => ({
@@ -48,7 +48,14 @@ describe('align', () => {
 	it('can shift to one named dataset', () => {
 		const x = align([a, b, late], { ...alignment, anchor: 'b' })[2]!;
 		expect(x.offset).toBe(-99);
-		expect(() => align([a, late], { ...alignment, anchor: 'b' })).toThrow(/late covers neither/);
+	});
+	it('keeps directly aligned datasets without substituting one for a missing anchor', () => {
+		const named = { ...alignment, anchor: 'b' };
+		expect(align([a, late], named)).toEqual(align([a], named));
+		expect(align([late], named)).toEqual([]);
+		// The anchor exists but lacks one overlap year. It can still be shown on its own baseline.
+		const short = { ...b, rows: b.rows.slice(0, -1) };
+		expect(align([a, short, late], named)).toEqual(align([a, short], named));
 	});
 	it('does not count a dataset that misses one baseline year, or has it in part, as covering it', () => {
 		const partly = { ...a, rows: a.rows.map((r) => (r.year === 2001 ? { ...r, complete: false } : r)) };
@@ -63,9 +70,9 @@ describe('align', () => {
 		const x = align([a, b, late], alignment)[2]!;
 		expect(changeSince(x, { from: 2002, to: 2003 }, 2004)).toBe(3);
 	});
-	it('fails when there is nothing to align to', () => {
-		expect(() => align([late], alignment)).toThrow(/late covers neither 2000–2001 nor 2002–2003/);
-		expect(() => align([a, dataset('far', 2010, [1])], alignment)).toThrow(/far covers neither/);
+	it('omits only the series that cannot be put on the common baseline', () => {
+		expect(align([late], alignment)).toEqual([]);
+		expect(align([a, dataset('far', 2010, [1])], alignment)).toEqual(align([a], alignment));
 	});
 	it('leaves absolute values alone', () => {
 		expect(align([a], null)[0]).toMatchObject({ method: 'published', offset: 0, rows: a.rows });
@@ -88,6 +95,18 @@ describe('summaries', () => {
 		expect(latestYear([a, b])).toBe(2001);
 		expect(latestYear([a])).toBe(2002);
 		expect(latestDecade([a, b])).toEqual({ from: 1992, to: 2001 });
+	});
+	it('has no year, decade or spread for an empty headline', () => {
+		expect(latestYear([])).toBeNull();
+		expect(latestDecade([])).toBeNull();
+		expect(spread([], (d) => valueIn(d, 2001))).toBeNull();
+	});
+	it('compares only complete years after calibration, including the edges of the model range', () => {
+		const model = { years: [2000, 2001, 2002, 2003], p5: [2, 2, 1, 1], p95: [3, 4, 3, 4] };
+		expect(compareYears([a], model, 2000)).toEqual({ compared: 2, outside: [] });
+		expect(compareYears([], model, 2000)).toEqual({ compared: 0, outside: [] });
+		expect(compareYears([a], { ...model, p5: [2, 2.01, 1, 1], p95: [3, 4, 2.99, 4] }, 2000))
+			.toEqual({ compared: 2, outside: [2001, 2002] });
 	});
 	it('gives the mean, the range and who is in it', () => {
 		expect(spread([a, b], (d) => valueIn(d, 2001))).toMatchObject({ mean: 3, low: 2, high: 4 });

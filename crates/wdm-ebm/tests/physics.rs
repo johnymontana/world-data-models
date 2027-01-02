@@ -336,6 +336,10 @@ fn hysteresis_loop_matches_published_numbers() {
     };
     assert_eq!(at(1830.0).climate(), Climate::Snowball);
     assert_eq!(at(1845.0).climate(), Climate::IceFree);
+    // The example integrates ten years at 1845 and prints 58.1717 °C.
+    // Here the 180-band equilibrium is 58.1760 °C. The existing 0.06 K
+    // is an empirical regression margin for different grids, stopping
+    // rules and the rounded target. It has no formal error derivation.
     // tolerance ebm/published-loop: 0.06
     assert!((at(1845.0).global_mean - 58.17).abs() < 0.06);
     let equator = at(1365.2).temperature[90];
