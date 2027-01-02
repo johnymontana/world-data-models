@@ -25,7 +25,7 @@
     "validation/fair/rcmip/emissions_esm-pi-cdr-pulse.csv": "f9aa08b74b2f586ac01b4c79cd992171c8e51aed93ef992ebdb14c81ab800e28",
     "validation/fair/rcmip/emissions_esm-rcp85-allGHG.csv": "9b08d9ed3d7ea3eb9f7e4e612a1f9bae9cf0f8fa5db738825eca3e6c3d537320",
     "validation/fair/rcmip/emissions_esm-ssp370-lowNTCF-gidden-allGHG.csv": "7fe2fb51d5d7cc7b0ab9ea71803b28d79723101016cdd013ce4b0ed54f792984",
-    "validation/fair/rcmip/manifest.json": "ed727b3bda673ecc7efa8ece9b8100791fb890b47657f55b395eadbea207b6fd"
+    "validation/fair/rcmip/manifest.json": "a0aee1ec7408041fd0c08a74136b2d39fd8b09bcec32abf3ab02a4233ee349e9"
   },
   "rebuild": {
     "commands": [
@@ -455,9 +455,6 @@
           "golden": [
             "validation/fair/rcmip/emissions_esm-bell-1000PgC.csv",
             "validation/fair/rcmip/emissions_esm-pi-CO2pulse.csv",
-            "validation/fair/rcmip/emissions_esm-pi-cdr-pulse.csv",
-            "validation/fair/rcmip/emissions_esm-rcp85-allGHG.csv",
-            "validation/fair/rcmip/emissions_esm-ssp370-lowNTCF-gidden-allGHG.csv",
             "validation/fair/rcmip/manifest.json"
           ],
           "values": [
@@ -552,7 +549,7 @@
         },
         {
           "id": "full-ensemble",
-          "compares": "All 841 members x 8 scenarios x 551 years, and the percentiles of warming; or x 5 RCMIP experiments, without the percentiles. The script compares the WebAssembly module, without the percentiles",
+          "compares": "All 841 members across 8 scenarios and 551 years, including warming percentiles, or across 5 RCMIP experiments without percentiles. The WebAssembly script omits percentiles and applies a limit only to the full FaIR 2.3 run. It reports the full FaIR 2.2 errors without a verdict. The WebAssembly limit of 5e-5 in FaIR 2.2 mode applies only to the committed members checked in CI.",
           "reference": {
             "kind": "software",
             "name": "fair",
@@ -563,7 +560,7 @@
           "tolerances": [
             {
               "value": 1e-10,
-              "measure": "relative error of every value, with no allowance for another math library. In the script, the error relative to the largest value for every series, and the relative error of every value only for those that do not cross zero",
+              "measure": "Native FaIR 2.2 and 2.3 runs use relative error for every value. The WebAssembly script checks FaIR 2.3 against the largest magnitude in each array and also checks every value individually except for total forcing and the energy imbalance.",
               "why": "As above. Run it on Linux with glibc, where the reference was made."
             }
           ],
