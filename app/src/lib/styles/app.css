@@ -99,6 +99,8 @@ body {
 	flex-direction: column;
 	min-height: 100dvh;
 	margin: 0;
+	/* A long DOI or file name wraps instead of widening a narrow screen. */
+	overflow-wrap: break-word;
 }
 
 /* A page that fills the window gives its own <main> `flex: 1` and its own padding. */
