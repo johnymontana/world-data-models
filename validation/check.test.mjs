@@ -123,9 +123,11 @@ test('a dependency of the tests, and a runtime one that a decision of the plan a
 		copy.json(EBM, (r) => (r.runtime_dependencies = [{ name: 'libm', decision }]));
 	};
 	assert.equal(checkWith(allow('FaIR route')).status, 0);
-	const invented = checkWith(allow('Use libm'));
-	assert.equal(invented.status, 1);
-	assert.match(invented.lines[0], /^ebm\.runtime_dependencies\[0\]\.decision: "Use libm" is not in/);
+	for (const decision of ['Use libm', 'Decision', '---']) {
+		const invalid = checkWith(allow(decision));
+		assert.equal(invalid.status, 1);
+		assert.ok(invalid.lines[0].startsWith(`ebm.runtime_dependencies[0].decision: "${decision}" is not in`));
+	}
 });
 fails('an exception for a dependency the crate does not have', (copy) => copy.json(EBM, (r) => (r.runtime_dependencies = [{ name: 'libm', decision: 'FaIR route' }])), 'ebm.runtime_dependencies: wdm-ebm does not depend on libm');
 
@@ -135,6 +137,7 @@ fails('a publication without its table, and one without the numbers', (copy) => 
 	delete comparison(r, 'carried-forward').values;
 }), 'budget/carbon-budget.comparisons.ar6-table.reference.table: missing', 'budget/carbon-budget.comparisons.carried-forward.values: missing');
 fails('a published number that the test does not quote', (copy) => copy.json('validation/budget/validation.json', (r) => comparison(r, 'ar6-table').values.push(1234)), 'budget/carbon-budget.comparisons.ar6-table.values: 1234 is not in');
+fails('a carried-forward budget quoted only in the pack', (copy) => copy.replace('app/src/lib/budget/budget.test.ts', "'1.7': 560", "'1.7': 561"), 'budget/carbon-budget.comparisons.carried-forward.values: 560 is not in app/src/lib/budget/budget.test.ts');
 fails('a field nobody knows', (copy) => copy.json(EBM, (r) => (comparison(r, 'equilibria').note = 'x')), 'ebm/latitude-ebm.comparisons.equilibria.note: is not a field');
 fails('an output of no known kind', (copy) => copy.json(EBM, (r) => (r.models[0].outputs[0].kind = 'predicted')), 'ebm/latitude-ebm.outputs[0].kind: must be one of observed');
 fails('a record that is not JSON', (copy) => copy.write(EBM, '{'), `${EBM}: cannot be read as JSON`);
@@ -147,6 +150,12 @@ fails('a named TypeScript test that is skipped', (copy) => copy.replace('app/src
 fails('a tolerance in the record that differs from the one in the test', (copy) => copy.json(EBM, (r) => (comparison(r, 'run-in-time').tolerances[0].value = 0.005)), 'ebm/latitude-ebm.comparisons.run-in-time.tolerances: the record says 0.005, but test "transient_matches_climlab"');
 fails('a tolerance that differs from the shared constant', (copy) => copy.replace('crates/wdm-fair/tests/golden.rs', 'const TOLERANCE: f64 = 1e-10;', 'const TOLERANCE: f64 = 1e-9;'), 'fair/every-species: tolerance: the marker in crates/wdm-fair/tests/golden.rs says 1e-10');
 fails('a tolerance loosened in the code, with record and marker left', (copy) => copy.replace('crates/wdm-ebm/tests/golden.rs', 'assert!(t < 4e-3, "{t}")', 'assert!(t < 4e-2, "{t}")'), 'ebm/run-in-time: tolerance: the marker in crates/wdm-ebm/tests/golden.rs says 0.004');
+fails('the global mean and its marker take the looser limit on emitted radiation', (copy) => {
+	const original = '// tolerance ebm/equilibria: 1e-8\n        assert!((state.global_mean - get("global_mean")[0]).abs() < 1e-8);';
+	copy.replace('crates/wdm-ebm/tests/golden.rs', original, original.replaceAll('1e-8', '1e-7'));
+}, 'ebm/latitude-ebm.comparisons.equilibria.tolerances: the record says 1e-8 x3', 'ebm/latitude-ebm.comparisons.equilibria.tolerances: the record says 1e-7 x1');
+fails('a count missing from a list of counts', (copy) => copy.json(EBM, (r) => comparison(r, 'equilibria').tests[0].counts.pop()), 'ebm/latitude-ebm.comparisons.equilibria.tests[0].counts:');
+fails('a count of zero', (copy) => copy.json(EBM, (r) => (comparison(r, 'equilibria').tests[0].counts[0] = 0)), 'ebm/latitude-ebm.comparisons.equilibria.tests[0].counts:');
 fails('a comparison whose tolerance is not marked', (copy) => copy.replace('crates/wdm-ebm/tests/golden.rs', '// tolerance ebm/default-numerics: 0.006', ''), /default-numerics\.tolerances: .* holds none that is marked/);
 fails('a marker that no record knows', (copy) => copy.replace('crates/wdm-ebm/tests/golden.rs', '// tolerance ebm/default-numerics: 0.006', '// tolerance ebm/other: 0.006'), 'crates/wdm-ebm/tests/golden.rs: marks a tolerance for ebm/other');
 
@@ -158,12 +167,9 @@ for (const [file, from, to, id] of [
 	['crates/wdm-ebm/tests/golden.rs', 'transport < 1e-8', 'transport < 1e-2', 'ebm/equilibria'],
 	['crates/wdm-ebm/tests/golden.rs', 'get("icelat")) < 1e-12', 'get("icelat")) < 5.0', 'ebm/equilibria'],
 	['crates/wdm-ebm/tests/golden.rs', '(got - want).abs() < 4e-3', '(got - want).abs() < 4.0', 'ebm/run-in-time'],
-	[FAIR, '("toa_imbalance", TOLERANCE)', '("toa_imbalance", 1e-2)', 'fair/fair-2.3'],
 	[FAIR, '("species forcing", TOLERANCE)', '("species forcing", 1e-1)', 'fair/every-species'],
 	[FAIR, '("ecs", TOLERANCE)', '("ecs", 1e-2)', 'fair/energy-balance-2.3'],
 	[FAIR, '("noise_covariance", TOLERANCE)', '("noise_covariance", 1e-2)', 'fair/energy-balance-2.3'],
-	[FAIR, 'Reference::V2_3, TOLERANCE)', 'Reference::V2_3, 1e-1)', 'fair/stochastic-2.3'],
-	[FAIR, '        V2_2_FOREIGN_EXP_TOLERANCE\n', '        1e-1\n', 'fair/stochastic-2.2'],
 	[RCMIP, 'Reference::V2_3, TOLERANCE)', 'Reference::V2_3, 1e-1)', 'fair/rcmip-2.3'],
 	[RCMIP, '        V2_2_FOREIGN_EXP_TOLERANCE\n', '        1e-1\n', 'fair/rcmip-2.2'],
 	[RCMIP, '("forcing", TOLERANCE)', '("forcing", 1e-1)', 'fair/rcmip-every-species'],
@@ -172,13 +178,23 @@ for (const [file, from, to, id] of [
 	[BENCH, 'worst[k] < TOLERANCE', 'worst[k] < 1e-1', 'fair/full-ensemble']
 ]) fails(`a limit loosened in the code alone: ${from.trim()}`, (copy) => copy.replace(file, from, to), `${id}: tolerance: the marker in ${file} says`);
 
+// The strict limits are shared with 2.3. Each 2.2 run also has a set for other math libraries.
+for (const [comparison, output] of [['fair', 'airborne_fraction_co2'], ['stochastic', 'stochastic_forcing']]) {
+	for (const limit of ['TOLERANCE', 'V2_2_FOREIGN_EXP_TOLERANCE']) {
+		const last = `("${output}", ${limit}),\n];`;
+		const versions = limit === 'TOLERANCE' ? ['2.2', '2.3'] : ['2.2'];
+		fails(`a limit replaced in the ${comparison} list using ${limit}`, (copy) => copy.replace(FAIR, last, last.replace(limit, '1e-1')),
+			...versions.map((v) => `fair/${comparison}-${v}: tolerance: the marker in ${FAIR} says`));
+	}
+}
+
 /** The body of a Rust test replaced by nothing. */
 const emptied = (name) => (copy) => {
 	const [, body] = new RegExp(`fn ${name}\\(\\) (\\{\\n[\\s\\S]*?\\n\\})\\n`).exec(readFileSync(join(root, FAIR), 'utf8'));
 	copy.replace(FAIR, `fn ${name}() ${body}`, `fn ${name}() {}`);
 };
 fails('a test that no longer uses what holds its limits', emptied('deterministic_runs_match_fair_2_3'), 'fair/fair.comparisons.fair-2.3.tests[0].through: test "deterministic_runs_match_fair_2_3" in', 'fair/fair.comparisons.fair-2.3.tolerances: the record says 1e-10, but test');
-fails('the same for a function', emptied('deterministic_runs_match_fair_2_2'), 'fair/fair.comparisons.fair-2.2.tests[0].through:');
+fails('a test that no longer uses either set of limits', emptied('deterministic_runs_match_fair_2_2'), 'fair/fair.comparisons.fair-2.2.tests[0].through:');
 fails('a test without its body', emptied('every_species_matches_fair_2_3'), 'fair/fair.comparisons.every-species.tolerances: the record says 1e-10, but test "every_species_matches_fair_2_3"');
 fails('a record that names a test without the limits', (copy) => copy.json('validation/fair/validation.json', (r) => (comparison(r, 'every-species').tests[0].name = 'the_comparison_catches_non_finite_values')), 'fair/fair.comparisons.every-species.tolerances: the record says 1e-10, but test', `${FAIR}: marks a tolerance for fair/every-species outside the tests`);
 fails('a marker in a function that the record does not name', (copy) => copy.replace(FAIR, 'fn deterministic(series', '// tolerance fair/energy-balance-2.3: 1e-10\nconst OTHER: f64 = 1e-10;\n\nfn deterministic(series'), `${FAIR}: marks a tolerance for fair/energy-balance-2.3 outside the tests`);
@@ -187,6 +203,7 @@ fails('a test said to hold all tolerances that holds one', (copy) => copy.json('
 fails('a tolerance that no test holds', (copy) => copy.json('validation/fair/validation.json', (r) => comparison(r, 'fair-2.2').tests.shift()), 'fair/fair.comparisons.fair-2.2.tolerances: no test holds 1e-10');
 
 const TURNOVER = 'app/src/lib/turnover/turnover.test.ts';
+fails('a fixed lifetime allows a nonzero fraction', (copy) => copy.replace(TURNOVER, 'f === 0', 'f < 1000'), `turnover/fixed-lifetime: tolerance: the marker in ${TURNOVER} says 0`);
 for (const skip of ['skip(', 'skipIf(true)(', 'todo(']) {
 	fails(`a named test in a block that is skipped: describe.${skip}`, (copy) => copy.replace(TURNOVER, "describe('the stock'", `describe.${skip}'the stock'`), /exponential\.tests\[0\]\.name: .* is skipped/, /fixed-lifetime\.tests\[0\]\.name: .* is skipped/);
 }
@@ -277,4 +294,15 @@ test('a marker covers the statement below it and no more', () => {
 	assert.deepEqual(markersIn('const T: f64 = 1e-8;\n// tolerance a/b: 1e-8\n// tolerance a/c: 1e-8\nassert!(x < T);').map((m) => m.missing), [[], []]);
 	assert.deepEqual(markersIn('const T: f64 = 1e-8 * 10.0;\n// tolerance a/b: 1e-8\nassert!(x < T);')[0].missing, [1e-8]);
 	assert.deepEqual(markersIn('// tolerance a/b: 0\nexpect(x).toBeLessThan(0);')[0].missing, [0]);
+});
+
+test('a Boolean matcher alone gives no evidence of equality', () => {
+	const missing = (code) => markersIn(`// tolerance a/b: 0\n${code}`)[0].missing;
+	assert.deepEqual(missing('expect(x < 1).toBe(true);'), [0]);
+	assert.deepEqual(missing('expect(x > 1).toBe( false );'), [0]);
+	assert.deepEqual(missing('expect(x < 1).toEqual(true);'), [0]);
+	assert.deepEqual(missing('expect(x < 1).toBe((true));'), [0]);
+	assert.deepEqual(missing("expect(x < 1, 'x === 0').toBe(true);"), [0]);
+	assert.deepEqual(missing('expect(x < 1 /* x === 0 */).toBe(true);'), [0]);
+	assert.deepEqual(missing('expect(values.every(x => x === 0)).toBe(true);'), []);
 });

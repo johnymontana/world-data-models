@@ -2,7 +2,7 @@
 // temperature record. The measure was written down before the model was run over
 // any pair: docs/features/experiments.md. Changing it means changing it there.
 
-import { headlineDatasets, INDICATORS } from '../../observations/indicators';
+import { comparisonTemperatures, INDICATORS } from '../../observations/indicators';
 import { align, lastComplete, periodMean, spread, type Aligned, type Years } from '../../observations/series';
 import type { Dataset } from '../../observations/pack';
 
@@ -82,7 +82,7 @@ export function readRecord(all: readonly Dataset[]): ObservedRecord {
 	const aligned = align(all.filter((d) => d.info.indicator === TEMPERATURE.id), TEMPERATURE.alignment);
 	const mean = aligned.find((d) => d.info.id === MEAN);
 	if (!mean || mean.method !== 'direct') throw new Error('the observations pack has no multi-dataset mean from 1850');
-	const datasets = headlineDatasets(TEMPERATURE, aligned);
+	const datasets = comparisonTemperatures(aligned);
 	const decades = decadesTo(lastComplete(mean).year).map((years) => {
 		const value = periodMean(mean.rows, years);
 		if (value === null) throw new Error(`the multi-dataset mean has gaps in ${years.from}–${years.to}`);

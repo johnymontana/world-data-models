@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { readGolden, sameBytes } from '../../../../../crates/wdm-inundation/js/golden.mjs';
+import { readGolden } from '../../../../../crates/wdm-inundation/js/golden.mjs';
 import { InundationError } from '../../../../../crates/wdm-inundation/js/wdm-inundation.mjs';
 import { isAbort } from '../fair/service';
 import type { FromWorker, ToWorker } from './protocol';
@@ -15,6 +15,7 @@ const wasm = readFileSync(join(process.cwd(), 'src/lib/models/wasm/wdm-inundatio
 const golden = (name: string) => readGolden(readFileSync(join(process.cwd(), '../validation/inundation/golden', name)));
 const real = golden('real.bin')[0]!;
 const gap = golden('made-up.bin').find((g) => g.name === 'one-cell-gap')!;
+const bytes = (a: Float32Array) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
 
 /** A worker whose global scope is this one's, one at a time. */
 class LocalWorker {
@@ -78,7 +79,7 @@ test('levels equal the reference, and the arrays are handed over, not copied', a
 		const args = request(real, neighbours);
 		const window = await service.connect(args);
 		// tolerance inundation/levels: 0
-		expect(sameBytes(window.levels, real.levels[neighbours])).toBe(true);
+		expect(bytes(window.levels)).toEqual(bytes(real.levels[neighbours]));
 		expect([args.elevation.length, args.noData.length, args.sea.length]).toEqual([0, 0, 0]);
 	}
 	// A view of part of a buffer is copied: the rest of the buffer is not ours to take.
@@ -88,7 +89,7 @@ test('levels equal the reference, and the arrays are handed over, not copied', a
 	const window = await service.connect({ ...request(gap), elevation });
 	expect(elevation).toHaveLength(gap.elevation.length);
 	// tolerance inundation/levels: 0
-	expect(sameBytes(window.levels, gap.levels[8])).toBe(true);
+	expect(bytes(window.levels)).toEqual(bytes(gap.levels[8]));
 });
 
 test('connecting a second time needs fresh arrays, and transfers nothing on a detached input', async () => {

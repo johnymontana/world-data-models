@@ -80,7 +80,7 @@ studies have different owners, sizes and failure modes.
 | `knowledge` | read-only bundle | Concepts, claims with their confidence language, sources, models and their structure, variables, units, scenarios, datasets, open questions, tipping elements and their interactions | Native build, shipped as a `.rl` file |
 | `atlas` | read-only bundle | Countries, IPCC reference regions, cities, river basins, coarse H3 cells, and the relationships between them; baseline observations per region | Native build with spatially-relate, shipped as `.rl` |
 | `library` | writable, OPFS | What a user imports in their own browser: sources and claims with full provenance, kept apart from `knowledge` and labelled as not reviewed by the project | Created on first import |
-| `workspace` | writable, OPFS | The user's scenarios, parameter sets, runs, result summaries, lineage, notes and saved views | Created on first visit |
+| `workspace` | writable, OPFS | The user's scenarios, parameter sets, runs, result summaries, lineage, notes and saved views | Created when a page first opens the workspace |
 | `scenario-<id>` | writable, in memory | One fork of world state for graph-native simulation: regions, sectors, assets, policy levers, a model-structure instance | Forked per experiment |
 | `place-<id>` | writable, OPFS | One local study: buildings, roads and places, hazard polygons, exposure links, routes | Imported on demand in the tab |
 
@@ -321,9 +321,9 @@ or badly chunked for maps:
 | `hazards` | Flood depths, storm tracks, sea-level quantiles, climate classes | 100–200 MB |
 | `knowledge`, `atlas` | The two Relate bundles | to be measured |
 
-The sizes are estimates. Packs load lazily. The first screen needs only the
-indicators, the coarsest basemap and the coarsest warming-level tiles, under
-about 5 MB.
+The sizes are estimates. Packs load lazily. The first screen at `/` stays
+under 5 MB. It loads indicators and the questions. The basemap and
+warming layers wait for the map, and the graph engine for a store.
 
 The only server-like piece is a scheduled GitHub Action: weekly for
 indicators, arriving as a pull request, and quarterly for gridded packs, which
@@ -448,10 +448,11 @@ level, who is exposed and which facilities lose road access, with ranges.
   of five RCMIP v5.1.0 experiments. RCP8.5 and SSP3-7.0-lowNTCF, with all gases
   from emissions, follow the protocol's setup, apart from the inputs the
   validation README lists. The bell curve of 1000 PgC, the CO2 pulse and the
-  CO2 removal use RCMIP's emission rows only: the protocol holds the other
-  greenhouse gases at pre-industrial concentrations, which the model cannot do,
-  so they test the port and are not the protocol's experiments. In the native
-  build on x86-64 Linux all 841 members agree to a relative error below 1e-10.
+  CO2 removal use RCMIP's emission rows only. The model cannot hold the other
+  greenhouse gases at pre-industrial concentrations. The template specifies
+  this for both pulses. For the bell curve we infer it from CMIP6 and RCMIP's
+  zero emissions. These three runs test the port only. In the native build on
+  x86-64 Linux all 841 members agree to a relative error below 1e-10.
   The WebAssembly build that the app ships is less exact for values next to
   zero; the [validation
   README](../validation/fair/README.md#the-rcmip-experiments) has its measured

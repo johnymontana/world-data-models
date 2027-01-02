@@ -80,7 +80,10 @@
           "tests": [
             {
               "file": "app/src/lib/turnover/turnover.test.ts",
-              "name": "the curve found from a mean and a spread is the one SciPy gives those moments to"
+              "name": "the curve found from a mean and a spread is the one SciPy gives those moments to",
+              "counts": [
+                2
+              ]
             }
           ]
         },
