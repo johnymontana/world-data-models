@@ -91,7 +91,8 @@ async function verify(section, requests, expect) {
 		const json = await response.json();
 		const manifest = bundle ? json.build ?? json.pack : json;
 		const name = manifest.pack ?? manifest.name;
-		const pack = section.locator(`[data-pack="${name}"]`);
+		// A bundle and the pack it was built from can share a name: go by the address.
+		const pack = section.locator('[data-pack]').filter({ has: section.page().locator(`a[href$="${path}"]`) });
 		const title = manifest.title ?? name;
 		expect((await pack.locator('[data-pack-title]:visible').innerText()).trim() === title, `${path} missing title “${title}”`);
 		if (manifest.licence) {
