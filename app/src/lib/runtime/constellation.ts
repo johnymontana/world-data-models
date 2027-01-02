@@ -50,7 +50,12 @@ function changedElements({ stats }: WriteResult): number {
 	return (stats.nodes_created ?? 0) + (stats.nodes_deleted ?? 0) + (stats.relationships_created ?? 0) + (stats.relationships_deleted ?? 0);
 }
 
+function mustKeep(s: StoreInfo): boolean {
+	return s.kind === 'memory' || s.source?.type === 'fork' || (s.kind !== 'opfs' && !s.source);
+}
+
 interface WorkerSlot {
+	waitingForStoreClose?: boolean;
 	/** A place in every current store queue, also observed by new stores. */
 	recycling?: Promise<void>;
 	info: WorkerInfo;
@@ -273,7 +278,14 @@ export class Constellation {
 		this.specs.delete(info.name);
 		this.stores.delete(info.name);
 		const worker = this.workers.get(info.worker);
-		if (worker) this.updateBudget(worker);
+		if (worker) {
+			this.updateBudget(worker);
+			if (worker.waitingForStoreClose && ![...this.stores.values()].some((s) =>
+				s.worker === info.worker && s.status === 'ready' && mustKeep(s))) {
+				worker.waitingForStoreClose = false;
+				if (worker.info.wasmBytes > worker.info.memoryBudgetBytes) this.overBudget(worker);
+			}
+		}
 		this.notify();
 	}
 
@@ -636,7 +648,8 @@ export class Constellation {
 		slot.recycling = this.hold([], stores.map((s) => s.name), async () => {
 			if (this.disposed || !link || link !== slot.link || slot.recovery || slot.info.wasmBytes <= slot.info.memoryBudgetBytes) return;
 			const mine = stores.filter((s) => this.stores.get(s.name) === s && s.status === 'ready');
-			if (mine.some((s) => s.kind === 'memory' || s.source?.type === 'fork' || (s.kind !== 'opfs' && !s.source))) {
+			slot.waitingForStoreClose = mine.some(mustKeep);
+			if (slot.waitingForStoreClose) {
 				this.say('warn', message + '. Keeping the worker to preserve in-memory data.');
 				return;
 			}
@@ -725,7 +738,9 @@ export class Constellation {
 			permit.throwIfAborted();
 
 			if (source?.type === 'pack') {
-				if (info.kind !== 'opfs' || (await this.isEmpty(name))) {
+				// A user may have intentionally emptied a durable store. Its files
+				// are authoritative after we release a live handle for memory.
+				if (info.kind !== 'opfs' || (why !== 'memory' && await this.isEmpty(name))) {
 					if (why !== 'memory') this.set(info, 'seeding', '');
 					info.placeholder = (await this.fetch(name, { type: 'pack', manifestUrl: absolute(source.url) }, permit)).placeholder;
 					// Before the rows: if they are there, so is their mark.

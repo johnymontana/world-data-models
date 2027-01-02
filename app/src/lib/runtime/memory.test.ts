@@ -156,6 +156,41 @@ it.each(['fork', 'seeded', 'empty'])('warns and preserves edits when a worker ho
 	expect(workers).toHaveLength(1);
 });
 
+it('replaces an over-budget worker only after the last fork leaves', async () => {
+	const c = tab({ memoryBudgetBytes: budget, scenarioWorkers: ['reference'] });
+	await c.addStore(pack('knowledge'));
+	await c.fork('knowledge', 'first');
+	await c.fork('knowledge', 'second');
+	worker('reference').minimumWasmBytes = budget + 1;
+	await c.stats('knowledge');
+	await c.removeStore('first');
+	expect(await c.stats('second')).toEqual({ nodes: 3, relationships: 1 });
+	expect(info(c, 'reference').restarts).toBe(0);
+	await c.removeStore('second');
+	expect(await c.stats('knowledge')).toEqual({ nodes: 3, relationships: 1 });
+	expect(info(c, 'reference').restarts).toBe(1);
+	expect(warnings(c)).toHaveLength(1);
+});
+
+it.each([true, false])('preserves an intentionally emptied durable pack without seeding again (close failure %s)', async (fail) => {
+	const c = tab({ memoryBudgetBytes: budget });
+	await c.addStore({ ...durable('workspace'), source: pack('initial').source });
+	expect(await c.stats('workspace')).toEqual({ nodes: 3, relationships: 1 });
+	await c.execute('workspace', 'MATCH (n) DETACH DELETE n');
+	await c.addStore(durable('library'));
+	const first = worker('workspace');
+	const post = first.postMessage.bind(first);
+	if (fail) vi.spyOn(first, 'postMessage').mockImplementation((request) => {
+		if (request.op === 'close' && request.args.store === 'library') throw new Error('simulated refusal');
+		post(request);
+	});
+	first.minimumWasmBytes = budget + 1;
+	await c.stats('workspace');
+	expect(await c.stats('workspace')).toEqual({ nodes: 0, relationships: 0 });
+	expect(info(c, 'workspace').restarts).toBe(fail ? 0 : 1);
+	expect(workers.flatMap((w) => w.served).filter((op) => op === 'seed')).toHaveLength(1);
+});
+
 it('restores previously closed handles if a later clean close fails', async () => {
 	const c = tab({ memoryBudgetBytes: budget });
 	await c.addStore(durable('workspace'));
