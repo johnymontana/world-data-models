@@ -62,6 +62,7 @@ from calibration import (
     HERE,
     load_calibration,
     model_calibration,
+    pack_paths,
     sha256,
     sources_dir,
 )
@@ -73,6 +74,7 @@ from upstreams import (
     SPECIES_TABLE,
     UPSTREAMS,
     provenance,
+    require_reviewed_sources,
 )
 
 BURNING_ATTRIBUTION = (
@@ -179,6 +181,12 @@ def build(config: dict, sources: pathlib.Path, pack: pathlib.Path) -> None:
         if (previous.get("pack") != config["pack"]
                 or previous.get("model", {}).get("calibration") != model_calibration(config)):
             raise RuntimeError(f"refusing to overwrite another calibration in {pack}")
+    require_reviewed_sources(config)
+    if pack.exists():
+        allowed = set(pack_paths(config)) | {"manifest.json", "README.md"}
+        for path in pack.iterdir():
+            if path.name not in allowed or not path.is_file() or path.is_symlink():
+                raise RuntimeError(f"unlisted or unexpected path in output pack: {path.name}")
     pack.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=pack.parent) as tmp:
         staged = pathlib.Path(tmp)
@@ -236,7 +244,7 @@ def _build(config: dict, sources: pathlib.Path, pack: pathlib.Path) -> None:
             f"ozone and forcing-scale parameters, the {start} CO2 concentration and "
             "the seed for internal variability. Calibrated with FaIR "
             f"{config['calibrated_with']} and "
-            f"constrained to observations up to {harmonised}. Unmodified copy."
+            f"constrained to observations up to {config['observations_through']}. Unmodified copy."
         ),
         source={
             "url": f"{zenodo}/files/{inputs['posterior'].name}",

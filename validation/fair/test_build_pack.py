@@ -90,6 +90,7 @@ class PackBuilder(unittest.TestCase):
             main()
             call.assert_called_once_with(config, Path("cache"), Path("out"))
 
+    @patch("upstreams.REVIEWED_SSP", {("1.4.1", "10566813", "4589756"), ("0.0.1", "10566813", "4589756")})
     def test_a_different_description_selects_its_own_members_scenarios_and_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             sources = Path(tmp)
@@ -115,6 +116,11 @@ class PackBuilder(unittest.TestCase):
             self.assertEqual(manifest["model"]["scenarios"], ["ssp119", "ssp245", "ssp585"])
             self.assertEqual(sha256(pack / "past.csv"), sha256(PACK / "emissions_historical.csv"))
             self.assertEqual(sha256(pack / "future_ssp245.csv"), sha256(PACK / "emissions_ssp245.csv"))
+            before = {p.name: sha256(p) for p in pack.iterdir()}
+            names["history"] = "past_v2.csv"
+            with self.assertRaisesRegex(RuntimeError, "unlisted.*past.csv"):
+                build(config, sources, pack)
+            self.assertEqual(before, {p.name: sha256(p) for p in pack.iterdir()})
 
     def test_round_trip(self):
         with tempfile.TemporaryDirectory() as tmp:

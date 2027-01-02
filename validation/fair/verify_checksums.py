@@ -24,7 +24,8 @@ import json
 import pathlib
 import sys
 
-from calibration import DEFAULT_CALIBRATION, load_calibration, model_calibration, sha256
+from calibration import DEFAULT_CALIBRATION, load_calibration, model_calibration, pack_paths, sha256
+from upstreams import require_reviewed_sources
 
 #: Files of the pack that describe it and are not in the manifest.
 NOT_LISTED = {"manifest.json", "README.md"}
@@ -125,7 +126,40 @@ def check_golden(golden: pathlib.Path, pack: pathlib.Path, rcmip: pathlib.Path) 
     return problems
 
 
+def matches_description(entry: dict, config: dict) -> bool:
+    """A release's credits and component hashes belong to that release only."""
+    names = config["pack_files"]
+    pinned = config["sources"]
+    source = entry.get("source")
+    if entry["path"] == names["species"]:
+        if not isinstance(source, list) or len(source) != 2:
+            return False
+        defaults, source = source
+        if (defaults.get("upstream_sha256") != config["default_species"]["sha256"]
+                or defaults.get("version") != "fair " + config["pack_fair_version"]):
+            return False
+    if not (isinstance(source, dict)
+            and source.get("doi") == f"10.5281/zenodo.{config['record']}"
+            and source.get("version") == config["version"]
+            and config["attribution"] in entry.get("attribution", "")):
+        return False
+    if entry["path"] == names["species"]:
+        return source.get("files") == [
+            *(pinned[k]["name"] for k in ("ch4", "landuse", "lapsi")),
+            f"{config['archive']}: {pinned['projection']['member']}",
+        ]
+    if entry["path"] == names["forcing"]:
+        return source.get("files_in_archive") == {
+            pinned[k]["member"]: pinned[k]["sha256"] for k in ("solar", "volcanic")
+        }
+    if entry["path"] == names["posterior"]:
+        return entry["sha256"] == source.get("upstream_sha256") == pinned["posterior"]["sha256"]
+    return (source.get("file_in_archive") == pinned["emissions"]["member"]
+            and source.get("upstream_sha256") == pinned["emissions"]["sha256"])
+
+
 def check_manifest(pack: pathlib.Path, config: dict) -> list[str]:
+    require_reviewed_sources(config)
     manifest = json.loads((pack / "manifest.json").read_text())
     problems = check_pack(pack)
     model = manifest["model"]
@@ -138,6 +172,8 @@ def check_manifest(pack: pathlib.Path, config: dict) -> list[str]:
         problems.append(f"{pack}: timestep_years or history_end_year differs from description")
     if model["scenarios"] != list(config["scenarios"]):
         problems.append(f"{pack}: scenarios differ from description")
+    if sorted(f["path"] for f in manifest["files"]) != sorted(pack_paths(config)):
+        problems.append(f"{pack}: file list differs from description")
     for entry in manifest["files"]:
         sources = entry.get("source", [])
         if isinstance(sources, dict):
@@ -145,6 +181,8 @@ def check_manifest(pack: pathlib.Path, config: dict) -> list[str]:
         if not (entry.get("attribution") and entry.get("licence", {}).get("spdx") and sources
                 and all(s.get("url") and (s.get("version") or s.get("doi")) for s in sources)):
             problems.append(f"{pack / entry['path']}: licence, attribution or source missing in manifest.json")
+        elif not matches_description(entry, config):
+            problems.append(f"{pack / entry['path']}: source differs from calibration description")
     return problems
 
 
@@ -177,6 +215,12 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
             index = json.loads(path.read_text())
             prefix = "rcmip-" if index.get("inputs") == "rcmip" else ""
             series = ".".join(index["reference"]["fair"].split(".")[:2])
+            subset = config["golden"]["rcmip_members"] if prefix else config["golden"]["members"].get(series)
+            arrays = [a for a in index["arrays"] if a["file"] == "deterministic.bin"]
+            if not arrays or any(a["members"] != subset for a in arrays):
+                problems.append(f"{path}: deterministic members differ from description")
+            if not prefix and index["scenarios"] != config["golden"]["scenarios"]:
+                problems.append(f"{path}: golden scenarios differ from description")
             if (path.parent.name != f"{prefix}fair-{series}" or path.parent.name not in expected
                     or index["calibration"] != f"fair-calibrate v{version}"
                     or index["n_members_total"] != config["members"]):

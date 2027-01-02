@@ -315,7 +315,10 @@ cache is `.sources/<version>/`.
    citations and lineage of each upstream dataset before adding any data.
    Record the hashes of all inputs and the default species table. Review
    `upstreams.py` against the actual inputs, including credit for any values
-   passed through from earlier sources.
+   passed through from earlier sources. Its release and record list applies
+   only to sources with that exact lineage. A change of terms or inputs needs
+   a separate provenance profile. Specify the last year of observations used
+   to constrain the posterior separately from the first year of SSP emissions.
 2. Add the description. Specify the exact forcing and emissions recipe,
    years, member positions and calibration constraints. Only the harmonised
    SSP recipe is implemented. A new recipe needs its own checks and model

@@ -11,6 +11,15 @@ from compare_calibrations import HERE, Pack, load_calibration, np
 
 
 class Comparison(unittest.TestCase):
+    def test_committed_comparison_matches_registered_releases(self):
+        second = HERE / "calibrations" / f"{comparison.RELEASES[1]}.json"
+        if second.exists():
+            comparison.compare(check=True)
+        else:
+            self.assertFalse(comparison.REPORT.exists())
+            with self.assertRaisesRegex(ValueError, "unknown calibration"):
+                comparison.compare(check=True)
+
     def test_whole_years_and_linear_percentiles(self):
         bounds = np.array([[0, 1], [2, 3], [6, 8], [10, 12]])
         np.testing.assert_array_equal(comparison.period(bounds, 2000, 2001, 2002), [6, 7.75])

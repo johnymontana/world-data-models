@@ -2,7 +2,7 @@
   "format": 1,
   "family": "fair",
   "golden": {
-    "validation/fair/calibrations/1.4.1.json": "034f1c989bb30f024680d1730ccf97b237949afe3f98df61a1f5c872522ef9f3",
+    "validation/fair/calibrations/1.4.1.json": "e0ed1440f6c3d3242b0f8a1d4dcd1d82157e6cb394eb44da4bc6499ae59b1017",
     "validation/fair/golden/fair-2.2/deterministic.bin": "13c8e6aa5e37fffc5fb4a3b630bda5e9515a326733ec0a8c665bbef9431403bc",
     "validation/fair/golden/fair-2.2/ebm.bin": "c18cb031f23578e5bd588cb0599b4f16fd3833f7ef3354227325be4db27abd84",
     "validation/fair/golden/fair-2.2/index.json": "334900bcb495d55e1ce4644961c00481a4cc787168a421fbba3f9f5c9a578b94",

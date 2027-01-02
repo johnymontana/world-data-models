@@ -7,6 +7,8 @@ import json
 import pathlib
 import re
 
+from upstreams import require_reviewed_sources
+
 HERE = pathlib.Path(__file__).resolve().parent
 CALIBRATIONS = HERE / "calibrations"
 DEFAULT_CALIBRATION = "1.4.1"
@@ -24,6 +26,13 @@ def model_calibration(config: dict) -> str:
 
 def sha256(path: pathlib.Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def pack_paths(config: dict) -> list[str]:
+    names = config["pack_files"]
+    return [names[k] for k in ("posterior", "species", "forcing", "history")] + [
+        names["scenario"].replace("{scenario}", s) for s in config["scenarios"]
+    ]
 
 
 def _validate(config: dict) -> None:
@@ -58,8 +67,7 @@ def _validate(config: dict) -> None:
     files = config["pack_files"]
     if len(scenarios) < 2 or files["scenario"].count("{scenario}") != 1:
         raise ValueError("expected multiple SSPs and a scenario filename template")
-    outputs = [files[k] for k in ["posterior", "species", "forcing", "history"]]
-    outputs.extend(files["scenario"].replace("{scenario}", s) for s in scenarios)
+    outputs = pack_paths(config)
     names = [source["name"] for source in inputs]
     for key in ["pack", "golden_dir", "archive"]:
         _name(config[key])
@@ -70,16 +78,19 @@ def _validate(config: dict) -> None:
     if not all(name.endswith(".csv") for name in outputs):
         raise ValueError("expected CSV pack files")
 
-    for field in ["members", "start_year", "end_year", "harmonised_year", "solar_trend_end_year"]:
+    for field in ["members", "start_year", "end_year", "harmonised_year", "solar_trend_end_year",
+                  "observations_through"]:
         if type(config[field]) is not int:
             raise ValueError(f"expected an integer for {field}")
     start, end = config["start_year"], config["end_year"]
-    if not (start < config["solar_trend_end_year"] <= end
+    if not (start <= config["observations_through"] <= end
+            and start < config["solar_trend_end_year"] <= end
             and start < config["harmonised_year"] < end):
         raise ValueError("invalid calibration year range")
     if not config["removed_species"]:
         raise ValueError("expected excluded species for SSP recipe")
     _validate_golden(config["golden"], scenarios, config["members"], start, end)
+    require_reviewed_sources(config)
 
 
 def _validate_golden(golden: dict, scenarios: dict, members: int, start: int, end: int) -> None:
