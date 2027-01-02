@@ -23,6 +23,13 @@
 	const playing = $derived(playback !== null);
 	let problem = $state('');
 
+	$effect(() => {
+		// A message for the previous allowed range no longer applies.
+		void first;
+		void last;
+		problem = '';
+	});
+
 	function choose(next: number) {
 		problem = '';
 		tab.setYear(clampYear(next, first, last));
@@ -94,7 +101,8 @@
 					// Native Page Up/Down steps vary with the width of the range.
 					if (event.key !== 'PageUp' && event.key !== 'PageDown') return;
 					event.preventDefault();
-					choose(shown + (event.key === 'PageUp' ? 10 : -10));
+					const next = clampYear(shown + (event.key === 'PageUp' ? 10 : -10), first, last);
+					if (next !== shown) choose(next);
 				}}
 			/>
 		</div>

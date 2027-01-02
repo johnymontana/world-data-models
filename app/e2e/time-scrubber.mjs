@@ -29,7 +29,10 @@ export default async ({ open, newContext, check }) => {
 		assert.equal(await typed.inputValue(), String(year));
 		assert.equal(await p.getByTestId('year-value').innerText(), String(year));
 	};
-	const globeReady = () => p.locator('[data-testid=region-table] tr[data-key=MED] button').waitFor({ timeout });
+	const globeReady = async () => {
+		await p.locator('[data-testid=region-table] tr[data-key=MED] button').waitFor({ timeout });
+		await p.waitForFunction(() => window.__wdm.globe.session.current.get().status === 'ready', null, { timeout });
+	};
 	const fairReady = () => p.locator('[data-testid=run-status][data-status=ready]').waitFor({ timeout });
 
 	await check('year-no-rerun', 'scrubbing every year from 2025 to 2100 uses one existing run', async () => {
@@ -65,12 +68,18 @@ export default async ({ open, newContext, check }) => {
 		await p.getByTestId('year-forward-ten').press('Enter');
 		await shown(2070);
 		const play = p.getByTestId('play');
+		await p.evaluate(() => {
+			window.playedYears = [];
+			window.stopFollowing = window.__wdm.globe.session.year.subscribe((value) => window.playedYears.push(value));
+		});
 		await play.press('Space');
 		assert.equal(await play.innerText(), 'Pause');
 		assert(await play.evaluate((button) => document.activeElement === button));
 		await p.waitForFunction(() => Number(document.querySelector('[data-testid=year]').value) > 2070);
 		await play.press('Space');
 		assert.equal(await play.innerText(), 'Play');
+		const years = await p.evaluate(() => { window.stopFollowing(); return window.playedYears; });
+		assert.deepEqual(years, Array.from(years, (_, i) => 2070 + i));
 		await enter(2080);
 		await shown(2080);
 	});
@@ -126,10 +135,21 @@ export default async ({ open, newContext, check }) => {
 		await p.getByTestId('unpin').waitFor();
 		await go('FaIR');
 		await fairReady();
+		await enter(2150);
+		await p.getByRole('alert').filter({ hasText: 'Choose a year from 1850 to 2100' }).waitFor();
 		await p.getByTestId('horizon').selectOption('2300');
+		assert.equal(await p.getByText('Choose a year from 1850 to 2100.').count(), 0);
 		await enter(2150);
 		await marker(2150);
-		await p.getByTestId('horizon').selectOption('2100');
+		// Change the horizon while playing, before the next timer tick.
+		await p.evaluate(async () => {
+			document.querySelector('[data-testid=play]').click();
+			await Promise.resolve();
+			const select = document.querySelector('[data-testid=horizon]');
+			select.value = '2100';
+			select.dispatchEvent(new Event('change', { bubbles: true }));
+		});
+		assert.equal(await p.getByTestId('play').innerText(), 'Play');
 		await shown(2100);
 		assert.match(await p.getByTestId('year-limit').innerText(), /2100.*2150/);
 		await marker(2100);
@@ -137,6 +157,9 @@ export default async ({ open, newContext, check }) => {
 		await globeReady();
 		await shown(2100);
 		assert.match(await p.getByTestId('year-limit').innerText(), /2100.*2150/);
+		// Page Up cannot move the control past its end. It must not move
+		// the session backwards to that end either.
+		await slider.press('PageUp');
 		assert.equal(await p.evaluate(() => window.__wdm.globe.session.year.get()), 2150);
 		await p.getByTestId('unpin').waitFor();
 		assert.equal(await p.getByTestId('lat').inputValue(), '40');
