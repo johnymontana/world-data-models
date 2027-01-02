@@ -145,8 +145,10 @@ and quotes briefly, which it does not redistribute.
 | `packs/emissions-history` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
 | `packs/emissions-history` | sources | `LicenseRef-US-public-domain` | open | US Government work, public domain |
 | `packs/observations` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/observations` | contents | `CC-BY-NC-4.0` | non-commercial | CC BY-NC 4.0 · non-commercial use only |
 | `packs/observations` | contents | `LicenseRef-Japan-PDL-1.0` | open | Public Data License 1.0 (Japan) |
 | `packs/observations` | contents | `LicenseRef-NOAA-STAR` | open | NOAA STAR terms, free use with credit |
+| `packs/observations` | contents | `LicenseRef-US-Government-no-statement` | no-statement | US Government work, no licence statement |
 | `packs/observations` | contents | `LicenseRef-US-public-domain AND CC-BY-4.0` | open | US Government work, public domain and CC BY 4.0 |
 | `packs/observations` | contents | `LicenseRef-US-public-domain` | open | US Government work, public domain |
 | `packs/observations` | contents | `OGL-UK-3.0` | open | Open Government Licence 3.0 (UK) |

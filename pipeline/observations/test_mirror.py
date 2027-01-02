@@ -513,6 +513,25 @@ class TemperatureRefresh(unittest.TestCase):
                 self.assertEqual([f["id"] for f in entries if f["check"]["state"] == "stale"], [name])
                 self.assertEqual(mirror.verify(pack), [])
 
+                # This time an open proposal has a newer revision. Carry the file
+                # and its own terms forward when the same publisher is unavailable.
+                proposal = pack / "proposal"
+                proposed = mirror.refresh(proposal, web(0.9).__getitem__, "2027-01-16", only=ids, log=lambda _: None)
+                self.assertEqual(proposed["changed"], ids)
+                result = mirror.refresh(pack, changed.__getitem__, "2027-01-23", only=ids,
+                                        previous_pack=proposal, log=lambda _: None)
+                self.assertEqual(result["failed"], [name])
+                self.assertEqual(result["changed"], [name])
+                self.assertNotEqual(first, saved.read_bytes())
+                self.assertEqual((proposal / f"data/{name}.csv").read_bytes(), saved.read_bytes())
+                entries = json.loads((pack / "manifest.json").read_text())["files"]
+                newest = next(e for e in entries if e["id"] == name)
+                self.assertEqual(newest["retrieved"], "2027-01-16")
+                self.assertEqual(newest["licence"]["checked"], "2027-01-02")
+                self.assertEqual(newest["attribution"], newest["citation"])
+                self.assertEqual(newest["check"]["state"], "stale")
+                self.assertEqual(mirror.verify(pack), [])
+
 
 class ShippedPack(unittest.TestCase):
     def test_pack_matches_its_manifest(self):

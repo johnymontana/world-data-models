@@ -44,7 +44,7 @@ class Temperature(unittest.TestCase):
         base = source.files["annual"].listing
         later = ANNUAL.replace("202611", "202612")
         links = [
-            ANNUAL, ANNUAL.replace("202611", "202609"), ANNUAL.replace("202611", "202613"),
+            ANNUAL.replace("202611", "202609"), ANNUAL, ANNUAL.replace("202611", "202613"),
             later.replace("land_ocean", "land"), later.replace("90S", "00N"), later.replace("ann", "mon"),
             later.replace("v6.1.0", "v6.1.1"), later + ".bak",
         ]

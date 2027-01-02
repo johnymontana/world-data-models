@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import { fixed } from '../../lib/charts';
 	import IndicatorSection from '../../lib/observations/IndicatorSection.svelte';
-	import { headlineDatasets, INDICATORS, type Indicator } from '../../lib/observations/indicators';
+	import { comparisonTemperatures, headlineDatasets, INDICATORS, type Indicator } from '../../lib/observations/indicators';
 	import ModelCheck from '../../lib/observations/ModelCheck.svelte';
 	import { loadObservations, type Observations } from '../../lib/observations/pack';
 	import { align, lastComplete, latestDecade, periodMean, span, spread, valueIn, type Aligned } from '../../lib/observations/series';
@@ -31,7 +31,13 @@
 	});
 	const temperature = $derived(shown.find((s) => s.indicator.id === 'temperature'));
 	const co2 = $derived(shown.find((s) => s.indicator.id === 'co2'));
-	const canCompare = $derived(temperature?.headline.length || co2?.headline.length);
+	const comparison = $derived.by(() => {
+		if (!temperature) return;
+		const headline = comparisonTemperatures(temperature.headline);
+		const datasets = temperature.datasets.filter((d) => headline.includes(d) || d.info.id === 'temperature-igcc');
+		return { headline, datasets };
+	});
+	const canCompare = $derived(comparison?.headline.length || co2?.headline.length);
 	const absent = $derived(data ? INDICATORS.filter((i) => !shown.some((s) => s.indicator === i)) : []);
 
 	const two = fixed(2);
@@ -104,12 +110,12 @@
 		{/each}
 
 		{#if canCompare}
-			<ModelCheck {temperature} {co2} />
+			<ModelCheck temperature={comparison} {co2} />
 		{/if}
 
 		<section id="left-out" aria-labelledby="left-out-title">
 			<h2 id="left-out-title">What is left out, and why</h2>
-			<p>Every dataset on this page may be redistributed under its publisher’s own terms. Some of those below may be too, and are not yet included.</p>
+			<p>Check the terms shown for each dataset before reusing it. Some publishers give no licence statement. The list below explains which sources the pack leaves out.</p>
 			<ul>
 				{#each data.manifest.excluded as { name, reason, url } (name)}<li><a href={url}>{name}</a>: {reason}</li>{/each}
 				{#each data.manifest.missing as { id, title } (id)}<li>{title}: it could not be retrieved yet.</li>{/each}
