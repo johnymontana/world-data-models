@@ -87,3 +87,21 @@ It takes all seven settings from the returned columns. A later change to
 the controls cannot change those inputs. The summary reports the five
 indicators in the last row with their graph units. The replay test uses
 the stored settings to reproduce every byte of the result.
+
+## Timing
+
+On 2 January 2027 a standard run in Chromium 153.0.8010.12 took a median
+5.15 ms over 30 runs after one warm-up. The range was 3.50 to 8.80 ms.
+The Linux VM used a Xeon Platinum 8573C with five logical CPUs, a quota of
+four and a one-minute load average of 1.12 at the start.
+
+The [measurement](../../app/spikes/world3.mjs) times the WebAssembly call
+including the copies of the compiled program and the 401 × 231 result.
+It excludes reading the store, compiling the graph, instantiating the
+module and checking the result. To repeat it with Chromium installed,
+run these commands from `app/`.
+
+```sh
+npm run wasm
+node --experimental-strip-types spikes/world3.mjs
+```

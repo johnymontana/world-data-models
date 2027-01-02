@@ -69,6 +69,8 @@ function littleEndian(values: Float64Array): Buffer {
 	return bytes;
 }
 
+// With a cold native build, this took 1.361 s idle and 30.317 s under load.
+// One-minute loads at suite start were 1.12 and 25.02 with 32 busy loops in the same session for the latter.
 test('native and WebAssembly agree bit for bit on every World3 register in the standard run', async () => {
 	const { program } = compile(graph);
 	const sd = await instantiate(wasm);
@@ -79,7 +81,7 @@ test('native and WebAssembly agree bit for bit on every World3 register in the s
 	native.child.stdin!.end(littleEndian(program));
 	const { stdout } = await native;
 	expect(stdout.equals(expected)).toBe(true);
-});
+}, 100_000);
 
 test('a missing World3 influence names the equation and its missing input', () => {
 	const edges = graph.edges.filter((e) => !(e.type === 'INFLUENCES' && e.from === 'world3/p1' && e.to === 'world3/pop'));

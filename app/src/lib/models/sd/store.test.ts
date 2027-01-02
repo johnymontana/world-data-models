@@ -19,6 +19,8 @@ function sorted(graph: SystemGraph) {
 	};
 }
 
+// Relate and the graph read took 2.146 s idle and 34.509 s under load.
+// One-minute loads at suite start were 1.12 and 25.02 with 32 busy loops in the same session for the latter.
 test('the World3 store and the pack files give identical results at every step', async ({ onTestFinished }) => {
 	reset();
 	const runtime = tab();
@@ -40,4 +42,4 @@ test('the World3 store and the pack files give identical results at every step',
 	const results = sd.run(stored.program);
 	expect(results).toHaveLength(401 * stored.names.length);
 	expect(Buffer.from(results.buffer).equals(Buffer.from(sd.run(raw.program).buffer))).toBe(true);
-});
+}, 120_000);
