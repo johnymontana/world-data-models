@@ -82,7 +82,8 @@ equal, and CanESM5 passes 1.5 °C a year later here. The
 - Real precipitation need not change in proportion to warming. Where scaling would
   take away more than all of it, the page shows −100%. Both the mean and the
   standard deviation use the unlimited values. The −100% floor applies to the
-  mean only after averaging, and to each model when shown separately.
+  mean only after averaging, to the lowest and highest model, and to each
+  model when shown separately.
 - No natural variability in the map; some of each run's own variability remains
   in its pattern, because there is one member per model.
 - Aerosols and land use shift regional patterns.
