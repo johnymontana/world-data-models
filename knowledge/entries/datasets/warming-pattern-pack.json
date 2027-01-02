@@ -3,7 +3,7 @@
   "type": "Dataset",
   "id": "warming-pattern-pack",
   "name": "Temperature and precipitation patterns per degree of global warming (ten CMIP6 models)",
-  "summary": "Change in air temperature near the surface and in precipitation per degree of global warming, for the whole year and for each of the four seasons, from one member each of ten CMIP6 models. Precipitation is in percent of each model’s own mean for 1995–2014. For each model the change from 1995–2014 to 2081–2100 under SSP5-8.5 is divided by its global mean. The pack includes the models’ mean, spread and agreement. Each pattern includes some of its member’s natural variability. The manifest lists all 40 CMIP6 sources, 20 each for temperature and precipitation.",
+  "summary": "Change in air temperature near the surface and in precipitation per degree of global warming, for the whole year and for each of the four seasons, from one member each of ten CMIP6 models. Precipitation is in percent of each model’s own mean for 1995–2014, for that season or the whole year. For each model the change from 1995–2014 to 2081–2100 under SSP5-8.5 is divided by that model’s annual global mean warming between the same periods. The pack includes the models’ mean, spread and agreement. Each pattern includes some of its member’s natural variability. The manifest lists all 40 CMIP6 sources, 20 each for temperature and precipitation.",
   "manifest": "app/static/packs/patterns/manifest.json",
   "version": "v20180701",
   "licences": [
