@@ -35,16 +35,17 @@ test("levels equal the reference, and every answer the native build, byte for by
     for (const neighbours of [4, 8]) {
       const model = inundation.connect({ ...grid, neighbours });
       const levels = model.levels();
-      assert.ok(sameBytes(levels, grid.levels[neighbours]), `${grid.name}, ${neighbours}`);
-      // The same once more, as a count: validation/check.mjs cannot read the line above.
+      // validation/check.mjs recognises the count, but not the byte comparison.
       const different = levels.filter((level, i) => !Object.is(level, grid.levels[neighbours][i])).length;
       // tolerance inundation/levels: 0
       assert.equal(different, 0, `${grid.name}, ${neighbours}`);
+      assert.ok(sameBytes(levels, grid.levels[neighbours]), `${grid.name}, ${neighbours}`);
       // tolerance inundation/missing-land-cells: 0
       assert.equal(model.missingLandCells, grid.missingLandCells);
       const at = [...grid.seaLevels];
       const wrong = at.filter((s, bit) => levels.some((level, i) => level <= s !== Boolean((grid.sets[neighbours][i] >> bit) & 1)));
-      assert.deepEqual(wrong, [], `${grid.name}, ${neighbours}`);
+      // tolerance inundation/flooded-cells: 0
+      assert.equal(wrong.length, 0, `${grid.name}, ${neighbours}, sea levels ${wrong}`);
       lines.push(nativeLine(grid, neighbours, { levels, depths: at.map((s) => model.depth(s)), flooded: at.map((s) => model.flooded(s, grid.bounds)) }));
       model.free();
     }
@@ -88,6 +89,23 @@ test("a grid that does not fit in the module's memory is refused, not a trap", a
   // 4 bytes of elevation a cell would be 8 GB, which 32 bits cannot address.
   assert.throws(() => inundation._checked(inundation.exports.wdm_inundation_grid_new(2 ** 16, 2 ** 15)), { code: "too-large" });
   assert.deepEqual([...inundation.connect(small).levels()], [0, 1, 2]);
+});
+
+test("the grid fits but its levels do not, and the module goes on working", async () => {
+  const inundation = await instantiate(wasm);
+  const x = inundation.exports;
+  const grid = inundation._checked(x.wdm_inundation_grid_new(1024, 1024));
+  // All sea, so the queues would need no storage.
+  new Uint8Array(x.memory.buffer, x.wdm_inundation_grid_sea(grid) >>> 0, 1024 * 1024).fill(1);
+  // Reserve address space without touching those pages. Leave 1 MiB for the
+  // allocator. Even with the 1 MiB mask it frees, the 4 MiB of levels cannot fit.
+  const page = 64 * 1024;
+  x.memory.grow((2 ** 32 - 1024 * 1024 - inundation.memoryBytes) / page);
+  assert.throws(() => inundation._checked(x.wdm_inundation_connect(grid, 8)), { name: "InundationError", code: "too-large" });
+  assert.equal(inundation.queueRuns, 1);
+  const model = inundation.connect(small);
+  assert.deepEqual([...model.levels()], [0, 1, 2]);
+  model.free();
 });
 
 test("a new sea level does not run the queue again, and freed memory is used again", async () => {

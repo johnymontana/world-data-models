@@ -1,17 +1,24 @@
 # App
 
-The web application: a static SvelteKit site with no backend. Today it has three
-pages: **FaIR**, which runs the climate model ensemble for a scenario (a minimal
-page that the explorer will replace); **Globe**, which draws a gridded field on
-a globe and scales it live; and **Stores**, which boots the multi-database
-runtime and shows its state. **Experiments** lists open questions of climate
+The lab is a static SvelteKit site. **Start** at `/` (order 0) lists the
+experiment questions and every page, with temperature, carbon dioxide and
+sea level from the observations pack. It opens no store. The `start-size`
+browser check reports the transferred bytes on a fresh visit, requires
+less than 5 MB and checks that no Relate engine is requested.
+
+**Stores** at `/stores` (order 90) starts the multi-store runtime and opens
+the query console. All addresses here are relative to the site's base
+path. For example, the deployed address is `/world-data-models/stores`.
+
+**Experiments** lists open questions of climate
 science, each with a page of its own (`/experiments/<id>`) that runs the models,
 shows the claims of the knowledge graph behind it and says what is left out: see
 [how they work and how to add one](../docs/features/experiments.md).
 
 **Knowledge**, at `/knowledge`, searches and shows the entries of the knowledge
 graph with their sources, experiments among them, and those of a visitor's own
-library beside them:
+library beside them. An open page notices the first import in another tab and
+shows the entries when that tab releases the library. See
 [docs/features/knowledge-page.md](../docs/features/knowledge-page.md).
 
 Building a feature? Read
@@ -83,7 +90,7 @@ src/lib/shell/       page metadata for the navigation
 src/lib/styles/      the one global stylesheet, with the design tokens
 src/lib/knowledge/   the knowledge page: all its Cypher, its addresses, what it says about an entry
 src/lib/globe/       the field on the globe: Zarr pack reader, grid lookup, colour ramp, map layer
-src/routes/          one directory per page, each with a page.meta.ts; Stores is at the root
+src/routes/          one directory per page, each with a page.meta.ts; Start is at the root
 e2e/                 browser checks, one file per feature; lib/ has the shared harness and the library
                      bundled for a check, fixtures/ what the checks bundle or import
 scripts/             asset builds and the e2e runner
@@ -127,15 +134,20 @@ the only recovery. `knowledge` and `atlas` (read-only reference data) share a
 worker, `workspace` (durable, OPFS) has its own, which `library` (durable, only
 there once something was imported) shares, and scenario forks (in memory) go to
 a third. Stores share stable keys and nothing else: `transfer` reads rows
-in one store and writes them into another. From the browser console,
+in one store and writes them into another. From the browser console on Stores,
 `__wdm.constellation` is the live coordinator.
 
 What to rely on, and what to watch for:
 
 - `transfer` writes every row or none, and reads one state of its source: both
-  stores are held until it ends. `fork` does the same for a whole store. The
-  source can be read meanwhile. A write to it waits for the copy, and a read
-  asked for after that write waits for the write.
+  stores are held until it ends. `fork` does the same for a whole store and
+  preserves each node's label order. The source can be read meanwhile. A write
+  to it waits for the copy, and a read asked for after that write waits for the write.
+- If the target worker dies before `transfer` sends the commit, no rows land.
+  If it dies, traps or times out after the commit is sent and before it replies,
+  `transfer` rejects with a `RuntimeError` whose `kind` is `'outcome-unknown'`.
+  The target may already hold all the rows. Check it after recovery before
+  trying again, or use a repeatable write such as `MERGE` on a unique key.
 - Numbers, strings, booleans, and lists and maps of them cross unchanged, and a
   node or relationship crosses as the map a query returns for it. NaN,
   infinities, dates, times, durations, UUIDs, points and vectors are refused:
@@ -171,7 +183,7 @@ uv venv .venv && uv pip install --python .venv/bin/python relate-db==1.7.0
 .venv/bin/python ../pipeline/build_bundle.py static/packs/knowledge static/bundles/knowledge.rl
 ```
 
-Open the app with `?knowledge=bundle` to use it.
+Open `/stores?knowledge=bundle` in a fresh tab to use it.
 
 ## Spike: four stores in one tab
 

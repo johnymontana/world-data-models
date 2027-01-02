@@ -8,6 +8,8 @@
 // This module has no engine or browser dependency: the worker host loads packs
 // with it and the offline builders can check their output against it.
 
+import { isInside } from '../packs/verified';
+
 export const PACK_FORMAT = 1;
 
 export interface PackSource {
@@ -96,12 +98,6 @@ export function loadOrder(parts: PackPart[]): PackPart[] {
 
 /** The text whose SHA-256 is the manifest's `sha256`. */
 export const identityText = (parts: PackPart[]): string => parts.map((p) => `${p.file}:${p.sha256}`).join('\n');
-
-/** True for a path that stays inside the manifest's own directory, however it is spelled. */
-function isInside(file: unknown): boolean {
-	const base = 'https://pack.invalid/a/b/';
-	return typeof file === 'string' && URL.canParse(file, base) && new URL(file, base).href.startsWith(base);
-}
 
 export function checkManifest(value: unknown): PackManifest {
 	const m = value as Partial<PackManifest> | null;

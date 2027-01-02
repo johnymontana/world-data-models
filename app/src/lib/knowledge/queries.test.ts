@@ -15,6 +15,7 @@ const entries = sharedEntries() as Entry[];
 let reader: Reader;
 
 // The slowest but one takes 9 to 20 s at a load average of 17 to 33 on 4 cores, and 7 to 51 s at 27 to 55.
+// Three runs on otherwise idle Linux (5 logical CPUs, 4-CPU quota), 0.78 to 1.89 s at a one-minute load of 1.24 to 1.57.
 vi.setConfig({ testTimeout: 180_000, hookTimeout: 180_000 });
 
 beforeAll(() => {
@@ -99,6 +100,7 @@ test.each(ENTRY_TYPES)('search finds every %s by what a list shows of it', async
 	}
 	expect(lost).toEqual([]);
 	// For the claims, the most of any type: 11 to 19 s at a load average of 17 to 33, and 37 to 125 s at 27 to 55.
+	// Three runs on otherwise idle Linux (5 logical CPUs, 4-CPU quota), 2.19 to 3.02 s at a one-minute load of 1.24 to 1.57.
 }, 400_000);
 
 test('search finds an entry by the labels a list shows', async () => {

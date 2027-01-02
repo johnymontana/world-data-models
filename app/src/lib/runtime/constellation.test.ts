@@ -5,6 +5,7 @@ import { setFlagsFromString } from 'node:v8';
 import { runInNewContext } from 'node:vm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Constellation } from './constellation';
+import { storeOpener } from './opener';
 import type { StoreSpec } from './types';
 import { files, hold, kept, onDisk, ORIGIN, requests, reset, soon, status, tab, until, worker, workers } from './testing/rig';
 import { addPack } from './testing/packs';
@@ -177,6 +178,26 @@ describe('fork', () => {
 		expect(await rows(c, 'copy', edges)).toEqual(await rows(c, 'a', edges));
 	});
 
+	it('keeps the label order and properties of both endpoints when their labels differ only in order', async () => {
+		const c = await two();
+		await c.execute('a', 'CREATE (:A:B {key: "1", v: 10})-[:R {weight: 3}]->(:B:A {key: "2", v: 20})');
+		const fork = await c.fork('a', 'copy');
+		expect([fork.nodes, fork.relationships]).toEqual([2, 1]);
+		const edge = 'MATCH (a)-[r:R]->(b) RETURN labels(a) AS la, properties(a) AS a, properties(r) AS r, labels(b) AS lb, properties(b) AS b';
+		expect(await rows(c, 'copy', edge)).toEqual([
+			{ la: ['A', 'B'], a: { key: '1', v: 10 }, r: { weight: 3 }, lb: ['B', 'A'], b: { key: '2', v: 20 } }
+		]);
+	});
+
+	it('copies isolated nodes without keys once in each label order', async () => {
+		const c = await two();
+		await c.execute('a', 'CREATE (:A:B {v: 1}), (:B:A {v: 2})');
+		const fork = await c.fork('a', 'copy');
+		expect([fork.nodes, fork.relationships]).toEqual([2, 0]);
+		const nodes = 'MATCH (n) RETURN labels(n) AS labels, n.v AS v ORDER BY v';
+		expect(await rows(c, 'copy', nodes)).toEqual(await rows(c, 'a', nodes));
+	});
+
 	it('fails when a relationship cannot be copied because a node has no key', async () => {
 		const c = await two();
 		await c.execute('a', 'CREATE (:V {key: "v"})-[:R]->(:V)');
@@ -259,6 +280,29 @@ describe('transfer', () => {
 		await soon(Promise.all([c.transfer(COPY), c.transfer({ ...COPY, from: 'b', to: 'a' })]));
 		expect(await soon(count(c, 'a'))).toBe(3);
 		expect(await soon(count(c, 'b'))).toBe(2);
+	});
+
+	it.each(['write', 'commit'])('reports the outcome when the worker crashes just before its %s reply', async (op) => {
+		const c = tab();
+		await c.addStore(memory('a'));
+		await c.addStore(durable('b'));
+		await c.execute('a', 'CREATE (:V {key: "v"})');
+		const target = worker('b');
+		const receive = target.onmessage!;
+		// This worker serves one request at a time. Lose the successful reply on its way back.
+		target.onmessage = (event) => {
+			if (target.served.at(-1) === op && event.data.ok) target.crash();
+			else receive(event);
+		};
+		const transfer = soon(c.transfer(COPY));
+		if (op === 'commit') {
+			await expect(transfer).rejects.toMatchObject({ kind: 'outcome-unknown', message: expect.stringContaining('may or may not') });
+		} else {
+			await expect(transfer).rejects.toMatchObject({ kind: 'worker-died' });
+			expect(target.served).not.toContain('commit');
+		}
+		await until(() => status(c, 'b') === 'ready');
+		expect(await rows(c, 'b', 'MATCH (v) RETURN v.key AS key')).toEqual(op === 'commit' ? [{ key: 'v' }] : []);
 	});
 
 	it('resolves once the rows are in, even if they cannot be counted (transfer-rejects-after-commit)', async () => {
@@ -546,6 +590,39 @@ describe('transaction', () => {
 describe('durable stores that may not exist', () => {
 	const ifThere = (name: string): StoreSpec => ({ ...durable(name), create: 'never' });
 	const now = (name: string): StoreSpec => ({ ...durable(name), create: 'now' });
+
+	it.each(['another opener', 'addStore'])('uses the store %s created after this opener found nothing', async (via) => {
+		const c = tab();
+		const open = storeOpener(c);
+		expect((await open(ifThere('a'))).status).toBe('absent');
+		const created = via === 'addStore' ? await c.addStore(now('a')) : await storeOpener(c)(now('a'));
+		expect(created.status).toBe('ready');
+		// Bound the regression even if an immediate retry would starve timers.
+		const release = c.waitForRelease.bind(c);
+		vi.spyOn(c, 'waitForRelease').mockImplementationOnce(release).mockRejectedValue(new Error('waited twice for the same release'));
+		expect(await open(now('a'))).toBe(created);
+		expect(await open(ifThere('a'))).toBe(created);
+	});
+
+	it('does not even request the name of a store with no files', async () => {
+		const lock = vi.spyOn(navigator.locks, 'request');
+		try {
+			expect((await tab().addStore(ifThere('a'))).status).toBe('absent');
+			expect(lock).not.toHaveBeenCalled();
+		} finally {
+			lock.mockRestore();
+		}
+	});
+
+	it('reports a failed look at the files as a failure, not an absent store', async () => {
+		const directory = vi.spyOn(navigator.storage, 'getDirectory').mockRejectedValueOnce(new Error('storage denied'));
+		try {
+			expect(await tab().addStore(ifThere('a'))).toMatchObject({ status: 'failed', detail: 'storage denied' });
+			expect((await tab().addStore(now('a'))).status).toBe('ready');
+		} finally {
+			directory.mockRestore();
+		}
+	});
 
 	it('creates no files for a store that is only to be opened, loads no engine and keeps no lock', async () => {
 		const c = tab();
