@@ -78,7 +78,7 @@ Phase 1 grew from 48 to 64 issues in that day because questions and steps for th
 
 ### What changed since 2027-01-01
 
-25 pull requests were merged after the handoff. They closed #22, #27, #31, #54, #147, #148, #165, #167, #178, #179, #180, #182, #183, #192 to #195, #197, #198 and #200, and four issues filed on the way. What a visitor notices:
+25 pull requests were merged after the handoff, besides #205, which corrected it. They closed #22, #27, #31, #54, #147, #148, #165, #167, #178, #179, #180, #182, #183, #192 to #195, #197, #198 and #200, and four issues filed on the way. What a visitor notices:
 
 - **Start** is the page at the root, and the databases moved to `/stores`.
 - The observations show six temperature datasets beside the multi-dataset mean, and stay usable if a series is missing.
@@ -117,8 +117,8 @@ Each page is a directory in `app/src/routes/`, and its check is in `app/e2e/`. F
 | Address | Shows | Models and packs | Check | Document |
 | --- | --- | --- | --- | --- |
 | `/` | Start with questions, climate indicators and links to all pages | `packs/observations`, experiment entries | `start.mjs` | [pages](architecture/app-foundation.md#pages) |
-| `/stores` | Stores: the databases in the tab, with a query console | knowledge and atlas packs | `stores.mjs` | none |
-| `/observations` | Observed indicators and dataset spread, with seven temperature series | `packs/observations` | `observations.mjs` | [observations](features/observations.md) |
+| `/stores` | Stores: the databases in the tab, with a query console | knowledge pack, `atlas-native.rl` | `stores.mjs` | none |
+| `/observations` | Observed indicators and dataset spread, with seven temperature series, beside a FaIR run | `packs/observations`, FaIR | `observations.mjs` | [observations](features/observations.md) |
 | `/fair` | Ensemble warming for an emissions scenario | FaIR, `packs/ar6-warming` | `fair.mjs`, `fair-explorer.mjs` | [fair-explorer](features/fair-explorer.md) |
 | `/globe` | Change in temperature or precipitation by place, for the year or a season, with model spread and the error of the scaling | FaIR run, `app/static/packs/patterns`, `atlas-native.rl`, `app/static/basemap` | `warming-map.mjs` | [warming-map](features/warming-map.md) |
 | `/experiments` | Sensitivity, carbon budget and aerosols as open questions | FaIR, two-layer, `packs/observations`, `packs/ar6-budgets`, `packs/emissions-history` | `experiments.mjs` | [experiments](features/experiments.md) |
@@ -208,8 +208,8 @@ Not all data is under an open licence, and the free Open-Meteo service is for no
   but these two are to be disabled for now and are not the maintainer's to start: see "What only the owner
   does". `automation.md` covers only workflows that push a branch and how checks start. No general rule
   for permissions or for pinning actions is written down, and the files differ. `knowledge.yml`,
-  `intake-checks.yml`, `watch.yml` and `watch-tests.yml` give permissions job by job and pin actions by
-  commit; the other three pin by version tag. Model a new workflow on the first four, the stricter ones.
+  `rebuild-knowledge.yml`, `intake-checks.yml`, `watch.yml` and `watch-tests.yml` give permissions job by job and pin actions by
+  commit; the other three pin by version tag. Model a new workflow on the first five, the stricter ones.
 
 Other documents: [knowledge-format.md](features/knowledge-format.md) and
 [knowledge-content.md](features/knowledge-content.md) for the graph, `docs/spikes/` for measurements and
@@ -384,8 +384,8 @@ per builder. Several headers write `uv venv .venv`, and that is the environment 
 1. **One issue, one branch, one pull request.** Branch from main. Write "Closes #N" only if every
    success criterion that an agent can meet is met. A criterion that only the owner can meet does not
    block, but the merge closes the issue, and the criterion would be lost with it. Name it in the pull
-   request and put it into a follow-up issue labelled `owner-action`. #178 holds one that was left
-   behind by #52, and #194 one that was left behind by #145.
+   request and put it into a follow-up issue labelled `owner-action`. #209 holds one that was left
+   behind by #52, and #241 one that was left behind by #145.
    Two exceptions. If the result itself cannot exist without the owner's step, such as a pack that needs
    the owner's key or an upload that needs the owner's store, merge what can be built without "Closes" and
    leave the issue open, with a note of what the owner has to do. And an issue that says itself that it
@@ -514,9 +514,9 @@ and a scheduled watch run is never a dry run. If one runs all the same, main doe
 | #51 | Set the variable `MAX_AUTO_INTAKES` to `0`, enable `watch.yml` again if it is disabled, then run it by hand | #61 |
 | #199 | Publish the reviewed street extract as a release asset. The maintainer's upload was refused (HTTP 401). The ZIP was returned to the owner; its SHA-256 and the command are in the last comments of #199 | The address in the pack's README |
 | #150 | Name a laptop and a phone. Run the measurements once `npm run perf` is built | Its own results. #50 does not wait: see "How the work is organised" |
-| #194 | On GitHub choose New issue, then New model, and note whether the form shows its seven questions | one criterion |
-| #196 | Tell the authors of PRIMAP-hist that the project uses their dataset, as its Zenodo record asks | one criterion |
-| #177, #178 | Look at map lines on a real graphics card; start `ci.yml` by hand on a branch | one criterion each |
+| #241 | On GitHub choose New issue, then New model, and note whether the form shows its seven questions | one criterion |
+| #239 | Tell the authors of PRIMAP-hist that the project uses their dataset, as its Zenodo record asks | one criterion |
+| #231, #209 | Look at map lines on a real graphics card; start `ci.yml` by hand on a branch | one criterion each |
 | #61 | Add `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` as a secret, then supervise the first intakes | #62, #63 |
 | #62, #161, #158 | Try the browser import and the Ask page with a real key; do, or name a person for, the screen-reader pass | themselves |
 | #162, #163 | Say when Firefox and Safari start; provide a Mac and an iPhone or iPad | themselves |
@@ -524,8 +524,8 @@ and a scheduled watch run is never a dry run. If one runs all the same, main doe
 
 #102 and #126 carry `owner-action` only for a question that has an assumption, so they do not wait for the
 owner. Neither do the questions split into issues of their own on 2027-01-02: #222 to #225, #227, #229,
-#237, #242, #245, #248, #250 and #257. Other new steps for the owner are #209 and #217 (try two workflows on
-a branch), #231 and #263 (look at the map on a graphics card), #239 and #241. The owner's actions in
+#237, #242, #245, #248, #250 and #257. Other new steps for the owner are #217 (try the knowledge
+rebuild on a branch) and #263 (time the map on a graphics card). The owner's actions in
 spatially-relate are in its own section below.
 
 ## What to do next
@@ -555,7 +555,7 @@ something else, then what touches every page.
 | 7 | #258 | Warns when edited emissions exhaust a gas in FaIR | For #18 |
 | 8 | #266 | FaIR calibration chosen by release | After #258. Part of #39: v1.6.1 itself is not built, because Zenodo refused the download |
 | 9 | #261 | A section on every page with its data and their licences | For #21. Overlaps #273 on the map page |
-| 10 | #264 | **New page `/coast`**: what floods in Charleston and which hospitals stay reachable | After #261. The first page to use the inundation model and a street graph |
+| 10 | #264 | **New page `/coast`**: what floods in Charleston and which hospitals stay reachable | After #261. The first page to use the inundation model and a street graph. Overlaps #247 in `app/src/lib/lineage/` |
 | 11 | #268 | Lineage for experiments and degree days | For #201. Overlaps #269 in the experiments |
 | 12 | #269 | **Three more experiments**: acceleration, overshoot, high-emission scenarios | After #268, with a fresh build of the knowledge pack |
 | 13 | #265 | One year and place shared by the climate pages, with a time scrubber | For #43 |
@@ -565,7 +565,7 @@ something else, then what touches every page.
 | 17 | #272 | Store workers over their memory budget are replaced | After #271, whose limit it uses. Overlaps it in `app/src/lib/runtime/` |
 | 18 | #247 | World3 of 1974 as a graph, run in WebAssembly; engine only | For #37. The page is #38 |
 | 19 | #273 | `npm run perf` and timings on the map | #150 stays open for the owner's measurements |
-| 20 | #274 | Accessibility checks on every page | Last, so that it covers the new pages. **CI fails**: `/observations` is wider than its window in the check `access-width`, light and dark. **Reviews not finished.** It also narrows `/globe`, which is 23 pixels too wide at 360 |
+| 20 | #274 | Accessibility checks on every page | Last, so that it covers the new pages. **CI fails**: `/observations` is wider than its window in the check `access-width`, light and dark. **Reviews not finished.** Overlaps #265 in `PlumeChart.svelte`. It also narrows `/globe`, which is 23 pixels too wide at 360 |
 | – | #240 | Small gas amounts kept apart from zero, national uncertainty labelled | Stays a draft: the rebuild from all five sources has not been seen to work, because one service refuses. Part of #196 |
 
 ### Then: the issues without a pull request
@@ -574,7 +574,7 @@ something else, then what touches every page.
 | --- | --- | --- |
 | #234 | Verify the street importer before a coast bundle is stamped | #232 |
 | #38 | World3's page with the loop explorer | #247 |
-| #40, then #41 | CMIP7 scenarios in a pack, then in the explorer | #266 |
+| #40, then #41 | CMIP7 scenarios in a pack, then in the explorer | #266, and calibration v1.6.1 of #39, whose download Zenodo refused |
 | #44, then #45 and #46 | Share a view by its address; a guided tour; saved views and notes | #265 |
 | #47, #48 | A detailed world map; an equal-area view | #265. Not at the same time |
 | #30 | Heat stress on the map | #267 and the owner's run |
