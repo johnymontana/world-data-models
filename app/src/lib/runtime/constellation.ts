@@ -79,6 +79,7 @@ export class Constellation {
 	private engine: Promise<WebAssembly.Module> | null = null;
 	private engineCompileMs: number | null = null;
 	private notifyQueued = false;
+	private disposed = false;
 	private forks = 0;
 
 	constructor(private readonly options: ConstellationOptions) {
@@ -154,6 +155,25 @@ export class Constellation {
 			await this.openStore(info, 'initial');
 			return info;
 		}
+		// A look for a missing store must leave the name free for its first writer.
+		// Check again in openHeld: an owner can delete it while we wait our turn.
+		if (spec.create === 'never') {
+			let exists: boolean;
+			try {
+				exists = await durableStoreExists(spec.name);
+			} catch (err) {
+				const message = err instanceof Error ? err.message : String(err);
+				this.set(info, 'failed', message);
+				this.say('error', `${spec.name}: ${message}`);
+				return info;
+			}
+			if (this.disposed || this.stores.get(spec.name) !== info || info.status === 'closed') return info;
+			if (!exists) {
+				this.set(info, 'absent', 'It does not exist in this browser.');
+				await this.forget(info);
+				return info;
+			}
+		}
 		// A durable store is opened only while this tab holds its name.
 		await new Promise<void>((settled) => {
 			const claim = claimStore(spec.name, {
@@ -174,6 +194,13 @@ export class Constellation {
 			this.claims.set(spec.name, claim);
 		});
 		return info;
+	}
+
+	/** Finish a local release and return any replacement opened under the same name. */
+	async waitForRelease(info: StoreInfo): Promise<StoreInfo | undefined> {
+		// When a queued tab finds no files, openHeld frees the name before its task ends.
+		if (info.status === 'absent' && this.stores.get(info.name) === info) await this.chains.get(info.name)?.alone;
+		return this.stores.get(info.name);
 	}
 
 	/** Ask the tab that owns a durable store to hand it to this one. */
@@ -235,6 +262,7 @@ export class Constellation {
 
 	/** Stop every worker and release every claim. */
 	dispose(): void {
+		this.disposed = true;
 		for (const permit of this.permits.values()) permit.abort();
 		for (const claim of this.claims.values()) void claim.release();
 		for (const slot of this.workers.values()) slot.link?.dispose();
