@@ -109,7 +109,10 @@ spikes/              measured experiments
 
 A page asks `session()` or `fairService()` for a run. The service posts the
 request to a worker, which holds the FaIR module and the scenario pack, runs the
-members in slices and returns percentile bands. `session()` publishes the run to
+members in slices and returns percentile bands. Pages showing edited runs
+use `DomainWarning` at the result. The bands include members that have left
+the model's physical range. See [the service](../docs/architecture/app-foundation.md)
+for the count and the years. `session()` publishes the run to
 every page; `runRegistry()` writes it, with checksums of the model and the data,
 to the `workspace` store through the runtime below. Charts take plain arrays.
 

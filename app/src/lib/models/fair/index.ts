@@ -17,6 +17,6 @@ export function fairService(): FairService {
 	));
 }
 
-export { bandAt, periodSummary, valueAt } from './read';
+export { affectedBy, bandAt, periodSummary, valueAt } from './read';
 export { isAbort, type FairService, type RunControl } from './service';
 export type * from './types';

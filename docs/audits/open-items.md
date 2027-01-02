@@ -44,9 +44,6 @@ open items of its areas. How to change the list is in the
 
 | Item | Stated in | State |
 | --- | --- | --- |
-| No page reads `nonphysicalFrom`, so a run that leaves the model's range is shown without a warning | [#7](https://github.com/johnymontana/world-data-models/pull/7) | Open: [#18](https://github.com/johnymontana/world-data-models/issues/18) |
-| `nonphysicalFrom` has no test for N2O (`crates/wdm-fair/tests/nonphysical.rs`) | Later review | Open: [#18](https://github.com/johnymontana/world-data-models/issues/18) |
-| Loading an ensemble checks the species properties for the default CH4 method only (`crates/wdm-fair/src/ensemble.rs`); what only another method needs is checked at the run | Later review | Open: [#18](https://github.com/johnymontana/world-data-models/issues/18) |
 | Per-species outputs are accepted for species that do not have that quantity, for example the concentration of an aerosol (`app/src/lib/models/fair/engine.ts`) | Later review | Open: [#195](https://github.com/johnymontana/world-data-models/issues/195). Pages ask for concentrations of CO₂, CH₄ and N₂O only. For sulphur the module gives NaN as the concentration, which is loud, but 0 as the airborne amount, which is not |
 | Small allocations in the WebAssembly module can still trap when memory runs out | [#7](https://github.com/johnymontana/world-data-models/pull/7) | Accepted: the trap is loud, and `crates/wdm-fair/src/ffi.rs` says to discard the instance |
 | Only Leach et al. (2021) and one table of Meinshausen et al. (2020) were checked against their text; the crate's other papers were not opened | [#7](https://github.com/johnymontana/world-data-models/pull/7) | Open: [#152](https://github.com/johnymontana/world-data-models/issues/152) |
@@ -184,6 +181,9 @@ Named in the same descriptions, and settled since.
 
 | Item | Stated in | How |
 | --- | --- | --- |
+| No page reads `nonphysicalFrom`, so a run that leaves the model's range is shown without a warning | [#7](https://github.com/johnymontana/world-data-models/pull/7) | Edited runs carry counts and years to the warning at the result and to the saved summary ([#18](https://github.com/johnymontana/world-data-models/issues/18)) |
+| `nonphysicalFrom` has no test for N2O (`crates/wdm-fair/tests/nonphysical.rs`) | Later review | The SSP2-4.5 test checks the first negative year and the 2100 temperature against Python FaIR 2.3.0 ([#18](https://github.com/johnymontana/world-data-models/issues/18)) |
+| Loading an ensemble checks the species properties for the default CH4 method only (`crates/wdm-fair/src/ensemble.rs`); what only another method needs is checked at the run | Later review | The Rust loader accepts the intended methane method and the run checks its own requirements ([#18](https://github.com/johnymontana/world-data-models/issues/18)) |
 | Pack file paths | [#9](https://github.com/johnymontana/world-data-models/pull/9) | Graph, array and model packs check every path against the same directory rule at open time ([#165](https://github.com/johnymontana/world-data-models/issues/165)) |
 | A transfer could lose the reply to a commit | [#9](https://github.com/johnymontana/world-data-models/pull/9) | `transfer` reports `outcome-unknown` when the worker stops with the commit pending ([#165](https://github.com/johnymontana/world-data-models/issues/165)) |
 | Forking failed when two nodes had the same labels in a different order | Later review | `fork` reads each ordered list of labels separately ([#165](https://github.com/johnymontana/world-data-models/issues/165)) |

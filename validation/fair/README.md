@@ -59,14 +59,23 @@ where the other side has a number counts as an infinite error.
 | `golden.rs` energy balance, both versions | every 4th member (211) | one-year propagator matrix, forcing vector, ECS, TCR, and for 2.3.0 the noise covariance |
 | `rcmip.rs`, FaIR 2.3.0 and 2.2.5 | 3 members × the emissions of 5 RCMIP experiments, every year of each | the same outputs as the deterministic runs above |
 | `rcmip.rs` all species, FaIR 2.3.0 | 3 members × 5 RCMIP experiments × 6 to 10 years | forcing and concentration of all 61 species |
-| `nonphysical.rs`, FaIR 2.3.0 | member 420, ssp245 with CO2, CH4, SF6, CFC-12, HFC-134a or sulfur emissions edited far below zero | temperature in 2100, against numbers in the test |
+| `nonphysical.rs`, FaIR 2.3.0 | member 420, ssp245 with CO2, CH4, N2O, SF6, CFC-12, HFC-134a or sulfur emissions edited far below zero | temperature in 2100, against numbers in the test |
 | `ensemble.rs` AR6 check | all 841 members × 5 scenarios | warming in 2081–2100 against the IPCC AR6 assessed ranges (a loose sanity check, not a tolerance) |
 | `ensemble.rs` full ensemble (ignored by default) | all 841 members × 8 scenarios × 551 timebounds, or × 5 RCMIP experiments | the deterministic outputs and, for the scenarios, the warming percentiles |
 
 On Linux with glibc the port reproduces both versions of the reference **bit
 for bit** on all of the above (maximum error 0), apart from ECS and TCR
-(4e-15, computed by a different eigenvalue method) and the noise covariance
-(5e-16).
+(4e-15, computed by a different eigenvalue method) the noise covariance
+(5e-16) and the edited N2O case below (relative error 1.27e-15
+on Linux x86-64 with Rust 1.101 and Python 3.13.5).
+
+The N2O case uses the environment in `requirements-fair-2.3.0.txt`.
+In `make_golden.py`, take `inputs = pack_inputs(["ssp245"])`, set
+`inputs[0]["ssp245"].loc[2030.5:, "N2O"] = -100.0` and call
+`run(["ssp245"], [420], inputs=inputs)`. The first negative N2O
+concentration is at the start of 2058. The 2100 surface temperature
+checks the implementation even though this member has left the
+model's physical range.
 
 ### Running the full-ensemble comparison
 

@@ -1,5 +1,6 @@
 <!-- The two-layer model: fast and slow warming under a forcing the visitor chooses. -->
 <script lang="ts">
+	import DomainWarning from '../../lib/models/fair/DomainWarning.svelte';
 	import { onMount } from 'svelte';
 	import { fixed, REFERENCE, SeriesChart, seriesColour } from '../../lib/charts';
 	import Slider from '../../lib/energy-balance/Slider.svelte';
@@ -207,6 +208,7 @@
 					</p>
 
 					{#if source && comparison}
+						<DomainWarning run={source} />
 						<p class="headline" data-testid="fair-line" data-path={source.inputs.scenario}>
 							{source.scenario.label}{source.inputs.edits.length > 0 ? ' with your edits' : ''}: in 2081–2100 this model warms by
 							<strong><span data-testid="mine">{two(comparison.mineLate)}</span> °C</strong> above 1850–1900, and the median of FaIR by

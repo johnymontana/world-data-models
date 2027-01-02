@@ -43,3 +43,8 @@ export function periodSummary(run: FairRun, id: SeriesId, from: number, to: numb
 	if (!period) throw new Error(`the run has no summary of ${from}–${to}; add it to \`periods\``);
 	return (percentile) => period.values[indexOf(series, percentile)]!;
 }
+
+/** Members whose results have ceased to be physical by the start of this year. */
+export function affectedBy(run: FairRun, year: number): number {
+	return run.domain.changes.findLast((change) => change.year <= year)?.count ?? 0;
+}

@@ -1,5 +1,6 @@
 <!-- The warming map: local change = a model's pattern x global warming from the current FaIR run. -->
 <script lang="ts">
+	import DomainWarning from '../../lib/models/fair/DomainWarning.svelte';
 	import { onMount, tick, untrack } from 'svelte';
 	import { asset, resolve } from '$app/paths';
 	import { LAND, loadBasemap, OCEAN } from '../../lib/globe/basemap';
@@ -13,7 +14,7 @@
 	import RegionPanel from '../../lib/globe/RegionPanel.svelte';
 	import RegionTable, { type RegionRow } from '../../lib/globe/RegionTable.svelte';
 	import { csv, latitude, longitude, mean, scale, signed, size, spreadAt, step } from '../../lib/globe/warming';
-	import { valueAt, type FairRun } from '../../lib/models/fair';
+	import { affectedBy, valueAt, type FairRun } from '../../lib/models/fair';
 	import { LineagePanel, recorder } from '../../lib/lineage';
 	import LicenceLabel from '../../lib/packs/LicenceLabel.svelte';
 	import { sharedConstellation } from '../../lib/runtime/shared';
@@ -406,6 +407,12 @@
 			<span class="hint">SSP5-8.5 is a stress test of very high emissions, not business as usual.</span>
 		{/if}
 	</p>
+	{#if mode === 'run' && run}
+		<DomainWarning {run} />
+		{#if run.domain.count}
+			<p class="hint" data-testid="affected-year">By the start of {year}, {affectedBy(run, year)} of {run.inputs.members.count} members are outside the range.</p>
+		{/if}
+	{/if}
 	{#if mode === 'run' && $current.error}
 		<p class="error" role="alert">The climate model could not run: {$current.error} You can still choose a fixed warming level.</p>
 	{/if}

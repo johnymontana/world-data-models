@@ -4,6 +4,7 @@
 
 import type { LatitudeParams, StartName, SweepRequest, SweepRun, TwoLayerParams, TwoLayerRun } from '../../../../../crates/wdm-ebm/js/wdm-ebm.mjs';
 import type { NewRun, RunSummary } from '../../session/run-registry';
+import { domainSummary } from '../fair/describe';
 import type { FairRun, Period } from '../fair/types';
 import { SETTLED_WITHIN, type Passage } from './passage';
 
@@ -113,7 +114,8 @@ export function describeTwoLayerRun(module: EbmModule, asked: { params: TwoLayer
 			{ name: 'slow time scale', value: run.slowTime, unit: 'years' },
 			at('surface temperature change', run.surface, '°C'),
 			at('deep-ocean temperature change', run.deep, '°C'),
-			at('imbalance', run.imbalance, 'W m⁻²')
+			at('imbalance', run.imbalance, 'W m⁻²'),
+			...(fair ? domainSummary(fair) : [])
 		]
 	};
 }

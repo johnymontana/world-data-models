@@ -86,6 +86,19 @@ periodSummary(run, 'warming', 2081, 2100)(50); // median of the members' period 
 - **Percentiles** are taken across members, separately for each year and
   output. Medians of parts do not add up to the median of the whole; to show a
   group, ask for the sum (`speciesForcing:A+B`), which is added per member.
+- **Physical range.** Show `DomainWarning.svelte` from `lib/models/fair`
+  beside each edited result, including comparisons and other models using
+  its forcing. Pass the run on screen. The alert belongs to that run, so
+  changing a year or a percentile should leave it in place. Affected
+  members remain in all percentiles. Their results lose physical meaning
+  from their individual first flagged year.
+  `run.domain.count` counts these members over the full run and
+  `firstYear` is the earliest such year or null. `changes` gives the
+  cumulative count each time it changes. Call `affectedBy(run, year)`
+  for the count at the start of a particular year. A request for
+  `memberSeries` also returns `domain.memberYears` in member order,
+  with null for members in range throughout. `describeFairRun` records
+  the count and, if any member left the range, the first year.
 - **Superseding.** With the same `supersede` key the latest run wins, and the
   older promise rejects with an abort; test for it with `isAbort(err)` and show
   nothing. Runs with different keys, or none, share the worker in slices of 64

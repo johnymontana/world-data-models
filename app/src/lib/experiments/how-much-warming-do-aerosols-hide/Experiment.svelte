@@ -1,5 +1,6 @@
 <!-- Cutting sulphur quickly or slowly, against the CO2 still to come in the same scenario. -->
 <script lang="ts">
+	import DomainWarning from '../../models/fair/DomainWarning.svelte';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { latest } from '../../budget/latest';
@@ -36,6 +37,7 @@
 	interface Unedited {
 		table: EmissionsTable;
 		run: FairRun;
+		without: Pick<FairRun, 'inputs' | 'domain'>;
 		/** Warming by the CO2 that the scenario still emits from 2027. */
 		co2: Extra;
 	}
@@ -63,7 +65,7 @@
 			found = (async () => {
 				const table = await fairService().emissions({ scenario: id, species: [SULPHUR, ...CO2] });
 				const [own, without] = await Promise.all([run(id, []), run(id, noMoreCo2(table))]);
-				return { table, run: own, co2: difference(own, without) };
+				return { table, run: own, without: { inputs: without.inputs, domain: without.domain }, co2: difference(own, without) };
 			})();
 			unedited.set(id, found);
 			found.catch(() => unedited.delete(id));
@@ -143,6 +145,9 @@
 	<p class="status" role="status" data-testid="status" data-state={failed ? 'failed' : waiting ? 'running' : 'ready'}>{#if waiting && !failed}Running the model…{/if}</p>
 	{#if shown && facts && columns}
 		<div class={{ stale: waiting }}>
+			<DomainWarning run={shown.runs.fast} label="the fast sulphur cut" />
+			<DomainWarning run={shown.runs.slow} label="the slow sulphur cut" />
+			<DomainWarning run={shown.unedited.without} label="the comparison without further CO₂" />
 			<p class="headline" data-testid="headline">
 				{#if facts.none}
 					With all its sulphur left, {label} is unchanged: no extra warming in any year.

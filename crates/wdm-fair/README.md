@@ -63,6 +63,13 @@ let out = ensemble.run(&scenario, &options)?;   // flat arrays, member by member
 Emissions can be edited in place (`Scenario::emissions_mut`, then `refresh`)
 to explore other pathways.
 
+The loader above checks properties for the default methane lifetime
+method, Thornhill2021, also used by the C and JavaScript interfaces.
+For Leach2021, use
+`Ensemble::from_fair_calibrate_csv_with_ch4_method(species, calibration, options.ch4_method)`.
+Each run checks the properties for its selected method again, so a caller
+switching methods cannot run with missing inputs.
+
 ## Input it refuses, and runs that leave the model's domain
 
 These are errors that name what is wrong. The right-hand column is what Python

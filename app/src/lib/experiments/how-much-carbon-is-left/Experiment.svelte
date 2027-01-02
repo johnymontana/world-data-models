@@ -1,12 +1,13 @@
 <!-- Warming against cumulative CO2 for five scenarios, beside the assessed carbon budgets. -->
 <script lang="ts">
+	import DomainWarning from '../../models/fair/DomainWarning.svelte';
 	import { onMount } from 'svelte';
 	import { asset, resolve } from '$app/paths';
 	import { emittedBetween } from '../../budget/budget';
 	import { latest } from '../../budget/latest';
 	import { LIMITS, loadBudgetData, type BudgetData, type Limit } from '../../budget/packs';
 	import { fixed, REFERENCE, seriesColour } from '../../charts';
-	import { bandAt, fairService, type EmissionsTable } from '../../models/fair';
+	import { bandAt, fairService, type EmissionsTable, type FairRun } from '../../models/fair';
 	import { fairFiles } from '../fair-files';
 	import { expose } from '../handle';
 	import Kind from '../Kind.svelte';
@@ -25,20 +26,21 @@
 	let limit = $state<Limit>('1.5');
 	let whole = $state(false);
 	/** With whose other gases they were run is part of the result, so that text and lines always agree. */
-	let shown = $state.raw<{ sameOthers: boolean; paths: Path[] } | null>(null);
+	type Result = Path & Pick<FairRun, 'domain' | 'inputs'>;
+	let shown = $state.raw<{ sameOthers: boolean; paths: Result[] } | null>(null);
 
 	const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
-	const runs = latest<{ sameOthers: boolean; paths: Path[] }>(0, { done: (result) => ((shown = result), (runFailed = '')), failed: (err) => (runFailed = message(err)) });
+	const runs = latest<{ sameOthers: boolean; paths: Result[] }>(0, { done: (result) => ((shown = result), (runFailed = '')), failed: (err) => (runFailed = message(err)) });
 
 	async function load(same: boolean, signal: AbortSignal) {
 		const fair = fairService();
 		const paths = await Promise.all(
-			SCENARIOS.map(async (id): Promise<Path> => {
+			SCENARIOS.map(async (id): Promise<Result> => {
 				const table: EmissionsTable = await fair.emissions({ scenario: id, species: [FFI, AFOLU] });
 				const request = same ? { scenario: SAME_OTHERS, edits: co2Edits(table) } : { scenario: id };
 				const run = await fair.run({ ...request, percentiles: [50] }, { supersede: `experiment-carbon-${id}`, signal });
 				const first = START - run.years[0]!;
-				return { id, label: labels.get(id) ?? id, emitted: cumulativeCo2(table), warming: bandAt(run, 'warming', 50).slice(first, first + END - START + 1) };
+				return { id, domain: run.domain, inputs: run.inputs, label: labels.get(id) ?? id, emitted: cumulativeCo2(table), warming: bandAt(run, 'warming', 50).slice(first, first + END - START + 1) };
 			})
 		);
 		return { sameOthers: same, paths };
@@ -102,6 +104,9 @@
 	</p>
 	{#if shown && lines && data}
 		<div class={{ stale: shown.sameOthers !== sameOthers }}>
+			{#each shown.paths as path (path.id)}
+				<DomainWarning run={path} label={path.label} />
+			{/each}
 			<CarbonChart paths={shown.paths} budgets={bars} {limit} {whole} tcre={data.budgets.tcre.best} />
 			<Kind of={{ emulated: `the lines, FaIR’s median${shown.sameOthers ? ', with SSP2-4.5’s other emissions' : ''}`, assessed: 'the budgets and the TCRE', illustrative: 'the pathways from 2022 on: scenarios, not forecasts' }} />
 			<p class="hint">

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DomainWarning from '../../lib/models/fair/DomainWarning.svelte';
 	import { onMount } from 'svelte';
 	import { asset, resolve } from '$app/paths';
 	import BudgetChoice from '../../lib/budget/BudgetChoice.svelte';
@@ -373,6 +374,7 @@
 			</p>
 			{#if runError}<p class="error" role="alert">The model could not run: {runError}</p>{/if}
 
+			{#if run}<DomainWarning {run} />{/if}
 			{#if run && ran && fairNow}
 				<div class={{ stale: status !== 'ready' }}>
 					<div class="scroll">
