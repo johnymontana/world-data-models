@@ -108,7 +108,16 @@ export interface PlumeReadout {
 /** One readout for every x that the plume or a reference series has, in order of x. */
 export function plumeReadouts(rows: readonly PlumeRow[], references: readonly ReferencePoints[]): PlumeReadout[] {
 	const plume = new Map(rows.map((r) => [r.x, r]));
-	const values = references.map((s) => new Map(s.points.map((p) => [p.x, p.y])));
+	// The table and the readout have one cell per series at each x. Refuse
+	// a second point there before it can silently replace the first.
+	const values = references.map(({ label, points }) => {
+		const byX = new Map<number, number>();
+		for (const { x, y } of points) {
+			if (byX.has(x)) throw new Error(`${label} repeats x = ${x}`);
+			byX.set(x, y);
+		}
+		return byX;
+	});
 	const at = new Set([...plume.keys(), ...values.flatMap((v) => [...v.keys()])]);
 	return [...at].sort((a, b) => a - b).map((x) => ({ x, plume: plume.get(x), references: values.map((v) => v.get(x)) }));
 }

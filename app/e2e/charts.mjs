@@ -36,6 +36,26 @@ export default async ({ appDir, check, expect, open }) => {
 	};
 	const same = (got, want) => expect(JSON.stringify(got) === JSON.stringify(want), `${JSON.stringify(got)}, expected ${JSON.stringify(want)}`);
 
+	const values = [400, 450, 500];
+	for (const [name, data] of [
+		['SeriesChart', { series: [{ label: 'Observed', values }] }],
+		['PlumeChart', { median: values }]
+	]) {
+		await check(`charts-zero-${name}`, `${name} includes zero by default and fits the data when zero is false`, async () => {
+			const props = { title: 'Concentration', unit: 'ppm', x: [2000, 2001, 2002], ...data };
+			const axis = async (options) => {
+				await show(name, options);
+				return page.getByRole('img').evaluate((svg) => ({
+					domain: svg.scale('y').domain,
+					// The pointer can add a vertical rule.
+					horizontal: [...svg.querySelectorAll('[aria-label=rule] line')].some((line) => line.getBBox().width > 0)
+				}));
+			};
+			same(await axis(props), { domain: [0, 500], horizontal: true });
+			same(await axis({ ...props, zero: false }), { domain: [400, 500], horizontal: false });
+		});
+	}
+
 	await check('charts-category-order', 'stacked bars are drawn in the order given, as in the table', async () => {
 		const x = ['near-term', 'mid-term', 'long-term'];
 		await show('SeriesChart', { title: 'Bars', unit: 'W', mode: 'stacked-bar', xLabel: 'Period', x, series: [{ label: 'a', values: [1, 2, 3] }, { label: 'b', values: [-1, -1, -1] }] });

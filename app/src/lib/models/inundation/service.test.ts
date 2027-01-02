@@ -5,7 +5,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { readGolden, sameBytes } from '../../../../../crates/wdm-inundation/js/golden.mjs';
+import { readGolden } from '../../../../../crates/wdm-inundation/js/golden.mjs';
+import { InundationError } from '../../../../../crates/wdm-inundation/js/wdm-inundation.mjs';
 import { isAbort } from '../fair/service';
 import type { FromWorker, ToWorker } from './protocol';
 import { InundationService } from './service';
@@ -14,6 +15,7 @@ const wasm = readFileSync(join(process.cwd(), 'src/lib/models/wasm/wdm-inundatio
 const golden = (name: string) => readGolden(readFileSync(join(process.cwd(), '../validation/inundation/golden', name)));
 const real = golden('real.bin')[0]!;
 const gap = golden('made-up.bin').find((g) => g.name === 'one-cell-gap')!;
+const bytes = (a: Float32Array) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
 
 /** A worker whose global scope is this one's, one at a time. */
 class LocalWorker {
@@ -77,7 +79,7 @@ test('levels equal the reference, and the arrays are handed over, not copied', a
 		const args = request(real, neighbours);
 		const window = await service.connect(args);
 		// tolerance inundation/levels: 0
-		expect(sameBytes(window.levels, real.levels[neighbours])).toBe(true);
+		expect(bytes(window.levels)).toEqual(bytes(real.levels[neighbours]));
 		expect([args.elevation.length, args.noData.length, args.sea.length]).toEqual([0, 0, 0]);
 	}
 	// A view of part of a buffer is copied: the rest of the buffer is not ours to take.
@@ -87,7 +89,21 @@ test('levels equal the reference, and the arrays are handed over, not copied', a
 	const window = await service.connect({ ...request(gap), elevation });
 	expect(elevation).toHaveLength(gap.elevation.length);
 	// tolerance inundation/levels: 0
-	expect(sameBytes(window.levels, gap.levels[8])).toBe(true);
+	expect(bytes(window.levels)).toEqual(bytes(gap.levels[8]));
+});
+
+test('connecting a second time needs fresh arrays, and transfers nothing on a detached input', async () => {
+	const args = request(gap, 4);
+	await service.connect(args);
+	args.neighbours = 8;
+	const repeated = service.connect(args);
+	await expect(repeated).rejects.toBeInstanceOf(InundationError);
+	await expect(repeated).rejects.toMatchObject({ code: 'wrong-length', message: expect.stringContaining('connect empties its arrays') });
+	const fresh = request(gap);
+	await expect(service.connect({ ...fresh, noData: args.noData })).rejects.toMatchObject({ code: 'wrong-length' });
+	const window = await service.connect(fresh);
+	expect((await window.flood(0)).queueRuns).toBe(2);
+	expect(workers).toHaveLength(1);
 });
 
 test('a new sea level does not run the priority queue again', async () => {
@@ -126,6 +142,45 @@ test('of the sea levels that wait, only the latest is computed', async () => {
 	expect(workers[0]!.floods()).toEqual([1, 4]);
 	const land = (s: number) => gap.levels[8].filter((level, i) => gap.sea[i] === 0 && level <= s).length;
 	expect([outcomes[0], outcomes[3]]).toEqual([land(1), land(4)]);
+});
+
+test('release lets the current flood finish and aborts the waiting one', async () => {
+	const window = await service.connect(request(gap));
+	const first = window.flood(1);
+	const second = window.flood(2).catch(isAbort);
+	const released = window.release();
+	expect((await first).landCells).toBe(gap.levels[8].filter((level, i) => gap.sea[i] === 0 && level <= 1).length);
+	expect(await second).toBe(true);
+	await released;
+	expect(workers[0]!.floods()).toEqual([1]);
+});
+
+test('release has nothing to free after disposal or a fatal worker error', async () => {
+	const disposed = await service.connect(request(gap));
+	service.dispose();
+	await disposed.release();
+	const lost = await service.connect(request(gap));
+	workers[1]!.onerror!({ message: 'worker failed', preventDefault() {} });
+	await lost.release();
+	expect(workers.map((w) => w.terminated)).toEqual([true, true]);
+});
+
+test.each(['dispose', 'worker error'])('release also succeeds if a %s stops the worker before it answers', async (reason) => {
+	const window = await service.connect(request(gap));
+	const pending = window.release();
+	const worker = workers[0]!;
+	expect(worker.sent.at(-1)).toMatchObject({ op: 'release' });
+	if (reason === 'dispose') service.dispose();
+	else worker.onerror!({ message: 'worker failed', preventDefault() {} });
+	await pending;
+	expect(worker.terminated).toBe(true);
+});
+
+test('release still reports a failure to send to a live worker', async () => {
+	const window = await service.connect(request(gap));
+	vi.spyOn(workers[0]!, 'postMessage').mockImplementationOnce(() => { throw new Error('release was not sent'); });
+	await expect(window.release()).rejects.toThrow('release was not sent');
+	await window.release();
 });
 
 test('bad input rejects with its named error, and the worker lives on', async () => {

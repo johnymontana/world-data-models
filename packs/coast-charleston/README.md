@@ -92,13 +92,14 @@ are higher, and not in the pack.
 `coast-charleston.rl` is one Relate database, to open read-only. Its build report,
 `coast-charleston.json`, has sources, licences, counts and the checksum.
 
-- `(:Junction)-[:SEGMENT]->(:Junction)`: 48,647 one-way pieces of street between 19,735
-  junctions, from Overture Maps 2026-12-16.0. Streets for cars only: no service
-  roads, driveways or paths, and 601 private streets are left out by the importer.
+- `(:Junction)-[:SEGMENT]->(:Junction)`: 48,645 one-way pieces of street between 19,735
+  junctions, from Overture Maps 2026-12-16.0. The selection excludes
+  service roads, driveways and paths. The importer leaves out 601 private streets. The builder
+  removes two directed pieces under construction. No junction is left isolated.
 - Every `SEGMENT` has `sampleCells` (the cells of this pack's grid it runs through, in
   order of travel, as `row * 1080 + column`) and `sampleCm` (their heights). Where
   there is no height, `unsampled` says why: `bridge` or `tunnel` (the ground below says
-  nothing about the road), `water`, or `outside` the grid. 48,519 have heights, 915 of
+  nothing about the road), `water`, or `outside` the grid. 48,517 have heights, 915 of
   them in part. 128 have none: 78 bridge, 34 outside, 16 water.
   `sampleCm` is the height of the ground in the source, not of the road surface. Where the
   source has removed an embankment, a raised road or causeway has the height of the land
@@ -109,26 +110,52 @@ are higher, and not in the pack.
   Services, matched by address to the Overture place. Names and
   addresses only.
 
-36.3 MB, 6.6 MB compressed. In a Node worker the engine's memory with the store open was
-274.7 MB, and opening it added 375 MB to the process (Node 22, relate-wasm 1.7.0,
-2027-01-01, on a shared 4-core Linux machine). The ceiling in the plan is about 554 MB.
+The bundle takes 36.3 MB, 6.6 MB compressed. In the Node check the engine used
+274.6 MB with the store open. Opening it added 374.1 MB to the process, within
+the plan's limit of about 554 MB.
+
+On 1 January 2027 the app runtime reported 13.82 s to open the store in headless
+Chromium 153.0.8010.12 and 17.12 s in Node 22.24.0. Each was one opening with
+relate-wasm 1.7.0 over local HTTP, including transfer and checksum verification,
+excluding engine startup. The shared Linux x86-64 machine (Xeon Platinum 8573C,
+four CPUs of quota, 16 GiB) was busy with other builds. The one-minute load
+average went from 6.82 to 7.70 during the Chromium run and from 7.97 to 7.59
+during the Node run.
 
 ## Does access change?
 
-`pipeline/check_coast_bundle.mjs` closes streets with a rough rule (ground below the
-water and joined to the sea; bridges stay open) and asks which hospitals can still be
-reached from outside the box. It is a test of the place, not a result to show.
+`pipeline/check_coast_bundle.mjs` uses a rough rule to check the choice of place.
+It follows car traffic in each direction between the edge of the box and one
+junction per hospital. A cell floods if its ground is at or below mean sea level
+and it connects to the sea through such cells, counting all eight neighbours.
+One flooded sample closes a directed piece of street. The closure totals count
+all such pieces. The two access checks follow only directions open to cars,
+excluding those marked `car: false`.
 
-| Case | Rise | One-way pieces closed | Hospitals cut off |
-| --- | --- | --- | --- |
-| Lowest in the pack: SSP3-7.0, 2020, 5% | 0.043 m | 6 | none |
-| SSP5-8.5, 2100, median | 0.986 m | 1,418 | none |
-| Highest to 2100: SSP5-8.5, 2100, 95% | 1.563 m | 4,756 | none |
-| Highest in the pack: SSP5-8.5, 2150, 95% | 2.799 m | 15,346 | four of five |
+Bridges, tunnels, water cells and stretches outside the grid contribute no
+samples. A piece without samples never closes. That includes the 16 marked
+only as water and the 34 marked only as outside. On another 180 pieces the
+rule ignores the water cells and uses the remaining samples.
 
-So at mean sea level no hospital loses all access by 2100 in any scenario and quantile of
-the pack; the smallest rise in it that cuts one off is 1.589 m. Raised roads that read too
-low would make the rule close streets too early, so the real rise could be higher.
+| Case | Rise | One-way pieces closed | Hospitals cut off driving in | Hospitals cut off driving out |
+| --- | --- | --- | --- | --- |
+| Lowest in the pack, SSP3-7.0, 2020, 5% | 0.043 m | 6 | none | none |
+| SSP5-8.5, 2100, median | 0.986 m | 1,418 | none | none |
+| Highest to 2100, SSP5-8.5, 2100, 95% | 1.563 m | 4,756 | none | one |
+| Highest in the pack, SSP5-8.5, 2150, 95% | 2.799 m | 15,346 | four of five | four of five |
+
+With one junction standing for each hospital, the smallest rise in the pack
+that cuts off the **drive in** is 1.589 m. For the **drive out** it is 1.401 m.
+The highest rise through 2100 is only 0.026 m below the first inward cut.
+The datum conversion alone has an uncertainty of 0.167 m, and the elevation
+has a mean absolute error of 0.43 m. Adding 0.167 m to that 2100 high cuts
+off two hospitals in both directions.
+
+The first outward cut (SSP3-7.0, 2100, 95%) is at the VA hospital. Its chosen
+junction is 134 m from the hospital point. At the next junction, 140 m away,
+traffic can still pass both ways at the same level. Raised roads that read
+too low can also close too early under this rule. These figures describe the
+check and cannot establish when a real route becomes impassable.
 
 ## Left out
 
@@ -168,7 +195,22 @@ node pipeline/check_coast_bundle.mjs charleston     # after npm ci in app/
 
 The pack is rebuilt in place, and this README stays as it is. Every input is checked
 against `pipeline/coast_inputs.json`. The cached streets are named by box, street classes
-and hospitals, so a changed box in `places.json` cuts them anew and needs `--pin`. Two builds from the same
-cache gave identical files. Overture keeps only its two latest releases, so without
-a cached extract the streets cannot be built again from release 2026-12-16.0: a later
-release gives another network, and its hashes have to be pinned anew.
+and hospitals, so a changed box in `places.json` cuts them anew and needs `--pin`.
+The owner holds a private copy of the original extract.
+The reviewed extract for this build has no hospital contact columns and is
+not yet public (see [#199](https://github.com/johnymontana/world-data-models/issues/199)).
+An older places file with contact columns will fail the new row checksum.
+Overture keeps only its two latest releases. Once 2026-12-16.0 is gone, use
+the reviewed cache to reproduce these streets. A newer release gives a
+different network and needs new pins.
+
+To use the reviewed ZIP, check its SHA-256 before unpacking it into a new
+directory, then use that directory as `--cache` for the bundle builder. The
+committed pack supplies the heights. Rebuilding the pack itself requires
+separate source files.
+
+```sh
+echo 'dc2ebcd20ee5feb50466f42efa2ae9ad320a923cabcd76249a39173346cf44cf  charleston-overture-2026-12-16.0.zip' | sha256sum -c -
+unzip charleston-overture-2026-12-16.0.zip -d coast-cache
+(cd coast-cache && sha256sum -c SHA256SUMS)
+```

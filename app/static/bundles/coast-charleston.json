@@ -1,10 +1,10 @@
 {
 	"bundle": "coast-charleston.rl",
 	"bytes": 36298752,
-	"gzip_bytes": 6620207,
-	"sha256": "a7c630bef7b9a0ce5290edbab840995f15e167005f1e203ac3ce785506414e64",
+	"gzip_bytes": 6619965,
+	"sha256": "346c5a71bec071bba789a5c0642ba083b0c440b7ad695cb266c0b92ef1706c4e",
 	"nodes": 19740,
-	"relationships": 48647,
+	"relationships": 48645,
 	"snapshot_format": "json",
 	"engine": "1.7.0",
 	"labels": {
@@ -14,7 +14,7 @@
 		"Place": 5
 	},
 	"relationship_types": {
-		"SEGMENT": 48647
+		"SEGMENT": 48645
 	},
 	"build": {
 		"name": "coast-charleston",
@@ -69,7 +69,7 @@
 				"licence_url": "https://cdla.dev/permissive-2-0/",
 				"attribution": "Overture Maps Foundation, overturemaps.org. Data from Meta.",
 				"row_sha256": {
-					"place": "f843a7af66ae66636bb97d57d4aa2f8f588a2225a113d8b9b6dd6b3442afe1f4"
+					"place": "3fbec67afe58a5dcb374af62ea5b2c455889b1761639e08dda2ab0dd5d488a09"
 				},
 				"selection": "the hospitals named in pipeline/places.json",
 				"retrieved": "2027-01-01"
@@ -114,6 +114,8 @@
 		"streets": {
 			"in_extract": 24416,
 			"restricted_and_not_imported": 601,
+			"directed_pieces_under_construction_removed": 2,
+			"isolated_junctions_removed": 0,
 			"note": "The importer leaves out streets whose access depends on a condition, here private roads. They have no arcs and so no heights."
 		},
 		"heights": {
@@ -122,8 +124,8 @@
 				"sampleCm": "ground height of each cell, centimetres above EGM2008, as in the pack",
 				"unsampled": "why part or all of the street has no height: bridge, tunnel, water, outside"
 			},
-			"segments": 48647,
-			"with_heights": 48519,
+			"segments": 48645,
+			"with_heights": 48517,
 			"without_heights_by_reason": {
 				"bridge": 78,
 				"outside": 34,

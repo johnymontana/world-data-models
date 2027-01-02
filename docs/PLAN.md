@@ -80,7 +80,7 @@ studies have different owners, sizes and failure modes.
 | `knowledge` | read-only bundle | Concepts, claims with their confidence language, sources, models and their structure, variables, units, scenarios, datasets, open questions, tipping elements and their interactions | Native build, shipped as a `.rl` file |
 | `atlas` | read-only bundle | Countries, IPCC reference regions, cities, river basins, coarse H3 cells, and the relationships between them; baseline observations per region | Native build with spatially-relate, shipped as `.rl` |
 | `library` | writable, OPFS | What a user imports in their own browser: sources and claims with full provenance, kept apart from `knowledge` and labelled as not reviewed by the project | Created on first import |
-| `workspace` | writable, OPFS | The user's scenarios, parameter sets, runs, result summaries, lineage, notes and saved views | Created on first visit |
+| `workspace` | writable, OPFS | The user's scenarios, parameter sets, runs, result summaries, lineage, notes and saved views | Created when a page first opens the workspace |
 | `scenario-<id>` | writable, in memory | One fork of world state for graph-native simulation: regions, sectors, assets, policy levers, a model-structure instance | Forked per experiment |
 | `place-<id>` | writable, OPFS | One local study: buildings, roads and places, hazard polygons, exposure links, routes | Imported on demand in the tab |
 
@@ -321,9 +321,9 @@ or badly chunked for maps:
 | `hazards` | Flood depths, storm tracks, sea-level quantiles, climate classes | 100–200 MB |
 | `knowledge`, `atlas` | The two Relate bundles | to be measured |
 
-The sizes are estimates. Packs load lazily. The first screen needs only the
-indicators, the coarsest basemap and the coarsest warming-level tiles, under
-about 5 MB.
+The sizes are estimates. Packs load lazily. The first screen at `/` stays
+under 5 MB. It loads indicators and the questions. The basemap and
+warming layers wait for the map, and the graph engine for a store.
 
 The only server-like piece is a scheduled GitHub Action: weekly for
 indicators, arriving as a pull request, and quarterly for gridded packs, which
@@ -448,10 +448,11 @@ level, who is exposed and which facilities lose road access, with ranges.
   of five RCMIP v5.1.0 experiments. RCP8.5 and SSP3-7.0-lowNTCF, with all gases
   from emissions, follow the protocol's setup, apart from the inputs the
   validation README lists. The bell curve of 1000 PgC, the CO2 pulse and the
-  CO2 removal use RCMIP's emission rows only: the protocol holds the other
-  greenhouse gases at pre-industrial concentrations, which the model cannot do,
-  so they test the port and are not the protocol's experiments. In the native
-  build on x86-64 Linux all 841 members agree to a relative error below 1e-10.
+  CO2 removal use RCMIP's emission rows only. The model cannot hold the other
+  greenhouse gases at pre-industrial concentrations. The template specifies
+  this for both pulses. For the bell curve we infer it from CMIP6 and RCMIP's
+  zero emissions. These three runs test the port only. In the native build on
+  x86-64 Linux all 841 members agree to a relative error below 1e-10.
   The WebAssembly build that the app ships is less exact for values next to
   zero; the [validation
   README](../validation/fair/README.md#the-rcmip-experiments) has its measured
@@ -539,7 +540,7 @@ Made on 2027-01-01, about data licences, the next wave and spatially-relate.
 | --- | --- |
 | Non-commercial data (2027-01-01) | Allowed everywhere, labelled. Replaces "no non-commercial data". It may be committed where its licence allows redistribution, and services limited to non-commercial use may be read live. The manifest, the interface and the docs label it, and the README warns commercial reusers. Paid data stays out, and data that may not be redistributed is never committed. |
 | Sources this brings back (2027-01-01) | Berkeley Earth (CC BY-NC 4.0) may join the observations pack, PRIMAP-hist may use its current version (CC BY-NC-SA 4.0), and Open-Meteo's free API (data CC BY 4.0, service non-commercial) is an allowed live source |
-| US Government series with no licence statement (2027-01-01) | NOAAGlobalTemp, NASA GISTEMP and the NOAA greenhouse gas records are included, labelled "US Government work, no licence statement", with the citation the provider asks for |
+| US Government series with no licence statement (2027-01-01) | NOAAGlobalTemp, NASA GISTEMP and the NOAA greenhouse gas records are included, labelled "US Government work, no licence statement", with the citation the provider asks for<br>**Source check, 2027-01-01 (#167).** The [NOAA GML disclaimer](https://gml.noaa.gov/about/disclaimer.html) does state terms. The existing greenhouse gas files carry the public-domain label and the Mauna Loa series also carries CC BY 4.0 for the Scripps values. This records the pack as it stands pending the label decision in #164. |
 | Scenario pack licences (2027-01-01) | Keep the CC BY-SA 4.0 labels, the conservative reading of the conflict between fair-calibrate's CC BY 4.0 and its share-alike inputs. Keep the files built on inputs with no named licence, marked unresolved. |
 | Cited numbers from assessment reports (2027-01-01) | Small tables of numbers transcribed from IPCC assessment reports may be committed: the numbers only, each cited to its report and table, marked in the manifest as cited numbers (`LicenseRef-IPCC`). The report stays copyright IPCC with no open licence; no text, table layout or figure is copied. |
 | Built knowledge pack (2027-01-01) | The built pack and bundle stay committed. A workflow the owner can start on a conflicted branch merges main and rebuilds them; it is built with the intake workflows. |

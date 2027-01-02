@@ -16,15 +16,15 @@ fn levels_equal_the_morphological_reconstruction_bit_for_bit() {
         for grid in grids {
             for (i, neighbours) in BOTH.into_iter().enumerate() {
                 let connected = grid.connect(neighbours);
-                let got = connected.levels().iter().map(|l| l.to_bits());
-                let want = grid.levels[i].iter().map(|l| l.to_bits());
-                assert!(got.eq(want), "{}, {neighbours:?}", grid.name);
-                // The same once more, as a count: validation/check.mjs cannot read the line above.
+                // validation/check.mjs recognises the count, but not the iterator comparison.
                 let wrong = (connected.levels().iter().zip(&grid.levels[i]))
                     .filter(|(got, want)| got.to_bits() != want.to_bits())
                     .count();
                 // tolerance inundation/levels: 0
                 assert_eq!(wrong, 0, "{}, {neighbours:?}", grid.name);
+                let got = connected.levels().iter().map(|l| l.to_bits());
+                let want = grid.levels[i].iter().map(|l| l.to_bits());
+                assert!(got.eq(want), "{}, {neighbours:?}", grid.name);
                 // tolerance inundation/missing-land-cells: 0
                 assert_eq!(connected.missing_land_cells(), grid.missing_land_cells);
             }

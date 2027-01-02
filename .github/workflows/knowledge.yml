@@ -14,6 +14,7 @@ on:
       - 'packs/*/manifest.json'
       - 'app/static/packs/*/manifest.json'
       - '.github/workflows/knowledge.yml'
+      - '.github/workflows/rebuild-knowledge.yml'
   push:
     branches: [main]
     paths: *paths
@@ -44,12 +45,12 @@ jobs:
           python-version: '3.12'
       - name: Validate the entries
         run: node pipeline/knowledge/validate.mjs
-      - name: Unit tests
-        run: node --test knowledge/test/*.test.mjs pipeline/knowledge/test/*.test.mjs
       - name: Install the bundle builder, pinned to the app's engine version
         run: |
           python -m venv "$RUNNER_TEMP/relate"
           "$RUNNER_TEMP/relate/bin/pip" install --quiet --only-binary :all: relate-db==1.7.0
+      - name: Unit tests and temporary branch rebuilds
+        run: RELATE_PYTHON="$RUNNER_TEMP/relate/bin/python" node --test knowledge/test/*.test.mjs pipeline/knowledge/test/*.test.mjs
       - name: The committed pack and bundle match a fresh build
         run: node pipeline/knowledge/build.mjs --check --python "$RUNNER_TEMP/relate/bin/python"
       # For the reader, not a gate: whether a change may edit entries is for the

@@ -72,9 +72,14 @@ its user agreed to.
   which the check and the reviewer see. The existing claims stand between such
   marks too: in a local library a model wrote them from papers.
 - **Mail addresses are taken out of the text** before it goes to a provider.
-- **Text that a page hides** with the `hidden` attribute, `aria-hidden` or an
-  inline style is not read. Text hidden through a class in a style sheet is not
-  noticed.
+- **Text that a page hides** with `hidden` or `aria-hidden="true"` is left out
+  (the latter has an exception for `math`). The intake also skips text under
+  `display: none`, `visibility: hidden` or a zero `font-size` in an inline style
+  or a class rule in the page's own `<style>` elements. It recognises single
+  classes such as `.x`, including in lists such as `.x, .y`. It skips selectors
+  such as `p.x` and `.x .y`, conditional rules such as `@media` and print-only
+  styles. It never fetches external style sheets. It does not resolve the CSS
+  cascade, so it can miss a later rule that makes the text visible again.
 
 ## What a host supplies
 
@@ -84,7 +89,7 @@ its user agreed to.
 | `host.readUrl` | `pipeline/intake/lib/host.mjs`: robots.txt, crawl delay, size and time limits, redirects checked one by one | Left out: publishers rarely allow a page to read them. The user gives the text through `text`, or the abstract is used |
 | `host.pdfToText` | `pdftotext`, if installed. It gets only `PATH` and a locale, no key | Left out, or a library the app ships |
 | `provider` | `createProvider({provider, key, fetch})`, or two of them in `crossProvider(extracting, checking)` | The same with `browser: true` and a `signal` to stop |
-| `known`, `retired` | All entries and retired ids | The entries of the shared pack, plus those of the local library |
+| `known`, `retired` | All entries and retired ids | `referenceEntries()` supplies the shared entries and retired ids. Add `library().entries()` to the known entries. Both functions are in `app/src/lib/library/` |
 | `local` | Left out | `{library, replaces?}`; `result.provenance` and `result.entries` then go to `toLibraryRows` |
 | `confirm` | Left out | A person sees the source and its doubts before anything is read or paid for |
 

@@ -78,7 +78,7 @@ it has read already. Words for this page alone go between the tags.
 		{#if recording}
 			<p>
 				{#if recording.record}
-					Run <code data-testid="run-id">{recording.record.id}</code>, made in this browser. <a href="{resolve('/runs')}#{recording.record.id}">Open it in the list of runs</a>
+					Run <code data-testid="run-id" data-stored={recording.record.stored}>{recording.record.id}</code>, made in this browser. <a href="{resolve('/runs')}#{recording.record.id}">Open it in the list of runs</a>
 				{:else if recording.error}
 					<span class="error">The run could not be recorded: {recording.error}</span>
 				{:else}

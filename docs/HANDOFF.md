@@ -121,7 +121,8 @@ Each page is a directory in `app/src/routes/`, and its check is in `app/e2e/`. F
 
 | Address | Shows | Models and packs | Check | Document |
 | --- | --- | --- | --- | --- |
-| `/` | Stores: the databases in the tab, with a query console | knowledge and atlas packs | `stores.mjs` | none |
+| `/` | Start with questions, climate indicators and links to all pages | `packs/observations`, experiment entries | `start.mjs` | [pages](architecture/app-foundation.md#pages) |
+| `/stores` | Stores: the databases in the tab, with a query console | knowledge and atlas packs | `stores.mjs` | none |
 | `/observations` | Observed indicators and dataset spread | `packs/observations` | `observations.mjs` | [observations](features/observations.md) |
 | `/fair` | Ensemble warming for an emissions scenario | FaIR, `packs/ar6-warming` | `fair.mjs`, `fair-explorer.mjs` | [fair-explorer](features/fair-explorer.md) |
 | `/globe` | Change in temperature or precipitation by place, for the year or a season, with model spread and the error of the scaling | FaIR run, `app/static/packs/patterns`, `atlas-native.rl`, `app/static/basemap` | `warming-map.mjs` | [warming-map](features/warming-map.md) |
@@ -742,7 +743,7 @@ holds the atlas's checksum.
 | The table in `docs/features/data-licences.md` goes stale when a manifest changes, and the licence test fails. Run `UPDATE_LICENCES=1 npm test` in `app/` | `docs/features/data-licences.md` |
 | A new unit test that runs the model, the engine or several stores sets its own time limit; the default is 5 s. Never loosen a comparison or add retries | `docs/architecture/app-foundation.md`, "Tests" |
 | On a busy machine the coast bundle test is slow (limit 360 s), and the browser check `explorer-drag` has failed. Run a check that timed out again by itself before concluding anything | The comment in `app/src/lib/coast/coast-data.test.ts` and #199; #196. The advice is written only here |
-| A browser check waits for a state, never for a length of time. A click on a link navigates a frame later: wait for the new page's title before looking for anything the old page also has. Clicking the link of the page already open takes the focus away later, with nothing to wait for | `docs/architecture/app-foundation.md`, "Tests"; #193; `goTo` in `app/e2e/shell.mjs`; #204, where a check failed on CI for this reason |
+| A browser check waits for a result by looking for a state that only the result has. A click on a link navigates a frame later: wait for the new page's title before looking for anything the old page also has. Clicking the link of the page already open takes the focus away later, with nothing to wait for | `docs/architecture/app-foundation.md`, "Tests"; #193; `goTo` in `app/e2e/shell.mjs`; #204, where a check failed on CI for this reason |
 | A browser check for a live source exports `liveOrigins` and answers every request itself. A route that passes a request on reaches the real service, and the file still passes | `app/scripts/e2e.mjs`, #197 |
 | `node validation/check.mjs` fails when a marked tolerance, a golden file or a pack file changes without its record or manifest. It only reads text: passing does not prove that no limit was loosened | `validation/README.md`, #194 |
 | A pull request opened by a workflow starts no checks by itself. `pipeline/github/start-checks.mjs` starts them | `docs/architecture/automation.md` |

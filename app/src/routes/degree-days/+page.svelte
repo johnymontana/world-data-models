@@ -8,7 +8,7 @@
 	import { callsFor, CLIMATE_MODELS, LIMITS, OPEN_METEO, openMeteo, OpenMeteoError, type ClimateModelId, type DailyRequest, type DailySeries } from '../../lib/live/open-meteo';
 	import LicenceLabel from '../../lib/packs/LicenceLabel.svelte';
 
-	// AR6's recent past, and the last twenty years that every model has: EC-Earth3P-HR ends with 2049.
+	// AR6's recent past and a second twenty-year period ending when EC-Earth3P-HR does.
 	const PAST: Period = [1995, 2014];
 	const FUTURE: Period = [2030, 2049];
 	const BASE = { min: -10, max: 40 };
@@ -16,9 +16,12 @@
 	const FIRST_CHOICE = CLIMATE_MODELS.slice(0, 4).map((m) => m.id);
 
 	const reader = openMeteo();
+	const { revision } = reader;
+	const CACHED_LABEL = 'Show the answer from this tab’s memory';
 	const whole = fixed(0);
 	const two = fixed(2);
 	const signed = (value: number) => (Math.round(value) > 0 ? `+${whole(value)}` : whole(value));
+	const tableValue = (column: number, value: number) => column % 3 === 2 ? signed(value) : whole(value);
 	const span = ([from, to]: Period) => `${from}–${to}`;
 	const nameOf = (id: ClimateModelId) => CLIMATE_MODELS.find((m) => m.id === id)!.name;
 	const colourOf = (id: ClimateModelId) => seriesColour(CLIMATE_MODELS.findIndex((m) => m.id === id) + 1);
@@ -59,12 +62,11 @@
 	let loading = $state(false);
 	let failure = $state.raw<OpenMeteoError | null>(null);
 	let getButton: HTMLButtonElement;
-	/** What is in the reader's memory is not reactive; this counts the answers. */
-	let answers = $state(0);
 	const missing = $derived.by(() => {
-		void answers;
+		void $revision;
 		return Number.isFinite(request.latitude + request.longitude) ? reader.missing(request) : request.models;
 	});
+	const cached = $derived(request.models.length > 0 && missing.length === 0);
 	const calls = $derived(callsFor({ ...request, models: missing }));
 
 	/** Ask for what the form says at this press, which is what the notice beside the buttons describes. */
@@ -76,7 +78,6 @@
 		failure = null;
 		try {
 			shown = { place, series: await reader.daily(what) };
-			answers += 1;
 		} catch (err) {
 			const error = err instanceof OpenMeteoError ? err : new OpenMeteoError('malformed', String(err));
 			// Where nothing was sent, what is on screen is still the answer to the last request.
@@ -116,7 +117,7 @@
 			return { id, name: nameOf(id), colour: colourOf(id), yearly, row: [...compare('heating'), ...compare('cooling')] };
 		});
 		const columns = Array.from({ length: 6 }, (_, c) => spread(models.map((m) => m.row[c]!)));
-		return { ...shown, years: models[0]!.yearly.years, models, spread: columns.every((s) => s !== null) ? columns : null };
+		return { ...shown, years: models[0]!.yearly.years, models, spread: columns.some((s) => s !== null) ? columns : null };
 	});
 	const gaps = $derived(result?.models.filter((m) => m.yearly.incomplete.length > 0) ?? []);
 	const gapText = (incomplete: { year: number; missingDays: number }[]) =>
@@ -133,8 +134,8 @@
 		['cooling', 'Cooling degree days', 3]
 	] as const;
 	const describe = (title: string, at: number) => {
-		const s = result?.spread;
-		const change = s ? ` From ${span(PAST)} to ${span(FUTURE)} the mean changes by ${signed(s[at + 2]!.lowest)} to ${signed(s[at + 2]!.highest)} °C days, depending on the model.` : '';
+		const s = result?.spread?.[at + 2];
+		const change = s ? ` From ${span(PAST)} to ${span(FUTURE)} the mean changes by ${signed(s.lowest)} to ${signed(s.highest)} °C days, depending on the model.` : '';
 		return `${title} in each year from ${PAST[0]} to ${FUTURE[1]}, one line for each of ${result?.models.map((m) => m.name).join(', ')}.${change} The values are in the data table.`;
 	};
 
@@ -187,7 +188,9 @@
 			</div>
 		</fieldset>
 		<p class="hint" id="what-is-sent" data-testid="what-is-sent">
-			{#if missing.length === 0 && request.models.length > 0}
+			{#if request.models.length === 0}
+				Choose at least one climate model.
+			{:else if cached}
 				This place and these models are already in this tab’s memory: nothing will be sent.
 			{:else}
 				Nothing is sent until you press the button. Then your browser asks {OPEN_METEO.host}, a service outside this site, for daily temperature
@@ -199,7 +202,7 @@
 		</p>
 		<!-- Not `disabled` while loading: that would take the keyboard focus away. -->
 		<button type="button" class="primary" aria-disabled={loading} aria-describedby="what-is-sent" onclick={get} bind:this={getButton} data-testid="get">
-			Get daily temperature from Open-Meteo
+			{cached ? CACHED_LABEL : 'Get daily temperature from Open-Meteo'}
 		</button>
 	</form>
 
@@ -213,7 +216,11 @@
 				{:else if failure.problem === 'paced'}Not yet: {failure.message}. Try again in {wait(failure.retryAfterSeconds ?? 60)}.
 				{:else}Open-Meteo gave no data: {failure.message}.{#if failure.retryAfterSeconds}{' '}It asks to wait {wait(failure.retryAfterSeconds)}.{/if} There are no numbers to show.{/if}
 			</p>
-			{#if failure.problem !== 'invalid'}<button type="button" aria-describedby="what-is-sent" onclick={retry} data-testid="retry">Try again: ask Open-Meteo for the place and models chosen above</button>{/if}
+			{#if failure.problem !== 'invalid'}
+				<button type="button" aria-describedby="what-is-sent" onclick={retry} data-testid="retry">
+					{cached ? CACHED_LABEL : 'Try again with Open-Meteo for the place and models chosen above'}
+				</button>
+			{/if}
 		</div>
 	{/if}
 
@@ -260,7 +267,7 @@
 						{#each result.models as m (m.id)}
 							<tr data-model={m.id}>
 								<th scope="row">{m.name}</th>
-								{#each m.row as value, c (c)}<td class="num">{c % 3 === 2 ? signed(value) : whole(value)}</td>{/each}
+								{#each m.row as value, c (c)}<td class="num">{tableValue(c, value)}</td>{/each}
 							</tr>
 						{/each}
 					</tbody>
@@ -269,7 +276,7 @@
 							{#each ROWS as [key, label] (key)}
 								<tr data-spread={key}>
 									<th scope="row">{label}</th>
-									{#each result.spread as s, c (c)}<td class="num">{c % 3 === 2 ? signed(s![key]) : whole(s![key])}</td>{/each}
+									{#each result.spread as s, c (c)}<td class="num">{s ? tableValue(c, s[key]) : '–'}</td>{/each}
 								</tr>
 							{/each}
 						</tfoot>
@@ -277,8 +284,11 @@
 				</table>
 			</div>
 			<p class="hint">
-				Every model counts the same: none is weighted by how well it does here. {#if result.spread}The last three rows are taken column by column over the
-					models with a number there, so the middle change need not be the difference of the two middle values.{/if}
+				Every model counts the same, regardless of how well it does here.
+				{#if result.spread}
+					The last three rows are taken column by column over the models with a number there, so the middle change need not be the difference of the two middle values.
+					{#if result.spread.includes(null)}A dash in the last three rows means fewer than two models have a value in that column.{/if}
+				{/if}
 			</p>
 
 			{#each KINDS as [id, title, at] (id)}
@@ -307,8 +317,11 @@
 			walls, sun, wind, humidity, equipment and the people in it.
 		</li>
 		<li>
-			<strong>Coarser than a city.</strong> The models’ own grids are 20 to 51 km wide. The service brings them to 10 km and adjusts them, month by
-			month, to the ERA5-Land reanalysis. Neither step adds what buildings and asphalt do to a city’s temperature.
+			<strong>Coarser than a city.</strong> The models’ own grids are 20 to 51 km wide. On land the service brings them to a 10 km grid and adjusts
+			temperatures month by month to the ERA5-Land reanalysis. Open-Meteo’s
+			<a href="https://github.com/open-meteo/open-meteo/blob/main/Sources/App/Cmip6/CmipReader.swift">source code</a>
+			shows that where the ERA5-Land cell is sea, the service uses ERA5 for both the grid cell and the adjustment, on a coarser grid of about 25 km.
+			Neither step adds what buildings and asphalt do to a city’s temperature.
 		</li>
 		<li>
 			<strong>Shifted to the height of the point.</strong> The service then adds (height of the grid cell − height of the point) × 6.5 °C per km to

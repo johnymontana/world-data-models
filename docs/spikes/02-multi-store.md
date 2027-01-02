@@ -1,19 +1,45 @@
 # Spike 2: four stores in one tab
 
-Status: done, 2026-12-31. Exit test from the plan (measured memory per store and
-a working recovery path) is met. 17 of 17 checks pass.
+All 19 checks passed in each run. The default profile opened the native
+atlas and forked knowledge. A separate profile verified the fallback pack
+and its fork. The harness measured memory per worker and exercised recovery
+after a crash, a trap and a hang.
 
-- Harness: [`app/spikes/multi-store.mjs`](../../app/spikes/multi-store.mjs)
-- Raw numbers from one full run: [`02-multi-store.results.json`](02-multi-store.results.json)
-- Runtime under test: [`app/src/lib/runtime/`](../../app/src/lib/runtime/)
+Both runs used local commit `abc2e5f26681`. Its Git tree
+`f8df43d1fdaa6289f28451e61bbf4c4b23b07cf0` is the tree of
+[the published revision](https://github.com/johnymontana/world-data-models/commit/e72222cb8c4d8b65eb5e7cfb2fa46d7cf65eae0c).
+Both measurements ran on the same otherwise idle
+Linux x64 machine with an Intel Xeon Platinum 8573C. Node saw 5 logical
+CPUs. The container limits were 4 CPUs and 16 GiB of memory.
+The harness ran headless Chromium 153.0.8010.12 with Node 22.24.0 and
+`@relate/relate-wasm` 1.7.0. Vite served the production build locally
+at base path `/world-data-models`. Routes below are relative to that base.
 
-Reproduce with `cd app && npm install && npm run spike:multi-store`.
+| Run | Started (UTC) | Raw results |
+| --- | --- | --- |
+| First | 2027-01-02T01:55:34.446Z | [`02-multi-store.first.results.json`](02-multi-store.first.results.json) |
+| Second | 2027-01-02T01:58:17.957Z | [`02-multi-store.results.json`](02-multi-store.results.json) |
 
-## Changed since these measurements
+Browser ranges give the minimum and maximum of these two runs. Equal
+timings at the recorded precision have the same value at both ends.
 
-An audit of this runtime found defects, fixed on 2027-01-01. All 17 checks were
-run again after the fixes and pass. The numbers below were not replaced; they
-are from before. What now behaves differently:
+The [harness](../../app/spikes/multi-store.mjs) drives the
+[runtime](../../app/src/lib/runtime/) through Playwright. To repeat the
+measurements, install Playwright and Chromium and run these commands from
+`app/` on an otherwise idle machine. The harness overwrites the second
+file above, so save the first run before starting the next.
+
+```sh
+npm ci
+BASE_PATH=/world-data-models npm run spike:multi-store
+cp ../docs/spikes/02-multi-store.results.json ../docs/spikes/02-multi-store.first.results.json
+BASE_PATH=/world-data-models npm run spike:multi-store
+```
+
+## Runtime under test
+
+The 2026-12-31 measurements predated the fixes in #9. Both runs here
+include those fixes.
 
 - `transfer` and `fork` carry rows as the engine's own JSON text. Whole-number
   floats stay FLOAT and 64-bit integers stay exact; before, both were changed
@@ -40,29 +66,37 @@ drives it in headless Chromium through Playwright. It clicks the same buttons a
 person would, and reads state through `__wdm.constellation`, the coordinator
 the page exposes.
 
-The app opens this constellation on load:
+Each run used three fresh browser contexts, called profiles in the results.
 
-| Store | Kind | Worker | Contents in this spike |
+| Profile | Route | What it measured |
+| --- | --- | --- |
+| Default | `/stores` | Open `atlas-native.rl`, seed `knowledge` from its pack and fork `knowledge` with the button. This profile also ran the reload, failure, handover and load tests. |
+| Bundle | `/stores?knowledge=bundle` | Open `knowledge.rl` and the native atlas. Check `s4` then opened the sample `atlas.rl` in the running worker and tested recovery. |
+| Fallback | `/stores` | Playwright returned HTTP 404 for `bundles/atlas-native.json`. The page seeded the placeholder atlas pack. The harness called `fork('atlas')` on the coordinator in the page. |
+
+Playwright routing disables the HTTP cache in the fallback profile.
+The knowledge fork includes the button click and the wait for the ready
+row. The atlas fork times the coordinator call alone. The native atlas
+contains points that a JSON fork cannot carry.
+
+The default profile opens the first three stores on load. The fork button
+adds the fourth.
+
+| Store | Kind | Worker | Contents |
 | --- | --- | --- | --- |
-| `knowledge` | read-only reference | `reference` | 25 nodes, 23 relationships (placeholder pack) |
-| `atlas` | read-only reference | `reference` | 72 nodes, 58 relationships (IPCC AR6 WGI reference regions) |
+| `knowledge` | read-only reference | `reference` | 277 nodes and 669 relationships from the pack |
+| `atlas` | read-only reference | `reference` | 72 nodes and 232 relationships from the native IPCC AR6 WGI atlas |
 | `workspace` | OPFS, durable | `workspace` | empty until rows are copied in |
-| `scenario-1` | in memory | `scenarios` | a fork of `atlas`, made on demand |
+| `scenario-1` | in memory | `scenarios` | a fork of `knowledge` |
 
-**Environment.** Chromium 159.0.8154.112 headless, Linux x64, 4 virtual cores
-(Xeon, 2.1 GHz), Node 22.24.0, `@relate/relate-wasm` 1.7.0, served from
-`http://localhost`. No cross-origin isolation headers. The same run also passes
-with `BASE_PATH=/world-data-models`, the GitHub Pages layout.
+The fallback sample has 72 nodes and 58 relationships. Both it and its
+fork retain the placeholder label. The two JSON files identify the native
+store as `timings.coldBoot.stores.atlasNative` and the fallback sample as
+`timings.coldBoot.stores.atlas`. The latter keeps the original sample key.
 
-**Measured here or quoted.** Every number in this document was measured in this
-spike unless it sits in a column or sentence marked *quoted*. Quoted figures
-come from [research/03](../research/03-relate-engine.md) and
-[research/02](../research/02-spatially-relate-audit.md), which measured in Node
-or cite other projects. Ranges are the minimum and maximum over six full runs
-on the same machine: five timed for the first version of this document, and the
-run in the JSON file. An earlier version called that file the last of the five,
-but seven of its values lay just outside the five-run ranges. On 2027-01-01 the
-ranges were widened to take them in; nothing was measured again.
+Figures marked *quoted* come from [research/03](../research/03-relate-engine.md)
+and [research/02](../research/02-spatially-relate-audit.md). A dagger (†)
+marks separate earlier probes.
 
 ## Results
 
@@ -70,155 +104,172 @@ ranges were widened to take them in; nothing was measured again.
 
 | Id | Check | Result |
 | --- | --- | --- |
-| a | `knowledge`, `atlas`, `workspace` (OPFS) and one in-memory fork open at once across at least 3 workers | pass: 4 stores, 3 workers |
-| a2 | Reference stores refuse writes; the read path refuses a write on any store | pass |
-| b | `transfer` from `knowledge` to `workspace` moves rows and counts match | pass: 12 rows in both, same keys; a second, paged run stays at 12 |
-| b2 | A failed transfer rolls the target back | pass: 0 partial rows, store usable |
-| ui | The Cypher console renders rows and shows an engine error as a message; a 64-bit integer survives | pass |
-| c | `workspace` data survives a page reload | pass: 12 rows before and after |
-| d1 | An uncaught worker error is detected; the OPFS store reopens from disk; the UI says so | pass |
-| d2 | A WebAssembly trap is detected by `isWasmTrap`; reference stores are seeded again | pass |
-| d3 | A hung worker is caught by the call watchdog; its in-memory fork is reported lost | pass |
-| d4 | The engine ends a runaway statement itself; no worker restart | pass: `query timed out after 500ms` |
-| e | A second tab sees `workspace` as owned by another tab, can take it over, and the first tab reclaims it when the second closes | pass |
-| x1 | Two OPFS stores open at once in one worker, and both reopen after the worker is replaced | pass |
-| x2 | The ontology preview works in a browser worker: get, set, get | pass |
-| x3 | A statement that tries to build a huge value is refused without inflating the worker beyond 200 MiB | pass |
-| load | 50,000 nodes and 100,000 relationships into an in-memory store, through the runtime | pass |
-| s4 | `knowledge` opens from a prebuilt `.rl` bundle (see [Spike 4](04-bundle.md)) | pass |
-| f | Memory per worker, open and seed timings and wasm asset sizes are recorded | pass |
+| native-atlas | Default atlas matches its native build report and knowledge matches its pack | pass |
+| a | Four stores open together, with a matching fork of knowledge | pass, 4 stores on 3 workers |
+| a2 | The coordinator protects reference stores and the engine refuses a write through the read path | pass |
+| b | Transfer from `knowledge` to `workspace` preserves keys and a second paged copy adds no duplicates | pass, 15 rows |
+| b2 | A failed transfer rolls the target back and leaves it usable | pass, no partial rows |
+| ui | The Cypher console renders rows, an error message and an exact 64-bit integer | pass |
+| c | `workspace` data survives a reload | pass, 15 rows before and after |
+| d1 | The OPFS store reopens from disk after a crash and the UI reports recovery | pass |
+| d2 | `isWasmTrap` detects a WebAssembly trap and both reference stores reopen | pass |
+| d3 | The watchdog detects a hung worker and the UI reports the lost fork | pass |
+| d4 | The engine ends a runaway statement after a 500 ms timeout without restarting the worker | pass |
+| e | A second tab can take over `workspace` and the first reclaims it when the second closes | pass |
+| x1 | Two OPFS stores share a worker and reopen after the worker is replaced | pass |
+| x2 | The ontology preview accepts a document in a browser worker and returns a non-empty result | pass |
+| x3 | The engine refuses a huge value and the worker stays below 200 MiB | pass |
+| load | Load and fork 50,000 nodes and 100,000 relationships, then recycle the source worker | pass |
+| s4 | [Spike 4](04-bundle.md) opens and recovers the knowledge bundle and queries the sample atlas bundle | pass |
+| fallback-atlas | Sample pack identity and counts match. Both the seeded store and its fork place MED in Europe-Africa. | pass |
+| f | Record worker memory, timings and asset sizes and check there is one engine binary | pass |
 
 ### Timings
 
-| What | Measured |
-| --- | --- |
-| Cold start, navigation to all stores ready | 1.40–1.62 s |
-| Fetch and compile the engine once on the page, cold | 616–684 ms |
-| Same, second visit (HTTP and code cache warm) | 102–247 ms |
-| Instantiate the compiled engine in a worker | 1.4–2.8 ms |
-| Seed `knowledge` from its pack: 48 rows in 11 parts | 204–299 ms load, 43–73 ms fetch and checksum |
-| Seed `atlas` from its pack: 130 rows in 3 parts, after `knowledge` | 12–31 ms load, 10–24 ms fetch and checksum |
-| Open an empty OPFS store | 54–161 ms |
-| Reopen `workspace` (12 nodes) after a reload | 75–204 ms |
-| Warm start after a reload, navigation to ready | 0.87–1.60 s |
-| Fork `atlas` (130 elements) into a new worker | 121–361 ms |
-| Recover `workspace` after an uncaught worker error | 119–330 ms |
-| Recover `reference` (two stores seeded again) after a trap | 224–424 ms |
-| Recover from a hang | watchdog time plus about 0.35 s |
-| Hand `workspace` over to a second tab | 222–1,123 ms |
-| First tab reclaims `workspace` after the second tab closes | 82–203 ms |
-| Replace an idle worker (terminate, spawn, instantiate) | 21–46 ms |
+Each navigation ends when the page says “Runtime ready.” Store opens
+overlap. The worker adds download and verification time to the bundle
+open time. Pack timings separate those steps from opening an empty store
+and loading the rows.
 
-`knowledge` is slow for its size because each of its 11 parts is a new statement
-shape, and the first use of a shape pays for planning and for the browser
-tiering up the wasm code. *Quoted:* research/03 gives 40–160 ms first-use
-warm-up per statement kind. `atlas` loads right after in the same worker and
-costs a tenth as much.
+| What | Measured | Profile |
+| --- | --- | --- |
+| Cold start, navigation to ready | 3.6343–3.8268 s | Default |
+| Fetch and compile the engine on the page, cold | 1,201.0–1,259.4 ms | Default |
+| Same, second visit | 240.6–260.4 ms | Default |
+| Instantiate the compiled engine | 3.6–9.1 ms in `reference`, 2.9–4.6 ms in `workspace` | Default |
+| Seed `knowledge` from its pack (946 rows, 45 parts) | 754.6–1,014.8 ms load, 699.9–838.7 ms fetch and verify, 30.8–81.7 ms open | Default |
+| Open `atlas-native.rl`, including fetch and verification | 187.1–188.3 ms | Default |
+| Open an empty OPFS store | 103.8–288.0 ms | Default |
+| Reopen `workspace` (15 nodes) after a reload | 217.3–293.6 ms | Default |
+| Warm start after a reload, navigation to ready | 2.5948–2.7548 s | Default |
+| Fork `knowledge` (946 elements) from the button to the ready row | 1,636.8–2,104.3 ms | Default |
+| Recover `workspace` after an uncaught worker error | 504.9–1,037.2 ms | Default |
+| Recover `reference` after a trap | 884.0–1,403.3 ms | Default |
+| Recover from a hang | 3,375.3–3,439.4 ms including the 3,000 ms watchdog | Default |
+| Hand `workspace` over to a second tab | 932.1–1,017.1 ms | Default |
+| First tab reclaims `workspace` after the second tab closes | 207.8–215.1 ms | Default |
+| Replace an idle worker (terminate, spawn, instantiate) | 66.8–88.9 ms | Default |
+| Navigate to ready with `knowledge.rl` | 2,324.4–2,618.1 ms | Bundle |
+| Open `knowledge.rl`, including fetch and verification | 215.0–246.9 ms | Bundle |
+| Add `atlas.rl` to the running worker | 14.5–17.7 ms | Bundle |
+| Navigate to ready without the native atlas report | 3,724.3–3,893.7 ms | Fallback |
+| Seed `atlas` from the sample pack (130 rows, 3 parts) | 462.4–531.9 ms load, 80.6–95.8 ms fetch and verify, 0.6–0.8 ms open | Fallback |
+| Fork `atlas` (130 elements) through the coordinator | 848.6–889.4 ms | Fallback |
 
 ### Memory per worker
 
 Wasm linear memory, read from `memory.buffer.byteLength` in each worker. It
 excludes the worker's JavaScript heap and the compiled engine code.
 
+| After boot and the first fork | Default, knowledge fork | Fallback, atlas fork |
+| --- | --- | --- |
+| `reference` with `knowledge` and `atlas` | 22.2 MiB | 21.9 MiB |
+| `workspace` with an empty OPFS store | 18.3 MiB | 18.3 MiB |
+| `scenarios` with one fork | 21.4 MiB | 18.6 MiB |
+| Sum of the three worker readings | 61.9 MiB | 58.8 MiB |
+
+The remaining memory and load measurements use the default profile.
+The bundle profile has no separate memory snapshot.
+
 | State | Measured | Quoted |
 | --- | --- | --- |
-| Worker with an empty engine | 18.1 MiB | about 18 MiB (Node) |
-| `reference`: `knowledge` + `atlas`, 178 elements | 18.7 MiB | |
-| `workspace`: empty OPFS store | 18.3 MiB | |
-| `scenarios`: one fork of `atlas` | 18.6 MiB | |
-| Four idle workers together | about 74 MiB | |
-| In-memory store, 50,000 nodes | 116–123 MiB | |
-| In-memory store, 50,000 nodes + 100,000 relationships | 187–192 MiB | 430 MiB for 200,000 + 400,000 (Node); 554 MB for 157,403 + 304,059 (spatially-relate store) |
-| Same store after the reads of a fork and after deleting every node | 227 MiB | "memory never shrinks" |
-| After `free()` on the handle | 227 MiB | |
-| After replacing the worker | 18.1 MiB | |
-| OPFS store, 10,000 nodes + 20,000 relationships, after loading | 44.3 MiB | |
-| Same OPFS store after reopening in a fresh worker | 35.6 MiB | |
+| Empty in-memory store in its own worker | 18.3 MiB | about 18 MiB (Node) |
+| In-memory store, 50,000 nodes | 123.1 MiB | |
+| In-memory store, 50,000 nodes + 100,000 relationships | 187.3 MiB | 430 MiB for 200,000 + 400,000 (Node) and 554 MB for 157,403 + 304,059 (spatially-relate store) |
+| Worker holding the copy after a fork | 173.8–176.4 MiB | |
+| Source after queries, the fork and deleting every node | 227.4–227.6 MiB | “memory never shrinks” |
+| After freeing the handle and opening an empty probe | 227.4–227.6 MiB | |
+| After replacing the source worker | 18.1 MiB | |
+| OPFS worker with `workspace` and a second store of 10,000 nodes + 20,000 relationships | 44.6 MiB | |
+| Same two OPFS stores after reopening in a fresh worker | 35.6 MiB | |
 
-That is about **1.1 KiB of wasm memory per node or relationship** on top of the
-18 MiB base, for nodes with four small properties and relationships with one.
-The spatially-relate figure works out to about 1.2 KiB per element, so the two
-agree. The high-water mark then rises about another 20 % from ordinary use, and
-nothing short of replacing the worker brings it down.
+The 150,000 elements added **1.15 KiB per node or relationship**
+above the empty store on average. Each node had four small properties and
+each relationship had one. After the queries, fork and deletion, the source
+worker held 21.4–21.5% more memory than immediately after loading.
 
 ### Load test
 
-50,000 nodes then 100,000 relationships, in batches of 10,000 rows passed as
-`$rows` from the page, with a uniqueness constraint on the node key.
+The page passes 50,000 nodes then 100,000 relationships to the worker in
+batches of 10,000 rows with a uniqueness constraint on the node key.
+For each query the harness takes the median of seven round trips and
+reports the engine time for that same call.
 
 | Measure | Measured, browser worker | Quoted, Node |
 | --- | --- | --- |
-| Node insert | 22,600–27,100 nodes/s | about 46,000 nodes/s |
-| Relationship insert by key lookup | 25,300–30,400 rels/s | about 31,000 rels/s |
-| Same into an OPFS store (10,000 + 20,000, batches of 5,000) | 11,900–26,000 nodes/s, 20,400–31,800 rels/s | |
-| `avg` over 50,000 nodes, in the engine | 9.6–17.9 ms | 76 ms over 200,000 |
-| Group by over 50,000 nodes, in the engine | 14.8–29 ms | 67 ms over 200,000 |
-| Lookup by constrained key, round trip from the page | 0.1–0.4 ms | 1 ms |
-| Three-hop expand from one node, round trip | 0.3–0.6 ms | 9 ms (different graph) |
-| Return 10,000 two-column rows to the page | 59–92 ms round trip, 27–48 ms of it in the engine | |
-| Fork by dump and load, 150,000 elements, worker to worker through the page | 9.4–11.6 s, 12,900–15,900 rows/s | 63 ms per 1,600 nodes, about 25,000/s |
-| Delete everything, 10,000 nodes per statement | 2.1–2.5 s | |
-| Reopen the OPFS store (30,000 elements) after its worker was killed | 323–489 ms | 0.3–0.4 s at 100,000 nodes |
-| Reopen the same store after a clean close | 180–404 ms | |
+| Node insert | 13,180–16,368 nodes/s in 3,054.8–3,793.5 ms | about 46,000 nodes/s |
+| Relationship insert by key lookup | 19,301–19,746 rels/s in 5,064.2–5,181.2 ms | about 31,000 rels/s |
+| Same into an OPFS store (10,000 + 20,000, batches of 5,000) | 9,834–12,621 nodes/s, 17,564–18,404 rels/s | |
+| `avg` over 50,000 nodes, in the engine | 14.20–15.50 ms | 76 ms over 200,000 |
+| Group by over 50,000 nodes, in the engine | 19.90–21.00 ms | 67 ms over 200,000 |
+| Lookup by constrained key, round trip from the page | 0.20–0.30 ms | 1 ms |
+| Three-hop expand from one node, round trip | 0.40–0.80 ms | 9 ms (different graph) |
+| Return 10,000 two-column rows to the page | 78.10–79.00 ms round trip, 36.10–37.30 ms in the engine | |
+| Fork by dump and load, 150,000 elements, worker to worker through the page | 16.0817–18.1592 s, 8,260–9,327 rows/s | 63 ms per 1,600 nodes, about 25,000/s |
+| Delete everything, 10,000 nodes per statement | 3.4745–4.1126 s | |
+| Reopen the OPFS store (30,000 elements) after its worker was killed | 664.9–686.0 ms | 0.3–0.4 s at 100,000 nodes |
+| Restart the worker and reopen both OPFS stores | 821.0–842.6 ms | |
+| Reopen the same store after a clean close | 422.4–444.3 ms | |
 
-Node insert through the runtime runs at roughly half the quoted Node rate,
-which matches the quoted finding that loads in a worker are 1.8–2.8 times
-slower than on the main thread. Relationship insert is close to the quoted
-rate. Scan and lookup speeds match the quoted ones per row.
+The OPFS test used a smaller graph and smaller batches than the in-memory
+test, so these rates alone cannot tell us how much durability costs.
 
 ### Asset sizes
 
-| Asset | Raw | gzip -9 | brotli |
-| --- | --- | --- | --- |
-| `relate_bg.wasm`, the one copy the app serves | 17.33 MB | 5.79 MB | 3.83 MB |
-| Store-host worker script | 20 kB | | |
-| All JavaScript in the build | 143 kB | | |
-| Both seed packs | 25 kB | | |
-| Whole static build | 17.6 MB | | |
-| spatially-relate `relate_geo_web_bg.wasm` (installed, not loaded yet) | 11.60 MB | 4.10 MB | |
-| spatially-relate `relate_geo_local_bg.wasm` (not loaded yet) | 0.91 MB | 0.32 MB | |
-| spatially-relate `relate_geo_raster_bg.wasm` (not loaded yet) | 0.57 MB | 0.22 MB | |
+Sizes in bytes. The build totals cover every page and include assets that
+the Stores page never requests. The spatially-relate files come from the
+installed package and sit outside the build totals.
 
-The engine sizes match the quoted ones; the brotli figure here uses quality 11.
+| Asset | Raw | gzip -9 | Brotli |
+| --- | --- | --- | --- |
+| `relate_bg.wasm` | 17,328,168 | 5,788,705 | 3,828,687 |
+| `wdm-ebm.wasm` | 105,365 | 40,443 | 34,014 |
+| `wdm-fair.wasm` | 268,106 | 107,045 | 90,388 |
+| `wdm-inundation.wasm` | 67,978 | 25,155 | 21,375 |
+| JavaScript under `workers/` | 49,310 |  |  |
+| All JavaScript in the build | 3,458,739 |  |  |
+| All files under `packs/` | 12,151,929 |  |  |
+| Whole static build | 79,185,283–79,185,317 |  |  |
+| spatially-relate `relate_geo_local_bg.wasm` (installed only) | 914,973 | 320,071 |  |
+| spatially-relate `relate_geo_raster_bg.wasm` (installed only) | 571,820 | 215,795 |  |
+| spatially-relate `relate_geo_web_bg.wasm` (installed only) | 11,601,776 | 4,097,448 |  |
 
 ## How the engine behaved, against the research
 
-Research/03 was based on Node probes. In a real browser (items marked † come
-from one-off probes run beside the harness, in the same browser or, where
-stated, in Node; they are not re-checked by `multi-store.mjs`):
+Research/03 was based on Node probes. The earlier probes marked † ran
+separately in Chromium or, where indicated, in Node.
 
 | Claim in research/03 | In Chromium |
 | --- | --- |
 | Several OPFS stores in one worker: unverified | **Works.** Two stores open at once in one worker, each written and read, and both reopen after the worker is replaced. |
-| Ontology preview reachable in WASM; `set` unverified | **Confirmed, and `set` works.** A fresh store returns `null`; `db.ontology.set($doc)` with spatially-relate's 116 kB document succeeds; `get` returns it. |
+| Ontology preview reachable in WASM with `set` unverified | A fresh store returns `null`. After `db.ontology.set($doc)` accepts spatially-relate's 115,751-character document, `get` returns a non-empty document. |
 | A trap kills the module; replace the worker | **Recovery by replacement works**, but no genuine engine trap could be provoked, see below. |
 | One opener per OPFS store | Consistent. The runtime never lets a second open happen, so the engine's `storage locked` error was not seen. (A handover during opening did allow one until 2027-01-01.) |
 | Bookmarks `relate:<n>`, monotonic per store | **Confirmed, and they continue across an OPFS reopen**†: `relate:1`, `relate:2`, reopen, `relate:3`. A transaction that wrote nothing returns no bookmark (Node†). Every auto-committed statement advances the counter, constraint creation included. |
 | `execute(…, {readOnly: true})` refuses writes | Confirmed: `AccessMode: Writing in read access mode not allowed`, in the envelope. |
 | `setStatementTimeout` needs no cross-origin isolation | Confirmed: `query timed out after 500ms`, store usable afterwards. |
 | Errors arrive in the envelope's `error`, not as throws | Confirmed for syntax, type, access-mode, timeout and memory-limit errors. A failed statement inside a transaction makes `commit()` throw `transaction failed; rollback required` (Node†), so the runtime rolls back on any statement error. |
-| Empty module about 18 MiB | Confirmed: 18.1 MiB. |
+| Empty module about 18 MiB | 18.1 MiB after recycling. |
 | Memory never shrinks, even after `free()` | Confirmed. |
 | `parseEnvelope` keeps 64-bit integers | Confirmed, and a `bigint` parameter survives the trip into the engine when it is written with `JSON.rawJSON`†. |
 
 Not in the research and found here:
 
 - **`initSync` with a module compiled on the page works.** The page compiles
-  the 17 MB binary once and posts the `WebAssembly.Module` to each worker, which
-  instantiates it in about 2 ms.
+  the engine once and posts the `WebAssembly.Module` to each worker.
+  Instantiation took 3.6–9.1 ms in `reference` and 2.9–4.6 ms in `workspace`.
 - **The engine guards the inputs that would trap it.**† Nesting deeper than 500
   is a parse error (Node). A single value over 256 MB is refused with an error,
   not an out-of-memory trap. The option that sets that limit,
   `expressionMemoryLimit`, takes a number of bytes; a string such as `"16MB"`
   fails the open (Node).
-- **A refused statement still costs memory for good.** A statement refused at
-  the default 256 MB limit left the worker at 531 MiB†; at 64 MiB it left it at
-  147 MiB (check `x3`); at 16 MiB at 51 MiB (Node†).
+- **Refusing a statement still used memory.** Check `x3` raised the worker
+  from 18.3 to 147.1 MiB under the runtime's 64 MiB expression limit.
+  Earlier probes found 531 MiB at the engine's default 256 MB limit† and
+  51 MiB at a 16 MiB limit in Node†.
 - **`SKIP`/`LIMIT` paging rescans.**† One page of 10,000 relationships out of
   100,000 with `ORDER BY` took about 0.8 s, the same as reading all 100,000 at
   once (0.74 s). Reading 50,000 nodes at once took 0.39 s.
-- **Durability is cheap at batch size.** Inserts into OPFS ran at the same rate
-  as inserts into memory, within the run-to-run noise.
 
 ## What failed or surprised
 
@@ -226,7 +277,7 @@ Not in the research and found here:
    its `.wasm` with `new URL(…, import.meta.url)`, so the worker build emitted a
    second copy that nothing fetches. Fixed with `initSync` in the worker and a
    six-line plugin in `vite.config.ts` that drops the copy; check `f` now fails
-   if a second `.wasm` appears.
+   if a second copy of the engine appears.
 2. **A worker resolves relative URLs against its own script.** Pack URLs that
    were relative to the page failed inside the worker. The coordinator now makes
    them absolute before sending them.
@@ -240,15 +291,15 @@ Not in the research and found here:
 4. **A hang is slow to notice.** It costs the full watchdog time, 3 s in the
    test and 60 s by default, because nothing else distinguishes a hung worker
    from a busy one.
-5. **Forking by dump and load is slow.** The first version paged with
-   `SKIP`/`LIMIT` in pages of 10,000 and took 16.3 s for 150,000 elements, with
-   about 10 s of that spent rescanning. Pages of 50,000 brought it to about
-   10 s, of which 7–8 s is the write side at the engine's insert rate.
-6. **Deleting made memory go up.** The store stood at 187 MiB loaded and
-   227 MiB after its rows were read out for a fork and then deleted.
-7. **OPFS timings are noisy.** Node insert into OPFS ranged from 11,900 to
-   26,000 nodes/s across runs, and the handover between tabs from 0.22 s to
-   1.12 s.
+5. **Forking by dump and load is slow.** With pages of 50,000 rows, copying
+   150,000 elements took 16.0817–18.1592 s. The harness times the whole copy,
+   including checks that the runtime can carry each value intact.
+6. **Deleting did not reclaim memory.** The source worker went from
+   187.3 MiB after loading to 227.4–227.6 MiB after queries, a fork and deletion.
+   The test does not isolate the cost of deletion.
+7. **A worker restart includes more than an open.** Reopening the larger
+   OPFS store took 664.9–686.0 ms. Replacing the worker and bringing both
+   stores back took 821.0–842.6 ms in total.
 8. **Tooling moved.** SvelteKit 3 reads its configuration from `vite.config.ts`,
    has removed `$lib`, and types `asset()` by the files in `static/`.
    `svelte-check` needs `@sveltejs/ts-content-mapper` under TypeScript 7 and
@@ -262,48 +313,55 @@ Not in the research and found here:
 Estimate a store before opening it:
 **18 MiB + 1.2 KiB × (nodes + relationships), plus a quarter for headroom.**
 
-| Worker | Expected today | Soft budget | When over budget |
+| Worker | Largest recorded reading per run | Soft budget | When over budget |
 | --- | --- | --- | --- |
-| `reference` | 19 MiB | 256 MiB | Replace it when idle. Costs 0.13–0.42 s and loses nothing. |
-| `workspace` | 18–60 MiB | 256 MiB | Close its stores cleanly, replace the worker, reopen from disk. |
-| scenario pool, each worker | 18 MiB + forks | 512 MiB | Send a new fork to the least-loaded worker; replace a worker when its last fork closes. |
-| each `place-*` store | by the estimate | 1 GiB, warn at 750 MiB | Refuse an import the estimate puts past 1.5 GiB. One million elements come to about 1.2 GiB before headroom. |
+| `reference` | 22.2 MiB | 256 MiB | Replace it when idle. |
+| `workspace` | 60.3 MiB | 256 MiB | Close its stores cleanly, replace the worker, reopen from disk. |
+| scenario pool, each worker | 173.8–176.4 MiB | 512 MiB | Send a new fork to the least-loaded worker. Replace a worker when its last fork closes. |
+| each `place-*` store | unmeasured | 1 GiB, warn at 750 MiB | Refuse an import the estimate puts past 1.5 GiB. One million elements come to about 1.2 GiB before headroom. |
 
-The coordinator already measures memory on every reply, shows a meter, and logs
-a warning when a worker crosses its budget. It does not yet act on it. The
-budgets above should become per-worker settings, with the replace-when-idle
-policy behind them. The plan's cap of about 157,000 nodes and 304,000
-relationships per study area sits near 560 MiB by this estimate and can stay.
+All three workers stayed below their proposed budgets at every reading.
+The snapshots include both first forks, the OPFS load and reopen, the
+large fork target and the end of the default profile. They cannot rule out
+higher use between readings. The separate 150,000-element source worker
+used 187.3 MiB after loading and 227.4–227.6 MiB after freeing the handle.
+The estimate for this graph gives 193.8 MiB before headroom and
+242.2 MiB with it.
+
+The measurements support keeping the budgets unchanged. The coordinator
+currently warns at 1 GiB per worker. The proposed budgets above are
+advisory. The plan's study area of about 157,000 nodes and 304,000
+relationships works out to about 560 MiB before headroom.
 
 ### Other changes the measurements support
 
-1. **Keep the shared compiled module.** It makes a replacement worker cost
-   21–46 ms instead of a 0.6 s compile, which is what makes recycling a routine
-   operation and not an emergency.
-2. **Set `expressionMemoryLimit` on every handle.** The runtime now defaults to
+1. **Keep the shared compiled module.** Replacing an idle worker took
+   66.8–88.9 ms. The cold fetch and compile took 1,201.0–1,259.4 ms.
+2. **Set `expressionMemoryLimit` on every handle.** The runtime defaults to
    64 MiB. Consider 16 MiB for any handle a typed-in query can reach, or give
-   the console its own worker, since one refused query can cost 130 MiB.
+   the console its own worker. One refused query added 128.8 MiB here.
 3. **Keep three failure signals.** The envelope's `error` for a failed
    statement, the engine's statement timeout (30 s) for a runaway one, and the
    call watchdog (60 s) only for a dead or hung worker. The statement timeout
    must stay below the watchdog.
-4. **Ship reference stores as bundles** once the pipeline builds them in CI.
-   See [Spike 4](04-bundle.md): 38–120 ms against 266–411 ms here, and the gap
-   widens with size.
-5. **Treat dump and load as a small-graph tool.** Budget about 15,000 elements
-   per second. Use `begin()` and `rollback()` for what-ifs on a large store, and
-   adopt `cloneBundleToMemory` when Relate releases it.
+4. **Ship reference stores as bundles.** Opening `knowledge` in
+   [Spike 4](04-bundle.md) took 215.0–246.9 ms against 1,624.1–1,796.4 ms
+   for the pack.
+5. **Treat dump and load as a small-graph tool.** The larger fork copied
+   8,260–9,327 elements per second. Use `begin()` and `rollback()` for what-ifs
+   on a large store and adopt `cloneBundleToMemory` when Relate releases it.
 6. **Read in one result up to about 100,000 rows, then in large pages.** A page
    costs a full scan, so small pages are the slow choice.
-7. **Keep bulk results off the page thread.** Structured-cloning 10,000 rows
-   doubled the cost of the query. Aggregate in the engine and return summaries.
+7. **Keep bulk results off the page thread.** Returning 10,000 rows took
+   40.80–42.90 ms beyond the time in the engine. Aggregate in the engine and
+   return summaries.
 8. **Version stamps need an epoch.** An in-memory store restarts its bookmarks
    when it is seeded again, so `version()` pairs the bookmark with a reopen
    counter and callers compare for equality.
 9. **Checkpoint when idle.** A tab that closes does not call `free()`, so the
-   next open replays the log: 323–489 ms against 180–404 ms at 30,000 elements.
-   The research records that `CALL db.checkpoint()` works; calling it after
-   large writes is not implemented yet.
+   next open replays the log. At 30,000 elements the open took
+   664.9–686.0 ms after killing the worker and 422.4–444.3 ms after a clean close.
+   Research/03 records that `CALL db.checkpoint()` works.
 10. **Hold the store lock on the page.** Ownership then survives a worker being
     replaced. The handover is a request over a `BroadcastChannel` followed by a
     queued lock request, with no lock stealing.
@@ -319,5 +377,5 @@ relationships per study area sits near 560 MiB by this estimate and can stay.
   and `fork`. They are refused; a write has to rebuild them from text or parts.
 - A store at the size of a real study area. The largest here was 150,000
   elements.
-- The numbers come from one shared 4-core virtual machine and headless
-  Chromium. Treat them as ratios, not as what a laptop will show.
+- Repeatability across machines. Two headless runs on one machine cannot
+  predict the times on a visitor's laptop.

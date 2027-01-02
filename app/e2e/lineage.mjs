@@ -5,8 +5,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { instantiate } from '../../crates/wdm-ebm/js/wdm-ebm.mjs';
+import { waitForState } from './lib/wait.mjs';
 
-/** Longer than the 1.5 s after which a page records, by enough for the search and the write. */
+/** Watch for a duplicate after the record appears, allowing another 1.5 s rest, search and write. */
 const SETTLED = 4000;
 
 export default async ({ appDir, check, expect, newContext, open }) => {
@@ -17,10 +18,16 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 	const crateVersion = (crate) => (/^version\s*=\s*"([^"]+)"/m.exec(String(read(`crates/${crate}/Cargo.toml`))) ?? /\[workspace\.package\][^[]*?^version\s*=\s*"([^"]+)"/ms.exec(String(read('Cargo.toml'))))[1];
 	const manifest = JSON.parse(read('packs/scenarios/manifest.json'));
 	const runsOf = (page, handle) => page.evaluate(async (h) => (await globalThis.__wdm[h].runs.list()).runs, handle);
-	const recorded = (page, handle, key) => page.waitForFunction(([h, k]) => {
+	const recorded = (page, handle, key, previous) => page.waitForFunction(([h, k, old]) => {
 		const value = globalThis.__wdm?.[h]?.recorded();
-		return (k ? value?.[k] : value)?.id ?? null;
-	}, [handle, key], { timeout: 90_000 }).then((h) => h.jsonValue());
+		const id = (k ? value?.[k] : value)?.id;
+		return id && id !== old ? id : null;
+	}, [handle, key, previous], { timeout: 90_000 }).then((h) => h.jsonValue());
+	// The registry can resolve an old id to a different run after deduplication.
+	const stored = (page, handle, id) => waitForState(page, `${handle} run ${id} to be stored`, async ([h, i]) => {
+		const run = await globalThis.__wdm[h].runs.get(i);
+		return run?.id === i && run.stored;
+	}, { arg: [handle, id] });
 	/** To /runs without leaving the document, as a visitor does: the same tab keeps the store. */
 	const toRuns = async (page) => {
 		await page.getByRole('navigation').getByRole('link', { name: 'Runs', exact: true }).click();
@@ -182,17 +189,20 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 	const counts = async (path, handle, key, testid, one, many) => {
 		const own = await newContext();
 		const p = await open(path, { context: own });
-		await recorded(p, handle, key);
-		await p.waitForTimeout(SETTLED);
+		const initial = await recorded(p, handle, key);
+		if (handle === 'energyBalance') await recorded(p, handle, 'sweep');
 		const count = async () => (await runsOf(p, handle)).length;
 		const before = await count();
-		await p.getByTestId(testid).fill(String(one));
+		expect(before === (handle === 'energyBalance' ? 2 : 1), `${before} runs on load`);
 		await p.waitForTimeout(SETTLED);
-		await recorded(p, handle, key);
+		expect((await count()) === before, 'the page recorded another run without an edit');
+		await p.getByTestId(testid).fill(String(one));
+		const changed = await recorded(p, handle, key, initial);
+		await p.waitForTimeout(SETTLED);
 		const settled = await count();
 		await drag(p, testid, many);
+		const id = await recorded(p, handle, key, changed);
 		await p.waitForTimeout(SETTLED);
-		const id = await recorded(p, handle, key);
 		const dragged = await count();
 		expect(settled === before + 1, `one interaction: ${before} runs, then ${settled}`);
 		expect(dragged === settled + 1, `a drag through ${many.length} values: ${settled} runs, then ${dragged}`);
@@ -310,7 +320,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const own = await newContext();
 		const owner = await open('two-layer', { context: own });
 		const id = await recorded(owner, 'twoLayer');
-		await owner.waitForFunction(async (i) => (await globalThis.__wdm.twoLayer.runs.get(i))?.stored, id);
+		await stored(owner, 'twoLayer', id);
 		const [waits, asks] = [await open(`runs#${id}`, { context: own }), await open('runs', { context: own })];
 		for (const p of [waits, asks]) await p.getByTestId('unavailable').waitFor({ timeout: 60_000 });
 		await waits.getByTestId('open-error').waitFor();
@@ -330,7 +340,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const own = await newContext();
 		const owner = await open('observations', { context: own });
 		const id = await recorded(owner, 'observations');
-		await owner.waitForFunction(async (i) => (await globalThis.__wdm.observations.runs.get(i))?.stored, id);
+		await stored(owner, 'observations', id);
 		const second = await open('observations', { context: own });
 		const waiting = await recorded(second, 'observations');
 		expect(waiting !== id, 'the second tab read the store of the first');
@@ -347,6 +357,9 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		await recorded(p, 'twoLayer');
 		await p.getByTestId('scenario-fair').check();
 		await p.waitForFunction(() => globalThis.__wdm.twoLayer.recorded()?.scenario, null, { timeout: 90_000 });
+		// Both runs so far are two-layer runs. Add a FaIR run that the model filter must remove.
+		await p.getByRole('navigation').getByRole('link', { name: 'Observations', exact: true }).click();
+		const observed = await recorded(p, 'observations');
 		await toRuns(p);
 		await p.waitForFunction(() => document.querySelectorAll('[data-testid=runs] tbody tr').length >= 2);
 		const all = await rows(p).count();
@@ -357,8 +370,10 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		expect(left.length > 0 && left.every((t) => t !== 'none'), left.join());
 		await p.getByTestId('filter-scenario').selectOption('');
 		await p.waitForFunction((n) => document.querySelectorAll('[data-testid=runs] tbody tr').length === n, all);
+		const fairRow = p.locator(`[data-testid=runs] tr[data-run="${observed}"]`);
+		await fairRow.waitFor();
 		await p.getByTestId('filter-model').selectOption('two-layer-ebm');
-		await p.waitForTimeout(500);
+		await fairRow.waitFor({ state: 'detached' });
 		const models = await rows(p).locator('td:nth-child(2)').allTextContents();
 		expect(models.length > 0 && models.every((t) => t.startsWith('Two-layer')), models.join());
 		await p.setViewportSize({ width: 375, height: 800 });

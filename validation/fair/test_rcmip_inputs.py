@@ -169,12 +169,15 @@ class Files(unittest.TestCase):
                     self.assertEqual(row[specie], want, f"{name}: {specie} in {year}")
 
     def test_experiments_without_their_other_gases_are_labelled_emissions_only(self):
-        # Zero methane emissions for the whole run mean that the protocol keeps its
-        # concentration. The model cannot, so the run is not the protocol's.
+        # RCMIP gives zero methane emissions throughout both pulses and the
+        # bell curve. FaIR lets the concentration change in all three.
         for name, experiment in rcmip.EXPERIMENTS.items():
             methane = any(row["CH4"] for row in self.rows(name).values())
             self.assertEqual(experiment["emissions_only"], not methane, name)
-            self.assertEqual("protocol_note" in self.files[name], not methane, name)
+            if methane:
+                self.assertNotIn("protocol_note", self.files[name], name)
+            else:
+                self.assertEqual(self.files[name]["protocol_note"], rcmip.EMISSIONS_ONLY, name)
 
     def test_the_readme_lists_every_experiment_that_is_run(self):
         readme = (HERE / "README.md").read_text()

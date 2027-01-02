@@ -1,6 +1,7 @@
 // Putting datasets with different baselines on one, and summarising them.
 // Pure functions: the page shows their results, and the method in words.
 
+import type { AnnualPlume } from './model-check';
 import type { Dataset, Observation } from './pack';
 
 /** Calendar years, both included. */
@@ -51,7 +52,8 @@ function shift(dataset: Dataset, offset: number, method: Method): Aligned {
  * Put datasets on a common baseline. One that covers every year of the
  * baseline period has its own mean over the period subtracted. Any other is
  * shifted so that its mean over the overlap period equals that of the anchor: one
- * named dataset, or the average of those that do cover the baseline.
+ * named dataset, or the average of those that do cover the baseline. Omit a
+ * series if it needs an overlap but either side of that comparison is missing.
  *
  * Published ranges move with the values. They do not grow by the uncertainty
  * of the offset.
@@ -65,13 +67,12 @@ export function align(datasets: readonly Dataset[], alignment: Alignment | null)
 		if (mean !== null) direct.set(d, shift(d, -mean, 'direct'));
 	}
 	const anchors = [...direct.values()].filter((d) => !named || d.info.id === named).map((d) => periodMean(d.rows, overlap)).filter((m) => m !== null);
-	const anchor = anchors.reduce((sum, m) => sum + m, 0) / anchors.length;
-	return datasets.map((d) => {
+	const anchor = anchors.length ? anchors.reduce((sum, m) => sum + m, 0) / anchors.length : null;
+	return datasets.flatMap((d) => {
 		const done = direct.get(d);
-		if (done) return done;
+		if (done) return [done];
 		const own = periodMean(d.rows, overlap);
-		if (own === null || anchors.length === 0) throw new Error(`${d.info.id} covers neither ${span(baseline)} nor ${span(overlap)}`);
-		return shift(d, anchor - own, 'overlap');
+		return own === null || anchor === null ? [] : [shift(d, anchor - own, 'overlap')];
 	});
 }
 
@@ -105,19 +106,31 @@ export function spread(datasets: readonly Aligned[], value: (d: Aligned) => numb
 	return { mean: values.reduce((a, b) => a + b, 0) / values.length, low: Math.min(...values), high: Math.max(...values), datasets: known.map((k) => k.d) };
 }
 
-/** The newest year that two of the datasets have, or that the only one has. */
-export function latestYear(datasets: readonly Aligned[]): number {
+/** The newest year that two datasets have, or that the only one has. Null for an empty headline. */
+export function latestYear(datasets: readonly Aligned[]): number | null {
 	const ends = datasets.map((d) => lastComplete(d).year).sort((a, b) => b - a);
-	const year = ends[1] ?? ends[0];
-	if (year === undefined) throw new Error('no datasets');
-	return year;
+	return ends[1] ?? ends[0] ?? null;
 }
 
 /** The ten years that end in the newest year two of the datasets have, so that a ten-year mean never rests on whichever finished first. */
-export const latestDecade = (datasets: readonly Aligned[]): Years => {
+export const latestDecade = (datasets: readonly Aligned[]): Years | null => {
 	const to = latestYear(datasets);
-	return { from: to - 9, to };
+	return to === null ? null : { from: to - 9, to };
 };
+
+/** Compare each complete annual headline after calibration with the model's range for that year. */
+export function compareYears(headline: readonly Aligned[], model: Pick<AnnualPlume, 'years' | 'p5' | 'p95'>, after: number) {
+	const outside: number[] = [];
+	let compared = 0;
+	for (const [i, year] of model.years.entries()) {
+		if (year <= after) continue;
+		const observed = spread(headline, (d) => valueIn(d, year));
+		if (!observed) continue;
+		compared++;
+		if (observed.mean < model.p5[i]! || observed.mean > model.p95[i]!) outside.push(year);
+	}
+	return { compared, outside };
+}
 
 /** Each dataset's change from its own mean over `reference` to `year`. Needs no common baseline. */
 export const changeSince = (d: Aligned, reference: Years, year: number): number | null => {

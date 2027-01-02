@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
+import { checkReload, gatedReload, savedId, savedRecord } from './lib/map-runs.mjs';
 
 /** Largest difference per colour channel, of 255, before a pixel counts as wrong. */
 const COLOUR_TOLERANCE = 6;
@@ -625,29 +626,20 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		const both = await page.getByTestId('provenance').textContent();
 		expect(disk.manifest.sources.every((s) => !s.model || both.includes(`${s.model}, ${s.experiment}, ${s.variable}`)), 'a source of the percentages is not named');
 		await choose(page, 'tas', 'annual');
-		// A temporary id can be visible while this tab waits for the workspace.
-		const savedId = async () => {
-			const saved = await page.waitForFunction(async () => {
-				const { available, runs } = await globalThis.__wdm.globe.runs.list();
-				const id = document.querySelector('[data-testid=run-id]')?.textContent;
-				return available && runs.some((r) => r.id === id && r.stored) && id;
-			});
-			return saved.jsonValue();
-		};
-		const id = await savedId();
+		const id = await savedId(page);
 		const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('csv').click()]);
 		const { rows } = parseCsv(readFileSync(await download.path(), 'utf8'));
 		expect(rows.every((r) => r.fair_run === id && r.basis.includes('SSP2-4.5')), JSON.stringify(rows[0]));
-		const record = await page.evaluate((run) => globalThis.__wdm.globe.runs.get(run), id);
-		expect(record?.scenario.id === 'ssp245' && record.model.crate === 'wdm-fair', JSON.stringify(record));
+		const record = await savedRecord(page, id);
+		expect(record?.id === id && record.stored && record.scenario.id === 'ssp245' && record.model.crate === 'wdm-fair', JSON.stringify(record));
 		// The same inputs are the same run: a reload finds it instead of recording another.
 		await page.reload();
-		await settled(page);
-		expect((await savedId()) === id, 'the stored id changed');
-		const { available, runs } = await page.evaluate((inputsHash) => globalThis.__wdm.globe.runs.list({ inputsHash }), record.inputsHash);
-		expect(available && runs.length === 1 && runs[0].id === id && runs[0].stored, JSON.stringify(runs.map((r) => [r.id, r.stored])));
+		await checkReload(page, record, settled);
 		return `run ${id.slice(0, 8)}, 20 DOIs`;
 	});
+
+	await check('map-workspace-reload', 'the original run survives handoff and a worker holding the workspace files before FaIR starts writing', () =>
+		gatedReload({ open, newContext, settled }));
 
 	await check('map-follows-session', 'when the session runs another scenario, the number, the table and the globe’s colours change with it', async () => {
 		await page.getByTestId('year').fill('2100');
@@ -1089,7 +1081,7 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 	});
 
 	await check('map-after-stores', 'the map has its outlines when the Stores page opened the atlas first', async () => {
-		const p = await open('', { context: await newContext() });
+		const p = await open('stores', { context: await newContext() });
 		await p.getByTestId('boot-status').filter({ hasText: 'Runtime ready.' }).waitFor({ timeout: 90_000 });
 		await p.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: 'Warming map' }).click();
 		await settled(p);
