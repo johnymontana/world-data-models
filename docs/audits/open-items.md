@@ -39,7 +39,6 @@ open items of its areas. How to change the list is in the
 | A bundle source without a checksum passes the type check and fails only when it is opened | [#9](https://github.com/johnymontana/world-data-models/pull/9) | Accepted: it fails with a clear message before any byte is used |
 | The browser check `stores-durable-mark` was not run on the code from before its fix | [#9](https://github.com/johnymontana/world-data-models/pull/9) | Accepted: it passes on main; only the proof that it would have failed is missing |
 | The measurements of the globe spike (`docs/spikes/03-globe-field.md`) are from before the fixes; reruns were not committed because the machine was busy | [#2](https://github.com/johnymontana/world-data-models/pull/2), [#9](https://github.com/johnymontana/world-data-models/pull/9), [#10](https://github.com/johnymontana/world-data-models/pull/10) | Open: [#150](https://github.com/johnymontana/world-data-models/issues/150) |
-| The multi-store and bundle measurements predated the fixes in #9 (`docs/spikes/02-multi-store.results.json`) | [#2](https://github.com/johnymontana/world-data-models/pull/2), [#9](https://github.com/johnymontana/world-data-models/pull/9), [#10](https://github.com/johnymontana/world-data-models/pull/10) | Open: [#252](https://github.com/johnymontana/world-data-models/issues/252) measures the default route and the sample atlas fallback separately |
 
 ## FaIR crate and its service
 
@@ -180,6 +179,7 @@ Named in the same descriptions, and settled since.
 
 | Item | Stated in | How |
 | --- | --- | --- |
+| The multi-store and bundle measurements predated the fixes in #9 | [#2](https://github.com/johnymontana/world-data-models/pull/2), [#9](https://github.com/johnymontana/world-data-models/pull/9), [#10](https://github.com/johnymontana/world-data-models/pull/10) | Two runs on 2027-01-02 measured the native atlas and the sample pack separately. Both [Spike 2](../spikes/02-multi-store.md) and [Spike 4](../spikes/04-bundle.md) give the ranges and link both raw results ([#252](https://github.com/johnymontana/world-data-models/issues/252)) |
 | ERA5 and JMA are shifted to a common baseline, so the headline range understates the uncertainty | [#14](https://github.com/johnymontana/world-data-models/pull/14) | Three headline datasets now reach 1850–1900. The page identifies which series use an overlap and explains the remaining uncertainty ([#22](https://github.com/johnymontana/world-data-models/issues/22)) |
 | Berkeley Earth, NOAAGlobalTemp and GISTEMP are allowed and not included | [#14](https://github.com/johnymontana/world-data-models/pull/14) | All three series have licence labels, citations and weekly parsers ([#22](https://github.com/johnymontana/world-data-models/issues/22)) |
 | Pack file paths | [#9](https://github.com/johnymontana/world-data-models/pull/9) | Graph, array and model packs check every path against the same directory rule at open time ([#165](https://github.com/johnymontana/world-data-models/issues/165)) |

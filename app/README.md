@@ -223,8 +223,12 @@ npm run spike:multi-store                  # builds, serves, drives Chromium, as
 npm run spike:multi-store -- --no-build    # reuse build/
 ```
 
-Results go to `docs/spikes/02-multi-store.results.json`; the
-write-ups are `docs/spikes/02-multi-store.md` and `docs/spikes/04-bundle.md`.
+The default profile measures the native atlas bundle and forks knowledge.
+A separate profile returns HTTP 404 for the native build report, opens
+the sample atlas pack and forks that store. The harness writes
+`docs/spikes/02-multi-store.results.json` on each run. Save the first
+file before running again, as in [Spike 2](../docs/spikes/02-multi-store.md).
+The [bundle comparison](../docs/spikes/04-bundle.md) uses the same two runs.
 
 ## Spike: a field on the globe
 
