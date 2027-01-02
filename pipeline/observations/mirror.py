@@ -3,6 +3,7 @@
 
     python3 pipeline/observations/mirror.py                    refresh every dataset
     python3 pipeline/observations/mirror.py --only co2         ids or indicators containing "co2"
+    python3 pipeline/observations/mirror.py --previous-pack DIR  also keep newer files from the open pull request
     python3 pipeline/observations/mirror.py --check            verify the pack, no network
 
 Standard library only. Each dataset is fetched, parsed, checked and written on
@@ -31,7 +32,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Callable
 from urllib.parse import urljoin
@@ -125,6 +126,21 @@ def check_age(source: Source, newest: int, today: str) -> None:
         raise ValueError(f"the newest full year is {newest}: the publisher no longer updates this file, or moved it")
 
 
+def last_period(data: bytes) -> tuple[int, int | None]:
+    last = list(csv.DictReader(io.StringIO(data.decode())))[-1]
+    return int(last["year"]), int(last["months"]) if last["months"] else None
+
+
+def shorter(year: int, months: int | None, previous: bytes) -> str | None:
+    """Why this series would lose observations. An empty month count tells us nothing."""
+    last_year, last_months = last_period(previous)
+    if year < last_year:
+        return f"ends in {year}, but the file already here goes to {last_year}"
+    if year == last_year and months is not None and last_months is not None and months < last_months:
+        return f"covers {months} months of {year}, but the file already here covers {last_months}"
+    return None
+
+
 def tidy(source: Source, files: parsers.Files, previous: bytes | None, today: str) -> tuple[bytes, dict]:
     """The file to ship and what the manifest says about its extent."""
     parsed = source.parse(files)
@@ -136,11 +152,9 @@ def tidy(source: Source, files: parsers.Files, previous: bytes | None, today: st
         columns = ["from", "to", "value", "lower", "upper", "definition"]
         return write_csv(columns, [[r[c] for c in columns] for r in parsed]), {"rows": len(parsed)}
     parsers.check_series(parsed, **source.limits, baseline=source.baseline_years, gaps=source.limits_gaps)
-    if previous is not None:
-        last = int(list(csv.DictReader(io.StringIO(previous.decode())))[-1]["year"])
-        if parsed[-1].year < last:
-            raise ValueError(f"ends in {parsed[-1].year}, but the file already here goes to {last}")
-    rows = parsers.rounded(parsed)
+    if previous is not None and (reason := shorter(parsed[-1].year, parsed[-1].months, previous)):
+        raise ValueError(reason)
+    rows = parsers.rounded(parsed, source.digits)
     complete = [r.year for r in rows if r.complete]
     if not complete:
         raise ValueError("no full year")
@@ -170,19 +184,84 @@ def entry_for(source: Source, files: parsers.Files, data: bytes, extent: dict, c
         "baselineYears": list(source.baseline_years) if source.baseline_years else None,
         "uncertainty": source.uncertainty,
         "source": [{"url": f.url, "sha256": sha256(f.data), "bytes": len(f.data)} for f in files.values()],
-        "licence": source.licence | {"checked": sources.CHECKED},
+        "licence": {"checked": sources.CHECKED} | source.licence,
         "citation": citation,
+        **({"attribution": citation} if source.licence["spdx"] in ("LicenseRef-US-Government-no-statement", "CC-BY-NC-4.0") else {}),
         "modified": True,
         "transformation": source.transformation,
         "note": source.note,
     }
 
 
-def refresh(pack: Path, get: Get, today: str, only: list[str] | None = None, log: Callable[[str], None] = print) -> dict:
+def read_proposal(pack: Path, name: str) -> bytes:
+    """Read only a regular file from the isolated pull request pack. The caller supplies a fixed name."""
+    path = pack / name
+    if any(p.is_symlink() for p in reversed(path.parents)) or path.is_symlink() or not path.is_file():
+        raise ValueError(f"previous pack: expected a regular file at {name}")
+    return path.read_bytes()
+
+
+def proposed_entries(pack: Path) -> dict[str, dict]:
+    manifest = json.loads(read_proposal(pack, "manifest.json"))
+    if manifest["pack"] != "observations" or manifest["format"] != 1:
+        raise ValueError("previous pack: expected the observations pack, format 1")
+    entries = {e["id"]: e for e in manifest["files"]}
+    if len(entries) != len(manifest["files"]):
+        raise ValueError("previous pack: duplicate dataset id")
+    return entries
+
+
+def proposed_data(
+    pack: Path, source: Source, entry: dict, current: dict | None, original: bytes | None, today: str,
+) -> bytes | None:
+    """Stop before writing if a newer retrieval cannot safely be carried forward."""
+    retrieved = date.fromisoformat(entry["retrieved"])
+    current_date = date.fromisoformat(current["retrieved"]) if current else None
+    if current_date and retrieved < current_date:
+        return None
+    if current_date == retrieved and original is not None:
+        if source is sources.HUMAN_INDUCED or entry["sha256"] == sha256(original):
+            return None
+    name = f"data/{source.id}.csv"
+    if entry["path"] != name:
+        raise ValueError(f"previous pack: expected {name} for {source.id}")
+    if retrieved > date.fromisoformat(today):
+        raise ValueError(f"previous pack: {name} has a future retrieval date")
+    if entry["licence"] != ({"checked": sources.CHECKED} | source.licence) or entry["homepage"] != source.homepage:
+        raise ValueError(f"previous pack: unexpected licence or publisher for {name}")
+    for field in ("publisher", "indicator", "unit", "baseline"):
+        if entry[field] != getattr(source, field):
+            raise ValueError(f"previous pack: unexpected {field} for {name}")
+    for file, where in zip(entry["source"], source.files.values(), strict=True):
+        # A publisher's release link can change, but must still be on its own site.
+        if isinstance(where, Page):
+            matches = file["url"].startswith(urljoin(where.listing, "/"))
+        else:
+            matches = file["url"] == where
+        if not matches:
+            raise ValueError(f"previous pack: unexpected source for {name}")
+    data = read_proposal(pack, name)
+    if sha256(data) != entry["sha256"] or len(data) != entry["bytes"]:
+        raise ValueError(f"previous pack: {name} does not match its checksum or size")
+    if original is not None and source is not sources.HUMAN_INDUCED:
+        # A retrieval date has no time. On the same day prefer the proposal
+        # only when the CSV itself proves it covers more years or months.
+        if retrieved == current_date and not shorter(*last_period(original), data):
+            return None
+        if shorter(*last_period(data), original):
+            return None
+    return data
+
+
+def refresh(
+    pack: Path, get: Get, today: str, only: list[str] | None = None, log: Callable[[str], None] = print,
+    *, previous_pack: Path | None = None,
+) -> dict:
     """Update the pack in place. Returns the ids that changed, failed, and were tried."""
     manifest_path = pack / "manifest.json"
     old = json.loads(manifest_path.read_text()) if manifest_path.exists() else {"files": []}
     known = {f["id"]: f for f in old["files"]}
+    proposed = proposed_entries(previous_pack) if previous_pack else {}
     entries, missing, changed, failed, tried = [], [], [], [], []
     written: dict[Path, bytes] = {}
     for source in [*sources.SOURCES, sources.HUMAN_INDUCED]:
@@ -193,7 +272,15 @@ def refresh(pack: Path, get: Get, today: str, only: list[str] | None = None, log
             continue
         tried.append(source.id)
         path = pack / "data" / f"{source.id}.csv"
-        previous = path.read_bytes() if entry and path.exists() else None
+        original = path.read_bytes() if entry and path.exists() else None
+        previous = original
+        candidate = proposed.get(source.id)
+        # Compare even a successful download with the newest file. A publisher can
+        # serve a truncated file that is still longer than the one on main.
+        if previous_pack and candidate:
+            data = proposed_data(previous_pack, source, candidate, entry, original, today)
+            if data is not None:
+                entry, previous = candidate, data
         try:
             files = download(source, get)
             data, extent = tidy(source, files, previous, today)
@@ -206,22 +293,28 @@ def refresh(pack: Path, get: Get, today: str, only: list[str] | None = None, log
             error = f"{type(err).__name__}: {err}"
             failed.append(source.id)
             log(f"FAILED   {source.id}: {error}")
-            if entry and previous is not None:
-                entries.append(entry | {"check": {"state": "stale", "date": today, "error": error}})
-            else:
+            if not entry or previous is None:
                 missing.append({"id": source.id, "title": source.title, "date": today, "error": error})
-            continue
-        if same:
-            log(f"same     {source.id}")
-            # New wording in sources.py is taken; what describes the download stays as it was.
-            # A new release with the same data keeps the old version, and so its citation.
-            keys = ["version", "retrieved", "source"] + (["citation"] if fresh["version"] != entry["version"] else [])
-            fresh = fresh | {k: entry[k] for k in keys}
+                continue
+            data = previous
+            fresh = entry | {"check": {"state": "stale", "date": today, "error": error}}
         else:
-            log(f"changed  {source.id}: {extent}")
+            if same:
+                log(f"same     {source.id}")
+                # New wording in sources.py is taken; what describes the download stays as it was.
+                # A new release with the same data keeps the old version, and so its citation.
+                keys = ["version", "retrieved", "source"] + (["citation"] if fresh["version"] != entry["version"] else [])
+                fresh = fresh | {k: entry[k] for k in keys}
+                if "attribution" in fresh:
+                    fresh["attribution"] = fresh["citation"]
+            else:
+                log(f"changed  {source.id}: {extent}")
+            fresh["check"] = {"state": "current", "date": today}
+        # The pull request and its summary describe the difference from main.
+        if data != original:
             changed.append(source.id)
             written[path] = data
-        entries.append(fresh | {"check": {"state": "current", "date": today}})
+        entries.append(fresh)
     manifest = {
         "pack": "observations",
         "format": 1,
@@ -286,6 +379,7 @@ def summary(result: dict, pack: Path) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--only", nargs="+", metavar="WORD", help="datasets whose id or indicator contains one of these")
+    parser.add_argument("--previous-pack", type=Path, metavar="DIR", help="observations pack from the open refresh pull request")
     parser.add_argument("--check", action="store_true", help="verify the pack and stop")
     parser.add_argument("--summary", type=Path, help="write a pull request description here")
     parser.add_argument("--github-output", action="store_true", help="append changed=true|false to $GITHUB_OUTPUT")
@@ -294,7 +388,7 @@ def main() -> int:
         problems = verify(PACK)
         print("\n".join(problems) or "the pack matches its manifest")
         return 1 if problems else 0
-    result = refresh(PACK, fetch, datetime.now(timezone.utc).date().isoformat(), args.only)
+    result = refresh(PACK, fetch, datetime.now(timezone.utc).date().isoformat(), args.only, previous_pack=args.previous_pack)
     print(f"{len(result['changed'])} changed, {len(result['failed'])} failed, of {len(result['tried'])}")
     if args.summary:
         args.summary.write_text(summary(result, PACK))

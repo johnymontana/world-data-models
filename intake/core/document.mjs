@@ -324,7 +324,7 @@ function fromPlain(text, format) {
  */
 export function toDocument(text, format) {
 	const start = text.slice(0, 3000);
-	const kind = format ?? (/<article[\s>][^]*<(?:journal-meta|front)[\s>]/i.test(start) || /^\s*<\?xml/.test(start) ? 'xml' : /<(?:!doctype html|html|head|body|article|p|div)[\s>]/i.test(start) ? 'html' : 'plain');
+	const kind = format ?? (/<article[\s>][^]*<(?:journal-meta|front)[\s>]/i.test(start) || /^\s*<\?xml/.test(start) ? 'xml' : /<(?:!doctype html|html|head|style|body|article|p|div)[\s>]/i.test(start) ? 'html' : 'plain');
 	let read;
 	if (kind === 'pdf' || kind === 'plain') read = fromPlain(text, kind);
 	else {

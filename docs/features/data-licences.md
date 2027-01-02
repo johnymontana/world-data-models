@@ -11,7 +11,8 @@ This page is the detail behind rule 2 of [AGENTS.md](../../AGENTS.md).
 | Share-alike (CC BY-SA, ODbL) | yes; adapted files keep the licence | yes | share-alike |
 | Non-commercial (CC BY-NC, CC BY-NC-SA), redistribution allowed | yes | yes | non-commercial use only |
 | A service whose terms limit its use to non-commercial purposes | by the licence of the data | yes, within its limits | non-commercial, and that it is the service |
-| US Government work with no licence statement | yes for the series the owner named (NOAAGlobalTemp, NASA GISTEMP, the NOAA greenhouse gas records), with the citation the provider asks for; ask about any other | yes | US Government work, no licence statement |
+| US Government work with no licence statement | yes for the named series NOAAGlobalTemp and NASA GISTEMP, with the requested citations. Ask about any other. | yes | US Government work, no licence statement |
+| NOAA GML greenhouse gas records | yes with the requested citations, subject to the [disclaimer](https://gml.noaa.gov/about/disclaimer.html) and the Scripps terms below | yes | US Government work, public domain. Add CC BY 4.0 for Mauna Loa. |
 | No named licence found, and nothing found that forbids redistribution | only by decision of the owner: so far inputs of the scenario pack, the CMIP7 marker emissions (#40) and the IBTrACS storm tracks (#105) | yes | unresolved |
 | Cited numbers from a copyrighted report with no open licence (IPCC AR6, in `packs/ar6-budgets`) | the numbers only, each with its report and table; no text, table layout or figure | – | the publisher's terms, no open licence |
 | Redistribution allowed only inside a larger product, on the publisher's conditions (HydroSHEDS) | only by decision of the owner: so far HydroSHEDS inside the atlas (#106), not as a dataset of its own | only if its terms allow that use | the publisher's terms, with their conditions |
@@ -90,6 +91,14 @@ second by hand.
 
 ### Packs
 
+In `packs/observations`, the annual global land and ocean series of
+[NOAAGlobalTemp 6.1.0](https://www.ncei.noaa.gov/products/land-based-station/noaa-global-temp)
+and [NASA GISTEMP v4](https://data.giss.nasa.gov/gistemp/) are US Government
+works with no licence statement. The publisher pages checked on 2027-01-02
+ask for citations, recorded in the manifest. This exception does not
+cover NCEI ocean heat. [Berkeley Earth](https://berkeleyearth.org/data/)
+states the non-commercial terms on the same date.
+
 "Contents" is what the pack holds. "Sources" are the datasets and inputs its
 manifest names; for the knowledge pack they are the papers and software it cites
 and quotes briefly, which it does not redistribute.
@@ -136,8 +145,10 @@ and quotes briefly, which it does not redistribute.
 | `packs/emissions-history` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
 | `packs/emissions-history` | sources | `LicenseRef-US-public-domain` | open | US Government work, public domain |
 | `packs/observations` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
+| `packs/observations` | contents | `CC-BY-NC-4.0` | non-commercial | CC BY-NC 4.0 · non-commercial use only |
 | `packs/observations` | contents | `LicenseRef-Japan-PDL-1.0` | open | Public Data License 1.0 (Japan) |
 | `packs/observations` | contents | `LicenseRef-NOAA-STAR` | open | NOAA STAR terms, free use with credit |
+| `packs/observations` | contents | `LicenseRef-US-Government-no-statement` | no-statement | US Government work, no licence statement |
 | `packs/observations` | contents | `LicenseRef-US-public-domain AND CC-BY-4.0` | open | US Government work, public domain and CC BY 4.0 |
 | `packs/observations` | contents | `LicenseRef-US-public-domain` | open | US Government work, public domain |
 | `packs/observations` | contents | `OGL-UK-3.0` | open | Open Government Licence 3.0 (UK) |
@@ -153,8 +164,11 @@ and quotes briefly, which it does not redistribute.
 | `packs/stock-turnover` | sources | `LicenseRef-US-public-domain` | open | US Government work, public domain |
 <!-- packs:end -->
 
-NOAA's greenhouse gas records in `packs/observations` are marked public domain, not
-`no-statement`: the laboratory's disclaimer, read on 2027-01-01, says so.
+NOAA's greenhouse gas records in `packs/observations` retain the public-domain
+label pending the owner's answer to #167. On 2027-01-01 the laboratory's
+disclaimer described information on government servers as public domain
+unless annotated otherwise. Cite the data separately, do not claim authorship
+or imply endorsement, and identify edits.
 Its Mauna Loa record is `LicenseRef-US-public-domain AND CC-BY-4.0`, because its
 header says the values to April 1974 come from the Scripps website, whose data is
 CC BY 4.0.
@@ -164,7 +178,10 @@ give the licences. One has other data than the packs: `coast-charleston.rl` is
 `ODbL-1.0 AND CDLA-Permissive-2.0 AND CC-BY-4.0`. Its streets come from OpenStreetMap,
 so it is share-alike, and a page that shows it credits "© OpenStreetMap contributors".
 
-One committed file is limited to non-commercial use:
+Two committed data files are limited to non-commercial use.
+`packs/observations/data/temperature-berkeley.csv` is CC BY-NC 4.0.
+Credit [Berkeley Earth](https://www.berkeleyearth.org/) and the BEST-HR
+preprint named in the manifest. The other file is
 `packs/emissions-by-gas/emissions.csv`, from PRIMAP-hist 2.8, which is also share-alike. It has a
 pack of its own so that `packs/emissions-history` stays under open terms.
 The knowledge pack's `non-commercial` rows are papers it cites, not files in it.
@@ -198,7 +215,7 @@ to write if data from it is baked into a pack.
 | IPCC reference regions (GitHub raw) | `CC-BY-4.0` | – | open | The Atlas repository |
 | Terrarium elevation tile | `NOASSERTION` | – | unresolved | A mosaic of national datasets under their own terms, with no licence for the whole; the attribution list is in tilezen/joerd, `docs/attribution.md` |
 | Planet PMTiles (Source Cooperative) | `ODbL-1.0` | – | share-alike | OpenStreetMap data |
-| NOAAGlobalTemp listing | `LicenseRef-US-Government-no-statement` | – | no-statement | No licence found; cite doi:10.25921/rzxg-p717 |
+| NOAAGlobalTemp listing | `LicenseRef-US-Government-no-statement` | – | no-statement | No licence found. The survey used version 6.0.0 (10.25921/rzxg-p717). The pack uses 6.1.0 (10.25921/vvaa-wq11) with the named global subset |
 | Berkeley Earth summary | `CC-BY-NC-4.0` | – | non-commercial | berkeleyearth.org/data, read 2027-01-01; credit Berkeley Earth with a reference to its site |
 | NASA GISTEMP table | `LicenseRef-US-Government-no-statement` | – | no-statement | No licence found; asks for citation. The browser refuses this route |
 | Our World in Data CO2 (GitHub raw) | `CC-BY-4.0` | – | open | For its own work. Third-party series keep their terms: check each column used |

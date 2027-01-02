@@ -87,8 +87,15 @@ no such link.
 The [`library` store](knowledge-format.md#the-local-library) holds what a visitor
 imported in this browser. The page opens it with `openStore('library')`, as
 [app foundation](../architecture/app-foundation.md#stores-srclibruntimeshared)
-describes, which never creates it. Without one there is no sign of a library on
-the page, and no worker is started for it.
+describes, which never creates it. Without one the page asks for no library
+lock, starts no worker for it and shows no sign of one. Even with
+`&library=hide`, the message for an unknown id mentions hidden entries only
+when this tab has the library open.
+
+After an import commits, the importing tab sends a notice over a
+`BroadcastChannel` without any of the imported data. An open page that found
+no library looks again on that notice, even if the import came while it was
+still finishing its first look.
 
 Its entries stand in the same lists, marked "Imported by you, not reviewed by
 the project" inside the link and the heading, so that the mark is part of the
@@ -106,11 +113,15 @@ entries name its id.
 
 Only one tab can have the library open. A second one says so and shows the
 shared graph. It waits in line like every tab that opens a durable store, so its
-visitor's entries appear when the other tab is closed. If the other tab deletes
-the library instead, it does not come back. "Look again" asks for it anew.
+visitor's entries appear when the other tab is closed. This tab then owns the
+library even if the visitor moves to another page in it. An importer in a
+third tab can ask for it with `library().takeOver()`. If the owner deletes the
+library instead, it does not come back. "Look again" asks for it anew.
 
-If the library cannot be opened, the page says why, gives its name back so that
-another tab can try, and opens it anew on request.
+If the library cannot be opened, including after a wait in the queue, the page
+gives its name back so another tab can try. It keeps the reason on screen and
+opens the library anew on request. During a worker replacement it leaves the
+library to the coordinator to reopen.
 
 ## Left out
 
@@ -118,7 +129,5 @@ another tab can try, and opens it anew on request.
   other names an entry lists, and has no ranking beyond the order above.
 - Quotations from sources are in the entry files and not in the app.
 - Importing a paper, editing entries and the lineage of runs are other features.
-- A page that is open while another tab makes the first import does not notice.
-  It looks for a library when it is opened.
 - Nothing says yet when the shared graph has come to hold a paper that is also
   in the library. Both are shown.

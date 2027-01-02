@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GONE, IMPORTS, LIBRARY_COUNTS, SHARED_SOURCE, earlierReference, sharedEntries } from './fixtures/visitor-library.mjs';
 import { QUIET_PAGE, bundleLibrary, callLibrary, mountLibrary } from './lib/library.mjs';
+import { waitForState } from './lib/wait.mjs';
 
 const NOT_REVIEWED = 'Imported by you, not reviewed by the project';
 
@@ -212,6 +213,9 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		await page.goto(`${origin}${base}/knowledge?id=no-such-entry`);
 		const message = await page.getByTestId('unknown').textContent();
 		expect(message.includes('no-such-entry'), message);
+		await page.goto(`${origin}${base}/knowledge?id=no-such-entry&library=hide`);
+		const fresh = await page.getByTestId('unknown').textContent();
+		expect(fresh.includes('no-such-entry') && !/import|hidden|library/i.test(fresh), fresh);
 		return `${Object.keys(views).length} addresses`;
 	});
 
@@ -251,12 +255,27 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 	const earlier = earlierReference(reference('manifest.json'), reference('entries.json'));
 	await visitor.route(/knowledge-entries\/manifest\.json$/, (route) => route.fulfill({ contentType: 'application/json', body: earlier.manifest }));
 	await visitor.route(/knowledge-entries\/entries\.json$/, (route) => route.fulfill({ contentType: 'application/json', body: earlier.entries }));
-	const local = await mountLibrary(await open(QUIET_PAGE, { context: visitor }), library);
-	for (const [given, provenance] of IMPORTS) {
-		const { value, error } = await callLibrary(local, 'import', given, provenance);
-		expect(value?.written.length === given.length, `import of ${provenance.source_id}: ${error ?? JSON.stringify(value)}`);
-	}
-	await visitor.unrouteAll();
+	const local = await open('knowledge', { context: visitor });
+	await check('knowledge-library-first-import', 'an open page notices the first import in another tab, then shows its entries when that tab closes', async () => {
+		await local.getByTestId('questions').waitFor();
+		expect(!(await storage(local)).includes('relate/wdm-library'), 'the reader already has a library');
+		const owner = await mountLibrary(await open(QUIET_PAGE, { context: visitor }), library);
+		try {
+			for (const [index, [given, provenance]] of IMPORTS.entries()) {
+				const { value, error } = await callLibrary(owner, 'import', given, provenance);
+				expect(value?.written.length === given.length, `import of ${provenance.source_id}: ${error ?? JSON.stringify(value)}`);
+				if (index === 0) {
+					await local.getByTestId('library-note').filter({ hasText: 'another tab has your library open' }).waitFor();
+					expect((await local.getByTestId('hide-library').count()) === 0, 'the reader took the library from its owner');
+				}
+			}
+		} finally {
+			await owner.close();
+			await visitor.unrouteAll();
+		}
+		await row(local, 'fixture-question').getByRole('link', { name: NOT_REVIEWED }).waitFor();
+		expect((await local.getByTestId('library-note').count()) === 0, 'the note about another tab is still shown');
+	});
 
 	await check('knowledge-library', 'entries of a library stand in the same lists, marked in text and in the accessible name; hiding them gives the first counts', async () => {
 		await local.goto(`${new URL(local.url()).origin}${base}/knowledge`);
@@ -283,6 +302,9 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		const hidden = await listed(local, '&library=hide');
 		expect(sorted(hidden) === sorted(counts), `hidden ${sorted(hidden)}, manifest ${sorted(counts)}`);
 		expect(await local.getByTestId('hide-library').isChecked(), 'the switch does not follow the address');
+		await local.goto(`${new URL(local.url()).origin}${base}/knowledge?id=no-such-entry&library=hide`);
+		const message = await local.getByTestId('unknown').textContent();
+		expect(message.includes('no-such-entry') && message.includes('The entries you imported are hidden'), message);
 		return `${Object.values(together).reduce((a, b) => a + b)} entries, ${Object.values(hidden).reduce((a, b) => a + b)} with the library hidden`;
 	});
 
@@ -346,7 +368,10 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		await other.waitForFunction(() => document.activeElement.dataset.testid === 'hide-library');
 		await other.locator('li[data-entry="fixture-question"]').waitFor();
 		await other.close();
-		await local.waitForFunction(async () => !(await navigator.locks.query()).held.some((lock) => lock.name === 'wdm:store:library'));
+		await waitForState(local, 'the library lock to be released', async () => {
+			const { held } = await navigator.locks.query();
+			return !held.some((lock) => lock.name === 'wdm:store:library');
+		});
 		await local.goto(`${new URL(local.url()).origin}${base}/knowledge`);
 		await local.getByTestId('hide-library').waitFor({ timeout: 60_000 });
 		return why.replace(/\s+/g, ' ').trim();
@@ -370,7 +395,16 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 
 	await check('knowledge-library-deleted', 'a tab that waits for a library its owner deletes does not bring it back, and shows no control for one', async () => {
 		const owner = await mountLibrary(await open(QUIET_PAGE, { context: visitor }), library);
-		await owner.waitForFunction(async () => (await globalThis.__library.library.list()).available, undefined, { timeout: 60_000 });
+		await waitForState(owner, 'the owner to open the library', async () => {
+			const { library, openStore } = globalThis.__library;
+			// openStore shares one opening in this tab, even while the last tab lets go.
+			const store = await openStore('library');
+			if (store.status === 'owned-elsewhere' || store.status === 'opening') return false;
+			if (store.status !== 'ready') throw new Error(`Library ${store.status}. ${store.detail}`);
+			const list = await library.list();
+			if (!list.exists || !list.available) throw new Error(list.reason || 'The library to delete is missing');
+			return true;
+		}, { timeout: 60_000 });
 		const other = await open('knowledge', { context: visitor });
 		await other.getByTestId('library-note').waitFor({ timeout: 60_000 });
 		const { error } = await callLibrary(owner, 'delete');

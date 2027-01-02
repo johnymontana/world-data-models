@@ -19,7 +19,9 @@ export default async ({ check, expect, open }) => {
 		await links.first().waitFor();
 		const names = await links.allTextContents();
 		expect(names.length > 0, 'the navigation is empty');
-		for (const name of names) {
+		// Visit the page we opened last, so every click changes the title.
+		const current = await links.and(page.locator('[aria-current=page]')).textContent();
+		for (const name of [...names.filter((n) => n !== current), current]) {
 			await goTo(name);
 			await page.getByRole('heading', { level: 1 }).waitFor();
 			expect((await page.getByRole('heading', { level: 1 }).count()) === 1, `${name}: more than one h1`);

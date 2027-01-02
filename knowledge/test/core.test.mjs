@@ -192,6 +192,7 @@ test('the impact report finds what a new claim reaches and contrasts with', () =
 	const [claim] = impact.claims;
 	assert.deepEqual(claim.reaches.Concept.map((item) => item.id), ['sensitivity']);
 	assert.deepEqual(claim.reaches.OpenQuestion.map((item) => item.id), ['question'], 'two links away, through the concept');
+	assert.deepEqual(claim.reaches.Experiment?.map((item) => item.id), ['try-it']);
 	assert.equal(claim.contrasts_with[0].value, '3 K; 2 to 4 K (likely range)');
 	assert.equal(claim.sources[0].label, 'Peer-reviewed article');
 	const other = { ...validGraph().find((entry) => entry.id === 'study'), id: 'elsewhere', about: ['temperature'], contrasts_with: undefined };

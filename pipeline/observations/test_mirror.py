@@ -7,6 +7,7 @@ here by hand or from those lines, not with the parsers.
 
 import csv
 import json
+import shutil
 import sys
 import tempfile
 import threading
@@ -241,21 +242,23 @@ class Refresh(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.dir.cleanup)
-        self.pack = Path(self.dir.name)
+        self.pack = Path(self.dir.name) / "main"
+        self.proposal = Path(self.dir.name).resolve() / "proposal"
         headlines = (HERE / "fixtures" / "igcc-human-induced.csv").read_bytes()
         self.web = {"a": b"year,mean,unc\n2000,1,0\n2001,2,0\n", "b": b"year,mean,unc\n2000,5,1\n", sources.HUMAN_INDUCED.files["headlines"]: headlines}
         patch = mock.patch.object(sources, "SOURCES", [fake_source("one", "a"), fake_source("two", "b")])
         patch.start()
         self.addCleanup(patch.stop)
 
-    def run_on(self, day):
+    def run_on(self, day, *, pack=None, previous_pack=None):
         def get(url):
             if url not in self.web:
                 raise OSError(f"{url}: unreachable")
             return self.web[url]
 
-        result = mirror.refresh(self.pack, get, day, log=lambda _: None)
-        manifest = json.loads((self.pack / "manifest.json").read_text())
+        pack = pack or self.pack
+        result = mirror.refresh(pack, get, day, log=lambda _: None, previous_pack=previous_pack)
+        manifest = json.loads((pack / "manifest.json").read_text())
         return result, {f["id"]: f for f in manifest["files"]}, manifest
 
     def test_first_run_then_nothing_new(self):
@@ -289,6 +292,128 @@ class Refresh(unittest.TestCase):
             self.assertEqual(result["failed"], ["one"], bad)
             self.assertEqual((self.pack / "data/one.csv").read_bytes(), kept)
             self.assertEqual(entries["one"]["check"]["state"], "stale")
+
+        # HadCRUT's annual file stays the same, but its running year loses seven months.
+        source = replace(
+            fake_source("monthly", "a"), parse=p.hadcrut5, files={"annual": "a", "monthly": "m"},
+            limits={"first": 2025, "minimum": -5, "maximum": 5},
+        )
+        self.web["a"] = (HERE / "fixtures/hadcrut5-annual.csv").read_bytes()
+        months = (HERE / "fixtures/hadcrut5-monthly.csv").read_bytes()
+        with mock.patch.object(sources, "SOURCES", [source]):
+            self.web["m"] = months
+            self.run_on("2027-01-08")
+            path = self.pack / "data/monthly.csv"
+            kept = path.read_bytes()
+            self.web["m"] = months.split(b"2026-04")[0]
+            result, entries, _ = self.run_on("2027-01-15")
+            self.assertEqual(result["failed"], ["monthly"])
+            self.assertEqual(path.read_bytes(), kept)
+            self.assertEqual(entries["monthly"]["check"]["state"], "stale")
+            self.assertIn("3 months", entries["monthly"]["check"]["error"])
+            self.web["m"] = months + b"2026-11,1,0,2\n"
+            result, entries, _ = self.run_on("2027-01-22")
+            self.assertEqual(result["changed"], ["monthly"])
+            self.assertEqual(entries["monthly"]["check"]["state"], "current")
+            self.assertTrue(path.read_bytes().endswith(b"partial,11\n"))
+
+    def test_same_day_proposal_keeps_the_longer_series_and_main_on_a_tie(self):
+        source = replace(
+            fake_source("monthly", "a"), parse=p.hadcrut5, files={"annual": "a", "monthly": "m"},
+            limits={"first": 2025, "minimum": -5, "maximum": 5},
+        )
+        self.web["a"] = (HERE / "fixtures/hadcrut5-annual.csv").read_bytes()
+        months = (HERE / "fixtures/hadcrut5-monthly.csv").read_bytes()
+        with mock.patch.object(sources, "SOURCES", [source, fake_source("two", "b")]):
+            self.web["m"] = months.split(b"2026-04")[0]
+            _, main, _ = self.run_on("2027-01-01")
+            self.web["m"] = months + b"2026-11,1,0,2\n"
+            self.web["b"] = self.web["b"].replace(b"2000,5", b"2000,6")
+            _, proposed, _ = self.run_on("2027-01-01", pack=self.proposal)
+            del self.web["m"], self.web["b"]
+            result, entries, _ = self.run_on("2027-01-08", previous_pack=self.proposal)
+            self.assertEqual(result["failed"], ["monthly", "two"])
+            self.assertEqual(result["changed"], ["monthly"])
+            self.assertEqual(entries["monthly"]["sha256"], proposed["monthly"]["sha256"])
+            self.assertEqual(entries["monthly"]["check"]["state"], "stale")
+            self.assertEqual(entries["two"]["sha256"], main["two"]["sha256"])
+            self.assertNotEqual(entries["two"]["sha256"], proposed["two"]["sha256"])
+            self.assertEqual(mirror.verify(self.pack), [])
+
+    def test_an_unknown_month_count_does_not_shorten_a_year(self):
+        previous = None
+        for months in (12, None, 3):
+            rows = [p.Row(2000, 1), p.Row(2001, 2, months=months, complete=months == 12)]
+            source = replace(fake_source("one", "a"), parse=mock.Mock(return_value=rows))
+            previous, _ = mirror.tidy(source, {}, previous, "2027-01-01")
+
+    def propose(self, data):
+        self.run_on("2027-01-01")
+        shutil.copytree(self.pack, self.proposal)
+        self.web["a"] = data
+        _, entries, _ = self.run_on("2027-01-08", pack=self.proposal)
+        return entries["one"]
+
+    def test_failure_keeps_the_open_pull_requests_revision_and_its_citation(self):
+        # Even a revision with no extra years is a newer retrieval.
+        proposed = self.propose(self.web["a"].replace(b"2001,2", b"2001,3"))
+        del self.web["a"]
+        self.web["b"] += b"2001,6,1\n"
+        result, entries, _ = self.run_on("2027-01-15", previous_pack=self.proposal)
+        self.assertEqual((result["changed"], result["failed"]), (["one", "two"], ["one"]))
+        self.assertEqual((self.pack / "data/one.csv").read_bytes(), (self.proposal / "data/one.csv").read_bytes())
+        check = entries["one"]["check"]
+        self.assertEqual((check["state"], check["date"]), ("stale", "2027-01-15"))
+        self.assertIn("unreachable", check["error"])
+        self.assertEqual(entries["one"], proposed | {"check": check})
+        self.assertEqual(mirror.verify(self.pack), [])
+
+    def test_download_is_compared_with_the_newer_pull_request_file(self):
+        proposed = self.propose(self.web["a"] + b"2002,3,0\n")
+        self.web["a"] = self.web["a"].split(b"2002")[0]
+        result, entries, _ = self.run_on("2027-01-15", previous_pack=self.proposal)
+        self.assertEqual(result["failed"], ["one"])
+        self.assertEqual(entries["one"]["sha256"], proposed["sha256"])
+        self.assertEqual(entries["one"]["check"]["state"], "stale")
+        self.assertEqual(mirror.verify(self.pack), [])
+
+    def test_newer_main_retrieval_wins_even_if_the_pull_request_was_checked_later(self):
+        self.propose(self.web["a"] + b"2002,3,0\n")
+        self.web["a"] += b"2003,4,0\n"
+        _, main, _ = self.run_on("2027-01-15")
+        del self.web["a"]
+        self.run_on("2027-01-22", pack=self.proposal)
+        result, entries, _ = self.run_on("2027-01-29", previous_pack=self.proposal)
+        self.assertEqual(result["changed"], [])
+        self.assertEqual(entries["one"]["sha256"], main["one"]["sha256"])
+        self.assertEqual(entries["one"]["check"]["state"], "stale")
+        self.assertEqual(mirror.verify(self.pack), [])
+
+    def test_a_broken_proposal_stops_the_refresh_before_writing(self):
+        self.propose(self.web["a"] + b"2002,3,0\n")
+        del self.web["a"]
+        before = (self.pack / "manifest.json").read_bytes()
+        path = self.proposal / "manifest.json"
+        manifest = json.loads(path.read_text())
+        for key, bad, error in (
+            ("path", "../main/data/one.csv", "expected data/one.csv"), ("licence", {}, "licence"),
+            ("publisher", "unknown", "publisher"), ("unit", "unknown", "unit"),
+        ):
+            with mock.patch.dict(manifest["files"][0], {key: bad}):
+                path.write_text(json.dumps(manifest))
+                with self.assertRaisesRegex(ValueError, error):
+                    self.run_on("2027-01-15", previous_pack=self.proposal)
+        path.write_text(json.dumps(manifest))
+        data = self.proposal / "data/one.csv"
+        data.write_bytes(b"tampered")
+        with self.assertRaisesRegex(ValueError, "checksum"):
+            self.run_on("2027-01-15", previous_pack=self.proposal)
+        data.unlink()
+        data.symlink_to(self.pack / "data/one.csv")
+        with self.assertRaisesRegex(ValueError, "regular file"):
+            self.run_on("2027-01-15", previous_pack=self.proposal)
+        self.assertEqual((self.pack / "manifest.json").read_bytes(), before)
+        self.assertEqual(mirror.verify(self.pack), [])
 
     def test_no_kind_of_failure_stops_the_others(self):
         self.run_on("2027-01-01")
@@ -342,6 +467,72 @@ class Refresh(unittest.TestCase):
         self.assertEqual(mirror.verify(self.pack), ["data/one.csv: does not match its checksum"])
 
 
+
+class TemperatureRefresh(unittest.TestCase):
+    """Synthetic histories cover the real calendar years, so all the normal checks run."""
+
+    def test_an_outage_keeps_just_the_failed_temperature_series_stale(self):
+        ids = ["temperature-berkeley", "temperature-noaaglobaltemp", "temperature-gistemp"]
+        berkeley, noaa, nasa = [next(s for s in sources.SOURCES if s.id == name) for name in ids]
+        b, listing, g = (s.files["annual"] for s in (berkeley, noaa, nasa))
+        filename = "aravg.ann.land_ocean.90S.90N.v6.1.0.202611.asc"
+        n = listing.listing + filename
+        fixtures = HERE / "fixtures"
+        csv_header = (fixtures / "synthetic-gistemp.csv").read_text().splitlines()[:2]
+        best_header = (fixtures / "synthetic-berkeley-earth.txt").read_text().splitlines()[:2]
+
+        def web(value):
+            return {
+                b: ("\n".join(["% The land analysis was run on 01-Jan-2026", *best_header, *(
+                    f"{y} {value if y == 2025 else 0} 0.03 NaN NaN" for y in range(1850, 2026)
+                )]) + "\n").encode(),
+                listing.listing: f'<a href="{filename}">global</a>'.encode(),
+                n: "".join(f"{y} {value if y == 2025 else 0} -999.000000 -999.000000 -999.000000 -999.000000\n"
+                           for y in range(1850, 2027)).encode(),
+                g: ("\n".join([*csv_header, *(
+                    str(y) + ("," + str(value if y == 2025 else 0)) * 18 for y in range(1880, 2026)
+                )]) + "\n").encode(),
+                sources.GISTEMP: b"GISTEMP Team, 2026:",
+            }
+
+        for name, missing in zip(ids, (b, n, g), strict=True):
+            with self.subTest(source=name), tempfile.TemporaryDirectory() as tmp:
+                pack = Path(tmp)
+                result = mirror.refresh(pack, web(0.123456).__getitem__, "2027-01-02", only=ids, log=lambda _: None)
+                self.assertEqual(result["changed"], ids)
+                self.assertIn("0.123456", (pack / "data/temperature-noaaglobaltemp.csv").read_text())
+                saved = pack / f"data/{name}.csv"
+                first = saved.read_bytes()
+                changed = web(0.8)
+                del changed[missing]
+                result = mirror.refresh(pack, changed.__getitem__, "2027-01-09", only=ids, log=lambda _: None)
+                self.assertEqual(result["failed"], [name])
+                self.assertEqual(result["changed"], [i for i in ids if i != name])
+                self.assertEqual(first, saved.read_bytes())
+                entries = json.loads((pack / "manifest.json").read_text())["files"]
+                self.assertEqual([f["id"] for f in entries if f["check"]["state"] == "stale"], [name])
+                self.assertEqual(mirror.verify(pack), [])
+
+                # This time an open proposal has a newer revision. Carry the file
+                # and its own terms forward when the same publisher is unavailable.
+                proposal = pack / "proposal"
+                proposed = mirror.refresh(proposal, web(0.9).__getitem__, "2027-01-16", only=ids, log=lambda _: None)
+                self.assertEqual(proposed["changed"], ids)
+                result = mirror.refresh(pack, changed.__getitem__, "2027-01-23", only=ids,
+                                        previous_pack=proposal, log=lambda _: None)
+                self.assertEqual(result["failed"], [name])
+                self.assertEqual(result["changed"], [name])
+                self.assertNotEqual(first, saved.read_bytes())
+                self.assertEqual((proposal / f"data/{name}.csv").read_bytes(), saved.read_bytes())
+                entries = json.loads((pack / "manifest.json").read_text())["files"]
+                newest = next(e for e in entries if e["id"] == name)
+                self.assertEqual(newest["retrieved"], "2027-01-16")
+                self.assertEqual(newest["licence"]["checked"], "2027-01-02")
+                self.assertEqual(newest["attribution"], newest["citation"])
+                self.assertEqual(newest["check"]["state"], "stale")
+                self.assertEqual(mirror.verify(pack), [])
+
+
 class ShippedPack(unittest.TestCase):
     def test_pack_matches_its_manifest(self):
         self.assertEqual(mirror.verify(mirror.PACK), [])
@@ -351,11 +542,24 @@ class ShippedPack(unittest.TestCase):
             with open(mirror.PACK / f"data/{pole}-sea-ice-osisaf.csv") as file:
                 self.assertEqual({r["months"] for r in csv.DictReader(file)}, {"1"})
 
-    def test_no_dataset_with_a_non_commercial_licence(self):
+    def test_only_the_three_named_temperature_series_have_these_terms(self):
         manifest = json.loads((mirror.PACK / "manifest.json").read_text())
         allowed = {"CC-BY-4.0", "OGL-UK-3.0", "LicenseRef-Japan-PDL-1.0", "LicenseRef-US-public-domain", "LicenseRef-NOAA-STAR", "LicenseRef-US-public-domain AND CC-BY-4.0"}
-        self.assertEqual({f["licence"]["spdx"] for f in manifest["files"]} - allowed, set())
-        self.assertFalse([f["id"] for f in manifest["files"] if "berkeley" in json.dumps(f).lower()])
+        exceptions = {
+            "temperature-berkeley": "CC-BY-NC-4.0",
+            "temperature-noaaglobaltemp": "LicenseRef-US-Government-no-statement",
+            "temperature-gistemp": "LicenseRef-US-Government-no-statement",
+        }
+        by_id = {f["id"]: f for f in manifest["files"]}
+        self.assertEqual({k: f["licence"]["spdx"] for k, f in by_id.items() if f["licence"]["spdx"] not in allowed}, exceptions)
+        for name in exceptions:
+            self.assertEqual(by_id[name]["attribution"], by_id[name]["citation"])
+            self.assertEqual(by_id[name]["licence"]["checked"], "2027-01-02")
+        self.assertIn("www.berkeleyearth.org", by_id["temperature-berkeley"]["citation"])
+        self.assertIn("10.25921/vvaa-wq11", by_id["temperature-noaaglobaltemp"]["citation"])
+        self.assertIn("10.1029/2023JD040179", by_id["temperature-gistemp"]["citation"])
+        self.assertFalse(exceptions.keys() & {e.get("id") for e in manifest["missing"]})
+        self.assertFalse(any("berkeley" in json.dumps(f).lower() for k, f in by_id.items() if k != "temperature-berkeley"))
 
     def test_noaa_mauna_loa_carries_the_licence_of_its_scripps_values(self):
         manifest = json.loads((mirror.PACK / "manifest.json").read_text())

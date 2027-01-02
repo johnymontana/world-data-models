@@ -292,6 +292,25 @@ export function parseNewsFeed(xml, { url, include, exclude, baseline }) {
 
 // Plain HTTP --------------------------------------------------------------
 
+/** The highest final x.y.z in the npm registry, even if a preview has the latest tag. */
+export function parseNpmPackage(record, { package: name, baseline }) {
+  if (record?.name !== name) fail('the npm registry answered for another package');
+  const releases = Object.keys(record.versions ?? {}).filter((version) => /^\d+\.\d+\.\d+$/.test(version));
+  if (!releases.includes(baseline.version)) fail(`the npm registry no longer lists ${name} ${baseline.version}`);
+  const newest = releases.reduce((a, b) => (compareVersions(a, b) >= 0 ? a : b));
+  if (newest === baseline.version) return { current: newest, items: [] };
+  const item = {
+    version: newest,
+    title: `${name} ${newest}`,
+    date: record.time?.[newest]?.slice(0, 10) ?? null,
+    doi: null,
+    url: `https://www.npmjs.com/package/${name}/v/${newest}`,
+    licence: record.versions[newest].license ?? null,
+    kind: 'software release'
+  };
+  return { current: newest, items: [item] };
+}
+
 /** Release tags of a git repository, as the server lists them to `git fetch`. */
 export function parseGitTags(refs, { repository, title, baseline }) {
   const versions = [...new Set([...refs.matchAll(/ refs\/tags\/v(\d+\.\d+\.\d+)$/gm)].map(([, version]) => version))];
@@ -369,6 +388,11 @@ export const CHECKS = {
   },
 
   'pypi-feed': async ({ check, baseline }, { client }) => parsePypiFeed(await client.text(`https://pypi.org/rss/project/${check.project}/releases.xml`), { ...check, baseline }),
+
+  npm: async ({ check, baseline }, { client }) => {
+    const name = check.package.replace('/', '%2F');
+    return parseNpmPackage(await client.json(`https://registry.npmjs.org/${name}`), { ...check, baseline });
+  },
 
   'news-feed': async ({ check, baseline }, { client }) => parseNewsFeed(await client.text(check.url), { ...check, baseline }),
 

@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { formatEntry, LIBRARY_LABEL, MAX_ENTRY_BYTES, type Claim, type Concept, type Entry, type Item, type Provenance, type Source } from '../../../../knowledge/core/index.mjs';
+import { formatEntry, LIBRARY_LABEL, MAX_ENTRY_BYTES, TYPES, type Claim, type Concept, type Entry, type Item, type Provenance, type Source } from '../../../../knowledge/core/index.mjs';
 import { createProvider, runIntake } from '../../../../intake/core/index.mjs';
 import { durableStoreExists, type Constellation } from '../runtime';
 import { storeOpener } from '../runtime/opener';
@@ -22,6 +22,7 @@ const { articleHtml, DOI, fakeHost, modelClaim } = await fixtures('intake/test/c
 const { anthropicStream, lists, openaiStream, stream } = await fixtures('intake/test/streams.mjs');
 
 // The slowest takes 1.5 to 4.2 s at a load average of 17 to 33 on 4 cores, and 7 to 24 s at 27 to 55.
+// Three runs on otherwise idle Linux (5 logical CPUs, 4-CPU quota), 586 to 691 ms at a one-minute load of 1.31 to 1.47.
 vi.setConfig({ testTimeout: 90_000, hookTimeout: 90_000 });
 beforeEach(reset);
 
@@ -71,6 +72,27 @@ const first = (): Entry[] => [paper('mine'), claim('mine-claim', 'mine', { about
 const second = (): Entry[] => [paper('next'), claim('next-claim', 'next', { about: ['mine-term'], updates: ['mine-claim'] })];
 
 describe('importing', () => {
+	it.each([
+		{ value: 1e19 }, { value: 2 ** 63 }, { value: -(2 ** 63) }, { value: 1e20 },
+		{ ranges: [{ low: 0, high: 1e19, meaning: 'likely range' }] },
+		{ ranges: [{ low: -1e19, high: 0, meaning: 'likely range' }] }
+	])('refuses an out-of-range whole number before creating the store (%j)', async (number) => {
+		const { library } = setup();
+		const entry = claim('mine-claim', 'mine', { quantity: { ...number, unit: 'J' } });
+		const problems = await refusal(library.import([paper('mine'), entry], provenance('mine')));
+		const field = 'value' in number ? 'value' : number.ranges[0]!.low < 0 ? 'ranges[0].low' : 'ranges[0].high';
+		expect(problems).toMatchObject([{ rule: 'integer-range', id: entry.id, field: `quantity.${field}`, message: expect.stringMatching(/another unit/) }]);
+		expect(await library.list()).toEqual({ imports: [], exists: false, available: true, reason: '' });
+		expect(onDisk()).toEqual([]);
+	});
+
+	it.each([9e18, 1e21])('exports a supported large quantity byte for byte (%j)', async (value) => {
+		const { library } = setup();
+		const entries = [paper('mine'), claim('mine-claim', 'mine', { quantity: { value, unit: 'J' } })];
+		await library.import(entries, provenance('mine'));
+		expect((await library.entries()).map((entry) => formatEntry(entry))).toEqual(entries.map((entry) => formatEntry(entry)));
+	});
+
 	it('creates the store on the first import, with label and provenance on every node', async () => {
 		const { library, rows } = setup();
 		expect(await library.list()).toEqual({ imports: [], exists: false, available: true, reason: '' });
@@ -389,4 +411,74 @@ describe('the reference entries', () => {
 		await expect(loadReference(url)).rejects.toThrow('does not match the checksum');
 		expect(requests).toHaveLength(3);
 	});
+});
+
+it('lists the library as absent when asked during its deletion', async () => {
+	const { library } = setup();
+	await library.import(first(), provenance('mine'));
+	const closing = hold((request) => request.op === 'close' && request.args.store === 'library');
+	const deleting = library.delete();
+	await closing.reached;
+	// The files still exist, but the coordinator would queue a query behind the deletion.
+	const listing = library.list();
+	closing.release();
+	await deleting;
+	expect(await listing).toEqual({ imports: [], exists: false, available: true, reason: '' });
+});
+
+it.each([['the first import', false], ['deletion and re-creation', true]] as const)('enforces unique keys for every label after %s', async (_, recreate) => {
+	const { c, library } = setup();
+	await library.import(first(), provenance('mine'));
+	if (recreate) {
+		await library.delete();
+		await library.import(first(), provenance('mine'));
+	}
+	// Bypass the importer's own duplicate-id check and exercise the engine constraints.
+	for (const label of Object.keys(TYPES)) {
+		const duplicate = `CREATE (:${label} {key: "same"}), (:${label} {key: "same"})`;
+		await expect(c.execute('library', duplicate), label).rejects.toThrow(/constraint|unique/i);
+	}
+});
+
+it('lets another tab make its first import during a look for the library', async () => {
+	const [one, other] = [setup(), setup()];
+	const root = navigator.storage.getDirectory.bind(navigator.storage);
+	let release!: () => void;
+	let reached!: () => void;
+	const wait = new Promise<void>((resolve) => (release = resolve));
+	const looking = new Promise<void>((resolve) => (reached = resolve));
+	// Only hold the look. The importing tab must be able to check the same disk.
+	const directory = vi.spyOn(navigator.storage, 'getDirectory').mockImplementationOnce(async () => {
+		reached();
+		await wait;
+		return root();
+	});
+	const look = one.openStore({ name: 'library', kind: 'opfs', worker: 'workspace', create: 'never' });
+	try {
+		await looking;
+		expect((await other.library.import(first(), provenance('mine'))).written).toHaveLength(3);
+	} finally {
+		release();
+		directory.mockRestore();
+	}
+	expect((await look).status).toBe('owned-elsewhere');
+	expect(await other.library.entries()).toHaveLength(3);
+});
+
+it('imports while giving up the name of a library deleted by another tab', async () => {
+	const [one, other] = [setup(), setup()];
+	await one.library.import(first(), provenance('mine'));
+	expect((await other.library.list()).available).toBe(false);
+	// The waiting tab gets its turn, finds no files and starts to release the name.
+	// Start the import from that notification, before the fake lock is released.
+	const importing = new Promise<Awaited<ReturnType<Library['import']>>>((resolve) => {
+		const stop = other.c.subscribe(({ stores }) => {
+			if (!stores.some((s) => s.name === 'library' && s.status === 'absent')) return;
+			stop();
+			resolve(other.library.import([paper('new')], provenance('new')));
+		});
+	});
+	const [report] = await Promise.all([importing, one.library.delete()]);
+	expect(report.written).toEqual(['new']);
+	expect(await other.library.entries()).toEqual([paper('new')]);
 });

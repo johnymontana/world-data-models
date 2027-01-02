@@ -3,6 +3,7 @@
 // (worker.ts) and, in tests, under Node. Nothing here touches the page.
 
 import { instantiate, type Ensemble, type RunOptions, type Scenario } from '../../../../../crates/wdm-fair/js/wdm-fair.mjs';
+import { parseCsv } from '../../observations/pack';
 import type { PackIdentity, VerifiedPack } from '../../packs/verified';
 import { percentileBands, percentilesOf, periodMeans } from '../percentiles';
 import { applyEdits, concentrationUnit, emissionUnit, type EmissionsView } from './emissions';
@@ -30,6 +31,24 @@ const WHOLE_EARTH = {
 const PER_SPECIES = ['speciesForcing', 'concentration', 'airborneEmissions', 'airborneFraction'] as const;
 type PerSpecies = (typeof PER_SPECIES)[number];
 
+/**
+ * In the module's species order. FaIR tracks an airborne burden only for
+ * greenhouse gases. Of this pack's calculated entries, EESC (stratospheric
+ * chlorine) alone has a concentration without a forcing of its own.
+ */
+function speciesOutputs(csv: string): Record<PerSpecies, boolean>[] {
+	return parseCsv(csv).map((row) => {
+		const gas = ['1', '1.0', 'True', 'true'].includes(row.greenhouse_gas!.trim());
+		const eesc = row.type === 'eesc';
+		return {
+			speciesForcing: gas || row.input_mode === 'forcing' || (row.input_mode === 'calculated' && !eesc),
+			concentration: gas || eesc,
+			airborneEmissions: gas,
+			airborneFraction: gas
+		};
+	});
+}
+
 interface Output {
 	id: SeriesId;
 	unit: string;
@@ -45,6 +64,7 @@ export class FairEngine {
 
 	private constructor(
 		private readonly ensemble: Ensemble,
+		private readonly available: Record<PerSpecies, boolean>[],
 		private readonly pack: VerifiedPack<ScenarioManifest>,
 		private readonly history: string,
 		private readonly forcing: string,
@@ -65,7 +85,7 @@ export class FairEngine {
 			pack.text('forcing_solar_volcanic.csv')
 		]);
 		const model = { ...identity, description: `FaIR 2.3, ${pack.manifest.model.calibration}` };
-		return new FairEngine(fair.createEnsemble(species, calibration), pack, history, forcing, model);
+		return new FairEngine(fair.createEnsemble(species, calibration), speciesOutputs(species), pack, history, forcing, model);
 	}
 
 	info(): FairInfo {
@@ -113,6 +133,9 @@ export class FairEngine {
 		const outputs = [...new Set([...(request.outputs ?? ['warming' as const]), ...(request.memberSeries ?? [])])].map((id) => this.output(id, count * steps));
 		const periods = request.periods ?? [{ from: 2081, to: 2100 }];
 		for (const period of inputs.baseline ? [...periods, inputs.baseline] : periods) {
+			if (!Number.isInteger(period.from) || !Number.isInteger(period.to)) {
+				throw new Error(`a period is in whole years, not ${period.from}–${period.to} of a series from ${base.startYear}`);
+			}
 			if (!(period.from >= base.startYear && period.to >= period.from && period.to < base.startYear + steps - 1)) {
 				throw new Error(`the period ${period.from}–${period.to} is outside ${base.startYear}–${base.startYear + steps - 2}`);
 			}
@@ -227,7 +250,10 @@ export class FairEngine {
 		const names = id.slice(colon + 1);
 		if (colon < 0 || !PER_SPECIES.includes(option)) throw new Error(`unknown output "${id}"`);
 		const species = option === 'speciesForcing' ? names.split('+') : [names];
-		for (const name of species) this.ensemble.speciesIndex(name);
+		for (const name of species) {
+			const index = this.ensemble.speciesIndex(name);
+			if (!this.available[index]![option]) throw new Error(`FaIR has no output "${option}:${name}"`);
+		}
 		const unit = {
 			speciesForcing: 'W m⁻²',
 			concentration: concentrationUnit(names),

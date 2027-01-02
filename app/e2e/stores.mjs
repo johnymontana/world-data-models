@@ -29,7 +29,7 @@ async function ask(page, store, cypher) {
 }
 
 export default async ({ check, expect, open, newContext }) => {
-	const page = await open();
+	const page = await open('stores');
 	await booted(page);
 
 	await check('stores-placeholder', 'stores opened from a pack whose manifest says placeholder are labelled, and so are their forks', async () => {
@@ -121,7 +121,7 @@ export default async ({ check, expect, open, newContext }) => {
 
 	await check('stores-durable-mark', 'a durable store keeps the placeholder mark of the pack it was filled from, and says so when it is lost', async () => {
 		const context = await newContext();
-		const p = await open('', { context });
+		const p = await open('stores', { context });
 		await booted(p);
 		const label = row(p, 'kept').locator('.badge.placeholder');
 		await p.evaluate(async () => {
@@ -162,7 +162,7 @@ export default async ({ check, expect, open, newContext }) => {
 	await check('stores-stalled-pack', 'a download that stalls holds up its own store only', async () => {
 		const context = await newContext();
 		const gate = await stall(context, /bundles\/atlas-native\.rl$/);
-		const p = await open('', { context });
+		const p = await open('stores', { context });
 		await gate.reached;
 		await ready(p, 'knowledge');
 		await ready(p, 'workspace');
@@ -177,7 +177,7 @@ export default async ({ check, expect, open, newContext }) => {
 
 		const other = await newContext();
 		const second = await stall(other, /packs\/knowledge\/nodes\.Scenario\.jsonl$/);
-		const q = await open('', { context: other });
+		const q = await open('stores', { context: other });
 		await second.reached;
 		await ready(q, 'atlas');
 		expect(await q.getByTestId('fork').isDisabled(), 'knowledge can be forked before it is there');
@@ -189,7 +189,7 @@ export default async ({ check, expect, open, newContext }) => {
 	await check('stores-bundle-report', 'without a readable build report the page says so and opens knowledge from its pack', async () => {
 		const context = await newContext();
 		await context.route(/bundles\/knowledge\.json$/, (route) => route.fulfill({ status: 404, body: 'gone' }));
-		const p = await open('?knowledge=bundle', { context });
+		const p = await open('stores?knowledge=bundle', { context });
 		await booted(p);
 		for (const name of ['knowledge', 'atlas', 'workspace']) await ready(p, name);
 		const notice = await p.getByTestId('notice').textContent();
@@ -200,7 +200,7 @@ export default async ({ check, expect, open, newContext }) => {
 	await check('stores-bundle-navigation', 'leaving the page before the build report arrives, and coming back, leaves one runtime', async () => {
 		const context = await newContext();
 		const gate = await stall(context, /bundles\/knowledge\.json$/);
-		const p = await open('?knowledge=bundle', { context });
+		const p = await open('stores?knowledge=bundle', { context });
 		await gate.reached;
 		const links = p.getByRole('navigation', { name: 'Pages' }).getByRole('link');
 		await links.filter({ hasText: 'FaIR' }).click();
@@ -240,7 +240,7 @@ export default async ({ check, expect, open, newContext }) => {
 		const context = await newContext();
 		const tabs = [];
 		for (let i = 0; i < 3; i += 1) {
-			tabs.push(await open('', { context }));
+			tabs.push(await open('stores', { context }));
 			await booted(tabs[i]);
 		}
 		for (const next of [2, 0, 1, 2]) {

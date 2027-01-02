@@ -15,7 +15,19 @@ interface Waiting extends Pending {
 const superseded = () => new DOMException('superseded by a newer sea level', 'AbortError');
 
 /** An array to hand over: itself if it owns its buffer, else a copy of its part. */
-const own = <T extends Float32Array | Uint8Array>(array: T): T => (array.byteLength === array.buffer.byteLength && array.buffer instanceof ArrayBuffer ? array : (array.slice() as T));
+function own<T extends Float32Array | Uint8Array>(array: T): T {
+	const { buffer } = array;
+	if (buffer.byteLength === 0) {
+		// A valid empty buffer accepts a view. A transferred buffer never does,
+		// even in engines without ArrayBuffer.prototype.detached.
+		try {
+			new Uint8Array(buffer, 0, 0);
+		} catch {
+			throw new InundationError('wrong-length', 'connect empties its arrays. Pass fresh arrays for each grid.');
+		}
+	}
+	return array.byteLength === buffer.byteLength && buffer instanceof ArrayBuffer ? array : (array.slice() as T);
+}
 
 /** A grid the worker has connected to the sea. */
 export class ConnectedWindow implements ConnectReply {
@@ -34,6 +46,7 @@ export class ConnectedWindow implements ConnectReply {
 
 	constructor(
 		reply: ConnectReply,
+		private readonly live: () => boolean,
 		private readonly call: <K extends 'flood' | 'release'>(op: K, args: Ops[K]['args']) => Promise<Ops[K]['result']>
 	) {
 		({ levels: this.levels, missingLandCells: this.missingLandCells, milliseconds: this.milliseconds } = reply);
@@ -53,15 +66,24 @@ export class ConnectedWindow implements ConnectReply {
 		});
 	}
 
-	/** Free the worker's copy. `levels` stays; `flood` must not be called again. */
+	/** Abort the waiting call and free the grid after the current call. `levels` stays. */
 	async release(): Promise<void> {
-		await this.call('release', null);
+		this.next?.reject(new DOMException('this grid was released', 'AbortError'));
+		this.next = null;
+		if (!this.live()) return;
+		try {
+			await this.call('release', null);
+		} catch (error) {
+			// Stopping the worker also frees this grid, even during a release.
+			if (this.live()) throw error;
+		}
 	}
 
 	private advance(): void {
 		const call = this.next;
 		if (this.busy || !call) return;
 		this.next = null;
+		if (!this.live()) return call.reject(new Error('the inundation worker was stopped; connect the grid again'));
 		this.busy = true;
 		this.call('flood', call.args)
 			.then(call.resolve, call.reject)
@@ -94,12 +116,10 @@ export class InundationService {
 		if (request.noData) args.noData = own(request.noData);
 		const buffers = [args.elevation, args.sea, args.noData].flatMap((array) => (array ? [array.buffer as ArrayBuffer] : []));
 		const window = this.nextId;
-		const reply = await this.call('connect', window, args, [...new Set(buffers)]);
+		const reply = this.call('connect', window, args, [...new Set(buffers)]);
+		// Another worker does not have this grid.
 		const worker = this.worker;
-		return new ConnectedWindow(reply, (op, args) =>
-			// Another worker does not have this grid.
-			this.worker === worker && worker ? this.call(op, window, args) : Promise.reject(new Error('the inundation worker was stopped; connect the grid again'))
-		);
+		return new ConnectedWindow(await reply, () => worker !== null && this.worker === worker, (op, args) => this.call(op, window, args));
 	}
 
 	/** Stop the worker and reject what is waiting. Its memory and its grids are gone; the next `connect` starts a new one. */
