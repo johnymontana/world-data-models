@@ -40,7 +40,7 @@ function setup() {
 const request = (co2: number) => ({ params: { co2 } });
 const outcome = (p: Promise<unknown>) => p.then((v) => v, (e: unknown) => (isAbort(e) ? 'aborted' : (e as Error).message));
 
-test('with a key only the latest call is answered, and one at a time is sent', async () => {
+test('with a key the active call and the latest waiting call are answered, one at a time', async () => {
 	const { service, workers } = setup();
 	const results = [300, 400, 500].map((co2) => outcome(service.run('equilibrium', request(co2), 'page')));
 	const [worker] = workers;
@@ -48,10 +48,33 @@ test('with a key only the latest call is answered, and one at a time is sent', a
 	worker!.answer({ id: worker!.calls[0]!.id, ok: true, result: 'old' });
 	expect(worker!.calls.map((c) => c.args)).toEqual([request(300), request(500)]);
 	worker!.answer({ id: worker!.calls[1]!.id, ok: true, result: 'new' });
-	expect(await Promise.all(results)).toEqual(['aborted', 'aborted', 'new']);
+	expect(await Promise.all(results)).toEqual(['old', 'aborted', 'new']);
 	// The lane is free again.
 	void service.run('equilibrium', request(600), 'page');
 	expect(worker!.calls).toHaveLength(3);
+});
+
+test('a drag keeps getting answers even when inputs outpace the worker', async () => {
+	const { service, workers } = setup();
+	const offer = (co2: number) => outcome(service.run('equilibrium', request(co2), 'page'));
+	let active = offer(300);
+	const worker = workers[0]!;
+	for (let i = 0; i < 10; i++) {
+		const replaced = offer(301 + i * 2);
+		const latest = offer(302 + i * 2);
+		expect(await replaced).toBe('aborted');
+		expect(worker.calls).toHaveLength(i + 1);
+		const current = worker.calls[i]!;
+		expect(current.args).toEqual(request(300 + i * 2));
+		worker.answer({ id: current.id, ok: true, result: i });
+		expect(await active).toBe(i);
+		active = latest;
+	}
+	expect(worker.calls).toHaveLength(11);
+	const final = worker.calls.at(-1)!;
+	expect(final.args).toEqual(request(320));
+	worker.answer({ id: final.id, ok: true, result: 'last' });
+	expect(await active).toBe('last');
 });
 
 test('calls with other keys or none do not wait for each other', () => {
@@ -73,7 +96,7 @@ test('a fatal failure ends the worker and everything waiting; the next call star
 	const { service, workers } = setup();
 	const all = [service.run('equilibrium', request(1), 'page'), service.run('equilibrium', request(2), 'page'), service.run('sweep', { first: 1, last: 2 })].map(outcome);
 	workers[0]!.answer({ id: 1, ok: false, message: 'trapped', fatal: true });
-	expect(await Promise.all(all)).toEqual(['aborted', 'trapped', 'trapped']);
+	expect(await Promise.all(all)).toEqual(['trapped', 'trapped', 'trapped']);
 	expect(workers[0]!.terminated).toBe(true);
 	void service.run('equilibrium', request(3), 'page');
 	expect(workers).toHaveLength(2);

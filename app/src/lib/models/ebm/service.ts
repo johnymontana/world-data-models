@@ -18,7 +18,7 @@ export class EbmService {
 	private nextId = 1;
 	private readonly sent = new Map<number, Call>();
 	/** Per key: the call the worker has, and the newest one waiting for it to finish. */
-	private readonly lanes = new Map<string, { busy: number; next: Call | null }>();
+	private readonly lanes = new Map<string, { next: Call | null }>();
 
 	constructor(
 		private readonly spawn: () => Worker,
@@ -26,9 +26,8 @@ export class EbmService {
 	) {}
 
 	/**
-	 * Run one of the models. With a `key` the latest call wins: older calls with
-	 * the same key reject with an `AbortError` (see `isAbort` in models/fair),
-	 * and at most one of them is in the worker, so a slider cannot pile up work.
+	 * For each key, answer the call in the worker and queue only the newest
+	 * one behind it. Replacing a queued call rejects it with an AbortError.
 	 */
 	run<K extends keyof Ops>(op: K, args: Ops[K]['args'], key?: string): Promise<Ops[K]['result']> {
 		return new Promise<Ops[K]['result']>((resolve, reject) => {
@@ -37,8 +36,6 @@ export class EbmService {
 			if (!lane) return this.send(call);
 			lane.next?.reject(superseded());
 			lane.next = call;
-			// Nobody wants the one in the worker any more; its answer is dropped.
-			this.sent.get(lane.busy)?.reject(superseded());
 		});
 	}
 
@@ -62,7 +59,7 @@ export class EbmService {
 			return call.reject(err as Error);
 		}
 		this.sent.set(call.id, call);
-		if (call.key !== undefined) this.lanes.set(call.key, { busy: call.id, next: null });
+		if (call.key !== undefined) this.lanes.set(call.key, { next: null });
 	}
 
 	private receive(data: FromWorker): void {
