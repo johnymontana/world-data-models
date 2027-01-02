@@ -12,17 +12,20 @@ const datasets = (id: string): Dataset[] =>
 	manifest.files.filter((f) => f.indicator === id).map((info) => ({ info, rows: parseObservations(readFileSync(new URL(info.path, pack), 'utf8')) }));
 
 describe.each(INDICATORS)('$id', (indicator) => {
-	const aligned = align(datasets(indicator.id), indicator.alignment);
+	const available = datasets(indicator.id);
+	const aligned = align(available, indicator.alignment);
 	const headline = headlineDatasets(indicator, aligned);
 
 	it('has its datasets, one unit, and at most seven lines', () => {
 		expect(aligned.length).toBeGreaterThan(0);
+		expect(aligned.map((d) => d.info.id)).toEqual(available.map((d) => d.info.id));
 		expect(aligned.length).toBeLessThanOrEqual(7);
 		expect(new Set(aligned.map((d) => d.info.unit)).size).toBe(1);
 		if (indicator.headline) expect(headline.map((d) => d.info.id).sort()).toEqual([...indicator.headline].sort());
 	});
 	it('can state a change since its reference period', () => {
-		expect(headline.some((d) => changeSince(d, indicator.reference, latestYear(headline)) !== null)).toBe(true);
+		const year = latestYear(headline);
+		expect(year !== null && headline.some((d) => changeSince(d, indicator.reference, year) !== null)).toBe(true);
 	});
 	it('starts its chart inside the data', () => {
 		const { years } = onSharedYears(aligned);

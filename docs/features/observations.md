@@ -25,7 +25,10 @@ numbers cannot be compared as they are.
 | Gases, sea ice, glaciers | As published | | |
 
 Published ranges move with the values. They are not widened for the uncertainty
-of the offset.
+of the offset. If an anchor or the overlap it requires is missing, the page
+names the series it cannot align and leaves them out of the chart and means.
+Other indicators remain available. If the headline cannot be computed, the
+page explains the gap without silently choosing a replacement.
 
 **Headline.** The mean, lowest and highest over the datasets in the newest year
 that at least two of them have in full. This range is disagreement between
@@ -49,6 +52,12 @@ FaIR runs in the tab with historical emissions to 2021 and SSP2-4.5 after. The
 page asks for each calendar year as a period, so each member's mean over the year
 is compared with an observed annual mean, not its value at the start of the year.
 
+For CO₂ the comparison uses the NOAA global series for the ten-year mean.
+The chart also shows the IGCC series where available. The text compares the
+observed decade with the model's 5–95% range and identifies complete NOAA
+years after 2022 outside the corresponding annual ranges. These are
+comparisons against one emissions path.
+
 Agreement is not independent evidence. The members were selected to match
 observed warming, ocean heat and CO₂ concentration up to 2022
 ([Smith et al. 2024](https://doi.org/10.5194/gmd-17-8569-2024)). Observed
@@ -61,7 +70,11 @@ the charts.
 ## Limits
 
 - Sea ice and glaciers have one dataset each, so no spread.
-- No ice-sheet series. Berkeley Earth (non-commercial), NOAAGlobalTemp and GISTEMP
+- No ice-sheet series. The [IMBIE catalogue](https://imbie.org/science/) links
+  to the 2026 release under the Open Government Licence v3.0. The individual
+  AVISO, NASA and University of Colorado altimetry products remain excluded.
+  The manifest records the terms found and the pages that could not be read.
+- Berkeley Earth (non-commercial), NOAAGlobalTemp and GISTEMP
   (US Government works with no licence statement) are allowed if
   [labelled as such](data-licences.md), and are not yet included. NCEI ocean heat and
   NSIDC sea ice state no licence either, and whether to include them has not been

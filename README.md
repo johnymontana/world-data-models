@@ -11,6 +11,11 @@ four Relate stores across three workers, a FaIR climate model in WebAssembly
 validated against the Python reference and running in the app, and a warming
 pattern drawn on a globe.
 
+**Start** at `/` (navigation order 0) opens with questions, observed indicators
+and a guide to the pages. It reads the observations pack without starting
+Relate. **Stores** at `/stores` (order 90) opens the databases and query
+console. These routes are relative to the site's base path.
+
 - [Build plan](docs/PLAN.md)
 - [Handoff](docs/HANDOFF.md): where the work stands, how it is organised and what comes next
 - [The app](app/README.md): how to run, build and test it

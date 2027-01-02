@@ -172,9 +172,10 @@ Later ranges are kept only in text. Export preserves the source format.
 `quote`, and the retired ids into `static/knowledge-entries/entries.json`, with a
 manifest. It runs before `dev`, `check`, `test` and `build`, and its output is
 not committed. The file is downloaded on the first import in a tab, checked
-against its SHA-256, and refused if a byte differs. On 2027-01-01, with 270
-entries and no retired id, it had 153,080 bytes (33,625 with gzip), and its
-manifest 28,699.
+against its SHA-256, and refused if a byte differs. On 2027-01-02,
+`npm run knowledge-entries` with Node 22.24.0 wrote 277 entries and no
+retired ids in 159,749 bytes (35,745 with gzip 1.13, `gzip -n -6 -c`).
+The manifest was another 29,680 bytes.
 
 **Importing a paper again.** Pass the ids of the entries whose `source_id` is
 that paper as `replaces`. They no longer count as existing, and if another

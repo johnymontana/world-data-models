@@ -19,7 +19,7 @@ node --test crates/wdm-inundation/js/wdm-inundation.test.mjs
 cd app && npm run e2e -- inundation                  # headless Chromium
 ```
 
-To rebuild (Python 3.13, from the repository root, under a minute):
+Rebuild with Python 3.13 from the repository root.
 
 ```sh
 python3.13 -m venv .venv-inundation
@@ -28,8 +28,14 @@ python3.13 -m venv .venv-inundation
 UPDATE_NATIVE=1 cargo test -p wdm-inundation --test golden
 ```
 
-The files come out byte for byte the same. `make_golden.py --fetch` also reads
-the real window from its source again, over the network. `native.txt` is written
+On 2027-01-01 the last two commands reproduced every committed golden file
+byte for byte on Linux 6.18.64 x86-64 with Python 3.13.5, using the pinned
+packages and the existing real window. Together they took 14.2 s on a
+Xeon Platinum 8573C VM (5 logical CPUs, 4-CPU quota, 16 GiB memory), excluding
+installation and using an existing Rust build. Other platforms were not tested.
+
+`make_golden.py --fetch` also reads the real window from its source again,
+over the network. `native.txt` is written
 by the crate itself, so it is no reference: it only carries the native build's
 answers to the tests under Node and in Chromium.
 

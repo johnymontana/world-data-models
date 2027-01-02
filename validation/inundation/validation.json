@@ -111,6 +111,10 @@
             {
               "file": "crates/wdm-inundation/tests/golden.rs",
               "name": "flooded_cells_equal_the_labelled_component_of_the_sea"
+            },
+            {
+              "file": "crates/wdm-inundation/js/wdm-inundation.test.mjs",
+              "name": "levels equal the reference, and every answer the native build, byte for byte"
             }
           ]
         },
