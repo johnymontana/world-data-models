@@ -95,6 +95,9 @@
               "name": "deterministic_runs_match_fair_2_3",
               "through": [
                 "DETERMINISTIC_LIMITS"
+              ],
+              "counts": [
+                6
               ]
             },
             {
@@ -139,7 +142,12 @@
               "file": "crates/wdm-fair/tests/golden.rs",
               "name": "deterministic_runs_match_fair_2_2",
               "through": [
-                "v2_2_tolerance"
+                "DETERMINISTIC_LIMITS",
+                "V2_2_FOREIGN_EXP_DETERMINISTIC_LIMITS"
+              ],
+              "counts": [
+                6,
+                6
               ]
             },
             {
@@ -175,7 +183,10 @@
           "tests": [
             {
               "file": "crates/wdm-fair/tests/golden.rs",
-              "name": "every_species_matches_fair_2_3"
+              "name": "every_species_matches_fair_2_3",
+              "counts": [
+                2
+              ]
             },
             {
               "file": "crates/wdm-fair/js/bench.mjs",
@@ -210,6 +221,9 @@
               "name": "energy_balance_model_matches_fair_2_3",
               "through": [
                 "energy_balance"
+              ],
+              "counts": [
+                5
               ]
             }
           ]
@@ -241,6 +255,9 @@
               "name": "energy_balance_model_matches_fair_2_2",
               "through": [
                 "energy_balance"
+              ],
+              "counts": [
+                4
               ]
             }
           ]
@@ -270,7 +287,13 @@
           "tests": [
             {
               "file": "crates/wdm-fair/tests/golden.rs",
-              "name": "stochastic_run_with_reference_noise_matches_fair_2_3"
+              "name": "stochastic_run_with_reference_noise_matches_fair_2_3",
+              "through": [
+                "STOCHASTIC_LIMITS"
+              ],
+              "counts": [
+                7
+              ]
             }
           ]
         },
@@ -306,7 +329,12 @@
               "file": "crates/wdm-fair/tests/golden.rs",
               "name": "stochastic_run_with_reference_noise_matches_fair_2_2",
               "through": [
-                "v2_2_tolerance"
+                "STOCHASTIC_LIMITS",
+                "V2_2_FOREIGN_EXP_STOCHASTIC_LIMITS"
+              ],
+              "counts": [
+                7,
+                7
               ]
             }
           ]
@@ -427,7 +455,10 @@
           "tests": [
             {
               "file": "crates/wdm-fair/tests/rcmip.rs",
-              "name": "every_species_matches_fair_2_3_on_rcmip_experiments"
+              "name": "every_species_matches_fair_2_3_on_rcmip_experiments",
+              "counts": [
+                2
+              ]
             },
             {
               "file": "crates/wdm-fair/js/bench.mjs",
@@ -509,7 +540,7 @@
             "kind": "publication",
             "title": "IPCC AR6 WGI, Summary for Policymakers",
             "doi": "10.1017/9781009157896.001",
-            "table": "Table SPM.1 for 2081-2100. For 1995-2014 the test quotes the AR6 value without naming a table"
+            "table": "Table SPM.1 for 2081–2100. For 1995–2014 see WGI Chapter 2, Cross-Chapter Box 2.3, Table 1, GSAT column (10.1017/9781009157896.004)."
           },
           "tolerances": [
             {
@@ -520,7 +551,7 @@
             {
               "value": 0.1,
               "measure": "absolute difference of the median from the assessed 0.85 K for 1995-2014",
-              "why": "The test gives the number and no derivation."
+              "why": "A regression check on the calibration. The median must stay within 0.1 K of the best estimate, inside both the +0.13 and −0.18 K sides of the assessed GSAT range. The choice is empirical."
             }
           ],
           "values": [
@@ -574,7 +605,10 @@
             },
             {
               "file": "crates/wdm-fair/js/bench.mjs",
-              "command": "node crates/wdm-fair/js/bench.mjs --full validation/fair/full-2.3.0"
+              "command": "node crates/wdm-fair/js/bench.mjs --full validation/fair/full-2.3.0",
+              "counts": [
+                2
+              ]
             }
           ],
           "by_hand": "The reference output is 300 MB per FaIR version, 120 MB for the RCMIP experiments, and not committed. validation/fair/README.md says how to make it, for 2.2.5 too."

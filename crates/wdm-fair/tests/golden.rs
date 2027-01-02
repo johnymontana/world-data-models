@@ -80,6 +80,7 @@ fn deterministic(series: &str, reference: Reference) -> Errors {
     errors
 }
 
+// tolerance fair/fair-2.2: 1e-10 x6
 // tolerance fair/fair-2.3: 1e-10 x6
 const DETERMINISTIC_LIMITS: [(&str, f64); 6] = [
     ("temperature", TOLERANCE),
@@ -104,34 +105,39 @@ fn deterministic_runs_match_fair_2_3() {
 /// times the difference FaIR 2.2.5 shows against itself.
 const V2_2_FOREIGN_EXP_TOLERANCE: f64 = 5e-5;
 
-fn v2_2_tolerance() -> f64 {
-    if exp_matches_reference(&golden("fair-2.2")) {
-        // tolerance fair/fair-2.2: 1e-10
-        // tolerance fair/stochastic-2.2: 1e-10
-        TOLERANCE
-    } else {
+// tolerance fair/fair-2.2: 5e-5 x6
+const V2_2_FOREIGN_EXP_DETERMINISTIC_LIMITS: [(&str, f64); 6] = [
+    ("temperature", V2_2_FOREIGN_EXP_TOLERANCE),
+    ("forcing_sum", V2_2_FOREIGN_EXP_TOLERANCE),
+    ("concentration", V2_2_FOREIGN_EXP_TOLERANCE),
+    ("ocean_heat_content_change", V2_2_FOREIGN_EXP_TOLERANCE),
+    ("toa_imbalance", V2_2_FOREIGN_EXP_TOLERANCE),
+    ("airborne_fraction_co2", V2_2_FOREIGN_EXP_TOLERANCE),
+];
+
+fn v2_2_exp_matches_reference() -> bool {
+    let matches = exp_matches_reference(&golden("fair-2.2"));
+    if !matches {
         println!(
             "note: exp() on this platform differs from the one the fair 2.2 reference \
              was made with; fair 2.2 results are compared to {V2_2_FOREIGN_EXP_TOLERANCE:e}"
         );
-        // tolerance fair/fair-2.2: 5e-5
-        // tolerance fair/stochastic-2.2: 5e-5
-        V2_2_FOREIGN_EXP_TOLERANCE
     }
+    matches
 }
 
 #[test]
 fn deterministic_runs_match_fair_2_2() {
-    let limit = v2_2_tolerance();
-    let limits: Vec<(&str, f64)> = DETERMINISTIC_LIMITS
-        .iter()
-        .map(|(name, _)| (*name, limit))
-        .collect();
+    let limits = if v2_2_exp_matches_reference() {
+        &DETERMINISTIC_LIMITS
+    } else {
+        &V2_2_FOREIGN_EXP_DETERMINISTIC_LIMITS
+    };
     assert_limits(
         &deterministic("2.2", Reference::V2_2),
         "fair 2.2.5, deterministic",
         &golden("fair-2.2"),
-        &limits,
+        limits,
     );
 }
 
@@ -261,7 +267,7 @@ fn energy_balance_model_matches_fair_2_3() {
 }
 
 /// A stochastic run fed the noise that FaIR drew.
-fn stochastic(series: &str, reference: Reference, limit: f64) {
+fn stochastic(series: &str, reference: Reference, limits: &[(&str, f64)]) {
     let golden = golden(&format!("fair-{series}"));
     let ensemble = load_ensemble();
     let noise = golden.get("stochastic", "noise");
@@ -295,28 +301,50 @@ fn stochastic(series: &str, reference: Reference, limit: f64) {
     check("toa_imbalance", &out.toa_imbalance);
     check("airborne_fraction_co2", &out.airborne_fraction);
     check("stochastic_forcing", &out.stochastic_forcing);
-    let mut limits: Vec<(&str, f64)> = DETERMINISTIC_LIMITS
-        .iter()
-        .map(|(name, _)| (*name, limit))
-        .collect();
-    limits.push(("stochastic_forcing", limit));
     assert_limits(
         &errors,
         &format!("fair {series}, stochastic with the reference's noise"),
         &golden,
-        &limits,
+        limits,
     );
 }
 
+// tolerance fair/stochastic-2.2: 1e-10 x7
+// tolerance fair/stochastic-2.3: 1e-10 x7
+const STOCHASTIC_LIMITS: [(&str, f64); 7] = [
+    ("temperature", TOLERANCE),
+    ("forcing_sum", TOLERANCE),
+    ("concentration", TOLERANCE),
+    ("ocean_heat_content_change", TOLERANCE),
+    ("toa_imbalance", TOLERANCE),
+    ("airborne_fraction_co2", TOLERANCE),
+    ("stochastic_forcing", TOLERANCE),
+];
+
+// tolerance fair/stochastic-2.2: 5e-5 x7
+const V2_2_FOREIGN_EXP_STOCHASTIC_LIMITS: [(&str, f64); 7] = [
+    ("temperature", V2_2_FOREIGN_EXP_TOLERANCE),
+    ("forcing_sum", V2_2_FOREIGN_EXP_TOLERANCE),
+    ("concentration", V2_2_FOREIGN_EXP_TOLERANCE),
+    ("ocean_heat_content_change", V2_2_FOREIGN_EXP_TOLERANCE),
+    ("toa_imbalance", V2_2_FOREIGN_EXP_TOLERANCE),
+    ("airborne_fraction_co2", V2_2_FOREIGN_EXP_TOLERANCE),
+    ("stochastic_forcing", V2_2_FOREIGN_EXP_TOLERANCE),
+];
+
 #[test]
 fn stochastic_run_with_reference_noise_matches_fair_2_3() {
-    // tolerance fair/stochastic-2.3: 1e-10
-    stochastic("2.3", Reference::V2_3, TOLERANCE);
+    stochastic("2.3", Reference::V2_3, &STOCHASTIC_LIMITS);
 }
 
 #[test]
 fn stochastic_run_with_reference_noise_matches_fair_2_2() {
-    stochastic("2.2", Reference::V2_2, v2_2_tolerance());
+    let limits = if v2_2_exp_matches_reference() {
+        &STOCHASTIC_LIMITS
+    } else {
+        &V2_2_FOREIGN_EXP_STOCHASTIC_LIMITS
+    };
+    stochastic("2.2", Reference::V2_2, limits);
 }
 
 /// The crate's own noise: repeatable, and with the spread the model implies.
