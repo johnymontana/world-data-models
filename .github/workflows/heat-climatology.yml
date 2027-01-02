@@ -75,9 +75,11 @@ jobs:
             knowledge/entries/variables/near-surface-relative-humidity.json \
             knowledge/entries/sources/era5-monthly-single-levels.json \
             docs/features/data-licences.md "$RUNNER_TEMP/result"
-          echo "Input commit \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
-          sha256sum "$PACK/manifest.json" >> "$GITHUB_STEP_SUMMARY"
-          du -sb "$PACK" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "Input commit \`$GITHUB_SHA\`"
+            sha256sum "$PACK/manifest.json"
+            du -sb "$PACK"
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: heat-climatology
