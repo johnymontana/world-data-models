@@ -175,6 +175,8 @@ def main() -> None:
     car_mean = sum(float(m) for _, m, _ in cars) / len(cars)
     need(round(car_mean, 1) == 21.8, f"Table 1 averages {car_mean}, not the 21.8 years in the text")
     car_spread = sum(weibull_sd(float(m), float(k)) for _, m, k in cars) / len(cars)
+    low = sum(float(shape) == 2 for _, _, shape in cars)
+    high = sum(float(shape) == 6 for _, _, shape in cars)
     retired = coal_retirements(args.cache)
     us_mean, us_spread = spread_by_capacity(retired)
     print(f"cars {car_mean:.3f} ± {car_spread:.3f} years; US coal {us_mean:.3f} ± {us_spread:.3f} years, {len(retired)} units")
@@ -192,7 +194,11 @@ def main() -> None:
                 "unit": "million cars",
                 "intensity_unit": "t CO₂ a year per car",
                 "mean_lifetime": number(round(car_mean, 1), "held-2021", "Mean over 31 European countries of the average lifetime in Table 1; 21.8 years is also in the text. It counts a car that is exported as gone."),
-                "spread": number(round(car_spread, 1), "held-2021", "Our calculation: the standard deviation of each country's Weibull fit in Table 1, averaged over the 31 countries."),
+                "spread": number(round(car_spread, 1), "held-2021", (
+                    f"We averaged the standard deviations of the {len(cars)} national Weibull fits in Table 1. "
+                    f"The shape parameter was limited to 2–6. Of {len(cars)} fits, {low + high} reached a limit "
+                    f"({low} at 2 and {high} at 6), so the limits affect the spread."
+                )),
                 "stock": number(1150, "yan-2024", "50 % of 2.3 billion road vehicles in the world in 2020 were passenger cars. About 10 million of them were electric, counted here as fossil."),
                 "intensity": number(round(2600 / 1150, 2), "yan-2024", "2.6 Gt CO₂ from passenger cars in 2020, divided by the number of cars. Tailpipe CO₂ only. Traffic was low in 2020."),
             },

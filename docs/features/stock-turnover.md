@@ -54,10 +54,15 @@ the change. The runs are subtracted member by member. After 2100 the scenario's 
 emissions return, outside what is shown. With the defaults and SSP2-4.5, warming in
 2081–2100 changes by −0.044 °C for cars (5–95 %: −0.060 to −0.031) and by −0.129 °C
 for coal power (−0.173 to −0.092). If the change takes more than all the fossil CO₂ a
-scenario has left, the page says so.
+scenario has left, the page says so. When every member gives exactly the same
+warming with and without the change, the page distinguishes a comparison with
+no change selected from one where the selected change leaves emissions the same.
+The explanation stays with the comparison when a control moves.
 
 **Registry.** Each finished comparison is recorded, unless the same one is already, with the settings under
 `inputs.turnover`, the pack, and the difference in `summary`. Moving a control records nothing.
+If another tab owns the workspace, the shared recorder follows the waiting
+comparison and updates the message when the workspace stores it.
 
 **Defaults** come from the pack; the page lists each with its source and licence, and
 marks those the visitor has changed. The year of clean sales, its path, growth and the
@@ -75,4 +80,6 @@ and other gases and aerosols from the same fuel.
 ([validation](../../validation/turnover/README.md)), 1,000 random settings, the pack's
 arithmetic and an exactly zero FaIR difference without a change.
 `npm run e2e -- stock-turnover` compares the chart tables with a separate calculation
-and the FaIR difference with a direct run of the module under Node.
+and the FaIR difference with a direct run of the module under Node. It also
+checks both explanations for zero warming difference and follows a waiting
+comparison across two tabs into the workspace.
