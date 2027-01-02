@@ -193,7 +193,7 @@ Browser checks and spikes use global tools. Install them once with
 `playwright install chromium`. On a minimal Linux system the browser can
 also need system libraries from `playwright install --with-deps chromium`.
 Run `npm run e2e -- accessibility` for the [page checks](../docs/architecture/app-foundation.md#accessibility)
-in both themes. Run `node --test e2e/lib/access-*.test.mjs` for their
+in both themes. Run `node --test e2e/lib/*.test.mjs` for their
 keyboard and chart fixtures.
 
 ## The runtime in one paragraph

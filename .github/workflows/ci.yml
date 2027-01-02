@@ -136,6 +136,8 @@ jobs:
         run: |
           npm install --global playwright@1.63.0 axe-core@4.14.1
           playwright install --with-deps chromium
+      - name: Show that the accessibility checks catch what they should
+        run: node --test e2e/lib/*.test.mjs
       - run: npm run e2e
         env:
           BASE_PATH: /world-data-models

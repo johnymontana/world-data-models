@@ -35,7 +35,7 @@ export const PRECIPITATION_CHANGE = [
 	'#003c30'
 ] as const;
 
-/** ColorBrewer's 9-class Purples with a darker second stop for separation under simulated tritanopia. */
+/** ColorBrewer's 9-class Purples with a darker second stop so that neighbours stay apart under simulated colour blindness. */
 export const SPREAD = ['#fcfbfd', '#eceaf2', '#dadaeb', '#bcbddc', '#9e9ac8', '#807dba', '#6a51a3', '#54278f', '#3f007d'] as const;
 
 export interface Ramp {

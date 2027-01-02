@@ -70,9 +70,12 @@ async function withTable(details, name, inspect) {
 	}
 }
 
-export async function checkCharts(page) {
+/** Check every chart on the page, and that there are at least `minimum` of them. */
+export async function checkCharts(page, minimum = 0, timeout = 60_000) {
 	// A figure around a canvas is a map. The audit checks those one by one.
 	const figures = page.locator('figure:not([data-testid=legend], :has(canvas))');
+	// A chart that never comes must fail, rather than leave nothing to check.
+	if (minimum > 0) await figures.nth(minimum - 1).waitFor({ timeout });
 	const count = await figures.count();
 	for (let i = 0; i < count; i++) {
 		const figure = figures.nth(i);
@@ -83,7 +86,8 @@ export async function checkCharts(page) {
 		});
 	}
 
-	if (await page.locator('main svg[role=img]').evaluateAll((all) => all.some((svg) => !svg.closest('figure'))))
+	// Whatever its role: a drawing outside a figure is the pathway editor, decoration marked as such, or a fault.
+	if (await page.locator('main svg:visible').evaluateAll((all) => all.some((svg) => !svg.closest('figure, [aria-hidden=true], [data-testid=drag]'))))
 		throw new Error('A chart is missing its figure and data table');
 	const drag = page.locator('svg[data-testid=drag]');
 	if (!(await drag.count())) return count;

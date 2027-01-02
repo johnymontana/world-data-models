@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const SERVICE = 'https://climate-api.open-meteo.com';
+export const SERVICE = 'https://climate-api.open-meteo.com';
 export const liveOrigins = [SERVICE];
 
 const MODELS = { MRI_AGCM3_2_S: 'MRI-AGCM3-2-S', HiRAM_SIT_HR: 'HiRAM-SIT-HR', FGOALS_f3_H: 'FGOALS-f3-H', EC_Earth3P_HR: 'EC-Earth3P-HR', CMCC_CM2_VHR4: 'CMCC-CM2-VHR4', NICAM16_8S: 'NICAM16-8S', MPI_ESM1_2_XR: 'MPI-ESM1-2-XR' };
@@ -17,7 +17,7 @@ const DAY = 86_400_000;
 const PERIODS = [[1995, 2014], [2030, 2049]];
 
 /** A made-up answer to a request: a seasonal cycle, a trend and noise, in tenths of a degree, different for each model and place. */
-function answer(url) {
+export function answer(url) {
 	const q = new URL(url).searchParams;
 	const models = q.get('models').split(',');
 	const time = [];

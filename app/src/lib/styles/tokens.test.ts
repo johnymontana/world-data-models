@@ -48,11 +48,15 @@ test('series colours meet 3:1, except four light ones that need a label or a tab
 	expect(weak('light')).toEqual([2, 3, 4, 5]);
 });
 
-// #157, set before measuring. Simulate complete protanopia, deuteranopia
-// and tritanopia with the severity 1.0 matrices from the 2009 model
-// (doi:10.1109/TVCG.2009.113) in linear sRGB. Clip to the display gamut.
+// #157. Simulate complete protanopia and deuteranopia with the severity 1.0
+// matrices of Machado et al. 2009 (doi:10.1109/TVCG.2009.113). That paper
+// covers tritanomaly only and says it does not model tritanopia, so use Brettel
+// et al. 1997 (doi:10.1364/JOSAA.14.002647) for it, with the matrices of
+// libDaltonLens (public domain, https://github.com/DaltonLens/libDaltonLens).
+// Both work in linear sRGB. Clip to the display gamut.
 // Compare Euclidean distances in Oklab. CSS Color 4 uses 0.02 ΔEOK as a
-// just noticeable difference (https://www.w3.org/TR/css-color-4/#binsearch).
+// just noticeable difference, for gamut mapping
+// (https://www.w3.org/TR/css-color-4/#pseudo-binsearch).
 // Our guard bands are two such differences for adjacent specified ramp stops
 // and five for adjacent series 1–2 through 7–8 in both themes, since thin
 // lines need more separation. No wraparound. The continuous gradient between
@@ -70,16 +74,28 @@ const simulations = {
 		[0.367322, 0.860646, -0.227968],
 		[0.280085, 0.672501, 0.047413],
 		[-0.011820, 0.042940, 0.968881]
-	],
-	tritanopia: [
-		[1.255528, -0.076749, -0.178779],
-		[-0.078411, 0.930809, 0.147602],
-		[0.004733, 0.691367, 0.303900]
 	]
 } as const;
+// Two half planes, each with its own projection, on either side of a plane through the greys.
+const tritan = {
+	plane: [0.03901, -0.02788, -0.01113],
+	above: [
+		[1.01277, 0.13548, -0.14826],
+		[-0.01243, 0.86812, 0.14431],
+		[0.07589, 0.80500, 0.11911]
+	],
+	below: [
+		[0.93678, 0.18979, -0.12657],
+		[0.06154, 0.81526, 0.12320],
+		[-0.37562, 1.12767, 0.24796]
+	]
+} as const;
+const modes = ['protanopia', 'deuteranopia', 'tritanopia'] as const;
 
-function simulate([r, g, b]: ramps.Rgb, mode: keyof typeof simulations): ramps.Rgb {
-	return simulations[mode].map(([x, y, z]) => Math.max(0, Math.min(1, x * r + y * g + z * b))) as ramps.Rgb;
+function simulate([r, g, b]: ramps.Rgb, mode: (typeof modes)[number]): ramps.Rgb {
+	const [x, y, z] = tritan.plane;
+	const matrix = mode !== 'tritanopia' ? simulations[mode] : x * r + y * g + z * b >= 0 ? tritan.above : tritan.below;
+	return matrix.map(([x, y, z]) => Math.max(0, Math.min(1, x * r + y * g + z * b))) as ramps.Rgb;
 }
 
 // D65 linear sRGB to Oklab, 2021 matrices at https://bottosson.github.io/posts/oklab/
@@ -98,14 +114,15 @@ test('colour conversion uses linear light, clips simulated primaries and preserv
 	const red = linearRgb('#ff0000');
 	expect(simulate(red, 'protanopia')).toEqual([0.152286, 0.114503, 0]);
 	expect(simulate(red, 'deuteranopia')).toEqual([0.367322, 0.280085, 0]);
-	expect(simulate(red, 'tritanopia')).toEqual([1, 0, 0.004733]);
+	expect(simulate(red, 'tritanopia')).toEqual([1, 0, 0.07589]);
+	expect(simulate(linearRgb('#00ff00'), 'tritanopia')).toEqual([0.18979, 0.81526, 1]);
 	expect(oklab(red).map((v) => v.toFixed(6))).toEqual(['0.627955', '0.224863', '0.125846']);
 	const [l, a, b] = oklab(linearRgb('#808080'));
 	expect(l).toBeCloseTo(0.599871, 6);
 	expect(Math.hypot(a, b)).toBeLessThan(1e-6);
 });
 
-test.each(Object.keys(simulations) as (keyof typeof simulations)[])('%s separates neighbouring chart series and ramp stops', (mode) => {
+test.each(modes)('%s separates neighbouring chart series and ramp stops', (mode) => {
 	function compare(name: string, stops: readonly string[], minimum: number) {
 		expect(stops.length).toBeGreaterThan(1);
 		const values = stops.map((hex) => oklab(simulate(linearRgb(hex), mode)));

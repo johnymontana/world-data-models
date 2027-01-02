@@ -38,6 +38,16 @@ test('finds a finite sample after a gap, checks the rounding and restores the di
 	assert.equal(await page.locator('details[open]').count(), 0);
 });
 
+test('detects a chart that never comes, and a drawing with neither role nor figure', async (t) => {
+	const page = await fixture(t);
+	page.setDefaultTimeout(500);
+	await assert.rejects(checkCharts(page, 2, 500), /Timeout 500ms/);
+	await page.evaluate(() => document.querySelector('main').insertAdjacentHTML('beforeend', '<svg width="20" height="20"></svg>'));
+	await assert.rejects(checkCharts(page), /missing its figure/);
+	await page.evaluate(() => document.querySelector('main > svg').setAttribute('aria-hidden', 'true'));
+	assert.equal(await checkCharts(page), 1);
+});
+
 for (const [name, fault, error] of [
 	['a missing table', () => document.querySelector('table').remove(), /missing accessible data table/],
 	['a wrong value', () => document.querySelector('tbody tr:last-child td').textContent = '−2.47', /table -2.47, input -2.478/],
