@@ -61,7 +61,10 @@
           "tests": [
             {
               "file": "app/src/lib/budget/budget.test.ts",
-              "name": "the pack holds AR6 Table SPM.2, written out here from the report"
+              "name": "the pack holds AR6 Table SPM.2, written out here from the report",
+              "counts": [
+                2
+              ]
             },
             {
               "file": "app/src/lib/budget/budget.test.ts",
@@ -80,6 +83,11 @@
           },
           "tolerances": [
             {
+              "value": 0,
+              "measure": "difference between the pack and each published budget, GtCO2",
+              "why": "The pack copies the three rounded figures directly."
+            },
+            {
               "value": 7,
               "measure": "absolute difference, GtCO2",
               "why": "The paper takes off the CO2 absorbed by cement, about 0.7 GtCO2 in each of six years, and rounds to 5 GtC."
@@ -90,7 +98,6 @@
             560,
             1060
           ],
-          "values_from": "packs/ar6-budgets/budgets.json",
           "tests": [
             {
               "file": "app/src/lib/budget/budget.test.ts",
@@ -147,7 +154,11 @@
           "tests": [
             {
               "file": "app/src/lib/budget/budget.test.ts",
-              "name": "TCRE turns CO2 into warming"
+              "name": "TCRE turns CO2 into warming",
+              "counts": [
+                1,
+                3
+              ]
             }
           ]
         }
@@ -191,7 +202,10 @@
           "tests": [
             {
               "file": "app/src/lib/budget/kaya.test.ts",
-              "name": "LMDI-I on a case worked by hand"
+              "name": "LMDI-I on a case worked by hand",
+              "counts": [
+                4
+              ]
             }
           ]
         },

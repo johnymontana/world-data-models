@@ -32,6 +32,12 @@ export interface Indicator {
 export const headlineDatasets = (indicator: Indicator, datasets: readonly Aligned[]): Aligned[] =>
 	datasets.filter((d) => !indicator.headline || indicator.headline.includes(d.info.id));
 
+// The FaIR comparison and sensitivity experiment keep their original comparison set
+// as new series join the observational headline.
+const comparisonIds = ['temperature-hadcrut5', 'temperature-era5', 'temperature-jma'];
+export const comparisonTemperatures = (datasets: readonly Aligned[]): Aligned[] =>
+	datasets.filter((d) => comparisonIds.includes(d.info.id));
+
 const gas = (id: string, title: string, unit: string, reference: Years, digits: number, about: string): Indicator => ({
 	id,
 	title,
@@ -55,14 +61,14 @@ export const INDICATORS: Indicator[] = [
 		digits: 2,
 		alignment: { baseline: { from: 1850, to: 1900 }, overlap: { from: 1981, to: 2010 }, anchor: 'temperature-igcc' },
 		baseline: '1850–1900 mean',
-		headline: ['temperature-hadcrut5', 'temperature-era5', 'temperature-jma'],
+		headline: [...comparisonIds, 'temperature-berkeley', 'temperature-noaaglobaltemp', 'temperature-gistemp'],
 		reference: { from: 1961, to: 1990 },
 		start: 1850,
 		zero: true,
 		about:
 			'One year above 1.5 °C is not a breach of the Paris Agreement’s limit, which is about the average over some 20 years.',
 		leavesOut:
-			'The range is how far the datasets differ. It is smaller than the full uncertainty: of the three, only HadCRUT5 reaches back to 1850–1900, so the other two cannot disagree about the early level. ERA5 is air temperature everywhere; the others use the sea surface over oceans. They share many of the same thermometers and ships.'
+			'The range measures disagreement between datasets. They share stations and ships, so they are not independent. ERA5 uses air temperature everywhere. Other series use sea surface temperature over open water. Aligning short records to one reference also leaves uncertainty about the early temperature out of the range.'
 	},
 	gas('co2', 'Carbon dioxide', 'ppm', { from: 1981, to: 1990 }, 1, 'The headline is the global mean from NOAA’s network. Mauna Loa is one mountain in Hawaii, with the longest direct record.'),
 	gas('ch4', 'Methane', 'ppb', { from: 1985, to: 1994 }, 0, 'The headline is the global mean from NOAA’s network.'),

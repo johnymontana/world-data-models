@@ -1,17 +1,37 @@
 # Spike 4: a prebuilt read-only bundle
 
-Status: done, 2026-12-31. A browser-openable `.rl` bundle can be built
-without the Relate CLI, and both reference stores open from one in the tab.
-`atlas` has since also been built natively *with spatially-relate*, on a
-Relate CLI built from source, republished and opened in the browser engine:
-see [Native atlas build](#native-atlas-build). That part was checked in Node,
-not in a browser. The app has used the native bundle since the
-[warming map](../features/warming-map.md).
+Both reference stores opened from `.rl` files in the browser. The Stores
+page normally uses the native atlas and seeds knowledge from its pack.
+The bundle profile opens knowledge from `knowledge.rl` as well.
 
-- Builder: [`pipeline/build_bundle.py`](../../pipeline/build_bundle.py)
-- Bundles: `app/static/bundles/knowledge.rl`, `app/static/bundles/atlas.rl`, each with a `.json` build report
-- Check: `s4` in [`app/spikes/multi-store.mjs`](../../app/spikes/multi-store.mjs); numbers in [`02-multi-store.results.json`](02-multi-store.results.json) under `bundle`
-- Native atlas: [`pipeline/build_atlas.sh`](../../pipeline/build_atlas.sh) builds `app/static/bundles/atlas-native.rl`; [`pipeline/check_atlas_bundle.mjs`](../../pipeline/check_atlas_bundle.mjs) checks it; numbers in [`04-bundle.native-atlas.results.json`](04-bundle.native-atlas.results.json)
+Both runs used local commit `abc2e5f26681`. Its Git tree
+`f8df43d1fdaa6289f28451e61bbf4c4b23b07cf0` is the tree of
+[the published revision](https://github.com/johnymontana/world-data-models/commit/e72222cb8c4d8b65eb5e7cfb2fa46d7cf65eae0c).
+Both measurements ran on the same otherwise idle
+Linux x64 machine with an Intel Xeon Platinum 8573C. Node saw 5 logical
+CPUs. The container limits were 4 CPUs and 16 GiB of memory.
+The harness ran headless Chromium 153.0.8010.12 with Node 22.24.0 and
+`@relate/relate-wasm` 1.7.0. Vite served the production build locally
+at base path `/world-data-models`. Routes below are relative to that base.
+
+| Run | Started (UTC) | Raw results |
+| --- | --- | --- |
+| First | 2027-01-02T01:55:34.446Z | [`02-multi-store.first.results.json`](02-multi-store.first.results.json) |
+| Second | 2027-01-02T01:58:17.957Z | [`02-multi-store.results.json`](02-multi-store.results.json) |
+
+Browser ranges give the minimum and maximum of these two runs. Equal
+timings at the recorded precision have the same value at both ends.
+
+All 19 checks of the [multi-store harness](../../app/spikes/multi-store.mjs)
+passed in each run. [Spike 2](02-multi-store.md) gives the commands and
+compares memory with the existing budgets. The [native atlas build](#native-atlas-build)
+and earlier Node measurements below date from the original spike.
+
+- [`pipeline/build_bundle.py`](../../pipeline/build_bundle.py) builds
+  `knowledge.rl` and `atlas.rl` with their JSON reports under `app/static/bundles/`.
+- [`pipeline/build_atlas.sh`](../../pipeline/build_atlas.sh) builds
+  `atlas-native.rl`. The [Node checks](../../pipeline/check_atlas_bundle.mjs)
+  have their own [raw results](04-bundle.native-atlas.results.json).
 
 ## The question
 
@@ -53,36 +73,78 @@ uv venv .venv && uv pip install --python .venv/bin/python relate-db==1.7.0
 
 ## Result
 
-**It works.** Measured in Chromium by check `s4` unless marked Node:
+Each run used three fresh browser contexts, called profiles in the results.
 
-| Finding | Evidence |
-| --- | --- |
-| The bundle opens in the browser with `openBundle` | `knowledge` ready with 25 nodes and 23 relationships; the seven CMIP7 marker codes come back in order |
-| A region query returns from a bundle (the plan's exit test) | `atlas.rl`: `MATCH (r:Region {key: "MED"})-[:IN_GROUP]->(g)` returns Mediterranean, Europe-Africa, Land-Ocean |
-| Schema travels with the bundle | 5 uniqueness constraints present after opening, none created in the tab |
-| The handle is read-only by construction | `CREATE` is refused: `WriteOnReadOnlyAccessDatabase` (Node) |
-| The codec matters | A bundle written by a default native open is refused: `parquet snapshot codec is not compiled into this build` (Node) |
-| The build is reproducible | Two builds of the same pack gave the same sha256 |
-| Recovery works | After the worker is killed, `knowledge` is back in 130–319 ms, "reopened from its bundle"; the reopen itself takes 4–26 ms from the HTTP cache |
-
-### Size and open time against the JSON-seed route
-
-Tiny graphs, in the browser, cold start in a fresh profile:
-
-| | Bundle | Pack (JSONL, seeded by `UNWIND`) |
+| Profile | Route | What it measured |
 | --- | --- | --- |
-| `knowledge` (48 elements), bytes | 40,960 | 4,908 |
-| `knowledge`, gzip -9 | 2,946 | 1,701 |
-| `knowledge`, from fetch to queryable | 38–120 ms | 266–411 ms |
-| `atlas` (130 elements), bytes | 53,248 | 13,753 |
-| `atlas`, gzip -9 | 3,738 | 2,383 |
-| `atlas`, from fetch to queryable | 6–8 ms (second store in the worker) | 22–56 ms (second store in the worker) |
+| Default | `/stores` | Open `atlas-native.rl`, seed `knowledge` from its pack and fork `knowledge` with the button. This profile also ran the reload, failure, handover and load tests. |
+| Bundle | `/stores?knowledge=bundle` | Open `knowledge.rl` and the native atlas. Check `s4` then opened the sample `atlas.rl` in the running worker and tested recovery. |
+| Fallback | `/stores` | Playwright returned HTTP 404 for `bundles/atlas-native.json`. The page seeded the placeholder atlas pack. The harness called `fork('atlas')` on the coordinator in the page. |
 
-A bundle is larger on disk at this size because the file has a fixed layout of
-4 KiB pages; over HTTP with compression the difference is about 1 kB.
+Playwright routing disables the HTTP cache in the fallback profile.
+The knowledge fork includes the button click and the wait for the ready
+row. The atlas fork times the coordinator call alone. The native atlas
+contains points that a JSON fork cannot carry.
 
-A larger graph, 50,000 nodes and 100,000 relationships, **measured in Node, not
-in a browser**:
+### Knowledge in Chromium
+
+Check `s4` returned all 7 CMIP7 marker codes in order and found 11
+constraints in the bundle. The counts matched the pack with
+277 nodes and 669 relationships. After an injected trap the reference
+worker recovered in 335.5–349.1 ms. Reopening `knowledge.rl` itself
+took 69.4–80.9 ms.
+
+The JSON section `bundle` records the two ways to open `knowledge`.
+`bundleRoute` comes from the bundle profile. `packRoute` reuses the
+knowledge timings from the default profile's first visit.
+
+| Measurement | Bundle profile | Default profile (JSONL pack) |
+| --- | --- | --- |
+| Bytes | 274,432 | 218,453 |
+| Bytes with gzip -9 | 45,145 | unmeasured |
+| `knowledge`, from fetch to queryable | 215.0–246.9 ms | 1,624.1–1,796.4 ms |
+| Navigation to ready | 2,324.4–2,618.1 ms | 3,634.3–3,826.8 ms |
+
+The pack size comes from the manifest's total for its data files. The
+pack time combines 30.8–81.7 ms to open an empty store, 699.9–838.7 ms to
+fetch and verify the pack and 754.6–1,014.8 ms to load its rows. The range
+uses the sum of those phases within each run. For the bundle, the
+worker adds the time to download and verify the file to the open time.
+The page fetches the build report separately. Navigation includes engine
+startup and all three stores. In the default profile the subsequent
+knowledge fork took 1,636.8–2,104.3 ms from the click to the ready row.
+
+### The three atlas measurements in Chromium
+
+| Profile and source | Graph | Fetch, verify and open or seed | Raw field |
+| --- | --- | --- | --- |
+| Default, `atlas-native.rl` | 72 nodes and 232 relationships | 187.1–188.3 ms | `timings.coldBoot.stores.atlasNative.openMs` |
+| Bundle, `atlas.rl` | 72 nodes and 58 relationships | 14.5–17.7 ms | `bundle.atlasBundle.fetchVerifyAndOpenMs` |
+| Fallback, sample pack | 72 nodes and 58 relationships | 559.0–613.1 ms | sum of `openMs`, `seedFetchMs` and `seedLoadMs` in `timings.coldBoot.stores.atlas` |
+
+The [native build report](../../app/static/bundles/atlas-native.json)
+lists 430,080 bytes for the atlas with outlines and borders. In the
+bundle profile, check `s4` added the 53,248-byte `atlas.rl` derived
+from the placeholder pack to an already running worker. Its region query
+for `MED` returned Mediterranean, Europe-Africa, Land-Ocean.
+
+The [sample manifest](../../app/static/packs/atlas/manifest.json) lists
+13,753 bytes of data. In the fallback profile, opening the empty store took
+0.6–0.8 ms, fetching and verifying the sample took 80.6–95.8 ms and loading
+its rows took 462.4–531.9 ms. The sum above uses each run's own
+three phases. The page reached ready in 3,724.3–3,893.7 ms.
+Forking that store took 848.6–889.4 ms. Both copies identified
+Europe-Africa as the group for `MED`. The graph contents, worker state
+and cache settings differ across profiles, which limits direct comparisons.
+
+### Earlier checks in Node
+
+The original probe found that `CREATE` on a read-only bundle failed with
+`WriteOnReadOnlyAccessDatabase`. A default native snapshot failed with
+`parquet snapshot codec is not compiled into this build`. The original
+build check also found matching SHA-256 values for two builds of one pack.
+
+The larger Node comparison used 50,000 nodes and 100,000 relationships.
 
 | | Bundle | Pack |
 | --- | --- | --- |
@@ -92,8 +154,8 @@ in a browser**:
 | Wasm memory afterwards | 141 MiB | 189 MiB |
 | Native build time | 11 s | |
 
-So at a realistic size a bundle opens about six times faster and settles a
-quarter lower in memory, for about 40 % more compressed bytes on the wire.
+In that Node test, opening the bundle took about a sixth of the time and
+used about a quarter less memory, for about 40 % more compressed bytes.
 
 ## What this means for the plan
 
@@ -101,11 +163,10 @@ quarter lower in memory, for about 40 % more compressed bytes on the wire.
    the pinned `relate-db` wheel. The CLI is not needed for this. A store that
    needs spatially-relate (geometry, spatial joins) needs the CLI and the
    extensions in CI as well.
-2. **Keep the pack as the source of truth.** A pack is reviewable text; the
-   bundle is derived from it and records the pack's sha256 in its report. The
-   runtime keeps both routes: `defaultStores` takes an optional bundle, and the
-   app uses it with `?knowledge=bundle`. The default is still the pack until
-   the bundles are built in CI and not by hand.
+2. **Keep the pack as the source of truth.** A pack is reviewable text.
+   The derived bundle records the pack's SHA-256 in its report. By default
+   `/stores` uses the knowledge pack and the native atlas bundle. The
+   `/stores?knowledge=bundle` route uses the knowledge bundle.
 3. **Pin the wheel to the engine version.** The bundle format moves with the
    engine; the report records the version that wrote it.
 4. **Verify the download.** The runtime checks the bundle's sha256 against the

@@ -15,6 +15,15 @@ import parsers as p
 
 CHECKED = "2027-01-01"
 
+BERKELEY = "https://berkeleyearth.org/data/"
+NCEI = "https://www.ncei.noaa.gov/products/land-based-station/noaa-global-temp"
+GISTEMP = "https://data.giss.nasa.gov/gistemp/"
+NO_STATEMENT = {
+    "spdx": "LicenseRef-US-Government-no-statement",
+    "name": "US Government work, no licence statement",
+    "checked": "2027-01-02",
+}
+
 CC_BY = {"spdx": "CC-BY-4.0", "name": "Creative Commons Attribution 4.0 International", "url": "https://creativecommons.org/licenses/by/4.0/"}
 US_GOV = {"spdx": "LicenseRef-US-public-domain", "name": "Public domain (United States government work)", "url": "https://gml.noaa.gov/about/disclaimer.html"}
 NOAA_SERVERS = (
@@ -87,6 +96,7 @@ class Source:
     max_lag: int | None = 2
     note: str = ""
     limits_gaps: tuple[int, ...] = field(default=())
+    digits: int = 4
 
 
 SOURCES: list[Source] = [
@@ -201,6 +211,94 @@ SOURCES: list[Source] = [
         ),
         transformation="Global column copied (published to 2 decimals). A value marked * is JMA's preliminary one and is kept as incomplete.",
         limits={"first": 1891, "minimum": -1.5, "maximum": 3},
+    ),
+    Source(
+        id="temperature-berkeley",
+        indicator="temperature",
+        title="Berkeley Earth high-resolution global mean (beta)",
+        publisher="Berkeley Earth",
+        homepage=BERKELEY,
+        version="BEST-HR beta, land analysis {}",
+        version_from=("annual", r"The land analysis was run on ([^\r\n]+)"),
+        files={"annual": "https://storage.googleapis.com/berkeley-earth-temperature-hr/global/Global_TAVG_annual.txt"},
+        parse=p.berkeley_earth,
+        unit="°C",
+        baseline="1951–1980 mean",
+        baseline_years=(1951, 1980),
+        uncertainty="95% interval for statistical and spatial undersampling and ocean biases",
+        licence={
+            "spdx": "CC-BY-NC-4.0",
+            "name": "Creative Commons Attribution-NonCommercial 4.0 International",
+            "url": "https://creativecommons.org/licenses/by-nc/4.0/",
+            "found": "For non-commercial use only. Credit Berkeley Earth and refer to www.berkeleyearth.org.",
+            "foundAt": BERKELEY,
+            "checked": "2027-01-02",
+        },
+        citation=(
+            "Berkeley Earth, https://www.berkeleyearth.org/. Rohde, R. A., Calvert, B., and Hausfather, Z. (2026). "
+            "Berkeley Earth Surface Temperature - High-Resolution (BEST-HR): a 0.25° Global Gridded Temperature Data Set "
+            "for Climate Monitoring. Earth Syst. Sci. Data Discuss., preprint in review, https://doi.org/10.5194/essd-2026-412."
+        ),
+        transformation="Annual global anomaly from the summary. Limits are the value minus and plus its reported annual uncertainty.",
+        note="The publisher ended updates to the older one-degree summary in 2025. This replacement uses air temperature above sea ice. It is a beta release and may change during review.",
+        limits={"first": 1850, "minimum": -1.5, "maximum": 3},
+    ),
+    Source(
+        id="temperature-noaaglobaltemp",
+        indicator="temperature",
+        title="NOAAGlobalTemp",
+        publisher="NOAA National Centers for Environmental Information",
+        homepage=NCEI,
+        version="NOAAGlobalTemp 6.1.0, release {}",
+        version_from=("annual", r"v6\.1\.0\.(\d{6})\.asc$"),
+        files={"annual": Page("https://www.ncei.noaa.gov/data/noaa-global-surface-temperature/v6.1/access/timeseries/", p.NOAA_GLOBAL_ANNUAL_LINK)},
+        parse=p.noaa_global_temp,
+        unit="°C",
+        baseline="1991–2020 mean",
+        baseline_years=(1991, 2020),
+        uncertainty="No annual uncertainty in this series",
+        licence=NO_STATEMENT | {
+            "url": NCEI,
+            "foundAt": NCEI,
+            "found": "No licence statement found. The version 6.1.0 page asks for a citation naming the subset used.",
+        },
+        citation=(
+            "Huang, B., X. Yin, M. J. Menne, R. Vose. NOAA Global Surface Temperature Dataset (NOAAGlobalTemp), "
+            "Version 6.1.0 [global land and ocean, 90°S–90°N, annual]. NOAA National Centers for Environmental Information. "
+            "https://doi.org/10.25921/vvaa-wq11. Accessed {retrieved}."
+        ),
+        transformation="Annual global land and ocean anomalies copied at six decimal places. The final month in the release name dates the running year.",
+        limits={"first": 1850, "minimum": -1.5, "maximum": 3},
+        digits=6,
+    ),
+    Source(
+        id="temperature-gistemp",
+        indicator="temperature",
+        title="NASA GISTEMP v4",
+        publisher="NASA Goddard Institute for Space Studies",
+        homepage=GISTEMP,
+        version="GISTEMP v4",
+        files={"annual": GISTEMP + "tabledata_v4/GLB.Ts+dSST.csv"},
+        parse=p.gistemp,
+        unit="°C",
+        baseline="1951–1980 mean",
+        baseline_years=(1951, 1980),
+        uncertainty="No annual uncertainty in this table",
+        licence=NO_STATEMENT | {
+            "url": GISTEMP,
+            "foundAt": GISTEMP,
+            "found": "No data licence statement found. GISS asks for citations of the dated page and the 2024 uncertainty paper.",
+        },
+        citation=(
+            "GISTEMP Team, {year}. GISS Surface Temperature Analysis (GISTEMP), version 4. NASA Goddard Institute for Space Studies. "
+            "Dataset accessed {retrieved} at https://data.giss.nasa.gov/gistemp/. "
+            "Lenssen, N., G. A. Schmidt, M. Hendrickson, P. Jacobs, M. Menne, and R. Ruedy (2024). "
+            "A GISTEMPv4 observational uncertainty ensemble. J. Geophys. Res. Atmos., 129, e2023JD040179. "
+            "https://doi.org/10.1029/2023JD040179."
+        ),
+        cited=Cited(GISTEMP, r"GISTEMP Team,\s*(\d{{4}}):"),
+        transformation="Complete years use the published J-D column. A partial year is the mean of its published months, rounded to four decimals.",
+        limits={"first": 1880, "minimum": -1.5, "maximum": 3},
     ),
     Source(
         id="co2-noaa-global",
@@ -498,7 +596,6 @@ HUMAN_INDUCED = Source(
 )
 
 EXCLUDED = [
-    {"name": "Berkeley Earth global temperature", "reason": "Not yet included. CC BY-NC 4.0, for non-commercial use only: allowed here if labelled so.", "url": "https://berkeleyearth.org/data/"},
     {"name": "NSIDC Sea Ice Index (G02135, version 4)", "reason": "The dataset page requires citation but states no licence, and NSIDC is a university centre, not a federal agency. Terms unclear. Sea ice therefore has one dataset.", "url": "https://nsidc.org/data/g02135/versions/4"},
     {"name": "Frederikse et al. 2020 sea-level reconstruction", "reason": "The Zenodo record gives a closed licence (\"All Rights Reserved\").", "url": "https://zenodo.org/records/3862995"},
     {"name": "Church and White 2011 sea-level reconstruction (CSIRO)", "reason": "The download page asks for acknowledgement but states no licence. Terms unclear.", "url": "https://www.cmar.csiro.au/sealevel/sl_data_cmar.html"},
@@ -523,7 +620,5 @@ EXCLUDED = [
         "reason": "Checked 2027-01-01. The 2026 Greenland and Antarctica dataset linked from https://imbie.org/science/ is available under the Open Government Licence v3.0 according to the UK Polar Data Centre. The pack does not include an ice-sheet indicator.",
         "url": "https://data.bas.ac.uk/full-record.php?id=GB/NERC/BAS/PDC/02074",
     },
-    {"name": "NOAAGlobalTemp (NOAA NCEI)", "reason": "Not yet included. A US Government work whose metadata asks for citation but states no licence: allowed here if labelled so.", "url": "https://www.ncei.noaa.gov/products/land-based-station/noaa-global-temp"},
-    {"name": "GISTEMP v4 (NASA GISS)", "reason": "Not yet included. A US Government work whose page asks for citation but states no licence: allowed here if labelled so.", "url": "https://data.giss.nasa.gov/gistemp/"},
     {"name": "Ocean heat content of NOAA NCEI", "reason": "Not yet included. A US Government work whose metadata asks for citation but states no licence. Whether to include it has not been decided.", "url": "https://www.ncei.noaa.gov/access/global-ocean-heat-content/"},
 ]

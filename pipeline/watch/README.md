@@ -19,12 +19,13 @@ Plain ES modules for Node 22, no dependencies.
 | `lib/radar.mjs` | Queries, scoring and ranking |
 | `lib/render.mjs`, `lib/text.mjs` | Issue bodies and the escaping of text written by strangers |
 | `lib/github.mjs`, `lib/http.mjs` | GitHub calls; the HTTP client with retries and spacing |
-| `test/` | Offline tests. Fixtures are real responses fetched on 2027-01-01, trimmed |
+| `test/` | Offline tests. Files under `fixtures/` are trimmed responses fetched on 2027-01-01. The Relate tests use synthetic registry responses |
 
 ## Run it
 
 ```sh
 node --test pipeline/watch/test/*.test.mjs             # offline
+node --test pipeline/watch/test/relate.test.mjs         # offline dry runs for just the three packages
 
 node pipeline/watch/watch.mjs --dry-run --no-github    # live sources, writes nothing
 GITHUB_REPOSITORY=owner/name node pipeline/watch/watch.mjs --dry-run   # also reads earlier issues, needs gh
@@ -33,6 +34,11 @@ node pipeline/watch/watch.mjs --dry-run --no-github --only watch       # or: --o
 
 A full dry run takes about a minute, most of it waiting between requests to the
 same host. Outside GitHub Actions the tool refuses to run without `--dry-run`.
+
+The offline Relate tests use the same dry-run logic with a local client. They
+check the watch list against `app/package.json` and supply the pins as the newest
+final releases. Expect zero new items at the pins, one after lowering the browser
+baseline in memory and three after lowering all three baselines.
 
 | Variable | Meaning |
 | --- | --- |
@@ -65,6 +71,7 @@ is a series, or to say what depends on it:
 | `datacite-series` | `query`, `titlePattern` | `edition` |
 | `doi-status` | `doi`. Finds corrections, retractions and successors | none; `known` lists notices to ignore, as `{ "doi", "type" }` |
 | `pypi-feed` | `project` | `version` |
+| `npm` | `package` including its scope, if any | `version` listed in the registry as a final `x.y.z` release |
 | `news-feed` | `url`, `include`, `exclude` | `date`, and `newest`: the date of the newest entry seen |
 | `git-tags` | `repository`, whose release tags look like `v1.2.3` | `version` |
 | `file-digest`, `file-etag` | `url` | `value` |

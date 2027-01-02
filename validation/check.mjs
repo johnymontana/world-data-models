@@ -148,9 +148,17 @@ export function markersIn(text) {
 			return { value: number === undefined ? NaN : Number(number), times: Number(times ?? 1) };
 		});
 		const written = numbersIn(statement, text);
-		const exact = /\b(toEqual|toBe|assert_eq!|assert\.equal)\(/.test(statement);
-		const missing = wanted.filter(({ value, times }) => (value === 0 ? !exact : written.filter((w) => same(value, w)).length !== times));
-		return [{ id: m[1], at: start, end, values: wanted.map((w) => w.value), missing: missing.map((w) => w.value) }];
+		// An assertion message is not evidence of equality. Ignore quoted
+		// text and block comments before looking at the matcher.
+		const code = statement.replace(/(["'`])(?:\\.|(?!\1)[^\\])*\1|\/\*[\s\S]*?\*\//g, ' ');
+		const boolean = /\b(?:toEqual|toBe)\s*\(\s*(?:\(\s*)*(?:true|false)\s*(?:\)\s*)*,?\s*\)/.test(code);
+		const exact = /\b(toEqual|toBe|assert_eq!|assert\.equal)\(/.test(code) && (!boolean || code.includes('==='));
+		const missing = wanted.filter(({ value, times }, index) => {
+			// Repeated limits in one statement must use xN. One equality counts once.
+			if (times < 1 || wanted.slice(0, index).some((w) => same(w.value, value))) return true;
+			return value === 0 ? !exact || times !== 1 : written.filter((w) => same(value, w)).length !== times;
+		});
+		return [{ id: m[1], at: start, end, limits: wanted, missing: missing.map((w) => w.value) }];
 	});
 }
 
@@ -255,7 +263,10 @@ export function check(rootDir) {
 			const where = `${family}.runtime_dependencies[${i}]`;
 			if (!fields(where, d, { name: [isText, 'the name of the crate'], decision: [isText, 'the decision in docs/PLAN.md section 11 that allows it'] })) return d?.name;
 			const decisions = /^## 11\.[\s\S]*?(?=^## 12\.)/m.exec(text('docs/PLAN.md'))?.[0] ?? '';
-			const named = decisions.split('\n').some((line) => line.startsWith('|') && line.split('|')[1].trim() === d.decision.trim());
+			// A decision has at least two table rows above it, the header and separator.
+			const named = decisions.split('\n').some((line, i, lines) =>
+				line.startsWith('|') && lines[i - 1]?.startsWith('|') && lines[i - 2]?.startsWith('|') && line.split('|')[1].trim() === d.decision.trim()
+			);
 			if (!named) problem(`${where}.decision`, `"${d.decision}" is not in the first column of a table in docs/PLAN.md section 11`);
 			return d.name;
 		});
@@ -354,7 +365,8 @@ export function check(rootDir) {
 				name: [isText, 'the name of the test', true],
 				command: [isText, 'the command, for a script that compares and exits non-zero', true],
 				through: [listOf(isText), 'the functions and constants of the file that the test takes its limits from', true],
-				tolerances: [listOf(isNumber), 'the tolerances that it holds, if they are not all', true]
+				tolerances: [listOf(isNumber), 'the tolerances that it holds, if they are not all', true],
+				counts: [listOf((v) => Number.isSafeInteger(v) && v > 0), 'a positive count for each tolerance of the test', true]
 			})) return;
 			if (!t.name === !t.command) return problem(at, 'needs a name or a command, and not both');
 			if (!present.has(t.file)) return problem(`${at}.file`, `${t.file} does not exist`);
@@ -382,11 +394,18 @@ export function check(rootDir) {
 			const markers = markersIn(source);
 			const own = markers.filter((m) => m.id === id && inParts(m));
 			for (const m of own) tied.add(`${t.file} ${m.at}`);
-			const held = own.flatMap((m) => m.values);
+			const limits = own.flatMap((m) => m.limits);
+			const held = limits.map((l) => l.value);
 			all.push(...held);
 			const tolerances = t.tolerances ?? recorded;
+			if (t.counts && t.counts.length !== tolerances.length) problem(`${at}.counts`, 'needs one count for each tolerance of the test');
 			for (const v of tolerances) if (!recorded.some((w) => same(v, w))) problem(`${at}.tolerances`, `${v} is not a tolerance of the comparison`);
 			if (!sameSet(held, tolerances)) problem(`${where}.tolerances`, `the record says ${tolerances.join(', ')}, but ${who} holds ${held.join(', ') || 'none that is marked'}`);
+			else tolerances.forEach((v, k) => {
+				const expected = t.counts?.[k] ?? 1;
+				const actual = limits.reduce((sum, l) => same(v, l.value) ? sum + l.times : sum, 0);
+				if (actual !== expected) problem(`${where}.tolerances`, `the record says ${v} x${expected}, but ${who} holds ${v} x${actual}`);
+			});
 			// A recorded tolerance that limits something in the test, and has no marker.
 			const rest = markers.reduce((code, m) => code.slice(0, m.at) + code.slice(m.at, m.end).replace(/[^\n]/g, ' ') + code.slice(m.end), source);
 			for (const part of parts) {

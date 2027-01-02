@@ -1,12 +1,15 @@
 # Validation
 
-Every model the app shows is compared with a reference, and every comparison is
-written down as data. One command checks that the records and the data packs are true:
+Each model has a record of its reference comparisons and any gaps. The first
+command checks the records and the data packs. The second tests the checker.
 
 ```sh
-node validation/check.mjs            # needs Node, git and cargo; under a second
+node validation/check.mjs            # needs Node, git and cargo
 node --test validation/check.test.mjs
 ```
+
+A review reported in #194 timed the first command at 0.39 s on a shared
+four-core Linux machine.
 
 CI runs both on every pull request, in the `Rust models` job. The command prints each
 problem with the model and the field, lists the comparisons that are still missing,
@@ -77,7 +80,7 @@ A comparison:
 | `tolerances` | A list of `{ value, measure, why }`: the number, what it limits with its unit, and the reason. `0` means equality |
 | `golden` | The golden files used. A file of another family may be used |
 | `values` | The published numbers. Each must be in a file of the tests, or in `values_from`, the pack file the test reads them from |
-| `tests` | A list of `{ file, name }`, or `{ file, command }` for a script that exits non-zero. `through` and `tolerances` are explained below. A test that is skipped in an ordinary run, by itself or with its `describe`, does not count |
+| `tests` | A list of `{ file, name }`, or `{ file, command }` for a script that exits non-zero. `through`, `tolerances` and `counts` are explained below. A test that is skipped in an ordinary run, by itself or with its `describe`, does not count |
 | `by_hand` | Why an ordinary run leaves the comparison out |
 
 ## How a tolerance is tied to its test
@@ -102,6 +105,17 @@ comparisons may stand one above the other.
 
 A test holds every tolerance of its comparison, unless the record lists the ones it
 holds as `"tolerances": [5e-5]`. Each tolerance needs a test that holds it.
+
+By default each tolerance occurs once per test. For repeated limits, give the
+test a `counts` list with one positive integer per tolerance, in the order of the
+test's `tolerances` or, if omitted, the comparison's. For example, the equilibrium
+test in `ebm/` uses `"counts": [3, 1, 1, 2]` because it marks three limits of
+1e-8, one of 1e-7, one of 1e-9 and two of 1e-12. Count the limits in the source
+once, regardless of loop iterations. A marker with `x4` contributes four.
+
+Each `0` marks one equality assertion. Use `assert_eq!`, `assert.equal`, `toBe`
+or `toEqual`. A Boolean result such as `.toBe(true)` needs an explicit equality
+in the statement, as in `expect(values.every(x => x === 0)).toBe(true)`.
 
 Put a marker above every assertion that holds a tolerance of the comparison. The check
 reads text and does not run or understand the code, so it has limits:
