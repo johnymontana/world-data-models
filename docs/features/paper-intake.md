@@ -84,7 +84,7 @@ its user agreed to.
 | `host.readUrl` | `pipeline/intake/lib/host.mjs`: robots.txt, crawl delay, size and time limits, redirects checked one by one | Left out: publishers rarely allow a page to read them. The user gives the text through `text`, or the abstract is used |
 | `host.pdfToText` | `pdftotext`, if installed. It gets only `PATH` and a locale, no key | Left out, or a library the app ships |
 | `provider` | `createProvider({provider, key, fetch})`, or two of them in `crossProvider(extracting, checking)` | The same with `browser: true` and a `signal` to stop |
-| `known`, `retired` | All entries and retired ids | The entries of the shared pack, plus those of the local library |
+| `known`, `retired` | All entries and retired ids | `referenceEntries()` supplies the shared entries and retired ids. Add `library().entries()` to the known entries. Both functions are in `app/src/lib/library/` |
 | `local` | Left out | `{library, replaces?}`; `result.provenance` and `result.entries` then go to `toLibraryRows` |
 | `confirm` | Left out | A person sees the source and its doubts before anything is read or paid for |
 

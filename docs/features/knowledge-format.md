@@ -158,6 +158,15 @@ library also passes the retired ids and today's date, so those rules apply too.
 It refuses an entry whose file would exceed `MAX_ENTRY_BYTES` (rule `size`),
 since `parseEntry` could not read it back.
 
+Before creating a store, the library also checks a claim's `quantity.value` and
+the first range's `low` and `high`. These become numeric properties. Relate
+reads whole numbers in JSON as signed 64-bit integers. JavaScript writes
+numbers with absolute values from 2⁶³ up to but excluding 10²¹ as integers
+outside that range, even writing −2⁶³ as −9223372036854776000. The import
+refuses them with `integer-range` and suggests another unit. At 10²¹ and
+above, JavaScript uses an exponent and Relate reads a floating-point number.
+Later ranges are kept only in text. Export preserves the source format.
+
 `reference` needs the shared graph as entries, and the pack holds flattened rows.
 `app/scripts/sync-knowledge.mjs` therefore writes every entry, without its
 `quote`, and the retired ids into `static/knowledge-entries/entries.json`, with a
