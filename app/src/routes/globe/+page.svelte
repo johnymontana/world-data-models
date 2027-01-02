@@ -557,6 +557,7 @@
 				<RegionPanel
 					{region}
 					{quantity}
+					annual={entry?.season === 'annual'}
 					patterns={patternsOf.get(region.key)!.means}
 					cells={patternsOf.get(region.key)!.cells}
 					models={pack!.models}
@@ -662,7 +663,8 @@
 				{/if}
 			</p>
 			<p>
-				{pack.manifest.dry.rule} The limit follows the <a href={pack.manifest.dry.source.url}>{pack.manifest.dry.source.text}</a>.
+				{pack.manifest.dry.rule} {pack.manifest.dry.source.text}.
+				<a href={pack.manifest.dry.source.url}>IPCC AR6 WGI, Atlas chapter</a>.
 				December counts with the January and February of the same calendar year, so the four seasons add up to the year.
 			</p>
 			<p>Licence: <a href={pack.manifest.licence_url}><LicenceLabel licence={pack.manifest} /></a> {pack.manifest.attribution}</p>
