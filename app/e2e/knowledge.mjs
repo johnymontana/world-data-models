@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GONE, IMPORTS, LIBRARY_COUNTS, SHARED_SOURCE, earlierReference, sharedEntries } from './fixtures/visitor-library.mjs';
 import { QUIET_PAGE, bundleLibrary, callLibrary, mountLibrary } from './lib/library.mjs';
+import { waitForState } from './lib/wait.mjs';
 
 const NOT_REVIEWED = 'Imported by you, not reviewed by the project';
 
@@ -367,7 +368,10 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		await other.waitForFunction(() => document.activeElement.dataset.testid === 'hide-library');
 		await other.locator('li[data-entry="fixture-question"]').waitFor();
 		await other.close();
-		await local.waitForFunction(async () => !(await navigator.locks.query()).held.some((lock) => lock.name === 'wdm:store:library'));
+		await waitForState(local, 'the library lock to be released', async () => {
+			const { held } = await navigator.locks.query();
+			return !held.some((lock) => lock.name === 'wdm:store:library');
+		});
 		await local.goto(`${new URL(local.url()).origin}${base}/knowledge`);
 		await local.getByTestId('hide-library').waitFor({ timeout: 60_000 });
 		return why.replace(/\s+/g, ' ').trim();
@@ -391,7 +395,16 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 
 	await check('knowledge-library-deleted', 'a tab that waits for a library its owner deletes does not bring it back, and shows no control for one', async () => {
 		const owner = await mountLibrary(await open(QUIET_PAGE, { context: visitor }), library);
-		await owner.waitForFunction(async () => (await globalThis.__library.library.list()).available, undefined, { timeout: 60_000 });
+		await waitForState(owner, 'the owner to open the library', async () => {
+			const { library, openStore } = globalThis.__library;
+			// openStore shares one opening in this tab, even while the last tab lets go.
+			const store = await openStore('library');
+			if (store.status === 'owned-elsewhere' || store.status === 'opening') return false;
+			if (store.status !== 'ready') throw new Error(`Library ${store.status}. ${store.detail}`);
+			const list = await library.list();
+			if (!list.exists || !list.available) throw new Error(list.reason || 'The library to delete is missing');
+			return true;
+		}, { timeout: 60_000 });
 		const other = await open('knowledge', { context: visitor });
 		await other.getByTestId('library-note').waitFor({ timeout: 60_000 });
 		const { error } = await callLibrary(owner, 'delete');
