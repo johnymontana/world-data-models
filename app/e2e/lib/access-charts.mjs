@@ -75,7 +75,9 @@ export async function checkCharts(page, minimum = 0, timeout = 60_000) {
 	// A figure around a canvas is a map. The audit checks those one by one.
 	const figures = page.locator('figure:not([data-testid=legend], :has(canvas))');
 	// A chart that never comes must fail, rather than leave nothing to check.
-	if (minimum > 0) await figures.nth(minimum - 1).waitFor({ timeout });
+	if (minimum > 0) await figures.nth(minimum - 1).waitFor({ timeout }).catch(async () => {
+		throw new Error(`${await figures.count()} charts, expected at least ${minimum}. What a page should have is in e2e/lib/access-views.mjs`);
+	});
 	const count = await figures.count();
 	for (let i = 0; i < count; i++) {
 		const figure = figures.nth(i);
