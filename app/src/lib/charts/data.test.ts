@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { describePlume, fixed, plumeRows, plumeTable, referencePoints, seriesRows, seriesTable } from './data';
+import { describePlume, fixed, plumeReadouts, plumeRows, plumeTable, referencePoints, seriesRows, seriesTable } from './data';
 import { seriesColour } from './palette';
 
 const x = [2000, 2001, 2002];
@@ -39,6 +39,12 @@ test('reference series, on their own x, are in the table and the description', (
 	expect(describePlume(rows, [], references, '°C', fixed(1))).toBe(
 		'The median goes from 2.0 °C in 2001 to 3.0 °C in 2002. For comparison, Observed: 1.5 °C in 2001 to −0.5 °C in 2001.5. For comparison, Gappy: 4.0 °C in 2002 to 4.0 °C in 2002.'
 	);
+});
+
+test('the readout and the table refuse a repeated x within a reference series', () => {
+	const references = referencePoints([{ label: 'Observed', x: [1, 1, 2], y: [10, 20, 30] }]);
+	expect(() => plumeReadouts([], references)).toThrow('Observed repeats x = 1');
+	expect(() => plumeTable([], [], references, 'Year', 'Median', fixed(1))).toThrow('Observed repeats x = 1');
 });
 
 test('misaligned arrays are refused', () => {

@@ -87,11 +87,17 @@
           "tests": [
             {
               "file": "app/src/lib/degree-days/degree-days.test.ts",
-              "name": "a constant %i at the base gives 0 and 0, one degree above it the %i days"
+              "name": "a constant %i at the base gives 0 and 0, one degree above it the %i days",
+              "counts": [
+                3
+              ]
             },
             {
               "file": "app/src/lib/degree-days/degree-days.test.ts",
-              "name": "a year is left out for a missing value and for days that are not there at all"
+              "name": "a year is left out for a missing value and for days that are not there at all",
+              "counts": [
+                2
+              ]
             }
           ]
         },
@@ -116,7 +122,10 @@
             },
             {
               "file": "app/src/lib/degree-days/degree-days.test.ts",
-              "name": "the spread counts each model once and leaves out those without a value"
+              "name": "the spread counts each model once and leaves out those without a value",
+              "counts": [
+                2
+              ]
             }
           ]
         },
@@ -157,11 +166,17 @@
           "tests": [
             {
               "file": "app/src/lib/live/open-meteo.test.ts",
-              "name": "Charleston: all daily values of the four models from 1995 through 2049"
+              "name": "Charleston: all daily values of the four models from 1995 through 2049",
+              "counts": [
+                2
+              ]
             },
             {
               "file": "app/src/lib/live/open-meteo.test.ts",
-              "name": "several models: values, grid cell and days"
+              "name": "several models: values, grid cell and days",
+              "counts": [
+                4
+              ]
             },
             {
               "file": "app/src/lib/live/open-meteo.test.ts",

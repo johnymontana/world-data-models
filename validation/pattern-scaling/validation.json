@@ -114,7 +114,10 @@
           "tests": [
             {
               "file": "app/src/lib/globe/pattern-pack.test.ts",
-              "name": "the scaling error is that of the regional patterns times each model’s warming, against the simulated changes in the pack"
+              "name": "the scaling error is that of the regional patterns times each model’s warming, against the simulated changes in the pack",
+              "counts": [
+                4
+              ]
             }
           ]
         }

@@ -30,7 +30,13 @@ import type { PageMeta } from '../../lib/shell/pages';
 export const meta: PageMeta = { title: 'Budget', order: 30, description: 'One sentence.' };
 ```
 
-Order in use: Observations 5, FaIR 10, Warming map 20, Experiments 30, Carbon budget
+The navigation and the directory on Start share `src/routes/pages.ts`.
+It reads the metadata and resolves links under the site's base path. Start
+at `/` uses the experiment catalogue and the same observation series and
+headline functions as `/observations`. It must stay below 5 MB on a fresh
+visit without requesting the graph engine. See `e2e/start.mjs`.
+
+Order in use: Start 0, Observations 5, FaIR 10, Warming map 20, Experiments 30, Carbon budget
 and Energy balance 40, Kaya 41, Stock turnover 42, Two-layer 50, Degree days 60,
 Knowledge 70, Runs 80, Stores 90. Each page has one `<main>` and one
 `<h1>`. Pages are never rendered on a server (`ssr = false`), and stay within
@@ -204,6 +210,9 @@ that records loads the 17 MB engine, after its result is on screen.
 
 ## Stores: `src/lib/runtime/shared`
 
+Stores at `/stores` opens the default stores. Use `/stores?knowledge=bundle`
+in a fresh tab to start from the knowledge bundle.
+
 `sharedConstellation()` is the app's only coordinator. Never construct a
 `Constellation` in a page: a second one finds `workspace` locked by the first.
 `await openStore('knowledge' | 'atlas' | 'workspace' | 'library')` opens a store
@@ -220,8 +229,12 @@ the first opener decides for the tab, and the standard `atlas` has neither.
 
 `library` is not among `defaultStores`, which the Stores page opens. If nothing
 was imported, `openStore('library')` gives the status `absent`, creates nothing
-and loads no engine. An import that starts meanwhile waits for that look and then
-creates the store; call `openStore` again to get it.
+and loads no engine. A look checks for files before asking for the lock, so
+another tab can still make its first import. The owner checks again under the
+lock in case a deletion finished in between. If a waiting tab discovers that
+the previous owner deleted the store, it gives up the name. An explicit
+import that arrives in that tab during the release waits for it to finish
+before creating a new library. Waiting alone never re-creates a library.
 
 On the coordinator: `transaction(store, statements)` writes several statements or
 none. `deleteStore(store)` closes a durable store, removes its files and frees its
@@ -251,15 +264,23 @@ await library().delete();                       // the store and its files
   rule, the entry and the field. Importing a work again replaces its entries.
 - If another tab owns the library, `list` has `available: false` and a `reason`,
   and everything else rejects with that reason. `takeOver()` asks for it.
-- `referenceEntries()` downloads the shared graph as entries (153 KB). Call it
-  only on a page that imports; `import` calls it by itself.
+- In one tab, `list` waits behind imports, removals and deletions so the store
+  cannot disappear halfway through the read. A page can keep its previous list
+  visible during a long import. When the promise resolves it gets the committed
+  list, even if the import failed.
+- `referenceEntries()` downloads the shared graph as entries. On 2027-01-02,
+  [the file](../features/knowledge-format.md#the-local-library) held 277 entries
+  in 159,749 bytes (35,745 with gzip), plus a 29,680-byte manifest. Call it
+  only on a page that imports. `import` calls it by itself.
 - Show `label` with every local entry. Never pass a provider's key: only the
   named provenance fields are kept, but text inside an entry is stored as it is.
 - All Cypher that writes the store stays in `library/library.ts`. The knowledge
   page lists its entries beside those of the shared graph, with the same
   statements for both, in `knowledge/queries.ts`. They only read.
 - A page that stays open while the library changes hands follows its status with
-  `watchLibrary` from `knowledge/library-state.ts`.
+  `watchLibrary` from `knowledge/library-state.ts`. This also listens for an
+  import in another tab in case there was no library yet. Call `stop()` when
+  leaving the page.
 
 ## Packs: `src/lib/packs/verified`
 
@@ -274,8 +295,9 @@ also reads live in `../packs/` and are served at `asset('model-packs/<pack>/…'
 ## Live sources: `src/lib/live`
 
 `openMeteo().daily(request)` gives daily series at one point from the Open-Meteo
-climate API. Call it only from a button that names the service: the request tells
-a third party the coordinates. It keeps answers for the tab, never retries, stays
+climate API. A request sends the coordinates to a third party. Require a button
+press and name the service when the press would send a request. For an answer
+already in memory, say that the tab will reuse it. The reader never retries, stays
 under the service's limits, and rejects with an `OpenMeteoError` whose `problem`
 says what happened. See [degree days](../features/degree-days.md#the-reader).
 
@@ -326,6 +348,12 @@ the pointer and a data table; reference series, each on its own x, are in all
 of them. Stacked bars keep the order of `x`. Give a thing the same `colour` in
 every chart (`seriesColour(n)`), and use `REFERENCE` for assessed or observed
 values.
+
+Both charts include zero on the vertical axis and draw a line there by
+default. For a line or plume far from zero, such as CO₂ concentration, use
+`zero={false}` to omit the line and let the data set the axis range. That
+range can still include zero. Keep the default for stacked areas and bars.
+
 For a chart of another kind, draw a `PlotArea` inside a `ChartFrame`: they bring
 the caption, legend, description, table and resizing (`lib/fair-explorer/RangeChart.svelte`
 is an example).
@@ -339,10 +367,13 @@ measurement, the same tokens, a description and a table.
   the real module and the golden files.
 - `e2e/<feature>.mjs`: `npm run e2e -- <feature>`. The default export gets
   `{ check, expect, open, newContext, … }`; see `scripts/e2e.mjs`. The runner
-  also fails a file if a page throws or a request leaves the origin. A page with a live
-  source: export `liveOrigins` from the check file and answer the requests there; the
-  runner lets none through to the source. Assert
-  numbers against the model or the pack, not against the page's own code.
+  fails the file on a page error or a request to an undeclared external origin.
+  For a live source, export `liveOrigins` from the check file and answer
+  every request there with a fixture or simulated failure. The runner stops
+  unhandled requests to those sources and fails the file. Calling
+  `route.continue()` or `route.fetch()` could reach the service even in a
+  passing check. Compare numbers with the model or pack independently of
+  the page's calculation.
 - `e2e/charts.mjs` mounts the shared charts with made-up numbers, without a page.
 
 **When a unit test sets its own time limit.** When it takes more than about half
@@ -377,6 +408,13 @@ SvelteKit still navigates, but waits for a frame first, and only then takes the
 focus away, with nothing on the page to tell when. Go to another page and wait
 for its title, which changes after the focus is dropped, before pressing a key
 that moves it. There are no retries here either.
+
+Keep the callback to `page.waitForFunction` synchronous. Playwright 1.63.0
+checks its return value for truthiness before awaiting it. A promise passes
+even if it resolves to false. For an asynchronous read such as a lock query,
+use `waitForState` in `app/e2e/lib/wait.mjs`. It awaits each result, checks
+again on the next frame only after a false result, and lets errors through.
+One deadline covers the entire wait, including any read that never finishes.
 
 ## Measured
 

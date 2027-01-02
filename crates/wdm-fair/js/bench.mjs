@@ -3,12 +3,13 @@
 //   cargo build -p wdm-fair --release --target wasm32-unknown-unknown
 //   node crates/wdm-fair/js/bench.mjs [path/to/wdm_fair.wasm] [--check] [--scenario ssp245] [--runs 20] [--full DIR]
 //
-// Exits non-zero if the results differ from the committed golden files by
-// more than the tolerance, or if a full-ensemble run takes longer than 0.5 s.
+// Exits non-zero if a comparison fails its limit or if a full-ensemble run
+// takes longer than 0.5 s.
 // With --check it stops after the comparison and times nothing; that is what
 // CI runs.
 //
-// The tolerance is a relative error of 1e-10, value by value, for FaIR 2.3.
+// For the committed members the tolerance is a relative error of 1e-10,
+// value by value, for FaIR 2.3.
 // FaIR 2.2's gas cycle amplifies last-bit differences in exp(), and the
 // module's exp() is not the C library's, so 2.2 is held to the 5e-5 that
 // validation/fair/README.md allows on such a platform, with total forcing and
@@ -20,6 +21,7 @@
 //
 // With --full DIR, also compares every member, scenario and year with a full
 // reference dump made by validation/fair/make_golden.py [--rcmip] --full DIR.
+// The full FaIR 2.3 run has a limit. The full FaIR 2.2 run reports errors only.
 
 import { readFileSync, statSync } from "node:fs";
 import { cpus } from "node:os";
@@ -255,6 +257,7 @@ for (const [title, { worst, scaled }] of [["golden subset", compare("2.2", "2.2"
 
 // ---- correctness: a full reference dump, if given ---------------------------
 
+let checked = "the committed members in FaIR 2.2 and 2.3 modes";
 if (fullDir) {
   const index = JSON.parse(readFileSync(join(fullDir, "index.json"), "utf8"));
   const reference = index.reference.fair.startsWith("2.2.") ? "2.2" : "2.3";
@@ -285,20 +288,24 @@ if (fullDir) {
   console.log(`against Python fair ${index.reference.fair}, ${ensemble.size} members x ${index.scenarios.length} scenarios:`);
   console.log(`  max relative error: ${show(worst)}`);
   console.log(`  max error relative to the largest value of each array: ${show(scaled)}`);
-  // Element by element, series that cross zero (forcing in volcanic years,
-  // the energy imbalance) have unbounded relative error for any rounding
-  // difference, so they are held to the scaled measure here.
-  const strict = ["temperature", "concentration", "ocean_heat_content_change", "airborne_fraction_co2"];
-  // tolerance fair/full-ensemble: 1e-10 x2
-  const ok = strict.every((k) => worst[k] < TOLERANCE) && Object.values(scaled).every((v) => v < TOLERANCE);
-  if (reference === "2.3" && !ok) {
-    console.log(`  FAIL: exceeds ${TOLERANCE}`);
-    failed = true;
+  if (reference === "2.2") {
+    console.log("  Full FaIR 2.2 run reported only. No limit is applied.");
+  } else {
+    checked += " and the full FaIR 2.3 run";
+    // Rounding near zero can make relative errors large, so total forcing
+    // and the energy imbalance are held to the scaled measure alone.
+    const strict = ["temperature", "concentration", "ocean_heat_content_change", "airborne_fraction_co2"];
+    // tolerance fair/full-ensemble: 1e-10 x2
+    const ok = strict.every((k) => worst[k] < TOLERANCE) && Object.values(scaled).every((v) => v < TOLERANCE);
+    if (!ok) {
+      console.log(`  FAIL: exceeds ${TOLERANCE}`);
+      failed = true;
+    }
   }
 }
 
 if (checkOnly) {
-  console.log(failed ? "the module does NOT match the reference" : "the module matches the reference");
+  console.log(`Overall ${failed ? "FAIL" : "PASS"}. Checked ${checked}.`);
   process.exit(failed ? 1 : 0);
 }
 

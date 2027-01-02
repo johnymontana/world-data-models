@@ -28,8 +28,10 @@ No list has to be edited. A test fails if an entry has no directory or the other
 way round. The page around the component shows the title, what is left out, and
 the claims with their sources, dates and the Cypher that found them.
 
-An experiment uses its own `supersede` keys and never changes the session's
-scenario, so it does not disturb another page.
+For FaIR runs, use the experiment's own `supersede` keys, with the same key for
+runs that replace each other. Pass an `AbortSignal` and abort it when the visitor
+leaves the page. Runs kept for reuse, such as the two runs in the aerosol
+experiment's `getUnedited`, can omit both. Never change the session's scenario.
 
 ## Sensitivity: the measure of fit
 

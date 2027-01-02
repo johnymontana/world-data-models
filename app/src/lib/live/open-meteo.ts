@@ -1,7 +1,9 @@
 // Daily series at one point from the Open-Meteo climate API, read live: the
-// seven high-resolution CMIP6 models it offers, 1950 to 2050, brought to a
-// 10 km grid and adjusted to the ERA5-Land reanalysis by the service, which then
-// shifts temperature to the height of the point asked for (`DailySeries.elevation`).
+// seven high-resolution CMIP6 models it offers. The service's source code shows
+// that it uses the 10 km ERA5-Land grid and adjusts temperatures to ERA5-Land.
+// Where the ERA5-Land cell is sea, it uses ERA5 (about 25 km) for both the cell
+// and the adjustment. It then shifts temperature to the height of the point
+// asked for (`DailySeries.elevation`).
 //
 // Documentation, read 2027-01-01: https://open-meteo.com/en/docs/climate-api.
 // What was learnt beyond it is in docs/features/degree-days.md.
@@ -10,6 +12,7 @@
 // `daily` sends at most one request, and none for what it already holds.
 
 import type { LicenceEntry } from '../packs/licence';
+import { writable, type Readable } from '../session/store';
 
 const ENDPOINT = 'https://climate-api.open-meteo.com/v1/climate';
 
@@ -47,7 +50,7 @@ const UNITS = { temperature_2m_mean: '°C', temperature_2m_max: '°C', temperatu
 export type DailyVariable = keyof typeof UNITS;
 
 export interface DailyRequest {
-	/** Degrees north, −90 to 90. Two decimals are sent: about 1 km, on a 10 km grid. */
+	/** Degrees north, −90 to 90. Two decimals are sent, about 1 km. */
 	latitude: number;
 	/** Degrees east, −180 to 180. */
 	longitude: number;
@@ -198,6 +201,7 @@ export interface ReaderOptions {
 /** Reads and remembers. One per tab, so that every page shares the answers and the count of calls: `openMeteo()`. */
 export class OpenMeteoReader {
 	private readonly held = new Map<string, { series: DailySeries; model: DailySeries['models'][number] }>();
+	private readonly answers = writable(0);
 	private readonly pending = new Map<string, Promise<void>>();
 	private sent: { at: number; calls: number }[] = [];
 	private readonly fetch: typeof globalThis.fetch;
@@ -212,6 +216,11 @@ export class OpenMeteoReader {
 
 	private key(request: DailyRequest, model: ClimateModelId): string {
 		return requestUrl({ ...request, models: [model] });
+	}
+
+	/** A cue to check `missing` again when any page in this tab receives an answer. */
+	get revision(): Readable<number> {
+		return this.answers;
 	}
 
 	/** The models a call of `daily` would have to ask the service for. None means that nothing would be sent. */
@@ -264,6 +273,7 @@ export class OpenMeteoReader {
 		if (!response.ok) throw new OpenMeteoError('refused', `it refused the request (HTTP ${response.status})${reason ? `: “${reason}”` : ''}`);
 		const series = parseAnswer(text, request, new Date(this.now()));
 		for (const model of series.models) this.held.set(this.key(request, model.id), { series, model });
+		this.answers.set(this.answers.get() + 1);
 	}
 
 	/** Count the calls, or throw if they would pass a limit. Other tabs and people behind the same address are not known here; the service counts them. */

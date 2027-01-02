@@ -1,7 +1,7 @@
 import type { PageMeta } from '../lib/shell/pages';
 
 export const meta: PageMeta = {
-	title: 'Stores',
-	order: 90,
-	description: 'The graph databases this tab runs, their state and a query console.'
+	title: 'Start',
+	order: 0,
+	description: 'Explore the climate through observations, questions and models that run in your browser.'
 };

@@ -14,24 +14,30 @@ is read from is for non-commercial use only**, and the page says so beside the n
 
 ## The page
 
-A visitor chooses a city or coordinates and the climate models, and presses a button that names the
-service. Until then nothing is sent, because the request tells a third party the coordinates. After a
-failure, "Try again" names the service too and asks for what the form says at that press.
-Changing the base temperature computes again from the answer in memory.
+A visitor chooses a city or coordinates and the climate models. The request tells a third party the
+coordinates, so nothing is sent until the visitor presses a button that names the service.
+The notice and the retry button follow the current selection and any answers that arrive while the
+visitor is on another page. If all the answers are already in memory, the page says so and sends
+nothing. With no model selected, it asks for at least one. Changing the base temperature computes
+again from the answer in memory.
 
 `HDD = Σ max(0, base − T)` and `CDD = Σ max(0, T − base)` over the daily means of a calendar year,
 in °C days, with days in UTC. The base starts at 18 °C and is the same for both. A year with a missing day
 is left out, never filled, and a period with such a year has no mean.
 
 The periods are 1995–2014, the recent past of IPCC AR6, and 2030–2049. The second ends in 2049 because
-EC-Earth3P-HR does, and so both have twenty years in every model. The table gives each model's two means and
-their difference, then the lowest, middle and highest model, each model counted once. Two charts have one line per model.
+EC-Earth3P-HR does. Each model can cover twenty years in each period. The table gives each model's two
+means and their difference for heating and cooling. In each column with at least two results it shows
+the lowest, middle and highest values, counting each model once. A dash marks a column with too
+few results. If none qualifies, the table omits the spread rows. Each chart describes the spread
+of its own change column when available.
 
 ### What it leaves out
 
 - Degree days are not energy use.
-- The models' grids are 20 to 51 km wide. The service brings them to 10 km and adjusts them month by month
-  to ERA5-Land. A city's own heat is in neither.
+- The models' grids are 20 to 51 km wide. The service adjusts the temperatures month by month to
+  ERA5-Land on a grid of about 10 km. At sea it uses ERA5 at about 25 km for both the cell and
+  the adjustment, according to the service's source code. These grids miss a city's own heat.
 - The service then shifts every day's temperature from the height of the grid cell to the height of the
   point, at 6.5 °C per km. Two points in one cell can therefore differ. The page says so, and gives the
   point's height; the answer does not hold the cell's, so the size of the shift is not known.
@@ -80,8 +86,8 @@ From the service's [source code](https://github.com/open-meteo/open-meteo/blob/m
 - EC-Earth3P-HR ends on 31 December 2049.
 - CMCC-CM2-VHR4 and FGOALS-f3-H have no 29 February; the service repeats the 28th.
 - The [elevation step](https://github.com/open-meteo/open-meteo/blob/main/Sources/App/Cmip6/CmipReader.swift) adds
-  (height of the ERA5-Land cell − height of the point) × 0.0065 °C per m to daily mean, highest and lowest temperature, after the
-  monthly adjustment. Where ERA5-Land has no land, the cell is one of ERA5.
+  (height of the selected cell − height of the point) × 0.0065 °C per m to daily mean, highest and lowest temperature, after the
+  monthly adjustment. Where ERA5-Land has no land, the service uses the ERA5 cell and its monthly adjustment.
 
 Measured the same day, in the answers in `validation/degree-days/recorded`:
 
@@ -91,6 +97,29 @@ Measured the same day, in the answers in `validation/degree-days/recorded`:
   counts for its own tab and refuses before the service does; it cannot see other tabs or people behind the same address.
 - With one model the answer's column is `temperature_2m_mean`; with several it is `temperature_2m_mean_<model>`.
 - HTTP 429 comes with `Retry-After`, which a page can read.
+
+## Two checks on 1 January 2027
+
+At 22:29 UTC the climate API answered a request for daily mean temperature at 0° N, 140° W
+in the Pacific, for MRI-AGCM3-2-S from 1 through 3 January 2030. The reader accepted all
+three days, the °C unit and an elevation of 0 m.
+
+At 22:30 UTC one request for Charleston (32.79° N, 79.99° W) returned all 7,305 UTC dates
+from 1 January 2030 through 31 December 2049 in order. Both the reader and an independent
+count of null or nonfinite values gave the following result for daily mean temperature.
+
+| Model | Missing days |
+| --- | ---: |
+| MRI-AGCM3-2-S | 0 |
+| HiRAM-SIT-HR | 0 |
+| FGOALS-f3-H | 0 |
+| EC-Earth3P-HR | 0 |
+| CMCC-CM2-VHR4 | 0 |
+| NICAM16-8S | 0 |
+| MPI-ESM1-2-XR | 0 |
+
+This checks the response for one point. The reader and page still check for gaps in each answer.
+Neither request runs in CI.
 
 ## Full-length replay
 

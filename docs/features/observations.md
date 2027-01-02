@@ -19,13 +19,16 @@ numbers cannot be compared as they are.
 
 | Indicator | Common baseline | Shifted by overlap | Overlap |
 | --- | --- | --- | --- |
-| Temperature | 1850–1900 | ERA5 and JMA, to the IGCC multi-dataset mean | 1981–2010 |
+| Temperature | 1850–1900 | ERA5, JMA and GISTEMP, to the IGCC multi-dataset mean | 1981–2010 |
 | Sea level | 1995–2014 | Tide gauges (end in 2010) | 1993–2010 |
 | Ocean heat | 2005–2014 | None | |
 | Gases, sea ice, glaciers | As published | | |
 
 Published ranges move with the values. They are not widened for the uncertainty
-of the offset.
+of the offset. If an anchor or the overlap it requires is missing, the page
+names the series it cannot align and leaves them out of the chart and means.
+Other indicators remain available. If the headline cannot be computed, the
+page explains the gap without silently choosing a replacement.
 
 **Headline.** The mean, lowest and highest over the datasets in the newest year
 that at least two of them have in full. This range is disagreement between
@@ -34,6 +37,14 @@ mean; for sea level it is the two satellite series; for temperature the IGCC mea
 is drawn but not counted, because it averages datasets like the others. An unfinished year is listed
 in the dataset table and the download, and is in no mean, range or chart. The
 ten-year means use the same datasets and end in the same year.
+
+**Temperature.** The headline uses six records. Berkeley Earth, HadCRUT5
+and NOAAGlobalTemp reach 1850–1900. GISTEMP, ERA5 and JMA use the IGCC
+overlap. The page shows the contributors for the selected year and which
+carry their own early baseline. Berkeley Earth is for non-commercial use
+only. NOAAGlobalTemp and GISTEMP are US Government works with no licence
+statement. The dataset table, source details and CSV give the
+[licences](data-licences.md).
 
 **Change.** Each dataset's newest value minus its own mean over the reference
 period, then the mean and range. This needs no common baseline.
@@ -49,6 +60,17 @@ FaIR runs in the tab with historical emissions to 2021 and SSP2-4.5 after. The
 page asks for each calendar year as a period, so each member's mean over the year
 is compared with an observed annual mean, not its value at the start of the year.
 
+For CO₂ the comparison uses the NOAA global series for the ten-year mean.
+The chart also shows the IGCC series where available. The text compares the
+observed decade with the model's 5–95% range and identifies complete NOAA
+years after 2022 outside the corresponding annual ranges. These are
+comparisons against one emissions path.
+
+The temperature comparison uses HadCRUT5, ERA5 and JMA. Keeping the same
+three records preserves the comparison across updates to the headline.
+The [sensitivity experiment](experiments.md) still compares against IGCC
+and uses those three records for the observed spread.
+
 Agreement is not independent evidence. The members were selected to match
 observed warming, ocean heat and CO₂ concentration up to 2022
 ([Smith et al. 2024](https://doi.org/10.5194/gmd-17-8569-2024)). Observed
@@ -61,12 +83,12 @@ the charts.
 ## Limits
 
 - Sea ice and glaciers have one dataset each, so no spread.
-- No ice-sheet series. Berkeley Earth (non-commercial), NOAAGlobalTemp and GISTEMP
-  (US Government works with no licence statement) are allowed if
-  [labelled as such](data-licences.md), and are not yet included. NCEI ocean heat and
-  NSIDC sea ice state no licence either, and whether to include them has not been
-  decided. Of the temperature datasets here, only HadCRUT5 reaches 1850–1900. The
-  manifest lists every omission.
+- No ice-sheet series. The [IMBIE catalogue](https://imbie.org/science/) links
+  to the 2026 release under the Open Government Licence v3.0. The individual
+  AVISO, NASA and University of Colorado altimetry products remain excluded.
+  The manifest records the terms found and the pages that could not be read.
+- NCEI ocean heat and NSIDC sea ice state no licence. The pack leaves
+  them out pending owner decisions. The manifest lists the omissions.
 - The datasets are not independent: temperature products share stations and
   ships, and the IGCC gas series draws on NOAA's network.
 

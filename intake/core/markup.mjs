@@ -37,9 +37,71 @@ function attributes(source) {
 	return out;
 }
 
+const HIDES = /^(?:display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*[+-]?(?:0+(?:\.0+)?|\.0+)(?:e[+-]?\d+)?(?:[a-z]+|%)?)(?:\s*!\s*important)?$/i;
+const SIMPLE_CLASS = /^\.(?:--|-?[a-z_\u0080-\uffff])[\w\u0080-\uffff-]*$/i;
+
+// Read each sheet once. Punctuation in strings, functions and attribute
+// selectors is part of the value, even when it looks like a rule.
+function* cssParts(css, inSelectorList = () => false) {
+	let start = 0;
+	let part = '';
+	let quote = '';
+	let depth = 0;
+	for (let i = 0; i < css.length; i++) {
+		const c = css[i];
+		if (c === '\\') i++;
+		else if (quote) {
+			if (c === quote) quote = '';
+		} else if (c === '"' || c === "'") quote = c;
+		else if (css.startsWith('/*', i)) {
+			if (i > start) part += css.slice(start, i) + ' ';
+			const end = css.indexOf('*/', i + 2);
+			if (end < 0) {
+				// The comment runs to the end. Keep the declaration before it.
+				yield [part.trim(), ''];
+				return;
+			}
+			i = end + 1;
+			start = i + 1;
+		} else if (c === '(' || c === '[') depth++;
+		else if (c === ')' || c === ']') depth = Math.max(0, depth - 1);
+		else if (!depth && ('{};'.includes(c) || (c === ',' && inSelectorList()))) {
+			yield [(part + css.slice(start, i)).trim(), c];
+			part = '';
+			start = i + 1;
+		}
+	}
+	yield [(part + css.slice(start)).trim(), ''];
+}
+
+// Only a class on its own, including one in a list of selectors. Skip
+// nested rules such as those in @media, which may not apply to the reader.
+function collectHiddenClasses(css, hidden) {
+	let depth = 0;
+	let names = [];
+	let hides = false;
+	for (const [part, end] of cssParts(css, () => depth === 0)) {
+		if (!depth && (end === ',' || end === '{') && SIMPLE_CLASS.test(part)) names.push(part.slice(1));
+		if (depth === 1 && (end === ';' || end === '}' || !end) && HIDES.test(part)) hides = true;
+		if (end === '{') depth++;
+		if ((end === '}' || !end) && depth) depth--;
+		if (!depth && end !== ',') {
+			if (hides) for (const name of names) hidden.add(name);
+			names = [];
+			hides = false;
+		}
+	}
+}
+
+function pageStyle(attrs, open) {
+	return /^(?:text\/css)?$/i.test(attrs.type?.trim() ?? '') && /^(?:all|screen)?$/i.test(attrs.media?.trim() ?? '')
+		&& !open.some(({ name }) => ['template', 'noscript', 'textarea', 'iframe'].includes(name));
+}
+
 /** @returns the root: {name: '#root', attrs, children}; children are nodes or strings. */
 export function parseMarkup(text, { xml = /^\s*<\?xml/.test(text) } = {}) {
 	const root = { name: '#root', attrs: {}, children: [] };
+	const hidden = new Set();
 	const open = [root];
 	const top = () => open[open.length - 1];
 	const addText = (value) => value && top().children.push(decodeEntities(value));
@@ -88,8 +150,17 @@ export function parseMarkup(text, { xml = /^\s*<\?xml/.test(text) } = {}) {
 				const close = new RegExp(`</${name}\\s*>`, 'gi');
 				close.lastIndex = at;
 				const found = close.exec(text);
+				if (name === 'style' && pageStyle(node.attrs, open)) collectHiddenClasses(text.slice(at, found?.index), hidden);
 				at = found ? close.lastIndex : text.length;
 			} else if (!inside.endsWith('/') && !(!xml && VOID.has(name)) && open.length < MAX_DEPTH) open.push(node);
+		}
+	}
+	// A style can follow the text it hides. Clear the contents too, since
+	// searches for article roots or table cells can start below a hidden node.
+	if (hidden.size) for (const node of findAll(root, (child) => child.attrs.class)) {
+		if (node.attrs.class.split(/[\t\n\f\r ]+/).some((name) => hidden.has(name))) {
+			node.hiddenByClass = true;
+			node.children.length = 0;
 		}
 	}
 	return root;
@@ -114,7 +185,9 @@ const NEVER = new Set(['script', 'style', 'template', 'noscript', 'iframe', 'obj
  */
 export function isHidden(node) {
 	const { attrs } = node;
-	return NEVER.has(node.name) || Object.hasOwn(attrs, 'hidden') || attrs['aria-hidden'] === 'true' && node.name !== 'math' || /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0(?![.\d]*[1-9]))/i.test(attrs.style ?? '');
+	if (node.hiddenByClass || NEVER.has(node.name) || Object.hasOwn(attrs, 'hidden') || attrs['aria-hidden'] === 'true' && node.name !== 'math') return true;
+	if (attrs.style) for (const [part] of cssParts(attrs.style)) if (HIDES.test(part)) return true;
+	return false;
 }
 
 // A raised or lowered number must not run into the one before it: 10 with a

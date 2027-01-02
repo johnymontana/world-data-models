@@ -77,21 +77,36 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 	const charleston = cities.find((c) => c.name === 'Charleston');
 
 	/** A page in a fresh profile, with the service answered by `reply(url, n)`: a body, or a function of the route. */
-	const visit = async (reply = answer) => {
+	const openPage = async (reply, cityRoute) => {
 		const context = await newContext();
 		const requests = [];
 		const answers = [];
+		if (cityRoute) await context.route('**/packs/cities/cities.json', cityRoute);
 		context.on('request', (r) => r.url().startsWith(SERVICE) && requests.push(r.url()));
 		await context.route(`${SERVICE}/**`, async (route) => {
 			const url = route.request().url();
-			const body = reply(url, requests.length);
+			const body = await reply(url, requests.length);
 			if (typeof body === 'function') return body(route);
 			answers.push({ url, body });
 			await route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
 		});
 		const page = await open('degree-days', { context });
-		await page.getByTestId('city').locator('option').nth(1).waitFor({ state: 'attached' });
 		return { page, requests, answers };
+	};
+	const waitForCities = (page) => page.getByTestId('city').locator('option').nth(1).waitFor({ state: 'attached' });
+	const visit = async (reply = answer) => {
+		const opened = await openPage(reply);
+		await waitForCities(opened.page);
+		return opened;
+	};
+	const leaveAndReturn = async (page) => {
+		const nav = page.getByRole('navigation', { name: 'Pages' });
+		// Wait for each navigation so we cannot choose a city on the page about to go.
+		for (const name of ['Energy balance', 'Degree days']) {
+			await nav.getByRole('link', { name }).click();
+			await page.waitForFunction((title) => document.title === title, `${name} · World data models`);
+		}
+		await waitForCities(page);
 	};
 	const choose = (page, city = charleston) => page.getByTestId('city').selectOption(String(city.id));
 	const get = (page) => page.getByTestId('get').click();
@@ -117,14 +132,24 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		});
 		const foot = await cells(page.getByTestId('table').locator('tfoot tr'));
 		const columns = Array.from({ length: 6 }, (_, c) => want.map((row) => row[c]).filter((v) => v !== null).sort((a, b) => a - b));
-		const spread = columns.every((c) => c.length > 1);
+		const spread = columns.some((c) => c.length > 1);
 		expect(foot.length === (spread ? 3 : 0), `${foot.length} rows of spread`);
 		if (spread) {
 			const middle = (s) => (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2);
-			[(s) => s[0], middle, (s) => s.at(-1)].forEach((pick, r) => foot[r].slice(1).forEach((v, c) => same(number(v), pick(columns[c]), `${foot[r][0]}, column ${c + 1}`)));
+			[(s) => s[0], middle, (s) => s.at(-1)].forEach((pick, r) => {
+				const [name, ...values] = foot[r];
+				expect(values.length === 6, `${name} has ${values.length} cells`);
+				values.forEach((v, c) => same(number(v), columns[c].length > 1 ? pick(columns[c]) : null, `${name}, column ${c + 1}`));
+			});
 		}
-		for (const [kind, title] of [['heating', 'Heating degree days'], ['cooling', 'Cooling degree days']]) {
+		for (const [kind, title, change] of [['heating', 'Heating degree days', 2], ['cooling', 'Cooling degree days', 5]]) {
 			const chart = page.locator('figure').filter({ hasText: title });
+			const label = await chart.getByRole('img').getAttribute('aria-label');
+			if (columns[change].length > 1) {
+				expect(label.includes(`the mean changes by ${foot[0][change + 1]} to ${foot[2][change + 1]} °C days`), `description: ${label}`);
+			} else {
+				expect(!label.includes('the mean changes by'), `description without a spread: ${label}`);
+			}
 			if ((await chart.locator('tbody').count()) === 0) await chart.locator('summary').click();
 			await chart.locator('tbody tr').nth(54).waitFor();
 			const data = await cells(chart.locator('tbody tr'));
@@ -208,16 +233,7 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 
 	await check('degree-days-memory', 'an answer is kept: the same place sends nothing, also after leaving the page; more models wait for the service’s limit and are asked for alone', async () => {
 		const { page, requests, answers } = main;
-		const nav = page.getByRole('navigation', { name: 'Pages' });
-		// A click on a link navigates a frame later. Wait for each page: otherwise the list of cities found
-		// below can be that of the page about to go, and the place is chosen on it.
-		const goTo = async (name) => {
-			await nav.getByRole('link', { name }).click();
-			await page.waitForFunction((title) => document.title === title, `${name} · World data models`);
-		};
-		await goTo('Energy balance');
-		await goTo('Degree days');
-		await page.getByTestId('city').locator('option').nth(1).waitFor({ state: 'attached' });
+		await leaveAndReturn(page);
 		await choose(page);
 		expect(/nothing will be sent/.test(await page.getByTestId('what-is-sent').textContent()), 'the page does not say that it holds the answer');
 		await get(page);
@@ -248,10 +264,59 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		const text = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
 		const where = (await page.getByTestId('where').innerText()).replace(/\s+/g, ' ');
 		expect(where.includes('shifted from the mean height of that cell to 12 m, the height of the point itself'), `height: ${where}`);
+		expect(text.includes('ERA5-Land cell is sea') && text.includes('ERA5 for both the grid cell and the adjustment'), 'the sea grid and adjustment are not explained');
 		for (const said of ['Not energy use.', 'Coarser than a city.', 'Shifted to the height of the point.', '6.5 °C per km', 'Models, unweighted.', 'as close to RCP8.5 as possible']) expect(text.includes(said), `missing: ${said}`);
 	});
 
-	await check('degree-days-gap', 'a missing day leaves out its year and its period for that model alone, and the page says so', async () => {
+	await check('degree-days-in-flight', 'an answer that arrives after leaving and returning updates the notice and is used without another request', async () => {
+		const release = Promise.withResolvers();
+		const { page, requests, answers } = await visit(async (url) => {
+			await release.promise;
+			return answer(url);
+		});
+		const notice = page.getByTestId('what-is-sent');
+		try {
+			await choose(page);
+			await Promise.all([page.waitForRequest(`${SERVICE}/**`), get(page)]);
+			await state(page, 'loading');
+			await leaveAndReturn(page);
+			await choose(page);
+			expect(!(await notice.innerText()).includes('nothing will be sent'), 'the answer is not in memory yet');
+		} finally {
+			release.resolve();
+		}
+		await notice.filter({ hasText: 'nothing will be sent' }).waitFor();
+		expect(!/calls/.test(await notice.innerText()), 'the notice still counts calls for the cached answer');
+		expect((await page.getByTestId('get').innerText()).includes('memory'), 'the button does not offer the cached answer');
+		await get(page);
+		await state(page, 'ready');
+		expect(requests.length === 1, `${requests.length} requests after returning`);
+		await showsAnswers(page, answers, 18, FIRST);
+		await page.close();
+	});
+
+	for (const [id, response] of [['changed', { json: cities.slice(1) }], ['404', { status: 404 }]]) {
+		await check(`degree-days-cities-${id}`, `a failed city list (${id}) is explained and coordinates still give the numbers`, async () => {
+			let served = false;
+			const { page, requests, answers } = await openPage(answer, (route) => {
+				served = true;
+				return route.fulfill(response);
+			});
+			await page.getByText('The list of cities could not be loaded; coordinates work without it.').waitFor();
+			expect(served && (await page.getByTestId('city').isDisabled()), 'the failed city list was not requested or is still enabled');
+			await page.getByTestId('latitude').fill('50.12');
+			await page.getByTestId('longitude').fill('-3.45');
+			await get(page);
+			await state(page, 'ready');
+			expect(requests.length === 1, `${requests.length} requests for coordinates`);
+			const sent = new URL(requests[0]).searchParams;
+			expect(sent.get('latitude') === '50.12' && sent.get('longitude') === '-3.45', `sent: ${sent}`);
+			await showsAnswers(page, answers, 18, FIRST);
+			await page.close();
+		});
+	}
+
+	await check('degree-days-gap', 'a missing day leaves out its year and period for one model, keeping the spread in each column with two or more values', async () => {
 		const gappy = (url) => {
 			const body = answer(url);
 			body.daily[`${KEY}_HiRAM_SIT_HR`][body.daily.time.indexOf('2040-02-29')] = null;
@@ -266,6 +331,12 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		await showsAnswers(page, answers, 18, FIRST);
 		const row = (await cells(page.locator('[data-testid=table] tr[data-model=HiRAM_SIT_HR]')))[0].slice(1);
 		expect(row.map((v) => (v === '–' ? 'none' : 'number')).join() === 'number,none,none,number,none,none', `row: ${row}`);
+		// Keep just one complete model and the one with a gap. Only the two past columns still have a spread.
+		for (const id of FIRST.slice(2)) await page.getByTestId(`model-${id}`).uncheck();
+		await get(page);
+		await state(page, 'ready');
+		await page.getByTestId('results').getByText('A dash in the last three rows means fewer than two models have a value in that column.').waitFor();
+		await showsAnswers(page, answers, 18, FIRST.slice(0, 2));
 		return gaps;
 	});
 
@@ -281,6 +352,7 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		expect(/MRI-AGCM3-2-S: 55 years between 1995 and 2049/.test(await page.getByTestId('gaps').innerText()), 'the gaps are not named');
 		const all = (await cells(page.getByTestId('table').locator('tbody tr'))).flatMap((r) => r.slice(1));
 		expect(all.length === 24 && all.every((v) => v === '–'), `numbers: ${all}`);
+		expect((await page.getByTestId('table').locator('tfoot tr').count()) === 0, 'spread rows are shown with no data');
 	});
 
 	const cors = { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'Retry-After' };
@@ -302,6 +374,7 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 			await page.locator(`[data-testid=failure][data-problem=${problem}]`).waitFor();
 			const text = (await page.getByRole('alert').innerText()).replace(/\s+/g, ' ');
 			for (const words of [...said, 'no numbers to show']) expect(text.includes(words), `message: ${text}`);
+			expect((await page.getByTestId('retry').innerText()).includes('Open-Meteo'), 'retry does not name the service');
 			expect((await page.getByTestId('results').count()) === 0 && (await page.locator('main table, main figure').count()) === 0, 'numbers are shown');
 			await page.waitForTimeout(1500);
 			expect(requests.length === 1, `${requests.length} requests without a press`);
@@ -327,7 +400,7 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		expect((await page.getByTestId('results').count()) === 0, 'the first place is still shown');
 	});
 
-	await check('degree-days-retry', '“Try again” names the service, asks for what the form says now, and keeps the keyboard focus on the form', async () => {
+	await check('degree-days-retry', 'retry names the service only for a new request, follows the current choice and keeps focus on the form', async () => {
 		const { page, requests, answers } = await visit((url, n) => (n === 2 ? (route) => route.abort('failed') : answer(url)));
 		const named = (name) => cities.find((c) => c.name === name);
 		const retry = page.getByTestId('retry');
@@ -347,8 +420,21 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		expect(/Open-Meteo/.test(await retry.textContent()), `the button reads “${await retry.textContent()}”`);
 		expect((await retry.getAttribute('aria-describedby')) === 'what-is-sent', 'the button does not point to what is sent');
 
+		await choose(page);
+		const cached = await retry.innerText();
+		expect(cached.includes('memory') && !cached.includes('Open-Meteo'), `cached retry: ${cached}`);
+		expect((await retry.getAttribute('aria-describedby')) === 'what-is-sent', 'the cached retry does not point to the notice');
+		await pressRetry();
+		await state(page, 'ready');
+		expect(requests.length === 1, 'retry sent a request for a place in memory');
+		expect((await focused()) === 'get', `after a cached answer the focus is on ${await focused()}`);
+
+		await choose(page, named('Cairo'));
+		await get(page);
+		await page.locator('[data-testid=failure][data-problem=paced]').waitFor();
 		// Cairo was never sent, and the form has moved on from it.
 		await choose(page, named('Lagos'));
+		expect(/Open-Meteo/.test(await retry.textContent()), `the button reads “${await retry.textContent()}”`);
 		await page.clock.setFixedTime(now + 61_000);
 		await pressRetry();
 		await page.locator('[data-testid=failure][data-problem=unreachable]').waitFor();
@@ -380,6 +466,8 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		for (const id of IDS) await page.getByTestId(`model-${id}`).check();
 		await refused('Choose fewer models');
 		for (const id of IDS) await page.getByTestId(`model-${id}`).uncheck();
+		const notice = await page.getByTestId('what-is-sent').innerText();
+		expect(/choose at least one climate model/i.test(notice) && !/\d|calls?/i.test(notice), `notice: ${notice}`);
 		await refused('choose at least one');
 		expect(requests.length === 0, `sent: ${requests}`);
 	});
