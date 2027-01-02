@@ -2,7 +2,7 @@
 <script lang="ts">
 	import type { Limit } from '../../budget/packs';
 	import { ChartFrame, fixed, PlotArea, REFERENCE, seriesColour } from '../../charts';
-	import { COUNT_FROM, START, type Bar, type Path } from './carbon';
+	import { COUNT_FROM, END, START, type Bar, type Path } from './carbon';
 
 	interface Props {
 		paths: readonly Path[];
@@ -34,6 +34,7 @@
 <ChartFrame
 	{title}
 	description={text}
+	sample={() => ({ row: END, column: `${paths[0]!.label}, °C`, value: paths[0]!.warming[END - START]! })}
 	legend={[
 		...paths.map((p, i) => ({ label: p.label, colour: seriesColour(i + 1), mark: 'line' as const })),
 		{ label: `Assessed TCRE from ${COUNT_FROM}, ${two(tcre)} °C per 1000 GtCO₂`, colour: REFERENCE, mark: 'dashed' as const },

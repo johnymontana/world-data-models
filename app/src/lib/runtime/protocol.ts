@@ -105,7 +105,10 @@ export interface Ops {
 	 * A read whose rows are to be written to another store: JSON text in chunks,
 	 * exactly as the engine wrote it. Refuses values whose type JSON would lose.
 	 */
-	export: { args: { store: string; cypher: string; params?: Params; chunkSize: number }; result: { rows: number; chunks: string[] } };
+	export: {
+		args: { store: string; cypher: string; params?: Params; chunkSize: number; withCursor?: boolean };
+		result: { rows: number; chunks: string[]; cursor?: number };
+	};
 	/**
 	 * Run statements; with `tx` they are one transaction and the reply carries its
 	 * bookmark. Without it a transaction must be open.
@@ -114,6 +117,8 @@ export interface Ops {
 	begin: { args: { store: string }; result: null };
 	commit: { args: { store: string }; result: { bookmark: string | null } };
 	rollback: { args: { store: string }; result: null };
+	/** Only after a confirmed commit. The engine refuses this inside a transaction. */
+	checkpoint: { args: { store: string }; result: null };
 	close: { args: { store: string }; result: null };
 	stats: { args: { store: string }; result: StoreStats };
 	memory: { args: Record<string, never>; result: null };

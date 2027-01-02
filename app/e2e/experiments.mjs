@@ -625,7 +625,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 				expect(first.join() === second.join(), `changed ids: ${first} to ${second}`);
 				if (experiment === SENSITIVITY) {
 					await slide(page, 'ecs', 5);
-					await page.waitForFunction(() => globalThis.__wdm.sensitivity.chosen().ecs === 5);
+					await page.waitForFunction(() => globalThis.__wdm?.sensitivity?.chosen().ecs === 5);
 					await visitRuns(page, first, experiment);
 					return 'one record for both forcings and all 399 pairs';
 				}
@@ -653,7 +653,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 				// Interrupt a completed result while it waits to be recorded, then drag
 				// through the remaining values. Only the two settled sulphur cuts change.
 				await slide(page, 'left', 100);
-				await page.waitForFunction(() => globalThis.__wdm.aerosols.shown().fast.factor === 1 && document.querySelectorAll('[data-testid=not-recorded]').length === 4, null, { timeout: 120_000 });
+				await page.waitForFunction(() => globalThis.__wdm?.aerosols?.shown().fast.factor === 1 && document.querySelectorAll('[data-testid=not-recorded]').length === 4, null, { timeout: 120_000 });
 				await page.getByTestId('left').evaluate(async (el) => {
 					for (let left = 95; left >= 5; left -= 5) {
 						el.value = String(left);
@@ -661,7 +661,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 						await new Promise((resolve) => requestAnimationFrame(resolve));
 					}
 				});
-				await page.waitForFunction(() => globalThis.__wdm.aerosols.shown().fast.factor === 0.05, null, { timeout: 120_000 });
+				await page.waitForFunction(() => globalThis.__wdm?.aerosols?.shown().fast.factor === 0.05, null, { timeout: 120_000 });
 				const end = await panelIds(page, count);
 				expect(end[0] === first[0] && end[1] === first[1], 'the baseline or the no-CO₂ run changed');
 				const edited = await page.evaluate(() => {
@@ -679,7 +679,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 				await page.getByTestId('experiments').getByRole('link', { name: experiments.find((e) => slug(e) === experiment).name }).click();
 				await panelIds(page, count);
 				await slide(page, 'left', 100);
-				await page.waitForFunction(() => globalThis.__wdm.aerosols.shown().fast.factor === 1 &&
+				await page.waitForFunction(() => globalThis.__wdm?.aerosols?.shown().fast.factor === 1 &&
 					document.querySelectorAll('[data-stored=true] [data-testid=lineage] [data-testid=run-id]').length === 4, null, { timeout: 120_000 });
 				const same = await page.getByTestId('lineage').getByTestId('run-id').allTextContents();
 				expect(same[0] === first[0] && same[1] === first[1] && same[2] === same[3], 'identical sulphur edits should share one record');

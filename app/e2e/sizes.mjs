@@ -73,7 +73,7 @@ function watch(context) {
 
 // Every route needs its heading. Some pages fetch more after the first render,
 // e.g. the engine for storing a finished run, even with the details closed.
-async function ready(page, path) {
+export async function ready(page, path) {
 	await page.getByRole('heading', { level: 1 }).waitFor();
 	const wait = { state: 'attached', timeout: 90_000 };
 	if (path === '/') await page.getByTestId('start-temperature').getByTestId('latest').waitFor();

@@ -22,6 +22,8 @@ name do that, in the other steps of CI.
 | [`ebm/`](ebm/README.md) | the latitude and the two-layer energy balance model | climlab, SciPy, closed-form solutions, FaIR |
 | `budget/` | carbon budget and Kaya calculators ([feature page](../docs/features/carbon-budget.md)) | AR6 and the Global Carbon Budget, cases worked by hand |
 | [`inundation/`](inundation/README.md) | connected inundation by a still sea | scikit-image, SciPy, PROJ, GeographicLib, cases worked by hand |
+| [`sd/`](sd/README.md) | system dynamics interpreter | two stocks with an exact solution, native and WebAssembly parity |
+| [`world3/`](world3/README.md) | World3 (1974) | PyWorld3 1.1, standard and doubled initial resources |
 | [`turnover/`](turnover/README.md) | the stock-turnover calculator | SciPy, two closed-form solutions |
 | [`degree-days/`](degree-days/README.md) | the degree-days calculator, and its reader of live temperatures | xclim 1.0.2, cases worked by hand, recorded answers of the service |
 | `pattern-scaling/` | the warming map ([feature page](../docs/features/warming-map.md)) | the ten CMIP6 models at 2 °C of warming, the IPCC Atlas table of warming levels |

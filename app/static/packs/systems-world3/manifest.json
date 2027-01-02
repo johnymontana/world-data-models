@@ -1,0 +1,105 @@
+{
+	"format": 1,
+	"name": "systems-world3",
+	"title": "World3 (1974)",
+	"version": "1.0.0",
+	"description": "Dynamics of Growth in a Finite World (1974). PyWorld3 1.1 documents that the first printings of The Limits to Growth (1972) used an earlier model with slightly different numerical parameters and some missing dynamical phenomena. World3-03 is a later revision.",
+	"placeholder": false,
+	"built": "2027-01-02",
+	"licence": "MIT",
+	"sources": [
+		{
+			"name": "WorldDynamics.jl 1.0.0, World3 historicalrun",
+			"url": "https://github.com/worlddynamics/WorldDynamics.jl/tree/7315afe159dc23e2af5482c215669b2572545068",
+			"revision": "7315afe159dc23e2af5482c215669b2572545068",
+			"retrieved": "2027-01-01",
+			"licence": "MIT",
+			"attribution": "MIT License\n\nCopyright (c) 2022 Emanuele Natale, Pierluigi Crescenzi, Paulo Bruno Serafim\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+		},
+		{
+			"name": "PyWorld3 1.1, World3 class documentation and offline validation",
+			"url": "https://pypi.org/project/pyworld3/1.1/",
+			"licence": "CECILL-2.1",
+			"revision": "1.1",
+			"retrieved": "2027-01-01",
+			"attribution": "PyWorld3 contributors. Reference runs only. No software or table file included."
+		}
+	],
+	"counts": {
+		"stock": 29,
+		"flow": 37,
+		"auxiliary": 110,
+		"constant": 55,
+		"table": 46
+	},
+	"nodes": 278,
+	"relationships": 764,
+	"bytes": 125620,
+	"sha256": "3d18cf60bf62ad3a0d8c4a97cf93f1f8c8deb0891ba39a2572c2ef415d90df6f",
+	"parts": [
+		{
+			"id": "nodes.SystemModel",
+			"kind": "node",
+			"label": "SystemModel",
+			"key": "key",
+			"file": "nodes.SystemModel.jsonl",
+			"count": 1,
+			"bytes": 122,
+			"sha256": "ced8b32e23a7f7980115d0c1359aa339316f319214604e9c0c46a8ec27574cc5"
+		},
+		{
+			"id": "nodes.SystemVariable",
+			"kind": "node",
+			"label": "SystemVariable",
+			"key": "key",
+			"file": "nodes.SystemVariable.jsonl",
+			"count": 277,
+			"bytes": 91324,
+			"sha256": "d6ec97db617a00191929d9704f17e56ad9b4abf8a0bd76798ae9dc2856068fd7"
+		},
+		{
+			"id": "rels.SystemVariable.PART_OF.SystemModel",
+			"kind": "rel",
+			"from": "SystemVariable",
+			"type": "PART_OF",
+			"to": "SystemModel",
+			"file": "rels.SystemVariable.PART_OF.SystemModel.jsonl",
+			"count": 277,
+			"bytes": 11504,
+			"sha256": "25db24a2f08b127b8a4920b27f7cb0375f2b7c46e29e22723a16d2c844c192c8"
+		},
+		{
+			"id": "rels.SystemVariable.INFLUENCES.SystemVariable",
+			"kind": "rel",
+			"from": "SystemVariable",
+			"type": "INFLUENCES",
+			"to": "SystemVariable",
+			"file": "rels.SystemVariable.INFLUENCES.SystemVariable.jsonl",
+			"count": 445,
+			"bytes": 20682,
+			"sha256": "3f0cb1b149fc0f0cf3996691b58dd2e30916095e94dbe5520a01e9a491fd7679"
+		},
+		{
+			"id": "rels.SystemVariable.FILLS.SystemVariable",
+			"kind": "rel",
+			"from": "SystemVariable",
+			"type": "FILLS",
+			"to": "SystemVariable",
+			"file": "rels.SystemVariable.FILLS.SystemVariable.jsonl",
+			"count": 27,
+			"bytes": 1347,
+			"sha256": "95763952d93f3cec268876a70a2401a95c40ab7ccd4b41f3b16cfdef155c7f77"
+		},
+		{
+			"id": "rels.SystemVariable.DRAINS.SystemVariable",
+			"kind": "rel",
+			"from": "SystemVariable",
+			"type": "DRAINS",
+			"to": "SystemVariable",
+			"file": "rels.SystemVariable.DRAINS.SystemVariable.jsonl",
+			"count": 15,
+			"bytes": 641,
+			"sha256": "c19f393faba888a5afba56f7815a27ce1da3bd77cd2a4711e8a32f81383b787e"
+		}
+	]
+}

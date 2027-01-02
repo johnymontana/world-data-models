@@ -453,11 +453,11 @@ try {
 			await c.removeStore('greedy');
 			return { before, after, outcome, usable };
 		});
-		expect(/^engine: .*single value of 64 MB/.test(out.outcome), out.outcome);
+		expect(/^engine: .*single value of 16 MB/.test(out.outcome), out.outcome);
 		expect(out.usable, 'store unusable after the refusal');
 		results.memory.afterRefusedHugeValueMiB = { before: mib(out.before), after: mib(out.after) };
-		expect(out.after < 200 * MIB, `worker grew to ${mib(out.after)} MiB`);
-		return `refused at the runtime's 64 MiB limit; worker ${mib(out.before)} → ${mib(out.after)} MiB (531 MiB at the engine's default 256 MB limit, measured separately)`;
+		expect(out.after < 100 * MIB, `worker grew to ${mib(out.after)} MiB`);
+		return `refused at the app's 16 MiB limit; worker ${mib(out.before)} → ${mib(out.after)} MiB (531 MiB at the engine's default 256 MB limit, measured separately)`;
 	});
 
 	// ---- load test -------------------------------------------------------------

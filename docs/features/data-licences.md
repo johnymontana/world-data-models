@@ -14,7 +14,7 @@ This page is the detail behind rule 2 of [AGENTS.md](../../AGENTS.md).
 | US Government work with no licence statement | yes for the named series NOAAGlobalTemp and NASA GISTEMP, with the requested citations. Ask about any other. | yes | US Government work, no licence statement |
 | NOAA GML greenhouse gas records | yes with the requested citations, subject to the [disclaimer](https://gml.noaa.gov/about/disclaimer.html) and the Scripps terms below | yes | US Government work, public domain. Add CC BY 4.0 for Mauna Loa. |
 | No named licence found, and nothing found that forbids redistribution | only by decision of the owner: so far inputs of the scenario pack, the CMIP7 marker emissions (#40) and the IBTrACS storm tracks (#105) | yes | unresolved |
-| Cited numbers from a copyrighted report with no open licence (IPCC AR6, in `packs/ar6-budgets`) | the numbers only, each with its report and table; no text, table layout or figure | – | the publisher's terms, no open licence |
+| Cited numbers from a copyrighted report with no open licence (IPCC AR6, in `packs/ar6-budgets` and `packs/emissions-by-gas`) | the numbers only, each with its report and table; no text, table layout or figure | – | the publisher's terms, no open licence |
 | Redistribution allowed only inside a larger product, on the publisher's conditions (HydroSHEDS) | only by decision of the owner: so far HydroSHEDS inside the atlas (#106), not as a dataset of its own | only if its terms allow that use | the publisher's terms, with their conditions |
 | Redistribution not allowed (GADM, WorldClim) | **never** | only if its terms allow that use | the publisher's terms |
 | Paid | **never** | **never** | |
@@ -151,6 +151,8 @@ and quotes briefly, which it does not redistribute.
 | `app/static/packs/knowledge` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
 | `app/static/packs/knowledge` | sources | `CC-BY-NC-4.0` | non-commercial | CC BY-NC 4.0 · non-commercial use only |
 | `app/static/packs/knowledge` | sources | `CC-BY-NC-ND-4.0` | non-commercial, restricted | CC BY-NC-ND 4.0 · non-commercial use only, no adapted versions |
+| `app/static/packs/knowledge` | sources | `CECILL-2.1` | share-alike | CeCILL 2.1 · share-alike |
+| `app/static/packs/knowledge` | sources | `MIT` | open | MIT |
 | `app/static/packs/knowledge` | sources | `arXiv non-exclusive distribution licence` | restricted | arXiv distribution licence · no open licence |
 | `app/static/packs/knowledge` | sources | `publisher terms (accepted manuscript: CC-BY)` | restricted | Publisher’s terms, accepted manuscript CC BY · no open licence |
 | `app/static/packs/knowledge` | sources | `publisher terms` | restricted | Publisher’s terms · no open licence |
@@ -158,6 +160,9 @@ and quotes briefly, which it does not redistribute.
 | `app/static/packs/patterns` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
 | `app/static/packs/patterns` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
 | `app/static/packs/patterns` | sources | `CC0-1.0` | open | CC0 1.0 |
+| `app/static/packs/systems-world3` | contents | `MIT` | open | MIT |
+| `app/static/packs/systems-world3` | sources | `CECILL-2.1` | share-alike | CeCILL 2.1 · share-alike |
+| `app/static/packs/systems-world3` | sources | `MIT` | open | MIT |
 | `packs/ar6-budgets` | contents | `LicenseRef-IPCC AND CC-BY-4.0` | restricted | IPCC terms and CC BY 4.0 · no open licence |
 | `packs/ar6-budgets` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
 | `packs/ar6-budgets` | sources | `LicenseRef-IPCC` | restricted | IPCC terms · no open licence |
@@ -230,6 +235,11 @@ Outside the packs, `validation/fair/rcmip` and `validation/fair/golden/rcmip-fai
 are share-alike too: CC BY-SA 4.0, adapted from the RCMIP protocol v5.1.0
 (doi:10.5281/zenodo.4589756), with 13 species in four of the five files from
 `packs/scenarios`, whose credits their manifest repeats. They are test data that the app does not serve.
+
+The World3 graph transcribes the equations and tables in WorldDynamics.jl
+under MIT. Its manifest includes the notice. The CeCILL 2.1 entry applies
+to PyWorld3, the offline reference. The repository contains numerical
+outputs of that software. It contains neither its code nor its table file.
 
 ### Live sources
 

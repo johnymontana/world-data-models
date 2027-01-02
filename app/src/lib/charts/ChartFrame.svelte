@@ -11,11 +11,13 @@
 		title: string;
 		description: string;
 		legend: LegendItem[];
+		/** One raw model or pack value, located by its headers independently of the table conversion. */
+		sample: () => { row: string | number; column: string; value: number } | undefined;
 		/** Built only when the table is opened. */
 		table: () => TableData;
 		children: Snippet;
 	}
-	let { title, description, legend, table, children }: Props = $props();
+	let { title, description, legend, sample, table, children }: Props = $props();
 
 	let open = $state(false);
 	const data = $derived(open ? table() : null);
@@ -33,12 +35,12 @@
 	</ul>
 	{@render children()}
 	<p class="visually-hidden">{description}</p>
-	<details bind:open>
+	<details bind:open data-source-cell={open ? JSON.stringify(sample() ?? null) : undefined}>
 		<summary>Data table</summary>
 		{#if data}
 			<!-- Focusable, so the keyboard can scroll it. -->
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-			<div class="table" role="region" aria-label="{title}: data" tabindex="0">
+			<div class="scroll table" role="region" aria-label="{title}: data" tabindex="0">
 				<table>
 					<thead>
 						<tr>

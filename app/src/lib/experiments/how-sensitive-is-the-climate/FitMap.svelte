@@ -28,6 +28,7 @@
 <ChartFrame
 	{title}
 	description={text}
+	sample={() => ({ row: two(chosen.ecs), column: `×${chosen.factor.toFixed(1)}`, value: chosen.error })}
 	legend={[
 		{ label: 'Small error', colour: seriesColour(1), mark: 'area' },
 		{ label: `Error of ${two(faded)} °C or more`, colour: seriesColour(1), mark: 'area', opacity: 0.04 },

@@ -485,6 +485,69 @@ Dense daily or hourly series go through `PlotArea` too. If one is measured to be
 too slow, bring a canvas library in that page's own pull request, with the
 measurement, the same tokens, a description and a table.
 
+## Accessibility
+
+Install `axe-core@4.14.1` globally beside Playwright. It is MPL-2.0
+test tooling. The app ships neither dependency. Run
+`npm run e2e -- accessibility` in `app/` to visit every link in the
+Pages navigation and every experiment in both light and dark themes.
+The simulated colour checks are in `npm test`. CI runs both, and the
+fixtures that show what the checks catch (`node --test e2e/lib/*.test.mjs`).
+
+For a new page, add a wait for its first result to `ready` in
+`e2e/sizes.mjs`. Size and accessibility checks share this wait. In
+`e2e/lib/access-views.mjs` give the number of charts the page opens with,
+and a step for each chart it draws only after a choice, such as a tab or a
+button. The check repeats WCAG, focus, chart and width checks in each view.
+
+- Give controls accessible names and keep their keyboard order in reading
+  order. Include a visible focus ring. The test presses Tab until it has
+  left the last control. It checks the selected tab of a tab list and the
+  selected radio in a group. Test arrow-key behaviour in the feature check.
+- Keep the page within 320 CSS pixels. Put a wide table in a labelled,
+  keyboard-scrollable `.scroll` container. With reduced motion requested,
+  wait for user action to start motion. The check watches CSS animation and
+  transition starts, media, running animations, range values and the globe
+  camera. It cannot detect every animation drawn by JavaScript.
+- Use a named chart with a description and a table. When using `ChartFrame`
+  directly, give `sample` a finite value of the chart's input and
+  the corresponding row and column labels, independent of table generation.
+  The test opens the table and checks a displayed cell at its printed
+  precision. This catches a wrong table, not a wrong value given to the
+  chart: compare that with the model or pack in the feature's own check.
+  Keep feature-specific comparisons for other views and edits.
+- Give maps a keyboard alternative with the same numbers. Extend the
+  canvas check with a reading verified against the pack, as for the globe
+  and for Charleston's flood map. A canvas without one fails the check.
+- The checker runs WCAG 2.0, 2.1 and 2.2 A and AA tags in axe-core.
+  Any exception needs the rule, element, reason and tracking issue.
+  There are no rule exemptions. What axe-core leaves undecided is printed.
+  Automation covers the page as it opens, the views listed in
+  `access-views.mjs` and the interactions named above. It walks forwards
+  with Tab only. It cannot judge the quality of a text
+  alternative or replace the screen-reader pass in #158.
+
+Keep series colours in token order. Give each series a visible label and a
+table. Filters can bring colours together that are far apart in the palette:
+series 3 and 5 look the same under simulated deuteranopia.
+Put a new map ramp in `src/lib/globe/ramp.ts` and export it as a `Ramp` so
+the palette check includes it.
+
+`src/lib/styles/tokens.test.ts` checks each adjacent pair of the eight
+series colours in both themes and each adjacent pair of named ramp stops.
+It simulates protanopia and deuteranopia with the severity 1.0 matrices of
+[Machado et al. 2009](https://doi.org/10.1109/TVCG.2009.113), and tritanopia,
+which that paper does not model, with
+[Brettel et al. 1997](https://doi.org/10.1364/JOSAA.14.002647) as
+implemented in [libDaltonLens](https://github.com/DaltonLens/libDaltonLens).
+It works in linear sRGB, clips to the display gamut and compares distances in
+[Oklab](https://bottosson.github.io/posts/oklab/).
+[CSS Color 4](https://www.w3.org/TR/css-color-4/#pseudo-binsearch) uses 0.02 ΔEOK
+for a just noticeable difference, in gamut mapping. We require 0.04 for adjacent ramp stops
+and 0.10 for adjacent series, allowing extra separation for thin lines.
+These are project thresholds. A continuous gradient still needs a legend
+and a way to read its values without relying on colour.
+
 ## Tests
 
 - `src/**/*.test.ts`: `npm test` (Vitest, Node, no DOM). The FaIR tests use
@@ -556,3 +619,7 @@ worker:
 A run that supersedes another 100 ms after it started took 315 ms, the same as
 on an idle worker. From navigation to the first numbers on `/fair`, with an
 empty cache and a local server: 961 ms (one load).
+
+Run `npm run perf` in `app/` for the four requests above and the two
+store workers' memory. The [performance table](../performance.md) separates
+the laptop measurements still needed from shared-machine timings.

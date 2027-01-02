@@ -125,11 +125,11 @@
 		</label>
 	{/key}
 	<div class="steps">
-		<button type="button" disabled={disabled || playing || shown === first} data-testid="year-back-ten" aria-label="Back ten years" onclick={() => choose(shown - 10)}>−10</button>
-		<button type="button" disabled={disabled || playing || shown === first} data-testid="year-back" aria-label="Back one year" onclick={() => choose(shown - 1)}>−1</button>
+		<button type="button" disabled={disabled || playing || shown === first} data-testid="year-back-ten" aria-label="Back 10 years" onclick={() => choose(shown - 10)}>−10</button>
+		<button type="button" disabled={disabled || playing || shown === first} data-testid="year-back" aria-label="Back 1 year" onclick={() => choose(shown - 1)}>−1</button>
 		<button class="play" type="button" disabled={disabled || first === last} data-testid="play" onclick={toggle}>{playing ? 'Pause' : 'Play'}</button>
-		<button type="button" disabled={disabled || playing || shown === last} data-testid="year-forward" aria-label="Forward one year" onclick={() => choose(shown + 1)}>+1</button>
-		<button type="button" disabled={disabled || playing || shown === last} data-testid="year-forward-ten" aria-label="Forward ten years" onclick={() => choose(shown + 10)}>+10</button>
+		<button type="button" disabled={disabled || playing || shown === last} data-testid="year-forward" aria-label="Forward 1 year" onclick={() => choose(shown + 1)}>+1</button>
+		<button type="button" disabled={disabled || playing || shown === last} data-testid="year-forward-ten" aria-label="Forward 10 years" onclick={() => choose(shown + 10)}>+10</button>
 	</div>
 	{#if limited}
 		<span class="hint" id="{id}-limit" data-testid="year-limit">

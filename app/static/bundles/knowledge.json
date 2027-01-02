@@ -1,14 +1,14 @@
 {
 	"bundle": "knowledge.rl",
 	"bytes": 282624,
-	"sha256": "499613978e0ff5f3ec0aac0b1ff80e80caa2aed9f4c9f387094c4a463dff7baa",
-	"nodes": 284,
-	"relationships": 700,
+	"sha256": "dcf72bdf34715c1ddae4c322467eafd94325208602eb99db0a6074577ef8767c",
+	"nodes": 286,
+	"relationships": 702,
 	"snapshot_format": "json",
 	"engine": "1.7.0",
 	"pack": {
 		"name": "knowledge",
-		"sha256": "c65b8ab9008a462ff03ed3b5f040e62cfff6fb87e8c2204fe71d7353e7bc0a5a",
+		"sha256": "cc5ad4fc3413e8b4420f71dce364756b823a505d33189f1461a4c8bd3cf03f63",
 		"built": "2027-01-02",
 		"licence": "CC-BY-4.0",
 		"sources": [
@@ -360,6 +360,15 @@
 				"retrieved": "2027-01-01"
 			},
 			{
+				"name": "PyWorld3",
+				"url": "https://pypi.org/project/pyworld3/1.1/",
+				"licence": "CECILL-2.1",
+				"licence_url": "https://spdx.org/licenses/CECILL-2.1.html",
+				"attribution": "Charles Vanwynsberghe (2021). PyWorld3. Version 1.1. https://pypi.org/project/pyworld3/1.1/",
+				"revision": "1.1",
+				"retrieved": "2027-01-01"
+			},
+			{
 				"name": "The Scenario Model Intercomparison Project (ScenarioMIP) for CMIP6",
 				"url": "https://gmd.copernicus.org/articles/9/3461/2016/",
 				"doi": "10.5194/gmd-9-3461-2016",
@@ -436,6 +445,15 @@
 				"doi": "10.1152/japplphysiol.00738.2021",
 				"licence": "publisher terms",
 				"attribution": "Daniel J. Vecellio, S. Tony Wolf, Rachel M. Cottle, W. Larry Kenney (2022). Evaluating the 35°C wet-bulb temperature adaptability threshold for young, healthy subjects (PSU HEAT Project). Journal of Applied Physiology. https://doi.org/10.1152/japplphysiol.00738.2021",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "WorldDynamics.jl",
+				"url": "https://github.com/worlddynamics/WorldDynamics.jl/tree/7315afe159dc23e2af5482c215669b2572545068",
+				"licence": "MIT",
+				"licence_url": "https://github.com/worlddynamics/WorldDynamics.jl/blob/7315afe159dc23e2af5482c215669b2572545068/LICENSE",
+				"attribution": "Emanuele Natale, Pierluigi Crescenzi, Paulo Bruno Serafim (2022). WorldDynamics.jl. Version 1.0.0. https://github.com/worlddynamics/WorldDynamics.jl/tree/7315afe159dc23e2af5482c215669b2572545068",
+				"revision": "1.0.0",
 				"retrieved": "2027-01-01"
 			},
 			{

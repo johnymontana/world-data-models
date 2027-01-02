@@ -8,7 +8,7 @@ import { runInNewContext } from 'node:vm';
 import { RelateDb } from '@relate/relate-wasm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sha256Hex } from '../packs/verified';
-import type { Constellation } from './constellation';
+import { INTERACTIVE_EXPRESSION_BYTES, type Constellation } from './constellation';
 import { storeOpener } from './opener';
 import type { StoreSpec } from './types';
 import { files, hold, kept, onDisk, ORIGIN, requests, reset, soon, status, tab, until, worker, workers } from './testing/rig';
@@ -170,6 +170,22 @@ describe('values that cross between stores', () => {
 });
 
 describe('fork', () => {
+	it('resumes across a full page of nodes and parallel edges with gaps in the ids', async () => {
+		const c = tab({ engineOptions: { expressionMemoryLimit: INTERACTIVE_EXPRESSION_BYTES } });
+		await c.addStore(memory('a'));
+		await c.execute('a', 'CREATE CONSTRAINT FOR (n:Cell) REQUIRE n.key IS UNIQUE');
+		await c.execute('a', 'UNWIND range(0, 10004) AS i CREATE (:Cell {key: 10004-i, value: i})');
+		await c.execute('a', 'MATCH (a:Cell {key:0}), (b:Cell {key:1}) UNWIND range(0, 10004) AS i CREATE (a)-[:LINK {w:i}]->(b)');
+		await c.execute('a', 'MATCH (a:Cell {key:444}) DELETE a');
+		await c.execute('a', 'MATCH ()-[r:LINK {w:123}]->() DELETE r');
+		const fork = await c.fork('a', 'copy');
+		expect([fork.nodes, fork.relationships]).toEqual([10004, 10004]);
+		for (const read of [
+			'MATCH (n:Cell) RETURN n.key AS k, n.value AS v ORDER BY k',
+			'MATCH (a)-[r:LINK]->(b) RETURN a.key AS a, b.key AS b, r.w AS w ORDER BY w'
+		]) expect(await rows(c, 'copy', read)).toEqual(await rows(c, 'a', read));
+	});
+
 	it('copies the relationships of a node with several labels once (fork-duplicates-multilabel-rels)', async () => {
 		const c = await two();
 		await c.execute(

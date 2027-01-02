@@ -134,8 +134,10 @@ jobs:
       # Global, so that it is not a dependency of the app. Pinned: the version decides the Chromium.
       - name: Install Chromium
         run: |
-          npm install --global playwright@1.63.0
+          npm install --global playwright@1.63.0 axe-core@4.14.1
           playwright install --with-deps chromium
+      - name: Show that the accessibility checks catch what they should
+        run: node --test e2e/lib/*.test.mjs
       - run: npm run e2e
         env:
           BASE_PATH: /world-data-models

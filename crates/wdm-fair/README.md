@@ -160,8 +160,12 @@ node crates/wdm-fair/js/bench.mjs                    # WebAssembly under Node 22
 
 `bench.mjs` also checks the WebAssembly build against the golden files (FaIR
 2.3 to 1e-10, FaIR 2.2 to the 5e-5 explained in `validation/fair/README.md`)
-and fails if a full ensemble takes more than 0.5 s. `bench.mjs --check` does
-the first without the second; CI runs that.
+and fails if the full ensemble with per-species outputs takes 0.5 s or
+longer at the median. CI uses `bench.mjs --check` for reference checks only.
+For a timed run redirect stdout to a JSON file. Reference diagnostics go
+to stderr. A missed budget still writes the report and exits with status 1.
+`--limit-ms 1` exercises the failure path. The [performance table](../../docs/performance.md)
+awaits a laptop run. Test the reporting code with `node --test crates/wdm-fair/js/bench.test.mjs`.
 
 ## Not implemented
 

@@ -56,6 +56,15 @@ cooling aerosols reads correctly.
 	const marker = $derived(mode === 'stacked-bar' ? undefined : yearMarker(rows, markerYear));
 	const text = $derived(description ?? `${series.map((s) => s.label).join(', ')}, in ${unit}. The values are in the data table.`);
 	const legend = $derived(series.map((s, i): LegendItem => ({ label: s.label, colour: colours[i]!, mark: mode === 'line' ? 'line' : 'area' })));
+	function sample() {
+		for (const { label, values } of series) {
+			for (let i = 0; i < x.length; i++) {
+				const row = x[i]!;
+				if (domain && typeof row === 'number' && (row < domain[0] || row > domain[1])) continue;
+				if (Number.isFinite(values[i])) return { row, column: label, value: values[i]! };
+			}
+		}
+	}
 	/** One readout per x, listing every series. */
 	const tips = $derived(
 		seriesTable(rows, series, xLabel, format).rows.map(([at, ...values]) => ({
@@ -66,7 +75,7 @@ cooling aerosols reads correctly.
 	const marked = $derived(marker !== undefined);
 </script>
 
-<ChartFrame {title} {legend} description={text} table={() => seriesTable(rows, series, xLabel, format)}>
+<ChartFrame {title} {legend} {sample} description={text} table={() => seriesTable(rows, series, xLabel, format)}>
 	<PlotArea
 		label="{title}. {text}"
 		{height}

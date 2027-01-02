@@ -6,12 +6,13 @@
 import { pageReader } from '../packs/usage';
 import { packFacts } from '../lineage/pack-facts';
 import { asset } from '$app/paths';
-import { Constellation, defaultStores } from './constellation';
+import { Constellation, defaultStores, INTERACTIVE_EXPRESSION_BYTES } from './constellation';
 import { storeOpener } from './opener';
+import { STANDING_WORKER_BYTES } from './memory';
 import { engineWasmUrl, spawnStoreHost } from './spawn';
 import type { StoreInfo, StoreSpec } from './types';
 
-/** Soft budget per worker; crossing it is logged and shown, not enforced. */
+/** Default for workers without a more specific budget. */
 export const MEMORY_BUDGET = 1024 * 1024 * 1024;
 
 export type StandingStore = 'knowledge' | 'atlas' | 'workspace' | 'library';
@@ -21,14 +22,17 @@ export type StandingStore = 'knowledge' | 'atlas' | 'workspace' | 'library';
  * Stores page opens all of those, and this store exists only once something was
  * imported. It shares the workspace's worker.
  */
-export const LIBRARY: StoreSpec = { name: 'library', kind: 'opfs', worker: 'workspace', create: 'never' };
+export const LIBRARY: StoreSpec = { name: 'library', kind: 'opfs', worker: 'workspace', memoryBudgetBytes: STANDING_WORKER_BYTES, create: 'never' };
 
 let constellation: Constellation | undefined;
 let open: ReturnType<typeof storeOpener> | undefined;
 
 /** The coordinator, with no stores open until `openStore` is called. */
 export function sharedConstellation(): Constellation {
-	constellation ??= new Constellation({ spawn: spawnStoreHost, wasmUrl: engineWasmUrl, stores: [], memoryBudgetBytes: MEMORY_BUDGET });
+	constellation ??= new Constellation({
+		spawn: spawnStoreHost, wasmUrl: engineWasmUrl, stores: [], memoryBudgetBytes: MEMORY_BUDGET,
+		engineOptions: { expressionMemoryLimit: INTERACTIVE_EXPRESSION_BYTES }
+	});
 	return constellation;
 }
 
@@ -47,7 +51,7 @@ export function openStore(name: StandingStore, spec?: StoreSpec): Promise<StoreI
 	open ??= storeOpener(sharedConstellation());
 	const standard = [...defaultStores((pack) => asset(`packs/${pack}/manifest.json`)), LIBRARY].find((s) => s.name === name)!;
 	const add = pageReader();
-	return open(spec ?? standard).then((store) => {
+	return open(spec ? { memoryBudgetBytes: standard.memoryBudgetBytes, ...spec } : standard).then((store) => {
 		// The first caller may have opened a different source in this tab.
 		const opened = store.source?.type === 'bundle' ? store.source.report : store.seed?.opened;
 		if (opened) add(packFacts(opened.manifest, opened));
