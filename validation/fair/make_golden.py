@@ -3,7 +3,7 @@
 
 The model set-up follows the upstream recipe for the fair-calibrate v1.4.1
 constrained SSP projections (``05_constrained-ssp-projections.py`` in the
-Zenodo archive), reading every input from ``packs/scenarios`` so that the
+Zenodo archive), reading every input from the selected pack so that the
 reference and the Rust port are driven by the same bytes.
 
 Golden files are raw little-endian float64 arrays plus a JSON index.
@@ -11,7 +11,7 @@ Golden files are raw little-endian float64 arrays plus a JSON index.
 Usage::
 
     # committed subset, for the fair version installed in this environment
-    python make_golden.py
+    python make_golden.py --calibration 1.4.1
 
     # every member and scenario, into a scratch directory (not committed)
     python make_golden.py --full OUTDIR
@@ -20,8 +20,8 @@ Usage::
     python make_golden.py --rcmip
     python make_golden.py --rcmip --full OUTDIR
 
-The subset is written to ``golden/fair-<major.minor>/`` and holds, for the
-installed ``fair`` version: deterministic runs for a spread of members and
+For the default calibration the subset goes to ``golden/fair-<major.minor>/``
+and holds deterministic runs for a spread of members and
 three scenarios, a seeded stochastic run together with the noise fair drew,
 and the energy-balance matrices, ECS and TCR of every fourth member. For
 fair 2.3 it also holds all-species snapshots and one-step noise covariances.
@@ -43,7 +43,6 @@ checks that the switch worked and stops if it did not.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
 import os
@@ -67,45 +66,13 @@ from fair import FAIR
 from fair.interface import fill, initialise
 from fair.io import read_properties
 
-from rcmip_inputs import EXPERIMENTS, LICENCE, attribution, source
+from calibration import DEFAULT_CALIBRATION, load_calibration, sha256
+from rcmip_inputs import EXPERIMENTS, LICENCE, PACK as RCMIP_PACK, attribution, source
+from verify_checksums import check_manifest, check_rcmip
 
 HERE = pathlib.Path(__file__).resolve().parent
-PACK = HERE.parents[1] / "packs" / "scenarios"
 RCMIP = HERE / "rcmip"
 
-START_YEAR = 1750
-END_YEAR = 2300
-ALL_SCENARIOS = [
-    "ssp119",
-    "ssp126",
-    "ssp245",
-    "ssp370",
-    "ssp434",
-    "ssp460",
-    "ssp534-over",
-    "ssp585",
-]
-GOLDEN_SCENARIOS = ["ssp119", "ssp245", "ssp585"]
-#: Positions (rows of the calibration file) of the members in the committed set,
-#: by fair major.minor version.
-GOLDEN_MEMBERS = {
-    "2.3": [0, 168, 336, 504, 672, 840],
-    "2.2": [0, 420, 840],
-}
-#: Members in the committed set of RCMIP experiments, for either version.
-RCMIP_MEMBERS = [0, 420, 840]
-#: Two members, not one: NumPy adds up a list of species in a different order
-#: when a run has a single scenario and a single member, and ensembles are
-#: what the port is meant to reproduce.
-STOCHASTIC_MEMBERS = [420, 421]
-STOCHASTIC_SCENARIO = "ssp245"
-#: Members whose energy balance matrices are stored (every fourth).
-EBM_MEMBERS = list(range(0, 841, 4))
-#: Timebounds (years) at which all-species snapshots are stored.
-SNAPSHOT_YEARS = [1751, 1800, 1850, 1900, 1950, 1980, 2000, 2020, 2050, 2100, 2200, 2300]
-#: The same for the RCMIP experiments; those outside an experiment are left out.
-#: 1861 is the year after the pulse.
-RCMIP_SNAPSHOT_YEARS = [1766, 1851, 1861, 1900, 1950, 2000, 2049, 2100, 2200, 2300]
 GHG_OUTPUT_SPECIES = ["CO2", "CH4", "N2O"]
 
 MINOR_GHG = [
@@ -127,10 +94,6 @@ FSCALE_SPECIES = [
     "CO2", "CH4", "N2O", "Stratospheric water vapour",
     "Light absorbing particles on snow and ice", "Land use",
 ]  # fmt: skip
-
-
-def sha256(path: pathlib.Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def transcendentals_match_libm() -> bool:
@@ -166,37 +129,59 @@ def read_exact_csv(path: pathlib.Path, index_col=0) -> pd.DataFrame:
     return df
 
 
-def load_emissions(scenario: str) -> pd.DataFrame:
-    history = read_exact_csv(PACK / "emissions_historical.csv")
-    future = read_exact_csv(PACK / f"emissions_{scenario}.csv")
-    return pd.concat([history, future])
+class Pack:
+    """Use a single verified pack for all runs of a given calibration."""
+
+    def __init__(self, config: dict, packs: pathlib.Path = HERE.parents[1] / "packs"):
+        self.path = packs / config["pack"]
+        self.files = config["pack_files"]
+        self.golden = config["golden"]
+        self.calibration = f"fair-calibrate v{config['version']}"
+        problems = check_manifest(self.path, config)
+        if problems:
+            raise ValueError("\n".join(problems))
+        self.model = json.loads((self.path / "manifest.json").read_text())["model"]
+        posterior = self.path / self.files["posterior"]
+        if sha256(posterior) != config["sources"]["posterior"]["sha256"]:
+            raise ValueError(f"{posterior}: SHA-256 differs from {self.calibration}")
+        self.posterior = read_exact_csv(posterior)
+        if len(self.posterior) != self.model["members"]:
+            raise ValueError(f"{self.path}: posterior row count differs from manifest")
+        self.species_file = self.path / self.files["species"]
+        read_exact_csv(self.species_file)  # precision check only
+        self.forcing = read_exact_csv(self.path / self.files["forcing"])
+        years = np.arange(self.model["start_year"], self.model["end_year"] + 1)
+        if not np.array_equal(self.forcing.index, years):
+            raise ValueError(f"{self.path}: forcing years differ from manifest")
+
+    def inputs(self, scenarios) -> tuple[dict, pd.DataFrame]:
+        """Emissions by scenario, and natural forcing, from the scenario pack."""
+        history = read_exact_csv(self.path / self.files["history"])
+        emissions = {}
+        for scenario in scenarios:
+            future = self.path / self.files["scenario"].format(scenario=scenario)
+            emissions[scenario] = pd.concat([history, read_exact_csv(future)])
+        return emissions, self.forcing
 
 
-def pack_inputs(scenarios) -> tuple[dict, pd.DataFrame]:
-    """Emissions by scenario, and natural forcing, from the scenario pack."""
-    forcing = read_exact_csv(PACK / "forcing_solar_volcanic.csv")
-    return {scenario: load_emissions(scenario) for scenario in scenarios}, forcing
-
-
-def rcmip_inputs(experiment: str) -> tuple[dict, pd.DataFrame]:
+def rcmip_inputs(pack: Pack, experiment: str) -> tuple[dict, pd.DataFrame]:
     """The same for one RCMIP experiment, which covers its own years only."""
     emissions = read_exact_csv(RCMIP / f"emissions_{experiment}.csv")
     first, last = int(emissions.index[0] - 0.5), int(emissions.index[-1] + 0.5)
-    forcing = read_exact_csv(PACK / "forcing_solar_volcanic.csv").loc[first:last]
+    forcing = pack.forcing.loc[first:last]
     if not EXPERIMENTS[experiment]["natural"]:
         forcing = forcing * 0.0
     return {experiment: emissions}, forcing
 
 
 def build(
-    scenarios, member_positions=None, stochastic=False, inputs=None
+    pack: Pack, scenarios, member_positions=None, stochastic=False, inputs=None
 ) -> tuple[FAIR, pd.DataFrame]:
     """Configure FaIR as fair-calibrate v1.4.1 does for its SSP projections."""
-    emissions_by_scenario, forcing = inputs or pack_inputs(scenarios)
+    emissions_by_scenario, forcing = inputs or pack.inputs(scenarios)
     start_year, end_year = int(forcing.index[0]), int(forcing.index[-1])
-    species_file = PACK / "species_configs_properties.csv"
-    read_exact_csv(species_file)  # precision check only
-    df_configs = read_exact_csv(PACK / "calibrated_constrained_parameters.csv")
+    species_file = pack.species_file
+    df_configs = pack.posterior
     if member_positions is not None:
         df_configs = df_configs.iloc[list(member_positions)]
     n_configs = len(df_configs)
@@ -317,8 +302,8 @@ def build(
     return f, df_configs
 
 
-def run(scenarios, member_positions=None, stochastic=False, inputs=None):
-    f, df_configs = build(scenarios, member_positions, stochastic, inputs)
+def run(pack: Pack, scenarios, member_positions=None, stochastic=False, inputs=None):
+    f, df_configs = build(pack, scenarios, member_positions, stochastic, inputs)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         f.run(progress=False)
@@ -382,16 +367,19 @@ def series_arrays(f: FAIR) -> dict:
     return out
 
 
-def warming_summary(f: FAIR) -> dict:
+def warming_summary(f: FAIR, periods: list[list[int]]) -> dict:
     """Ensemble percentiles of warming, defined as in the upstream script.
 
     Periods are averages of mid-year values: a period of N years covers N+1
     timebounds with half weight on the first and last.
     """
     t = f.temperature.sel(layer=0).values  # time, scenario, config
+    start_year = int(f.timebounds[0])
 
     def period(first, last):
-        sl = slice(first - START_YEAR, last - START_YEAR + 2)
+        if first < start_year or last >= f.timebounds[-1]:
+            raise ValueError(f"run does not cover the full period {first}-{last}")
+        sl = slice(first - start_year, last - start_year + 2)
         w = np.ones(sl.stop - sl.start)
         w[0] = w[-1] = 0.5
         return np.average(t[sl], weights=w, axis=0)
@@ -401,13 +389,9 @@ def warming_summary(f: FAIR) -> dict:
     out = {}
     for i, scenario in enumerate(f.scenarios):
         entry = {}
-        for label, (first, last) in {
-            "2021-2040": (2021, 2040),
-            "2041-2060": (2041, 2060),
-            "2081-2100": (2081, 2100),
-        }.items():
+        for first, last in periods:
             p = period(first, last)
-            entry[label] = {
+            entry[f"{first}-{last}"] = {
                 "rel_1850_1900_p05_p50_p95": np.percentile(
                     p[i] - base[i], (5, 50, 95)
                 ).tolist(),
@@ -437,17 +421,17 @@ def environment() -> dict:
     }
 
 
-def base_index(df_all: pd.DataFrame) -> dict:
+def base_index(pack: Pack) -> dict:
     return {
         "format": 1,
         "dtype": "<f8",
         "reference": environment(),
-        "calibration": "fair-calibrate v1.4.1",
-        "start_year": START_YEAR,
-        "n_timebounds": END_YEAR - START_YEAR + 1,
-        "n_members_total": len(df_all),
+        "calibration": pack.calibration,
+        "start_year": pack.model["start_year"],
+        "n_timebounds": pack.model["end_year"] - pack.model["start_year"] + 1,
+        "n_members_total": pack.model["members"],
         "pack_sha256": {
-            p.name: sha256(p) for p in sorted(PACK.glob("*.csv"))
+            p.name: sha256(p) for p in sorted(pack.path.glob("*.csv"))
         },
     }
 
@@ -501,18 +485,19 @@ def write_exp_probe(outdir: pathlib.Path) -> list[dict]:
     return writer.close()
 
 
-def write_subset(outdir: pathlib.Path) -> None:
+def write_subset(pack: Pack, outdir: pathlib.Path) -> None:
     version = fair.__version__
     series = ".".join(version.split(".")[:2])
-    df_all = read_exact_csv(PACK / "calibrated_constrained_parameters.csv")
-    index = base_index(df_all)
-    index["scenarios"] = GOLDEN_SCENARIOS
+    golden = pack.golden
+    index = base_index(pack)
+    scenarios = golden["scenarios"]
+    index["scenarios"] = scenarios
     arrays = []
 
-    members = GOLDEN_MEMBERS[series]
-    f, df = run(GOLDEN_SCENARIOS, members, stochastic=False)
+    members = golden["members"][series]
+    f, _ = run(pack, scenarios, members, stochastic=False)
     writer = Writer(outdir, "deterministic.bin")
-    meta = dict(run="deterministic", members=members, scenarios=GOLDEN_SCENARIOS)
+    meta = dict(run="deterministic", members=members, scenarios=scenarios)
     for name, (array, dims) in series_arrays(f).items():
         extra = {"species": GHG_OUTPUT_SPECIES} if name == "concentration" else {}
         writer.add(name, array, dims, **meta, **extra)
@@ -521,12 +506,12 @@ def write_subset(outdir: pathlib.Path) -> None:
     if series == "2.3":
         # all-species snapshots from the same run
         writer = Writer(outdir, "snapshots.bin")
-        steps = [y - START_YEAR for y in SNAPSHOT_YEARS]
+        steps = [y - index["start_year"] for y in golden["snapshot_years"]]
         meta = dict(
             run="deterministic",
             members=members,
-            scenarios=GOLDEN_SCENARIOS,
-            years=SNAPSHOT_YEARS,
+            scenarios=scenarios,
+            years=golden["snapshot_years"],
             species=[str(s) for s in f.species],
         )
         for name in ["forcing", "concentration"]:
@@ -540,11 +525,11 @@ def write_subset(outdir: pathlib.Path) -> None:
         arrays += writer.close()
 
     # seeded stochastic run, with the noise that fair drew
-    f, df = run([STOCHASTIC_SCENARIO], STOCHASTIC_MEMBERS, stochastic=True)
+    members = golden["stochastic_members"]
+    scenarios = [golden["stochastic_scenario"]]
+    f, _ = run(pack, scenarios, members, stochastic=True)
     writer = Writer(outdir, "stochastic.bin")
-    meta = dict(
-        run="stochastic", members=STOCHASTIC_MEMBERS, scenarios=[STOCHASTIC_SCENARIO]
-    )
+    meta = dict(run="stochastic", members=members, scenarios=scenarios)
     writer.add(
         "noise",
         np.moveaxis(f.ebms["stochastic_d"].values, 0, 1),
@@ -565,10 +550,11 @@ def write_subset(outdir: pathlib.Path) -> None:
     arrays += write_exp_probe(outdir)
 
     # energy balance matrices and emergent parameters
-    f, df = build(["ssp245"], EBM_MEMBERS, stochastic=False)
+    members = list(range(0, index["n_members_total"], golden["ebm_stride"]))
+    f, _ = build(pack, [golden["ebm_scenario"]], members, stochastic=False)
     f._make_ebms()
     writer = Writer(outdir, "ebm.bin")
-    meta = dict(members=EBM_MEMBERS)
+    meta = dict(members=members)
     writer.add(
         "eb_matrix_d", f.ebms["eb_matrix_d"].values, ["member", "row", "col"], **meta
     )
@@ -578,7 +564,7 @@ def write_subset(outdir: pathlib.Path) -> None:
     writer.add("ecs", f.ebms["ecs"].values, ["member"], **meta)
     writer.add("tcr", f.ebms["tcr"].values, ["member"], **meta)
     if series == "2.3":
-        cov = np.stack([noise_covariance_v23(df_all.iloc[m]) for m in EBM_MEMBERS])
+        cov = np.stack([noise_covariance_v23(pack.posterior.iloc[m]) for m in members])
         writer.add("noise_covariance", cov, ["member", "row", "col"], **meta)
     arrays += writer.close()
 
@@ -587,28 +573,28 @@ def write_subset(outdir: pathlib.Path) -> None:
     print(f"fair {version}: wrote {len(arrays)} arrays, {total / 1e6:.2f} MB, to {outdir}")
 
 
-def write_full(outdir: pathlib.Path, stochastic_summary: bool) -> None:
+def write_full(pack: Pack, outdir: pathlib.Path, stochastic_summary: bool) -> None:
     """All members, one scenario at a time (memory), plus warming summaries."""
     outdir.mkdir(parents=True, exist_ok=True)
-    df_all = read_exact_csv(PACK / "calibrated_constrained_parameters.csv")
-    index = base_index(df_all)
-    index["scenarios"] = ALL_SCENARIOS
+    index = base_index(pack)
+    index["scenarios"] = pack.model["scenarios"]
+    periods = pack.golden["warming_periods"]
     arrays = []
     summary = {"deterministic": {}, "stochastic": {}}
-    for scenario in ALL_SCENARIOS:
+    for scenario in index["scenarios"]:
         t0 = time.time()
-        f, _ = run([scenario], None, stochastic=False)
+        f, _ = run(pack, [scenario], None, stochastic=False)
         writer = Writer(outdir, f"full_{scenario}.bin")
         meta = dict(run="deterministic", members="all", scenarios=[scenario])
         for name, (array, dims) in series_arrays(f).items():
             extra = {"species": GHG_OUTPUT_SPECIES} if name == "concentration" else {}
             writer.add(name, array, dims, **meta, **extra)
         arrays += writer.close()
-        summary["deterministic"].update(warming_summary(f))
+        summary["deterministic"].update(warming_summary(f, periods))
         del f
         if stochastic_summary:
-            f, _ = run([scenario], None, stochastic=True)
-            summary["stochastic"].update(warming_summary(f))
+            f, _ = run(pack, [scenario], None, stochastic=True)
+            summary["stochastic"].update(warming_summary(f, periods))
             del f
         print(f"{scenario}: {time.time() - t0:.0f} s", flush=True)
     index["warming_summary"] = summary
@@ -616,15 +602,14 @@ def write_full(outdir: pathlib.Path, stochastic_summary: bool) -> None:
     (outdir / "warming_summary.json").write_text(json.dumps(summary, indent=1) + "\n")
 
 
-def write_rcmip(outdir: pathlib.Path, full: bool) -> None:
+def write_rcmip(pack: Pack, outdir: pathlib.Path, full: bool) -> None:
     """The RCMIP experiments: three members, or with ``full`` all of them.
 
     Each experiment has years of its own, so its arrays are separate and say
     which year they start in.
     """
     outdir.mkdir(parents=True, exist_ok=True)
-    df_all = read_exact_csv(PACK / "calibrated_constrained_parameters.csv")
-    index = base_index(df_all)
+    index = base_index(pack)
     del index["start_year"], index["n_timebounds"]  # given for each array instead
     index["inputs"] = "rcmip"
     index["inputs_sha256"] = {p.name: sha256(p) for p in sorted(RCMIP.glob("*.csv"))}
@@ -632,14 +617,14 @@ def write_rcmip(outdir: pathlib.Path, full: bool) -> None:
     index["attribution"] = attribution([e["fill"] for e in EXPERIMENTS.values()])
     index["source"] = source()
     index["scenarios"] = list(EXPERIMENTS)
-    members = None if full else RCMIP_MEMBERS
+    members = None if full else pack.golden["rcmip_members"]
     series = ".".join(fair.__version__.split(".")[:2])
     writer = None if full else Writer(outdir, "deterministic.bin")
     snapshots = Writer(outdir, "snapshots.bin") if series == "2.3" and not full else None
     arrays = []
     for name in EXPERIMENTS:
         t0 = time.time()
-        f, _ = run([name], members, inputs=rcmip_inputs(name))
+        f, _ = run(pack, [name], members, inputs=rcmip_inputs(pack, name))
         start = int(f.timebounds[0])
         meta = dict(
             run="deterministic", members=members or "all", scenarios=[name], start_year=start
@@ -651,7 +636,9 @@ def write_rcmip(outdir: pathlib.Path, full: bool) -> None:
         if full:
             arrays += target.close()
         if snapshots:
-            years = [y for y in RCMIP_SNAPSHOT_YEARS if start < y <= f.timebounds[-1]]
+            years = [
+                y for y in pack.golden["rcmip_snapshot_years"] if start < y <= f.timebounds[-1]
+            ]
             steps = [y - start for y in years]
             for key in ["forcing", "concentration"]:
                 snapshots.add(
@@ -672,8 +659,12 @@ def write_rcmip(outdir: pathlib.Path, full: bool) -> None:
     print(f"fair {fair.__version__}: wrote {len(arrays)} arrays, {total / 1e6:.2f} MB, to {outdir}")
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument(
+        "--calibration", default=DEFAULT_CALIBRATION,
+        help=f"fair-calibrate version (default: {DEFAULT_CALIBRATION})",
+    )
     parser.add_argument("--full", metavar="OUTDIR", help="write the full ensemble here")
     parser.add_argument(
         "--rcmip", action="store_true", help="run the RCMIP experiments instead of the SSPs"
@@ -689,7 +680,22 @@ def main() -> int:
         action="store_true",
         help="run even if NumPy's exp/log differ from the C library (not for goldens)",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    series = ".".join(fair.__version__.split(".")[:2])
+    try:
+        config = load_calibration(args.calibration)
+        pack = Pack(config)
+        if args.rcmip:
+            # These experiments use emissions and credits from a particular pack.
+            if pack.path != RCMIP_PACK:
+                parser.error(f"RCMIP inputs were built with {RCMIP_PACK.name}")
+            problems = check_rcmip(RCMIP, pack.path)
+            if problems:
+                parser.error("\n".join(problems))
+    except (OSError, ValueError, KeyError) as exc:
+        parser.error(str(exc))
+    if not args.full and series not in pack.golden["members"]:
+        parser.error(f"{pack.calibration} has no subset for fair {series}")
     if not transcendentals_match_libm():
         message = (
             "NumPy's exp/log/expm1 do not match the C library on this machine, so "
@@ -699,20 +705,19 @@ def main() -> int:
         if not args.allow_simd_transcendentals:
             sys.exit(message)
         print("warning: " + message, file=sys.stderr)
-    if args.full and args.rcmip:
-        write_rcmip(pathlib.Path(args.full), full=True)
-        return 0
-    if args.full:
-        write_full(pathlib.Path(args.full), not args.no_stochastic_summary)
-        return 0
-    series = ".".join(fair.__version__.split(".")[:2])
     prefix = "rcmip-" if args.rcmip else ""
-    outdir = pathlib.Path(args.out) if args.out else HERE / "golden" / f"{prefix}fair-{series}"
+    default_dir = HERE / config["golden_dir"] / f"{prefix}fair-{series}"
+    outdir = pathlib.Path(args.full or args.out or default_dir)
+    index = outdir / "index.json"
+    if index.exists() and json.loads(index.read_text()).get("calibration") != pack.calibration:
+        parser.error(f"{outdir} already holds a different calibration")
     outdir.mkdir(parents=True, exist_ok=True)
     if args.rcmip:
-        write_rcmip(outdir, full=False)
-        return 0
-    write_subset(outdir)
+        write_rcmip(pack, outdir, full=bool(args.full))
+    elif args.full:
+        write_full(pack, outdir, not args.no_stochastic_summary)
+    else:
+        write_subset(pack, outdir)
     return 0
 
 

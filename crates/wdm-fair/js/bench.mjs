@@ -23,6 +23,7 @@
 // reference dump made by validation/fair/make_golden.py [--rcmip] --full DIR.
 // The full FaIR 2.3 run has a limit. The full FaIR 2.2 run reports errors only.
 
+import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
 import { cpus } from "node:os";
 import { dirname, join } from "node:path";
@@ -43,6 +44,7 @@ const checkOnly = args.includes("--check") && args.splice(args.indexOf("--check"
 const wasmPath = args[0] ?? join(repo, "target/wasm32-unknown-unknown/release/wdm_fair.wasm");
 
 const pack = (name) => readFileSync(join(repo, "packs/scenarios", name), "utf8");
+const packMembers = JSON.parse(pack("manifest.json")).model.members;
 const TOLERANCE = 1e-10;
 const V2_2_FOREIGN_EXP_TOLERANCE = 5e-5;
 const ZERO_CROSSING = ["forcing_sum", "toa_imbalance"];
@@ -72,12 +74,19 @@ const loadRcmip = (name) => {
 };
 const scenario = loadScenario(scenarioName);
 const setupMs = performance.now() - t0;
+assert.equal(ensemble.size, packMembers, "WebAssembly and pack disagree on member count");
 
 // ---- correctness: the committed golden subset -------------------------------
 
+function goldenIndex(dir) {
+  const index = JSON.parse(readFileSync(join(dir, "index.json"), "utf8"));
+  assert.equal(index.n_members_total, packMembers, `reference and pack disagree on member count: ${dir}`);
+  return index;
+}
+
 function golden(set) {
   const dir = join(repo, "validation/fair/golden", set);
-  const index = JSON.parse(readFileSync(join(dir, "index.json"), "utf8"));
+  const index = goldenIndex(dir);
   const files = new Map();
   const array = (run, name, scenario) => {
     const entry = index.arrays.find((a) => a.run === run && a.name === name && (!scenario || a.scenarios.join() === scenario));
@@ -259,7 +268,7 @@ for (const [title, { worst, scaled }] of [["golden subset", compare("2.2", "2.2"
 
 let checked = "the committed members in FaIR 2.2 and 2.3 modes";
 if (fullDir) {
-  const index = JSON.parse(readFileSync(join(fullDir, "index.json"), "utf8"));
+  const index = goldenIndex(fullDir);
   const reference = index.reference.fair.startsWith("2.2.") ? "2.2" : "2.3";
   const worst = {};
   const scaled = {};

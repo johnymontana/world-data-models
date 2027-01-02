@@ -175,6 +175,7 @@ fn ending_halogenated_emissions_is_within_the_domain() {
 #[test]
 fn the_pack_is_within_the_domain() {
     let ensemble = load_ensemble();
+    let members = common::pack_members();
     for name in SCENARIOS {
         let scenario = load_scenario(&ensemble, name);
         for noise in [Noise::Off, Noise::Seeded] {
@@ -186,7 +187,7 @@ fn the_pack_is_within_the_domain() {
                 ..RunOptions::default()
             };
             let out = ensemble.run(&scenario, &options).unwrap();
-            assert_eq!(out.nonphysical_from, vec![f64::INFINITY; 841], "{name}");
+            assert_eq!(out.nonphysical_from, vec![f64::INFINITY; members], "{name}");
         }
     }
 }
