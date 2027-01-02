@@ -351,6 +351,7 @@
 	<p>
 		How much temperature and precipitation change at each place for a given global warming, over the year and by season. Emulated by pattern scaling: each climate model’s local change per degree of its
 		global change, times the global warming you choose. It is not a climate model run of this pathway.
+		See <a href="https://doi.org/10.1007/s10584-013-1032-9">Tebaldi and Arblaster (2014)</a> on the method and its limits (abstract read 1 January 2027).
 	</p>
 
 	<fieldset class="controls">
@@ -652,7 +653,13 @@
 			<p>
 				Grid: {pack.grid.nlon} × {pack.grid.nlat} cells of <span data-testid="grid-step">{step(pack.grid.dlon)}° × {step(pack.grid.dlat)}°</span>.
 				{agreement?.rule}
-				{#if agreement?.within !== undefined}The share of models follows the IPCC AR6 convention for agreement; the distance from the mean is this project’s choice.{/if}
+				<a href="https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Atlas.pdf#page=21">IPCC AR6, Cross-Chapter Box Atlas.1, approach B</a>
+				(read 1 January 2027) hatches places where fewer than 80% of models agree on the sign of change.
+				{#if agreement?.within !== undefined}
+					For temperature we use that share of models. The distance from the mean is this project’s choice.
+				{:else}
+					We use this sign test for precipitation.
+				{/if}
 			</p>
 			<p>
 				{pack.manifest.dry.rule} The limit follows the <a href={pack.manifest.dry.source.url}>{pack.manifest.dry.source.text}</a>.

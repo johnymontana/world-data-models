@@ -2,8 +2,8 @@
   "format": 1,
   "type": "Dataset",
   "id": "warming-pattern-pack",
-  "name": "Warming pattern per degree of global warming (GFDL-ESM4)",
-  "summary": "Change in air temperature near the surface per degree of global warming, from one member of one CMIP6 model: 2081-2100 under SSP5-8.5 minus 1995-2014, divided by its global mean. It includes that member's natural variability and is not a multi-model pattern.",
+  "name": "Warming patterns per degree of global warming (ten CMIP6 models)",
+  "summary": "Change in air temperature near the surface per degree of global warming, from one member each of ten CMIP6 models. For each model the change from 1995–2014 to 2081–2100 under SSP5-8.5 is divided by its global mean. The pack includes the models’ mean, spread and agreement. Each pattern includes some of its member’s natural variability. The manifest lists all 40 CMIP6 sources, 20 each for temperature and precipitation.",
   "manifest": "app/static/packs/patterns/manifest.json",
   "version": "v20180701",
   "licences": [

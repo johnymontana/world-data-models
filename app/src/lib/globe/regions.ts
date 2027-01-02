@@ -50,8 +50,13 @@ export async function neighboursOf(key: string): Promise<{ key: string; name: st
 	return rows.map((r) => ({ key: r.key as string, name: readable(r.name as string) }));
 }
 
-/** The source spells names without spaces: `N.Eastern-Africa`, `West&Central-Europe`. */
-const readable = (name: string) => name.replaceAll('-', ' ').replace(/\.(?=\S)/g, '. ').replace('&', ' & ');
+/** In the atlas a dot ends an initial in N.Pacific-Ocean but separates words in Equatorial.Pacific-Ocean. */
+export function readable(name: string): string {
+	return name
+		.replaceAll('-', ' ')
+		.replace(/([A-Za-z]+)\.(?=\S)/g, (_, word: string) => word + (word.length === 1 ? '. ' : ' '))
+		.replace('&', ' & ');
+}
 
 /**
  * A shape's outline as lines, without the edges that only close it along the
