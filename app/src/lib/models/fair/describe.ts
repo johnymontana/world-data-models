@@ -10,6 +10,29 @@ export interface FairDescription {
 	also?: RunSummary[];
 }
 
+const OUTSIDE = 'FaIR members outside the model range';
+const FIRST = 'First year outside the FaIR model range';
+const TOTAL = 'FaIR members in the run';
+
+/** Also used by pages that use this run as an input to another model. */
+export function domainSummary({ inputs, domain }: FairRun): RunSummary[] {
+	const flags = [{ name: OUTSIDE, value: domain.count, unit: 'members' }];
+	if (domain.firstYear !== null) {
+		flags.push({ name: FIRST, value: domain.firstYear, unit: 'year' });
+		flags.push({ name: TOTAL, value: inputs.members.count, unit: 'members' });
+	}
+	return flags;
+}
+
+/** The registry keeps summaries for both direct and derived runs. Older records lack these fields. */
+export function recordedWarning({ summary }: Pick<NewRun, 'summary'>) {
+	const value = (name: string) => summary.find((s) => s.name === name)?.value;
+	const count = value(OUTSIDE);
+	const firstYear = value(FIRST);
+	const total = value(TOTAL);
+	return count && firstYear !== undefined && total ? { domain: { count, firstYear }, inputs: { members: { count: total } } } : null;
+}
+
 /** Each period summary of each output is a result. */
 export function describeFairRun(run: FairRun, { periods, also = [] }: FairDescription = {}): NewRun {
 	const { scenario, ...inputs } = run.inputs;
@@ -24,7 +47,8 @@ export function describeFairRun(run: FairRun, { periods, also = [] }: FairDescri
 			...also,
 			...Object.values(run.series).flatMap((s) =>
 				s ? s.periods.filter(wanted).flatMap((p) => s.percentiles.map((q, k) => ({ name: `${s.id} ${p.from}-${p.to} p${q}`, value: p.values[k]!, unit: s.unit }))) : []
-			)
+			),
+			...domainSummary(run)
 		]
 	};
 }

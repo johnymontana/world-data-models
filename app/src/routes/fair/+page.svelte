@@ -1,5 +1,6 @@
 <!-- The FaIR explorer. Its parts are in lib/fair-explorer. -->
 <script lang="ts">
+	import DomainWarning from '../../lib/models/fair/DomainWarning.svelte';
 	import { onMount } from 'svelte';
 	import CompareView from '../../lib/fair-explorer/CompareView.svelte';
 	import ConcentrationView from '../../lib/fair-explorer/ConcentrationView.svelte';
@@ -134,6 +135,7 @@
 		<div class="results">
 			{#if run && shown && warming}
 				<div class={{ stale: lab.stale }}>
+					<DomainWarning {run} />
 					<p class="headline" data-testid="headline" data-scenario={run.inputs.scenario} data-edited={run.inputs.edits.length > 0}>
 						Median warming <strong><span data-testid="p50">{number(warming(50))}</span> °C</strong>
 						in 2081–2100 under {lab.label(shown.pathway)}; 5–95% range

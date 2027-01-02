@@ -1,5 +1,6 @@
 <!-- Pinned runs, side by side and as differences taken member by member. -->
 <script lang="ts">
+	import DomainWarning from '../models/fair/DomainWarning.svelte';
 	import { fixed, PlumeChart, seriesColour, SeriesChart } from '../charts';
 	import { bandAt, fairService, isAbort, type FairInputs, type FairRun } from '../models/fair';
 	import { runRegistry, type RecordedRun } from '../session';
@@ -131,6 +132,7 @@
 					{const empty = $derived(failure === undefined && i < MOST ? '…' : '–')}
 					<tr data-pin={pin.id} data-stored={pin.stored}>
 						<th scope="row">
+							{#if row}<DomainWarning run={row.run} label={pin.pin!.label} />{/if}
 							{i + 1}. {pin.pin!.label}
 							{#if !pin.stored}<span class="hint">(not stored yet)</span>{/if}
 							{#if row && moved(row)}<span class="hint">(recorded as {number(row.stored!)}: the model or its data has changed since)</span>{/if}
