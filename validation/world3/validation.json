@@ -1,0 +1,72 @@
+{
+  "format": 1,
+  "family": "world3",
+  "golden": {
+    "validation/world3/standard.csv": "8a99172506731e94d4f1c8ff8f56022849ce06c15b67c5120e362fea496aaeda",
+    "validation/world3/double-nri.csv": "e98c9f94bc80536ee53029e2f2e5abf87e38088fc1d3bb6960b88f1d7e47ae99"
+  },
+  "rebuild": {
+    "commands": [
+      "python3.13 -m venv .venv-world3",
+      ".venv-world3/bin/python -m pip install -r validation/world3/requirements.txt",
+      "MPLBACKEND=Agg OPENBLAS_NUM_THREADS=1 .venv-world3/bin/python validation/world3/make_golden.py"
+    ],
+    "script": "validation/world3/make_golden.py"
+  },
+  "models": [
+    {
+      "id": "world3",
+      "name": "World3 (1974)",
+      "code": [
+        "app/static/packs/systems-world3",
+        "pipeline/world3",
+        "app/src/lib/models/sd",
+        "crates/wdm-sd"
+      ],
+      "knowledge": {
+        "model": "world3"
+      },
+      "outputs": [
+        {
+          "what": "Population, capital, agriculture, non-renewable resources and persistent pollution for policy and resource scenarios from 1900 through 2100",
+          "kind": "illustrative"
+        }
+      ],
+      "comparisons": [
+        {
+          "id": "pyworld3",
+          "compares": "All 29 stocks including delays, and 37 other variables including the five plotted series, at all 401 half-year points in the standard run and with twice the initial resource stock",
+          "reference": {
+            "kind": "software",
+            "name": "PyWorld3",
+            "version": "1.1",
+            "url": "https://pypi.org/project/pyworld3/1.1/",
+            "licence": "CECILL-2.1"
+          },
+          "tolerances": [
+            {
+              "value": 1e-10,
+              "measure": "maximum relative error for nonzero reference values",
+              "why": "Both runs use the same forward Euler method and half-year grid as the reference. Issue #37 specifies this limit for rounding differences."
+            },
+            {
+              "value": 0,
+              "measure": "absolute error for zero reference values",
+              "why": "A relative error at zero is undefined. The model must return zero exactly."
+            }
+          ],
+          "golden": [
+            "validation/world3/standard.csv",
+            "validation/world3/double-nri.csv"
+          ],
+          "tests": [
+            {
+              "file": "app/src/lib/models/sd/world3.test.ts",
+              "name": "World3 agrees with PyWorld3 1.1 at every step of %s"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

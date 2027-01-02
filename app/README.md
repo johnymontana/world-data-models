@@ -122,6 +122,7 @@ src/lib/runtime/     the runtime: framework-independent TypeScript
 src/lib/packs/       fetching pack files with their checksums verified
 src/lib/models/      climate models: module lookup, ensemble percentiles
   fair/              the FaIR service: typed page API, worker, engine
+  sd/                World3 graph reader, compiler, worker and run description
   inundation/        connected inundation service and worker
 src/lib/coast/       Charleston's grid, map and hospital access by road
 src/lib/live/        readers of live sources; one so far, the Open-Meteo climate API
