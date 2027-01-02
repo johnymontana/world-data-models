@@ -19,10 +19,17 @@ import { bandAt } from '../models/fair/read';
 import type { FairInputs, FairRequest, FairRun } from '../models/fair/types';
 import { sha256Hex, VerifiedPack } from '../packs/verified';
 import { RuntimeError, type Params } from '../runtime';
-import { RunRegistry, type NewRun, type RecordedRun } from '../session/run-registry';
+import { inputsHash, RunRegistry, type NewRun, type RecordedRun } from '../session/run-registry';
+import { AFOLU, co2Edits, FFI, SAME_OTHERS } from '../experiments/how-much-carbon-is-left/carbon';
+import { CO2, noMoreCo2, SULPHUR, sulphurEdits } from '../experiments/how-much-warming-do-aerosols-hide/aerosols';
 import { fairEdits, pathway } from '../budget/budget';
 import { describeSketchRun } from '../budget/describe';
 import { parseGlobal } from '../budget/packs';
+import { describeSensitivityRun, FORCING, sensitivityInputs, sensitivityRecord } from '../experiments/how-sensitive-is-the-climate/describe';
+import { AEROSOL, annualMeans, BASELINE, judge, LATE, readRecord, stops, type Responses } from '../experiments/how-sensitive-is-the-climate/fit';
+import { parseObservations, type ObservationsManifest } from '../observations/pack';
+import { INDICATORS } from '../observations/indicators';
+import { inputLines } from './inputs';
 import { differenceOf, RUN_MODELS, soleModel } from './models';
 
 // Loading the models and the engine takes longest: the slowest test took 2.2 s at a load average of 26 on 4 cores.
@@ -114,6 +121,24 @@ test('a FaIR run is repeated from its record bit for bit, edits, baseline and va
 	}
 });
 
+test('the carbon and aerosol experiments reproduce each kind of FaIR result from the saved edits', async () => {
+	const co2 = await fair.emissions({ scenario: 'ssp585', species: [FFI, AFOLU] });
+	const paths = await fair.emissions({ scenario: 'ssp245', species: [SULPHUR, ...CO2] });
+	const requests: FairRequest[] = [
+		{ scenario: 'ssp585', percentiles: [50] },
+		{ scenario: SAME_OTHERS, percentiles: [50], edits: co2Edits(co2) },
+		...[[], noMoreCo2(paths), ...[2030, 2060].map((by) => sulphurEdits(paths, { factor: 0.2, by }))].map((edits): FairRequest =>
+			({ scenario: 'ssp245', edits, memberSeries: ['warming'] }))
+	];
+	for (const request of requests) {
+		const run = describeFairRun(await fair.run({ ...request, members }));
+		await checkAgain('describeFairRun', run, async (saved) => {
+			const outputs = request.percentiles ? { percentiles: [50] } : { memberSeries: ['warming' as const] };
+			return describeFairRun(await fairAgain(saved, outputs));
+		});
+	}
+});
+
 test('a climate is repeated from its record bit for bit, whichever climate it started from', async () => {
 	const today = ebm.equilibrium({ start: 'today' }).temperature;
 	const cold = { ...ebm.defaults, solarConstant: 1300.1, co2: ebm.defaults.co2Reference * 2 ** -0.75 };
@@ -142,13 +167,31 @@ test('a two-layer run is repeated from its record bit for bit, with a formula or
 	const params = { ...TWO_LAYER_DEFAULTS, feedback: 1.07, efficacy: 1.28 };
 	for (const forcing of [{ kind: 'step', level: 3.93, years: 300 }, { kind: 'ramp', level: 2.71, years: 300, rampYears: 70 }] as SimpleForcing[]) {
 		const run = ebm.twoLayer({ params, doublingForcing: 3.93, forcing: forcingOf(forcing).forcing });
-		await checkAgain('describeTwoLayerRun', describeTwoLayerRun(module, { params, doublingForcing: 3.93, forcing }, run), twoLayerAgain);
+		const described = describeTwoLayerRun(module, { params, doublingForcing: 3.93, forcing }, run);
+		expect(described.summary.filter((s) => s.unit === '°C' && s.name.includes('temperature')).map((s) => s.name)).toEqual([
+			'surface temperature change since year 0, year 300', 'deep-ocean temperature change since year 0, year 300'
+		]);
+		expect(await inputsHash(described)).toBe(await inputsHash({
+			model: module, scenario: null, inputs: { run: 'twoLayer', params, doublingForcing: 3.93, forcing }, packs: []
+		}));
+		await checkAgain('describeTwoLayerRun', described, twoLayerAgain);
 	}
 	const source: FairRun = await fair.run({ scenario: 'ssp126', edits, members, outputs: ['warming', 'forcing'] });
 	const run = describeTwoLayerRun(module, { params, doublingForcing: 3.93, forcing: source }, ebm.twoLayer({ params, doublingForcing: 3.93, forcing: bandAt(source, 'forcing', 50) }));
 	expect(run.scenario).toEqual({ id: 'ssp126', label: 'SSP1-2.6' });
 	expect(run.packs).toEqual(source.packs);
-	expect(run.summary[0]!.name).toBe('warming 2081-2100');
+	expect(run.summary[0]!.name).toBe('warming 2081–2100 relative to the 1850–1900 mean');
+	expect(run.summary.map((s) => s.name)).toEqual(expect.arrayContaining([
+		'surface temperature change since year 1750, year 2300', 'deep-ocean temperature change since year 1750, year 2300'
+	]));
+	// Reconstruct the input object used before the temperature labels changed.
+	const { scenario: _scenario, ...inputs } = source.inputs;
+	const { crate, version, sha256 } = source.model;
+	expect(await inputsHash(run)).toBe(await inputsHash({
+		model: module, scenario: { id: 'ssp126', label: 'SSP1-2.6' }, packs: source.packs,
+		inputs: { run: 'twoLayer', params, doublingForcing: 3.93,
+			forcing: { kind: 'fair', output: 'forcing', percentile: 50, model: { crate, version, sha256 }, inputs } }
+	}));
 	await checkAgain('describeTwoLayerRun', run, twoLayerAgain);
 });
 
@@ -225,6 +268,55 @@ test('a flood repeats bit for bit from the verified terrain and a fixed or asses
 	}
 });
 
+test('one sensitivity record repeats FaIR, both forcings at every sensitivity and the comparison with the observed decades', async () => {
+	const url = 'http://app.test/model-packs/observations/manifest.json';
+	const { observations, record } = await sensitivityRecord(url);
+	const source = await fair.run({ scenario: 'ssp245', members, outputs: [FORCING.output, FORCING.aerosols], percentiles: [FORCING.percentile] });
+	const responses = (run: FairRun, { params, doublingForcing, sensitivities, forcing }: ReturnType<typeof sensitivityInputs>) => {
+		const byEcs = new Map<number, Responses>();
+		for (const ecs of sensitivities) {
+			const settings = { ...params, feedback: doublingForcing / ecs };
+			const solve = (field: typeof forcing.output | typeof forcing.aerosols) =>
+				annualMeans(ebm.twoLayer({ params: settings, doublingForcing, forcing: bandAt(run, field, forcing.percentile) }).surface);
+			byEcs.set(ecs, { start: run.years[0]!, total: solve(forcing.output), aerosol: solve(forcing.aerosols) });
+		}
+		return byEcs;
+	};
+	const fit = judge(responses(source, sensitivityInputs(source)), record);
+	const described = describeSensitivityRun(module, source, observations, { record, ...fit });
+	expect(inputLines(described).find((l) => l.label === 'Forcing')!.value).toContain('total forcing and aerosol forcing separately');
+	expect(inputLines(described).find((l) => l.label === 'Module of that FaIR run')!.value).toContain(source.model.sha256);
+	expect(fit.pairs).toHaveLength(399);
+	expect(described.summary.find((s) => s.name === 'RMS error of the best pair')!.value).toBe(fit.best.error);
+
+	await checkAgain('describeSensitivityRun', described, async (stored) => {
+		const inputs = stored.inputs as ReturnType<typeof sensitivityInputs>;
+		const { forcing } = inputs;
+		expect(inputs.sensitivities).toHaveLength(19);
+		expect(inputs.factors).toEqual(stops(AEROSOL));
+		expect(inputs.baseline).toEqual(BASELINE);
+		expect(inputs.late).toEqual(LATE);
+		expect(inputs.alignment).toEqual(INDICATORS.find((i) => i.id === 'temperature')!.alignment);
+		expect(forcing.output).toBe('forcing');
+		expect(forcing.aerosols).toBe('speciesForcing:Aerosol-radiation interactions+Aerosol-cloud interactions');
+		const again = await fairAgain(
+			{ scenario: stored.scenario, inputs: forcing.inputs },
+			{ outputs: [forcing.output, forcing.aerosols], percentiles: [forcing.percentile] }
+		);
+		expect(again.model).toMatchObject(forcing.model);
+		const used = stored.packs.find((pack) => pack.name === 'observations')!;
+		const pack = await VerifiedPack.open<ObservationsManifest>(url);
+		expect(pack.sha256).toBe(used.sha256);
+		expect(used.files).toHaveLength(4);
+		const datasets = await Promise.all(used.files!.map(async (path) => ({
+			info: pack.manifest.files.find((info) => info.path === path)!,
+			rows: parseObservations(await pack.text(path))
+		})));
+		const observed = readRecord(datasets);
+		return describeSensitivityRun(module, again, used, { record: observed, ...judge(responses(again, inputs), observed) });
+	});
+});
+
 test('the numbers in the words about the latitude model are the module’s defaults', () => {
 	const { text } = differenceOf('budyko-ebm')!;
 	expect(text).toContain(`${ebm.defaults.emissionAtZero} W m⁻² sent to space at 0 °C and ${ebm.defaults.emissionSlope} W m⁻² more`);
@@ -234,7 +326,7 @@ test('the numbers in the words about the latitude model are the module’s defau
 
 test('every function that describes a run names a crate and a model that are in the table and in the knowledge graph', () => {
 	// Runs after the tests above, which call each of them. A new one has to be added there.
-	const modules = import.meta.glob<Record<string, unknown>>(['../models/*/describe.ts', '../budget/describe.ts'], { eager: true });
+	const modules = import.meta.glob<Record<string, unknown>>(['../models/*/describe.ts', '../budget/describe.ts', '../experiments/**/describe.ts'], { eager: true });
 	const functions = Object.values(modules).flatMap((m) => Object.keys(m).filter((name) => /^describe.*Run$/.test(name)));
 	expect([...covered.keys()].sort()).toEqual(functions.sort());
 	for (const [by, runs] of covered) {

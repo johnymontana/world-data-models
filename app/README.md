@@ -15,6 +15,12 @@ science, each with a page of its own (`/experiments/<id>`) that runs the models,
 shows the claims of the knowledge graph behind it and says what is left out: see
 [how they work and how to add one](../docs/features/experiments.md).
 
+**Runs** at `/runs` lists the model runs saved in this browser, including
+the inputs behind each experiment. Open “Where does this come from?” beside
+a result to follow it to [the saved run](../docs/features/runs.md).
+On [Degree days](../docs/features/degree-days.md) that panel identifies
+the live response and the calculation performed in the tab.
+
 **Knowledge**, at `/knowledge`, searches and shows the entries of the knowledge
 graph with their sources, experiments among them, and those of a visitor's own
 library beside them. An open page notices the first import in another tab and
