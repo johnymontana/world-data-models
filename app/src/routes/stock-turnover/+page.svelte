@@ -123,7 +123,7 @@
 	});
 	let running: AbortController | undefined;
 	/** The last comparison, with what it was made from. */
-	let shown = $state.raw<{ key: string; run: FairRun; comparison: Comparison; tooMuch: number | null } | null>(null);
+	let shown = $state.raw<{ key: string; run: FairRun; comparison: Comparison; changeSet: boolean; tooMuch: number | null } | null>(null);
 	const keyOf = (s: Settings | null, id: string) => JSON.stringify([s, id]);
 	const key = $derived(keyOf(settings, scenario));
 	const stale = $derived(shown !== null && shown.key !== key);
@@ -157,7 +157,8 @@
 			]);
 			if (mine.signal.aborted) return;
 			const comparison = compareRuns(run, plain);
-			shown = { key: asked.key, run, comparison, tooMuch: cutsTooMuch(base, edit) };
+			const { clean, retireAt } = asked.settings.change;
+			shown = { key: asked.key, run, comparison, changeSet: clean !== null || retireAt !== null, tooMuch: cutsTooMuch(base, edit) };
 			status = 'ready';
 			// Asked for with a button: there is nothing to wait for.
 			records.settle(describeComparison(describeFairRun(run), comparison, asked.settings, asked.identity), 0);
@@ -366,7 +367,12 @@
 					<div class={{ stale: stale || status === 'running' }}>
 						<p class="headline">
 							{#if shown.comparison.zero}
-								<strong data-testid="no-difference">No difference.</strong> Nothing was changed, and every member gives exactly the same warming.
+								<strong data-testid="no-difference">No difference.</strong>
+								{#if shown.changeSet}
+									The change leaves emissions the same, and every member gives exactly the same warming.
+								{:else}
+									Nothing was changed, and every member gives exactly the same warming.
+								{/if}
 							{:else}
 								Warming in {PERIOD.from}–{PERIOD.to} changes by <strong><span data-testid="warming-p50">{degrees(shown.comparison.period[1]!)}</span> °C</strong>
 								(median; 5–95 % of members: <span data-testid="warming-range">{degrees(shown.comparison.period[0]!)} to {degrees(shown.comparison.period[2]!)}</span>) in {shown.run.scenario.label}.
