@@ -7,6 +7,8 @@
 	import { loadTrace } from '../../lib/lineage/load';
 	import { exportRun } from '../../lib/lineage/export';
 	import RunTrace from '../../lib/lineage/RunTrace.svelte';
+	import { recordedWarning } from '../../lib/models/fair/describe';
+	import DomainWarning from '../../lib/models/fair/DomainWarning.svelte';
 	import { download } from '../../lib/observations/download';
 	import { sharedConstellation } from '../../lib/runtime/shared';
 	import { runRegistry, type RecordedRun, type RunKinds, type RunList } from '../../lib/session';
@@ -179,11 +181,18 @@
 				<tbody>
 					{#each rows as run (run.id)}
 						{const result = $derived(main(run))}
+						{const warning = $derived(recordedWarning(run))}
 						<tr data-run={run.id} data-stored={run.stored} aria-current={run.id === openId ? 'true' : undefined}>
 							<th scope="row">{when(run)}{run.stored ? '' : ' (not stored yet)'}</th>
 							<td>{modelName(run.model)} <span class="hint">{run.model.version}</span></td>
 							<td>{run.scenario?.label ?? 'none'}</td>
-							<td>{#if result}{result.name}: <span class="value">{value(result.value)}</span> {result.unit}{/if}</td>
+							<td>
+								{#if warning}
+									<strong class="error">Outside FaIR’s physical range for {warning.domain.count} members, starting in {warning.domain.firstYear}. Open for details.</strong>
+								{:else if result}
+									{result.name}: <span class="value">{value(result.value)}</span> {result.unit}
+								{/if}
+							</td>
 							<td data-testid="pin-label">{run.pin?.label ?? ''}</td>
 							<td class="actions">
 								<a href="#{run.id}" data-testid="open" aria-label="Open {describe(run)}">Open</a>
@@ -204,6 +213,8 @@
 			<h2 id="open-run" bind:this={detail} tabindex="-1">Run <code>{opened.id}</code></h2>
 			<p><a href={resolve('/runs')}>Close</a></p>
 			<h3>Results</h3>
+			{const warning = $derived(recordedWarning(opened))}
+			{#if warning}<DomainWarning run={warning} identity={opened.id} />{/if}
 			<div class="scroll">
 				<table data-testid="results">
 					<thead><tr><th scope="col">What</th><th scope="col" class="num">Value</th><th scope="col">Unit</th></tr></thead>
