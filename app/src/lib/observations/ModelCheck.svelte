@@ -109,6 +109,10 @@ The FaIR ensemble's history beside the observations it can be judged against.
 		{const c = $derived(compare(co2.headline, 'concentration:CO2'))}
 		{const annual = $derived(compareYears(co2.headline, carbon, CALIBRATED_THROUGH))}
 		{#if t}
+			<p data-testid="comparison-datasets">
+				To keep this comparison consistent over time, we use {temperature.headline.map((d) => d.info.title).join(', ')}.
+				The temperature headline above includes a wider set of records when available.
+			</p>
 			<p data-testid="model-temperature">
 				Warming in {span(t.decade)}: model median <strong><span data-testid="model-p50">{show(t.model(50))}</span> °C</strong>, 5–95% of members
 				<span data-testid="model-p5">{show(t.model(5))}</span> to <span data-testid="model-p95">{show(t.model(95))}</span> °C.

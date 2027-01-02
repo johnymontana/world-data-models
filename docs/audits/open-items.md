@@ -109,14 +109,12 @@ open items of its areas. How to change the list is in the
 | Item | Stated in | State |
 | --- | --- | --- |
 | The refresh workflow has not run on GitHub beyond the checks of pull requests, and needs a repository setting to open one | [#14](https://github.com/johnymontana/world-data-models/pull/14) | Open: [#60](https://github.com/johnymontana/world-data-models/issues/60) |
-| Berkeley Earth, NOAAGlobalTemp and GISTEMP are allowed and not included | [#14](https://github.com/johnymontana/world-data-models/pull/14) | Open: [#22](https://github.com/johnymontana/world-data-models/issues/22) |
-| NCEI ocean heat states no licence, and the decision on US Government series does not name it | [#12](https://github.com/johnymontana/world-data-models/pull/12), [#14](https://github.com/johnymontana/world-data-models/pull/14) | Open: [#22](https://github.com/johnymontana/world-data-models/issues/22) |
+| NCEI ocean heat states no licence, and the decision on US Government series does not name it | [#12](https://github.com/johnymontana/world-data-models/pull/12), [#14](https://github.com/johnymontana/world-data-models/pull/14) | Open: [#248](https://github.com/johnymontana/world-data-models/issues/248) |
 | NSIDC sea ice states no licence | [#14](https://github.com/johnymontana/world-data-models/pull/14) | Open: [#167](https://github.com/johnymontana/world-data-models/issues/167) |
 | NOAA's greenhouse gas records are marked public domain, while the decision in the plan expected no licence statement | [#14](https://github.com/johnymontana/world-data-models/pull/14) | Open: [#167](https://github.com/johnymontana/world-data-models/issues/167) |
 | There is no ice-sheet series, because the IMBIE data page answered 404 | [#14](https://github.com/johnymontana/world-data-models/pull/14) | Open: [#167](https://github.com/johnymontana/world-data-models/issues/167) |
 | The refresh overwrites commits added by hand to its branch | [#14](https://github.com/johnymontana/world-data-models/pull/14) | Open: [#167](https://github.com/johnymontana/world-data-models/issues/167) |
 | Sea ice and glaciers have one dataset each, so no spread | [#14](https://github.com/johnymontana/world-data-models/pull/14) | Accepted: the page says so; a second sea ice series waits for the NSIDC question above |
-| ERA5 and JMA are shifted to a common baseline, so the headline range understates the uncertainty | [#14](https://github.com/johnymontana/world-data-models/pull/14) | Open: [#22](https://github.com/johnymontana/world-data-models/issues/22) |
 | A source can fail on a dropped connection, as three NOAA files did once | [#14](https://github.com/johnymontana/world-data-models/pull/14) | Accepted: the previous file stays and is marked stale, and the next run tries again |
 
 ## Data and licences
@@ -184,6 +182,8 @@ Named in the same descriptions, and settled since.
 
 | Item | Stated in | How |
 | --- | --- | --- |
+| ERA5 and JMA are shifted to a common baseline, so the headline range understates the uncertainty | [#14](https://github.com/johnymontana/world-data-models/pull/14) | Three headline datasets now reach 1850–1900. The page identifies which series use an overlap and explains the remaining uncertainty ([#22](https://github.com/johnymontana/world-data-models/issues/22)) |
+| Berkeley Earth, NOAAGlobalTemp and GISTEMP are allowed and not included | [#14](https://github.com/johnymontana/world-data-models/pull/14) | All three series have licence labels, citations and weekly parsers ([#22](https://github.com/johnymontana/world-data-models/issues/22)) |
 | Pack file paths | [#9](https://github.com/johnymontana/world-data-models/pull/9) | Graph, array and model packs check every path against the same directory rule at open time ([#165](https://github.com/johnymontana/world-data-models/issues/165)) |
 | A transfer could lose the reply to a commit | [#9](https://github.com/johnymontana/world-data-models/pull/9) | `transfer` reports `outcome-unknown` when the worker stops with the commit pending ([#165](https://github.com/johnymontana/world-data-models/issues/165)) |
 | Forking failed when two nodes had the same labels in a different order | Later review | `fork` reads each ordered list of labels separately ([#165](https://github.com/johnymontana/world-data-models/issues/165)) |
