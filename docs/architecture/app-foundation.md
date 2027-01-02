@@ -428,3 +428,7 @@ worker:
 A run that supersedes another 100 ms after it started took 315 ms, the same as
 on an idle worker. From navigation to the first numbers on `/fair`, with an
 empty cache and a local server: 961 ms (one load).
+
+Run `npm run perf` in `app/` for the four requests above and the two
+store workers' memory. The [performance table](../performance.md) separates
+the laptop measurements still needed from shared-machine timings.

@@ -1,10 +1,11 @@
 // Check the WebAssembly build against the Python reference and time it.
 //
 //   cargo build -p wdm-fair --release --target wasm32-unknown-unknown
-//   node crates/wdm-fair/js/bench.mjs [path/to/wdm_fair.wasm] [--check] [--scenario ssp245] [--runs 20] [--full DIR]
+//   node crates/wdm-fair/js/bench.mjs [path/to/wdm_fair.wasm] [--check] [--scenario ssp245] [--runs 20] [--full DIR] [--limit-ms 500]
 //
-// Exits non-zero if a comparison fails its limit or if a full-ensemble run
-// takes longer than 0.5 s.
+// Writes JSON to stdout and the comparisons to stderr. Exits non-zero if a
+// comparison fails or the full ensemble with per-species outputs has a median
+// of 500 ms or more. --limit-ms can only tighten this limit to show a miss.
 // With --check it stops after the comparison and times nothing; that is what
 // CI runs.
 //
@@ -24,9 +25,9 @@
 // The full FaIR 2.3 run has a limit. The full FaIR 2.2 run reports errors only.
 
 import { readFileSync, statSync } from "node:fs";
-import { cpus } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { BUDGET_MS, load, machine, parseLimit, report } from "./bench-report.mjs";
 import { instantiate } from "./wdm-fair.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -38,15 +39,17 @@ const option = (name, fallback) => {
 };
 const scenarioName = option("scenario", "ssp245");
 const runs = Number(option("runs", "20"));
+if (!Number.isSafeInteger(runs) || runs < 1) throw new Error("--runs must be a positive integer");
+const limitMs = parseLimit(option("limit-ms", BUDGET_MS));
 const fullDir = option("full", null);
 const checkOnly = args.includes("--check") && args.splice(args.indexOf("--check"), 1).length > 0;
+const logCheck = checkOnly ? console.log : console.error;
 const wasmPath = args[0] ?? join(repo, "target/wasm32-unknown-unknown/release/wdm_fair.wasm");
 
 const pack = (name) => readFileSync(join(repo, "packs/scenarios", name), "utf8");
 const TOLERANCE = 1e-10;
 const V2_2_FOREIGN_EXP_TOLERANCE = 5e-5;
 const ZERO_CROSSING = ["forcing_sum", "toa_imbalance"];
-const BUDGET_SECONDS = 0.5;
 
 const fair = await instantiate(readFileSync(wasmPath));
 let t0 = performance.now();
@@ -232,25 +235,25 @@ let failed = false;
 // FaIR 2.3 value by value.
 const v23 = { ...compare("2.3", "2.3").worst, ...compareSpecies() };
 for (const [title, worst] of [["golden subset", v23], ["RCMIP experiments", compareRcmip("2.3").worst]]) {
-  console.log(`max relative error against Python fair 2.3.0 (${title}): ${show(worst)}`);
+  logCheck(`max relative error against Python fair 2.3.0 (${title}): ${show(worst)}`);
   // tolerance fair/fair-2.3: 1e-10
   // tolerance fair/every-species: 1e-10
   // tolerance fair/rcmip-2.3: 1e-10
   // tolerance fair/rcmip-every-species: 1e-10
   if (Object.values(worst).some((v) => !(v < TOLERANCE))) {
-    console.log(`  FAIL: exceeds ${TOLERANCE}`);
+    logCheck(`  FAIL: exceeds ${TOLERANCE}`);
     failed = true;
   }
 }
 // FaIR 2.2 with the zero-crossing series on the scaled measure, the others value by value.
 for (const [title, { worst, scaled }] of [["golden subset", compare("2.2", "2.2")], ["RCMIP experiments", compareRcmip("2.2")]]) {
   const measured = { ...worst, ...Object.fromEntries(ZERO_CROSSING.map((k) => [k, scaled[k]])) };
-  console.log(`max relative error against Python fair 2.2.5 (${title}): ${show(worst)}`);
-  console.log(`  ${ZERO_CROSSING.join(" and ")} relative to the series range: ${ZERO_CROSSING.map((k) => scaled[k].toExponential(2)).join(", ")}`);
+  logCheck(`max relative error against Python fair 2.2.5 (${title}): ${show(worst)}`);
+  logCheck(`  ${ZERO_CROSSING.join(" and ")} relative to the series range: ${ZERO_CROSSING.map((k) => scaled[k].toExponential(2)).join(", ")}`);
   // tolerance fair/fair-2.2: 5e-5
   // tolerance fair/rcmip-2.2: 5e-5
   if (Object.values(measured).some((v) => !(v < V2_2_FOREIGN_EXP_TOLERANCE))) {
-    console.log(`  FAIL: exceeds ${V2_2_FOREIGN_EXP_TOLERANCE}`);
+    logCheck(`  FAIL: exceeds ${V2_2_FOREIGN_EXP_TOLERANCE}`);
     failed = true;
   }
 }
@@ -285,11 +288,11 @@ if (fullDir) {
       scaled[entry.name] = Math.max(scaled[entry.name] ?? 0, maxRelativeError.scaled);
     }
   }
-  console.log(`against Python fair ${index.reference.fair}, ${ensemble.size} members x ${index.scenarios.length} scenarios:`);
-  console.log(`  max relative error: ${show(worst)}`);
-  console.log(`  max error relative to the largest value of each array: ${show(scaled)}`);
+  logCheck(`against Python fair ${index.reference.fair}, ${ensemble.size} members x ${index.scenarios.length} scenarios:`);
+  logCheck(`  max relative error: ${show(worst)}`);
+  logCheck(`  max error relative to the largest value of each array: ${show(scaled)}`);
   if (reference === "2.2") {
-    console.log("  Full FaIR 2.2 run reported only. No limit is applied.");
+    logCheck("  Full FaIR 2.2 run reported only. No limit is applied.");
   } else {
     checked += " and the full FaIR 2.3 run";
     // Rounding near zero can make relative errors large, so total forcing
@@ -298,7 +301,7 @@ if (fullDir) {
     // tolerance fair/full-ensemble: 1e-10 x2
     const ok = strict.every((k) => worst[k] < TOLERANCE) && Object.values(scaled).every((v) => v < TOLERANCE);
     if (!ok) {
-      console.log(`  FAIL: exceeds ${TOLERANCE}`);
+      logCheck(`  FAIL: exceeds ${TOLERANCE}`);
       failed = true;
     }
   }
@@ -311,6 +314,8 @@ if (checkOnly) {
 
 // ---- timing ---------------------------------------------------------------------
 
+const host = machine(repo);
+const loadBefore = load();
 const timeRuns = (options) => {
   const times = [];
   for (let i = 0; i < runs; i++) {
@@ -319,27 +324,31 @@ const timeRuns = (options) => {
     times.push(performance.now() - t0);
     out.free();
   }
-  times.sort((a, b) => a - b);
-  return { best: times[0], median: times[Math.floor(times.length / 2)] };
+  return times;
 };
-const base = timeRuns({});
-const rich = timeRuns({ speciesForcing: true, concentration: true, airborneEmissions: true, species: ["CO2", "CH4", "N2O"] });
-const noisy = timeRuns({ stochastic: true });
-const steps = ensemble.size * (scenario.timebounds - 1);
-const cpu = cpus()[0];
-console.log(`machine: ${cpu ? cpu.model : "unknown CPU"}, ${cpus().length} logical cores; Node ${process.version}`);
-console.log(`module: ${statSync(wasmPath).size} bytes; memory after runs: ${(fair.memoryBytes / 1048576).toFixed(1)} MiB`);
-console.log(`setup (parse ${ensemble.size} members, ${ensemble.species.length} species, one scenario): ${setupMs.toFixed(1)} ms`);
-console.log(`${scenarioName}, ${ensemble.size} members x ${scenario.timebounds - 1} years, one thread, ${runs} runs:`);
-const line = (label, t) =>
-  console.log(`  ${label.padEnd(38)} median ${t.median.toFixed(1)} ms, best ${t.best.toFixed(1)} ms (${((t.median * 1e6) / steps).toFixed(0)} ns per member-year)`);
-line("climate outputs", base);
-line("+ CO2, CH4, N2O per-species outputs", rich);
-line("climate outputs, stochastic", noisy);
-if (!(rich.median / 1000 < BUDGET_SECONDS)) {
-  console.log(`  FAIL: slower than the ${BUDGET_SECONDS} s budget`);
+const climate = timeRuns({});
+const perSpecies = timeRuns({ speciesForcing: true, concentration: true, airborneEmissions: true, species: ["CO2", "CH4", "N2O"] });
+const stochastic = timeRuns({ stochastic: true });
+const result = report({
+  ...host,
+  loadBefore,
+  loadAfter: load(),
+  moduleBytes: statSync(wasmPath).size,
+  wasmMemoryBytes: fair.memoryBytes,
+  setupMs,
+  scenario: scenarioName,
+  members: ensemble.size,
+  years: scenario.timebounds - 1,
+  species: ensemble.species.length,
+  runs,
+  validationPassed: !failed,
+}, { climate, perSpecies, stochastic }, limitMs);
+// Let stdout drain even when a miss sets a failure status.
+console.log(JSON.stringify(result, null, 2));
+if (result.budget.status === "missed") {
+  console.error(`  FAIL: full ensemble took at least ${limitMs} ms`);
   failed = true;
 }
 scenario.free();
 ensemble.free();
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

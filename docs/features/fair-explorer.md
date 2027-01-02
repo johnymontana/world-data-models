@@ -113,6 +113,9 @@ On the loaded machine most of the time was the run in the worker (580 to
 own thread were 58 to 128 ms. `npm run e2e -- fair-explorer` prints the number
 for yours.
 
+The laptop row in [the performance table](../performance.md) is awaiting
+the owner's measurement. `npm run perf` uses the same 20 CH₄ edits.
+
 ## Left out
 
 - Contrails: the calibration's species table has none.

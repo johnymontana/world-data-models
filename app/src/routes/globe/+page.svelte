@@ -2,7 +2,9 @@
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
 	import { asset, resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { LAND, loadBasemap, OCEAN } from '../../lib/globe/basemap';
+	import FrameReadout from '../../lib/globe/FrameReadout.svelte';
 	import { contains, wrapLongitude } from '../../lib/globe/geometry';
 	import { bilinear, cellAt, cellCentre } from '../../lib/globe/grid';
 	import Legend from '../../lib/globe/Legend.svelte';
@@ -46,6 +48,7 @@
 	let packError = $state('');
 	let mapError = $state('');
 	let basemapError = $state('');
+	let basemapReady = $state(false);
 	let regionError = $state('');
 	let layersError = $state('');
 	let fieldError = $state('');
@@ -285,6 +288,21 @@
 	const modelSources = $derived(pack?.manifest.sources.filter((s) => s.model && (model < 0 || s.model === show) && (s.variable === 'tas' || s.variable === entry?.variable)) ?? []);
 	const regionSource = $derived(pack?.manifest.sources.find((s) => !s.model));
 
+	// The optional frame test drives the same range input as a visitor.
+	let levelMode: HTMLInputElement;
+	let slider = $state<HTMLInputElement>();
+	async function fixedLevel() {
+		const previous = { mode, level };
+		const restore = () => { ({ mode, level } = previous); };
+		levelMode.click();
+		await tick();
+		if (!slider) {
+			restore();
+			throw new Error('The warming slider is unavailable.');
+		}
+		return { slider, restore };
+	}
+
 	// ---- start ---------------------------------------------------------------
 
 	onMount(() => {
@@ -304,7 +322,10 @@
 		}
 		const started = view;
 		loadBasemap(asset('basemap/manifest.json')).then(
-			(basemap) => started?.setBasemap(basemap),
+			(basemap) => {
+				started?.setBasemap(basemap);
+				basemapReady = true;
+			},
 			(err: unknown) => (basemapError = message(err))
 		);
 		openPatterns(asset('packs/patterns/manifest.json')).then(
@@ -356,7 +377,7 @@
 	<fieldset class="controls">
 		<legend>Global warming from</legend>
 		<label><input type="radio" bind:group={mode} value="run" data-testid="mode-run" /> the current FaIR run</label>
-		<label><input type="radio" bind:group={mode} value="level" onchange={() => (playing = false)} data-testid="mode-level" /> a fixed warming level</label>
+		<label><input type="radio" bind:this={levelMode} bind:group={mode} value="level" onchange={() => (playing = false)} data-testid="mode-level" /> a fixed warming level</label>
 	</fieldset>
 
 	<div class="controls">
@@ -386,7 +407,7 @@
 		{:else}
 			<div class="field grow">
 				<label for="level">Global warming level</label>
-				<input id="level" type="range" min="0" max={MAX_LEVEL} step="0.1" bind:value={level} aria-valuetext="{level.toFixed(1)} °C" data-testid="delta" />
+				<input id="level" type="range" min="0" max={MAX_LEVEL} step="0.1" bind:this={slider} bind:value={level} aria-valuetext="{level.toFixed(1)} °C" data-testid="delta" />
 			</div>
 			<output for="level" aria-live="off" data-testid="delta-value">{level.toFixed(1)} °C</output>
 			{#each LEVELS as preset (preset)}
@@ -462,6 +483,13 @@
 
 	<div class="layout">
 		<div class="left">
+			{#if page.url.searchParams.has('perf') && view}
+				<FrameReadout
+					{view}
+					{fixedLevel}
+					ready={drawing && basemapReady && !!field && !!layers && !!regions.length && scaled && !loading}
+				/>
+			{/if}
 			<div class={['map', { off: mapError }]} bind:this={container} data-testid="map"></div>
 			<Legend
 				ramp={show === 'sd' ? quantity.spreadRamp : quantity.ramp}

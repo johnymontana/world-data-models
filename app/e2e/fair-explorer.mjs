@@ -5,6 +5,7 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { timeEdits } from './lib/fair-edits.mjs';
 import { instantiate } from '../../crates/wdm-fair/js/wdm-fair.mjs';
 
 const STEPS = 551;
@@ -482,30 +483,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 	await check('explorer-latency', 'time from an edit to its numbers on screen', async () => {
 		await undo();
 		await settled();
-		const times = await page.evaluate(async () => {
-			const input = document.querySelector('[data-testid=scale-ch4]');
-			const status = document.querySelector('[data-testid=run-status]');
-			const until = (want) =>
-				new Promise((resolve) => {
-					const look = () => status.dataset.status === want && (observer.disconnect(), resolve());
-					const observer = new MutationObserver(look);
-					observer.observe(status, { attributes: true });
-					look();
-				});
-			const times = [];
-			for (let i = 0; i < 20; i += 1) {
-				const start = performance.now();
-				input.value = String(i % 2 ? 1.5 : 0.5);
-				input.dispatchEvent(new Event('input', { bubbles: true }));
-				await until('running');
-				await until('ready');
-				// Until the frame with the new numbers and chart has been drawn.
-				await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
-				times.push(performance.now() - start);
-				await new Promise((resolve) => setTimeout(resolve, 200));
-			}
-			return times.sort((a, b) => a - b);
-		});
+		const times = await page.evaluate(timeEdits);
 		expect(times[10] < 5000, `median ${times[10]} ms`);
 		return `median ${Math.round(times[10])} ms, ${Math.round(times[0])} to ${Math.round(times[19])}, 20 edits`;
 	});
