@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { fixed } from '../../lib/charts';
 	import IndicatorSection from '../../lib/observations/IndicatorSection.svelte';
 	import { headlineDatasets, INDICATORS, type Indicator } from '../../lib/observations/indicators';
@@ -12,10 +12,18 @@
 	let error = $state('');
 
 	onMount(() => {
+		// On a link from Start the browser looks for the fragment before the data arrives.
+		const fragment = location.hash;
+		let mounted = true;
 		loadObservations(new URL(asset('model-packs/observations/manifest.json'), location.href).href).then(
-			(value) => (data = value),
+			async (value) => {
+				data = value;
+				await tick();
+				if (mounted && fragment && fragment === location.hash) document.getElementById(fragment.slice(1))?.scrollIntoView();
+			},
 			(err: unknown) => (error = err instanceof Error ? err.message : String(err))
 		);
+		return () => { mounted = false; };
 	});
 
 	const shown = $derived.by(() => {

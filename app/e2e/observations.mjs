@@ -9,7 +9,7 @@ import { instantiate } from '../../crates/wdm-fair/js/wdm-fair.mjs';
 const fixed = (value, digits) => value.toFixed(digits).replace(/^-(?=0*\.?0*$)/, '').replace('-', '−');
 const mean = (values) => values.reduce((a, b) => a + b, 0) / values.length;
 
-function readPack(appDir) {
+export function readPack(appDir) {
 	const dir = join(appDir, '..', 'packs', 'observations');
 	const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'));
 	const series = {};
@@ -55,6 +55,14 @@ function temperature(series) {
 	return [shifted(own, -over(own, 1850, 1900)), ...['era5', 'jma'].map((n) => series[`temperature-${n}`]).map((s) => shifted(s, anchor - over(s, 1981, 2010)))];
 }
 
+/** Independent calculation from the CSV files, shared with the start page check. */
+export function temperatureHeadline(series) {
+	const all = temperature(series);
+	const year = newestShared(all);
+	const now = all.map((s) => s.get(year)).filter(Number.isFinite);
+	return { year, latest: fixed(mean(now), 2), low: fixed(Math.min(...now), 2), high: fixed(Math.max(...now), 2) };
+}
+
 export default async ({ appDir, check, expect, newContext, open }) => {
 	const { manifest, series, unfinished } = readPack(appDir);
 	const page = await open('observations');
@@ -64,18 +72,16 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 	await section('temperature').waitFor({ timeout: 30_000 });
 
 	await check('observations-temperature', 'warming in the newest year and over ten years equals a separate calculation from the pack', async () => {
-		const all = temperature(series);
-		const year = newestShared(all);
-		const now = all.map((s) => s.get(year)).filter(Number.isFinite);
+		const { year, latest, low, high } = temperatureHeadline(series);
 		same(await section('temperature').getByTestId('headline').getAttribute('data-year'), String(year), 'year');
-		same(await text('temperature', 'latest'), fixed(mean(now), 2), 'mean');
-		same(await text('temperature', 'low'), fixed(Math.min(...now), 2), 'low');
-		same(await text('temperature', 'high'), fixed(Math.max(...now), 2), 'high');
-		const decade = decades(all, year);
+		same(await text('temperature', 'latest'), latest, 'mean');
+		same(await text('temperature', 'low'), low, 'low');
+		same(await text('temperature', 'high'), high, 'high');
+		const decade = decades(temperature(series), year);
 		same(await text('temperature', 'decade'), fixed(mean(decade), 2), 'decade');
 		same(await text('temperature', 'decade-low'), fixed(Math.min(...decade), 2), 'decade low');
 		same(await text('temperature', 'decade-high'), fixed(Math.max(...decade), 2), 'decade high');
-		return `${year}: ${fixed(mean(now), 2)} °C (${fixed(Math.min(...now), 2)} to ${fixed(Math.max(...now), 2)}); ten years ${fixed(mean(decade), 2)} °C`;
+		return `${year}: ${latest} °C (${low} to ${high}); ten years ${fixed(mean(decade), 2)} °C`;
 	});
 
 	await check('observations-others', 'the headline of every other indicator equals the pack', async () => {

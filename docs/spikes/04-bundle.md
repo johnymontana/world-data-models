@@ -104,7 +104,7 @@ quarter lower in memory, for about 40 % more compressed bytes on the wire.
 2. **Keep the pack as the source of truth.** A pack is reviewable text; the
    bundle is derived from it and records the pack's sha256 in its report. The
    runtime keeps both routes: `defaultStores` takes an optional bundle, and the
-   app uses it with `?knowledge=bundle`. The default is still the pack until
+   app uses it at `/stores?knowledge=bundle`. The default is still the pack until
    the bundles are built in CI and not by hand.
 3. **Pin the wheel to the engine version.** The bundle format moves with the
    engine; the report records the version that wrote it.

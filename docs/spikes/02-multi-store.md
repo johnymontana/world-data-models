@@ -40,7 +40,7 @@ drives it in headless Chromium through Playwright. It clicks the same buttons a
 person would, and reads state through `__wdm.constellation`, the coordinator
 the page exposes.
 
-The app opens this constellation on load:
+The Stores page at `/stores` opens this constellation on load:
 
 | Store | Kind | Worker | Contents in this spike |
 | --- | --- | --- | --- |
