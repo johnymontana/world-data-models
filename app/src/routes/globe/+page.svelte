@@ -13,9 +13,11 @@
 	import { loadRegions, outline, type Region } from '../../lib/globe/regions';
 	import RegionPanel from '../../lib/globe/RegionPanel.svelte';
 	import RegionTable, { type RegionRow } from '../../lib/globe/RegionTable.svelte';
-	import { csv, latitude, longitude, mean, scale, signed, size, spreadAt, step } from '../../lib/globe/warming';
+	import { csv, latitude, longitude, mean, patternCredits, scale, scenarioCredits, signed, size, spreadAt, step } from '../../lib/globe/warming';
 	import { affectedBy, valueAt, type FairRun } from '../../lib/models/fair';
 	import { LineagePanel, recorder } from '../../lib/lineage';
+	import { licenceLabel, licenceString } from '../../lib/packs/licence';
+	import { pageReader, scenarioFacts, usedBy } from '../../lib/packs/usage';
 	import LicenceLabel from '../../lib/packs/LicenceLabel.svelte';
 	import { sharedConstellation } from '../../lib/runtime/shared';
 	import { describeFairRun, runRegistry, session } from '../../lib/session';
@@ -81,6 +83,11 @@
 	let described = $state.raw<FairRun | null>(null);
 
 	const run = $derived($current.run);
+	// The session may have completed this run before the map opened.
+	$effect(() => {
+		const facts = mode === 'run' && run && usedBy(run);
+		if (facts) pageReader()(facts);
+	});
 	const globalWarming = $derived(mode === 'level' ? level : run ? valueAt(run, 'warming', year, percentile) : NaN);
 	/** Without a global warming there is nothing to draw, rank or download. */
 	const scaled = $derived(Number.isFinite(globalWarming));
@@ -217,36 +224,48 @@
 
 	$effect(() => view?.setRegion(region ? outline(region) : null));
 
+	let downloadError = $state('');
+
 	/** Every row says what it is and where it comes from, because a file travels without this page. */
-	function download() {
+	async function download() {
 		if (!pack || !entry || !scaled || waiting) return;
 		const { columnUnit, variable: v, floor } = quantity;
 		const { manifest, identity, models } = pack;
 		const surface = new Map(regions.map((r) => [r.key, r.surface]));
+		// Snapshot the displayed field and year before awaiting the run's credits.
+		const file = `regional-${v === 'tas' ? 'warming' : 'precipitation'}${entry.season === 'annual' ? '' : `-${entry.season}`}.csv`;
 		const origin = [
 			`emulated by pattern scaling (${manifest.period.scenario} patterns x global warming); not climate model output for this pathway`,
 			mode === 'level' ? 'none: a fixed warming level' : (runRecord?.id ?? 'not recorded'),
 			identity.name,
 			identity.sha256,
-			manifest.licence,
-			`Adapted from CMIP6 output of ${models.join(', ')}, and ${regionSource?.name}. Citations and DOIs: ${new URL(asset('packs/patterns/manifest.json'), location.href).href}`
+			licenceString(manifest) ?? 'No licence stated',
+			`${manifest.attribution} Adapted from CMIP6 output of ${models.join(', ')}, and ${regionSource?.name}. Citations and DOIs: ${new URL(asset('packs/patterns/manifest.json'), location.href).href}`,
+			patternCredits(manifest, v),
+			licenceLabel(manifest)
 		];
-		const text = csv(
-			[
-				'region', 'name', 'surface', 'global_warming_degC', 'basis', 'variable', 'season', 'layer',
-				v === 'tas' ? 'local_warming_degC' : 'local_precipitation_change_percent', ...['sd', 'min', 'max'].map((name) => `${name}_${columnUnit}`),
-				...models.map((m) => `${m}_pattern_scaled_${columnUnit}`),
-				'kind', 'fair_run', 'pattern_pack', 'pattern_pack_sha256', 'pattern_licence', 'pattern_attribution'
-			],
-			rows.map((r) => [
-				r.key, r.name, surface.get(r.key)!, globalWarming, `${basis}, ${baseline}`, v, entry.season, layerName,
-				...[r.value, r.sd, r.min, r.max, ...patternsOf.get(r.key)!.means.map((m) => scale(m, globalWarming, floor))].map((n) => (Number.isNaN(n) ? '' : Number(n.toFixed(4)))),
-				...origin
-			])
-		);
+		const header = [
+			'region', 'name', 'surface', 'global_warming_degC', 'basis', 'variable', 'season', 'layer',
+			v === 'tas' ? 'local_warming_degC' : 'local_precipitation_change_percent', ...['sd', 'min', 'max'].map((name) => `${name}_${columnUnit}`),
+			...models.map((m) => `${m}_pattern_scaled_${columnUnit}`),
+			'kind', 'fair_run', 'pattern_pack', 'pattern_pack_sha256', 'pattern_licence', 'pattern_attribution', 'pattern_sources', 'pattern_licence_terms',
+			'fair_pack_sha256', 'fair_sources', 'fair_licences', 'fair_attribution'
+		];
+		const values = rows.map((r) => [
+			r.key, r.name, surface.get(r.key)!, globalWarming, `${basis}, ${baseline}`, v, entry.season, layerName,
+			...[r.value, r.sd, r.min, r.max, ...patternsOf.get(r.key)!.means.map((m) => scale(m, globalWarming, floor))].map((n) => (Number.isNaN(n) ? '' : Number(n.toFixed(4))))
+		]);
+		downloadError = '';
+		try {
+			origin.push(...scenarioCredits(mode === 'run' && run ? await scenarioFacts(run) : null));
+		} catch (err) {
+			downloadError = `The file needs the scenario sources and licences. ${message(err)}`;
+			return;
+		}
+		const text = csv(header, values.map((row) => [...row, ...origin]));
 		const link = document.createElement('a');
 		link.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
-		link.download = `regional-${v === 'tas' ? 'warming' : 'precipitation'}${entry.season === 'annual' ? '' : `-${entry.season}`}.csv`;
+		link.download = file;
 		link.click();
 		setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
 	}
@@ -595,6 +614,7 @@
 			onselect={(key) => (selected = key)}
 			ondownload={download}
 		/>
+		{#if downloadError && mode === 'run'}<p class="error" role="alert">{downloadError}</p>{/if}
 	{/if}
 
 	{#if pack}

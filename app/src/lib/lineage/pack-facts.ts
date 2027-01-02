@@ -32,6 +32,9 @@ export interface FileFact {
 
 export interface PackFacts {
 	name: string;
+	title: string;
+	version: string;
+	attribution: string;
 	description: string;
 	/** Of the manifest, which pins every file. */
 	sha256: string;
@@ -67,9 +70,9 @@ const source = (s: Raw): SourceFact => ({
 	version: text(s.version) || text(s.revision),
 	doi: text(s.doi),
 	variable: text(s.variable),
-	url: text(s.url),
+	url: text(s.url) || text(s.homepage),
 	licence: licenceOf(s),
-	attribution: text(s.attribution)
+	attribution: text(s.attribution) || text(s.citation)
 });
 
 /** `source` names one or several, `sources` gives more about them by name: one entry for each address. */
@@ -86,6 +89,9 @@ export function packFacts(manifest: unknown, { url, sha256 }: { url: string; sha
 	const m = manifest as Raw;
 	return {
 		name: text(m.pack) || text(m.name),
+		title: text(m.title) || text(m.pack) || text(m.name),
+		version: text(m.version) || text(m.built),
+		attribution: text(m.attribution),
 		description: text(m.description),
 		sha256,
 		url,

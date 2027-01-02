@@ -57,6 +57,8 @@ export interface StoreStats {
 }
 
 export interface SeedReport extends StoreStats {
+	/** The terms that applied when these parts were read. */
+	opened?: import('../packs/usage').OpenedPack;
 	pack: string;
 	sha256: string;
 	parts: number;

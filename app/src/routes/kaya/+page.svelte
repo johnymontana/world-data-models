@@ -8,7 +8,6 @@
 	import { loadBudgetData, loadCountries, type BudgetData, type Country, type Fuel } from '../../lib/budget/packs';
 	import { fixed, REFERENCE, SeriesChart, seriesColour } from '../../lib/charts';
 	import { LineagePanel } from '../../lib/lineage';
-	import LicenceLabel from '../../lib/packs/LicenceLabel.svelte';
 	import GasSection from '../../lib/gases/GasSection.svelte';
 
 	/** The projection is drawn to here, and searched for the year the budget is passed up to LATEST. */
@@ -316,11 +315,11 @@
 
 		<h2>Sources</h2>
 		<ul class="hint">
-			<li>CO₂: <a href="https://doi.org/10.5194/essd-2026-895">Global Carbon Budget 2026</a>, with major processing by <a href="https://github.com/owid/co2-data">Our World in Data</a>, CC BY 4.0.</li>
-			<li>Population: United Nations, <a href="https://population.un.org/wpp/">World Population Prospects 2024</a>, by way of Our World in Data, <a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>.</li>
-			<li>GDP: <a href="https://doi.org/10.34894/INZBF2">Maddison Project Database 2023</a> (Bolt and van Zanden), by way of Our World in Data, CC BY 4.0. In international-$ at 2011 prices. It ends in 2022, and so do the four factors.</li>
-			<li>Energy: total energy consumption, <a href="https://www.eia.gov/international/data/world">U.S. Energy Information Administration</a> (March 2026), public domain. Its <a href="https://www.eia.gov/environment/emissions/co2_vol_mass.php">CO₂ coefficients</a> give the figure for {highestFuel?.name}.</li>
-			<li>Emissions by gas: <a href="https://doi.org/10.5281/zenodo.22876287">PRIMAP-hist 2.8</a>, <LicenceLabel licence="CC-BY-NC-SA-4.0" source="PRIMAP-hist" />. Nothing else on this page uses it.</li>
+			<li>CO₂: <a href="https://doi.org/10.5194/essd-2026-895">Global Carbon Budget 2026</a>, with major processing by <a href="https://github.com/owid/co2-data">Our World in Data</a>.</li>
+			<li>Population: United Nations, <a href="https://population.un.org/wpp/">World Population Prospects 2024</a>, by way of Our World in Data.</li>
+			<li>GDP: <a href="https://doi.org/10.34894/INZBF2">Maddison Project Database 2023</a> (Bolt and van Zanden), by way of Our World in Data. In international-$ at 2011 prices. It ends in 2022, and so do the four factors.</li>
+			<li>Energy: total energy consumption, <a href="https://www.eia.gov/international/data/world">U.S. Energy Information Administration</a> (March 2026). Its <a href="https://www.eia.gov/environment/emissions/co2_vol_mass.php">CO₂ coefficients</a> give the figure for {highestFuel?.name}.</li>
+			<li>Emissions by gas: <a href="https://doi.org/10.5281/zenodo.22876287">PRIMAP-hist 2.8</a>. Its terms are shown when you open Emissions by gas. Nothing else on this page uses it.</li>
 			<li>The European Union is the sum of its 27 members of today. World emissions since {data.budgets.ar6.from} taken off the budget: {fixed(0)(emittedBetween(data.history, data.budgets.ar6.from, from - 1))} GtCO₂.</li>
 			<li>Method: Ang (2005), <a href="https://doi.org/10.1016/j.enpol.2003.10.010">The LMDI approach to decomposition analysis</a>.</li>
 		</ul>

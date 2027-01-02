@@ -29,6 +29,7 @@
 	// ---- the request ----
 
 	let cities = $state.raw<City[]>([]);
+	let coordinates = $state.raw<Awaited<ReturnType<typeof loadCities>>['manifest']>();
 	let citiesFailed = $state(false);
 	let cityId = $state<number | null>(null);
 	let latitude = $state<number | null>(null);
@@ -141,7 +142,10 @@
 
 	onMount(() => {
 		loadCities(asset('packs/cities/manifest.json')).then(
-			(list) => (cities = list),
+			(list) => {
+				cities = list.cities;
+				coordinates = list.manifest;
+			},
 			() => (citiesFailed = true)
 		);
 	});
@@ -176,7 +180,7 @@
 			</div>
 			<p class="hint">
 				South and west are negative.
-				{#if citiesFailed}The list of cities could not be loaded; coordinates work without it.{:else}City coordinates: Natural Earth, <LicenceLabel licence="Public domain" source="Natural Earth" />{/if}
+				{#if citiesFailed}The list of cities could not be loaded; coordinates work without it.{:else if coordinates}{coordinates.title} <LicenceLabel licence={coordinates} source={coordinates.title} />{/if}
 			</p>
 		</fieldset>
 		<fieldset>

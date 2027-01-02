@@ -536,6 +536,10 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 			expect(row.pattern_pack === 'patterns' && row.pattern_pack_sha256 === disk.sha256 && row.pattern_licence === disk.manifest.licence, JSON.stringify(row));
 			expect(/CMIP6.*reference regions.*DOIs: http\S+\/packs\/patterns\/manifest\.json$/.test(row.pattern_attribution), row.pattern_attribution);
 		});
+		const inputs = disk.manifest.sources.filter((s) => s.variable === 'tas' || s.bundle_sha256);
+		expect(file.rows.every((row) => row.pattern_attribution.includes(disk.manifest.attribution) &&
+			inputs.every((s) => row.pattern_sources.includes(s.attribution))), 'missing temperature or region citation');
+		expect(file.rows.every((row) => [row.fair_pack_sha256, row.fair_sources, row.fair_licences, row.fair_attribution].every((s) => s === '')), 'a fixed level claims FaIR inputs');
 		return `warmest ${want[0].key} ${average(want[0].values).toFixed(2)} °C, least ${want.at(-1).key} ${average(want.at(-1).values).toFixed(2)} °C at 3 °C`;
 	});
 
@@ -573,6 +577,8 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		const file = parseCsv(readFileSync(await download.path(), 'utf8'));
 		const { regions } = disk.field('pr', 'jja');
 		expect(file.rows.length === 58 && !file.header.some((name) => /degC$/.test(name) && name !== 'global_warming_degC'), file.header.join());
+		const sources = disk.manifest.sources.filter((s) => s.model || s.bundle_sha256);
+		expect(file.rows.every((row) => sources.every((s) => row.pattern_sources.includes(s.attribution))), 'missing rainfall, temperature or region citation');
 		for (const row of file.rows) {
 			const { means } = regions.find((r) => r.key === row.region);
 			expect(row.variable === 'pr' && row.season === 'jja', JSON.stringify(row));
@@ -672,6 +678,21 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		const id = await savedId(page);
 		const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('csv').click()]);
 		const { rows } = parseCsv(readFileSync(await download.path(), 'utf8'));
+		const bytes = readFileSync(join(appDir, '..', 'packs', 'scenarios', 'manifest.json'));
+		const checksum = createHash('sha256').update(bytes).digest('hex');
+		const { files } = JSON.parse(bytes.toString('utf8'));
+		for (const row of rows) {
+			expect(row.fair_pack_sha256 === checksum, 'wrong scenario pack');
+			expect(row.fair_licences.includes('share-alike') && row.fair_licences.includes('some inputs have no named licence'), 'missing restrictions');
+			for (const file of files) {
+				if (file.scenario && file.scenario !== 'ssp245') {
+					expect(!row.fair_sources.includes(file.path), `an unused scenario is credited: ${file.path}`);
+					continue;
+				}
+				expect(row.fair_licences.includes(file.path) && row.fair_attribution.includes(file.attribution), `missing terms or attribution for ${file.path}`);
+				expect(row.fair_sources.includes(file.path) && [file.source].flat().every((s) => row.fair_sources.includes(s.url)), `missing source of ${file.path}`);
+			}
+		}
 		expect(rows.every((r) => r.fair_run === id && r.basis.includes('SSP2-4.5')), JSON.stringify(rows[0]));
 		const record = await savedRecord(page, id);
 		expect(record?.id === id && record.stored && record.scenario.id === 'ssp245' && record.model.crate === 'wdm-fair', JSON.stringify(record));

@@ -30,6 +30,27 @@ test('returns listed files that match, and counts them', async () => {
 	await expect(pack.text('b.csv')).rejects.toThrow('not listed');
 });
 
+test('only verified files appear in usedFiles, once each, while every successful read counts', async () => {
+	const files = ['a', 'b', 'missing', 'stale'].map((path) => ({ path, sha256: ABC }));
+	serve({
+		'https://x.test/manifest.json': JSON.stringify({ files }),
+		'https://x.test/a': 'abc',
+		'https://x.test/b': 'abc',
+		'https://x.test/stale': 'abd'
+	});
+	const pack = await VerifiedPack.open('https://x.test/manifest.json');
+	await expect(pack.text('unlisted')).rejects.toThrow('not listed');
+	await expect(pack.bytes('missing')).rejects.toThrow('HTTP 404');
+	await expect(pack.text('stale')).rejects.toThrow('does not match the checksum');
+	expect(pack.usedFiles).toEqual([]);
+	await pack.bytes('b');
+	const first = pack.usedFiles;
+	await Promise.all([pack.text('a'), pack.bytes('a'), pack.text('b')]);
+	expect(first).toEqual(['b']);
+	expect(pack.usedFiles).toEqual(['b', 'a']);
+	expect(pack.read).toEqual({ files: 4, bytes: 12 });
+});
+
 test.each(['https://elsewhere.test/x', '//elsewhere.test/x', '../other/x', '%2e%2e/x', '/x'])(
 	'refuses %s when opening the manifest, before requesting any file',
 	async (path) => {

@@ -317,6 +317,22 @@ says what happened. See [degree days](../features/degree-days.md#the-reader).
 
 ## Licences: `src/lib/packs/licence`
 
+New pages use the shared `DataLicences` section in the layout. Open
+the pack through `VerifiedPack` and read the files through it. Its
+`usedFiles` lists each verified file once. The section follows these
+reads, grouped by the page that opened the pack, for the life of this tab.
+It opens with the keyboard and lists each file's terms, citations and
+upstream sources where the manifest gives them.
+
+For data already in a worker or store, capture `const add = pageReader()`
+from `lib/packs/usage` before starting the request. Pass `add` the
+`PackFacts` of the files used, from the same manifest as the result.
+Use `narrow` from `lib/lineage/pack-facts` if only some files apply.
+The FaIR service and `openStore` do this for their callers. A page
+displaying a cached FaIR run can use `usedBy(run)`. Attach the licence,
+source and attribution to downloads too. Run `npm run e2e -- licences`
+to check a new page. If a control starts a read, exercise it in that check.
+
 Wherever a page shows third-party data, it shows the licence, with the one shared
 label. Pass the whole manifest entry (the file, source or manifest that has the
 `licence` key), and do not write your own wording:

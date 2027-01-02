@@ -8,14 +8,14 @@
 // This module has no engine or browser dependency: the worker host loads packs
 // with it and the offline builders can check their output against it.
 
+import { licenceString, type LicenceEntry } from '../packs/licence';
 import { isInside } from '../packs/verified';
 
 export const PACK_FORMAT = 1;
 
-export interface PackSource {
+export interface PackSource extends LicenceEntry {
 	name: string;
 	url: string;
-	licence: string;
 	attribution?: string;
 	revision?: string;
 	retrieved?: string;
@@ -45,7 +45,7 @@ export interface RelPart extends PartBase {
 
 export type PackPart = NodePart | RelPart;
 
-export interface PackManifest {
+export interface PackManifest extends LicenceEntry {
 	format: number;
 	name: string;
 	title: string;
@@ -53,7 +53,6 @@ export interface PackManifest {
 	/** True for hand-made sample content that a pipeline build will replace. */
 	placeholder: boolean;
 	built: string;
-	licence: string;
 	sources: PackSource[];
 	nodes: number;
 	relationships: number;
@@ -99,12 +98,26 @@ export function loadOrder(parts: PackPart[]): PackPart[] {
 /** The text whose SHA-256 is the manifest's `sha256`. */
 export const identityText = (parts: PackPart[]): string => parts.map((p) => `${p.file}:${p.sha256}`).join('\n');
 
+/** Unknown names still reach the label, which tells the reader to check the terms. */
+function statesLicence(entry: unknown): boolean {
+	return typeof entry === 'object' && entry !== null && !!licenceString(entry as LicenceEntry)?.trim();
+}
+
+/** Reports for shipped bundles keep the pack's sources and terms, without its files. */
+export function bundleCredits(value: unknown, name: string) {
+	const pack = value as Partial<PackManifest> | undefined;
+	if (pack?.name !== name || !statesLicence(pack) || !Array.isArray(pack.sources) || !pack.sources.length || !pack.sources.every(statesLicence)) {
+		throw new Error(`the report does not state the licence and sources for ${name}`);
+	}
+	return pack;
+}
+
 export function checkManifest(value: unknown): PackManifest {
 	const m = value as Partial<PackManifest> | null;
 	if (!m || m.format !== PACK_FORMAT || !Array.isArray(m.parts) || typeof m.name !== 'string') {
 		throw new Error(`not a format-${PACK_FORMAT} pack manifest`);
 	}
-	if (typeof m.licence !== 'string' || !Array.isArray(m.sources) || m.sources.length === 0) {
+	if (!statesLicence(m) || !Array.isArray(m.sources) || m.sources.length === 0 || !m.sources.every(statesLicence)) {
 		throw new Error(`pack ${m.name} does not state its licence and sources`);
 	}
 	const labels = new Set(m.parts.map((p) => p.kind === 'node' && p.label));

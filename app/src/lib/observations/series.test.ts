@@ -117,8 +117,10 @@ describe('summaries', () => {
 		expect(onSharedYears([a, b]).values[1]).toEqual([3, 4, NaN]);
 	});
 	it('writes both the published and the common-baseline value', () => {
-		const [x] = align([dataset('a', 2000, [1, 3])], { baseline: { from: 2000, to: 2001 }, overlap: { from: 2000, to: 2001 } });
+		const source = [{ url: 'https://example.org/one', sha256: 'a' }, { url: 'https://example.org/two', sha256: 'b' }];
+		const [x] = align([dataset('a', 2000, [1, 3], { source })], { baseline: { from: 2000, to: 2001 }, overlap: { from: 2000, to: 2001 } });
 		const rows = parseCsv(toCsv([x!], '2000–2001 mean'));
+		expect(rows[1]).toMatchObject({ source: 'https://example.org/one https://example.org/two', licence_terms: 'CC BY 4.0' });
 		expect(rows[1]).toMatchObject({ dataset: 'a', year: '2001', value: '1', published_value: '3', offset_added: '-2', baseline: '2000–2001 mean', published_baseline: 'its own', licence: 'CC-BY-4.0', citation: 'A, B' });
 	});
 });
