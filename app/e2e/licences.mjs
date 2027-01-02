@@ -37,6 +37,8 @@ async function ready(page, path) {
 		await page.getByTestId('ar6-note').waitFor(wait);
 		await page.locator('[data-testid=recorded][data-stored=true]').waitFor(wait);
 	}
+	// The run is recorded once the map, the streets and the first result are there.
+	if (path === '/coast') await page.getByTestId('run-id').first().waitFor({ state: 'attached', timeout: 360_000 });
 	if (path === '/globe') await page.locator('[data-testid=region-table] tbody tr').first().waitFor(wait);
 	if (path === '/two-layer') {
 		await page.getByTestId('scenario-fair').check(wait);
