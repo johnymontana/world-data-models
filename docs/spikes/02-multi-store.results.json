@@ -1,13 +1,13 @@
 {
-	"when": "2027-01-02T00:55:58.724Z",
+	"when": "2026-12-31T22:41:47.856Z",
 	"environment": {
-		"chromium": "153.0.8010.12",
+		"chromium": "159.0.8154.112",
 		"headless": true,
 		"node": "v22.24.0",
-		"cpus": 5,
-		"cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+		"cpus": 4,
+		"cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
 		"platform": "linux x64",
-		"base": "/world-data-models",
+		"base": "/",
 		"engine": "1.7.0"
 	},
 	"checks": [
@@ -15,7 +15,7 @@
 			"id": "a",
 			"description": "knowledge, atlas, workspace (OPFS) and one in-memory scenario fork are open at once across at least 3 workers",
 			"pass": true,
-			"detail": "4 stores ready in workers reference, workspace, scenarios; fork of knowledge has 277 nodes, 669 relationships"
+			"detail": "4 stores ready in workers reference, workspace, scenarios; fork of atlas has 72 nodes, 58 relationships"
 		},
 		{
 			"id": "a2",
@@ -27,7 +27,7 @@
 			"id": "b",
 			"description": "transfer knowledge → workspace moves rows and the counts match",
 			"pass": true,
-			"detail": "15 rows in both stores; workspace bookmark relate:1; version stamp workspace@1:- → workspace@1:relate:1"
+			"detail": "12 rows in both stores; workspace bookmark relate:1; version stamp workspace@1:- → workspace@1:relate:1"
 		},
 		{
 			"id": "b2",
@@ -39,49 +39,49 @@
 			"id": "ui",
 			"description": "the Cypher console shows rows, and shows an engine error as a message",
 			"pass": true,
-			"detail": "14 rows rendered; error shown: \"syntax error: parse error: expected RightParen, got \"RETURN\" (RETURN)\"; 64-bit integer shown as 9007199254740993"
+			"detail": "14 rows rendered; error shown: \"syntax error: parse error: expected RightParen, got \"RETURN\" (RETURN)\"; 64-bit integer bigint:9007199254740993"
 		},
 		{
 			"id": "c",
 			"description": "workspace data survives a page reload",
 			"pass": true,
-			"detail": "15 rows before and after; warm boot 2764.9 ms, OPFS reopen 240.7 ms"
+			"detail": "12 rows before and after; warm boot 939.1 ms, OPFS reopen 74.5 ms"
 		},
 		{
 			"id": "d1",
 			"description": "an uncaught worker error is detected; the OPFS store comes back from disk; the UI reports it",
 			"pass": true,
-			"detail": "recovered in 1116.9 ms; 15 rows intact; UI: \"workspace opfsworkspaceready Recovered: reopened from disk. 15018.3 MiB–\""
+			"detail": "recovered in 126.6 ms; 12 rows intact; UI: \"workspaceopfsworkspaceready Recovered: reopened from disk. 12018.3 MiB–\""
 		},
 		{
 			"id": "d2",
-			"description": "a WebAssembly trap is detected (isWasmTrap); reference stores are opened again",
+			"description": "a WebAssembly trap is detected (isWasmTrap); reference stores are seeded again",
 			"pass": true,
-			"detail": "recovered in 959.2 ms; failure \"unreachable\"; knowledge and atlas reopened (epoch 2)"
+			"detail": "recovered in 231.7 ms; failure \"unreachable\"; knowledge and atlas re-seeded (epoch 2)"
 		},
 		{
 			"id": "d3",
 			"description": "a hung worker is detected by the call watchdog; its in-memory fork is reported lost",
 			"pass": true,
-			"detail": "detected and replaced in 3463.1 ms (3000 ms of that is the watchdog); UI: \"scenario-1 memoryscenarioslost In-memory fork lost with its worker. Fork again to start over. 277669\""
+			"detail": "detected and replaced in 3352.4 ms (3000 ms of that is the watchdog); UI: \"scenario-1memoryscenarioslost In-memory fork lost with its worker. Fork again to start over. 725818.\""
 		},
 		{
 			"id": "d4",
 			"description": "the engine ends a runaway statement itself and the store stays usable",
 			"pass": true,
-			"detail": "\"page.evaluate: RuntimeError: query timed out after 500ms\" after 602.6 ms; no worker restart; no cross-origin isolation needed"
+			"detail": "\"page.evaluate: RuntimeError: query timed out after 500ms\" after 522.1 ms; no worker restart; no cross-origin isolation needed"
 		},
 		{
 			"id": "e",
 			"description": "a second tab sees workspace as owned by another tab, can take it over, and gives it back when closed",
 			"pass": true,
-			"detail": "second tab: \"owned by another tab\"; handover 1000.2 ms; first tab reclaimed in 238.2 ms; 15 rows throughout"
+			"detail": "second tab: \"owned by another tab\"; handover 221.8 ms; first tab reclaimed in 83 ms; 12 rows throughout"
 		},
 		{
 			"id": "x1",
 			"description": "two OPFS stores open at once in one worker, and both reopen after the worker is replaced",
 			"pass": true,
-			"detail": "10k nodes + 20k relationships in OPFS at 8601 nodes/s, 15162 rels/s; reopened in 837.8 ms after a kill, 371.8 ms after a clean close"
+			"detail": "10k nodes + 20k relationships in OPFS at 24426 nodes/s, 29963 rels/s; reopened in 346.5 ms after a kill, 182.3 ms after a clean close"
 		},
 		{
 			"id": "x2",
@@ -99,73 +99,73 @@
 			"id": "load",
 			"description": "50000 nodes + 100000 relationships into an in-memory store, through the runtime",
 			"pass": true,
-			"detail": "12674 nodes/s, 21146 rels/s; 187.3 MiB loaded, 227.6 MiB after delete+free, 18.1 MiB after recycling the worker"
+			"detail": "25971 nodes/s, 28797 rels/s; 187.3 MiB loaded, 227.4 MiB after delete+free, 18.1 MiB after recycling the worker"
 		},
 		{
 			"id": "s4",
 			"description": "knowledge opens read-only from a prebuilt .rl bundle (built by pipeline/build_bundle.py) and answers a query",
 			"pass": true,
-			"detail": "bundle 274432 bytes: fetched, verified and opened in 152 ms, against 1888.5 ms to open and seed from the pack; 7 CMIP7 markers returned; 11 constraints present"
+			"detail": "bundle 40960 bytes: fetched, verified and opened in 38 ms, against 269.1 ms to open and seed from the pack; 7 CMIP7 markers returned; 5 constraints present"
 		},
 		{
 			"id": "f",
 			"description": "wasm memory per worker, open and seed timings and wasm asset sizes are recorded",
 			"pass": true,
-			"detail": "_app/immutable/assets/relate_bg.wOaSh6HY.wasm: 16.5 MiB raw, 5.5 MiB gzip, 3.7 MiB brotli; whole build 75.5 MiB"
+			"detail": "_app/immutable/assets/relate_bg.wOaSh6HY.wasm: 16.5 MiB raw, 5.5 MiB gzip, 3.7 MiB brotli; whole build 16.8 MiB"
 		}
 	],
 	"timings": {
 		"coldBoot": {
-			"navigationToReadyMs": 4057.1,
-			"engineFetchAndCompileMs": 1270,
+			"navigationToReadyMs": 1397.9,
+			"engineFetchAndCompileMs": 653.8,
 			"workerInitMs": {
-				"reference": 6.2,
-				"workspace": 15
+				"reference": 2.4,
+				"workspace": 2.3
 			},
 			"stores": {
 				"knowledge": {
-					"openMs": 82.3,
-					"seedFetchMs": 769,
-					"seedLoadMs": 1037.2
+					"openMs": 19.3,
+					"seedFetchMs": 46.3,
+					"seedLoadMs": 203.5
 				},
 				"atlas": {
-					"openMs": 162.3,
-					"seedFetchMs": null,
-					"seedLoadMs": null
+					"openMs": 0.2,
+					"seedFetchMs": 17.1,
+					"seedLoadMs": 18.6
 				},
 				"workspace": {
-					"openMs": 264.6,
+					"openMs": 55.9,
 					"seedFetchMs": null,
 					"seedLoadMs": null
 				}
 			}
 		},
-		"forkKnowledgeMs": 2717.9,
+		"forkAtlasMs": 161.7,
 		"warmBoot": {
-			"navigationToReadyMs": 2764.9,
-			"engineFetchAndCompileMs": 235,
-			"workspaceReopenMs": 240.7
+			"navigationToReadyMs": 939.1,
+			"engineFetchAndCompileMs": 127,
+			"workspaceReopenMs": 74.5
 		},
-		"recoverWorkspaceCrashMs": 1116.9,
-		"recoverReferenceTrapMs": 959.2,
-		"recoverScenariosHangMs": 3463.1,
-		"handoverMs": 1000.2,
-		"reclaimAfterTabCloseMs": 238.2
+		"recoverWorkspaceCrashMs": 126.6,
+		"recoverReferenceTrapMs": 231.7,
+		"recoverScenariosHangMs": 3352.4,
+		"handoverMs": 221.8,
+		"reclaimAfterTabCloseMs": 83
 	},
 	"memory": {
 		"afterBootAndForkMiB": {
-			"reference": 22.2,
+			"reference": 18.7,
 			"workspace": 18.3,
-			"scenarios": 21.4
+			"scenarios": 18.6
 		},
 		"afterRefusedHugeValueMiB": {
 			"before": 18.3,
 			"after": 147.1
 		},
 		"atEndMiB": {
-			"reference": 22.2,
-			"workspace": 60.3,
-			"scenarios": 173.8,
+			"reference": 18.8,
+			"workspace": 60.4,
+			"scenarios": 176.4,
 			"greedy": 147.1,
 			"load": 18.1
 		}
@@ -175,59 +175,59 @@
 			"nodes": 10000,
 			"relationships": 20000,
 			"batch": 5000,
-			"nodesPerSecond": 8601,
-			"relationshipsPerSecond": 15162,
-			"workerMemoryMiB": 44.6,
-			"reopenAfterKillMs": 837.8,
-			"restartBothStoresMs": 1002.3,
+			"nodesPerSecond": 24426,
+			"relationshipsPerSecond": 29963,
+			"workerMemoryMiB": 44.3,
+			"reopenAfterKillMs": 346.5,
+			"restartBothStoresMs": 406.9,
 			"memoryAfterReopenMiB": 35.6,
-			"reopenAfterCleanCloseMs": 371.8
+			"reopenAfterCleanCloseMs": 182.3
 		},
 		"memory": {
 			"nodes": 50000,
 			"relationships": 100000,
 			"batch": 10000,
-			"nodesPerSecond": 12674,
-			"relationshipsPerSecond": 21146,
-			"nodeLoadMs": 3945,
-			"relationshipLoadMs": 4729.1,
+			"nodesPerSecond": 25971,
+			"relationshipsPerSecond": 28797,
+			"nodeLoadMs": 1925.2,
+			"relationshipLoadMs": 3472.6,
 			"wasmMiB": {
 				"emptyStore": 18.3,
 				"afterNodes": 123.1,
 				"afterRelationships": 187.3,
-				"afterDeletingEverything": 227.6,
-				"afterFreeingTheHandle": 227.6,
+				"afterDeletingEverything": 227.4,
+				"afterFreeingTheHandle": 227.4,
 				"afterRecyclingTheWorker": 18.1
 			},
 			"queries": {
 				"avgOverAllNodes": {
-					"roundTripMs": 18.2,
-					"engineMs": 15.7
+					"roundTripMs": 14.7,
+					"engineMs": 14
 				},
 				"groupByBand": {
-					"roundTripMs": 25.5,
-					"engineMs": 23
+					"roundTripMs": 21.3,
+					"engineMs": 20.3
 				},
 				"keyLookup": {
-					"roundTripMs": 0.3,
-					"engineMs": 0.1
+					"roundTripMs": 0.2,
+					"engineMs": 0
 				},
 				"threeHopExpand": {
-					"roundTripMs": 1.1,
-					"engineMs": 0.3
+					"roundTripMs": 0.6,
+					"engineMs": 0.2
 				},
 				"return10kRows": {
-					"roundTripMs": 96.8,
-					"engineMs": 42.1
+					"roundTripMs": 59.1,
+					"engineMs": 27.4
 				}
 			},
 			"forkByDumpAndLoad": {
-				"ms": 18076.7,
-				"rowsPerSecond": 8298,
-				"targetWorkerMiB": 173.8
+				"ms": 9807.8,
+				"rowsPerSecond": 15294,
+				"targetWorkerMiB": 176.4
 			},
-			"deleteEverythingMs": 3867.8,
-			"recycleWorkerMs": 50
+			"deleteEverythingMs": 2233.9,
+			"recycleWorkerMs": 23.3
 		}
 	},
 	"sizes": {
@@ -236,27 +236,12 @@
 				"raw": 17328168,
 				"gzip": 5788705,
 				"brotli": 3828687
-			},
-			"_app/immutable/assets/wdm-ebm.CJ7EJAOG.wasm": {
-				"raw": 105365,
-				"gzip": 40443,
-				"brotli": 34014
-			},
-			"_app/immutable/assets/wdm-fair.CASZ8VSi.wasm": {
-				"raw": 268106,
-				"gzip": 107045,
-				"brotli": 90388
-			},
-			"_app/immutable/assets/wdm-inundation.y3CstJC4.wasm": {
-				"raw": 67978,
-				"gzip": 25155,
-				"brotli": 21375
 			}
 		},
-		"javascriptBytes": 3448983,
-		"workerScriptBytes": 50076,
-		"packBytes": 12151929,
-		"buildBytes": 79168392,
+		"javascriptBytes": 143575,
+		"workerScriptBytes": 19970,
+		"packBytes": 24748,
+		"buildBytes": 17596669,
 		"spatiallyRelateWasmNotYetServed": {
 			"relate_geo_local_bg.wasm": {
 				"raw": 914973,
@@ -274,29 +259,29 @@
 	},
 	"notes": [],
 	"bundle": {
-		"bytes": 274432,
-		"gzipBytes": 45145,
-		"packBytes": 218453,
+		"bytes": 40960,
+		"gzipBytes": 2946,
+		"packBytes": 4908,
 		"bundleRoute": {
-			"fetchVerifyAndOpenMs": 152,
-			"navigationToReadyMs": 2120.9
+			"fetchVerifyAndOpenMs": 38,
+			"navigationToReadyMs": 1376.2
 		},
 		"packRoute": {
-			"openMs": 82.3,
-			"fetchAndVerifyMs": 769,
-			"loadMs": 1037.2,
-			"totalMs": 1888.5
+			"openMs": 19.3,
+			"fetchAndVerifyMs": 46.3,
+			"loadMs": 203.5,
+			"totalMs": 269.1
 		},
 		"atlasBundle": {
 			"bytes": 53248,
-			"fetchVerifyAndOpenMs": 28.1,
+			"fetchVerifyAndOpenMs": 5.9,
 			"regionQuery": {
 				"region": "Mediterranean",
 				"grp": "Europe-Africa",
 				"surface": "Land-Ocean"
 			}
 		},
-		"recoverFromBundleMs": 435.5,
-		"reopenAfterRecoveryMs": 108.7
+		"recoverFromBundleMs": 142.5,
+		"reopenAfterRecoveryMs": 3.8
 	}
 }
