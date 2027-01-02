@@ -21,3 +21,11 @@ pub mod two_layer;
 
 pub use latitude::{Climate, IceEdge, LatitudeModel, Params, Start, State, Sweep, SweepVariable};
 pub use two_layer::{TwoLayer, TwoLayerRun};
+
+fn check_finite(values: &[f64]) -> Result<(), String> {
+    if values.iter().all(|v| v.is_finite()) {
+        Ok(())
+    } else {
+        Err("the values are too large to compute with".into())
+    }
+}

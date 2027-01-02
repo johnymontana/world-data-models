@@ -16,8 +16,12 @@ Status: in place, 2027-01-01. Pages `/energy-balance` and `/two-layer`, crate
 | `app/e2e/energy-balance.mjs` | Browser check for both |
 
 `ebmService().run(op, request, key)` runs `equilibrium`, `passage`, `sweep`
-or `twoLayer` in one worker. With a key the latest call wins and older ones
-reject with an abort (`isAbort` from `models/fair`).
+or `twoLayer` in one worker. For each key the running call gives its answer
+and only the newest waiting call is kept. Replacing a waiting call rejects it
+with an abort (`isAbort` from `models/fair`). During a drag the latitude page
+keeps the waiting settings itself so that “The climate on screen” can start
+from the result just shown. The page stays busy until the last answer and
+records only that run. A newer sweep request supersedes the earlier one.
 
 ## The latitude page
 

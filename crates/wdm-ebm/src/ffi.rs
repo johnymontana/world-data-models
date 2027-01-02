@@ -347,17 +347,16 @@ pub unsafe extern "C" fn wdm_ebm_two_layer(
         output.set(OUT_IMBALANCE, run.imbalance);
         output.set(OUT_FAST, run.fast);
         output.set(OUT_SLOW, run.slow);
-        output.set(
-            OUT_METRICS,
-            vec![
-                model.ecs(doubling_forcing),
-                model.tcr(doubling_forcing),
-                modes.fast_time,
-                modes.slow_time,
-                modes.fast_share,
-                modes.slow_share,
-            ],
-        );
+        let metrics = vec![
+            model.ecs(doubling_forcing),
+            model.tcr(doubling_forcing),
+            modes.fast_time,
+            modes.slow_time,
+            modes.fast_share,
+            modes.slow_share,
+        ];
+        crate::check_finite(&metrics)?;
+        output.set(OUT_METRICS, metrics);
         Ok(output)
     })())
 }

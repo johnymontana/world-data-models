@@ -58,6 +58,15 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 	};
 	const today = ebm.equilibrium({ start: 'today' });
 
+	await check('ebm-navigation', 'Carbon budget and Kaya come together, then Energy balance and Two-layer', async () => {
+		const links = page.getByRole('navigation', { name: 'Pages' }).getByRole('link');
+		await links.first().waitFor();
+		const names = await links.allTextContents();
+		const carbon = names.indexOf('Carbon budget');
+		const energy = names.indexOf('Energy balance');
+		expect(carbon >= 0 && names[carbon + 1] === 'Kaya' && energy === carbon + 2 && names[energy + 1] === 'Two-layer', names.join(', '));
+	});
+
 	await check('ebm-reference', 'the reference climate, its ice line, budget and heat transport equal a direct run', async () => {
 		await settle();
 		await showsClimate(today, 'reference');
@@ -101,6 +110,40 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		await settle();
 		await slide(page, 'solar', 1365.2);
 		await showsClimate(ebm.equilibrium({ start: 'snowball' }), 'after the Sun is restored');
+	});
+
+	await check('ebm-drag-memory', 'a queued return of the Sun starts from the snowball just reached, which stays busy until the return finishes', async () => {
+		await page.getByTestId('reset').click();
+		await showsClimate(today, 'before dragging');
+		await page.getByTestId('start-carry-on').check();
+		await settle();
+		const frozen = ebm.equilibrium({ params: { solarConstant: 1200 }, start: today.temperature });
+		const restored = ebm.equilibrium({ start: frozen.temperature });
+		const trace = await page.evaluateHandle(async () => {
+			const sun = document.querySelector('[data-testid=solar]');
+			const headline = document.querySelector('[data-testid=headline]');
+			const seen = [];
+			const observer = new MutationObserver(() => {
+				seen.push({ mean: headline.querySelector('[data-testid=mean]').textContent, ready: headline.dataset.ready });
+			});
+			observer.observe(headline, { subtree: true, childList: true, characterData: true, attributes: true });
+			for (const value of ['1200', '1365.2']) {
+				sun.value = value;
+				sun.dispatchEvent(new Event('input', { bubbles: true }));
+				// Let Svelte issue each request without yielding to the worker's message.
+				await Promise.resolve();
+			}
+			return { observer, seen };
+		});
+		await settle();
+		const seen = await trace.evaluate(({ observer, seen }) => {
+			observer.disconnect();
+			return seen;
+		});
+		await trace.dispose();
+		const cold = seen.filter(({ mean }) => number(mean) === Number(frozen.globalMean.toFixed(2)));
+		expect(cold.length > 0 && cold.every(({ ready }) => ready === 'false'), `intermediate headline: ${JSON.stringify(seen)}`);
+		await showsClimate(restored, 'return during drag');
 	});
 
 	await check('ebm-passage', 'the run in time goes on until it reaches the climate shown, also just past a tipping point', async () => {
@@ -149,6 +192,23 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		return want.tippings.map((t) => t.at.toFixed(1)).join(', ');
 	});
 
+	await check('ebm-sweep-held', 'a solar sweep at 560 ppm keeps its own CO₂ label when the slider moves again', async () => {
+		await page.getByTestId('reset').click();
+		await slide(page, 'co2', 1);
+		const outdated = page.locator('[data-testid=sweep-status][data-state=outdated]');
+		await outdated.waitFor();
+		await page.getByTestId('sweep-run').click();
+		await sweepDone();
+		const want = ebm.sweep({ params: { co2: 560 }, variable: 'solarConstant', first: 1900, last: 1100, start: 'hot' });
+		await sameTippings(want.tippings);
+		const held = await page.getByTestId('sweep-held').innerText();
+		expect(/\b560 ppm\b/.test(held), held);
+		await slide(page, 'co2', 0);
+		await outdated.waitFor();
+		expect((await page.getByTestId('sweep-held').innerText()) === held, 'the old sweep now names the live slider value');
+		return want.tippings.map((t) => t.at.toFixed(1)).join(', ');
+	});
+
 	await check('ebm-sweep-starts', 'from a snowball, from ice caps and with CO2 the sweeps equal direct ones', async () => {
 		const run = async (select, want) => {
 			await page.getByTestId('sweep-variable').selectOption(select.variable);
@@ -161,6 +221,8 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		await run({ variable: 'solarConstant', start: 'snowball' }, { first: 1100, last: 1900, start: 'snowball' });
 		await run({ variable: 'solarConstant', start: 'small-cap' }, { first: 1340, last: 1400, start: 'today' });
 		await run({ variable: 'co2', start: 'ice-free' }, { variable: 'co2', first: 5_000_000, last: 5, start: 'hot' });
+		const held = await page.getByTestId('sweep-held').innerText();
+		expect(/\b1,?365\.2 W m⁻²/.test(held), held);
 	});
 
 	await check('ebm-accessible', 'sliders are labelled, say their value in words and move with the keyboard; charts have data tables', async () => {
@@ -174,6 +236,41 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		await chart.getByText('Data table').click();
 		await chart.locator('tbody tr').nth(179).waitFor();
 		expect((await chart.locator('tbody tr').count()) === 180, 'the table does not have 180 latitudes');
+	});
+
+	await check('ebm-sweep-overflow', 'a solar sweep from 1 to 1e308 reports the error and makes no climate claim', async () => {
+		await page.getByTestId('sweep-variable').selectOption('solarConstant');
+		await page.getByTestId('sweep-start').selectOption('ice-free');
+		// Submit the second sweep before the worker can answer the first.
+		const trace = await page.evaluateHandle(async () => {
+			const status = document.querySelector('[data-testid=sweep-status]');
+			const states = [];
+			const observer = new MutationObserver(() => states.push(status.dataset.state));
+			observer.observe(status, { attributeFilter: ['data-state'] });
+			const button = document.querySelector('[data-testid=sweep-run]');
+			button.click();
+			await Promise.resolve();
+			for (const [end, value] of [['low', '1'], ['high', '1e308']]) {
+				const input = document.querySelector(`[data-testid=sweep-${end}]`);
+				input.value = value;
+				input.dispatchEvent(new Event('input', { bubbles: true }));
+			}
+			await Promise.resolve();
+			button.click();
+			return { states, observer };
+		});
+		const sweep = page.locator('section[aria-labelledby=sweep-heading]');
+		const error = sweep.getByTestId('sweep-error');
+		await error.waitFor();
+		const states = await trace.evaluate(({ observer, states }) => {
+			observer.disconnect();
+			return states;
+		});
+		await trace.dispose();
+		expect(states.join(',') === 'running,idle', `overlapping sweep states: ${states.join(',')}`);
+		expect((await error.innerText()).includes('too large to compute with'), await error.innerText());
+		expect((await sweep.locator('figure, table, [data-testid=sweep-held]').count()) === 0, 'the failed sweep has results');
+		expect(!/None in this range|climate stayed|NaN|Infinity/i.test(await sweep.innerText()), 'the failed sweep claims a climate');
 	});
 
 	// ---- the two-layer page ----
@@ -200,6 +297,7 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		const forcing = years.map(() => DOUBLING);
 		const want = ebm.twoLayer({ forcing, doublingForcing: DOUBLING });
 		await showsRun(want, forcing, 100, 1.13, 'step');
+		expect(/\byear 0\b/i.test(await layers.getByTestId('detail-baseline').innerText()), 'the step table omits year 0');
 		const closed = (DOUBLING / 1.13) * (1 - want.fastShare * Math.exp(-100 / want.fastTime) - want.slowShare * Math.exp(-100 / want.slowTime));
 		expect(Math.abs(want.surface[100] - closed) < 1e-12, `closed form ${closed}`);
 		// What the crate's test expects of the CMIP5 mean with its own forcing.
@@ -213,6 +311,7 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		const plain = ebm.twoLayer({ forcing, doublingForcing: DOUBLING });
 		await slide(layers, 'inspect', 70);
 		await showsRun(plain, forcing, 70, 1.13, 'ramp');
+		expect(/\byear 0\b/i.test(await layers.getByTestId('detail-baseline').innerText()), 'the ramp table omits year 0');
 		expect(Math.abs(plain.surface[70] - plain.tcr) < 1e-12, 'year 70 is not the TCR');
 		const params = { feedback: 0.9, exchange: 0.6, surfaceCapacity: 8.2, deepCapacity: 120, efficacy: 1.28 };
 		for (const [id, value] of [['feedback', 0.9], ['exchange', 0.6], ['surface-capacity', 8.2], ['deep-capacity', 120], ['efficacy', 1.28]]) await slide(layers, id, value);
@@ -225,6 +324,8 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		await layers.locator('[data-testid=status][data-scenario=fair]').waitFor({ timeout: 60_000 });
 		const { forcing, tcr, late } = await fairMedians(appDir, 'ssp245');
 		await showsRun(ebm.twoLayer({ forcing, doublingForcing: DOUBLING }), forcing, 350, 1.13, 'FaIR forcing');
+		const baseline = await layers.getByTestId('detail-baseline').innerText();
+		expect(baseline.includes('1750') && baseline.includes('1850–1900'), baseline);
 		expect((await layers.getByTestId('fair-line').getAttribute('data-path')) === 'ssp245', 'not the session’s scenario');
 		// The slider itself, not only its label: its range changes with the scenario.
 		expect((await layers.getByTestId('inspect').inputValue()) === '2100', 'the year slider is not at 2100');
@@ -278,6 +379,7 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		expect(/Running FaIR.*forcing chosen before/s.test(await status.textContent()), `status while waiting: ${await status.textContent()}`);
 		const year = async () => [await page.getByTestId('inspect').inputValue(), await page.getByTestId('inspect').getAttribute('aria-valuetext'), (await page.getByTestId('detail').locator('caption').textContent()).match(/\d+/)[0]];
 		expect((await year()).join() === '100,100,100', `years while waiting: ${await year()}`);
+		expect(/\byear 0\b/i.test(await page.getByTestId('detail-baseline').innerText()), 'the step lost its baseline before FaIR answered');
 		answer();
 		await page.getByTestId('failure').waitFor({ timeout: 60_000 });
 		expect((await page.getByRole('alert').textContent()).includes('FaIR could not run'), 'the failure is not announced');

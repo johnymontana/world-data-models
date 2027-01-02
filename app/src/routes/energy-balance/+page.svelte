@@ -50,23 +50,39 @@
 		origin = 'today';
 	}
 
+	let left = false;
+	let running = false;
+	let pending: { request: Partial<LatitudeParams>; from: Origin } | null = null;
+
+	// For "the climate on screen", choose the start only once the previous
+	// passage is on screen. Keep at most one newer set of slider values.
 	async function update(request: Partial<LatitudeParams>, from: Origin) {
-		if (!references) return;
+		if (!references || left) return;
+		pending = { request, from };
+		if (running) return;
+		running = true;
 		busy = true;
 		climateRuns.hold();
-		const start = (from === 'carry-on' ? (climate ?? references.today) : references[from]).temperature;
-		try {
-			passage = await ebm.run('passage', { params: request, start }, 'climate');
-			climate = passage.climate;
-			const origin = from === 'carry-on' ? { temperature: Array.from(start) } : { reference: from };
-			climateRuns.settle(describePassageRun(ebmModule(), { params: { ...defaults!, ...request }, start: origin }, passage));
-			error = '';
-			busy = false;
-		} catch (err) {
-			if (isAbort(err)) return;
-			error = message(err);
-			busy = false;
+		while (pending && !left) {
+			const { request, from } = pending;
+			pending = null;
+			const start = (from === 'carry-on' ? (climate ?? references.today) : references[from]).temperature;
+			try {
+				const answer = await ebm.run('passage', { params: request, start }, 'climate');
+				if (left) return;
+				passage = answer;
+				climate = answer.climate;
+				error = '';
+				if (!pending) {
+					const origin = from === 'carry-on' ? { temperature: Array.from(start) } : { reference: from };
+					climateRuns.settle(describePassageRun(ebmModule(), { params: { ...defaults!, ...request }, start: origin }, answer));
+				}
+			} catch (err) {
+				if (!left && !pending && !isAbort(err)) error = message(err);
+			}
 		}
+		running = false;
+		busy = false;
 	}
 
 	$effect(() => {
@@ -87,6 +103,7 @@
 					ebm.run('defaults', null),
 					...(['hot', 'today', 'snowball'] as const).map((start) => ebm.run('equilibrium', { start }))
 				] as const);
+				if (left) return;
 				defaults = d;
 				reset();
 				references = { hot: hot!, today: today!, snowball: snowball! };
@@ -97,6 +114,8 @@
 			}
 		})();
 		return () => {
+			left = true;
+			pending = null;
 			climateRuns.hold();
 			sweepRuns.hold();
 			delete handle.energyBalance;
@@ -125,13 +144,17 @@
 	const sweepSettings = $derived(JSON.stringify({ ...params, [variable]: null, variable, experiment, low, high }));
 	const outdated = $derived(sweep !== null && sweep.settings !== sweepSettings);
 
+	let sweepId = 0;
 	async function runSweep() {
+		const id = ++sweepId;
+		sweepRuns.hold();
 		if (low === null || high === null || !(low > 0) || !(high > low)) {
+			sweep = null;
+			sweeping = false;
 			sweepError = 'Give two positive ends, the lower one first.';
 			return;
 		}
 		sweeping = true;
-		sweepRuns.hold();
 		sweepError = '';
 		const asked = { settings: sweepSettings, experiment, params: { ...params } };
 		// The start must be a climate that exists at the first value.
@@ -139,14 +162,17 @@
 		const start = ({ 'ice-free': 'hot', snowball: 'snowball', 'small-cap': 'today' } as const)[experiment];
 		try {
 			const request = { variable, first, last, start, points: 81 };
-			sweep = { ...asked, run: await ebm.run('sweep', { ...request, params: asked.params }, 'sweep') };
+			const run = await ebm.run('sweep', { ...request, params: asked.params }, 'sweep');
+			if (left || id !== sweepId) return;
+			sweep = { ...asked, run };
 			// Asked for with a button: there is nothing to wait for.
 			sweepRuns.settle(describeSweepRun(ebmModule(), { ...request, params: { ...defaults!, ...asked.params } }, sweep.run), 0);
-			sweeping = false;
 		} catch (err) {
-			if (isAbort(err)) return;
+			if (left || id !== sweepId || isAbort(err)) return;
+			sweep = null;
 			sweepError = message(err);
-			sweeping = false;
+		} finally {
+			if (!left && id === sweepId) sweeping = false;
 		}
 	}
 
@@ -161,6 +187,9 @@
 		const legs = { up: outward === 'up' ? run.out : run.back, down: outward === 'up' ? run.back : run.out };
 		return {
 			isSun,
+			held: isSun
+				? `CO₂ held at ${ppm(sweep.params.co2 ?? defaults.co2Reference)}`
+				: `Solar constant held at ${one(sweep.params.solarConstant ?? defaults.solarConstant)} W m⁻²`,
 			what: isSun ? 'sunlight' : 'CO₂',
 			x: Array.from(ordered(run.values), (v) => (isSun ? v : Number(Math.log2(v / reference).toFixed(3)))),
 			xLabel: isSun ? 'Solar constant (W m⁻²)' : `Doublings of CO₂ from ${reference} ppm`,
@@ -176,8 +205,8 @@
 	<h1>An energy balance you can break</h1>
 	<p>
 		A planet warms until it sends as much heat to space as it takes in from the Sun. This model works that out for every latitude, with one
-		complication: where it is cold there is ice, ice reflects sunlight, and that makes it colder. Change the settings far enough and the
-		climate falls over into another one, and does not come back when you undo the change.
+		complication. Ice reflects sunlight, so wherever ice forms it gets colder still. By default each change starts from the same reference climate.
+		Choose “The climate on screen” to let the planet remember its last state. Once it freezes over, restoring the sunlight may leave it frozen.
 	</p>
 
 	<div class="layout">
@@ -309,7 +338,7 @@
 		<h2 id="sweep-heading">Experiment: push it over, then pull it back</h2>
 		<p>
 			Change one thing very slowly, letting the climate settle at every step, then go back the same way. If the way back differs from the way
-			out, the climate remembers where it has been. That is hysteresis. Albedo and heat transport are taken from the settings above.
+			out, the climate remembers where it has been. That is hysteresis. The sweep takes every other setting from the controls above.
 		</p>
 		<div class="controls">
 			<label class="field">
@@ -340,10 +369,11 @@
 		<p class="status" role="status" data-testid="sweep-status" data-state={sweeping ? 'running' : outdated ? 'outdated' : sweep ? 'ready' : 'idle'}>
 			{#if sweeping}Running…{:else if outdated}The settings have changed since this sweep. Run it again.{/if}
 		</p>
-		{#if sweepError}<p class="error" role="alert">{sweepError}</p>{/if}
+		{#if sweepError}<p class="error" role="alert" data-testid="sweep-error">{sweepError}</p>{/if}
 
 		{#if loop}
 			<div class={{ stale: sweeping || outdated }}>
+				<p data-testid="sweep-held">{loop.held} throughout this sweep.</p>
 				<SeriesChart
 					title="Global mean temperature as {loop.what} changes"
 					unit="°C"
