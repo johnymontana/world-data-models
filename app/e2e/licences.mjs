@@ -37,6 +37,8 @@ async function ready(page, path) {
 		await page.getByTestId('ar6-note').waitFor(wait);
 		await page.locator('[data-testid=recorded][data-stored=true]').waitFor(wait);
 	}
+	// The run is recorded once the map, the streets and the first result are there.
+	if (path === '/coast') await page.getByTestId('run-id').first().waitFor({ state: 'attached', timeout: 360_000 });
 	if (path === '/globe') await page.locator('[data-testid=region-table] tbody tr').first().waitFor(wait);
 	if (path === '/two-layer') {
 		await page.getByTestId('scenario-fair').check(wait);
@@ -89,7 +91,8 @@ async function verify(section, requests, expect) {
 		const json = await response.json();
 		const manifest = bundle ? json.build ?? json.pack : json;
 		const name = manifest.pack ?? manifest.name;
-		const pack = section.locator(`[data-pack="${name}"]`);
+		// A bundle and the pack it was built from can share a name: go by the address.
+		const pack = section.locator('[data-pack]').filter({ has: section.page().locator(`a[href$="${path}"]`) });
 		const title = manifest.title ?? name;
 		expect((await pack.locator('[data-pack-title]:visible').innerText()).trim() === title, `${path} missing title “${title}”`);
 		if (manifest.licence) {

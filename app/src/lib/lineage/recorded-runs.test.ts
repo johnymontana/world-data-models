@@ -8,6 +8,9 @@ import { join } from 'node:path';
 import { initSync, RelateDb } from '@relate/relate-wasm';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { instantiate, TWO_LAYER_DEFAULTS, type Ebm, type LatitudeParams, type StartName, type SweepRequest, type TwoLayerParams } from '../../../../crates/wdm-ebm/js/wdm-ebm.mjs';
+import { instantiate as instantiateInundation } from '../../../../crates/wdm-inundation/js/wdm-inundation.mjs';
+import { connectCoast, waterMm } from '../coast/grid';
+import { describeInundationRun, inundationModule, inundationService, type ConnectedWindow } from '../models/inundation';
 import { describePassageRun, describeSweepRun, describeTwoLayerRun, forcingOf, type PassageStart, type SimpleForcing } from '../models/ebm/describe';
 import { passage } from '../models/ebm/passage';
 import { describeFairRun } from '../models/fair/describe';
@@ -168,6 +171,58 @@ test('the run of a sketched path is repeated from its record, peaks of warming i
 	expect(described.summary.find((s) => s.name === 'peak warming 2027-2100 p50')!.value).toBeCloseTo((peaks[5]! + peaks[6]!) / 2, 12);
 
 	await checkAgain('describeSketchRun', described, async (stored) => describeSketchRun(await fairAgain(stored, asked), (stored.inputs as { sketch: typeof sketch }).sketch, within, emissions));
+});
+
+test('a flood repeats bit for bit from the verified terrain and a fixed or assessed rise', async () => {
+	vi.stubGlobal('location', { href: 'http://app.test/' });
+	const module = inundationModule();
+	const bytes = wasm(module.crate);
+	expect(await sha256Hex(bytes)).toBe(module.sha256);
+	const inundation = await instantiateInundation(bytes);
+	// Take the page's actual request and run the module here, in place of
+	// sending the buffers to a worker. Reopen the pack for every replay.
+	const connect = vi.spyOn(inundationService(), 'connect').mockResolvedValue({} as ConnectedWindow);
+	const fetches = vi.spyOn(globalThis, 'fetch');
+	async function repeat(name: string, id: string | undefined, inputs: { riseMm: number; projectionYear?: number; quantile?: string }) {
+		fetches.mockClear();
+		const grid = await connectCoast(`http://app.test/model-packs/${name}/manifest.json`);
+		const paths = fetches.mock.calls.map(([url]) => new URL(String(url)).pathname.split(`/${name}/`)[1]!);
+		expect(grid.files).toEqual(paths.filter((p) => p !== 'manifest.json').sort());
+		const choice = id ? grid.projections.find((p) => p.scenario === id && p.year === inputs.projectionYear && p.quantile === inputs.quantile) : undefined;
+		if (id) expect(choice?.riseMm).toBe(inputs.riseMm);
+		const riseMm = choice?.riseMm ?? inputs.riseMm;
+		const water = waterMm(grid.manifest, riseMm);
+		const request = connect.mock.lastCall![0];
+		const model = inundation.connect(request);
+		try {
+			const { area, landCells } = model.flooded(water, request.bounds);
+			return describeInundationRun(module, grid, { riseMm, water, areaM2: area, floodedCells: landCells }, choice);
+		} finally {
+			model.free();
+		}
+	}
+	try {
+		const pack = 'coast-charleston';
+		const fixed = await repeat(pack, undefined, { riseMm: 986 });
+		const assessed = await repeat(pack, 'ssp585', { riseMm: 986, projectionYear: 2100, quantile: 'p50' });
+		expect(assessed.scenario).toEqual({ id: 'ssp585', label: 'SSP5-8.5' });
+		expect(assessed.inputs).toMatchObject({ neighbours: 8, datum: 'EGM2008', waterMm: 699, projectionYear: 2100, quantile: 'p50' });
+		expect(assessed.packs[0]!.files).toContain('sea-level.csv');
+		expect(fixed.packs[0]!.files).not.toContain('sea-level.csv');
+		expect(fixed.scenario).toBeNull();
+		expect(fixed.summary).toEqual(assessed.summary);
+		expect(fixed.summary[0]!.value).toBeGreaterThan(0);
+		for (const run of [fixed, assessed]) {
+			await checkAgain('describeInundationRun', run, async (stored) => {
+				const replay = await repeat(stored.packs[0]!.name, stored.scenario?.id, stored.inputs as Parameters<typeof repeat>[2]);
+				expect(replay.packs).toEqual(stored.packs);
+				return replay;
+			});
+		}
+	} finally {
+		connect.mockRestore();
+		fetches.mockRestore();
+	}
 });
 
 test('the numbers in the words about the latitude model are the module’s defaults', () => {

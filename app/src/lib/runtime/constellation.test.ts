@@ -1,9 +1,13 @@
 // The coordinator against the real engine, with the browser around it faked:
 // see testing/rig.ts. Each test names the audit finding it guards.
 
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { setFlagsFromString } from 'node:v8';
 import { runInNewContext } from 'node:vm';
+import { RelateDb } from '@relate/relate-wasm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { sha256Hex } from '../packs/verified';
 import type { Constellation } from './constellation';
 import { storeOpener } from './opener';
 import type { StoreSpec } from './types';
@@ -376,6 +380,94 @@ describe('calls', () => {
 			expect(results.filter((r) => r.deref()).length).toBe(0);
 		}, 5000);
 		expect(results).toHaveLength(41);
+	});
+});
+
+describe('routing and releasing workers', () => {
+	it('routes by key on a read-only snapshot and discards it on close', async ({ onTestFinished }) => {
+		// Stand in only for the bundle decoder. The graph, router and coordinator's
+		// refusal to write are real. The browser check opens the actual bundle.
+		const decoder = vi.spyOn(RelateDb, 'openBundle').mockImplementation((data, preview) => {
+			const db = new RelateDb(false, preview);
+			const row = db.execute(`CREATE (:Junction {key:'west', loc:point({longitude:0, latitude:0})})
+				-[:SEGMENT {key:'one-way', car:true, lengthM:$length}]->
+				(:Junction {key:'east', loc:point({longitude:0.001, latitude:0})})`, JSON.stringify({ length: data[0] }));
+			if (JSON.parse(row).error) throw new Error(row);
+			return db;
+		});
+		onTestFinished(() => decoder.mockRestore());
+		const network = async (length: number): Promise<StoreSpec> => {
+			const url = `${ORIGIN}/network.rl`;
+			const data = Uint8Array.of(length);
+			files.set(url, data);
+			return { name: 'network', kind: 'bundle-readonly', preview: 'ontology', worker: 'roads', source: { type: 'bundle', url, sha256: await sha256Hex(data) } };
+		};
+		const url = `${ORIGIN}/spatial.wasm`;
+		const bytes = readFileSync(createRequire(import.meta.url).resolve('@johnymontana/spatially-relate/spatial.wasm'));
+		files.set(url, () => new Response(bytes, { headers: { 'Content-Type': 'application/wasm' } }));
+		const c = tab();
+		const info = await c.addStore(await network(125));
+		expect(info.status, info.detail).toBe('ready');
+		const { Router } = await import('@johnymontana/spatially-relate/bridge');
+		const load = vi.spyOn(Router, 'load');
+		const free = vi.spyOn(Router.prototype, 'free');
+		onTestFinished(() => {
+			load.mockRestore();
+			free.mockRestore();
+		});
+		const before = c.snapshot().workers[0]!.wasmBytes;
+		const pairs = [['west', 'east'], ['east', 'west']] as const;
+		await expect(c.routeDistances('network', pairs, 'https://elsewhere.invalid/a.wasm')).rejects.toThrow(/origin/);
+		expect(requests).not.toContain('https://elsewhere.invalid/a.wasm');
+		expect(requests).not.toContain(url);
+		expect(await c.routeDistances('network', pairs, '/spatial.wasm')).toEqual([125, null]);
+		expect(c.snapshot().workers[0]!.wasmBytes).toBeGreaterThan(before);
+		await expect(c.routeDistances('network', [['west', 'missing']], url)).rejects.toThrow(/unknown-junction/);
+		expect(await c.routeDistances('network', pairs, url)).toEqual([125, null]);
+		await expect(c.execute('network', 'CREATE (:X)')).rejects.toThrow(/read-only/);
+		expect(await count(c, 'network')).toBe(2);
+		expect(load).toHaveBeenCalledTimes(1);
+		expect(free).not.toHaveBeenCalled();
+		await c.removeStore('network');
+		expect(free).toHaveBeenCalledTimes(1);
+		await c.addStore(await network(250));
+		expect(await c.routeDistances('network', pairs, url)).toEqual([250, null]);
+		expect(load).toHaveBeenCalledTimes(2);
+		expect(requests.filter((r) => r === url)).toHaveLength(1);
+		await c.removeStore('network');
+		expect(free).toHaveBeenCalledTimes(2);
+		await c.releaseWorker('roads');
+		expect(c.snapshot().workers).toEqual([]);
+		expect(workers[0]!.terminated).toBe(true);
+	});
+
+	it('keeps a worker while it still has a store and refuses to cache a writable graph', async () => {
+		const c = tab();
+		await c.addStore(memory('a', 'w'));
+		await c.addStore(memory('b', 'w'));
+		await c.removeStore('a');
+		await c.releaseWorker('w');
+		await expect(c.routeDistances('b', [['a', 'b']], '/spatial.wasm')).rejects.toThrow(/read-only/);
+		expect(await count(c, 'b')).toBe(0);
+		await c.removeStore('b');
+		await c.releaseWorker('w');
+		await c.releaseWorker('w');
+		expect(workers[0]!.terminated).toBe(true);
+	});
+
+	it('releases an unused worker even during recovery and leaves a new visit alone', async () => {
+		const c = tab();
+		await c.addStore(memory('a'));
+		await c.removeStore('a');
+		const gate = hold((r) => r.op === 'boot');
+		const recovery = c.injectFailure('a', 'trap');
+		await gate.reached;
+		await c.releaseWorker('a');
+		gate.release();
+		await c.addStore(memory('a'));
+		await soon(recovery);
+		expect(workers.map((w) => w.terminated)).toEqual([true, true, false]);
+		expect(await count(c, 'a')).toBe(0);
 	});
 });
 

@@ -21,6 +21,11 @@ library beside them. An open page notices the first import in another tab and
 shows the entries when that tab releases the library. See
 [docs/features/knowledge-page.md](../docs/features/knowledge-page.md).
 
+**Coastal flooding** at `/coast` uses [Charleston's elevation and street
+network](../packs/coast-charleston/README.md) to show how changing sea level
+affects hospital access in both directions. See [the method and limits](../docs/features/coast.md).
+Run its browser check with `npm run e2e -- coast`.
+
 Building a feature? Read
 [the contracts](../docs/architecture/app-foundation.md) first: what to import
 and what to leave alone.
@@ -92,7 +97,7 @@ Everything the page loads comes from its own origin, including the engine's
 src/lib/runtime/     the runtime: framework-independent TypeScript
   constellation.ts   coordinator on the page thread: store registry, transfer, fork, recovery
   types.ts           store, worker and state types the coordinator exposes
-  host.worker.ts     a store host: one engine instance and its Relate handles
+  host.worker.ts     one engine instance, its Relate handles and any spatial routers
   rpc.ts             typed calls to a host, with a watchdog
   protocol.ts        the message contract between the two
   carry.ts           rows from one store to another without changing a value
@@ -105,7 +110,8 @@ src/lib/runtime/     the runtime: framework-independent TypeScript
 src/lib/packs/       fetching pack files with their checksums verified
 src/lib/models/      climate models: module lookup, ensemble percentiles
   fair/              the FaIR service: typed page API, worker, engine
-  inundation/        connected inundation: service and worker; no page uses it yet
+  inundation/        connected inundation service and worker
+src/lib/coast/       Charleston's grid, map and hospital access by road
 src/lib/live/        readers of live sources; one so far, the Open-Meteo climate API
 src/lib/degree-days/ yearly heating and cooling degree days, and the list of cities
 src/lib/session/     the current scenario and its run; the registry of runs
@@ -126,7 +132,7 @@ static/packs/patterns/  temperature and precipitation patterns as Zarr, built by
 static/packs/cities/ a few cities with coordinates, built by ../pipeline/build_cities_pack.py
 static/basemap/      Natural Earth land and coastline, served from this origin
 static/bundles/      prebuilt read-only .rl bundles: the knowledge pack, and the streets of the coastal
-                     study area (../packs/coast-charleston/README.md; no page opens it yet)
+                     study area (../packs/coast-charleston/README.md)
 seed/                sources of the seed packs
 scripts/             build-seed-packs.mjs
 spikes/              measured experiments
@@ -168,8 +174,9 @@ engine trap kills the whole WebAssembly instance and replacing the worker is
 the only recovery. `knowledge` and `atlas` (read-only reference data) share a
 worker, `workspace` (durable, OPFS) has its own, which `library` (durable, only
 there once something was imported) shares, and scenario forks (in memory) go to
-a third. Stores share stable keys and nothing else: `transfer` reads rows
-in one store and writes them into another. From the browser console on Stores,
+a third. Each local study gets its own worker. It [runs the router](../docs/architecture/app-foundation.md#routing-in-a-place-worker)
+and terminates when the page closes. Stores share stable keys. The coordinator's
+`transfer` reads rows in one store and writes them into another. From the browser console on Stores,
 `__wdm.constellation` is the live coordinator.
 
 What to rely on, and what to watch for:

@@ -120,6 +120,7 @@ Each page is a directory in `app/src/routes/`, and its check is in `app/e2e/`. F
 | `/stores` | Stores: the databases in the tab, with a query console | knowledge pack, `atlas-native.rl` | `stores.mjs` | none |
 | `/observations` | Observed indicators and dataset spread, with seven temperature series, beside a FaIR run | `packs/observations`, FaIR | `observations.mjs` | [observations](features/observations.md) |
 | `/fair` | Ensemble warming for an emissions scenario | FaIR, `packs/ar6-warming` | `fair.mjs`, `fair-explorer.mjs` | [fair-explorer](features/fair-explorer.md) |
+| `/coast` | Flood depths and road access to hospitals in Charleston | Connected inundation, the `coast-charleston` pack and street bundle | `coast.mjs` | [coast](features/coast.md) |
 | `/globe` | Change in temperature or precipitation by place, for the year or a season, with model spread and the error of the scaling | FaIR run, `app/static/packs/patterns`, `atlas-native.rl`, `app/static/basemap` | `warming-map.mjs` | [warming-map](features/warming-map.md) |
 | `/experiments` | Sensitivity, carbon budget and aerosols as open questions | FaIR, two-layer, `packs/observations`, `packs/ar6-budgets`, `packs/emissions-history` | `experiments.mjs` | [experiments](features/experiments.md) |
 | `/carbon-budget` | CO2 left for a limit | TypeScript, FaIR, `packs/ar6-budgets`, `packs/emissions-history` | `carbon-budget.mjs` | [carbon-budget](features/carbon-budget.md) |
@@ -132,7 +133,7 @@ Each page is a directory in `app/src/routes/`, and its check is in `app/e2e/`. F
 
 `shell.mjs` checks every page in the navigation, `charts.mjs` the shared charts, `library.mjs` the local
 library and `inundation.mjs` the inundation model in its worker. `/knowledge` reads the local library,
-but no page imports into it yet (#57). No page uses the inundation model or the coastal data yet (#36).
+but no page imports into it yet (#57).
 
 Pages that run a model record the run the visitor settles on. The panel "Where does this come from?"
 (`app/src/lib/lineage/`) shows its inputs, its module and its data. `/experiments` and `/degree-days`
