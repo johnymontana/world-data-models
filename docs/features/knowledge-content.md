@@ -14,7 +14,7 @@ missing. The format and its rules are in
 | Concepts | 41 | sensitivity, carbon budgets, forcing and feedback, variability, tipping, extremes, costs |
 | Scenarios | 15 in 2 sets | the 8 SSP scenarios in the FaIR pack, the 7 CMIP7 scenarios |
 | Open questions | 15 | the 15 of the [science briefing](../research/01-climate-science-briefing.md), section 10 |
-| Models | 14 in 7 families | the models in the app, connected inundation (built, but no page runs it yet), those planned, and MAGICC and MESMER for comparison |
+| Models | 14 in 7 families | the models in the app, including connected inundation for Charleston, those planned, and MAGICC and MESMER for comparison |
 | Variables | 8 | with units and definitions |
 | Experiments | 3 | sensitivity against aerosol cooling, the carbon budget, the warming aerosols hide: see [experiments.md](experiments.md) |
 | Datasets | 3 | the FaIR scenario pack, the warming pattern, the region sample |
@@ -83,8 +83,8 @@ claims, and the yearly updates are never linked as replacements:
   inundation it is [validation/inundation](../../validation/inundation/README.md).
   For the others it is what their papers report, not a test of any code in this
   repository.
-- **Connected inundation** is the project's own implementation, and no page runs
-  it yet: the page that first does must change its `summary`. Its algorithm is from a paper
+- **Connected inundation** is the project's own implementation. The Coastal flooding
+  page uses it for Charleston. Its algorithm is from a paper
   read in the authors' copy, and its family from the abstract of Poulter
   and Halpin 2008. Its sea level is a local one above the zero of the elevation
   data, not the variable Global mean sea level, so the two are not linked.

@@ -85,6 +85,7 @@ async function ready(page, path) {
 	if (path === '/stock-turnover') await page.locator('[data-testid=compare]:enabled').waitFor(wait);
 	if (path === '/observations') await page.locator('[data-testid=model-status][data-status=ready]').waitFor(wait);
 	if (path === '/globe') await page.locator('[data-testid=region-table] tbody tr').first().waitFor(wait);
+	if (path === '/coast') await page.getByTestId('run-id').first().waitFor({ state: 'attached', timeout: 360_000 });
 	if (['/fair', '/globe', '/energy-balance', '/two-layer', '/carbon-budget'].includes(path)) {
 		await page.getByTestId('run-id').first().waitFor(wait);
 	}

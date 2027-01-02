@@ -166,7 +166,9 @@ CC BY 4.0.
 The table lists packs, not the bundles in `app/static/bundles/`; their build reports
 give the licences. One has other data than the packs: `coast-charleston.rl` is
 `ODbL-1.0 AND CDLA-Permissive-2.0 AND CC-BY-4.0`. Its streets come from OpenStreetMap,
-so it is share-alike, and a page that shows it credits "© OpenStreetMap contributors".
+so it is share-alike. [Coastal flooding](coast.md) at `/coast` credits
+© OpenStreetMap contributors and Overture Maps Foundation on the map.
+The hospitals are under CDLA Permissive 2.0 and the ground heights under CC BY 4.0.
 
 One committed file is limited to non-commercial use:
 `packs/emissions-by-gas/emissions.csv`, from PRIMAP-hist 2.8, which is also share-alike. It has a

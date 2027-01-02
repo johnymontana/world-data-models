@@ -22,6 +22,7 @@ console. These routes are relative to the site's base path.
 - [App foundation](docs/architecture/app-foundation.md): the contracts feature branches follow
 - [The FaIR model crate](crates/wdm-fair/README.md) and [how it is validated](validation/fair/README.md)
 - [The connected-inundation crate](crates/wdm-inundation/README.md): which land a still sea reaches, and [how it is validated](validation/inundation/README.md)
+- [Coastal flooding](docs/features/coast.md) at `/coast` shows how changing sea level affects road access to hospitals in Charleston.
 - [Validation](validation/README.md): the record each model has, and [how to add a model](docs/features/adding-a-model.md)
 - Spikes: [multi-store runtime](docs/spikes/02-multi-store.md), [a field on the globe](docs/spikes/03-globe-field.md), [prebuilt bundles](docs/spikes/04-bundle.md), [live data](docs/spikes/05-live-data.md)
 - [The knowledge graph](knowledge/README.md): entries, their schema and the shared core, and [what it holds](docs/features/knowledge-content.md)

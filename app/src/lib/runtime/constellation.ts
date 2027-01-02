@@ -216,6 +216,19 @@ export class Constellation {
 	}
 
 	/**
+	 * Give back a heavy worker's linear memory after removing its last store.
+	 * A new visit may already have registered another store there. Leave it alone.
+	 */
+	async releaseWorker(workerId: string): Promise<void> {
+		const slot = this.workers.get(workerId);
+		if (!slot || [...this.stores.values()].some((store) => store.worker === workerId)) return;
+		slot.link?.dispose();
+		slot.link = null;
+		this.workers.delete(workerId);
+		this.notify();
+	}
+
+	/**
 	 * Delete a durable store: close it, remove its files, free its name and forget
 	 * it. Work already queued on it finishes first. Rejects, and deletes nothing,
 	 * if another tab owns it. If the files cannot be removed it rejects too; the
@@ -270,6 +283,21 @@ export class Constellation {
 	}
 
 	// ---- queries -------------------------------------------------------------
+
+	/**
+	 * Shortest car journeys between junction keys, in metres. Only a valid but
+	 * disconnected pair returns null. The router snapshots a read-only store
+	 * on first use and lives until its handle closes or the worker is replaced.
+	 */
+	async routeDistances(store: string, pairs: Ops['routeDistances']['args']['pairs'], spatialWasmUrl: string): Promise<(number | null)[]> {
+		this.assertReady(store);
+		const url = new URL(spatialWasmUrl, globalThis.location.href);
+		if (url.origin !== new URL(globalThis.location.href).origin || !/^https?:$/.test(url.protocol)) {
+			throw new RuntimeError('unavailable', 'The spatial module must be served from the app’s origin.');
+		}
+		const args = { store, pairs, spatialWasmUrl: url.href, fetchTimeoutMs: this.fetchTimeoutMs };
+		return this.hold([store], [], () => this.call(store, 'routeDistances', args, LONG_CALL_MS));
+	}
 
 	/**
 	 * A read. The engine itself refuses a statement that would write. With
@@ -441,11 +469,12 @@ export class Constellation {
 	}
 
 	private nextRecovery(workerId: string): Promise<void> {
-		const before = this.workers.get(workerId)?.info.restarts ?? 0;
+		const slot = this.workers.get(workerId)!;
+		const before = slot.info.restarts;
 		return new Promise((resolve) => {
 			const stop = this.subscribe((state) => {
 				const worker = state.workers.find((w) => w.id === workerId);
-				if (worker && worker.restarts > before && worker.status !== 'restarting') {
+				if (this.workers.get(workerId) !== slot || (worker && worker.restarts > before && worker.status !== 'restarting')) {
 					queueMicrotask(() => stop());
 					resolve();
 				}
@@ -498,7 +527,10 @@ export class Constellation {
 			() => true,
 			() => false
 		);
-		if (started) await Promise.all(mine.map((store) => this.openStore(store, 'recovery')));
+		// A page can remove the last store and release this worker while its
+		// replacement boots. A later visit may even reuse both names.
+		if (this.workers.get(id) !== slot) return;
+		if (started) await Promise.all(mine.filter((store) => this.stores.get(store.name) === store).map((store) => this.openStore(store, 'recovery')));
 		slot.info.restarts += 1;
 		if (!started) {
 			slot.info.status = 'failed';

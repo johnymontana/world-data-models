@@ -89,6 +89,11 @@ export interface Ops {
 	fetch: { args: { store: string; source: FetchSource; timeoutMs: number }; result: { placeholder: boolean } };
 	/** Load the fetched pack into an empty store, as one transaction. */
 	seed: { args: { store: string; batch: number }; result: SeedReport };
+	/** Driving distances in metres between junction keys, null where no path exists. */
+	routeDistances: {
+		args: { store: string; pairs: readonly (readonly [string, string])[]; spatialWasmUrl: string; fetchTimeoutMs: number };
+		result: (number | null)[];
+	};
 	query: {
 		/** `timeoutMs` bounds this statement only; the store's own bound applies otherwise. */
 		args: { store: string; cypher: string; params?: Params; readOnly: boolean; bigint?: boolean; timeoutMs?: number };
