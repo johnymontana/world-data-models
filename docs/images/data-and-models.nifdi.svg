@@ -6,240 +6,240 @@
       </title>
       <canvas>
         <container id="z0" pos="0 0" size="308 806" class="zsrc">
-          <text id="FhWr" pos="16 10" size="57 18" class="z font-14-14-400-inter" wrap-width="900">
+          <text id="RAXm" pos="16 10" size="57 18" class="z font-14-14-400-inter" wrap-width="900">
             Sources
           </text>
           <container id="c0r0" pos="17 50" size="266 62" class="src">
-            <text id="MfvG" pos="16 14" size="230 34" xml:space="preserve" wrap-width="700">**fair-calibrate v1.4.1, SSPs, IPCC AR6**
+            <text id="z0hf" pos="16 14" size="230 34" xml:space="preserve" wrap-width="700">**fair-calibrate v1.4.1, SSPs, IPCC AR6**
 841 members, 8 scenarios</text>
           </container>
           <container id="c0r1" pos="17 144" size="266 62" class="src">
-            <text id="R5Gv" pos="16 14" size="183 34" xml:space="preserve" wrap-width="700">**CMIP6**, 10 climate models
+            <text id="Qcyq" pos="16 14" size="183 34" xml:space="preserve" wrap-width="700">**CMIP6**, 10 climate models
 temperature and precipitation</text>
           </container>
           <container id="c0r3" pos="17 332" size="266 62" class="src">
-            <text id="xoqw" pos="16 14" size="187 34" xml:space="preserve" wrap-width="700">**Global Carbon Budget, OWID,**
+            <text id="kHTm" pos="16 14" size="187 34" xml:space="preserve" wrap-width="700">**Global Carbon Budget, OWID,**
 **PRIMAP-hist, IPCC AR6**</text>
           </container>
           <container id="c0r4" pos="17 426" size="266 62" class="src">
-            <text id="P0y2" pos="16 14" size="183 34" xml:space="preserve" wrap-width="700">**EIA, PUDL, published studies**
+            <text id="j6LE" pos="16 14" size="183 34" xml:space="preserve" wrap-width="700">**EIA, PUDL, published studies**
 lifetimes of cars and plants</text>
           </container>
           <container id="c0r5" pos="17 520" size="266 62" class="src">
-            <text id="YwA0" pos="16 14" size="224 34" xml:space="preserve" wrap-width="700">**HadCRUT5, ERA5, Berkeley Earth,**
+            <text id="iLtt" pos="16 14" size="224 34" xml:space="preserve" wrap-width="700">**HadCRUT5, ERA5, Berkeley Earth,**
 **NOAA, NASA, JMA, IGCC and more**</text>
           </container>
           <container id="c0r6" pos="17 614" size="266 62" class="src">
-            <text id="Ewlk" pos="16 14" size="185 34" xml:space="preserve" wrap-width="700">**Open-Meteo API**
+            <text id="vy89" pos="16 14" size="185 34" xml:space="preserve" wrap-width="700">**Open-Meteo API**
 daily output of climate models</text>
           </container>
           <container id="c0r7" pos="17 708" size="266 62" class="src">
-            <text id="c1Wm" pos="16 14" size="149 34" xml:space="preserve" wrap-width="700">**48 papers and reports,**
+            <text id="dTbq" pos="16 14" size="216 34" xml:space="preserve" wrap-width="700">**48 papers, reports and data cited,**
 **IPCC reference regions**</text>
           </container>
         </container>
         <container id="z1" pos="330 0" size="323 806" class="zstep">
-          <text id="inSi" pos="33 10" size="285 18" class="z font-14-14-400-inter" wrap-width="900">
+          <text id="SZCN" pos="33 10" size="285 18" class="z font-14-14-400-inter" wrap-width="900">
             Data packs, with checksums and licences
           </text>
           <container id="c1r0" pos="35 50" size="266 62" class="step">
-            <text id="CWl3" pos="19 22" size="153 17" wrap-width="700">
+            <text id="gNIK" pos="19 22" size="153 17" wrap-width="700">
               **scenarios, ar6-warming**
             </text>
           </container>
           <container id="c1r1" pos="35 144" size="266 62" class="step">
-            <text id="G1Tq" pos="16 14" size="172 34" xml:space="preserve" wrap-width="700">**patterns**
+            <text id="G4JY" pos="16 14" size="172 34" xml:space="preserve" wrap-width="700">**patterns**
 1.25° × 1°, year and seasons</text>
           </container>
           <container id="c1r3" pos="35 332" size="266 62" class="step">
-            <text id="Tmef" pos="16 14" size="203 34" xml:space="preserve" wrap-width="700">**emissions-history,**
+            <text id="CPAe" pos="16 14" size="203 34" xml:space="preserve" wrap-width="700">**emissions-history,**
 **emissions-by-gas, ar6-budgets**</text>
           </container>
           <container id="c1r4" pos="35 426" size="266 62" class="step">
-            <text id="sKhX" pos="16 22" size="97 17" wrap-width="700">
+            <text id="Ar1C" pos="16 22" size="97 17" wrap-width="700">
               **stock-turnover**
             </text>
           </container>
           <container id="c1r5" pos="35 520" size="266 62" class="step">
-            <text id="vAR1" pos="16 14" size="84 34" xml:space="preserve" wrap-width="700">**observations**
+            <text id="Rn9H" pos="16 14" size="84 34" xml:space="preserve" wrap-width="700">**observations**
 24 files</text>
           </container>
           <container id="c1r6" pos="35 614" size="266 62" class="later dashed-20">
-            <text id="ia4D" pos="16 14" size="190 34" xml:space="preserve" wrap-width="700">**No pack**
+            <text id="H9nB" pos="16 14" size="190 34" xml:space="preserve" wrap-width="700">**No pack**
 read live, when the visitor asks</text>
           </container>
           <container id="c1r7" pos="35 708" size="266 62" class="rel">
-            <text id="bI97" pos="16 14" size="108 34" xml:space="preserve" wrap-width="700">**knowledge, atlas**
+            <text id="gdiT" pos="16 14" size="108 34" xml:space="preserve" wrap-width="700">**knowledge, atlas**
 graph packs</text>
           </container>
         </container>
         <container id="z2" pos="675 0" size="323 806" class="zmod">
-          <text id="WJQn" pos="21 10" size="143 18" class="z font-14-14-400-inter" wrap-width="900">
+          <text id="e6Xl" pos="21 10" size="143 18" class="z font-14-14-400-inter" wrap-width="900">
             Models and methods
           </text>
           <container id="c2r0" pos="35 48" size="266 62" class="mod">
-            <text id="EUnu" pos="16 14" size="169 34" xml:space="preserve" wrap-width="700">**FaIR**
+            <text id="Golo" pos="16 14" size="169 34" xml:space="preserve" wrap-width="700">**FaIR**
 Rust: emissions → warming</text>
           </container>
           <container id="c2r1" pos="35 147" size="266 62" class="mod">
-            <text id="oNUI" pos="16 14" size="185 34" xml:space="preserve" wrap-width="700">**Pattern scaling**
+            <text id="xySv" pos="16 14" size="185 34" xml:space="preserve" wrap-width="700">**Pattern scaling**
 shader: global → local change</text>
           </container>
           <container id="c2r2" pos="22 238" size="266 62" class="mod">
-            <text id="RqxU" pos="16 14" size="186 34" xml:space="preserve" wrap-width="700">**Energy balance, two-layer**
+            <text id="vOLV" pos="16 14" size="186 34" xml:space="preserve" wrap-width="700">**Energy balance, two-layer**
 Rust: tipping points, ocean lag</text>
           </container>
           <container id="c2r3" pos="35 332" size="266 62" class="mod">
-            <text id="ayLP" pos="16 14" size="188 34" xml:space="preserve" wrap-width="700">**Carbon budget, Kaya**
-TypeScript, checked with FaIR</text>
+            <text id="HMaA" pos="16 14" size="232 34" xml:space="preserve" wrap-width="700">**Carbon budget, Kaya**
+TypeScript; the budget also runs FaIR</text>
           </container>
           <container id="c2r4" pos="35 426" size="266 62" class="mod">
-            <text id="QDtz" pos="16 14" size="191 34" xml:space="preserve" wrap-width="700">**Stock turnover**
+            <text id="tpZ0" pos="16 14" size="191 34" xml:space="preserve" wrap-width="700">**Stock turnover**
 TypeScript, warming from FaIR</text>
           </container>
-          <container id="c2r5" pos="35 520" size="266 62" class="later dashed-20">
-            <text id="TMqX" pos="16 14" size="215 34" xml:space="preserve" wrap-width="700">**No model**
-common baselines, dataset spread</text>
+          <container id="c2r5" pos="35 520" size="266 62" class="mod">
+            <text id="XAum" pos="16 14" size="245 34" xml:space="preserve" wrap-width="700">**Comparing datasets**
+common baselines, spread, FaIR beside</text>
           </container>
           <container id="c2r6" pos="35 614" size="266 62" class="mod">
-            <text id="q5z4" pos="16 14" size="81 34" xml:space="preserve" wrap-width="700">**Degree days**
+            <text id="y4Lb" pos="16 14" size="81 34" xml:space="preserve" wrap-width="700">**Degree days**
 TypeScript</text>
           </container>
           <container id="c2r7" pos="35 708" size="266 62" class="rel">
-            <text id="XpxW" pos="16 14" size="156 34" xml:space="preserve" wrap-width="700">**Relate**
+            <text id="wtCE" pos="16 14" size="156 34" xml:space="preserve" wrap-width="700">**Relate**
 Cypher, in WebAssembly</text>
           </container>
-          <path id="Xpe6" segments="155">
+          <path id="y1yX" segments="155">
             <from block="#c2r0" attach="bottom"/>
             <to block="#c2r1" attach="top"/>
           </path>
         </container>
         <container id="z3" pos="1020 0" size="321 806" class="zui">
-          <text id="cyml" pos="26 10" size="43 18" class="z font-14-14-400-inter" wrap-width="900">
+          <text id="iEvp" pos="26 10" size="43 18" class="z font-14-14-400-inter" wrap-width="900">
             Pages
           </text>
           <container id="c3r0" pos="35 50" size="266 62" class="ui">
-            <text id="aClV" pos="16 14" size="180 34" xml:space="preserve" wrap-width="700">**FaIR**
+            <text id="nPr0" pos="16 14" size="180 34" xml:space="preserve" wrap-width="700">**FaIR**
 edit emissions, see the range</text>
           </container>
           <container id="c3r1" pos="35 144" size="266 62" class="ui">
-            <text id="Vjvm" pos="16 14" size="199 34" xml:space="preserve" wrap-width="700">**Warming map**
+            <text id="TZ6R" pos="16 14" size="199 34" xml:space="preserve" wrap-width="700">**Warming map**
 globe, 58 regions, model spread</text>
           </container>
           <container id="c3r2" pos="35 238" size="266 62" class="ui">
-            <text id="ZXiD" pos="19 14" size="197 34" xml:space="preserve" wrap-width="700">**Energy balance, Two-layer**
+            <text id="rDtA" pos="19 14" size="197 34" xml:space="preserve" wrap-width="700">**Energy balance, Two-layer**
 push the climate over, and back</text>
           </container>
           <container id="c3r3" pos="35 332" size="266 62" class="ui">
-            <text id="P2vx" pos="16 22" size="135 17" wrap-width="700">
+            <text id="fw6B" pos="16 22" size="135 17" wrap-width="700">
               **Carbon budget, Kaya**
             </text>
           </container>
           <container id="c3r4" pos="35 426" size="266 62" class="ui">
-            <text id="ovDd" pos="16 22" size="95 17" wrap-width="700">
+            <text id="DWyT" pos="16 22" size="95 17" wrap-width="700">
               **Stock turnover**
             </text>
           </container>
           <container id="c3r5" pos="35 520" size="266 62" class="ui">
-            <text id="TUP2" pos="16 22" size="124 17" wrap-width="700">
+            <text id="eANH" pos="16 22" size="124 17" wrap-width="700">
               **Observations, Start**
             </text>
           </container>
           <container id="c3r6" pos="35 614" size="266 62" class="ui">
-            <text id="SC79" pos="16 22" size="81 17" wrap-width="700">
+            <text id="vdmH" pos="16 22" size="81 17" wrap-width="700">
               **Degree days**
             </text>
           </container>
           <container id="c3r7" pos="35 708" size="266 62" class="ui">
-            <text id="wyV7" pos="16 14" size="198 34" xml:space="preserve" wrap-width="700">**Knowledge, Experiments, Runs**
-claims with their sources</text>
+            <text id="HxzU" pos="16 14" size="203 34" xml:space="preserve" wrap-width="700">**Knowledge, Experiments, Runs,**
+**Warming map (regions), Stores**</text>
           </container>
         </container>
-        <path id="rwwJ" segments="80">
+        <path id="yFRj" segments="80">
           <from block="#c2r0" attach="right"/>
           <to block="#c3r0" attach="left"/>
         </path>
-        <path id="zAvn" segments="81">
+        <path id="uNep" segments="81">
           <from block="#c0r0" attach="right"/>
           <to block="#c1r0" attach="left"/>
         </path>
-        <path id="uTdZ" segments="80">
+        <path id="Ic8u" segments="80">
           <from block="#c1r0" attach="right"/>
           <to block="#c2r0" attach="left"/>
         </path>
-        <path id="XDP0" segments="175">
+        <path id="idZx" segments="175">
           <from block="#c0r1" attach="right"/>
           <to block="#c1r1" attach="left"/>
         </path>
-        <path id="UF5g" segments="177">
+        <path id="TgQC" segments="177">
           <from block="#c1r1" attach="right"/>
           <to block="#c2r1" attach="left"/>
         </path>
-        <path id="KO8w" segments="177">
+        <path id="tpye" segments="177">
           <from block="#c2r1" attach="right"/>
           <to block="#c3r1" attach="left"/>
         </path>
-        <path id="eW6N" segments="269">
+        <path id="P5c4" segments="269">
           <from block="#c2r2" attach="right"/>
           <to block="#c3r2" attach="left"/>
         </path>
-        <path id="lGpy" segments="363">
+        <path id="TvaD" segments="363">
           <from block="#c0r3" attach="right"/>
           <to block="#c1r3" attach="left"/>
         </path>
-        <path id="fMfl" segments="363">
+        <path id="dhXU" segments="363">
           <from block="#c1r3" attach="right"/>
           <to block="#c2r3" attach="left"/>
         </path>
-        <path id="AsEF" segments="363">
+        <path id="QN14" segments="363">
           <from block="#c2r3" attach="right"/>
           <to block="#c3r3" attach="left"/>
         </path>
-        <path id="lL0Z" segments="457">
+        <path id="aimN" segments="457">
           <from block="#c0r4" attach="right"/>
           <to block="#c1r4" attach="left"/>
         </path>
-        <path id="NlQL" segments="457">
+        <path id="iDre" segments="457">
           <from block="#c1r4" attach="right"/>
           <to block="#c2r4" attach="left"/>
         </path>
-        <path id="Jv53" segments="457">
+        <path id="y098" segments="457">
           <from block="#c2r4" attach="right"/>
           <to block="#c3r4" attach="left"/>
         </path>
-        <path id="b13m" segments="551">
+        <path id="JYHc" segments="551">
           <from block="#c0r5" attach="right"/>
           <to block="#c1r5" attach="left"/>
         </path>
-        <path id="gmmx" segments="551">
+        <path id="zF3D" segments="551">
           <from block="#c1r5" attach="right"/>
           <to block="#c2r5" attach="left"/>
         </path>
-        <path id="cO3Y" segments="551">
+        <path id="UQye" segments="551">
           <from block="#c2r5" attach="right"/>
           <to block="#c3r5" attach="left"/>
         </path>
-        <path id="TAyC" segments="645">
+        <path id="a9Dh" segments="645">
           <from block="#c0r6" attach="right"/>
           <to block="#c1r6" attach="left"/>
         </path>
-        <path id="XcZn" segments="645">
+        <path id="r3LU" segments="645">
           <from block="#c1r6" attach="right"/>
           <to block="#c2r6" attach="left"/>
         </path>
-        <path id="T336" segments="645">
+        <path id="DFl9" segments="645">
           <from block="#c2r6" attach="right"/>
           <to block="#c3r6" attach="left"/>
         </path>
-        <path id="ThbV" segments="739">
+        <path id="mEFj" segments="739">
           <from block="#c0r7" attach="right"/>
           <to block="#c1r7" attach="left"/>
         </path>
-        <path id="l2hD" segments="739">
+        <path id="LM7c" segments="739">
           <from block="#c1r7" attach="right"/>
           <to block="#c2r7" attach="left"/>
         </path>
-        <path id="xG72" segments="739">
+        <path id="A1xF" segments="739">
           <from block="#c2r7" attach="right"/>
           <to block="#c3r7" attach="left"/>
         </path>
@@ -421,7 +421,7 @@ claims with their sources</text>
   </g>
   <path d="M 18.63603896932107 709.636038969321 C 20.323866375353383 707.9482115632887 22.613051591444105 707 25 707 H 275 C 279.97056274847716 707 284 711.0294372515228 284 716 V 762 C 284 766.9705627484772 279.97056274847716 771 275 771 H 24.999999999999943 C 20.029437251522857 771 15.999999999999996 766.9705627484772 16 762 V 716 C 16 713.6130515914441 16.948211563288744 711.3238663753534 18.636038969321035 709.6360389693211 Z" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linejoin="miter"/>
   <g fill="#1e293b" class="select-none">
-    <text x="33" y="735" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">48 papers and reports,</tspan></text>
+    <text x="33" y="735" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">48 papers, reports and data cited,</tspan></text>
     <text x="33" y="752" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">IPCC reference regions</tspan></text>
   </g>
   <path d="M 654 86.875 V 170.125" fill="none" stroke="#818cf8" stroke-width="2" stroke-linejoin="miter"/>
@@ -510,17 +510,17 @@ claims with their sources</text>
   <path d="M 711.636038969321 333.6360389693211 C 713.3238663753533 331.94821156328874 715.6130515914441 331 718 331 H 968 C 972.9705627484772 331 977 335.02943725152284 977 340 V 386 C 977 390.97056274847716 972.9705627484772 395 968 395 H 718 C 713.0294372515228 395 709 390.97056274847716 709 386 V 340 C 709 337.6130515914441 709.9482115632887 335.3238663753534 711.636038969321 333.63603896932113 Z" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linejoin="miter"/>
   <g fill="#1e293b" class="select-none">
     <text x="726" y="359" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">Carbon budget, Kaya</tspan></text>
-    <text x="726" y="376" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan>TypeScript, checked with FaIR</tspan></text>
+    <text x="726" y="376" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan>TypeScript; the budget also runs FaIR</tspan></text>
   </g>
   <path d="M 711.636038969321 427.6360389693211 C 713.3238663753533 425.94821156328874 715.6130515914441 425 718 425 H 968 C 972.9705627484772 425 977 429.02943725152284 977 434 V 480 C 977 484.97056274847716 972.9705627484772 489 968 489 H 718 C 713.0294372515228 489 709 484.97056274847716 709 480 V 434 C 709 431.6130515914441 709.9482115632887 429.3238663753534 711.636038969321 427.63603896932113 Z" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linejoin="miter"/>
   <g fill="#1e293b" class="select-none">
     <text x="726" y="453" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">Stock turnover</tspan></text>
     <text x="726" y="470" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan>TypeScript, warming from FaIR</tspan></text>
   </g>
-  <path d="M 711.636038969321 521.636038969321 C 713.3238663753533 519.9482115632887 715.6130515914441 519 718 519 H 968 C 972.9705627484772 519 977 523.0294372515228 977 528 V 574 C 977 578.9705627484772 972.9705627484772 583 968 583 H 718 C 713.0294372515228 583 709 578.9705627484772 709 574 V 528 C 709 525.6130515914441 709.9482115632887 523.3238663753534 711.636038969321 521.6360389693211 Z" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linejoin="miter" stroke-dasharray="7.068583470577039,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,12.137166941154078,10,10,10,10,10,12.137166941154135,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,12.137166941154078,10,10,10,10,10,5.068583470576982"/>
+  <path d="M 711.636038969321 521.636038969321 C 713.3238663753533 519.9482115632887 715.6130515914441 519 718 519 H 968 C 972.9705627484772 519 977 523.0294372515228 977 528 V 574 C 977 578.9705627484772 972.9705627484772 583 968 583 H 718 C 713.0294372515228 583 709 578.9705627484772 709 574 V 528 C 709 525.6130515914441 709.9482115632887 523.3238663753534 711.636038969321 521.6360389693211 Z" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linejoin="miter"/>
   <g fill="#1e293b" class="select-none">
-    <text x="726" y="547" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">No model</tspan></text>
-    <text x="726" y="564" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan>common baselines, dataset spread</tspan></text>
+    <text x="726" y="547" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">Comparing datasets</tspan></text>
+    <text x="726" y="564" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan>common baselines, spread, FaIR beside</tspan></text>
   </g>
   <path d="M 711.636038969321 615.636038969321 C 713.3238663753533 613.9482115632887 715.6130515914441 613 718 613 H 968 C 972.9705627484772 613 977 617.0294372515228 977 622 V 668 C 977 672.9705627484772 972.9705627484772 677 968 677 H 718 C 713.0294372515228 677 709 672.9705627484772 709 668 V 622 C 709 619.6130515914441 709.9482115632887 617.3238663753534 711.636038969321 615.6360389693211 Z" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linejoin="miter"/>
   <g fill="#1e293b" class="select-none">
@@ -576,8 +576,8 @@ claims with their sources</text>
   </g>
   <path d="M 1056.6360389693211 709.636038969321 C 1058.3238663753534 707.9482115632887 1060.613051591444 707 1063 707 H 1313 C 1317.970562748477 707 1322 711.0294372515228 1322 716 V 762 C 1322 766.9705627484772 1317.970562748477 771 1313 771 H 1063 C 1058.029437251523 771 1054 766.9705627484772 1054 762 V 716 C 1054 713.6130515914441 1054.9482115632889 711.3238663753534 1056.6360389693211 709.6360389693211 Z" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-linejoin="miter"/>
   <g fill="#1e293b" class="select-none">
-    <text x="1071" y="735" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">Knowledge, Experiments, Runs</tspan></text>
-    <text x="1071" y="752" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan>claims with their sources</tspan></text>
+    <text x="1071" y="735" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">Knowledge, Experiments, Runs,</tspan></text>
+    <text x="1071" y="752" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">Warming map (regions), Stores</tspan></text>
   </g>
   <path d="M 830 112 V 132" stroke="#64748b" stroke-width="1.75" stroke-linecap="butt" fill="none" style=""/>
   <path d="M 0 0 L -11 4.5 L -11 -4.5 Z" transform="translate(830 143) rotate(90 0 0)" fill="#64748b" stroke="#64748b" stroke-width="0" stroke-linejoin="miter" stroke-miterlimit="1000"/>

@@ -6,132 +6,136 @@
       </title>
       <canvas>
         <container id="off" pos="0 0" size="346 430" class="zsrc">
-          <text id="vARG" pos="16 10" size="115 18" class="z font-14-14-400-inter" wrap-width="900">
+          <text id="hsMF" pos="16 10" size="115 18" class="z font-14-14-400-inter" wrap-width="900">
             Offline: pipeline/
           </text>
           <container id="sources" pos="20 50" size="260 75" class="src">
-            <text id="Ic5m" pos="16 12" size="214 51" xml:space="preserve" wrap-width="700">**Published sources**
+            <text id="ZrdY" pos="16 12" size="214 51" xml:space="preserve" wrap-width="700">**Published sources**
 CMIP6, IPCC AR6, FaIR calibration,
 observations, emissions, Overture</text>
           </container>
           <container id="builders" pos="20 175" size="260 75" class="step">
-            <text id="sFrN" pos="16 12" size="201 51" xml:space="preserve" wrap-width="700">**Pack builders**
+            <text id="jyDi" pos="16 12" size="201 51" xml:space="preserve" wrap-width="700">**Pack builders**
 Python and Node, pinned inputs,
 SHA-256 for every file</text>
           </container>
           <container id="native" pos="20 310" size="260 90" class="rel">
-            <text id="SLA4" pos="16 19" size="197 51" xml:space="preserve" wrap-width="700">**Relate CLI + spatially-relate**
+            <text id="qDH4" pos="16 19" size="197 51" xml:space="preserve" wrap-width="700">**Relate CLI + spatially-relate**
 geo-import, geo-enrich,
 geo-analyze, overture-to-graph</text>
           </container>
-          <path id="e48l" segments="155">
+          <path id="UZ7i" segments="155">
             <from block="#sources" attach="bottom"/>
             <to block="#builders" attach="top"/>
           </path>
-          <path id="Kn8X" segments="155">
+          <path id="Ycjj" segments="155">
             <from block="#builders" attach="bottom"/>
             <to block="#native" attach="top"/>
           </path>
         </container>
         <container id="site" pos="400 0" size="289 430" class="zstep">
-          <text id="aXJA" pos="16 10" size="169 18" class="z font-14-14-400-inter" wrap-width="900">
+          <text id="FdR2" pos="16 10" size="169 18" class="z font-14-14-400-inter" wrap-width="900">
             Static site: GitHub Pages
           </text>
           <container id="packs" pos="25 50" size="220 75" class="step">
-            <text id="q8BJ" pos="16 12" size="192 51" xml:space="preserve" wrap-width="700">**Data packs**
+            <text id="GLLt" pos="16 12" size="192 51" xml:space="preserve" wrap-width="700">**Data packs**
 CSV, JSON and Zarr, each with
 a manifest and its licences</text>
           </container>
           <container id="bundles" pos="25 175" size="220 75" class="rel">
-            <text id="IVKE" pos="16 20" size="127 34" xml:space="preserve" wrap-width="700">**Graphs**
+            <text id="BHEL" pos="16 20" size="127 34" xml:space="preserve" wrap-width="700">**Graphs**
 knowledge and atlas</text>
           </container>
           <container id="app" pos="25 310" size="220 90" class="mod">
-            <text id="oBo0" pos="16 19" size="165 51" xml:space="preserve" wrap-width="700">**App and models**
+            <text id="bDLh" pos="16 19" size="165 51" xml:space="preserve" wrap-width="700">**App and models**
 SvelteKit, and Rust crates
 compiled to WebAssembly</text>
           </container>
         </container>
         <container id="tab" pos="733 0" size="727 430" class="zui">
-          <text id="Pn5z" pos="43 10" size="171 18" class="z font-14-14-400-inter" wrap-width="900">
+          <text id="TPla" pos="43 10" size="171 18" class="z font-14-14-400-inter" wrap-width="900">
             Browser tab: no backend
           </text>
           <container id="mw" pos="387 20" size="320 115" class="zmod">
-            <text id="IEeB" pos="16 10" size="103 18" class="z font-14-14-400-inter" wrap-width="900">
+            <text id="uwIB" pos="16 10" size="103 18" class="z font-14-14-400-inter" wrap-width="900">
               Model workers
             </text>
             <container id="models" pos="20 40" size="280 58" class="mod">
-              <text id="QUeJ" pos="16 12" size="202 34" xml:space="preserve" wrap-width="700">**FaIR, energy balance, two-layer**
+              <text id="u3Tz" pos="16 12" size="202 34" xml:space="preserve" wrap-width="700">**FaIR, energy balance, two-layer**
 Rust, 64-bit floats</text>
             </container>
           </container>
           <container id="verify" pos="62 50" size="240 75" class="step">
-            <text id="CIEb" pos="16 12" size="191 51" xml:space="preserve" wrap-width="700">**Verified reader**
-refuses a file whose checksum
-differs from its manifest</text>
+            <text id="Ffyr" pos="16 12" size="217 51" xml:space="preserve" wrap-width="700">**Verified reader**
+in the page and in workers; refuses
+a file that differs from its manifest</text>
           </container>
           <container id="gw" pos="387 160" size="320 250" class="zrel">
-            <text id="DTgB" pos="16 10" size="223 18" class="z font-14-14-400-inter" wrap-width="900">
+            <text id="lzmt" pos="16 10" size="223 18" class="z font-14-14-400-inter" wrap-width="900">
               Relate workers, one engine each
             </text>
             <container id="ref" pos="20 45" size="280 55" class="rel">
-              <text id="sEUU" pos="16 10" size="194 34" xml:space="preserve" wrap-width="700">**reference**
+              <text id="ouSy" pos="16 10" size="194 34" xml:space="preserve" wrap-width="700">**reference**
 knowledge and atlas, read-only</text>
             </container>
             <container id="work" pos="20 112" size="280 55" class="rel">
-              <text id="wGnP" pos="16 10" size="174 34" xml:space="preserve" wrap-width="700">**workspace**
+              <text id="hHxt" pos="16 10" size="174 34" xml:space="preserve" wrap-width="700">**workspace**
 recorded runs, kept in OPFS</text>
             </container>
             <container id="scen" pos="20 179" size="280 55" class="rel">
-              <text id="Bh8d" pos="16 10" size="104 34" xml:space="preserve" wrap-width="700">**scenario**
+              <text id="BGQw" pos="16 10" size="104 34" xml:space="preserve" wrap-width="700">**scenarios**
 forks, in memory</text>
             </container>
           </container>
           <container id="coord" pos="57 175" size="240 95" class="ui">
-            <text id="kM2N" pos="16 13" size="197 68" xml:space="preserve" wrap-width="700">**Page thread**
+            <text id="LpFO" pos="16 13" size="197 68" xml:space="preserve" wrap-width="700">**Page thread**
 14 pages, charts, session,
 run lineage, and the coordinator
 of the graph stores</text>
           </container>
           <container id="globe" pos="57 320" size="240 75" class="ui">
-            <text id="p0zJ" pos="16 12" size="183 51" xml:space="preserve" wrap-width="700">**MapLibre globe**
+            <text id="lCRQ" pos="16 12" size="183 51" xml:space="preserve" wrap-width="700">**MapLibre globe**
 pattern × warming,
 computed in a WebGL shader</text>
           </container>
-          <path id="IvRx" segments="172">
+          <path id="Io6W" segments="172">
             <from block="#verify" attach="bottom"/>
             <to block="#coord" attach="top"/>
           </path>
-          <path id="P2wP" segments="172">
+          <path id="BfHV" segments="71">
+            <from block="#verify" attach="right"/>
+            <to block="#mw" attach="left"/>
+          </path>
+          <path id="x7ol" segments="172">
             <from block="#coord" attach="bottom"/>
             <to block="#globe" attach="top"/>
           </path>
-          <path id="Nnx1" segments="234">
+          <path id="Sb5h" segments="234">
             <from block="#coord" attach="right"/>
             <to block="#gw" attach="left"/>
           </path>
-          <path id="gNbb" segments="212 337 78">
+          <path id="oVHC" segments="212 337 100">
             <from block="#coord" attach="right"/>
             <to block="#mw" attach="left"/>
           </path>
         </container>
-        <path id="wSdi" segments="88">
+        <path id="qoJm" segments="88">
           <from block="#packs" attach="right"/>
           <to block="#verify" attach="left"/>
         </path>
-        <path id="jH2q" segments="213 303 88">
+        <path id="E7sz" segments="213 303 88">
           <from block="#builders" attach="right"/>
           <to block="#packs" attach="left"/>
         </path>
-        <path id="QCkm" segments="207 754 88">
+        <path id="UcuB" segments="207 754 88">
           <from block="#bundles" attach="right"/>
           <to block="#verify" attach="left"/>
         </path>
-        <path id="kYgY" segments="355 325 213">
+        <path id="e077" segments="355 325 213">
           <from block="#native" attach="right"/>
           <to block="#bundles" attach="left"/>
         </path>
-        <path id="esAx" segments="355 668 229">
+        <path id="HW1y" segments="355 668 229">
           <from block="#app" attach="right"/>
           <to block="#coord" attach="left"/>
         </path>
@@ -308,8 +312,8 @@ computed in a WebGL shader</text>
   <path d="M 796.636038969321 51.63603896932107 C 798.3238663753533 49.94821156328876 800.6130515914441 49 803 49 H 1027 C 1031.970562748477 49 1036 53.029437251522864 1036 58.00000000000001 V 117 C 1036 121.97056274847714 1031.970562748477 126 1027 126 H 803 C 798.0294372515228 126 794 121.97056274847714 794 117 V 58 C 794 55.61305159144412 794.9482115632887 53.32386637535342 796.636038969321 51.636038969321106 Z" fill="none" stroke="#6366f1" stroke-width="2" stroke-linejoin="miter"/>
   <g fill="#1e293b" class="select-none">
     <text x="811" y="75" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">Verified reader</tspan></text>
-    <text x="811" y="92" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan>refuses a file whose checksum</tspan></text>
-    <text x="811" y="109" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan>differs from its manifest</tspan></text>
+    <text x="811" y="92" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan>in the page and in workers; refuses</tspan></text>
+    <text x="811" y="109" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan>a file that differs from its manifest</tspan></text>
   </g>
   <path d="M 791.636038969321 176.63603896932108 C 793.3238663753533 174.94821156328877 795.6130515914441 174 798 174 H 1022 C 1026.970562748477 174 1031 178.02943725152286 1031 183 V 262 C 1031 266.97056274847716 1026.970562748477 271 1022 271 H 798 C 793.0294372515228 271 789 266.97056274847716 789 262 V 183 C 789 180.61305159144413 789.9482115632887 178.32386637535342 791.636038969321 176.6360389693211 Z" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-linejoin="miter"/>
   <g fill="#1e293b" class="select-none">
@@ -349,7 +353,7 @@ computed in a WebGL shader</text>
   </g>
   <path d="M 1141.6360389693211 340.6360389693211 C 1143.3238663753534 338.94821156328874 1145.613051591444 338 1148 338 H 1412 C 1416.970562748477 338 1421 342.02943725152284 1421 347 V 386 C 1421 390.97056274847716 1416.970562748477 395 1412 395 H 1148 C 1143.029437251523 395 1139 390.97056274847716 1139 386 V 347 C 1139 344.6130515914441 1139.9482115632889 342.3238663753534 1141.6360389693211 340.63603896932113 Z" fill="none" stroke="#10b981" stroke-width="2" stroke-linejoin="miter"/>
   <g fill="#1e293b" class="select-none">
-    <text x="1156" y="362" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">scenario</tspan></text>
+    <text x="1156" y="362" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">scenarios</tspan></text>
     <text x="1156" y="379" font-family="Inter" font-size="13px" font-weight="400" xml:space="preserve" style="white-space:pre"><tspan>forks, in memory</tspan></text>
   </g>
   <path d="M 155 127 V 160" stroke="#64748b" stroke-width="1.75" stroke-linecap="butt" fill="none" style=""/>
@@ -360,10 +364,12 @@ computed in a WebGL shader</text>
   <path d="M 0 0 L -11 4.5 L -11 -4.5 Z" transform="translate(905 316) rotate(90 0 0)" fill="#64748b" stroke="#64748b" stroke-width="0" stroke-linejoin="miter" stroke-miterlimit="1000"/>
   <path d="M 155 252 V 295" stroke="#64748b" stroke-width="1.75" stroke-linecap="butt" fill="none" style=""/>
   <path d="M 0 0 L -11 4.5 L -11 -4.5 Z" transform="translate(155 306) rotate(90 0 0)" fill="#64748b" stroke="#64748b" stroke-width="0" stroke-linejoin="miter" stroke-miterlimit="1000"/>
+  <path d="M 1037 71 H 1105" stroke="#64748b" stroke-width="1.75" stroke-linecap="butt" fill="none" style=""/>
+  <path d="M 0 0 L -11 4.5 L -11 -4.5 Z" transform="translate(1116 71) rotate(0 0 0)" fill="#64748b" stroke="#64748b" stroke-width="0" stroke-linejoin="miter" stroke-miterlimit="1000"/>
   <path d="M 1032 234 H 1105" stroke="#64748b" stroke-width="1.75" stroke-linecap="butt" fill="none" style=""/>
   <path d="M 0 0 L -11 4.5 L -11 -4.5 Z" transform="translate(1116 234) rotate(0 0 0)" fill="#64748b" stroke="#64748b" stroke-width="0" stroke-linejoin="miter" stroke-miterlimit="1000"/>
-  <path d="M 1032 212 H 1062 A 8 8 0 0 0 1070 204 V 86 A 8 8 0 0 1 1078 78 H 1105" stroke="#64748b" stroke-width="1.75" stroke-linecap="butt" fill="none" style=""/>
-  <path d="M 0 0 L -11 4.5 L -11 -4.5 Z" transform="translate(1116 78) rotate(0 0 0)" fill="#64748b" stroke="#64748b" stroke-width="0" stroke-linejoin="miter" stroke-miterlimit="1000"/>
+  <path d="M 1032 212 H 1062 A 8 8 0 0 0 1070 204 V 108 A 8 8 0 0 1 1078 100 H 1105" stroke="#64748b" stroke-width="1.75" stroke-linecap="butt" fill="none" style=""/>
+  <path d="M 0 0 L -11 4.5 L -11 -4.5 Z" transform="translate(1116 100) rotate(0 0 0)" fill="#64748b" stroke="#64748b" stroke-width="0" stroke-linejoin="miter" stroke-miterlimit="1000"/>
   <path d="M 282 213 H 295 A 8 8 0 0 0 303 205 V 96 A 8 8 0 0 1 311 88 H 410" stroke="#64748b" stroke-width="1.75" stroke-linecap="butt" fill="none" style=""/>
   <path d="M 0 0 L -11 4.5 L -11 -4.5 Z" transform="translate(421 88) rotate(0 0 0)" fill="#64748b" stroke="#64748b" stroke-width="0" stroke-linejoin="miter" stroke-miterlimit="1000"/>
   <path d="M 647 88 H 780" stroke="#64748b" stroke-width="1.75" stroke-linecap="butt" fill="none" style=""/>
