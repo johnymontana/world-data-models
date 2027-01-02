@@ -1,6 +1,7 @@
 # Build plan: an in-browser climate modelling lab
 
-Status, 2027-01-01: Phase 0 is merged and Phase 1 is being built. This plan rests on five
+Status, 2027-01-02: Phase 0 is merged and Phase 1 is being built. The app is published, and
+[HANDOFF.md](HANDOFF.md) says what works and what comes next. This plan rests on five
 research reports in [research/](research/) and on a companion list of
 [feature proposals for spatially-relate](spatially-relate-feature-proposals.md).
 
@@ -261,10 +262,15 @@ Anything with a DOI may enter, labelled by kind and peer-review status. A
 single study is recorded beside an assessed value and never replaces it.
 
 Built so far: the entry format, its rules, the shared core, the pack and bundle
-builder, the impact report and the `library` store with its contract
+builder, the impact report, the `library` store with its contract
 ([knowledge/README.md](../knowledge/README.md),
-[features/knowledge-format.md](features/knowledge-format.md)). Being built next:
-the watch, the intake workflow, the import page, and the full set of entries.
+[features/knowledge-format.md](features/knowledge-format.md)), the first full set of
+entries ([features/knowledge-content.md](features/knowledge-content.md)), the page that
+shows them, the weekly watch ([features/source-watch.md](features/source-watch.md)), paper
+intake as a command ([features/paper-intake.md](features/paper-intake.md)) and the
+workflow that rebuilds the pack on a branch. The watch has not had its first supervised
+run (#51). Still to come: the import page (#57, in draft pull request #270), the intake
+workflow (#55), and offering entries back to the project (#59).
 
 ## 6. Maps and visualisation
 
@@ -364,6 +370,22 @@ the other three, so every thread is exercised end to end early:
 - **Physics:** a latitude-band energy balance model with ice-albedo hysteresis.
 
 Phases 2 to 4 then deepen each thread as written below.
+
+**Where Phase 1 stands** (2027-01-02, main at `992eacf`). "In review" means a draft pull
+request that is not merged.
+
+| Item of Phase 1 | State |
+| --- | --- |
+| Scenario builder | SSPs and editable emissions are on main. CMIP7 presets are not started (#40, #41) |
+| FaIR ensemble; energy balance, carbon budget, Kaya | On main |
+| Dashboard of observed indicators | On main |
+| Warming-level and pattern-scaled maps | On main, with model agreement. The base map is a placeholder (#47) |
+| Heat-stress layer | Waits for the owner's Climate Data Store key (#29, #30). The builder is in review (#267) |
+| `knowledge` and `workspace` stores, run lineage | On main. Lineage for experiments and degree days is in review (#268) |
+| First six experiments | Three on main, three in review (#269) |
+| Thin slice, local: coast and road access | Model and data on main. The page is in review (#264) |
+| Thin slice, systems: World3 from a graph | The engine is in review (#247). The page with the loop explorer is not started (#38) |
+| Thin slice, physics: ice-albedo hysteresis | On main |
 
 **What comes next** (decided 2027-01-01). When the current wave of Phase 1 work
 has landed, the next wave is Phase 2 (place), a second audit round, and Phase 3
@@ -587,13 +609,16 @@ that way: that part is not the owner's words.
 ## 12. Repository layout
 
 ```
-app/            the web app: UI, map, charts, experiments
-runtime/        coordinator, store registry, worker hosts
+app/            the web app: UI, map, charts, experiments; the store runtime is in
+                app/src/lib/runtime/
 crates/         Rust models compiled to WebAssembly, one crate per family
-gpu/            WebGPU kernels
 knowledge/      entries of the knowledge graph, their schema and the shared core
-packs/          pack manifests and small packs; large packs live in a bucket
-pipeline/       offline builders for packs and the two Relate bundles
+intake/         paper intake: modules that run in Node and in a browser
+packs/          pack manifests and small packs; large packs are to live in a bucket (#96)
+pipeline/       offline builders for packs and the Relate bundles, scripts of workflows
 validation/     golden files and reference comparisons
-docs/           this plan, the research, decisions
+docs/           this plan, the research, decisions, audits, images
+.github/        workflows and the form for a new model
 ```
+
+Code for the GPU (Phase 4) has no directory yet.

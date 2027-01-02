@@ -3,7 +3,8 @@
 An in-browser climate lab with no backend. Read [docs/PLAN.md](docs/PLAN.md)
 before any substantial change: it is the specification, and section 11 records
 decisions that are already made. [docs/HANDOFF.md](docs/HANDOFF.md) says where
-the work stands and how it is organised.
+the work stands, which pull requests are open and in what order to finish them.
+Much of Phase 1 waits in draft pull requests: look there before starting an issue.
 
 ## Layout
 
@@ -16,17 +17,24 @@ app/            SvelteKit static app (Svelte 5, TypeScript, Vite)
   src/lib/charts/    shared chart components
   src/lib/packs/     fetching pack files with checksums verified
   src/lib/live/      readers of live sources, which ask only when the visitor does
+  src/lib/knowledge/ search and display of the knowledge graph
+  src/lib/library/   a visitor's own imported entries, kept in this browser
+  src/lib/experiments/  one directory per experiment, beside its shared parts
   src/lib/globe/     map layer and array-pack reader
-  src/routes/        one directory per page
+  src/lib/<model or page>/  budget, coast, degree-days, energy-balance, gases, turnover ...
+  src/routes/        one directory per page; Start is at /, the databases at /stores
   static/packs/      small data packs served with the app, each with a manifest
+  static/bundles/    graph stores built ahead of time (.rl)
   e2e/               browser checks, one file per feature
   spikes/            browser harnesses that measure and assert
 crates/         Rust models compiled to WebAssembly, one crate per family
 packs/          model input packs with manifests
 knowledge/      entries of the knowledge graph, their schema and the shared core
+intake/         paper intake: modules that run in Node and in a browser
 pipeline/       offline builders for packs and bundles, and the scripts workflows run
 validation/     reference implementations, golden files and how to rebuild them
 docs/           plan, research, spike write-ups
+  images/       screenshots and diagrams of the README: see "Diagrams and screenshots"
   audits/       audit method, records and open items: docs/audits/README.md
   architecture/app-foundation.md   read before building a page or a model
   architecture/automation.md       read before adding a workflow
@@ -114,6 +122,17 @@ npm run spike:inundation      # time and memory, 16 million cells
 8. **Licences.** Code is Apache-2.0. Data and text written for the project are
    CC BY 4.0. Third-party data keeps its own licence (rule 2).
 9. **Browsers.** Chromium is the tested target for now.
+
+## Diagrams and screenshots
+
+The diagrams in `docs/images/*.nifdi.svg` are [nifdi](https://www.npmjs.com/package/@nifdi/mcp)
+files: the SVG holds its own editable source. Edit them with the nifdi editor or its MCP
+server (`npx -y @nifdi/mcp`), never by hand, and keep the `.nifdi.svg` ending. They state
+counts and name stores, packs and tools, so a change to those changes the diagram.
+
+Screenshots are taken from the published site or a production build, in Chromium at
+1320 × 860 and twice the pixel density, and saved as WebP 1600 pixels wide. Retake one when
+its page changes visibly. Never edit what one shows.
 
 ## Changes
 

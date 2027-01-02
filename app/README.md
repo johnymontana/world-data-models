@@ -241,8 +241,7 @@ npm run spike:globe-field -- --headed      # in a window, to time frames on a re
 The Globe page reads `static/packs/patterns/` (temperature and precipitation patterns from ten CMIP6
 models, CC BY 4.0 and CC0; source, citation and checksums are in its manifest), verifies
 each file against the manifest, and draws `warming × pattern` in a shader.
-`/globe?impl=zarr-layer` draws the same pack with `@carbonplan/zarr-layer`, kept
-as a dev dependency for comparison only. Rebuild the pack with:
+Rebuild the pack with:
 
 ```sh
 uv venv .venv && uv pip install --python .venv/bin/python xarray zarr numpy fsspec aiohttp cftime cast-value-rs h5netcdf h5py
