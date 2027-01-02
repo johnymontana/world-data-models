@@ -10,3 +10,4 @@
 {source.name}{source.version && (source.name ? ', ' : 'version ')}{source.version}{source.name || source.version ? ': ' : ''}
 {#if source.doi}<a href="https://doi.org/{source.doi}">doi:{source.doi}</a>{:else if source.url}<a href={source.url}>{source.name ? host(source.url) : source.url}</a>{/if}
 {#if source.licence}<LicenceLabel licence={source.licence} source={source.name || source.doi || source.url} />{/if}
+{#if source.attribution}<span class="hint"> {source.attribution}</span>{/if}

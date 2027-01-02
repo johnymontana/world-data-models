@@ -1,0 +1,88 @@
+{
+  "format": 1,
+  "family": "trends",
+  "golden": {
+    "validation/trends/expected.json": "0e862941d7eea8c0b1286abfcee1908c25f4bfa6e243c04cb5255fa149893a0d"
+  },
+  "rebuild": {
+    "commands": [
+      "python3.13 -m venv .venv-trends",
+      ".venv-trends/bin/pip install -r validation/trends/requirements.txt",
+      ".venv-trends/bin/python validation/trends/reference.py"
+    ],
+    "script": "validation/trends/reference.py"
+  },
+  "models": [
+    {
+      "id": "trends",
+      "name": "Annual warming trends",
+      "code": [
+        "app/src/lib/experiments/is-warming-accelerating/trend.ts"
+      ],
+      "knowledge": {
+        "model": "broken-stick-trend"
+      },
+      "outputs": [
+        {
+          "what": "Fitted global temperatures, slopes and slope changes with pointwise uncertainty intervals",
+          "kind": "emulated"
+        }
+      ],
+      "comparisons": [
+        {
+          "id": "statsmodels",
+          "compares": "One trend and three fixed break years in each of two records, including the annual fits, standard errors and pointwise 95% intervals",
+          "reference": {
+            "kind": "software",
+            "name": "statsmodels OLS",
+            "version": "0.14.6",
+            "url": "https://pypi.org/project/statsmodels/0.14.6/",
+            "licence": "BSD-3-Clause"
+          },
+          "tolerances": [
+            {
+              "value": 5e-9,
+              "measure": "absolute difference in °C or °C per decade",
+              "why": "Half a unit in the last place of the eight-place output, fixed in #26 before implementation."
+            },
+            {
+              "value": 0.00005,
+              "measure": "absolute difference in °C per decade",
+              "why": "Half a unit in the last place of the four-place summary2 output recorded in #26 before implementation."
+            }
+          ],
+          "golden": [
+            "validation/trends/expected.json"
+          ],
+          "tests": [
+            {
+              "file": "app/src/lib/experiments/is-warming-accelerating/trend.test.ts",
+              "name": "IGCC and HadCRUT5 match statsmodels for one line and three break years"
+            }
+          ]
+        },
+        {
+          "id": "linear",
+          "compares": "Every interior break in a temperature series that increases by exactly 1/32 °C each year",
+          "reference": {
+            "kind": "solution",
+            "title": "Both slopes equal 10/32 °C per decade, with zero change"
+          },
+          "tolerances": [
+            {
+              "value": 1e-12,
+              "measure": "absolute difference in °C per decade",
+              "why": "Only double-precision rounding in the projection and sums over 56 years."
+            }
+          ],
+          "tests": [
+            {
+              "file": "app/src/lib/experiments/is-warming-accelerating/trend.test.ts",
+              "name": "an exactly linear series keeps the same slope at every break"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

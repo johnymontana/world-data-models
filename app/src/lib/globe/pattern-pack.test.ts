@@ -114,6 +114,16 @@ test.each(FIELDS)('mean, sd and agreement follow from the ten layers: $variable 
 	// Three runs on otherwise idle Linux (5 logical CPUs, 4-CPU quota), 99 to 430 ms per field at a one-minute load of 1.27 to 1.35.
 }, 60_000);
 
+test.each(FIELDS)('the legend counts dry area over the globe and hatching only over valid area: $variable $season', async ({ variable, season }) => {
+	const pack = await openPatterns(URL_);
+	const { mean, agree, entry } = await pack.field(variable, season);
+	// The area-weighted mean of a zero-one mask is its share of the globe.
+	const dry = globalMean(pack, mean.map((value) => Number(Number.isNaN(value))));
+	const hatched = globalMean(pack, mean.map((value, k) => Number(Number.isFinite(value) && agree[k]! < 8)));
+	expect(entry.agreement.disagreeing_area_share).toBe(Number((hatched / (1 - dry)).toFixed(4)));
+	if (variable === 'pr') expect(entry.dry_area_share).toBe(Number(dry.toFixed(4)));
+});
+
 test('opening the pack fetches the annual temperature alone; another field comes when asked for, once', async () => {
 	const pack = await openPatterns(URL_);
 	await pack.first.layers();

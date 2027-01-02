@@ -7,7 +7,7 @@
 	<LicenceLabel licence={{ licence: 'CC-BY-4.0', service_terms: 'non-commercial' }} source="Open-Meteo" />
 -->
 <script lang="ts">
-	import { describeLicence, licenceString, type LicenceEntry } from './licence';
+	import { licenceLabel, type LicenceEntry } from './licence';
 
 	interface Props {
 		/** The manifest entry, or a bare licence string where there is no entry. */
@@ -19,13 +19,7 @@
 
 	// The tests keep unknown values out of the repository's packs. Should one arrive
 	// some other way, say so and keep the page.
-	const text = $derived.by(() => {
-		try {
-			return describeLicence(licence).label;
-		} catch {
-			return `${licenceString(licence) ?? 'No licence stated'} · not recognised, check its terms`;
-		}
-	});
+	const text = $derived(licenceLabel(licence));
 </script>
 
 <span class="badge licence"><span class="visually-hidden">Licence{source ? ` of ${source}` : ''}:{' '}</span>{text}</span>

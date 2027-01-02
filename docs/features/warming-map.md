@@ -80,8 +80,10 @@ equal, and CanESM5 passes 1.5 °C a year later here. The
   stress test. The map assumes the pattern does not depend on the level of
   warming or the pathway.
 - Real precipitation need not change in proportion to warming. Where scaling would
-  take away more than all of it, the page shows −100%. The standard deviation is
-  that of the unlimited values.
+  take away more than all of it, the page shows −100%. Both the mean and the
+  standard deviation use the unlimited values. The −100% floor applies to the
+  mean only after averaging, to the lowest and highest model, and to each
+  model when shown separately.
 - No natural variability in the map; some of each run's own variability remains
   in its pattern, because there is one member per model.
 - Aerosols and land use shift regional patterns.
@@ -107,8 +109,8 @@ found in each file and the current licence are in the manifest.
 | NorESM2-LM | r1i1p1f1 | 3.12 | CC BY 4.0 |
 | UKESM1-0-LL | r1i1p1f2 | 5.83 | CC BY 4.0 |
 
-*Licence reading.* Most files still carry the older share-alike text they were
-written with. The CMIP6 controlled vocabulary and the DOI record both state the
+*Licence reading.* All 40 CMIP6 inputs (20 temperature and 20 precipitation)
+carry the older share-alike text. The CMIP6 controlled vocabulary and the DOI record both state the
 licence in the table, and the builder stops if they do not agree. IPSL-CM6A-LR
 and CNRM-ESM2-1 are left out because their files say non-commercial, although
 their centres have relaxed that too.
@@ -137,18 +139,24 @@ spread and agreement come first and the single models after that.
 
 *Dry places.* A percentage of hardly any rain means nothing. A cell has none, in any
 layer, where the 1995–2014 mean of any of the ten models is under 0.25 mm/day in
-that season. The limit is the IPCC's: the AR6 Atlas masks "regions of seasonally dry
-conditions (<0.25 mm day–1)" on its maps of rainfall trends in percent (Figure
-Atlas.20, page 1988). It was chosen before any map was drawn. That it must hold in
-every model, and not in their mean, is this project's choice: each percentage is of
-one model's own rain. These cells show the grey background, and the probe says why.
+the chosen season or over the year for the annual map. [IPCC AR6 WGI Figure
+Atlas.20](https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Atlas.pdf)
+(page 1988) masks seasonally dry regions below this threshold for observed
+summer and winter rainfall trends in Australia and New Zealand in 1960–2019.
+Before drawing this map we chose to apply that limit worldwide to simulated
+rainfall, for the year and all four seasons. We check each model separately
+because each percentage uses that model's own rainfall as its denominator.
+These cells show the grey background, and the probe says why.
 
 *Agreement.* For temperature, models agree in a cell if at least 80% of them (8 of 10) have a
 pattern within 25% of the multi-model mean there. Elsewhere the map is hatched:
 18% of the globe. The 80% echoes AR6's convention for agreement on sign; the 25%
 is this project's choice, because every model agrees on the sign of warming
 almost everywhere. For precipitation, models agree if at least 80% of them change in
-the same direction: the simple approach of AR6 (WGI, Cross-Chapter Box Atlas.1).
+the same direction. This is approach B of the
+[IPCC AR6 WGI Atlas](https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Atlas.pdf#page=21),
+Cross-Chapter Box Atlas.1, pages 1947–1948, Table 1 (read 1 January 2027).
+It gives each model one vote. The 80% threshold applies to agreement on sign.
 
 | Season | Temperature hatched, of the globe | Precipitation hatched, of the area with a value | Too dry, of the globe | Regions too dry |
 | --- | --- | --- | --- | --- |
@@ -160,8 +168,12 @@ the same direction: the simple approach of AR6 (WGI, Cross-Chapter Box Atlas.1).
 
 *Regional means.* Computed once, in the pipeline, by spatially-relate's zonal
 statistics (`geo-analyze`, `weights: area`) over the outlines in
-`atlas-native.rl`. A cell counts if its centre is strictly inside; 40 of the
-51,840 centres lie exactly on a border and count nowhere. The regions are split
+`atlas-native.rl`. A cell counts in a region if its centre is strictly inside.
+Of 51,840 centres, 42 lie on a border and count nowhere. Two others lie
+outside every region, at 80.5° N 108.125° W and 83.5° N 90.625° W.
+Four count twice, one in each overlap (ESAF and SIO, SES and SWS, CAR and
+NAO, ENA and NAO). This gives 51,800 regional cell memberships.
+The regions are split
 at the antimeridian and drawn to the poles, so a plain test in longitude and
 latitude works; only a point exactly on a pole needs care, and it belongs to
 the region drawn up to it. Cells are weighted by their area on the ellipsoid
@@ -208,6 +220,11 @@ manifest, which has the citations. The model columns are named
 `…_pattern_scaled_degC` or `…_pattern_scaled_percent` for the same reason. A region too dry
 for a percentage has empty cells. The button waits for the region names
 and the run's id, and there is no table or file without a global warming.
+
+For precipitation the CSV mean uses the unlimited changes and is limited
+to −100% after averaging. Each model column is limited separately. If a
+model would lose more than all its rainfall, averaging the displayed model
+columns can therefore give a different answer from the mean column.
 
 ## Behaviour worth knowing
 

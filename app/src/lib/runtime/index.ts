@@ -1,4 +1,5 @@
 export { Constellation, defaultStores } from './constellation';
+export { estimateStoreBytes } from './memory';
 export type {
 	ConstellationOptions,
 	ConstellationState,

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DomainWarning from '../../lib/models/fair/DomainWarning.svelte';
 	import { onMount } from 'svelte';
 	import { asset, resolve } from '$app/paths';
 	import BudgetChoice from '../../lib/budget/BudgetChoice.svelte';
@@ -373,6 +374,7 @@
 			</p>
 			{#if runError}<p class="error" role="alert">The model could not run: {runError}</p>{/if}
 
+			{#if run}<DomainWarning {run} />{/if}
 			{#if run && ran && fairNow}
 				<div class={{ stale: status !== 'ready' }}>
 					<div class="scroll">
@@ -466,8 +468,8 @@
 		<h2>Sources</h2>
 		<ul class="hint">
 			<li>Budgets and TCRE: IPCC (2021), AR6 Working Group I, Summary for Policymakers, {data.budgets.ar6.table.replace('AR6 WGI ', '')} and paragraph D.1.1, <a href="https://doi.org/10.1017/9781009157896.001">doi:10.1017/9781009157896.001</a>.</li>
-			<li>Update, and human-induced warming (the yearly mean of three attribution methods, and the headline of {data.headline.table.replace('Forster et al. (2026) ', '')}): Forster et al. (2026), <a href="https://essd.copernicus.org/articles/18/3889/2026/">Indicators of Global Climate Change 2025</a>, CC BY 4.0.</li>
-			<li>Emissions: <a href="https://doi.org/10.5194/essd-2026-895">Global Carbon Budget 2026</a> (Friedlingstein et al.), with major processing by <a href="https://github.com/owid/co2-data">Our World in Data</a>, CC BY 4.0.</li>
+			<li>Update, and human-induced warming (the yearly mean of three attribution methods, and the headline of {data.headline.table.replace('Forster et al. (2026) ', '')}): Forster et al. (2026), <a href="https://essd.copernicus.org/articles/18/3889/2026/">Indicators of Global Climate Change 2025</a>.</li>
+			<li>Emissions: <a href="https://doi.org/10.5194/essd-2026-895">Global Carbon Budget 2026</a> (Friedlingstein et al.), with major processing by <a href="https://github.com/owid/co2-data">Our World in Data</a>.</li>
 		</ul>
 		<p>Next: <a href={resolve('/kaya')}>what drives the emissions</a>.</p>
 	{/if}

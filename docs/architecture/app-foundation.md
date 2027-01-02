@@ -37,7 +37,7 @@ headline functions as `/observations`. It must stay below 5 MB on a fresh
 visit without requesting the graph engine. See `e2e/start.mjs`.
 
 Order in use: Start 0, Observations 5, FaIR 10, Warming map 20, Experiments 30, Carbon budget
-and Energy balance 40, Kaya 41, Stock turnover 42, Two-layer 50, Degree days 60,
+and Energy balance 40, Kaya 41, Stock turnover 42, Two-layer 50, Coastal flooding 55, Degree days 60,
 Knowledge 70, Runs 80, Stores 90. Each page has one `<main>` and one
 `<h1>`. Pages are never rendered on a server (`ssr = false`), and stay within
 one document, so module state outlives a page: undo what you subscribe to.
@@ -86,6 +86,20 @@ periodSummary(run, 'warming', 2081, 2100)(50); // median of the members' period 
 - **Percentiles** are taken across members, separately for each year and
   output. Medians of parts do not add up to the median of the whole; to show a
   group, ask for the sum (`speciesForcing:A+B`), which is added per member.
+- **Physical range.** Show `DomainWarning.svelte` from `lib/models/fair`
+  beside each edited result, including comparisons and other models using
+  its forcing. Pass the run on screen. The alert belongs to that run, so
+  changing a year or a percentile should leave it in place. Affected
+  members remain in all percentiles. Their results lose physical meaning
+  from their individual first flagged year.
+  `run.domain.count` counts these members over the full run and
+  `firstYear` is the earliest such year or null. `changes` gives the
+  cumulative count each time it changes. Call `affectedBy(run, year)`
+  for the count at the start of a particular year. A request for
+  `memberSeries` also returns `domain.memberYears` in member order,
+  with null for members in range throughout. `describeFairRun` records
+  the count and, if any member left the range, the first year and total
+  ensemble size. The Runs page shows this warning with the saved result.
 - **Superseding.** With the same `supersede` key the latest run wins, and the
   older promise rejects with an abort; test for it with `isAbort(err)` and show
   nothing. Runs with different keys, or none, share the worker in slices of 64
@@ -117,6 +131,57 @@ as `$current`. It is the one place that says which scenario is on screen.
   result. Label numbers with `run.scenario` and `run.inputs`, never `path`.
 - Runs that are not the current scenario (comparisons, sensitivity views) go to
   `fairService()` directly.
+
+### Calendar year and place
+
+The tab starts at 2050 with no place selected. These are two separate
+readable stores on the same session. A change to either leaves `current`
+alone. Read a finished run at the chosen year without asking the worker
+for another run. Keep elapsed time, such as years after a step in forcing,
+and scenario inputs such as the year emissions reach zero separate.
+
+```svelte
+<script lang="ts">
+    import { clampYear, session } from '../../lib/session';
+    import TimeScrubber from '../../lib/session/TimeScrubber.svelte';
+
+    const { year, place } = session();
+    const shown = $derived(clampYear($year, first, last));
+</script>
+
+<TimeScrubber {first} {last} />
+```
+
+Supply the first and last calendar years available in the view. The
+scrubber tells the visitor when it shows a nearer year. Keep the original
+selection so a wider view can show it again. Only a deliberate choice,
+such as the visitor pressing an arrow, calls `session().setYear(year)`.
+Use `valueText` to announce the year with a measurement and its unit.
+The number field commits on Enter or leaving the field. Page Up and Page
+Down move ten years. Playback stops on leaving the page, on disabling
+the control, at the last year or when the range changes. With reduced
+motion it advances one year per second.
+
+Pass `markerYear={$year}` to a PlumeChart or SeriesChart with calendar
+years. Its line and text follow the nearest visible sample and show the
+corresponding median or series values. The warming map and the FaIR
+explorer read from the same selection. The two-layer page uses it when
+driven by a FaIR scenario.
+
+Read `$place` and use `session().setPlace(place)` to retain a deliberate
+choice. Hover stays on the page. A region, country or city has a `kind`,
+a stable `key` and a display `name`. A point has `kind: 'point'`, `name`,
+`lat` and `lon` in degrees, longitude from −180 to 180. Use `null` to
+clear. The setters reject invalid inputs with the explanation from
+`yearProblem` or `placeProblem`. Neither choice is persisted.
+
+Run `npm run e2e -- time-scrubber` in `app/` to check the round trip, chart
+values and absence of new model calls. For a hardware check, allow the
+warming map to finish drawing. In Chromium Performance, record a drag from
+2025 to 2100. Examine main-thread tasks longer than 50 ms between the
+first and last input. Record the revision, renderer, browser version,
+viewport and pixel ratio with the result. Software rendering cannot settle
+the hardware target in #43.
 
 ### Run registry
 
@@ -153,9 +218,8 @@ other runs use them. `/runs` shows all of it.
 
 ## Lineage: `src/lib/lineage`
 
-"Where does this come from?" beside the numbers a page shows, on every page with a model
-or a calculator except `/experiments` and `/degree-days`, which neither record their runs
-nor have the panel yet. Two rules:
+Show "Where does this come from?" beside the numbers a page shows, including
+[experiments](../features/experiments.md). The source determines what the panel needs.
 
 1. **A number from a model run is recorded, once the visitor has settled**: 1.5 s
    after the last change, or at once for a button or a run that nothing on the page
@@ -164,6 +228,10 @@ nor have the panel yet. Two rules:
    registry looks for the same run first. Runs that only serve a comparison or a
    sensitivity view beside the page's run are not recorded.
 2. **A number worked out from packs without a model shows the packs**, not a run.
+3. **For live calculations, pass the response details in `live`.** The
+   [degree-days panel](../features/degree-days.md) displays the service,
+   licence, place, dates and each model's receipt time. Opening it sends
+   nothing. There is no local model run for the registry.
 
 ```svelte
 <script lang="ts">
@@ -191,7 +259,9 @@ the module or a pack has changed since.
 
 A new model:
 
-- adds one `describe…Run` in `src/lib/models/<model>/describe.ts`. `inputs` must be
+- adds one `describe…Run` in `src/lib/models/<model>/describe.ts`. A composite
+  experiment can describe its grid in `src/lib/experiments/<id>/describe.ts`.
+  `inputs` must be
   enough to run it again and get the same numbers bit for bit. `summary` holds the main
   results, never a time series. `scenario` is null for a model that takes none. Inputs that
   a page made from another pack name that pack in `packs`, with the `files` it read, as
@@ -226,6 +296,7 @@ the first opener decides for the tab, and the standard `atlas` has neither.
 | `knowledge`, `atlas` | read-only reference data, in memory | `reference` | always |
 | `workspace` | durable, one owner per browser | `workspace` | from its first opening |
 | `library` | durable, one owner per browser | `workspace` | from the first import until it is deleted |
+| `coast-charleston` | read-only street bundle | `place-charleston` | while visiting `/coast` |
 
 `library` is not among `defaultStores`, which the Stores page opens. If nothing
 was imported, `openStore('library')` gives the status `absent`, creates nothing
@@ -242,6 +313,43 @@ name, and rejects if another tab owns it; `removeStore` keeps the files. In a
 `StoreSpec`, `create: 'never'` opens a durable store only if it has files, and
 `create: 'now'` makes it only if this tab gets the name at once, so a tab that
 waited for a store does not bring it back after its owner deleted it.
+
+### Routing in a place worker
+
+Give the study its own host. Register it with `sharedConstellation().addStore`
+when the page needs it. Use a read-only street bundle, the SHA-256 from its
+build report and the `ontology` preview. In `src/lib/coast/study.ts` the
+Charleston bundle contains real data, so `placeholder` is false. Vite resolves
+the imported URL under the site's base path. Only the worker loads the spatial code.
+
+```ts
+import spatialUrl from '@johnymontana/spatially-relate/spatial.wasm?url';
+import { sharedConstellation } from '../runtime/shared';
+
+const runtime = sharedConstellation();
+const info = await runtime.addStore({
+	name, worker, kind: 'bundle-readonly', preview: 'ontology',
+	source: { type: 'bundle', url, sha256: report.sha256, placeholder: false }
+});
+if (info.status !== 'ready') throw new Error(info.detail);
+const [there, back] = await runtime.routeDistances(name, [[a, b], [b, a]], spatialUrl);
+```
+
+Here `a` and `b` are junction keys. The result gives shortest car distances
+in metres, in request order, with `null` for an unreachable destination.
+An unknown key rejects the call. The host queues routing with its other
+operations. At the first call it uses `openSpatial({ db, ontology: false, … })`
+to borrow the open handle without writing an ontology, then keeps a router
+snapshot for that handle. A writable store is refused. After worker recovery
+the next route request builds a fresh snapshot.
+
+On leaving, await `runtime.removeStore(name)`, which frees the router before
+the handle. Then await `runtime.releaseWorker(worker)` to terminate the empty
+host and return its linear memory. It leaves a host with other stores alone.
+Wait for cleanup before using the same names on a new visit, even if the
+previous opening was interrupted. See [the study lifecycle](../../app/src/lib/coast/study.ts).
+`WorkerInfo.wasmBytes` includes both Relate and spatial linear memory.
+JavaScript objects and memory in other workers are outside that figure.
 
 ## Library: `src/lib/library`
 
@@ -302,6 +410,22 @@ under the service's limits, and rejects with an `OpenMeteoError` whose `problem`
 says what happened. See [degree days](../features/degree-days.md#the-reader).
 
 ## Licences: `src/lib/packs/licence`
+
+New pages use the shared `DataLicences` section in the layout. Open
+the pack through `VerifiedPack` and read the files through it. Its
+`usedFiles` lists each verified file once. The section follows these
+reads, grouped by the page that opened the pack, for the life of this tab.
+It opens with the keyboard and lists each file's terms, citations and
+upstream sources where the manifest gives them.
+
+For data already in a worker or store, capture `const add = pageReader()`
+from `lib/packs/usage` before starting the request. Pass `add` the
+`PackFacts` of the files used, from the same manifest as the result.
+Use `narrow` from `lib/lineage/pack-facts` if only some files apply.
+The FaIR service and `openStore` do this for their callers. A page
+displaying a cached FaIR run can use `usedBy(run)`. Attach the licence,
+source and attribution to downloads too. Run `npm run e2e -- licences`
+to check a new page. If a control starts a read, exercise it in that check.
 
 Wherever a page shows third-party data, it shows the licence, with the one shared
 label. Pass the whole manifest entry (the file, source or manifest that has the
@@ -432,3 +556,7 @@ worker:
 A run that supersedes another 100 ms after it started took 315 ms, the same as
 on an idle worker. From navigation to the first numbers on `/fair`, with an
 empty cache and a local server: 961 ms (one load).
+
+Run `npm run perf` in `app/` for the four requests above and the two
+store workers' memory. The [performance table](../performance.md) separates
+the laptop measurements still needed from shared-machine timings.

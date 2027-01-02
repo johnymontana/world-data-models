@@ -57,6 +57,8 @@ export interface StoreStats {
 }
 
 export interface SeedReport extends StoreStats {
+	/** The terms that applied when these parts were read. */
+	opened?: import('../packs/usage').OpenedPack;
 	pack: string;
 	sha256: string;
 	parts: number;
@@ -89,6 +91,11 @@ export interface Ops {
 	fetch: { args: { store: string; source: FetchSource; timeoutMs: number }; result: { placeholder: boolean } };
 	/** Load the fetched pack into an empty store, as one transaction. */
 	seed: { args: { store: string; batch: number }; result: SeedReport };
+	/** Driving distances in metres between junction keys, null where no path exists. */
+	routeDistances: {
+		args: { store: string; pairs: readonly (readonly [string, string])[]; spatialWasmUrl: string; fetchTimeoutMs: number };
+		result: (number | null)[];
+	};
 	query: {
 		/** `timeoutMs` bounds this statement only; the store's own bound applies otherwise. */
 		args: { store: string; cypher: string; params?: Params; readOnly: boolean; bigint?: boolean; timeoutMs?: number };
@@ -98,7 +105,10 @@ export interface Ops {
 	 * A read whose rows are to be written to another store: JSON text in chunks,
 	 * exactly as the engine wrote it. Refuses values whose type JSON would lose.
 	 */
-	export: { args: { store: string; cypher: string; params?: Params; chunkSize: number }; result: { rows: number; chunks: string[] } };
+	export: {
+		args: { store: string; cypher: string; params?: Params; chunkSize: number; withCursor?: boolean };
+		result: { rows: number; chunks: string[]; cursor?: number };
+	};
 	/**
 	 * Run statements; with `tx` they are one transaction and the reply carries its
 	 * bookmark. Without it a transaction must be open.
@@ -107,6 +117,8 @@ export interface Ops {
 	begin: { args: { store: string }; result: null };
 	commit: { args: { store: string }; result: { bookmark: string | null } };
 	rollback: { args: { store: string }; result: null };
+	/** Only after a confirmed commit. The engine refuses this inside a transaction. */
+	checkpoint: { args: { store: string }; result: null };
 	close: { args: { store: string }; result: null };
 	stats: { args: { store: string }; result: StoreStats };
 	memory: { args: Record<string, never>; result: null };

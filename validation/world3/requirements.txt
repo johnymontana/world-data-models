@@ -1,0 +1,5 @@
+# Python 3.13
+pyworld3==1.1
+numpy==2.6.0
+scipy==1.18.1
+matplotlib==3.11.2

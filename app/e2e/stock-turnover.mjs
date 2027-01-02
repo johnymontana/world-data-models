@@ -225,16 +225,16 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const low = Math.floor(h);
 		return sorted[low] + (h - low) * (sorted[Math.ceil(h)] - sorted[low]);
 	};
-	const ready = () => page.locator('[data-testid=fair-status][data-status=ready]').waitFor({ timeout: 90_000 });
-	const isRecorded = () => page.getByText('Recorded in this browser’s run registry.').waitFor({ timeout: 90_000 });
-	const inStore = async () => {
-		return page.evaluate(async () => {
+	const ready = (tab = page) => tab.locator('[data-testid=fair-status][data-status=ready]').waitFor({ timeout: 90_000 });
+	const isRecorded = (tab = page) => tab.getByTestId('fair-status').filter({ hasText: 'Recorded in this browser’s run registry.' }).waitFor({ timeout: 90_000 });
+	const inStore = async (tab = page) => {
+		return tab.evaluate(async () => {
 			const { rows } = await globalThis.__wdm.constellation.query(
 				'workspace',
-				'MATCH (r:Run)-[:PRODUCED]->(v:RunResult) WHERE v.name = $name RETURN r.inputs AS inputs, v.value AS value ORDER BY r.recorded_at',
+				'MATCH (r:Run)-[:PRODUCED]->(v:RunResult) WHERE v.name = $name RETURN r.key AS id, r.inputs AS inputs, v.value AS value ORDER BY r.recorded_at',
 				{ name: 'warming difference from the scenario 2081-2100 p50' }
 			);
-			return rows.map((r) => ({ inputs: JSON.parse(r.inputs), value: r.value }));
+			return rows.map((r) => ({ id: r.id, inputs: JSON.parse(r.inputs), value: r.value }));
 		});
 	};
 	let median;
@@ -278,18 +278,68 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		expect((await inStore()).length === 1, 'a slider step was recorded');
 	});
 
+	const zeroHeadline = async (tab, changeSet) => {
+		const text = (await tab.locator('p').filter({ has: tab.getByTestId('no-difference') }).innerText()).replace(/\s+/g, ' ');
+		expect(text.includes('No difference.') && text.includes('every member gives exactly the same warming.'), text);
+		expect(text.includes('Nothing was changed') === !changeSet, text);
+		if (changeSet) expect(text.includes('leaves emissions the same'), text);
+	};
+
 	await check('turnover-no-change', 'with no change set, the difference in warming is exactly zero', async () => {
 		await page.getByTestId('becomes-clean').uncheck();
 		await page.getByTestId('retires-early').uncheck();
 		await page.getByTestId('compare').click();
 		await ready();
 		await page.getByTestId('no-difference').waitFor();
+		await zeroHeadline(page, false);
 		await isRecorded();
 		const values = (await inStore()).map((r) => r.value);
 		expect(values.length === 2 && values[1] === 0, `stored ${values}`);
 		await table(4);
 		const cells = await page.getByRole('figure').nth(4).locator('tbody td').allTextContents();
 		expect(cells.length > 100 && cells.every((c) => /^0\.000( to 0\.000)?$/.test(c.trim())), cells.find((c) => !/^0\.000/.test(c.trim())) ?? 'no cells');
+	});
+
+	await check('turnover-retirement-handover', 'retiring coal plants at 30 with fossil sales and no growth leaves emissions unchanged, and the waiting comparison is stored once when the other tab closes', async () => {
+		const context = await newContext();
+		const owner = await open('stores', { context });
+		await owner.locator('[data-testid=stores] tr[data-store=workspace][data-status=ready]').waitFor({ timeout: 60_000 });
+		const other = await open('stores', { context });
+		await other.locator('[data-testid=stores] tr[data-store=workspace][data-status=owned-elsewhere]').waitFor({ timeout: 60_000 });
+		await other.getByRole('link', { name: 'Stock turnover', exact: true }).first().click();
+		await other.getByLabel('Coal power plants', { exact: true }).check();
+		await other.getByTestId('becomes-clean').uncheck();
+		await other.getByTestId('retires-early').check();
+		await other.getByTestId('retire-at').fill('30');
+		await other.getByTestId('growth').fill('0');
+		await other.getByTestId('compare').click();
+		await ready(other);
+		await zeroHeadline(other, true);
+		await other.getByTestId('fair-status').filter({ hasText: 'Will be recorded when the workspace store is free' }).waitFor({ timeout: 90_000 });
+		const waiting = await other.getByTestId('lineage-fair').getByTestId('run-id').textContent();
+		expect((await inStore(owner)).length === 0, 'the comparison was stored before handover');
+		await owner.close();
+		await isRecorded(other);
+		const runs = await inStore(other);
+		expect(runs.length === 1 && runs[0].id === waiting && runs[0].value === 0, JSON.stringify(runs.map(({ id, value }) => [id, value])));
+		const { equipment, change } = runs[0].inputs.turnover;
+		expect(equipment.growth === 0 && change.clean === null && change.retireAt === 30, JSON.stringify(runs[0].inputs.turnover));
+		// Changing a control marks the comparison stale, but its explanation belongs to the old settings.
+		await other.getByTestId('retires-early').uncheck();
+		await other.locator('[data-testid=fair-status][data-status=stale]').waitFor();
+		await zeroHeadline(other, true);
+		await other.close();
+	});
+
+	await check('turnover-clean-zero', 'switching to clean sales at zero emissions per unit leaves emissions unchanged', async () => {
+		const fresh = await open('stock-turnover', { context: await newContext() });
+		await fresh.getByLabel('Coal power plants', { exact: true }).check();
+		await fresh.getByTestId('becomes-clean').check();
+		await fresh.getByTestId('intensity').fill('0');
+		await fresh.getByTestId('compare').click();
+		await ready(fresh);
+		await zeroHeadline(fresh, true);
+		await fresh.close();
 	});
 
 	await check('turnover-surplus', 'years in which more survives than is wanted are marked', async () => {

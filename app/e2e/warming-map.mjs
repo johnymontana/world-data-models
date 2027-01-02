@@ -1,9 +1,8 @@
 // The warming map against its pack, the session's run and the atlas.
 //
-// Three things are recomputed here without the app's code: the pack's layers,
-// decoded from the files on disk; the regional means, from the region outlines
-// and those layers; and the colour every pixel of the globe should have. That is
-// done for temperature and for precipitation.
+// Decode the pack's layers from disk without the app's code. From those layers
+// and the region outlines, check the regional means, the legend's area shares
+// and the colour every pixel should have for temperature and precipitation.
 // Headless Chromium draws with a software rasteriser, so nothing here says
 // how fast the map is.
 
@@ -77,6 +76,27 @@ const cellOf = (lon, lat) => {
 	const j = Math.min(Math.floor(lat + 90), GRID.nlat - 1);
 	return j * GRID.nlon + i;
 };
+
+/** For equal steps in latitude and longitude, spherical cell area is proportional to the cosine of the centre latitude. */
+function legendShares({ mean, agree }) {
+	let dry = 0;
+	let wet = 0;
+	let hatched = 0;
+	for (let j = 0; j < GRID.nlat; j++) {
+		const area = Math.cos((GRID.lat0 + j * GRID.dlat) * Math.PI / 180);
+		for (let i = 0; i < GRID.nlon; i++) {
+			const k = j * GRID.nlon + i;
+			if (Number.isNaN(mean[k])) dry += area;
+			else {
+				wet += area;
+				if (agree[k] < 8) hatched += area;
+			}
+		}
+	}
+	// The pack rounds shares to four decimals before the page displays whole percentages.
+	const percent = (share) => `${(100 * Number(share.toFixed(4))).toFixed(0)}%`;
+	return { dry: percent(dry / (dry + wet)), hatched: percent(hatched / wet) };
+}
 
 /** Area on the WGS 84 ellipsoid between the equator and a parallel, up to a constant factor (Snyder 1987, eq. 3-12). */
 function areaTo(lat) {
@@ -516,14 +536,25 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 			expect(row.pattern_pack === 'patterns' && row.pattern_pack_sha256 === disk.sha256 && row.pattern_licence === disk.manifest.licence, JSON.stringify(row));
 			expect(/CMIP6.*reference regions.*DOIs: http\S+\/packs\/patterns\/manifest\.json$/.test(row.pattern_attribution), row.pattern_attribution);
 		});
+		const inputs = disk.manifest.sources.filter((s) => s.variable === 'tas' || s.bundle_sha256);
+		expect(file.rows.every((row) => row.pattern_attribution.includes(disk.manifest.attribution) &&
+			inputs.every((s) => row.pattern_sources.includes(s.attribution))), 'missing temperature or region citation');
+		expect(file.rows.every((row) => [row.fair_pack_sha256, row.fair_sources, row.fair_licences, row.fair_attribution].every((s) => s === '')), 'a fixed level claims FaIR inputs');
 		return `warmest ${want[0].key} ${average(want[0].values).toFixed(2)} °C, least ${want.at(-1).key} ${average(want.at(-1).values).toFixed(2)} °C at 3 °C`;
 	});
 
-	await check('map-tables', 'the table is the map in words for every variable and season: the same numbers as the pack, in order, with the dry regions last', async () => {
+	await check('map-tables', 'for every variable and season the legend gives the area shares from the grid and the table gives the pack’s numbers in order, dry regions last', async () => {
 		const seen = [];
 		for (const [variable, season] of FIELDS) {
 			await choose(page, variable, season);
-			const { regions } = disk.field(variable, season);
+			const field = disk.field(variable, season);
+			const { regions } = field;
+			const { dry, hatched } = legendShares(field);
+			const notes = (await page.getByTestId('legend').locator('p:visible').allInnerTexts()).map((s) => s.trim());
+			const area = variable === 'pr' ? 'area with a value' : 'globe';
+			expect(notes.some((n) => n.startsWith('Hatched:') && n.includes(`(${hatched} of the ${area})`)), `${variable} ${season}: expected ${hatched} hatched, saw ${notes}`);
+			const gap = notes.find((n) => n.startsWith('No colour:'));
+			expect(variable === 'pr' ? gap?.includes(`(${dry} of the globe)`) : !gap, `${variable} ${season}: expected ${dry} dry, saw ${notes}`);
 			const caption = await page.locator('[data-testid=region-table] caption').textContent();
 			expect(caption.includes(SEASON_TEXT[season]) && caption.includes(variable === 'pr' ? 'precipitation, % of 1995–2014' : 'warming'), caption);
 			const value = (r) => scaled(variable, average(disk.models.map((m) => r.means[m])), 3);
@@ -538,7 +569,7 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 				expected.forEach((v, c) => near(number(rows[k].cells[c]), v, ROUNDING[variable], `${variable} ${season}, ${region.key}, column ${c}`));
 			});
 			expect(rows.slice(wet.length).every((r) => r.cells[0] === '–' && r.cells[1] === 'too dry'), `${variable} ${season}: a dry region has a number`);
-			seen.push(`${variable} ${season}: ${wet[0].key} ${value(wet[0]).toFixed(1)}`);
+			seen.push(`${variable} ${season}: ${wet[0].key} ${value(wet[0]).toFixed(1)}, ${hatched} hatched, ${dry} dry`);
 		}
 		await choose(page, 'pr', 'jja');
 		const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('csv').click()]);
@@ -546,6 +577,8 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		const file = parseCsv(readFileSync(await download.path(), 'utf8'));
 		const { regions } = disk.field('pr', 'jja');
 		expect(file.rows.length === 58 && !file.header.some((name) => /degC$/.test(name) && name !== 'global_warming_degC'), file.header.join());
+		const sources = disk.manifest.sources.filter((s) => s.model || s.bundle_sha256);
+		expect(file.rows.every((row) => sources.every((s) => row.pattern_sources.includes(s.attribution))), 'missing rainfall, temperature or region citation');
 		for (const row of file.rows) {
 			const { means } = regions.find((r) => r.key === row.region);
 			expect(row.variable === 'pr' && row.season === 'jja', JSON.stringify(row));
@@ -557,6 +590,22 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		}
 		await choose(page, 'tas', 'annual');
 		return seen.join(', ');
+	});
+
+	await check('map-dry-region', 'ARP is too dry for a precipitation percentage over the whole year and in June–August', async () => {
+		await fieldReady(page);
+		const panel = page.locator('[data-testid=region][data-key=ARP][data-selected=true]');
+		try {
+			await choose(page, 'pr', 'annual');
+			await page.locator('[data-testid=region-table] tr[data-key=ARP] button').click();
+			const annual = await panel.getByTestId('region-dry').innerText();
+			expect(/too dry.*whole year/i.test(annual) && !/season/i.test(annual), `ARP annual: ${annual}`);
+			await choose(page, 'pr', 'jja');
+			const jja = await panel.getByTestId('region-dry').innerText();
+			expect(/too dry.*this season/i.test(jja), `ARP June–August: ${jja}`);
+		} finally {
+			await choose(page, 'tas', 'annual');
+		}
 	});
 
 	await check('map-scaling-error', 'the page says that precipitation scales less well than temperature, and gives the pack’s error for each variable and season', async () => {
@@ -629,6 +678,21 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		const id = await savedId(page);
 		const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('csv').click()]);
 		const { rows } = parseCsv(readFileSync(await download.path(), 'utf8'));
+		const bytes = readFileSync(join(appDir, '..', 'packs', 'scenarios', 'manifest.json'));
+		const checksum = createHash('sha256').update(bytes).digest('hex');
+		const { files } = JSON.parse(bytes.toString('utf8'));
+		for (const row of rows) {
+			expect(row.fair_pack_sha256 === checksum, 'wrong scenario pack');
+			expect(row.fair_licences.includes('share-alike') && row.fair_licences.includes('some inputs have no named licence'), 'missing restrictions');
+			for (const file of files) {
+				if (file.scenario && file.scenario !== 'ssp245') {
+					expect(!row.fair_sources.includes(file.path), `an unused scenario is credited: ${file.path}`);
+					continue;
+				}
+				expect(row.fair_licences.includes(file.path) && row.fair_attribution.includes(file.attribution), `missing terms or attribution for ${file.path}`);
+				expect(row.fair_sources.includes(file.path) && [file.source].flat().every((s) => row.fair_sources.includes(s.url)), `missing source of ${file.path}`);
+			}
+		}
 		expect(rows.every((r) => r.fair_run === id && r.basis.includes('SSP2-4.5')), JSON.stringify(rows[0]));
 		const record = await savedRecord(page, id);
 		expect(record?.id === id && record.stored && record.scenario.id === 'ssp245' && record.model.crate === 'wdm-fair', JSON.stringify(record));
@@ -753,6 +817,14 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 	await check('map-says', 'the page states the reference periods, that the field is emulated, the placeholder basemap and the grid without float noise', async () => {
 		const text = await page.locator('main').innerText();
 		for (const part of ['above 1850–1900', '1995–2014 and 2081–2100', 'Emulated (pattern scaling', 'placeholder', 'SSP5-8.5, a stress test']) expect(text.includes(part), `missing: ${part}`);
+		for (const [href, label] of [
+			['https://doi.org/10.1007/s10584-013-1032-9', 'Tebaldi and Arblaster'],
+			['https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Atlas.pdf#page=21', 'Atlas.1, approach B']
+		]) {
+			const link = page.locator(`main a[href="${href}"]`);
+			expect((await link.textContent()).includes(label), href);
+			expect((await link.locator('..').textContent()).includes('read 1 January 2027'), `no reading date for ${href}`);
+		}
 		expect((await page.getByTestId('grid-step').textContent()) === '1.25° × 1°', await page.getByTestId('grid-step').textContent());
 		expect((await page.locator('.maplibregl-ctrl-attrib').textContent()).includes('placeholder'), 'attribution');
 	});
@@ -957,6 +1029,48 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		await fieldReady(p);
 		await p.waitForFunction(() => globalThis.__wdm.globe.view.layer?.uploads > 0, null, { timeout: 30_000 });
 		await context.unrouteAll({ behavior: 'ignoreErrors' });
+	});
+
+	await check('map-basemap-after-leaving', 'the basemap arrives after leaving the page without writing to a removed map', async () => {
+		const context = await newContext();
+		let release;
+		const held = new Promise((resolve) => (release = resolve));
+		await context.route('**/basemap/*.geojson', async (route) => {
+			await held;
+			await route.continue();
+		});
+		const p = await open('globe', { context });
+		const errors = [];
+		p.on('pageerror', (err) => errors.push(err.message));
+		try {
+			await fieldReady(p);
+			// Waiting for the responses alone would miss errors during checksum verification or delivery.
+			const state = await p.evaluateHandle(() => {
+				const { view } = globalThis.__wdm.globe;
+				const result = { removed: false, delivered: false, returned: false, layerCleared: false };
+				view.map.once('remove', () => (result.removed = true));
+				const setBasemap = view.setBasemap.bind(view);
+				view.setBasemap = (data) => {
+					result.delivered = true;
+					setBasemap(data);
+					result.returned = true;
+					result.layerCleared = view.layer === undefined;
+				};
+				return result;
+			});
+			await p.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: 'FaIR', exact: true }).click();
+			await p.getByRole('heading', { level: 1, name: 'Warming under an emissions scenario' }).waitFor();
+			await p.waitForFunction((s) => s.removed, state);
+			expect(!(await state.jsonValue()).delivered, 'the basemap arrived before teardown');
+			release();
+			await p.waitForFunction((s) => s.delivered, state);
+			const result = await state.jsonValue();
+			expect(result.returned && !errors.length, errors.join('; ') || 'setBasemap threw after removal');
+			expect(result.layerCleared, 'the removed map kept its field layer');
+		} finally {
+			release();
+			await p.close();
+		}
 	});
 
 	await check('map-first-view', 'the first view fetches the annual temperature and the longer manifest, and nothing of the other fields', async () => {

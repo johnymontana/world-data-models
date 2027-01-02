@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "family": "sd",
+  "wasm_check": {
+    "commands": [
+      "cd app",
+      "npm test -- src/lib/models/sd/world3.test.ts"
+    ],
+    "script": "app/src/lib/models/sd/world3.test.ts"
+  },
+  "models": [
+    {
+      "id": "system-dynamics",
+      "name": "System dynamics interpreter",
+      "code": [
+        "crates/wdm-sd",
+        "app/src/lib/models/sd"
+      ],
+      "knowledge": {
+        "none": "The interpreter supplies the numerical method. The graph supplies the model, recorded separately as world3."
+      },
+      "outputs": [
+        {
+          "what": "A value for each scalar variable at every time step of a compiled system dynamics model",
+          "kind": "illustrative"
+        }
+      ],
+      "comparisons": [
+        {
+          "id": "euler",
+          "compares": "The ratio of absolute errors in both stocks at time 1 when the Euler step is halved from 1/64 to 1/128",
+          "reference": {
+            "kind": "solution",
+            "title": "Transfer at rate x from x to y with x(0) = 1 and y(0) = 0 gives x(t) = exp(-t) and y(t) = 1 - exp(-t)"
+          },
+          "tolerances": [
+            {
+              "value": 0.02,
+              "measure": "absolute difference from the limiting error ratio of 2",
+              "why": "The leading global error is linear in the step. The quadratic correction at these finite steps allows a 1% departure from the limiting ratio."
+            }
+          ],
+          "tests": [
+            {
+              "file": "crates/wdm-sd/tests/interpreter.rs",
+              "name": "two_stocks_converge_at_first_order"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

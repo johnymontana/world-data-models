@@ -18,6 +18,8 @@ interface RunModel {
 
 export const RUN_MODELS: readonly RunModel[] = [
 	{ crate: 'wdm-fair', model: 'fair' },
+	{ crate: 'wdm-inundation', model: 'connected-inundation' },
+	{ crate: 'wdm-sd', model: 'world3' },
 	{
 		crate: 'wdm-ebm',
 		model: 'budyko-ebm',

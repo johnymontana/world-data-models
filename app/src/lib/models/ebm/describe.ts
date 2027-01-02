@@ -1,9 +1,10 @@
 // Runs of the energy balance models as the run registry wants them. What is in
 // `inputs` is enough to run the model again and get the same numbers, which
-// describe.test.ts does.
+// app/src/lib/lineage/recorded-runs.test.ts does.
 
 import type { LatitudeParams, StartName, SweepRequest, SweepRun, TwoLayerParams, TwoLayerRun } from '../../../../../crates/wdm-ebm/js/wdm-ebm.mjs';
 import type { NewRun, RunSummary } from '../../session/run-registry';
+import { domainSummary } from '../fair/describe';
 import type { FairRun, Period } from '../fair/types';
 import { SETTLED_WITHIN, type Passage } from './passage';
 
@@ -105,15 +106,16 @@ export function describeTwoLayerRun(module: EbmModule, asked: { params: TwoLayer
 		packs: fair?.packs ?? [],
 		summary: [
 			...(fair
-				? [{ name: 'warming 2081-2100', value: yearsMean(run.surface, start, LATE_CENTURY) - yearsMean(run.surface, start, PREINDUSTRIAL), unit: '°C' }]
+				? [{ name: 'warming 2081–2100 relative to the 1850–1900 mean', value: yearsMean(run.surface, start, LATE_CENTURY) - yearsMean(run.surface, start, PREINDUSTRIAL), unit: '°C' }]
 				: []),
 			{ name: 'climate sensitivity (ECS)', value: run.ecs, unit: '°C' },
 			{ name: 'transient response (TCR)', value: run.tcr, unit: '°C' },
 			{ name: 'fast time scale', value: run.fastTime, unit: 'years' },
 			{ name: 'slow time scale', value: run.slowTime, unit: 'years' },
-			at('surface temperature change', run.surface, '°C'),
-			at('deep-ocean temperature change', run.deep, '°C'),
-			at('imbalance', run.imbalance, 'W m⁻²')
+			at(`surface temperature change since year ${start}`, run.surface, '°C'),
+			at(`deep-ocean temperature change since year ${start}`, run.deep, '°C'),
+			at('imbalance', run.imbalance, 'W m⁻²'),
+			...(fair ? domainSummary(fair) : [])
 		]
 	};
 }

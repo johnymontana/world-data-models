@@ -22,6 +22,7 @@ export type ToWorker =
 	| { [K in keyof Ops]: { type: 'call'; id: number; op: K; args: Ops[K]['args'] } }[keyof Ops];
 
 export type FromWorker =
+	| { opened: import('../../packs/usage').OpenedPack }
 	| { id: number; ok: true; result: unknown }
 	/** `fatal`: the module trapped or never loaded; the worker must be replaced. */
 	| { id: number; ok: false; message: string; fatal: boolean };

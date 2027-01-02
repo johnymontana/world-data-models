@@ -1,15 +1,15 @@
 {
 	"bundle": "knowledge.rl",
-	"bytes": 274432,
-	"sha256": "44a48b7f99e4bdfaaee648d6f152c9d93e283418ab1361d5ad1d1b24d6b6e90c",
-	"nodes": 277,
-	"relationships": 669,
+	"bytes": 282624,
+	"sha256": "dcf72bdf34715c1ddae4c322467eafd94325208602eb99db0a6074577ef8767c",
+	"nodes": 286,
+	"relationships": 702,
 	"snapshot_format": "json",
 	"engine": "1.7.0",
 	"pack": {
 		"name": "knowledge",
-		"sha256": "2b203d56b0b1c7ac5489ce2e1e27e15b3ca147c68049b4f3dc73ff088efdf063",
-		"built": "2027-01-01",
+		"sha256": "cc5ad4fc3413e8b4420f71dce364756b823a505d33189f1461a4c8bd3cf03f63",
+		"built": "2027-01-02",
 		"licence": "CC-BY-4.0",
 		"sources": [
 			{
@@ -326,6 +326,14 @@
 				"retrieved": "2027-01-01"
 			},
 			{
+				"name": "A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix",
+				"url": "https://doi.org/10.2307/1913610",
+				"doi": "10.2307/1913610",
+				"licence": "unknown",
+				"attribution": "W. K. Newey, K. D. West (1987). A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix. Econometrica. https://doi.org/10.2307/1913610",
+				"retrieved": "2027-01-02"
+			},
+			{
 				"name": "Reduced Complexity Model Intercomparison Project Phase 1: introduction and evaluation of global-mean temperature response",
 				"url": "https://gmd.copernicus.org/articles/13/5175/2020/",
 				"doi": "10.5194/gmd-13-5175-2020",
@@ -349,6 +357,15 @@
 				"doi": "10.1080/13658810701371858",
 				"licence": "publisher terms",
 				"attribution": "B. Poulter, P. N. Halpin (2008). Raster modelling of coastal flooding from sea-level rise. International Journal of Geographical Information Science. https://doi.org/10.1080/13658810701371858",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "PyWorld3",
+				"url": "https://pypi.org/project/pyworld3/1.1/",
+				"licence": "CECILL-2.1",
+				"licence_url": "https://spdx.org/licenses/CECILL-2.1.html",
+				"attribution": "Charles Vanwynsberghe (2021). PyWorld3. Version 1.1. https://pypi.org/project/pyworld3/1.1/",
+				"revision": "1.1",
 				"retrieved": "2027-01-01"
 			},
 			{
@@ -387,6 +404,15 @@
 				"retrieved": "2027-01-01"
 			},
 			{
+				"name": "statsmodels",
+				"url": "https://pypi.org/project/statsmodels/0.14.6/",
+				"licence": "BSD-3-Clause",
+				"licence_url": "https://github.com/statsmodels/statsmodels/blob/v0.14.6/LICENSE.txt",
+				"attribution": "statsmodels developers (2025). statsmodels. Version 0.14.6. https://pypi.org/project/statsmodels/0.14.6/",
+				"revision": "0.14.6",
+				"retrieved": "2027-01-02"
+			},
+			{
 				"name": "Thermohaline Convection with Two Stable Regimes of Flow",
 				"url": "https://tellusjournal.org/articles/10.3402/tellusa.v13i2.9491",
 				"doi": "10.1111/j.2153-3490.1961.tb00079.x",
@@ -419,6 +445,15 @@
 				"doi": "10.1152/japplphysiol.00738.2021",
 				"licence": "publisher terms",
 				"attribution": "Daniel J. Vecellio, S. Tony Wolf, Rachel M. Cottle, W. Larry Kenney (2022). Evaluating the 35°C wet-bulb temperature adaptability threshold for young, healthy subjects (PSU HEAT Project). Journal of Applied Physiology. https://doi.org/10.1152/japplphysiol.00738.2021",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "WorldDynamics.jl",
+				"url": "https://github.com/worlddynamics/WorldDynamics.jl/tree/7315afe159dc23e2af5482c215669b2572545068",
+				"licence": "MIT",
+				"licence_url": "https://github.com/worlddynamics/WorldDynamics.jl/blob/7315afe159dc23e2af5482c215669b2572545068/LICENSE",
+				"attribution": "Emanuele Natale, Pierluigi Crescenzi, Paulo Bruno Serafim (2022). WorldDynamics.jl. Version 1.0.0. https://github.com/worlddynamics/WorldDynamics.jl/tree/7315afe159dc23e2af5482c215669b2572545068",
+				"revision": "1.0.0",
 				"retrieved": "2027-01-01"
 			},
 			{

@@ -74,10 +74,20 @@ export function listFiles(manifest: unknown): PackFile[] {
 	});
 }
 
+// The page shell listens for successful reads. Workers pass their own metadata
+// back with their answers. Model code and Node callers need no UI dependency.
+type Watch = (pack: VerifiedPack) => (path: string) => void;
+let watch: (() => Watch) | undefined;
+export function watchOpenedPacks(observer?: () => Watch) {
+	watch = observer;
+}
+
 /** A pack opened by its manifest. Every read is verified; unlisted files do not exist. */
 export class VerifiedPack<M = unknown> {
 	/** Files read and their stored bytes, for progress and measurements. */
 	readonly read = { files: 0, bytes: 0 };
+	private report?: (path: string) => void;
+	private readonly used = new Set<string>();
 	private readonly files: Map<string, PackFile>;
 
 	private constructor(
@@ -92,18 +102,28 @@ export class VerifiedPack<M = unknown> {
 	/** `manifestUrl` must be absolute in a worker: a worker resolves against its own script. */
 	static async open<M = unknown>(manifestUrl: string | URL): Promise<VerifiedPack<M>> {
 		const url = new URL(manifestUrl, globalThis.location?.href).href;
+		const opened = watch?.();
 		const bytes = await fetchBytes(url);
-		return new VerifiedPack<M>(url, JSON.parse(new TextDecoder().decode(bytes)) as M, await sha256Hex(bytes));
+		const pack = new VerifiedPack<M>(url, JSON.parse(new TextDecoder().decode(bytes)) as M, await sha256Hex(bytes));
+		if (opened) pack.report = opened(pack);
+		return pack;
 	}
 
 	has(path: string): boolean {
 		return this.files.has(path);
 	}
 
+	/** Paths in this pack, once each, in the order their first verification completed. */
+	get usedFiles(): string[] {
+		return [...this.used];
+	}
+
 	async bytes(path: string): Promise<Uint8Array<ArrayBuffer>> {
 		const file = this.files.get(path);
 		if (!file) throw new Error(`${path} is not listed in ${this.url}`);
 		const bytes = await fetchVerified(new URL(path, this.url), file.sha256);
+		if (!this.used.has(path)) this.report?.(path);
+		this.used.add(path);
 		this.read.files += 1;
 		this.read.bytes += bytes.length;
 		return bytes;

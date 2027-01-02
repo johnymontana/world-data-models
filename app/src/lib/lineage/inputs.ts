@@ -2,6 +2,7 @@
 // them as JSON; these lines are for reading.
 
 import type { EmissionsEdit, FairInputs } from '../models/fair/types';
+import type { Alignment, Years } from '../observations/series';
 import type { NewRun } from '../session/run-registry';
 
 export interface InputLine {
@@ -38,7 +39,15 @@ const LABELS: Record<string, [label: string, unit: string]> = {
 	points: ['Values on each way', ''],
 	forcing: ['Forcing', ''],
 	sketch: ['CO₂ made from your sketch', ''],
-	turnover: ['Made from the stock of equipment', '']
+	turnover: ['Made from the stock of equipment', ''],
+	place: ['Study area', ''],
+	neighbours: ['Neighbours per cell', ''],
+	datum: ['Vertical datum', ''],
+	gaugePeriod: ['Gauge baseline years', ''],
+	riseMm: ['Change from the gauge baseline', 'mm'],
+	waterMm: ['Water height in the vertical datum', 'mm'],
+	projectionYear: ['AR6 projection year', ''],
+	quantile: ['Assessed quantile', '']
 };
 
 /** Shortest text that is still clearly the number; the JSON has every digit. */
@@ -69,8 +78,10 @@ function forcingLines(forcing: Record<string, unknown>): InputLine[] {
 	if (forcing.kind === 'step') return [{ label: 'Forcing', value: `${number(forcing.level as number)} W m⁻² at once, held for ${forcing.years} years` }];
 	if (forcing.kind === 'ramp') return [{ label: 'Forcing', value: `rising to ${number(forcing.level as number)} W m⁻² over ${forcing.rampYears} years, then held to year ${forcing.years}` }];
 	const model = forcing.model as { crate: string; version: string; sha256: string };
+	const sources = forcing.aerosols ? 'total forcing and aerosol forcing separately' : 'total forcing';
 	return [
-		{ label: 'Forcing', value: `total forcing of a FaIR run, percentile ${forcing.percentile} of its members in each year` },
+		{ label: 'Forcing', value: `${sources} of a FaIR run, percentile ${forcing.percentile} of its members in each year` },
+		...(forcing.aerosols ? [{ label: 'Aerosol forcing', value: 'Sum of aerosol–radiation and aerosol–cloud interactions within each member' }] : []),
 		{ label: 'Module of that FaIR run', value: `${model.crate} ${model.version}, SHA-256 ${model.sha256}` },
 		...fairLines(forcing.inputs as Omit<FairInputs, 'scenario'>).map(({ label, value }) => ({ label: `FaIR: ${label}`, value }))
 	];
@@ -79,6 +90,29 @@ function forcingLines(forcing: Record<string, unknown>): InputLine[] {
 function line(key: string, value: unknown): InputLine[] {
 	const [label, unit] = LABELS[key] ?? [key, ''];
 	if (typeof value === 'number') return [{ label, value: number(value) + (unit && ` ${unit}`) }];
+	if (key === 'sensitivities' && Array.isArray(value)) {
+		return [
+			{ label: 'Sensitivities (°C)', value: value.join(', ') },
+			{ label: 'Feedback parameter', value: 'Forcing of a doubling of CO₂ divided by each sensitivity' }
+		];
+	}
+	if (key === 'factors' && Array.isArray(value)) {
+		return [
+			{ label: 'Aerosol factors', value: value.join(', ') },
+			{ label: 'Response at each factor', value: 'Response to total forcing plus (factor − 1) times the response to aerosol forcing alone' }
+		];
+	}
+	if ((key === 'baseline' || key === 'late') && value && typeof value === 'object') {
+		const { from, to } = value as Years;
+		return [{ label: key === 'baseline' ? 'Two-layer warming relative to' : 'Late-century mean', value: `${from}–${to}` }];
+	}
+	if (key === 'alignment' && value && typeof value === 'object') {
+		const { anchor, baseline, overlap } = value as Alignment;
+		return [{
+			label: 'Observed temperatures',
+			value: `Relative to ${baseline.from}–${baseline.to}. Shorter records are aligned to ${anchor} over ${overlap.from}–${overlap.to}.`
+		}];
+	}
 	if (key === 'start' && typeof value === 'string') return [{ label, value: SWEPT[value] ?? value }];
 	if (key === 'start' && value && typeof value === 'object') {
 		const { reference, temperature } = value as { reference?: string; temperature?: number[] };

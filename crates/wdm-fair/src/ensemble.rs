@@ -296,7 +296,10 @@ impl Ensemble {
     /// number from 0 to 2⁵³.
     ///
     /// A species property that the model reads must have a finite value, from
-    /// the calibration or from the species table.
+    /// the calibration or from the species table. This loader checks the
+    /// properties for [`Ch4Method::Thornhill2021`], the calibration's default.
+    /// For [`Ch4Method::Leach2021`], use
+    /// [`Self::from_fair_calibrate_csv_with_ch4_method`].
     ///
     /// This is stricter than Python FaIR set up as in fair-calibrate. That
     /// also stops at a missing column, and at an empty cell in `clim_c`,
@@ -307,6 +310,18 @@ impl Ensemble {
     pub fn from_fair_calibrate_csv(
         species: SpeciesTable,
         calibration: &str,
+    ) -> Result<Self, Error> {
+        Self::from_fair_calibrate_csv_with_ch4_method(species, calibration, Ch4Method::default())
+    }
+
+    /// Read the same posterior as [`Self::from_fair_calibrate_csv`], checking
+    /// species properties for the given methane lifetime method. Pass
+    /// [`RunOptions::ch4_method`] here to check the inputs for the intended run.
+    /// The ensemble does not store this choice.
+    pub fn from_fair_calibrate_csv_with_ch4_method(
+        species: SpeciesTable,
+        calibration: &str,
+        ch4_method: Ch4Method,
     ) -> Result<Self, Error> {
         let table = Table::parse(calibration)?;
         let series = ["solar_erf", "solar_trend_shape", "volcanic_erf"];
@@ -529,7 +544,7 @@ impl Ensemble {
         if let Some(member) = ensemble.members.first() {
             let required = ensemble
                 .layout
-                .required_properties(&ensemble.species, Ch4Method::default());
+                .required_properties(&ensemble.species, ch4_method);
             let mut properties = vec![0.0; ensemble.species.values().len()];
             ensemble.fill_properties(member, &required, &mut properties)?;
         }
@@ -600,6 +615,10 @@ impl Ensemble {
     }
 
     /// Run every member through a scenario.
+    ///
+    /// Each run checks the species properties required by
+    /// [`RunOptions::ch4_method`], even if the ensemble was loaded for another
+    /// method. A missing value returns an error naming the species and property.
     pub fn run(&self, scenario: &Scenario, options: &RunOptions) -> Result<Outputs, Error> {
         self.run_members(scenario, 0..self.len(), options)
     }

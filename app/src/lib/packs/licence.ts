@@ -45,10 +45,12 @@ const publisher = (name: string): Known => ({ name, classes: ['restricted'], ter
 
 const KNOWN = new Map<string, Known>([
 	['Apache-2.0', open('Apache-2.0')],
+	['BSD-3-Clause', open('BSD 3-Clause')],
 	['MIT', open('MIT')],
 	['CC0-1.0', open('CC0 1.0')],
 	['OGL-UK-3.0', open('Open Government Licence 3.0 (UK)')],
 	['CDLA-Permissive-2.0', open('CDLA Permissive 2.0')],
+	['CECILL-2.1', shareAlike('CeCILL 2.1')],
 	['ODbL-1.0', shareAlike('ODbL 1.0')],
 	['Public domain', open('Public domain')],
 	['LicenseRef-US-public-domain', open('US Government work, public domain')],
@@ -136,4 +138,13 @@ export function describeLicence(from: string | LicenceEntry): LicenceInfo {
 	const classes = STRICTEST_FIRST.filter((c) => found.has(c));
 	const name = [...new Set(known.map((k) => k.name))].join(' and ');
 	return { class: classes[0]!, classes, label: terms.size ? `${name} · ${[...terms].join(', ')}` : name };
+}
+
+/** Display unknown terms as a warning. Validation still calls describeLicence and fails. */
+export function licenceLabel(from: string | LicenceEntry): string {
+	try {
+		return describeLicence(from).label;
+	} catch {
+		return `${licenceString(from) ?? 'No licence stated'} · not recognised, check its terms`;
+	}
 }

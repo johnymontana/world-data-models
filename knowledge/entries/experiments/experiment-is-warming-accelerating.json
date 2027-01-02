@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "type": "Experiment",
+  "id": "experiment-is-warming-accelerating",
+  "name": "Is warming accelerating?",
+  "summary": "Fit one trend to annual temperatures, then let the slope change in a year you choose. See how the change compares with the year-to-year noise in two records.",
+  "addresses": "is-warming-accelerating",
+  "uses_models": [
+    "broken-stick-trend"
+  ],
+  "shows": [
+    "foster-rahmstorf-2026-warming-accelerated",
+    "igcc-2025-aerosol-acceleration"
+  ],
+  "leaves_out": [
+    "The effects of El Niño, volcanic eruptions and the Sun remain in the temperatures.",
+    "Dependence beyond one year and uncertainty in the observations themselves.",
+    "A correction for trying many break years. Searching for the largest change makes chance results easier to find."
+  ]
+}

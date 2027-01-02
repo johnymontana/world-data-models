@@ -15,7 +15,7 @@ import { markersIn, testsIn } from './check.mjs';
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
 const script = join(repo, 'validation/check.mjs');
 /** What the check reads. */
-const NEEDED = ['.gitignore', 'Cargo.toml', 'Cargo.lock', 'app/src/lib', 'app/static', 'crates', 'docs/PLAN.md', 'knowledge/entries/models', 'packs', 'validation'];
+const NEEDED = ['.gitignore', 'Cargo.toml', 'Cargo.lock', 'app/src/lib', 'app/static', 'crates', 'docs/PLAN.md', 'knowledge/entries/models', 'packs', 'pipeline/world3', 'validation'];
 
 let root;
 before(() => {

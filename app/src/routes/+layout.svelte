@@ -1,8 +1,13 @@
 <script lang="ts">
+	import DataLicences from '../lib/packs/DataLicences.svelte';
+	import { watchOpenedPacks } from '../lib/packs/verified';
+	import { watchPack } from '../lib/packs/usage';
 	import { page } from '$app/state';
 	import { pageAt } from '../lib/shell/pages';
 	import { href, pages } from './pages';
 	import '../lib/styles/app.css';
+
+	if (typeof window !== 'undefined') watchOpenedPacks(watchPack);
 
 	let { children } = $props();
 
@@ -24,6 +29,10 @@
 </nav>
 
 {@render children()}
+
+{#key page.url.pathname}
+	<DataLicences path={page.url.pathname} />
+{/key}
 
 <style>
 	nav {

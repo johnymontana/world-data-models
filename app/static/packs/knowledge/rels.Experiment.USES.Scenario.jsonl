@@ -6,4 +6,14 @@
 {"a":"experiment-how-much-warming-do-aerosols-hide","b":"ssp126","p":{}}
 {"a":"experiment-how-much-warming-do-aerosols-hide","b":"ssp245","p":{}}
 {"a":"experiment-how-much-warming-do-aerosols-hide","b":"ssp370","p":{}}
+{"a":"experiment-how-plausible-are-high-scenarios","b":"ssp119","p":{}}
+{"a":"experiment-how-plausible-are-high-scenarios","b":"ssp126","p":{}}
+{"a":"experiment-how-plausible-are-high-scenarios","b":"ssp245","p":{}}
+{"a":"experiment-how-plausible-are-high-scenarios","b":"ssp370","p":{}}
+{"a":"experiment-how-plausible-are-high-scenarios","b":"ssp434","p":{}}
+{"a":"experiment-how-plausible-are-high-scenarios","b":"ssp460","p":{}}
+{"a":"experiment-how-plausible-are-high-scenarios","b":"ssp534-over","p":{}}
+{"a":"experiment-how-plausible-are-high-scenarios","b":"ssp585","p":{}}
 {"a":"experiment-how-sensitive-is-the-climate","b":"ssp245","p":{}}
+{"a":"experiment-what-happens-after-net-zero","b":"ssp119","p":{}}
+{"a":"experiment-what-happens-after-net-zero","b":"ssp534-over","p":{}}

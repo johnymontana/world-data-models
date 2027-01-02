@@ -10,11 +10,12 @@
 // field is fetched when it is asked for, and then kept.
 
 import * as zarr from 'zarrita';
+import type { LicenceEntry } from '../packs/licence';
 import { VerifiedPack, type PackIdentity } from '../packs/verified';
 import { gridFromCoordinates, type LonLatGrid } from './grid';
 import type { Season, Variable } from './quantity';
 
-export interface PatternSource {
+export interface PatternSource extends LicenceEntry {
 	name: string;
 	url: string;
 	version: string;
@@ -25,7 +26,8 @@ export interface PatternSource {
 	experiment?: string;
 	variable?: Variable;
 	sha256?: string;
-	licence: string;
+	/** A source drawn from the atlas bundle, such as the region outlines. */
+	bundle_sha256?: string;
 	licence_url: string;
 	/** The licence text carried by the source file itself, verbatim. */
 	licence_in_file?: string;
@@ -68,13 +70,12 @@ export interface FieldEntry {
 	};
 }
 
-export interface PatternManifest {
+export interface PatternManifest extends LicenceEntry {
 	format: 3;
 	kind: 'array';
 	name: string;
 	title: string;
 	description: string;
-	licence: string;
 	licence_url: string;
 	attribution: string;
 	period: { baseline: [number, number]; future: [number, number]; scenario: string };

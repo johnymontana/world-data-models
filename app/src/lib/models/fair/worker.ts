@@ -25,6 +25,8 @@ class Cancelled extends Error {}
 async function load(config: WorkerConfig): Promise<FairEngine> {
 	const [module, pack] = await Promise.all([fetchVerified(config.wasmUrl, config.sha256), VerifiedPack.open<ScenarioManifest>(config.manifestUrl)]);
 	const loadedEngine = await FairEngine.load(module, { crate: config.crate, version: config.version, sha256: config.sha256 }, pack);
+	// Send the manifest once, before any answer. A cached run can outlive the worker.
+	scope.postMessage({ opened: { url: pack.url, manifest: pack.manifest, sha256: pack.sha256 } });
 	loaded = true;
 	return loadedEngine;
 }

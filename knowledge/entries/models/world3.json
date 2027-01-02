@@ -2,10 +2,12 @@
   "format": 1,
   "type": "Model",
   "id": "world3",
-  "name": "World3 / World3-03",
+  "name": "World3 (1974)",
   "family": "system-dynamics-models",
-  "summary": "The model behind The Limits to Growth. It follows interactions between food production, industrial output, population, resources and pollution through this century under different assumptions. It treats the world as a whole and compares scenarios; it is not a forecast. One study compared four of its scenarios with observed data and found two that fit best. What the model was calibrated to is not recorded here, because only the abstract of that study was read.",
+  "summary": "World3 treats the world as a whole. It explores how population, capital, food production, non-renewable resources and persistent pollution affect one another. The version here is from Dynamics of Growth in a Finite World (1974). The first printings of The Limits to Growth used an earlier version. World3-03 came later. WorldDynamics.jl documents the equations and tables. PyWorld3 1.1 provides the numerical reference for two illustrative runs from 1900 to 2100 in half-year steps. A separate study compared four World3 scenarios with observations. What the 1974 model was calibrated to is not recorded here.",
   "described_in": [
-    "herrington-2021-limits-to-growth"
+    "herrington-2021-limits-to-growth",
+    "pyworld3-1-1",
+    "worlddynamics-jl-1-0-0"
   ]
 }

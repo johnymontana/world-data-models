@@ -1,8 +1,11 @@
 <!-- The warming map: local change = a model's pattern x global warming from the current FaIR run. -->
 <script lang="ts">
+	import DomainWarning from '../../lib/models/fair/DomainWarning.svelte';
 	import { onMount, tick, untrack } from 'svelte';
 	import { asset, resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { LAND, loadBasemap, OCEAN } from '../../lib/globe/basemap';
+	import FrameReadout from '../../lib/globe/FrameReadout.svelte';
 	import { contains, wrapLongitude } from '../../lib/globe/geometry';
 	import { bilinear, cellAt, cellCentre } from '../../lib/globe/grid';
 	import Legend from '../../lib/globe/Legend.svelte';
@@ -12,12 +15,15 @@
 	import { loadRegions, outline, type Region } from '../../lib/globe/regions';
 	import RegionPanel from '../../lib/globe/RegionPanel.svelte';
 	import RegionTable, { type RegionRow } from '../../lib/globe/RegionTable.svelte';
-	import { csv, latitude, longitude, mean, scale, signed, size, spreadAt, step } from '../../lib/globe/warming';
-	import { valueAt, type FairRun } from '../../lib/models/fair';
+	import { csv, latitude, longitude, mean, patternCredits, scale, scenarioCredits, signed, size, spreadAt, step } from '../../lib/globe/warming';
+	import { affectedBy, valueAt, type FairRun } from '../../lib/models/fair';
 	import { LineagePanel, recorder } from '../../lib/lineage';
+	import { licenceLabel, licenceString } from '../../lib/packs/licence';
+	import { pageReader, scenarioFacts, usedBy } from '../../lib/packs/usage';
 	import LicenceLabel from '../../lib/packs/LicenceLabel.svelte';
 	import { sharedConstellation } from '../../lib/runtime/shared';
-	import { describeFairRun, runRegistry, session } from '../../lib/session';
+	import TimeScrubber from '../../lib/session/TimeScrubber.svelte';
+	import { clampYear, describeFairRun, runRegistry, session } from '../../lib/session';
 
 	const FIRST_YEAR = 1850;
 	const LAST_YEAR = 2100;
@@ -28,9 +34,8 @@
 		[5, '5th percentile'],
 		[95, '95th percentile']
 	] as const;
-	const YEARS_PER_SECOND = 12;
 
-	const { current } = session();
+	const { current, year: requestedYear, place } = session();
 	const registry = runRegistry();
 	const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
@@ -46,6 +51,7 @@
 	let packError = $state('');
 	let mapError = $state('');
 	let basemapError = $state('');
+	let basemapReady = $state(false);
 	let regionError = $state('');
 	let layersError = $state('');
 	let fieldError = $state('');
@@ -55,10 +61,9 @@
 
 	// What the visitor chose.
 	let mode = $state<'run' | 'level'>('run');
-	let year = $state(2050);
+	const year = $derived(clampYear($requestedYear, FIRST_YEAR, LAST_YEAR));
 	let percentile = $state<number>(50);
 	let level = $state(2);
-	let playing = $state(false);
 	let variable = $state<Variable>('tas');
 	let season = $state<Season>('annual');
 	/** `mean`, `sd` or a model's name. */
@@ -67,9 +72,12 @@
 	let outlines = $state(true);
 	let rawCells = $state(false);
 
-	let point = $state.raw<{ lon: number; lat: number } | null>(null);
-	let pinned = $state(false);
-	let selected = $state<string | null>(null);
+	// Hover is transient. Only a deliberate choice follows the visitor.
+	let pointer = $state.raw<{ lon: number; lat: number } | null>(null);
+	const pinned = $derived($place?.kind === 'point');
+	const point = $derived($place?.kind === 'point' ? $place : pointer);
+	const pointRegion = $derived(point && regions.find((r) => contains(r.shape, wrapLongitude(point!.lon), point!.lat)));
+	const selected = $derived($place?.kind === 'region' ? $place.key : pinned ? pointRegion?.key ?? null : null);
 	let typedLat = $state<number | null>(null);
 	let typedLon = $state<number | null>(null);
 	let announcement = $state('');
@@ -80,6 +88,11 @@
 	let described = $state.raw<FairRun | null>(null);
 
 	const run = $derived($current.run);
+	// The session may have completed this run before the map opened.
+	$effect(() => {
+		const facts = mode === 'run' && run && usedBy(run);
+		if (facts) pageReader()(facts);
+	});
 	const globalWarming = $derived(mode === 'level' ? level : run ? valueAt(run, 'warming', year, percentile) : NaN);
 	/** Without a global warming there is nothing to draw, rank or download. */
 	const scaled = $derived(Number.isFinite(globalWarming));
@@ -165,7 +178,6 @@
 		const { grid } = pack;
 		const { i, j } = cellAt(grid, point.lon, point.lat);
 		const k = j * grid.nlon + i;
-		const lon = wrapLongitude(point.lon);
 		const each = layers?.map((layer) => layer[k]!);
 		const here = (model >= 0 ? layers?.[model]?.[k] : pattern.mean[k]) ?? NaN;
 		return {
@@ -178,14 +190,20 @@
 			sd: pattern.sd[k]! * Math.abs(globalWarming),
 			spread: each && spreadAt(each, globalWarming, quantity.floor),
 			agree: pattern.agree[k]!,
-			region: regions.find((r) => contains(r.shape, lon, point!.lat))
+			region: pointRegion
 		};
 	});
 
 	function pin(at: { lon: number; lat: number }) {
-		point = at;
-		pinned = true;
-		selected = probe?.region?.key ?? null;
+		const lon = wrapLongitude(at.lon);
+		pointer = null;
+		session().setPlace({ kind: 'point', lon, lat: at.lat, name: latitude(at.lat) + ', ' + longitude(lon) });
+	}
+
+	function selectRegion(key: string | null) {
+		const choice = regions.find((r) => r.key === key);
+		pointer = null;
+		session().setPlace(choice ? { kind: 'region', key: choice.key, name: choice.name } : null);
 	}
 
 	async function readTyped(event: SubmitEvent) {
@@ -216,55 +234,51 @@
 
 	$effect(() => view?.setRegion(region ? outline(region) : null));
 
+	let downloadError = $state('');
+
 	/** Every row says what it is and where it comes from, because a file travels without this page. */
-	function download() {
+	async function download() {
 		if (!pack || !entry || !scaled || waiting) return;
 		const { columnUnit, variable: v, floor } = quantity;
 		const { manifest, identity, models } = pack;
 		const surface = new Map(regions.map((r) => [r.key, r.surface]));
+		// Snapshot the displayed field and year before awaiting the run's credits.
+		const file = `regional-${v === 'tas' ? 'warming' : 'precipitation'}${entry.season === 'annual' ? '' : `-${entry.season}`}.csv`;
 		const origin = [
 			`emulated by pattern scaling (${manifest.period.scenario} patterns x global warming); not climate model output for this pathway`,
 			mode === 'level' ? 'none: a fixed warming level' : (runRecord?.id ?? 'not recorded'),
 			identity.name,
 			identity.sha256,
-			manifest.licence,
-			`Adapted from CMIP6 output of ${models.join(', ')}, and ${regionSource?.name}. Citations and DOIs: ${new URL(asset('packs/patterns/manifest.json'), location.href).href}`
+			licenceString(manifest) ?? 'No licence stated',
+			`${manifest.attribution} Adapted from CMIP6 output of ${models.join(', ')}, and ${regionSource?.name}. Citations and DOIs: ${new URL(asset('packs/patterns/manifest.json'), location.href).href}`,
+			patternCredits(manifest, v),
+			licenceLabel(manifest)
 		];
-		const text = csv(
-			[
-				'region', 'name', 'surface', 'global_warming_degC', 'basis', 'variable', 'season', 'layer',
-				v === 'tas' ? 'local_warming_degC' : 'local_precipitation_change_percent', ...['sd', 'min', 'max'].map((name) => `${name}_${columnUnit}`),
-				...models.map((m) => `${m}_pattern_scaled_${columnUnit}`),
-				'kind', 'fair_run', 'pattern_pack', 'pattern_pack_sha256', 'pattern_licence', 'pattern_attribution'
-			],
-			rows.map((r) => [
-				r.key, r.name, surface.get(r.key)!, globalWarming, `${basis}, ${baseline}`, v, entry.season, layerName,
-				...[r.value, r.sd, r.min, r.max, ...patternsOf.get(r.key)!.means.map((m) => scale(m, globalWarming, floor))].map((n) => (Number.isNaN(n) ? '' : Number(n.toFixed(4)))),
-				...origin
-			])
-		);
+		const header = [
+			'region', 'name', 'surface', 'global_warming_degC', 'basis', 'variable', 'season', 'layer',
+			v === 'tas' ? 'local_warming_degC' : 'local_precipitation_change_percent', ...['sd', 'min', 'max'].map((name) => `${name}_${columnUnit}`),
+			...models.map((m) => `${m}_pattern_scaled_${columnUnit}`),
+			'kind', 'fair_run', 'pattern_pack', 'pattern_pack_sha256', 'pattern_licence', 'pattern_attribution', 'pattern_sources', 'pattern_licence_terms',
+			'fair_pack_sha256', 'fair_sources', 'fair_licences', 'fair_attribution'
+		];
+		const values = rows.map((r) => [
+			r.key, r.name, surface.get(r.key)!, globalWarming, `${basis}, ${baseline}`, v, entry.season, layerName,
+			...[r.value, r.sd, r.min, r.max, ...patternsOf.get(r.key)!.means.map((m) => scale(m, globalWarming, floor))].map((n) => (Number.isNaN(n) ? '' : Number(n.toFixed(4))))
+		]);
+		downloadError = '';
+		try {
+			origin.push(...scenarioCredits(mode === 'run' && run ? await scenarioFacts(run) : null));
+		} catch (err) {
+			downloadError = `The file needs the scenario sources and licences. ${message(err)}`;
+			return;
+		}
+		const text = csv(header, values.map((row) => [...row, ...origin]));
 		const link = document.createElement('a');
 		link.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
-		link.download = `regional-${v === 'tas' ? 'warming' : 'precipitation'}${entry.season === 'annual' ? '' : `-${entry.season}`}.csv`;
+		link.download = file;
 		link.click();
 		setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
 	}
-
-	// ---- playing the years ---------------------------------------------------
-
-	$effect(() => {
-		if (!playing) return;
-		let at = untrack(() => (year >= LAST_YEAR ? FIRST_YEAR : year));
-		let last = performance.now();
-		let frame = requestAnimationFrame(function next(now) {
-			at += (YEARS_PER_SECOND * (now - last)) / 1000;
-			last = now;
-			year = Math.min(Math.floor(at), LAST_YEAR);
-			if (year >= LAST_YEAR) playing = false;
-			else frame = requestAnimationFrame(next);
-		});
-		return () => cancelAnimationFrame(frame);
-	});
 
 	// ---- the run's id --------------------------------------------------------
 
@@ -285,6 +299,21 @@
 	const modelSources = $derived(pack?.manifest.sources.filter((s) => s.model && (model < 0 || s.model === show) && (s.variable === 'tas' || s.variable === entry?.variable)) ?? []);
 	const regionSource = $derived(pack?.manifest.sources.find((s) => !s.model));
 
+	// The optional frame test drives the same range input as a visitor.
+	let levelMode: HTMLInputElement;
+	let slider = $state<HTMLInputElement>();
+	async function fixedLevel() {
+		const previous = { mode, level };
+		const restore = () => { ({ mode, level } = previous); };
+		levelMode.click();
+		await tick();
+		if (!slider) {
+			restore();
+			throw new Error('The warming slider is unavailable.');
+		}
+		return { slider, restore };
+	}
+
 	// ---- start ---------------------------------------------------------------
 
 	onMount(() => {
@@ -294,7 +323,7 @@
 		try {
 			view = new MapView(container, {
 				hover: (at) => {
-					if (!pinned) point = at;
+					if (!pinned) pointer = at;
 				},
 				click: pin,
 				drawing: (ok) => (drawing = ok)
@@ -303,8 +332,16 @@
 			mapError = message(err);
 		}
 		const started = view;
+		if ($place?.kind === 'point') {
+			typedLon = $place.lon;
+			typedLat = $place.lat;
+			started?.map.jumpTo({ center: [typedLon, typedLat] });
+		}
 		loadBasemap(asset('basemap/manifest.json')).then(
-			(basemap) => started?.setBasemap(basemap),
+			(basemap) => {
+				started?.setBasemap(basemap);
+				basemapReady = true;
+			},
 			(err: unknown) => (basemapError = message(err))
 		);
 		openPatterns(asset('packs/patterns/manifest.json')).then(
@@ -351,32 +388,19 @@
 	<p>
 		How much temperature and precipitation change at each place for a given global warming, over the year and by season. Emulated by pattern scaling: each climate model’s local change per degree of its
 		global change, times the global warming you choose. It is not a climate model run of this pathway.
+		See <a href="https://doi.org/10.1007/s10584-013-1032-9">Tebaldi and Arblaster (2014)</a> on the method and its limits (abstract read 1 January 2027).
 	</p>
 
 	<fieldset class="controls">
 		<legend>Global warming from</legend>
 		<label><input type="radio" bind:group={mode} value="run" data-testid="mode-run" /> the current FaIR run</label>
-		<label><input type="radio" bind:group={mode} value="level" onchange={() => (playing = false)} data-testid="mode-level" /> a fixed warming level</label>
+		<label><input type="radio" bind:this={levelMode} bind:group={mode} value="level" data-testid="mode-level" /> a fixed warming level</label>
 	</fieldset>
 
 	<div class="controls">
 		{#if mode === 'run'}
-			<div class="field grow">
-				<label for="year">Year</label>
-				<input
-					id="year"
-					type="range"
-					min={FIRST_YEAR}
-					max={LAST_YEAR}
-					step="1"
-					bind:value={year}
-					disabled={!run || playing}
-					aria-valuetext="{year}, {signed(globalWarming)} °C global warming"
-					data-testid="year"
-				/>
-			</div>
-			<output for="year" aria-live="off" data-testid="year-value">{year}</output>
-			<button type="button" onclick={() => (playing = !playing)} disabled={!run} data-testid="play">{playing ? 'Pause' : 'Play'}</button>
+			<TimeScrubber first={FIRST_YEAR} last={LAST_YEAR} disabled={!run}
+				valueText="{year}, {signed(globalWarming)} °C global warming" />
 			<label class="field">
 				Percentile of the ensemble
 				<select bind:value={percentile} data-testid="percentile">
@@ -386,7 +410,7 @@
 		{:else}
 			<div class="field grow">
 				<label for="level">Global warming level</label>
-				<input id="level" type="range" min="0" max={MAX_LEVEL} step="0.1" bind:value={level} aria-valuetext="{level.toFixed(1)} °C" data-testid="delta" />
+				<input id="level" type="range" min="0" max={MAX_LEVEL} step="0.1" bind:this={slider} bind:value={level} aria-valuetext="{level.toFixed(1)} °C" data-testid="delta" />
 			</div>
 			<output for="level" aria-live="off" data-testid="delta-value">{level.toFixed(1)} °C</output>
 			{#each LEVELS as preset (preset)}
@@ -406,6 +430,12 @@
 			<span class="hint">SSP5-8.5 is a stress test of very high emissions, not business as usual.</span>
 		{/if}
 	</p>
+	{#if mode === 'run' && run}
+		<DomainWarning {run} />
+		{#if run.domain.count}
+			<p class="hint" data-testid="affected-year">By the start of {year}, {affectedBy(run, year)} of {run.inputs.members.count} members are outside the range.</p>
+		{/if}
+	{/if}
 	{#if mode === 'run' && $current.error}
 		<p class="error" role="alert">The climate model could not run: {$current.error} You can still choose a fixed warming level.</p>
 	{/if}
@@ -462,6 +492,13 @@
 
 	<div class="layout">
 		<div class="left">
+			{#if page.url.searchParams.has('perf') && view}
+				<FrameReadout
+					{view}
+					{fixedLevel}
+					ready={drawing && basemapReady && !!field && !!layers && !!regions.length && scaled && !loading}
+				/>
+			{/if}
 			<div class={['map', { off: mapError }]} bind:this={container} data-testid="map"></div>
 			<Legend
 				ramp={show === 'sd' ? quantity.spreadRamp : quantity.ramp}
@@ -502,7 +539,7 @@
 					<p>
 						<strong>{latitude(probe.lat)}, {longitude(probe.lon)}</strong>
 						{#if pinned}
-							(pinned) <button type="button" onclick={() => { pinned = false; point = null; selected = null; }} data-testid="unpin">Unpin</button>
+							(pinned) <button type="button" onclick={() => selectRegion(null)} data-testid="unpin">Unpin</button>
 						{/if}
 					</p>
 					<dl>
@@ -556,6 +593,7 @@
 				<RegionPanel
 					{region}
 					{quantity}
+					annual={entry?.season === 'annual'}
 					patterns={patternsOf.get(region.key)!.means}
 					cells={patternsOf.get(region.key)!.cells}
 					models={pack!.models}
@@ -564,7 +602,7 @@
 					selected={region.key === selected}
 					{valueOf}
 					{isDry}
-					onselect={(key) => (selected = key)}
+					onselect={selectRegion}
 				/>
 			{:else if regions.length}
 				<p class="hint">Point at a region, or choose one in the table, to see its mean change, the spread of models and its neighbours.</p>
@@ -583,9 +621,10 @@
 			caption="{quantity.variable === 'pr' ? 'Change in total precipitation, % of 1995–2014,' : 'Area-weighted mean local warming'} in the 58 IPCC AR6 reference regions, {during}, at {signed(globalWarming)} °C of global warming {baseline} ({basis})"
 			{selected}
 			{waiting}
-			onselect={(key) => (selected = key)}
+			onselect={selectRegion}
 			ondownload={download}
 		/>
+		{#if downloadError && mode === 'run'}<p class="error" role="alert">{downloadError}</p>{/if}
 	{/if}
 
 	{#if pack}
@@ -652,10 +691,17 @@
 			<p>
 				Grid: {pack.grid.nlon} × {pack.grid.nlat} cells of <span data-testid="grid-step">{step(pack.grid.dlon)}° × {step(pack.grid.dlat)}°</span>.
 				{agreement?.rule}
-				{#if agreement?.within !== undefined}The share of models follows the IPCC AR6 convention for agreement; the distance from the mean is this project’s choice.{/if}
+				<a href="https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Atlas.pdf#page=21">IPCC AR6, Cross-Chapter Box Atlas.1, approach B</a>
+				(read 1 January 2027) hatches places where fewer than 80% of models agree on the sign of change.
+				{#if agreement?.within !== undefined}
+					For temperature we use that share of models. The distance from the mean is this project’s choice.
+				{:else}
+					We use this sign test for precipitation.
+				{/if}
 			</p>
 			<p>
-				{pack.manifest.dry.rule} The limit follows the <a href={pack.manifest.dry.source.url}>{pack.manifest.dry.source.text}</a>.
+				{pack.manifest.dry.rule} {pack.manifest.dry.source.text}.
+				<a href={pack.manifest.dry.source.url}>IPCC AR6 WGI, Atlas chapter</a>.
 				December counts with the January and February of the same calendar year, so the four seasons add up to the year.
 			</p>
 			<p>Licence: <a href={pack.manifest.licence_url}><LicenceLabel licence={pack.manifest} /></a> {pack.manifest.attribution}</p>

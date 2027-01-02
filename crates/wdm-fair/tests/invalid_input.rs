@@ -8,7 +8,9 @@
 mod common;
 
 use common::{load_ensemble, load_scenario, pack_text};
-use wdm_fair::{Ensemble, Error, OutputSpec, Property, RunOptions, Scenario, SpeciesTable};
+use wdm_fair::{
+    Ch4Method, Ensemble, Error, OutputSpec, Property, RunOptions, Scenario, SpeciesTable,
+};
 
 const CALIBRATION: &str = "calibrated_constrained_parameters.csv";
 const FORCING: &str = "forcing_solar_volcanic.csv";
@@ -136,6 +138,41 @@ fn a_species_needs_every_property_the_model_reads() {
     // a flag has no "does not apply"; Python takes an empty one for true
     let e = message(species_with("CO2", "greenhouse_gas", ""), "flag");
     assert!(e.contains("flag"), "{e}");
+}
+
+#[test]
+fn methane_properties_follow_the_method_at_load_and_at_run() {
+    let calibrated = pack_text(CALIBRATION);
+    let options = RunOptions {
+        ch4_method: Ch4Method::Leach2021,
+        outputs: OutputSpec::climate(),
+        ..RunOptions::default()
+    };
+    let load = |table| {
+        Ensemble::from_fair_calibrate_csv_with_ch4_method(table, &calibrated, options.ch4_method)
+    };
+
+    // Only Leach2021 needs g0 for methane. Check it both at load and
+    // when switching methods after loading with the default.
+    let table = species_with("CH4", "g0", "").unwrap();
+    let e = message(load(table.clone()), "missing g0 at load");
+    assert!(e.contains("CH4") && e.contains("g0"), "{e}");
+    let ensemble = Ensemble::from_fair_calibrate_csv(table, &calibrated).unwrap();
+    let scenario = load_scenario(&ensemble, "ssp245");
+    let e = message(
+        ensemble.run_members(&scenario, 0..1, &options),
+        "missing g0 at run",
+    );
+    assert!(e.contains("CH4") && e.contains("g0"), "{e}");
+
+    // Removing a sensitivity used only by the default leaves Leach2021 unchanged.
+    let complete = load(species()).unwrap();
+    let expected = complete.run_members(&scenario, 0..1, &options).unwrap();
+    let table = species_with("CH4", "lifetime_temperature_sensitivity", "").unwrap();
+    let ensemble = load(table).unwrap();
+    let out = ensemble.run_members(&scenario, 0..1, &options).unwrap();
+    assert!(!out.temperature.is_empty());
+    assert_eq!(out, expected);
 }
 
 /// The same for members changed after loading.

@@ -47,6 +47,9 @@ test('the coal units are cited by the DOI of the PUDL data release, not of its s
 test('car lifetimes are the averages of the table of 31 countries', () => {
 	const fits = rows('car-lifetimes.csv').map(([, mean, shape]) => [Number(mean), Number(shape)] as const);
 	expect(fits).toHaveLength(31);
+	const count = (limit: number) => fits.filter(([, shape]) => shape === limit).length;
+	expect(cars.spread.note).toContain('limited to 2–6');
+	expect(cars.spread.note).toContain(`Of ${fits.length} fits, ${count(2) + count(6)} reached a limit (${count(2)} at 2 and ${count(6)} at 6)`);
 	const average = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
 	expect(average(fits.map(([mean]) => mean)).toFixed(1)).toBe(String(cars.meanLifetime.value));
 	const sd = (mean: number, shape: number) => mean * Math.sqrt(Math.exp(logGamma(1 + 2 / shape) - 2 * logGamma(1 + 1 / shape)) - 1);

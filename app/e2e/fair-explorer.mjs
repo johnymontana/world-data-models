@@ -5,6 +5,7 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { timeEdits } from './lib/fair-edits.mjs';
 import { instantiate } from '../../crates/wdm-fair/js/wdm-fair.mjs';
 
 const STEPS = 551;
@@ -76,6 +77,13 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 	};
 
 	await settled();
+
+	await check('explorer-scenario-database', 'the mitigation pathways link goes to the AR6 database record', async () => {
+		const link = page.getByRole('link', { name: 'AR6 Scenarios Database', exact: true });
+		expect(await link.isVisible(), 'no link to the database');
+		const href = await link.getAttribute('href');
+		expect(href === 'https://doi.org/10.5281/zenodo.7197970', `unexpected record: ${href}`);
+	});
 
 	await check('explorer-headlines', 'the three periods equal a direct run of the module, for three scenarios', async () => {
 		const seen = [];
@@ -482,30 +490,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 	await check('explorer-latency', 'time from an edit to its numbers on screen', async () => {
 		await undo();
 		await settled();
-		const times = await page.evaluate(async () => {
-			const input = document.querySelector('[data-testid=scale-ch4]');
-			const status = document.querySelector('[data-testid=run-status]');
-			const until = (want) =>
-				new Promise((resolve) => {
-					const look = () => status.dataset.status === want && (observer.disconnect(), resolve());
-					const observer = new MutationObserver(look);
-					observer.observe(status, { attributes: true });
-					look();
-				});
-			const times = [];
-			for (let i = 0; i < 20; i += 1) {
-				const start = performance.now();
-				input.value = String(i % 2 ? 1.5 : 0.5);
-				input.dispatchEvent(new Event('input', { bubbles: true }));
-				await until('running');
-				await until('ready');
-				// Until the frame with the new numbers and chart has been drawn.
-				await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
-				times.push(performance.now() - start);
-				await new Promise((resolve) => setTimeout(resolve, 200));
-			}
-			return times.sort((a, b) => a - b);
-		});
+		const times = await page.evaluate(timeEdits);
 		expect(times[10] < 5000, `median ${times[10]} ms`);
 		return `median ${Math.round(times[10])} ms, ${Math.round(times[0])} to ${Math.round(times[19])}, 20 edits`;
 	});

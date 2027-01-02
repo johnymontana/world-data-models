@@ -141,6 +141,51 @@ export default async ({ check, expect, open, newContext }) => {
 		expect(first === 'contains placeholders' && second === first, `${first}, then ${second}`);
 	});
 
+	await check('stores-memory', 'the meter drops after a replacement and the worker row shows its budget, reason and time', async () => {
+		const context = await newContext();
+		try {
+			const p = await open('stores', { context });
+			await booted(p);
+			const result = await p.evaluate(async () => {
+				const c = globalThis.__wdm.constellation;
+				const worker = () => c.snapshot().workers.find((w) => w.id === 'reference');
+				const standard = worker().memoryBudgetBytes;
+				const source = c.snapshot().stores.find((s) => s.name === 'knowledge').source;
+				// A second copy lets the harness give the worker a smaller budget.
+				const budget = worker().wasmBytes + 12 * 1024 * 1024;
+				await c.addStore({ name: 'extra', source, worker: 'reference', kind: 'bundle-readonly', memoryBudgetBytes: budget });
+				if (worker().restarts || worker().wasmBytes >= budget) throw new Error('No headroom for the test query');
+				const before = await c.stats('knowledge');
+				let peak = 0;
+				const stop = c.subscribe((state) => {
+					peak = Math.max(peak, state.workers.find((w) => w.id === 'reference').wasmBytes);
+				});
+				const refusal = await c.query('knowledge', 'UNWIND range(1, 400000000) AS i WITH collect(i) AS xs RETURN size(xs) AS n')
+					.then(() => 'accepted', (err) => err.message);
+				const after = await c.stats('knowledge');
+				stop();
+				return { standard, before, peak, after, budget, refusal, worker: worker() };
+			});
+			const { standard, before, peak, after, budget, refusal, worker } = result;
+			expect(standard === 256 * 1024 * 1024, String(standard));
+			expect(/single value of/.test(refusal), refusal);
+			expect(peak > budget && worker.wasmBytes < budget && worker.restarts === 1, JSON.stringify(result));
+			expect(before.nodes > 0 && before.nodes === after.nodes && before.relationships === after.relationships, JSON.stringify(result));
+			const item = p.locator('[data-testid=workers] tr[data-worker=reference][data-restarts="1"]');
+			await item.getByTestId('memory-restart').filter({ hasText: 'after exceeding the budget' }).waitFor();
+			const timestamp = await item.locator('time').getAttribute('datetime');
+			expect(Date.parse(timestamp) === worker.lastMemoryReplacement, timestamp);
+			const meter = await item.locator('meter').evaluate((m) => [m.value, m.max]);
+			expect(meter[0] === worker.wasmBytes && meter[1] === budget, JSON.stringify(meter));
+			const mib = (bytes) => (bytes / 1048576).toFixed(1);
+			const text = await item.innerText();
+			expect(text.includes(`${mib(worker.wasmBytes)} MiB of ${mib(budget)} MiB`), text);
+			return `${mib(peak)} to ${mib(worker.wasmBytes)} MiB, replacement and reopen ${worker.replacementMs.toFixed(1)} ms`;
+		} finally {
+			await context.close();
+		}
+	});
+
 	await check('stores-crash-limit', 'a worker that keeps failing is reported as given up, and can be tried again', async () => {
 		const worker = page.locator('[data-testid=workers] tr[data-worker=reference]');
 		const notice = page.getByTestId('notice');

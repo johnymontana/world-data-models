@@ -1,8 +1,8 @@
 # Recorded runs: `/runs`
 
 Pages that run a model record the run a visitor settles on: `/fair`, `/globe`,
-`/observations`, `/carbon-budget`, `/energy-balance`, `/two-layer` and `/stock-turnover`.
-`/experiments` and `/degree-days` do not yet. The same run made again is not recorded twice. This page lists
+`/observations`, `/carbon-budget`, `/energy-balance`, `/two-layer`, `/stock-turnover`
+and the [experiments](experiments.md). Repeating an identical run reuses its record. This page lists
 them, and the panel "Where does this come from?" on the other pages leads here. The
 contract for pages is in [app-foundation.md](../architecture/app-foundation.md), under
 Lineage.
@@ -24,6 +24,16 @@ Lineage.
   or hands the store over, which a button asks it to do.
 
 ## Limits
+
+- [Degree days](degree-days.md) sums daily values from a live response. Its
+  panel gives the source and receipt times. There is no local model run to save.
+  The extra calculations behind the FaIR page's warming comparison, unedited
+  reference and aerosol sensitivity view also stay out of the registry.
+- A two-layer run driven by FaIR gives 2081–2100 warming relative to the
+  1850–1900 mean. Final surface and deep-ocean changes are relative to the
+  start of the run, year 1750 for FaIR forcing and year 0 for a step or ramp.
+  Earlier records lack those labels. The next matching run adds one record
+  with the explicit labels and the same input hash. Older records are kept.
 
 - Runs stay in the browser profile that made them. There is no import.
 - A licence and a source come from the manifest on the site today. If the pack has

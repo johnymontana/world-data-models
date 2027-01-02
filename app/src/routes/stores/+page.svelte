@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { asset } from '$app/paths';
+	import { bundleCredits } from '../../lib/runtime/pack';
 	import { atlasSpec } from '../../lib/globe/regions';
 	import { defaultStores, type Constellation, type ConstellationState, type QueryResult, type StoreInfo } from '../../lib/runtime';
-	import { MEMORY_BUDGET, openStore, sharedConstellation, type StandingStore } from '../../lib/runtime/shared';
+	import { openStore, sharedConstellation, type StandingStore } from '../../lib/runtime/shared';
 
 	const MIB = 1024 * 1024;
 
@@ -56,13 +57,20 @@
 	});
 
 	/** The bundle's URL and what its build report states, or undefined, with a notice, if the report cannot be read. */
-	async function knowledgeBundle(): Promise<{ url: string; sha256: string; placeholder: boolean } | undefined> {
+	async function knowledgeBundle() {
 		try {
-			const response = await fetch(asset('bundles/knowledge.json'));
+			const url = asset('bundles/knowledge.json');
+			const response = await fetch(url);
 			if (!response.ok) throw new Error(`HTTP ${response.status}`);
-			const report = (await response.json()) as { sha256?: unknown; pack?: { placeholder?: boolean } };
+			const report = (await response.json()) as { sha256?: unknown; pack?: unknown };
 			if (typeof report.sha256 !== 'string') throw new Error('it states no checksum');
-			return { url: asset('bundles/knowledge.rl'), sha256: report.sha256, placeholder: report.pack?.placeholder === true };
+			const pack = bundleCredits(report.pack, 'knowledge');
+			return {
+				url: asset('bundles/knowledge.rl'),
+				sha256: report.sha256,
+				placeholder: pack.placeholder === true,
+				report: { url, sha256: report.sha256, manifest: pack }
+			};
 		} catch (err) {
 			notice = `The bundle's build report could not be read (${err instanceof Error ? err.message : String(err)}). Opening knowledge from its pack instead.`;
 			return undefined;
@@ -216,8 +224,8 @@
 	<section aria-labelledby="workers-heading">
 		<h2 id="workers-heading">Workers</h2>
 		<p class="hint">
-			All stores in one worker share one WebAssembly memory. It only grows; restarting the worker is how memory is
-			given back.
+			Stores in one worker share its memory. When reference or workspace exceeds its budget, queued work finishes,
+			the worker restarts and the stores reopen. New work waits. A worker holding an in-memory scenario stays open.
 		</p>
 		<div class="scroll">
 			<table data-testid="workers">
@@ -227,6 +235,7 @@
 						<th scope="col">Status</th>
 						<th scope="col">Wasm memory</th>
 						<th scope="col" class="num">Restarts</th>
+						<th scope="col">Last memory restart</th>
 						<th scope="col">Last failure</th>
 					</tr>
 				</thead>
@@ -241,12 +250,20 @@
 								{/if}
 							</td>
 							<td>
-								<meter min="0" max={MEMORY_BUDGET} high={MEMORY_BUDGET * 0.75} value={worker.wasmBytes}
+								<meter aria-label={`${worker.id} memory`} min="0" max={worker.memoryBudgetBytes} high={worker.memoryBudgetBytes * 0.75} value={worker.wasmBytes}
 									>{mib(worker.wasmBytes)} MiB</meter
 								>
-								<span class="num">{mib(worker.wasmBytes)} MiB</span>
+								<span class="num">{mib(worker.wasmBytes)} MiB of {mib(worker.memoryBudgetBytes)} MiB</span>
 							</td>
 							<td class="num">{worker.restarts}</td>
+							<td data-testid="memory-restart">
+								{#if worker.lastMemoryReplacement !== null}
+									<time datetime={new Date(worker.lastMemoryReplacement).toISOString()}>{time(worker.lastMemoryReplacement)}</time>
+									after exceeding the budget
+								{:else}
+									–
+								{/if}
+							</td>
 							<td>{worker.lastFailure ?? '–'}</td>
 						</tr>
 					{/each}
