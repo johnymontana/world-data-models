@@ -3,10 +3,12 @@
 	import { onMount } from 'svelte';
 	import { fixed, PlumeChart } from '../charts';
 	import { percentilesOf } from '../models/percentiles';
+	import { session } from '../session';
 	import { AEROSOL_PERIOD, explorer, median, memberWarming, message } from './explorer.svelte';
 	import ScatterChart from './ScatterChart.svelte';
 	import { bands, memberPeriodMeans, periodPercentiles, subset } from './statistics';
 
+	const { year: sharedYear } = session();
 	let { horizon }: { horizon: number } = $props();
 
 	const lab = explorer();
@@ -104,6 +106,7 @@
 	</p>
 	{#if plume}
 		<PlumeChart
+			markerYear={$sharedYear}
 			title="Warming of the selected members"
 			unit="°C above 1850–1900"
 			x={run.years}

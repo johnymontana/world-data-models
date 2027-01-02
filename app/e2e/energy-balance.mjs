@@ -323,6 +323,10 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		await layers.getByTestId('scenario-fair').check();
 		await layers.locator('[data-testid=status][data-scenario=fair]').waitFor({ timeout: 60_000 });
 		const { forcing, tcr, late } = await fairMedians(appDir, 'ssp245');
+		// Start at the shared default and verify the original 2100 case as well.
+		expect((await layers.getByTestId('inspect').inputValue()) === '2050', 'shared calendar year');
+		await showsRun(ebm.twoLayer({ forcing, doublingForcing: DOUBLING }), forcing, 300, 1.13, 'FaIR forcing, shared default');
+		await slide(layers, 'inspect', 2100);
 		await showsRun(ebm.twoLayer({ forcing, doublingForcing: DOUBLING }), forcing, 350, 1.13, 'FaIR forcing');
 		const baseline = await layers.getByTestId('detail-baseline').innerText();
 		expect(baseline.includes('1750') && baseline.includes('1850–1900'), baseline);
@@ -391,6 +395,8 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		await context.unroute(/wdm-fair.*\.wasm/);
 		await page.getByTestId('scenario-fair').check();
 		await page.getByTestId('fair-line').waitFor({ timeout: 60_000 });
+		expect((await year()).join() === '2050,2050,2050', `shared year with FaIR’s forcing: ${await year()}`);
+		await slide(page, 'inspect', 2100);
 		expect((await year()).join() === '2100,2100,2100', `years with FaIR’s forcing: ${await year()}`);
 	});
 };

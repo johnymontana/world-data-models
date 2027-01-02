@@ -2,8 +2,10 @@
 <script lang="ts">
 	import { fixed, PlumeChart, seriesColour } from '../charts';
 	import { bandAt, type SeriesId } from '../models/fair';
+	import { session } from '../session';
 	import { companion, explorer } from './explorer.svelte';
 
+	const { year: sharedYear } = session();
 	let { horizon }: { horizon: number } = $props();
 
 	const CHARTS: { id: SeriesId; title: string; colour: string; digits: number }[] = [
@@ -26,6 +28,7 @@
 	<div class={['grid', { stale: result.stale }]} data-testid="concentrations" data-stale={result.stale}>
 		{#each CHARTS as { id, title, colour, digits } (id)}
 			<PlumeChart
+				markerYear={$sharedYear}
 				{title}
 				{colour}
 				unit={id === 'forcing' ? 'W m⁻² above 1750' : run.series[id]!.unit}
