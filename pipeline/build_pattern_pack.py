@@ -13,7 +13,11 @@ and, for the regional means, the Relate CLI 1.7.0 with spatially-relate's
 `geo-analyze` extension, built from the checkout SPATIAL_REPO and installed in a
 private config directory as the header of pipeline/build_atlas.sh describes:
 
-    cargo build --release --locked -p geo-analyze
+    cargo build --release --locked --target-dir target -p geo-analyze
+
+The builder rebuilds from the clean checkout in a fresh target directory before downloading.
+It checks the installed executable against the resulting binary and refuses to
+record a commit if the checkout changed during the build.
 
 To reproduce the shipped pack, check out the commit its manifest gives under
 `built_with`. The extension's version number is not enough: commits with the
@@ -103,6 +107,7 @@ import numpy as np
 import xarray as xr
 import zarr
 from pack_dir import check_replaceable, clear_pack, pack_files
+from spatial_commit import checked_commit
 
 BUCKET = "https://storage.googleapis.com/cmip6/CMIP6"
 BASELINE, FUTURE = (1995, 2014), (2081, 2100)
@@ -404,17 +409,7 @@ def relate(*args: str) -> str:
 
 
 def spatial_commit() -> str:
-    """The commit of SPATIAL_REPO, once it is sure that the installed geo-analyze is the one built there."""
-    if not (repo := os.environ.get("SPATIAL_REPO")):
-        raise SystemExit("set SPATIAL_REPO to the spatially-relate checkout that geo-analyze was built from")
-    home = Path(os.environ.get("SPATIAL_CONFIG_HOME") or os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-    built = Path(repo, "target", "release", "geo-analyze").read_bytes()
-    if not any(p.is_file() and p.read_bytes() == built for p in (home / "relate" / "extensions").rglob("geo-analyze")):
-        raise SystemExit(f"the geo-analyze installed under {home} is not the one built in {repo}")
-    git = lambda *args: subprocess.run(["git", "-C", repo, *args], check=True, capture_output=True, text=True).stdout.strip()
-    if git("status", "--porcelain", "--untracked-files=no"):
-        raise SystemExit(f"{repo} has uncommitted changes")
-    return git("rev-parse", "HEAD")
+    return checked_commit("geo-analyze")
 
 
 def atlas_zones() -> list[dict]:

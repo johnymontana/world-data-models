@@ -112,6 +112,9 @@ export class MapView {
 	}
 
 	remove(): void {
+		// The basemap and outlines may still be on their way when the page closes.
+		this.ready = false;
+		this.layer = undefined;
 		this.map.remove();
 	}
 

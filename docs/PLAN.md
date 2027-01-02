@@ -282,8 +282,8 @@ workflow (#55), and offering entries back to the project (#59).
   tiles, so the app depends on no tile service.
 - **Field layer:** a custom layer that holds pattern textures and computes
   baseline plus pattern times warming in the shader. Dragging a scenario slider
-  redraws the globe without touching the CPU. `@carbonplan/zarr-layer` already
-  draws Zarr pyramids on the MapLibre globe and is the starting point.
+  updates the field without recomputing every cell on the CPU. The warming
+  map uses its own MapLibre layer in `app/src/lib/globe/field-layer.ts`.
 - **Cartography for climate:** equal-area projections for global views;
   diverging colour ramps centred on zero for anomalies and sequential ramps for
   totals, using perceptually uniform, colour-blind-safe palettes; hatching
