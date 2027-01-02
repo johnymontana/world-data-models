@@ -103,15 +103,14 @@ SPECIES = {
 
 #: The experiments, by their name in the protocol.
 #:
-#: ``scenario``: the rows of the emissions file, which drops the protocol's
-#: "esm-" and "-allGHG". ``natural``: whether solar and volcanic forcing follow
-#: the pack's series or stay at zero. ``fill``: where a species that RCMIP does
-#: not give comes from, the pack's 1750 value kept constant ("1750") or the
-#: pack's history followed by one of its scenarios. ``emissions_only``: the
-#: protocol holds the other greenhouse gases at pre-industrial concentrations,
-#: which the model cannot do, so only the emission rows are run and the result is
-#: not the protocol's experiment. They are the runs in which RCMIP gives zero for
-#: every gas but CO2.
+#: ``scenario`` selects the rows of the emissions file. The six idealised
+#: scenarios keep "esm-". The histories are "historical" and "historical-cmip5".
+#: RCPs and SSPs drop "esm-" and "-allGHG".
+#: ``natural`` says whether solar and volcanic forcing follow the pack's series
+#: or stay at zero. ``fill`` supplies missing species from the pack's 1750
+#: values kept constant ("1750") or its history followed by a scenario.
+#: ``emissions_only`` marks the runs that use only RCMIP's emission rows
+#: because the model cannot prescribe concentrations. See EMISSIONS_ONLY.
 EXPERIMENTS = {
     "esm-bell-1000PgC": {
         "scenario": "esm-bell-1000PgC",
@@ -159,9 +158,10 @@ ATTRIBUTION = (
     "et al. (2020), https://doi.org/10.5194/gmd-13-5175-2020."
 )
 EMISSIONS_ONLY = (
-    "RCMIP's emissions for this experiment, not the experiment as the protocol "
-    "specifies it: the other greenhouse gases are at zero emissions here, where the "
-    "protocol keeps them at pre-industrial concentrations."
+    "This run uses RCMIP's emission rows only. The model cannot hold the other "
+    "greenhouse gases at pre-industrial concentrations. The RCMIP template "
+    "specifies this condition for both CO2 pulses. For the bell curve we infer "
+    "it from CMIP6 and the zero emissions in RCMIP's file."
 )
 
 
