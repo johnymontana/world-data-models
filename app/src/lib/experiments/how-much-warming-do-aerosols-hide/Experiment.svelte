@@ -7,7 +7,9 @@
 	import { fixed, PlumeChart, SeriesChart, seriesColour, type Domain } from '../../charts';
 	import Slider from '../../energy-balance/Slider.svelte';
 	import { bandAt, fairService, type EmissionsEdit, type EmissionsTable, type FairRun } from '../../models/fair';
+	import { describeFairRun, type NewRun } from '../../session';
 	import type { ExperimentProps } from '../catalogue';
+	import ExperimentRun from '../ExperimentRun.svelte';
 	import { fairFiles } from '../fair-files';
 	import { expose } from '../handle';
 	import Kind from '../Kind.svelte';
@@ -37,7 +39,7 @@
 	interface Unedited {
 		table: EmissionsTable;
 		run: FairRun;
-		without: Pick<FairRun, 'inputs' | 'domain'>;
+		without: Pick<FairRun, 'inputs' | 'domain'> & { record: NewRun };
 		/** Warming by the CO2 that the scenario still emits from 2027. */
 		co2: Extra;
 	}
@@ -65,7 +67,7 @@
 			found = (async () => {
 				const table = await fairService().emissions({ scenario: id, species: [SULPHUR, ...CO2] });
 				const [own, without] = await Promise.all([run(id, []), run(id, noMoreCo2(table))]);
-				return { table, run: own, without: { inputs: without.inputs, domain: without.domain }, co2: difference(own, without) };
+				return { table, run: own, without: { inputs: without.inputs, domain: without.domain, record: describeFairRun(without) }, co2: difference(own, without) };
 			})();
 			unedited.set(id, found);
 			found.catch(() => unedited.delete(id));
@@ -230,6 +232,13 @@
 				The scenario cuts sulphur itself as time goes on, so what a further cut adds can shrink again. A cut starts after {FIRST_CUT_YEAR - 1}, grows in a straight line and is then a fixed share
 				of the scenario’s own emissions.
 			</p>
+			{#if !waiting}
+				<h2>Runs behind the differences</h2>
+				<ExperimentRun label="{label}, unchanged" run={describeFairRun(shown.unedited.run)} slider />
+				<ExperimentRun label="No CO₂ emissions from {FIRST_CUT_YEAR}" run={shown.unedited.without.record} slider />
+				<ExperimentRun label="Sulphur to {percent(shown.fast.factor)} by {shown.fast.by}" run={describeFairRun(shown.runs.fast)} slider />
+				<ExperimentRun label="Sulphur to {percent(shown.slow.factor)} by {shown.slow.by}" run={describeFairRun(shown.runs.slow)} slider />
+			{/if}
 		</div>
 	{/if}
 	<p>

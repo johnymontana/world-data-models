@@ -2,27 +2,28 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { asset, resolve } from '$app/paths';
-	import { TWO_LAYER_DEFAULTS } from '../../../../../crates/wdm-ebm/js/wdm-ebm.mjs';
 	import { fixed, PlumeChart } from '../../charts';
 	import Slider from '../../energy-balance/Slider.svelte';
-	import { ebmService } from '../../models/ebm';
-	import { bandAt, fairService, isAbort, type SeriesId } from '../../models/fair';
-	import { loadObservations } from '../../observations/pack';
+	import { ebmModule, ebmService } from '../../models/ebm';
+	import { bandAt, fairService, isAbort } from '../../models/fair';
+	import type { NewRun } from '../../session/run-registry';
 	import type { ExperimentProps } from '../catalogue';
+	import ExperimentRun from '../ExperimentRun.svelte';
 	import { fairFiles } from '../fair-files';
 	import { expose } from '../handle';
 	import Kind from '../Kind.svelte';
 	import PackSources from '../PackSources.svelte';
-	import { AEROSOL, annualMeans, BASELINE, DOUBLING, extent, judge, LATE, readRecord, SENSITIVITY, stops, type ObservedRecord, type Pair, type Responses } from './fit';
+	import { describeSensitivityRun, FORCING, sensitivityInputs, sensitivityRecord } from './describe';
+	import { AEROSOL, annualMeans, BASELINE, DOUBLING, extent, judge, LATE, SENSITIVITY, stops, type ObservedRecord, type Pair, type Responses } from './fit';
 	import FitMap from './FitMap.svelte';
 
 	let { claims }: ExperimentProps = $props();
 
 	const SCENARIO = 'ssp245';
-	const AEROSOLS: SeriesId = 'speciesForcing:Aerosol-radiation interactions+Aerosol-cloud interactions';
 	const two = fixed(2);
 
 	interface Results {
+		description: NewRun;
 		record: ObservedRecord;
 		/** First calendar year of every warming series. */
 		start: number;
@@ -41,31 +42,33 @@
 	let factor = $state(1);
 
 	async function load(signal: AbortSignal): Promise<Results> {
-		const [observations, fair] = await Promise.all([
-			loadObservations(asset('model-packs/observations/manifest.json')),
-			fairService().run({ scenario: SCENARIO, outputs: ['forcing', AEROSOLS], percentiles: [50] }, { supersede: 'experiment-sensitivity', signal })
+		const [{ observations, record }, fair] = await Promise.all([
+			sensitivityRecord(asset('model-packs/observations/manifest.json')),
+			fairService().run({ scenario: SCENARIO, outputs: [FORCING.output, FORCING.aerosols], percentiles: [FORCING.percentile] }, { supersede: 'experiment-sensitivity', signal })
 		]);
 		// The visitor may have left while the observations were still loading.
 		signal.throwIfAborted();
-		const record = readRecord(observations.datasets);
-		const [forcing, aerosol] = [bandAt(fair, 'forcing', 50), bandAt(fair, AEROSOLS, 50)];
+		const { params, doublingForcing, sensitivities } = sensitivityInputs(fair);
+		const [forcing, aerosol] = [bandAt(fair, FORCING.output, FORCING.percentile), bandAt(fair, FORCING.aerosols, FORCING.percentile)];
 		const start = fair.years[0]!;
 		const solved = await Promise.all(
-			stops(SENSITIVITY).map(async (sensitivity) => {
-				const params = { ...TWO_LAYER_DEFAULTS, feedback: DOUBLING / sensitivity };
-				const [total, alone] = await Promise.all([forcing, aerosol].map((f) => ebmService().run('twoLayer', { params, forcing: f, doublingForcing: DOUBLING })));
+			sensitivities.map(async (sensitivity) => {
+				const settings = { ...params, feedback: doublingForcing / sensitivity };
+				const [total, alone] = await Promise.all([forcing, aerosol].map((f) => ebmService().run('twoLayer', { params: settings, forcing: f, doublingForcing })));
 				return { sensitivity, tcr: total!.tcr, responses: { start, total: annualMeans(total!.surface), aerosol: annualMeans(alone!.surface) } satisfies Responses };
 			})
 		);
 		signal.throwIfAborted();
+		const fit = judge(new Map(solved.map((s) => [s.sensitivity, s.responses])), record);
 		return {
+			description: describeSensitivityRun(ebmModule(), fair, observations, { record, ...fit }),
 			record,
 			start,
 			scenario: fair.scenario.label,
-			...judge(new Map(solved.map((s) => [s.sensitivity, s.responses])), record),
+			...fit,
 			tcr: new Map(solved.map((s) => [s.sensitivity, s.tcr])),
 			aerosol2019: annualMeans(aerosol)[2019 - start]!,
-			files: [record.mean, ...record.datasets].map((d) => d.info.path)
+			files: observations.files
 		};
 	}
 
@@ -233,6 +236,8 @@
 			forcing is the median total forcing of FaIR, plus the factor less one times the median aerosol forcing. Scaling the cooling scales all of its history alike. The
 			<a href={resolve('/fair')}>FaIR page</a> shows the sensitivity and the aerosol forcing of each of its members, which were chosen by more evidence than temperature.
 		</p>
+		<p>One record covers every pair. The sliders select a result from this grid.</p>
+		<ExperimentRun label="The sensitivity experiment" run={results.description} />
 		<PackSources files={{ observations: results.files, scenarios: fairFiles([SCENARIO]) }} />
 	{/if}
 </section>

@@ -33,6 +33,30 @@ runs that replace each other. Pass an `AbortSignal` and abort it when the visito
 leaves the page. Runs kept for reuse, such as the two runs in the aerosol
 experiment's `getUnedited`, can omit both. Never change the session's scenario.
 
+## Following a result to its inputs
+
+Keep `PackSources` for attribution. Mount `ExperimentRun` for each model result
+only when the calculation has finished and the settings match the result.
+It shows “Where does this come from?” and links to [Runs](runs.md). Pass
+`slider` to wait for 1.5 seconds of rest. A new selection or leaving the page
+cancels the pending recording. The registry reuses a matching record.
+
+- Carbon has five FaIR records. With other emissions held fixed, each one
+  uses SSP2-4.5 and stores the two CO₂ replacement series from its pathway.
+  The budget panel also identifies the files used for cumulative emissions.
+- Aerosols has four FaIR results. Compare the original scenario with a stop
+  in CO₂ emissions and with the two sulphur schedules. The unchanged runs
+  can be reused across settings.
+- Sensitivity saves the whole grid as one run. FaIR supplies median total
+  and aerosol forcing separately. The two-layer model solves each forcing
+  at nineteen sensitivities. Combining the responses for each of 21 aerosol
+  factors gives the 399 pairs. The record names both modules and lists the
+  scenario files and the four temperature series it read. Moving a slider
+  only selects a pair from the grid.
+
+The replay tests in `app/src/lib/lineage/recorded-runs.test.ts` compare each
+stored summary with the result of running the models again, bit for bit.
+
 ## Sensitivity: the measure of fit
 
 Written down before the first run, and not changed since to make a result look

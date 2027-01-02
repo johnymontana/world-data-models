@@ -168,6 +168,8 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		}));
 		await choose(page);
 		await page.getByTestId('base').fill('18');
+		const received = '2027-01-02T00:01:02.345Z';
+		await page.clock.setFixedTime(new Date(received));
 		await get(page);
 		await state(page, 'ready');
 		const expected = new URLSearchParams({
@@ -178,6 +180,21 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		compared = 0;
 		await showsAnswers(page, [{ url: requests[0], body: JSON.parse(raw) }], 18, FIRST);
 		expect(compared === 4 * 6 + 3 * 6 + 2 * 55 * 4, `${compared} numbers compared`);
+		// Edits to the unsent form must not relabel the displayed response.
+		await page.getByTestId('latitude').fill('12');
+		await page.getByTestId('model-NICAM16_8S').check();
+		const panel = page.getByTestId('lineage');
+		await panel.locator('summary').press('Enter');
+		await panel.locator('time').first().waitFor();
+		const text = await panel.innerText();
+		const series = JSON.parse(raw).daily.time;
+		expect(await panel.getByRole('link', { name: 'Open-Meteo documentation' }).getAttribute('href') === 'https://open-meteo.com/en/docs/climate-api', text);
+		for (const expected of [charleston.name, '32.79° north', '-79.99° east', series[0], series.at(-1), 'CC BY 4.0 · read from a service for non-commercial use only',
+			'This tab sums', '18 °C', '1995–2014', '2030–2049', 'validation/degree-days/', 'xclim']) expect(text.includes(expected), `missing ${expected}: ${text}`);
+		const replies = await panel.locator('li').evaluateAll((rows) => rows.map((row) => [row.innerText, row.querySelector('time').dateTime]));
+		expect(replies.length === FIRST.length, text);
+		for (const [i, id] of FIRST.entries()) expect(replies[i][0].startsWith(MODELS[id]) && replies[i][1] === received, text);
+		expect(requests.length === 1 && !(await panel.getByTestId('run-id').count()), 'opening the live source requested data or displayed a run');
 		await page.close();
 		return `${compared} numbers`;
 	});
