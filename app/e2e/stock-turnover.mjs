@@ -302,9 +302,9 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 
 	await check('turnover-retirement-handover', 'retiring coal plants at 30 with fossil sales and no growth leaves emissions unchanged, and the waiting comparison is stored once when the other tab closes', async () => {
 		const context = await newContext();
-		const owner = await open('', { context });
+		const owner = await open('stores', { context });
 		await owner.locator('[data-testid=stores] tr[data-store=workspace][data-status=ready]').waitFor({ timeout: 60_000 });
-		const other = await open('', { context });
+		const other = await open('stores', { context });
 		await other.locator('[data-testid=stores] tr[data-store=workspace][data-status=owned-elsewhere]').waitFor({ timeout: 60_000 });
 		await other.getByRole('link', { name: 'Stock turnover', exact: true }).first().click();
 		await other.getByLabel('Coal power plants', { exact: true }).check();
