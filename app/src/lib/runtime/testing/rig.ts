@@ -96,6 +96,8 @@ export class FakeWorker {
 	onmessageerror: (() => void) | null = null;
 	terminated = false;
 	readonly served: string[] = [];
+	/** Simulate growth on the next reply and keep it for this worker's lifetime. */
+	minimumWasmBytes = 0;
 	private readonly number = workers.length;
 	private readonly replies = new Map<number, () => void>();
 	private readonly scope: { onmessage: ((event: { data: Request }) => void) | null; postMessage: (reply: Reply) => void; performance: Performance; crypto: Crypto };
@@ -110,6 +112,7 @@ export class FakeWorker {
 			onmessage: null,
 			postMessage: (reply) => {
 				const data = structuredClone(reply);
+				data.wasmBytes = Math.max(data.wasmBytes, this.minimumWasmBytes);
 				setTimeout(() => {
 					this.replies.get(reply.id)?.();
 					if (!this.terminated) this.onmessage?.({ data });

@@ -326,6 +326,11 @@ const handlers: { [K in OpName]: (args: Ops[K]['args']) => Ops[K]['result'] | Pr
 		transactions.delete(store);
 		return null;
 	},
+	checkpoint({ store }) {
+		const { rows } = run(writable(store), 'CALL db.checkpoint()', null);
+		if (rows[0]?.success !== true) throw new HostError('engine', 'checkpoint was not confirmed');
+		return null;
+	},
 	close({ store }) {
 		// `free()` checkpoints an OPFS store and releases its file handles. A store
 		// whose opening failed may have no handle; closing it is then a no-op.
