@@ -3,6 +3,7 @@
 
 import { asset } from '$app/paths';
 import { modelModule } from '../models/wasm';
+import { pageReader } from '../packs/usage';
 import { VerifiedPack } from '../packs/verified';
 import { openStore, sharedConstellation } from '../runtime/shared';
 import { runRegistry } from '../session';
@@ -18,6 +19,7 @@ export async function openPackFacts(url: string): Promise<PackFacts> {
 
 /** Null if the run is not recorded, or no longer. Opens the `knowledge` store. Rejects if the run cannot be read. */
 export async function loadTrace(id: string): Promise<Trace | null> {
+	const add = pageReader();
 	const run = await runRegistry().get(id);
 	if (!run) return null;
 
@@ -47,5 +49,7 @@ export async function loadTrace(id: string): Promise<Trace | null> {
 	} catch {
 		// A crate this build no longer has.
 	}
-	return traceRun(run, entries, packs, build, problem);
+	const trace = traceRun(run, entries, packs, build, problem);
+	for (const { facts } of trace.packs) if (facts) add(facts);
+	return trace;
 }

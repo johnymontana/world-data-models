@@ -7,7 +7,7 @@ import type { EngineOptions, Params, SeedReport, StoreKind } from './protocol';
 export type StoreSource =
 	| { type: 'pack'; url: string }
 	/** Refused without `sha256`. `placeholder` is what the bundle's build report says of its pack. */
-	| { type: 'bundle'; url: string; sha256?: string; placeholder?: boolean }
+	| { type: 'bundle'; url: string; sha256?: string; placeholder?: boolean; report?: import('../packs/usage').OpenedPack }
 	| { type: 'fork'; from: string };
 
 export interface StoreSpec {

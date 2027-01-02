@@ -56,13 +56,17 @@
 	});
 
 	/** The bundle's URL and what its build report states, or undefined, with a notice, if the report cannot be read. */
-	async function knowledgeBundle(): Promise<{ url: string; sha256: string; placeholder: boolean } | undefined> {
+	async function knowledgeBundle() {
 		try {
-			const response = await fetch(asset('bundles/knowledge.json'));
+			const url = asset('bundles/knowledge.json');
+			const response = await fetch(url);
 			if (!response.ok) throw new Error(`HTTP ${response.status}`);
 			const report = (await response.json()) as { sha256?: unknown; pack?: { placeholder?: boolean } };
 			if (typeof report.sha256 !== 'string') throw new Error('it states no checksum');
-			return { url: asset('bundles/knowledge.rl'), sha256: report.sha256, placeholder: report.pack?.placeholder === true };
+			return {
+				url: asset('bundles/knowledge.rl'), sha256: report.sha256, placeholder: report.pack?.placeholder === true,
+				report: { url, sha256: report.sha256, manifest: report.pack }
+			};
 		} catch (err) {
 			notice = `The bundle's build report could not be read (${err instanceof Error ? err.message : String(err)}). Opening knowledge from its pack instead.`;
 			return undefined;

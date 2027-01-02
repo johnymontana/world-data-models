@@ -252,6 +252,17 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const lines = readFileSync(await download.path(), 'utf8').trim().split('\n');
 		const rows = manifest.files.filter((f) => f.indicator === 'temperature').reduce((n, f) => n + f.rows, 0);
 		expect(download.suggestedFilename() === 'temperature.csv' && lines.length === rows + 1, `${download.suggestedFilename()}, ${lines.length} lines for ${rows} rows`);
+		// Versions and citations can contain commas and doubled quotes.
+		const [header, ...data] = lines.map((line) => [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map((m) => m[1]?.replaceAll('""', '"') ?? m[2]));
+		for (const file of manifest.files.filter((f) => f.indicator === 'temperature')) {
+			const records = data.filter((row) => row[0] === file.title);
+			same(records.length, file.rows, `${file.id} downloaded rows`);
+			for (const row of records) {
+				same(row[header.indexOf('licence')], file.licence.spdx, `${file.id} licence for ${row[1]}`);
+				same(row[header.indexOf('citation')], file.citation, `${file.id} citation for ${row[1]}`);
+				same(row[header.indexOf('source')], file.source.map((s) => s.url).join(' '), `${file.id} source for ${row[1]}`);
+			}
+		}
 		const cells = lines.find((l) => l.startsWith('HadCRUT5 analysis,2000,')).split(',');
 		const raw = series['temperature-hadcrut5'];
 		expect(Math.abs(Number(cells[2]) - temperature(series)[0].get(2000)) < 1e-5 && Math.abs(Number(cells[7]) - raw.get(2000)) < 1e-5, cells.join());

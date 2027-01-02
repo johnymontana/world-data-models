@@ -6,6 +6,11 @@
 // about. See Tebaldi & Arblaster (2014), https://doi.org/10.1007/s10584-013-1032-9,
 // for how well that holds and where it fails.
 
+import type { PackFacts } from '../lineage/pack-facts';
+import { licenceLabel } from '../packs/licence';
+import type { PatternManifest } from './pattern-pack';
+import type { Variable } from './quantity';
+
 export interface Spread {
 	sd: number;
 	min: number;
@@ -26,6 +31,26 @@ export function spreadAt(patterns: ArrayLike<number>, globalWarming: number, flo
 	const local = Array.from(patterns, (p) => p * globalWarming);
 	const centre = mean(local);
 	return { sd: Math.sqrt(mean(local.map((v) => (v - centre) ** 2))), min: Math.max(Math.min(...local), floor), max: Math.max(...local, floor) };
+}
+
+/**
+ * The download includes every model. Rainfall patterns also use temperature.
+ * Both variables often have the same citation and terms, so list those once.
+ */
+export function patternCredits(manifest: PatternManifest, variable: Variable): string {
+	const sources = manifest.sources.filter((s) => s.model ? s.variable === 'tas' || s.variable === variable : s.bundle_sha256);
+	return [...new Set(sources.map((s) => `${s.attribution} (${licenceLabel(s)})`))].join(' | ');
+}
+
+/** Facts narrowed to the inputs of one run. A fixed level has no FaIR inputs. */
+export function scenarioCredits(pack: PackFacts | null): string[] {
+	if (!pack) return ['', '', '', ''];
+	return [
+		pack.sha256,
+		pack.files.map((f) => `${f.path}: ${f.sources.map((s) => s.url || s.doi).join(' ')}`).join(' | '),
+		pack.files.map((f) => `${f.path}: ${f.licence ? licenceLabel(f.licence) : 'No licence stated'}`).join(' | '),
+		pack.files.map((f) => `${f.path}: ${f.attribution}`).join(' | ')
+	];
 }
 
 /** Comma-separated text with a header line (RFC 4180). */

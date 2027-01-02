@@ -1,5 +1,6 @@
 // The cities a place can be chosen from, out of the pack in static/packs/cities.
 
+import type { LicenceEntry } from '../packs/licence';
 import { VerifiedPack } from '../packs/verified';
 
 export interface City {
@@ -11,7 +12,7 @@ export interface City {
 	longitude: number;
 }
 
-export async function loadCities(manifestUrl: string): Promise<City[]> {
-	const pack = await VerifiedPack.open(manifestUrl);
-	return JSON.parse(await pack.text('cities.json')) as City[];
+export async function loadCities(manifestUrl: string) {
+	const pack = await VerifiedPack.open<LicenceEntry & { title: string }>(manifestUrl);
+	return { cities: JSON.parse(await pack.text('cities.json')) as City[], manifest: pack.manifest };
 }

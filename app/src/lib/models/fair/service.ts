@@ -1,5 +1,6 @@
 // The page side of the FaIR worker. Pages use `fairService()` from ./index.
 
+import { pageReader, rememberScenarios, scenarioFiles } from '../../packs/usage';
 import type { FromWorker, Ops, ToWorker, WorkerConfig } from './protocol';
 import type { EmissionsPath, EmissionsTable, FairInfo, FairRequest, FairRun, ScenarioInfo } from './types';
 
@@ -23,6 +24,7 @@ interface Pending {
 export const isAbort = (err: unknown): boolean => err instanceof DOMException && err.name === 'AbortError';
 
 export class FairService {
+	private manifestHash?: string | undefined;
 	private worker: Worker | null = null;
 	private nextId = 1;
 	private readonly pending = new Map<number, Pending>();
@@ -40,7 +42,11 @@ export class FairService {
 			this.infoOnce = this.call('info', null);
 			this.infoOnce.catch(() => (this.infoOnce = undefined));
 		}
-		return this.infoOnce;
+		const add = pageReader();
+		return this.infoOnce.then((info) => {
+			this.credit(add);
+			return info;
+		});
 	}
 
 	async listScenarios(): Promise<ScenarioInfo[]> {
@@ -70,15 +76,22 @@ export class FairService {
 	dispose(reason = 'the FaIR worker was stopped'): void {
 		this.worker?.terminate();
 		this.worker = null;
+		this.manifestHash = undefined;
 		this.infoOnce = undefined;
 		const waiting = [...this.pending.values()];
 		this.pending.clear();
 		for (const call of waiting) call.reject(new Error(reason));
 	}
 
+	private credit(add: ReturnType<typeof pageReader>, scenario?: string) {
+		const facts = this.manifestHash && scenarioFiles(this.manifestHash, scenario);
+		if (facts) add(facts);
+	}
+
 	private call<K extends keyof Ops>(op: K, args: Ops[K]['args'], signal?: AbortSignal): Promise<Ops[K]['result']> {
 		return new Promise<Ops[K]['result']>((resolve, reject) => {
 			if (signal?.aborted) return reject(abortError(signal));
+			const add = pageReader();
 			const worker = this.start();
 			const id = this.nextId++;
 			const onAbort = () => {
@@ -89,7 +102,11 @@ export class FairService {
 			signal?.addEventListener('abort', onAbort, { once: true });
 			const settled = () => signal?.removeEventListener('abort', onAbort);
 			this.pending.set(id, {
-				resolve: (value) => (settled(), resolve(value as Ops[K]['result'])),
+				resolve: (value) => {
+					settled();
+					if (args) this.credit(add, args.scenario);
+					resolve(value as Ops[K]['result']);
+				},
 				reject: (error) => (settled(), reject(error))
 			});
 			try {
@@ -112,6 +129,11 @@ export class FairService {
 		const config = this.config();
 		const worker = this.spawn();
 		worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
+			if ('opened' in data) {
+				rememberScenarios(data.opened);
+				this.manifestHash = data.opened.sha256;
+				return;
+			}
 			const call = this.pending.get(data.id);
 			this.pending.delete(data.id);
 			if (data.ok) return call?.resolve(data.result);

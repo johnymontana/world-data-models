@@ -1,6 +1,7 @@
 // Putting datasets with different baselines on one, and summarising them.
 // Pure functions: the page shows their results, and the method in words.
 
+import { licenceLabel } from '../packs/licence';
 import type { AnnualPlume } from './model-check';
 import type { Dataset, Observation } from './pack';
 
@@ -152,12 +153,14 @@ export function toCsv(datasets: readonly Aligned[], baseline: string): string {
 		const text = v === null ? '' : typeof v === 'number' ? String(Number(v.toFixed(6))) : v;
 		return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 	};
-	const head = ['dataset', 'year', 'value', 'lower', 'upper', 'unit', 'baseline', 'published_value', 'published_baseline', 'offset_added', 'status', 'version', 'licence', 'citation'];
-	const lines = datasets.flatMap((d) =>
-		d.rows.map((r) => [
+	const head = ['dataset', 'year', 'value', 'lower', 'upper', 'unit', 'baseline', 'published_value', 'published_baseline', 'offset_added', 'status', 'version', 'licence', 'citation', 'source', 'licence_terms'];
+	const lines = datasets.flatMap((d) => {
+		const source = d.info.source.map((s) => s.url).join(' ');
+		const terms = licenceLabel(d.info);
+		return d.rows.map((r) => [
 			d.info.title, r.year, r.value, r.lower, r.upper, d.info.unit, d.method === 'published' ? d.info.baseline : baseline,
-			r.value - d.offset, d.info.baseline, d.offset, r.complete ? 'complete' : 'partial', d.info.version, d.info.licence.spdx, d.info.citation
-		])
-	);
+			r.value - d.offset, d.info.baseline, d.offset, r.complete ? 'complete' : 'partial', d.info.version, d.info.licence.spdx, d.info.citation, source, terms
+		]);
+	});
 	return [head, ...lines].map((line) => line.map(cell).join(',')).join('\n') + '\n';
 }

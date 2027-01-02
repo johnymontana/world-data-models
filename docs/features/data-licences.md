@@ -37,11 +37,11 @@ Use [SPDX identifiers](https://spdx.org/licenses/), as
 "licence": { "spdx": "CC-BY-NC-4.0", "url": "https://creativecommons.org/licenses/by-nc/4.0/" }
 ```
 
-**Graph packs and array packs** (`app/static/packs/`) write a plain string,
-`"licence": "CC-BY-NC-4.0"`, with the address in `licence_url`: their loaders
-read nothing else, and the worker refuses a graph pack whose own licence is an
-object. In other packs both forms mean the same. The spelling "CC BY 4.0" in older
-manifests is understood; write the identifier in new ones.
+The committed graph and array packs in `app/static/packs/` use a plain
+string, for example `"licence": "CC-BY-NC-4.0"`, with the address in
+`licence_url`. The loaders accept this form and an object with an `spdx`
+string. Both go through `licenceString`. New manifests should use the
+identifier even where older ones spell it "CC BY 4.0".
 
 One licence on the manifest covers everything in the pack. Without it, every file
 needs its own. Every entry under `sources` or `upstreams` needs one too. A file's
@@ -81,6 +81,18 @@ The classes, strictest first for a reuser: `non-commercial`, `restricted` (the
 publisher's own terms, or no adapted versions), `unresolved`, `share-alike`,
 `no-statement`, `open`. A string it does not know is an error, and a test fails:
 read the terms, then add it.
+
+The Data and licences section follows the packs each page opens in this
+tab, including data from a shared worker. The terms for the knowledge
+pack and those of the sources it cites appear separately. Unknown terms
+stay visible with the warning “not recognised, check its terms”.
+
+CSV files carry the source, licence and credit in columns. Observations
+include source URLs and the citation for each series. The warming map
+includes the pattern pack's attribution and, for a model run, the credits
+for its scenario inputs. The gas table includes the PRIMAP citation and
+its restrictions. Exported run records include terms for the files and
+their upstream sources when the relevant manifests are available.
 
 ## What is in the repository
 

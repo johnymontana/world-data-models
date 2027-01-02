@@ -107,6 +107,11 @@ spikes/              measured experiments
 
 ## How the pieces fit
 
+The layout shows **Data and licences** for packs opened on each page.
+See [the guide for new pages](../docs/architecture/app-foundation.md#licences-srclibpackslicence)
+for file tracking, worker results and downloads. The browser check is
+`npm run e2e -- licences`.
+
 A page asks `session()` or `fairService()` for a run. The service posts the
 request to a worker, which holds the FaIR module and the scenario pack, runs the
 members in slices and returns percentile bands. `session()` publishes the run to

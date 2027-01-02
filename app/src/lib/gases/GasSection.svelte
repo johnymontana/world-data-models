@@ -23,7 +23,7 @@ it is mounted, so mount it only once it is asked for.
 	import { fixed, SeriesChart, seriesColour } from '../charts';
 	import { LineagePanel } from '../lineage';
 	import { download } from '../observations/download';
-	import { describeLicence } from '../packs/licence';
+	import { licenceLabel } from '../packs/licence';
 	import LicenceLabel from '../packs/LicenceLabel.svelte';
 	import { GASES, otherShare, placeOf, sumOf, type Gas } from './gases';
 
@@ -148,7 +148,7 @@ it is mounted, so mount it only once it is asked for.
 		<strong>Much of {last.year} is estimated.</strong> The authors extend CO₂ from energy with growth rates from the Statistical Review of World Energy, and take CO₂ from cement from another dataset.
 		Everything else, methane and nitrous oxide included, continues the straight line of its last five years.
 	</p>
-	<button type="button" onclick={() => download(`emissions-by-gas-${code}.csv`, data!.table.toCsv(code, data!.context.metric.label, data!.info, describeLicence(data!.info).label))}>
+	<button type="button" onclick={() => download(`emissions-by-gas-${code}.csv`, data!.table.toCsv(code, data!.context.metric.label, data!.info, licenceLabel(data!.info)))}>
 		Download CSV<span class="visually-hidden">: emissions by gas, {name}, every year from {rows[0]!.year}</span>
 	</button>
 	<LicenceLabel licence={data.info} source="the CSV file" />
