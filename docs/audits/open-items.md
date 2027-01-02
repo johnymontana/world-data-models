@@ -38,7 +38,6 @@ open items of its areas. How to change the list is in the
 | A bundle source without a checksum passes the type check and fails only when it is opened | [#9](https://github.com/johnymontana/world-data-models/pull/9) | Accepted: it fails with a clear message before any byte is used |
 | The browser check `stores-durable-mark` was not run on the code from before its fix | [#9](https://github.com/johnymontana/world-data-models/pull/9) | Accepted: it passes on main; only the proof that it would have failed is missing |
 | The measurements of the globe spike (`docs/spikes/03-globe-field.md`) are from before the fixes; reruns were not committed because the machine was busy | [#2](https://github.com/johnymontana/world-data-models/pull/2), [#9](https://github.com/johnymontana/world-data-models/pull/9), [#10](https://github.com/johnymontana/world-data-models/pull/10) | Open: [#150](https://github.com/johnymontana/world-data-models/issues/150) |
-| The same for the multi-store spike and the bundle numbers taken with it (`docs/spikes/02-multi-store.results.json`) | [#2](https://github.com/johnymontana/world-data-models/pull/2), [#9](https://github.com/johnymontana/world-data-models/pull/9), [#10](https://github.com/johnymontana/world-data-models/pull/10) | Open: [#195](https://github.com/johnymontana/world-data-models/issues/195). Until then `docs/spikes/02-multi-store.md` says that its numbers are from before the fixes and lists what changed, and the checks pass on the new code |
 
 ## FaIR crate and its service
 
@@ -184,6 +183,7 @@ Named in the same descriptions, and settled since.
 
 | Item | Stated in | How |
 | --- | --- | --- |
+| The multi-store and bundle measurements predated the fixes in #9 | [#2](https://github.com/johnymontana/world-data-models/pull/2), [#9](https://github.com/johnymontana/world-data-models/pull/9), [#10](https://github.com/johnymontana/world-data-models/pull/10) | Two runs on 2027-01-02 measured the native atlas and the sample pack separately. Both [Spike 2](../spikes/02-multi-store.md) and [Spike 4](../spikes/04-bundle.md) give the ranges and link both raw results ([#252](https://github.com/johnymontana/world-data-models/issues/252)) |
 | Pack file paths | [#9](https://github.com/johnymontana/world-data-models/pull/9) | Graph, array and model packs check every path against the same directory rule at open time ([#165](https://github.com/johnymontana/world-data-models/issues/165)) |
 | A transfer could lose the reply to a commit | [#9](https://github.com/johnymontana/world-data-models/pull/9) | `transfer` reports `outcome-unknown` when the worker stops with the commit pending ([#165](https://github.com/johnymontana/world-data-models/issues/165)) |
 | Forking failed when two nodes had the same labels in a different order | Later review | `fork` reads each ordered list of labels separately ([#165](https://github.com/johnymontana/world-data-models/issues/165)) |
