@@ -522,7 +522,7 @@ SOURCES: list[Source] = [
         transformation="Sum of the 0–700 m and 700–2000 m columns. The file's last row has values but no year, so it is left out.",
         limits={"first": 1971, "minimum": -500, "maximum": 1500},
         max_lag=3,
-        note="An average of several ocean analyses, so it may share data with the other two.",
+        note="An average of several ocean analyses. Some of its inputs may also be used in other estimates.",
     ),
     *[
         Source(
@@ -600,7 +600,25 @@ EXCLUDED = [
     {"name": "Frederikse et al. 2020 sea-level reconstruction", "reason": "The Zenodo record gives a closed licence (\"All Rights Reserved\").", "url": "https://zenodo.org/records/3862995"},
     {"name": "Church and White 2011 sea-level reconstruction (CSIRO)", "reason": "The download page asks for acknowledgement but states no licence. Terms unclear.", "url": "https://www.cmar.csiro.au/sealevel/sl_data_cmar.html"},
     {"name": "Jevrejeva et al. 2014 sea-level reconstruction (PSMSL)", "reason": "The page states no licence. Terms unclear.", "url": "https://psmsl.org/products/reconstructions/jevrejevaetal2014.php"},
-    {"name": "Single altimetry products of AVISO, NASA and the University of Colorado", "reason": "IGCC republishes their annual means, but the publishers' own terms were not checked. Only IGCC's ensemble mean is used.", "url": "https://github.com/ClimateIndicator/data"},
-    {"name": "Ice-sheet mass balance (IMBIE)", "reason": "The data page did not load (HTTP 404), so neither the terms nor the files could be read.", "url": "https://imbie.org/"},
+    {
+        "name": "AVISO global mean sea level",
+        "reason": "Checked 2027-01-01. AVISO licence issue 20, sections 3.1 and 3.2, requires attribution, citation, a licence link and notice of changes. Onward mass distribution of original unmodified data through an operational platform requires written CNES authorisation. This restriction does not apply to adapted products. Only the IGCC ensemble is used here.",
+        "url": "https://www.aviso.altimetry.fr/fileadmin/documents/data/License_Aviso_ini.pdf",
+    },
+    {
+        "name": "NASA global mean sea level",
+        "reason": "On 2027-01-01 the PO.DAAC product page returned HTTP 503 and https://sealevel.nasa.gov/understanding-sea-level/key-indicators/global-mean-sea-level returned HTTP 404. Terms unverified. Only the IGCC ensemble is used here.",
+        "url": "https://podaac.jpl.nasa.gov/dataset/MERGED_TP_J1_OSTM_OST_GMSL_ASCII_V52",
+    },
+    {
+        "name": "University of Colorado global mean sea level",
+        "reason": "Checked 2027-01-01. The Sea Level Research Group home page and 2026 release 3 page offer downloads and carry a university copyright notice. Neither states a redistribution licence. Only the IGCC ensemble is used here.",
+        "url": "https://sealevel.colorado.edu/data/2026rel3",
+    },
+    {
+        "name": "Ice-sheet mass balance (IMBIE)",
+        "reason": "Checked 2027-01-01. The 2026 Greenland and Antarctica dataset linked from https://imbie.org/science/ is available under the Open Government Licence v3.0 according to the UK Polar Data Centre. The pack does not include an ice-sheet indicator.",
+        "url": "https://data.bas.ac.uk/full-record.php?id=GB/NERC/BAS/PDC/02074",
+    },
     {"name": "Ocean heat content of NOAA NCEI", "reason": "Not yet included. A US Government work whose metadata asks for citation but states no licence. Whether to include it has not been decided.", "url": "https://www.ncei.noaa.gov/access/global-ocean-heat-content/"},
 ]
