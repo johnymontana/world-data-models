@@ -164,6 +164,26 @@ a third. Stores share stable keys and nothing else: `transfer` reads rows
 in one store and writes them into another. From the browser console on Stores,
 `__wdm.constellation` is the live coordinator.
 
+The Workers table shows each budget, current memory and the last restart
+for memory. The app gives reference and workspace 256 MiB each. Other
+workers warn when they exceed their budget (1 GiB by default). A store
+can set `memoryBudgetBytes`. The smallest explicit budget on a worker
+applies to all its stores. `estimateStoreBytes(nodes, relationships)` includes
+25% headroom. A large transaction can use more than the estimate.
+
+When either managed worker goes over budget, work already queued finishes.
+The coordinator closes durable stores while keeping their locks, replaces
+the worker and opens the stores again. New requests queue behind the
+restart, including requests for a store added while the worker restarts.
+If reopening alone exceeds the budget, the runtime warns once and stops
+replacing while memory stays above it. It also warns and keeps a worker
+that holds a writable memory store or a fork.
+
+A durable commit creating or deleting at least 10,000 nodes and relationships
+in total triggers a separate checkpoint. A failed checkpoint gives a warning
+and leaves the write confirmed. Property-only changes do not count toward
+the threshold. [Spike 2](../docs/spikes/02-multi-store.md) records the measurements.
+
 What to rely on, and what to watch for:
 
 - `transfer` writes every row or none, and reads one state of its source: both

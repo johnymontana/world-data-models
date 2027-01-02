@@ -7,6 +7,7 @@
 
 import { durableStoreExists, opfsName, removeDurableFiles } from './durable-files';
 import { claimStore, type Claim } from './locks';
+import { STANDING_WORKER_BYTES } from './memory';
 import { ident } from './pack';
 import {
 	RuntimeError,
@@ -41,7 +42,17 @@ const SEED_BATCH = 5_000;
 const COPY_PAGE = 50_000;
 const MAX_CRASHES_PER_MINUTE = 3;
 
+// OPFS on Chromium 153 (docs/spikes/02-multi-store.md): after a worker kill,
+// checkpointing saved 1.31, 6.25 and 24 MiB on reopen at 3,000, 10,000 and
+// 30,000 elements. Even the smallest checkpoint took 198 ms at the median.
+const CHECKPOINT_ELEMENTS = 10_000;
+function changedElements({ stats }: WriteResult): number {
+	return (stats.nodes_created ?? 0) + (stats.nodes_deleted ?? 0) + (stats.relationships_created ?? 0) + (stats.relationships_deleted ?? 0);
+}
+
 interface WorkerSlot {
+	/** A place in every current store queue, also observed by new stores. */
+	recycling?: Promise<void>;
 	info: WorkerInfo;
 	link: WorkerLink | null;
 	ready: Promise<void>;
@@ -134,6 +145,8 @@ export class Constellation {
 
 	/** Register a store and open it. Never rejects: failures land in the store's status. */
 	async addStore(spec: StoreSpec): Promise<StoreInfo> {
+		if (spec.memoryBudgetBytes !== undefined && (!Number.isSafeInteger(spec.memoryBudgetBytes) || spec.memoryBudgetBytes <= 0))
+			throw new RangeError('The memory budget must be a positive whole number of bytes');
 		if (this.specs.has(spec.name)) throw new RuntimeError('unavailable', `store "${spec.name}" already exists`);
 		this.specs.set(spec.name, spec);
 		const info: StoreInfo = {
@@ -148,6 +161,8 @@ export class Constellation {
 			seed: null
 		};
 		this.stores.set(spec.name, info);
+		const worker = this.workers.get(spec.worker);
+		if (worker) this.updateBudget(worker);
 		this.notify();
 
 		if (spec.kind !== 'opfs') {
@@ -229,12 +244,12 @@ export class Constellation {
 			throw new RuntimeError('unavailable', `store "${store}" was not deleted, because another tab owns it: ${info.detail}`);
 		};
 		if (!claim?.owned || info.status === 'owned-elsewhere') refuse();
-		this.permits.get(store)?.abort();
-		this.permits.delete(store);
+		const release = this.prepareRelease(info);
 		// A tab that asks for the store meanwhile gets it after this task, without its files.
 		await this.hold([], [store], async () => {
 			// It was handed over before its turn came.
 			if (info.status === 'owned-elsewhere') refuse();
+			release();
 			await this.call(store, 'close', { store }, undefined, true).catch(() => {});
 			this.set(info, 'closed', '');
 			try {
@@ -257,6 +272,8 @@ export class Constellation {
 		this.claims.delete(info.name);
 		this.specs.delete(info.name);
 		this.stores.delete(info.name);
+		const worker = this.workers.get(info.worker);
+		if (worker) this.updateBudget(worker);
 		this.notify();
 	}
 
@@ -299,7 +316,7 @@ export class Constellation {
 			// Each statement has its own time limit.
 			const timeoutMs = this.callTimeoutMs + this.statementTimeoutMs * Math.max(0, statements.length - 1);
 			const result = await this.call(store, 'write', { store, statements, tx: true }, timeoutMs);
-			this.committed(store, result.bookmark);
+			await this.committed(store, result.bookmark, changedElements(result));
 			return result;
 		});
 	}
@@ -310,7 +327,7 @@ export class Constellation {
 		this.assertReady(store);
 		return this.hold([], [store], async () => {
 			const result = await this.call(store, 'write', { store, statements: [{ cypher, params }], tx: true, bigint });
-			this.committed(store, result.bookmark);
+			await this.committed(store, result.bookmark, changedElements(result));
 			return result;
 		});
 	}
@@ -352,6 +369,7 @@ export class Constellation {
 			// later call on its link fails, and none can reach the store reopened in
 			// the next one, where each chunk would commit by itself.
 			const link = this.link(to);
+			let changed = 0;
 			await link.call('begin', { store: to }, this.callTimeoutMs);
 			try {
 				for (let skip = 0; ; skip += pageSize!) {
@@ -361,7 +379,8 @@ export class Constellation {
 					report.readMs += performance.now() - mark;
 					mark = performance.now();
 					for (const rowsJson of page.chunks) {
-						await link.call('write', { store: to, statements: [{ cypher: request.write, rowsJson }], tx: false }, this.callTimeoutMs);
+						const result = await link.call('write', { store: to, statements: [{ cypher: request.write, rowsJson }], tx: false }, this.callTimeoutMs);
+						changed += changedElements(result);
 						report.chunks += 1;
 					}
 					report.rows += page.rows;
@@ -375,7 +394,7 @@ export class Constellation {
 				await link.call('rollback', { store: to }, this.callTimeoutMs).catch(() => {});
 				throw err;
 			}
-			this.committed(to, report.bookmark);
+			await this.committed(to, report.bookmark, changed);
 			// The rows are in. Whether they can be counted does not change that.
 			await this.readStats(to).catch(() => {});
 			return report;
@@ -454,8 +473,8 @@ export class Constellation {
 	}
 
 	/** Replace a worker, unless that is already happening: then wait for it. */
-	private recover(slot: WorkerSlot, error: RuntimeError, requested: boolean): Promise<void> {
-		slot.recovery ??= this.replace(slot, error, requested).finally(() => (slot.recovery = null));
+	private recover(slot: WorkerSlot, error: RuntimeError, requested: boolean, held?: StoreInfo[]): Promise<void> {
+		slot.recovery ??= this.replace(slot, error, requested, held).finally(() => (slot.recovery = null));
 		return slot.recovery;
 	}
 
@@ -471,14 +490,15 @@ export class Constellation {
 		this.say('error', `worker "${slot.info.id}" failed again while recovering: ${error.message}`);
 	}
 
-	private async replace(slot: WorkerSlot, error: RuntimeError, requested: boolean): Promise<void> {
+	private async replace(slot: WorkerSlot, error: RuntimeError, requested: boolean, held?: StoreInfo[]): Promise<void> {
 		const id = slot.info.id;
 		slot.info.status = 'restarting';
 		if (!requested) slot.info.lastFailure = error.message;
 		slot.link?.dispose(error.message);
 		slot.link = null;
-		const mine = [...this.stores.values()].filter((store) => store.worker === id && !['absent', 'closed', 'owned-elsewhere', 'lost'].includes(store.status));
-		for (const store of mine) this.set(store, 'failed', `Worker "${id}" ${requested ? 'stopped' : 'failed'}: ${error.message}`);
+		const mine = held ?? [...this.stores.values()].filter((store) => store.worker === id && !['absent', 'closed', 'owned-elsewhere', 'lost'].includes(store.status));
+		// A planned recycle holds the queues. Keep accepting work behind it.
+		if (!held) for (const store of mine) this.set(store, 'failed', `Worker "${id}" ${requested ? 'stopped' : 'failed'}: ${error.message}`);
 		if (requested) this.say('info', `worker "${id}": ${error.message}. Replacing it.`);
 		else {
 			this.say('error', `worker "${id}" failed (${error.kind}): ${error.message}. Replacing it.`);
@@ -498,7 +518,14 @@ export class Constellation {
 			() => true,
 			() => false
 		);
-		if (started) await Promise.all(mine.map((store) => this.openStore(store, 'recovery')));
+		if (started) await Promise.all(mine.map((store) => {
+			if (!held) return this.openStore(store, 'recovery');
+			const permit = this.permits.get(store.name)?.signal;
+			if (permit) return this.openHeld(store, 'memory', permit);
+		}));
+		if (held && (!started || !slot.link)) {
+			for (const store of held) this.set(store, 'failed', slot.info.lastFailure ?? 'Could not restart the store worker.');
+		}
 		slot.info.restarts += 1;
 		if (!started) {
 			slot.info.status = 'failed';
@@ -516,7 +543,10 @@ export class Constellation {
 		let slot = this.workers.get(workerId);
 		if (!slot) {
 			slot = {
-				info: { id: workerId, status: 'starting', wasmBytes: 0, restarts: 0, initMs: null, lastFailure: null },
+				info: {
+					id: workerId, status: 'starting', wasmBytes: 0, restarts: 0, initMs: null, lastFailure: null,
+					memoryBudgetBytes: this.budget(workerId), lastMemoryReplacement: null, replacementMs: null
+				},
 				link: null,
 				ready: Promise.resolve(),
 				crashTimes: [],
@@ -570,14 +600,85 @@ export class Constellation {
 		return ready;
 	}
 
+	private budget(id: string): number {
+		const limits = [...this.specs.values()].flatMap((s) => s.worker === id && s.memoryBudgetBytes ? [s.memoryBudgetBytes] : []);
+		return limits.length ? Math.min(...limits) : this.memoryBudgetBytes;
+	}
+
+	private updateBudget(slot: WorkerSlot): void {
+		const info = slot.info;
+		const wasUnder = info.wasmBytes <= info.memoryBudgetBytes;
+		info.memoryBudgetBytes = this.budget(info.id);
+		if (wasUnder && info.wasmBytes > info.memoryBudgetBytes) this.overBudget(slot);
+	}
+
 	private memory(slot: WorkerSlot, bytes: number): void {
-		if (bytes === slot.info.wasmBytes) return;
-		const wasUnder = slot.info.wasmBytes <= this.memoryBudgetBytes;
-		slot.info.wasmBytes = bytes;
-		if (wasUnder && bytes > this.memoryBudgetBytes) {
-			this.say('warn', `worker "${slot.info.id}" is over its memory budget (${Math.round(bytes / MIB)} MiB). Restart it to give memory back.`);
-		}
+		const info = slot.info;
+		if (bytes === info.wasmBytes) return;
+		const wasUnder = info.wasmBytes <= info.memoryBudgetBytes;
+		info.wasmBytes = bytes;
+		if (wasUnder && bytes > info.memoryBudgetBytes) this.overBudget(slot);
 		this.notify();
+	}
+
+	private overBudget(slot: WorkerSlot): void {
+		const { id } = slot.info;
+		if (this.disposed || slot.recycling) return;
+		const message = `worker "${id}" is over its memory budget`;
+		if (slot.recovery || (id !== 'reference' && id !== 'workspace')) {
+			this.say('warn', message + '. No automatic replacement.');
+			return;
+		}
+		const link = slot.link;
+		const stores = [...this.stores.values()].filter((store) => store.worker === id);
+		// Reserve all stores in one turn. No store lock may be acquired inside
+		// this task, including while reopening a shared reference worker.
+		slot.recycling = this.hold([], stores.map((s) => s.name), async () => {
+			if (this.disposed || !link || link !== slot.link || slot.recovery || slot.info.wasmBytes <= slot.info.memoryBudgetBytes) return;
+			const mine = stores.filter((s) => this.stores.get(s.name) === s && s.status === 'ready');
+			if (mine.some((s) => s.kind === 'memory' || s.source?.type === 'fork' || (s.kind !== 'opfs' && !s.source))) {
+				this.say('warn', message + '. Keeping the worker to preserve in-memory data.');
+				return;
+			}
+			const start = performance.now();
+			// Keep ownership of the names while free() checkpoints and releases
+			// the files. Another tab may have requested handover in the meantime.
+			const closed: StoreInfo[] = [];
+			for (const store of mine) {
+				if (store.kind !== 'opfs') continue;
+				try {
+					await link.call('close', { store: store.name }, this.callTimeoutMs);
+					closed.push(store);
+				} catch {
+					// A dead worker has its own recovery queued. If still alive,
+					// reopen the handles we did close before releasing the queues.
+					if (link !== slot.link || this.disposed) return;
+					this.set(store, 'failed', 'The durable store could not be closed safely.');
+					for (const previous of closed) {
+						const permit = this.permits.get(previous.name);
+						if (permit) await this.openHeld(previous, 'memory', permit.signal);
+					}
+					this.say('error', `${store.name}: close failed. Cancelled the memory restart.`);
+					return;
+				}
+			}
+			if (link !== slot.link || this.disposed) return;
+			await this.recover(slot, new RuntimeError('worker-died', message), true, mine);
+			if (slot.info.status !== 'ready') return;
+			slot.info.lastMemoryReplacement = Date.now();
+			slot.info.replacementMs = performance.now() - start;
+			// Linear memory cannot shrink until the next restart. Crossing from
+			// below (not staying above) is the only trigger for another recycle.
+			if (slot.info.wasmBytes > slot.info.memoryBudgetBytes)
+				this.say('warn', message + ' even after reopening. No further replacement while over budget.');
+			this.notify();
+		}).catch(() => {
+			if (!slot.link) {
+				slot.info.status = 'failed';
+				for (const store of stores) if (store.status === 'ready') this.set(store, 'failed', 'Worker restart failed.');
+			}
+			this.say('error', `Could not replace worker "${id}" for memory.`);
+		}).finally(() => { slot.recycling = undefined; });
 	}
 
 	/** Open a store, when whatever is using it, or the store it copies, has finished. Never rejects. */
@@ -588,7 +689,7 @@ export class Constellation {
 		return this.hold(read, [info.name], () => this.openHeld(info, why, permit));
 	}
 
-	private async openHeld(info: StoreInfo, why: 'initial' | 'recovery', permit: AbortSignal): Promise<void> {
+	private async openHeld(info: StoreInfo, why: 'initial' | 'recovery' | 'memory', permit: AbortSignal): Promise<void> {
 		const { name, source, create } = info;
 		// It may have been handed over, or given back and opened, in the meantime.
 		if (permit.aborted || (why === 'recovery' && info.status !== 'failed')) return;
@@ -609,7 +710,7 @@ export class Constellation {
 				this.set(info, 'lost', 'In-memory store lost with its worker. Its contents had no other source.');
 				return;
 			}
-			this.set(info, 'opening', '');
+			if (why !== 'memory') this.set(info, 'opening', '');
 			info.epoch += 1;
 			this.epochs.set(name, info.epoch);
 			info.bookmark = null;
@@ -625,12 +726,12 @@ export class Constellation {
 
 			if (source?.type === 'pack') {
 				if (info.kind !== 'opfs' || (await this.isEmpty(name))) {
-					this.set(info, 'seeding', '');
+					if (why !== 'memory') this.set(info, 'seeding', '');
 					info.placeholder = (await this.fetch(name, { type: 'pack', manifestUrl: absolute(source.url) }, permit)).placeholder;
 					// Before the rows: if they are there, so is their mark.
 					if (info.kind === 'opfs') rememberMark(name, info.placeholder);
 					info.seed = await this.call(name, 'seed', { store: name, batch: SEED_BATCH }, LONG_CALL_MS, true);
-					info.bookmark = info.seed.bookmark;
+					await this.committed(name, info.seed.bookmark, info.seed.nodes + info.seed.relationships, true);
 				} else {
 					// Filled earlier. Today's manifest may describe other contents, and may be out of reach.
 					info.placeholder = recallMark(name);
@@ -643,7 +744,7 @@ export class Constellation {
 			const stats = await this.readStats(name, true);
 			permit.throwIfAborted();
 			const how = info.kind === 'opfs' ? 'reopened from disk' : source?.type === 'bundle' ? 'reopened from its bundle' : 'seeded again';
-			const detail = why === 'recovery' ? `Recovered: ${how}.` : '';
+			const detail = why === 'initial' ? '' : `Recovered: ${how}.`;
 			this.set(info, 'ready', detail);
 			this.say('info', `${name}: ready (${stats.nodes} nodes, ${stats.relationships} relationships)${detail ? `. ${detail}` : ''}`);
 		} catch (err) {
@@ -688,11 +789,26 @@ export class Constellation {
 	 * on it finishes first, except an opening, which is abandoned at its next step,
 	 * or at once if it is waiting for a download.
 	 */
+	private prepareRelease(info: StoreInfo): () => void {
+		const permit = this.permits.get(info.name);
+		const release = () => {
+			if (permit && this.permits.get(info.name) === permit) {
+				permit.abort();
+				this.permits.delete(info.name);
+			}
+		};
+		// Cancel initial loads now. While recycling, an existing store has
+		// promised earlier readers and writers an open handle until close gets
+		// its turn. The tab still owns the Web Lock for the whole queue.
+		if (info.status !== 'ready' || !this.workers.get(info.worker)?.recycling) release();
+		return release;
+	}
+
 	private async closeStore(info: StoreInfo, status: StoreStatus, detail: string): Promise<void> {
-		this.permits.get(info.name)?.abort();
-		this.permits.delete(info.name);
+		const release = this.prepareRelease(info);
 		if (info.status === 'opening' || info.status === 'seeding') this.set(info, status, detail);
 		await this.hold([], [info.name], async () => {
+			release();
 			// Without a worker there is no handle either.
 			await this.call(info.name, 'close', { store: info.name }, undefined, true).catch(() => {});
 			this.set(info, status, detail);
@@ -772,7 +888,7 @@ export class Constellation {
 
 	private async callWrite(store: string, statement: Statement): Promise<void> {
 		const result = await this.call(store, 'write', { store, statements: [statement], tx: true }, undefined, true);
-		this.committed(store, result.bookmark);
+		await this.committed(store, result.bookmark, changedElements(result), true);
 	}
 
 	/** Count what a store holds. For use while holding it. */
@@ -786,11 +902,19 @@ export class Constellation {
 		return stats;
 	}
 
-	private committed(store: string, bookmark: string | null): void {
+	/** Still holding the store exclusively. Checkpoint separately so even a worker
+	 * failure here cannot turn a confirmed commit into a failed write. */
+	private async committed(store: string, bookmark: string | null, changed: number, duringOpen = false): Promise<void> {
 		const info = this.stores.get(store);
 		if (!info || !bookmark) return;
 		info.bookmark = bookmark;
 		this.notify();
+		if (info.kind !== 'opfs' || changed < CHECKPOINT_ELEMENTS) return;
+		try {
+			await this.call(store, 'checkpoint', { store }, this.callTimeoutMs, duringOpen);
+		} catch {
+			this.say('warn', `${store}: write committed, but the checkpoint failed. Reopening may take longer.`);
+		}
 	}
 
 	private assertWritable(store: string): void {
@@ -840,6 +964,11 @@ export class Constellation {
 	 */
 	private hold<T>(shared: string[], alone: string[], task: () => Promise<T>): Promise<T> {
 		const before = [...shared.map((store) => this.chains.get(store)?.alone), ...alone.map((store) => this.chains.get(store)?.all)];
+		// A newly added store did not exist when recycling took its queue places.
+		for (const name of [...shared, ...alone]) {
+			const info = this.stores.get(name);
+			if (info) before.push(this.workers.get(info.worker)?.recycling);
+		}
 		const next = Promise.all(before).then(task);
 		// Without the result: a chain lives as long as its store, and would keep it.
 		const settled = next.then(
@@ -948,8 +1077,8 @@ export function defaultStores(
 		? { type: 'bundle', ...knowledgeBundle }
 		: { type: 'pack', url: manifestUrl('knowledge') };
 	return [
-		{ name: 'knowledge', kind: 'bundle-readonly', worker: 'reference', source: knowledge },
-		{ name: 'atlas', kind: 'bundle-readonly', worker: 'reference', source: { type: 'pack', url: manifestUrl('atlas') } },
-		{ name: 'workspace', kind: 'opfs', worker: 'workspace' }
+		{ name: 'knowledge', kind: 'bundle-readonly', worker: 'reference', memoryBudgetBytes: STANDING_WORKER_BYTES, source: knowledge },
+		{ name: 'atlas', kind: 'bundle-readonly', worker: 'reference', memoryBudgetBytes: STANDING_WORKER_BYTES, source: { type: 'pack', url: manifestUrl('atlas') } },
+		{ name: 'workspace', kind: 'opfs', worker: 'workspace', memoryBudgetBytes: STANDING_WORKER_BYTES }
 	];
 }

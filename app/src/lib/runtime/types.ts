@@ -15,6 +15,8 @@ export interface StoreSpec {
 	kind: StoreKind;
 	/** The id of the worker that hosts it. Stores that share an id share memory and fate. */
 	worker: string;
+	/** Soft limit for the whole worker. The smallest explicit limit wins. */
+	memoryBudgetBytes?: number;
 	source?: StoreSource;
 	/** Engine preview features, comma separated (for example `ontology`). */
 	preview?: string;
@@ -57,6 +59,10 @@ export interface WorkerInfo {
 	status: WorkerStatus;
 	/** Size of the wasm linear memory: one figure for every store in the worker. */
 	wasmBytes: number;
+	memoryBudgetBytes: number;
+	/** Completion time in milliseconds since the Unix epoch, and elapsed time. */
+	lastMemoryReplacement: number | null;
+	replacementMs: number | null;
 	restarts: number;
 	initMs: number | null;
 	lastFailure: string | null;
@@ -112,7 +118,7 @@ export interface ConstellationOptions {
 	statementTimeoutMs?: number;
 	/** How long one file of a pack or a bundle may take to download. */
 	fetchTimeoutMs?: number;
-	/** Soft per-worker memory budget; crossing it is logged and shown, not enforced. */
+	/** Default soft budget for a worker with no explicit budget on its stores. */
 	memoryBudgetBytes?: number;
 	/** Engine knobs applied to every store. Defaults to a 64 MiB single-value limit. */
 	engineOptions?: EngineOptions;

@@ -6,10 +6,11 @@
 import { asset } from '$app/paths';
 import { Constellation, defaultStores } from './constellation';
 import { storeOpener } from './opener';
+import { STANDING_WORKER_BYTES } from './memory';
 import { engineWasmUrl, spawnStoreHost } from './spawn';
 import type { StoreInfo, StoreSpec } from './types';
 
-/** Soft budget per worker; crossing it is logged and shown, not enforced. */
+/** Default for workers without a more specific budget. */
 export const MEMORY_BUDGET = 1024 * 1024 * 1024;
 
 export type StandingStore = 'knowledge' | 'atlas' | 'workspace' | 'library';
@@ -19,7 +20,7 @@ export type StandingStore = 'knowledge' | 'atlas' | 'workspace' | 'library';
  * Stores page opens all of those, and this store exists only once something was
  * imported. It shares the workspace's worker.
  */
-export const LIBRARY: StoreSpec = { name: 'library', kind: 'opfs', worker: 'workspace', create: 'never' };
+export const LIBRARY: StoreSpec = { name: 'library', kind: 'opfs', worker: 'workspace', memoryBudgetBytes: STANDING_WORKER_BYTES, create: 'never' };
 
 let constellation: Constellation | undefined;
 let open: ReturnType<typeof storeOpener> | undefined;
@@ -44,5 +45,5 @@ export function sharedConstellation(): Constellation {
 export function openStore(name: StandingStore, spec?: StoreSpec): Promise<StoreInfo> {
 	open ??= storeOpener(sharedConstellation());
 	const standard = [...defaultStores((pack) => asset(`packs/${pack}/manifest.json`)), LIBRARY].find((s) => s.name === name)!;
-	return open(spec ?? standard);
+	return open(spec ? { memoryBudgetBytes: standard.memoryBudgetBytes, ...spec } : standard);
 }
