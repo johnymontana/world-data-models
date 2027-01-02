@@ -152,6 +152,20 @@ test('refuses requests it cannot honour', async () => {
 	await expect(engine.run({ scenario: 'ssp245', periods: [{ from: 2290, to: 2300 }] })).rejects.toThrow('outside');
 });
 
+test.each([
+	{ periods: [{ from: 2081.5, to: 2100 }] },
+	{ periods: [{ from: 2021, to: 2040 }, { from: 2081, to: 2100.5 }] },
+	{ baseline: { from: 1850.5, to: 1900 } },
+	{ baseline: { from: 1850, to: 1900.5 } }
+])('refuses fractional years before the first chunk for %j', async (request) => {
+	let calls = 0;
+	const checkpoint = async () => {
+		calls += 1;
+	};
+	await expect(engine.run({ scenario: 'ssp245', ...request }, checkpoint)).rejects.toThrow('whole years');
+	expect(calls).toBe(0);
+});
+
 test('a checkpoint that throws stops the run between chunks', async () => {
 	let calls = 0;
 	const stop = async () => {

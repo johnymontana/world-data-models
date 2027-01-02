@@ -120,13 +120,38 @@ long (coast: 119 ms and 3.1 s). The page process had 133 to 144 MiB before. Its
 peak includes making the terrain in the page, which a real page does not do.
 Native peaks leave out the mask of missing data, one byte a cell, as it was empty.
 
-[docs/research/04](../../docs/research/04-browser-runnable-models.md) estimated
-0.1 to 0.5 s for 16 million cells. Terrain like a real coast took 3 to 7 times
-the upper end of that.
+In that run a new sea level cost much less. For 16 million cells the worker
+answered land cells and area in about 30 ms, and comparing every level on
+the page's own thread took 230 to 370 ms (35 to 140 ms for 1 million).
 
-A new sea level costs much less: for 16 million cells the worker answers land
-cells and area in about 30 ms, and comparing every level on the page's own
-thread took 230 to 370 ms (35 to 140 ms for 1 million).
+### Otherwise idle machine
+
+On 2027-01-01 I repeated all six cases on an otherwise idle Linux 6.18.64
+x86-64 VM, Intel Xeon Platinum 8573C, 5 logical CPUs with a 4-CPU quota and
+16 GiB memory. The one-minute load average before and after the native suite
+was 1.50 and 1.21. For the Chromium command, including the app build, it was
+1.21 and 1.48. Both used 8 neighbours and 5 runs per case. The table gives
+medians in milliseconds with the range in parentheses. The headless Chromium
+153.0.8010.12 times include the copies in the worker. Page peaks are for
+the first run in each fresh browser. The spike checks the flooded land count
+at sea level 1 against the native count in the last column.
+
+| Terrain | Side | Native (ms) | Native peak | Chromium (ms) | Module | Page peak | Flooded land cells |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| coast | 1024 | 61 (56–77) | 11 MiB | 216 (181–339) | 12 MiB | 200 MiB | 316,342 |
+| flat | 1024 | 20 (19–22) | 12 MiB | 49 (25–62) | 14 MiB | 172 MiB | 996,352 |
+| rough | 1024 | 150 (141–206) | 15 MiB | 530 (355–667) | 19 MiB | 203 MiB | 178 |
+| coast | 4096 | 1,953 (1,867–2,209) | 153 MiB | 2,807 (2,560–6,193) | 161 MiB | 580 MiB | 4,084,393 |
+| flat | 4096 | 460 (450–684) | 182 MiB | 888 (673–3,203) | 209 MiB | 674 MiB | 15,941,632 |
+| rough | 4096 | 8,559 (8,340–9,380) | 224 MiB | 13,090 (11,905–18,514) | 274 MiB | 679 MiB | 564 |
+
+[The original estimate](../../docs/research/04-browser-runnable-models.md)
+was 0.1 to 0.5 s for 16 million cells. Across the two machines the coastal
+medians were about 3 to 7 times the upper estimate. For a new sea level at
+4096² the second machine took 29 to 38 ms in the worker and 212 to 276 ms
+to compare the levels on the page.
+
+### Window size
 
 **Largest window a page should accept: 4096 × 4096, 16.8 million cells.** That is
 the largest size measured. It took seconds, not minutes, and the page process
@@ -137,6 +162,14 @@ precision, which breaks rule 3 and can show cells as wet that the worker's area
 leaves out. Give it the largest single-precision number that is not above the sea
 level: `Math.fround(s)`, or the next one below where that is greater than `s`. Only desktop Chromium was
 measured; a phone needs its own, smaller limit.
+
+Neither benchmark asks for depth. With `{ depth: true }`, the same 4096 × 4096
+limit applies if the page has room for the extra arrays. At that size, budget
+**64 MiB in the module per grid and 64 MiB per answer**. These sizes are
+calculated from 4 bytes per cell. The module reuses its depth array after the
+first request and can use memory freed by the queues, so its peak need not grow
+by the full 64 MiB. Each answer carries a separate copy. Discard old answers as
+the slider moves, and use a smaller window if memory is tight.
 
 To measure again:
 

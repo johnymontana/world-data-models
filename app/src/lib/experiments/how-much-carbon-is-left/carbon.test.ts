@@ -6,6 +6,7 @@ import type { FairEngine } from '../../models/fair/engine';
 import { AFOLU, budgetBars, co2Edits, cumulativeCo2, emittedAt, FFI, FIRST_OWN_YEAR, SCENARIOS, straightness } from './carbon';
 
 // Some of these run the model. The slowest takes 1.5 to 2.1 s at a load average of 17 to 33 on 4 cores, and 4 to 16 s at 27 to 55.
+// Three runs on otherwise idle Linux (5 logical CPUs, 4-CPU quota), 193 to 333 ms at a one-minute load of 1.27 to 1.33.
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 /** Warming at year starts from 1850, flat until 2020. */
