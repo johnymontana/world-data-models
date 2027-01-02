@@ -233,7 +233,7 @@
 		{:else}
 			<h2 tabindex="-1" data-focus>No such entry</h2>
 			<p data-testid="unknown">
-				There is no entry with the id <code>{view.address.id}</code>{view.address.hideLibrary ? ' in the shared graph. The entries you imported are hidden' : ''}.
+				There is no entry with the id <code>{view.address.id}</code>{view.address.hideLibrary && library?.status === 'ready' ? ' in the shared graph. The entries you imported are hidden' : ''}.
 				It may be misspelt, or from another version of the graph. Search for it above.
 			</p>
 		{/if}

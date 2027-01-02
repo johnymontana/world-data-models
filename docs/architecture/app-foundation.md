@@ -259,15 +259,19 @@ await library().delete();                       // the store and its files
   cannot disappear halfway through the read. A page can keep its previous list
   visible during a long import. When the promise resolves it gets the committed
   list, even if the import failed.
-- `referenceEntries()` downloads the shared graph as entries (153 KB). Call it
-  only on a page that imports; `import` calls it by itself.
+- `referenceEntries()` downloads the shared graph as entries. On 2027-01-02,
+  [the file](../features/knowledge-format.md#the-local-library) held 277 entries
+  in 159,749 bytes (35,745 with gzip), plus a 29,680-byte manifest. Call it
+  only on a page that imports. `import` calls it by itself.
 - Show `label` with every local entry. Never pass a provider's key: only the
   named provenance fields are kept, but text inside an entry is stored as it is.
 - All Cypher that writes the store stays in `library/library.ts`. The knowledge
   page lists its entries beside those of the shared graph, with the same
   statements for both, in `knowledge/queries.ts`. They only read.
 - A page that stays open while the library changes hands follows its status with
-  `watchLibrary` from `knowledge/library-state.ts`.
+  `watchLibrary` from `knowledge/library-state.ts`. This also listens for an
+  import in another tab in case there was no library yet. Call `stop()` when
+  leaving the page.
 
 ## Packs: `src/lib/packs/verified`
 
