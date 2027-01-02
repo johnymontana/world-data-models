@@ -8,8 +8,9 @@ import { affectedBy, valueAt } from './read';
 import { FairService, isAbort } from './service';
 import type { FairRequest, FairRun } from './types';
 
-// As in engine.test.ts, a full ensemble took 0.5–0.9 s idle on 4 cores and
-// 5–67 s at load 27–55. The slice comparison runs the ensemble twice.
+// Linux, 4-CPU quota. Individual cases took 421–1,002 ms at low load
+// and 2,907–32,739 ms at load 20–25. The slowest ran two full ensembles.
+// Allow for busier machines as in engine.test.ts.
 vi.setConfig({ testTimeout: 450_000, hookTimeout: 210_000 });
 
 // The real worker, in this thread. MessageChannel clones or transfers the
