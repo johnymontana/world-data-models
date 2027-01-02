@@ -131,7 +131,8 @@ server (`npx -y @nifdi/mcp`), never by hand, and keep the `.nifdi.svg` ending. T
 counts and name stores, packs and tools, so a change to those changes the diagram.
 
 Screenshots are taken from the published site or a production build, in Chromium at
-1320 × 860 and twice the pixel density, and saved as WebP 1600 pixels wide. Retake one when
+1320 × 860 and twice the pixel density, and saved as WebP 1600 pixels wide. A crop
+is fine. If the data shown has a restricted licence, say so beside the picture. Retake one when
 its page changes visibly. Never edit what one shows.
 
 ## Changes
