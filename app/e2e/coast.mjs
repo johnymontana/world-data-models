@@ -213,7 +213,7 @@ export default async ({ appDir, check, open, newContext }) => {
 		const other = await read(page);
 		assert.notDeepEqual(other.rows.map((r) => r.raw), initial.rows.map((r) => r.raw));
 		await start.press('Home');
-		await page.waitForFunction((key) => window.__wdm.coast.snapshot()?.start === key, reference.start.key, { timeout });
+		await page.waitForFunction((key) => window.__wdm?.coast?.snapshot()?.start === key, reference.start.key, { timeout });
 		assert.deepEqual((await at(today)).result.rows, initial.rows);
 	});
 

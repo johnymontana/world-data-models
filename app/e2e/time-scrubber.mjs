@@ -31,7 +31,7 @@ export default async ({ open, newContext, check }) => {
 	};
 	const globeReady = async () => {
 		await p.locator('[data-testid=region-table] tr[data-key=MED] button').waitFor({ timeout });
-		await p.waitForFunction(() => window.__wdm.globe.session.current.get().status === 'ready', null, { timeout });
+		await p.waitForFunction(() => window.__wdm?.globe?.session.current.get().status === 'ready', null, { timeout });
 	};
 	const fairReady = () => p.locator('[data-testid=run-status][data-status=ready]').waitFor({ timeout });
 
