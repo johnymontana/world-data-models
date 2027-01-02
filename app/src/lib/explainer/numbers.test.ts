@@ -108,3 +108,26 @@ test('read the visible graph quantity with the same unit in either graph spellin
 	expect(checkNumbers('1125', ['[1,125,3.1]']).unsupported).toEqual(['1125']);
 	expect(checkNumbers('9007199254740992 K', ['{"value":9007199254740993,"unit":"K"}']).unsupported).toEqual(['9007199254740992 K']);
 });
+
+test('preserve the gas, annual basis, products and spelled-out units', () => {
+	for (const [short, full] of [
+		['40 GtCO₂', '40 GtCO₂-eq/yr'], ['40 Gt CO₂', '40 Gt CO₂-equivalent'],
+		['3 °C', '3 °C·d'], ['3 °C', '3 °C days'], ['3 °C', '3 °C wet-bulb'], ['3', '3 parts per million'],
+		['3', '3 millimetres'], ['3', '3 gigatonnes'], ['3', '3 hundred']
+	] as const) {
+		expect(checkNumbers(full, [full]).unsupported, full).toEqual([]);
+		expect(checkNumbers(short, [full]).unsupported, full).toEqual([short]);
+		expect(checkNumbers(full, [short]).unsupported, full).toEqual([full]);
+	}
+	expect(checkNumbers('1125', ['{"value":1,"unit":"125"}']).unsupported).toEqual(['1125']);
+});
+
+test('intervals remain whole with and without a centre or units inside the brackets', () => {
+	for (const interval of ['[2.5, 4] °C', '(2.5, 4 °C)', '[2.5 °C, 4 °C]', '(2.5–4) °C']) {
+		for (const prefix of ['The range is ', '3 °C ']) {
+			const text = prefix + interval;
+			expect(checkNumbers(text, ['3 °C', '2.5', '4', '2.5 °C', '4 °C']).unsupported, text).toEqual([interval]);
+			expect(checkNumbers(text, ['3 °C', '2.5 to 4 °C']).unsupported, text).toEqual([]);
+		}
+	}
+});

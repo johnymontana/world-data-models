@@ -129,6 +129,14 @@ test('numeric array items cannot be joined into a different quantity', async () 
 	expect(result.unsupported).toEqual(['1125']);
 });
 
+test.each(['125', "'125'", "'100 years'"])('a unit column starting with digits cannot extend the value or range (%s)', async (unit) => {
+	const { model, prompts } = script(query('atlas', `RETURN 1 AS value, 0 AS low, 1 AS high, ${unit} AS unit`),
+		{ ...finish, text: '1125. 1100 years. 0 to 1125. 0 to 1100 years.' });
+	const result = await ask({ model, question, db });
+	expect(JSON.parse(prompts[1]!).steps[0].result.rows[0].value).toEqual(1);
+	expect(result.unsupported).toEqual(['1125', '1100 years', '0 to 1125', '0 to 1100 years']);
+});
+
 test('cancelling during the knowledge read prevents a fallback to the private library', async () => {
 	const stop = new AbortController();
 	const query = vi.fn(async () => {

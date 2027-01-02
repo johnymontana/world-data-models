@@ -2,6 +2,7 @@ import { INTERACTIVE_EXPRESSION_BYTES, type Constellation } from '../runtime/con
 import type { Params, QueryResult, Row } from '../runtime/protocol';
 import type { StandingStore } from '../runtime/shared';
 import type { Action, Citation } from './actions';
+import { measurementUnit } from './numbers';
 
 type Request = Exclude<Action, { tool: 'answer' }>;
 export interface Access {
@@ -71,11 +72,13 @@ function compact(store: StandingStore, data: QueryResult, evidence?: string[]): 
 		}
 		rows.push(row);
 		if (!evidence) continue;
+		const validUnit = measurementUnit(original.unit) && whole.has('unit');
 		for (const [key, value] of whole) {
+			if (key === 'unit' && !validUnit) continue;
 			if (key === 'value' && original.unit != null) {
-				if (whole.has('unit')) evidence.push(value + ' ' + whole.get('unit'));
+				if (validUnit) evidence.push(value + ' ' + whole.get('unit'));
 			} else if (key === 'low' || key === 'high') {
-				if (key === 'low' && whole.has('high') && (whole.has('unit') || original.unit == null))
+				if (key === 'low' && whole.has('high') && (validUnit || original.unit == null))
 					evidence.push(value + ' to ' + whole.get('high') + ' ' + (whole.get('unit') ?? ''));
 			} else evidence.push(value);
 		}

@@ -61,7 +61,12 @@ a model.
 `[unsupported]` after a quantity means it could not be matched in the visible
 data of this question. Signs, units, ranges, powers of ten and bounds matter.
 A number in a question, query, column name or error is insufficient. A clipped
-cell supplies no evidence. A citation carries its own supported flag. Only a
+cell supplies no evidence. The comparison covers decimal and scientific
+notation, the same fraction in different typography, common temperature,
+forcing, energy, concentration and mass units, and rates. It does not convert
+between units or infer quantities from words. An unfamiliar unit can still be
+read as prose. Arrays are excluded from the evidence. A unit starting with
+digits cannot extend a value from another column. A citation carries its own supported flag. Only a
 matching Claim key in knowledge or library, or a Run key in workspace, can
 pass. A closed or unavailable store cannot confirm a citation.
 

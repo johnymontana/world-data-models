@@ -33,7 +33,7 @@ function normalise(raw: string) {
 
 // Labels can support the same label, never a value. In particular SSP1-2.6,
 // CO2, a version, a reference and a claim id must not donate their digits.
-const reference = String.raw`(?:https?://|10\.\d{4,9}/|(?:claim|run|doi):|#)\S+|\[\d+(?:,\s*\d+)*\]|\d{4}-\d{2}-\d{2}|\d+(?:\.\d+){2,}`;
+const reference = String.raw`(?:https?://|10\.\d{4,9}/|(?:claim|run|doi):|#)\S+|\[\d+\]|\d{4}-\d{2}-\d{2}|\d+(?:\.\d+){2,}`;
 const label = String.raw`\b(?:SSPs?|RCPs?|tables?|fig(?:ure)?s?|chapters?|sections?|pages?|pp?\.|eq(?:uation)?s?|versions?)\.?[ -]*\d+(?:[-.]\d+)*`;
 const name = String.raw`(?<![\p{L}\d_-])(?:[\p{L}_]+-)*[\p{L}_]+(?:\^-?|[.-])?\d[\p{L}\d_]*(?:[.-][\p{L}\d_]+)*`;
 const bounds = [
@@ -52,26 +52,31 @@ const timesTen = String.raw`[x×·⋅]\s*10\s*(?:\^\s*[+-]?|[+-])\s*\d+`;
 const power = String.raw`(?:\s*${timesTen}|[e^]\s*[+-]?\s*\d+)`;
 const fraction = String.raw`(?:\d+\s+)?${base}\s*/\s*${base}`;
 const scalar = String.raw`(?:(?:[+-]|\b(?:minus|plus|negative|positive))\s*)?(?:${fraction}|${base})(?:${power})?`;
-const first = new RegExp(String.raw`(?<name>${reference}|${label}|${name})|(?:(?<!\p{L})(?<bound>${limit})\s*)?(?<value>${scalar})|(?<other>\p{N}+)`, 'giu');
+const first = new RegExp(String.raw`(?<name>${reference}|${label}|${name})|(?<open>[\[(])|(?:(?<!\p{L})(?<bound>${limit})\s*)?(?<value>${scalar})|(?<other>\p{N}+)`, 'giu');
 const second = new RegExp(String.raw`\s*(?<join>-|to\b|±|\+/-)\s*(?<value>${scalar})`, 'iyu');
 const between = new RegExp(String.raw`\s*(?<join>and)\s+(?<value>${scalar})`, 'iyu');
-const interval = new RegExp(String.raw`\s*[\[(]\s*(?<low>${scalar})\s*(?:-|,|to\b)\s*(?<high>${scalar})\s*[\])]`, 'iyu');
+const bracketStart = new RegExp(String.raw`\s*(?<open>[\[(])\s*(?<low>${scalar})`, 'iyu');
+const bracketEnd = new RegExp(String.raw`\s*(?:-|,|;|to\b)\s*(?<high>${scalar})`, 'iyu');
+const closing = /\s*(?<close>[\])])/y;
 const multiplier = new RegExp(String.raw`\s*\)\s*(?<power>${timesTen})`, 'iyu');
 
 // Units used by the climate entries. Include products and rates so that a
 // missing denominator or a changed power cannot pass on the numerator alone.
 const time = String.raw`(?:s|seconds?|min(?:ute)?s?|h|hours?|d|days?|weeks?|months?|yrs?|years?|annum|decades?|century|centuries)`;
-const temperature = String.raw`(?:°\s*[CFNSWE]|deg(?:ree)?s?\s*(?:Celsius|Fahrenheit|[CF])|kelvins?|[KCF])`;
-const mass = String.raw`(?:[kmMGTPE]?[tg]|ton(?:ne)?s?)(?:\s*(?:CO2(?:eq?)?|C|CH4|N2O))?`;
-const magnitude = String.raw`(?:thousand|million|billion|trillion)`;
-const dimension = String.raw`(?:${temperature}|${mass}|${time}|[μmcdk]?m|met(?:re|er)s?|ft|mph|[mkMGT]?Wh?|[kMGTEZ]?J|[hkM]?Pa|ha|mol|Sv|pp[mbt]v?|%|‰|per ?cent(?:age points?)?|dollars?)`;
+const temperature = String.raw`(?:°\s*[CFNSWE]|deg(?:ree)?s?\s*(?:Celsius|Fahrenheit|[CF])|kelvins?|[KCF])(?:\s+(?:wet[- ]bulb|dry[- ]bulb))?`;
+const gas = String.raw`(?:CO2(?:[ -]?(?:equivalents?|eq|e))?|C|CH4|N2O|carbon(?: dioxide)?|methane)`;
+const prefix = String.raw`(?:nano|micro|milli|centi|deci|hecto|kilo|mega|giga|tera|peta|exa|zetta)?`;
+const mass = String.raw`(?:[kmMGTPE]?[tg]|${prefix}(?:ton(?:ne)?s?|grams?))(?:\s*(?:of\s+)?${gas})?`;
+const magnitude = String.raw`(?:hundred|thousand|million|billion|trillion)`;
+const spelled = String.raw`${prefix}(?:met(?:re|er)s?|watts?|joules?|pascals?|moles?|lit(?:re|er)s?)`;
+const dimension = String.raw`(?:${temperature}|${mass}|${time}|${spelled}|[μmcdk]?m|ft|mph|[mkMGT]?Wh?|[kMGTEZ]?J|[hkM]?Pa|ha|mol|Sv|pp[mbt]v?|parts per (?:million|billion|trillion)|%|‰|per ?cent(?:age points?)?|dollars?)`;
 const factor = String.raw`${dimension}(?:(?:\^[+-]?)?\d+)?`;
 const unit = String.raw`(?:(?:${magnitude}\s+)?${factor}|${magnitude})(?![\p{L}\d_])`;
 const suffix = new RegExp(String.raw`\s*(?<unit>${unit})`, 'iyu');
 // Even an unfamiliar denominator changes the quantity. Consume the whole
 // rate, including a scale such as "per 100 years", before comparing.
 const divisor = String.raw`(?:${base}(?:${power})?\s*)?(?:${unit}|[°\p{L}_][\p{L}\d_^+-]*|\([^)]+\)|${base})`;
-const continuation = new RegExp(String.raw`\s*(?:(?:/|per\b)(?:\s*${divisor})?|(?:[·⋅]\s*)?(?:${dimension}\s*|[°\p{L}]+)\^?-\d+)`, 'iyu');
+const continuation = new RegExp(String.raw`\s*(?:(?:/|per\b)(?:\s*${divisor})?|[·⋅*×]\s*${unit}|(?<=°C|K)[ -]+(?:days?|d)\b|(?:[·⋅]\s*)?(?:${dimension}\s*|[°\p{L}]+)\^?-\d+)`, 'iyu');
 
 // Keep exact significant digits. Rounding through Number could make distinct
 // integers, or two very small scientific values, look identical.
@@ -96,6 +101,7 @@ function unitKey(raw = ''): string {
 	return raw.replace(/deg(?:ree)?s?\s*C(?:elsius)?/gi, '°C')
 		.replace(/deg(?:ree)?s?\s*F(?:ahrenheit)?/gi, '°F')
 		.replace(/kelvins?/gi, 'K')
+		.replace(/CO2[ -]?(?:equivalents?|eq|e)\b/gi, 'CO2eq')
 		.replace(/per ?cent\b/gi, '%')
 		.replace(/\bper\s+/gi, '/')
 		.replace(/years?|yrs?|annum/gi, 'yr')
@@ -105,19 +111,41 @@ function unitKey(raw = ''): string {
 }
 
 /** Only consume a suffix if it starts exactly where the last match ended. */
-function take(text: string, cursor: RegExp, part: RegExp) {
+function take(text: string, cursor: { lastIndex: number }, part: RegExp) {
 	part.lastIndex = cursor.lastIndex;
 	const match = part.exec(text);
 	if (match) cursor.lastIndex = part.lastIndex;
 	return match?.groups;
 }
 
-function readUnit(text: string, cursor: RegExp) {
+function readUnit(text: string, cursor: { lastIndex: number }) {
 	const start = cursor.lastIndex;
 	if (!take(text, cursor, suffix)) return undefined;
 	continuation.lastIndex = cursor.lastIndex;
 	while (continuation.test(text)) cursor.lastIndex = continuation.lastIndex;
 	return text.slice(start, cursor.lastIndex).trim();
+}
+
+// Accept units on either endpoint or after the brackets. An interval
+// cannot be reconstructed from two unrelated cells.
+function intervalAt(text: string, index: number) {
+	const cursor = { lastIndex: index };
+	const low = take(text, cursor, bracketStart);
+	if (!low) return;
+	const left = readUnit(text, cursor);
+	const high = take(text, cursor, bracketEnd);
+	if (!high) return;
+	const right = readUnit(text, cursor);
+	if (!take(text, cursor, closing)) return;
+	const unit = readUnit(text, cursor);
+	return {
+		end: cursor.lastIndex, unit: unit ?? right ?? left,
+		key(fallback?: string) {
+			const shared = unit ?? fallback;
+			return JSON.stringify(['', numberKey(low.low!), unitKey(left ?? right ?? shared), 'to',
+				numberKey(high.high!), unitKey(right ?? left ?? shared)]);
+		}
+	};
 }
 
 function* phrases(raw: string) {
@@ -126,6 +154,14 @@ function* phrases(raw: string) {
 	for (let match; (match = token.exec(text)); ) {
 		const { name, value, bound, other } = match.groups!;
 		const start = at[match.index]!;
+		if (match.groups!.open) {
+			const interval = intervalAt(text, match.index);
+			if (interval) {
+				token.lastIndex = interval.end;
+				yield { key: interval.key(), start, end: at[token.lastIndex]! };
+			}
+			continue;
+		}
 		if (name || other) {
 			const key = 'label:' + match[0].replace(/[\s^]/g, '');
 			yield { key, start, end: at[token.lastIndex]! };
@@ -147,18 +183,23 @@ function* phrases(raw: string) {
 			continue;
 		}
 		// A trailing unit in "3 [2.5–4] °C" belongs to the centre and the interval.
-		const bracket = take(text, token, interval);
-		const shared = bracket ? readUnit(text, token) : undefined;
+		const bracket = intervalAt(text, token.lastIndex);
+		if (bracket) token.lastIndex = bracket.end;
 		const trailing = bracket || bound ? undefined : take(text, token, trailingBound);
 		const limit = trailing ? (trailing.upper ? '<=' : '>=') : operator;
-		const key = JSON.stringify([limit, numberKey(value!), unitKey(left ?? shared)]);
+		const key = JSON.stringify([limit, numberKey(value!), unitKey(left ?? bracket?.unit)]);
 		yield { key, start, end: trailing ? at[token.lastIndex]! : end };
 		if (bracket) {
-			const units = unitKey(shared ?? left);
-			const key = JSON.stringify(['', numberKey(bracket.low!), units, 'to', numberKey(bracket.high!), units]);
+			const key = bracket.key(left);
 			yield { key, start: end + raw.slice(end).search(/\S/), end: at[token.lastIndex]! };
 		}
 	}
+}
+
+// Only join separately returned fields if the unit starts as unit text.
+// A leading digit could fuse with the value into a grouped decimal.
+export function measurementUnit(unit: unknown): unit is string {
+	return typeof unit === 'string' && /^(?:[°%‰]|[\p{L}])/u.test(normalise(unit).text.trim());
 }
 
 /** The graph can return the same quantity either rendered or as quantity_json. */
@@ -173,7 +214,10 @@ function display(cell: string): string {
 			}
 			return value;
 		});
-		return typeof quantity.unit === 'string' ? quantityInContext(quantity) : '';
+		if (quantity.unit !== '1' && !measurementUnit(quantity.unit)) return '';
+		if (quantity.value !== undefined && !Number.isFinite(quantity.value)) return '';
+		if (quantity.ranges?.some((r) => (r.low !== undefined && !Number.isFinite(r.low)) || (r.high !== undefined && !Number.isFinite(r.high)))) return '';
+		return quantityInContext(quantity);
 	} catch {
 		return ''; // A clipped or malformed object cannot establish a value.
 	}
