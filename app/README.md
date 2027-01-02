@@ -1,10 +1,16 @@
 # App
 
-The web application: a static SvelteKit site with no backend. Today it has three
-pages: **FaIR**, which runs the climate model ensemble for a scenario (a minimal
-page that the explorer will replace); **Globe**, which draws a gridded field on
-a globe and scales it live; and **Stores**, which boots the multi-database
-runtime and shows its state. **Experiments** lists open questions of climate
+The lab is a static SvelteKit site. **Start** at `/` (order 0) lists the
+experiment questions and every page, with temperature, carbon dioxide and
+sea level from the observations pack. It opens no store. The `start-size`
+browser check reports the transferred bytes on a fresh visit, requires
+less than 5 MB and checks that no Relate engine is requested.
+
+**Stores** at `/stores` (order 90) starts the multi-store runtime and opens
+the query console. All addresses here are relative to the site's base
+path. For example, the deployed address is `/world-data-models/stores`.
+
+**Experiments** lists open questions of climate
 science, each with a page of its own (`/experiments/<id>`) that runs the models,
 shows the claims of the knowledge graph behind it and says what is left out: see
 [how they work and how to add one](../docs/features/experiments.md).
@@ -18,6 +24,33 @@ shows the entries when that tab releases the library. See
 Building a feature? Read
 [the contracts](../docs/architecture/app-foundation.md) first: what to import
 and what to leave alone.
+
+## Page and site sizes
+
+Run `npm run e2e -- sizes` to see the byte counts that CI prints on each
+pull request. The check adds the sizes of every file in `app/build/`,
+including hidden files. The [GitHub Pages limit](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+for a published site is 1 GB, checked on 2027-01-02. We allow up to
+1,000,000,000 bytes on disk.
+
+The browser check reads the **Pages** navigation and visits each link in
+its own fresh Chromium profile. It starts listening before navigation,
+including the initial HTML and requests from workers. After the heading
+and the page’s initial results appear, it waits for all requests to finish
+and for half a second without another request. A new page is included
+automatically. If it loads data after rendering its heading, add a check
+for that first result in `ready` in [sizes.mjs](e2e/sizes.mjs).
+
+For each HTTP response Playwright reports the response headers and
+encoded body in bytes. Repeat transfers count separately. These totals
+describe the production build served by Vite preview. Compression on
+GitHub Pages can differ. Downloads after a click are outside this check.
+
+[Plan sections 7 and 11](../docs/PLAN.md) set the first-screen budget.
+Start at `/` must transfer less than 5,000,000 bytes and must never
+request the graph engine. There are no exceptions. Other pages report
+sizes for comparison. The Stores measurement also checks that a file
+fetched by its worker contributes to the total.
 
 ## Run
 
@@ -84,7 +117,7 @@ src/lib/shell/       page metadata for the navigation
 src/lib/styles/      the one global stylesheet, with the design tokens
 src/lib/knowledge/   the knowledge page: all its Cypher, its addresses, what it says about an entry
 src/lib/globe/       the field on the globe: Zarr pack reader, grid lookup, colour ramp, map layer
-src/routes/          one directory per page, each with a page.meta.ts; Stores is at the root
+src/routes/          one directory per page, each with a page.meta.ts; Start is at the root
 e2e/                 browser checks, one file per feature; lib/ has the shared harness and the library
                      bundled for a check, fixtures/ what the checks bundle or import
 scripts/             asset builds and the e2e runner
@@ -128,7 +161,7 @@ the only recovery. `knowledge` and `atlas` (read-only reference data) share a
 worker, `workspace` (durable, OPFS) has its own, which `library` (durable, only
 there once something was imported) shares, and scenario forks (in memory) go to
 a third. Stores share stable keys and nothing else: `transfer` reads rows
-in one store and writes them into another. From the browser console,
+in one store and writes them into another. From the browser console on Stores,
 `__wdm.constellation` is the live coordinator.
 
 What to rely on, and what to watch for:
@@ -177,7 +210,11 @@ uv venv .venv && uv pip install --python .venv/bin/python relate-db==1.7.0
 .venv/bin/python ../pipeline/build_bundle.py static/packs/knowledge static/bundles/knowledge.rl
 ```
 
-Open the app with `?knowledge=bundle` to use it.
+Open `/stores?knowledge=bundle` in a fresh tab to use it.
+
+Before changing the Relate version, follow the
+[engine upgrade checks](../docs/architecture/relate-upgrade.md). They include
+reopening an old workspace with the new build.
 
 ## Spike: four stores in one tab
 
@@ -186,8 +223,12 @@ npm run spike:multi-store                  # builds, serves, drives Chromium, as
 npm run spike:multi-store -- --no-build    # reuse build/
 ```
 
-Results go to `docs/spikes/02-multi-store.results.json`; the
-write-ups are `docs/spikes/02-multi-store.md` and `docs/spikes/04-bundle.md`.
+The default profile measures the native atlas bundle and forks knowledge.
+A separate profile returns HTTP 404 for the native build report, opens
+the sample atlas pack and forks that store. The harness writes
+`docs/spikes/02-multi-store.results.json` on each run. Save the first
+file before running again, as in [Spike 2](../docs/spikes/02-multi-store.md).
+The [bundle comparison](../docs/spikes/04-bundle.md) uses the same two runs.
 
 ## Spike: a field on the globe
 

@@ -112,6 +112,69 @@ def jma_temperature(files: Files) -> list[Row]:
     ]
 
 
+def berkeley_earth(files: Files) -> list[Row]:
+    """BEST-HR global land and ocean. Use the annual columns, not the centred five-year series."""
+    lines = [line.strip() for line in files["annual"].text.splitlines() if line.strip()]
+    header = "% Year, Annual Anomaly, Annual Unc., Five-year Anomaly, Five-year Unc."
+    if "% Land + Ocean temperature anomaly" not in lines or header not in lines:
+        raise ValueError("expected Berkeley Earth land and ocean annual columns")
+    rows = []
+    for line in lines[lines.index(header) + 1:]:
+        year, anomaly, uncertainty, _, _ = line.split()
+        value, radius = float(anomaly), float(uncertainty)
+        if not math.isfinite(radius) or radius < 0:
+            raise ValueError(f"{year}: invalid Berkeley Earth uncertainty")
+        rows.append(Row(int(year), value, value - radius, value + radius, months=12))
+    return rows
+
+
+def gistemp(files: Files) -> list[Row]:
+    """GISTEMP's J-D is the calendar year. A running year has only the monthly values to date."""
+    table = csv.reader(files["annual"].text.splitlines())
+    columns = "Year Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec J-D D-N DJF MAM JJA SON".split()
+    if next(table, None) != ["Land-Ocean: Global Means"] or next(table, None) != columns:
+        raise ValueError("expected GISTEMP land-ocean global columns")
+    rows = []
+    for cells in table:
+        if len(cells) != len(columns):
+            raise ValueError("wrong number of GISTEMP columns")
+        year, months, annual = int(cells[0]), cells[1:13], cells[13]
+        count = months.index("***") if "***" in months else 12
+        if not count or months[count:] != ["***"] * (12 - count) or (annual == "***") != (count < 12):
+            raise ValueError(f"{year}: inconsistent GISTEMP months and J-D")
+        values = [float(m) for m in months[:count]]
+        if not all(math.isfinite(m) for m in values):
+            raise ValueError(f"{year}: invalid GISTEMP month")
+        value = float(annual) if count == 12 else sum(values) / count
+        rows.append(Row(year, value, months=count, complete=count == 12))
+    return rows
+
+
+# Page takes the newest link by number. Only the issue month may vary.
+_NOAA_GLOBAL_ANNUAL = r"aravg\.ann\.land_ocean\.90S\.90N\.v6\.1\.0\.[0-9]{4}(?:0[1-9]|1[0-2])\.asc"
+NOAA_GLOBAL_ANNUAL_LINK = rf'\bhref="({_NOAA_GLOBAL_ANNUAL})"'
+
+
+def noaa_global_temp(files: Files) -> list[Row]:
+    """NOAAGlobalTemp v6.1.0 has no header. The final mean covers January through the file's YYYYMM."""
+    annual = files["annual"]
+    name = annual.url.rsplit("/", 1)[-1]
+    if not re.fullmatch(_NOAA_GLOBAL_ANNUAL, name):
+        raise ValueError("expected NOAAGlobalTemp v6.1.0 global land-ocean annual file")
+    issue = name.split(".")[-2]
+    last, month = int(issue[:4]), int(issue[4:])
+    rows = []
+    for line in annual.text.splitlines():
+        year, anomaly, *unused = line.split()
+        if unused != ["-999.000000"] * 4 or float(anomaly) == -999:
+            raise ValueError(f"{year}: unexpected NOAAGlobalTemp columns or missing anomaly")
+        months = month if int(year) == last else 12
+        rows.append(Row(int(year), float(anomaly), months=months, complete=months == 12))
+    if not rows or rows[-1].year != last:
+        raise ValueError(f"NOAAGlobalTemp does not end in {last}")
+    return rows
+
+
 # ---- greenhouse gases ----------------------------------------------------
 
 

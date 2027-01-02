@@ -28,6 +28,7 @@ a table saying how each was put on the common baseline, and where it came from.
 
 	const year = $derived(latestYear(headline));
 	const latest = $derived(year === null ? null : spread(headline, (d) => valueIn(d, year)));
+	const direct = $derived(latest?.datasets.filter((d) => d.method === 'direct') ?? []);
 	const change = $derived(year === null ? null : spread(headline, (d) => changeSince(d, indicator.reference, year)));
 	const missing = $derived(indicator.headline?.filter((id) => ![...headline, ...unaligned].some((d) => d.info.id === id)));
 	/** Drawn for comparison, but not in the headline mean and range. */
@@ -59,6 +60,16 @@ a table saying how each was put on the common baseline, and where it came from.
 			in {year}{indicator.baseline ? `, relative to ${indicator.alignment ? `the ${indicator.baseline}` : indicator.baseline}` : ''}{#if latest.datasets.length > 1}: the mean of
 				{latest.datasets.length} datasets that range from <span data-testid="low">{show(latest.low)}</span> to <span data-testid="high">{show(latest.high)}</span>{/if}.
 		</p>
+		{#if indicator.id === 'temperature' && indicator.alignment}
+			<p data-testid="early-baseline">
+				{#if direct.length}
+					Of the records in this mean, {direct.length} {direct.length === 1 ? 'covers' : 'cover'} all of
+					{span(indicator.alignment.baseline)}. {names(direct)} {direct.length === 1 ? 'uses its' : 'use their'} own early mean.
+				{:else}
+					None of the records in this mean covers all of {span(indicator.alignment.baseline)}.
+				{/if}
+			</p>
+		{/if}
 		<p>
 			{#if change}
 				Change since the {span(indicator.reference)} mean: <strong><span data-testid="change">{signed(change.mean)}</span> {unit}</strong>{#if change.datasets.length > 1}{' '}(<span data-testid="change-low">{signed(change.low)}</span> to <span data-testid="change-high">{signed(change.high)}</span>){/if}, from {names(change.datasets)}.
@@ -80,6 +91,15 @@ a table saying how each was put on the common baseline, and where it came from.
 	{/if}
 	{@render children?.()}
 
+	{#if indicator.id === 'temperature'}
+		<ul class="terms" data-testid="temperature-terms">
+			{#each [...datasets, ...unaligned] as { info } (info.id)}
+				{#if info.licence.spdx === 'CC-BY-NC-4.0' || info.licence.spdx === 'LicenseRef-US-Government-no-statement'}
+					<li><a href={info.homepage}>{info.title}</a> <LicenceLabel licence={info} source={info.title} /></li>
+				{/if}
+			{/each}
+		</ul>
+	{/if}
 	{#if through !== undefined}
 		<SeriesChart
 			title={indicator.title}
@@ -129,7 +149,10 @@ a table saying how each was put on the common baseline, and where it came from.
 							{const last = $derived(lastComplete(d))}
 							{const now = $derived(running(d))}
 							<tr data-dataset={d.info.id}>
-								<th scope="row">{d.info.title}</th>
+								<th scope="row">
+									{d.info.title}
+									<LicenceLabel licence={d.info} source={d.info.title} />
+								</th>
 								<td>{d.rows[0]!.year}–{last.year}</td>
 								<td class="num">{show(last.value)}</td>
 								{#if unfinished}
@@ -186,6 +209,14 @@ a table saying how each was put on the common baseline, and where it came from.
 	}
 	h2 {
 		margin-top: var(--space-4);
+	}
+	.terms {
+		padding: 0;
+		list-style: none;
+		font-size: var(--text-sm);
+	}
+	.terms li + li {
+		margin-top: var(--space-1);
 	}
 	.headline {
 		margin-bottom: 0;

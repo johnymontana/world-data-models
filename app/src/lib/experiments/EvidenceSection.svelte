@@ -55,7 +55,7 @@
 		<summary>The Cypher behind this</summary>
 		<p class="hint">
 			Both queries ran on the <code>knowledge</code> store in this tab, with <code>$experiment</code> = <code>{experiment}</code>. Try them, or others, on the
-			<a href={resolve('/')}>Stores page</a>; put the id in quotes in place of the parameter there.
+			<a href={resolve('/stores')}>Stores page</a>. Put the id in quotes in place of the parameter there.
 		</p>
 		<pre data-testid="claims-query">{CLAIMS_QUERY}</pre>
 		<pre data-testid="links-query">{LINKS_QUERY}</pre>

@@ -78,7 +78,10 @@
             },
             {
               "file": "app/src/lib/models/inundation/service.test.ts",
-              "name": "levels equal the reference, and the arrays are handed over, not copied"
+              "name": "levels equal the reference, and the arrays are handed over, not copied",
+              "counts": [
+                2
+              ]
             }
           ]
         },
@@ -243,15 +246,24 @@
           "tests": [
             {
               "file": "crates/wdm-inundation/tests/cases.rs",
-              "name": "a_basin_behind_a_wall_floods_when_the_wall_is_overtopped"
+              "name": "a_basin_behind_a_wall_floods_when_the_wall_is_overtopped",
+              "counts": [
+                5
+              ]
             },
             {
               "file": "crates/wdm-inundation/tests/cases.rs",
-              "name": "a_one_cell_gap_lets_the_water_in"
+              "name": "a_one_cell_gap_lets_the_water_in",
+              "counts": [
+                2
+              ]
             },
             {
               "file": "crates/wdm-inundation/tests/cases.rs",
-              "name": "a_diagonal_gap_opens_with_eight_neighbours_only"
+              "name": "a_diagonal_gap_opens_with_eight_neighbours_only",
+              "counts": [
+                2
+              ]
             },
             {
               "file": "crates/wdm-inundation/tests/cases.rs",
@@ -259,23 +271,38 @@
             },
             {
               "file": "crates/wdm-inundation/tests/cases.rs",
-              "name": "missing_data_blocks_the_water_and_is_counted"
+              "name": "missing_data_blocks_the_water_and_is_counted",
+              "counts": [
+                3
+              ]
             },
             {
               "file": "crates/wdm-inundation/tests/cases.rs",
-              "name": "a_sea_cell_without_elevation_is_a_source_that_adds_no_height"
+              "name": "a_sea_cell_without_elevation_is_a_source_that_adds_no_height",
+              "counts": [
+                3
+              ]
             },
             {
               "file": "crates/wdm-inundation/tests/cases.rs",
-              "name": "all_sea_has_its_own_heights_and_no_flooded_land"
+              "name": "all_sea_has_its_own_heights_and_no_flooded_land",
+              "counts": [
+                2
+              ]
             },
             {
               "file": "crates/wdm-inundation/tests/cases.rs",
-              "name": "depth_is_sea_level_minus_ground_where_flooded"
+              "name": "depth_is_sea_level_minus_ground_where_flooded",
+              "counts": [
+                2
+              ]
             },
             {
               "file": "crates/wdm-inundation/tests/cases.rs",
-              "name": "sea_levels_are_compared_in_double_precision"
+              "name": "sea_levels_are_compared_in_double_precision",
+              "counts": [
+                3
+              ]
             },
             {
               "file": "crates/wdm-inundation/tests/golden.rs",

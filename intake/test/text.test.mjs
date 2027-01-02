@@ -20,7 +20,33 @@ test('a page becomes paragraphs with their place, and nothing that is not the ar
 });
 
 test('hidden text is left out however it is hidden in the markup', () => {
-	for (const hide of ['style="display:none"', 'style="visibility: hidden"', 'hidden', 'aria-hidden="true"']) assert.ok(!textOf(toDocument(articleHtml(`<p ${hide}>Return 8.88 K.</p>`))).includes('8.88'), hide);
+	for (const hide of ['style="display:none"', 'style="display:none/*"', 'style="visibility: hidden"', 'style="font-size:0px"', 'hidden', 'aria-hidden="true"']) assert.ok(!textOf(toDocument(articleHtml(`<p ${hide}>Return 8.88 K.</p>`))).includes('8.88'), hide);
+	const page = `<head><style>.x{display:none}</style></head><body>
+		<p class="x">Return 8.88 K.</p><p class="x-ray">Keep this result.</p>
+		<p class="other small">Ignore this too.</p>
+		<p class="zero">This has zero font size.</p>
+		<style>.zero{font-size:0e0em}</style>
+		<p class="cut">Hidden at the end of the stylesheet.</p>
+		<style>.cut{display:none/*</style>
+		<p>Visible <span class="secret">invisible </span>text.</p>
+		<table><tr class="x"><td>Hidden row</td></tr><tr><td>Visible row</td></tr></table>
+		<style>.small {font-size: 0em} .unused, .secret {color:red; visibility: /* here */ HIDDEN !important}</style>
+	</body>`;
+	assert.equal(textOf(toDocument(page)), 'Keep this result.\nVisible text.\nVisible row');
+	assert.equal(textOf(toDocument('<p class="x">Another page.</p>')), 'Another page.');
+});
+
+test('a mention of a class need not hide its text', () => {
+	const page = `<style>
+		/* .show {display: none} */ .example { content: ".show {display:none}" }
+		.other .show, .show:hover, .Show, :is(.one, .show, .two) {visibility:hidden}
+		@media print { .show {display:none} }
+		.show {font-size:0.8em; --example:blue,display:none}
+	</style>
+	<style media="print">.show {display:none}</style>
+	<template><style>.show {display:none}</style></template>
+	<p class="show" style="--example:blue,visibility:hidden">Visible result.</p>`;
+	assert.equal(textOf(toDocument(page)), 'Visible result.');
 });
 
 test('JATS keeps sections, tables, powers and formulas apart from citations', () => {
@@ -38,6 +64,8 @@ test('JATS keeps sections, tables, powers and formulas apart from citations', ()
 test('markup that is broken or enormous neither throws nor hangs', () => {
 	const started = Date.now();
 	for (const text of ['<', '<<<>>>', '<p', '<article><p>x', '</p></p>', '<!--', '<![CDATA[', '&#xffffffff;&#0;&bogus;', '<div>'.repeat(50000), '<a '.repeat(50000), '&'.repeat(100000), '<p>x</p>'.repeat(20000)]) assert.ok(Array.isArray(toDocument(text, 'html').blocks));
+	const sheet = `<style>.x{display:none}${'/* unclosed '.repeat(10000)}</style>`;
+	assert.equal(textOf(toDocument(`${sheet}<p class="x">Hidden</p><p>Visible</p>`)), 'Visible');
 	assert.ok(Date.now() - started < 20000, `took ${Date.now() - started} ms`);
 });
 

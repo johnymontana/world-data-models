@@ -134,7 +134,8 @@ fn end_of_century_warming_is_consistent_with_ar6() {
             "{scenario}: ranges barely overlap"
         );
     }
-    // Recent warming: AR6 assesses 1995–2014 at 0.85 [0.67, 0.98] K above 1850–1900.
+    // AR6 WGI, Cross-Chapter Box 2.3, Table 1, GSAT column.
+    // 1995–2014 was 0.85 [0.67, 0.98] K above 1850–1900.
     let [p05, p50, p95] = warming(
         &ensemble,
         "ssp245",
@@ -143,6 +144,9 @@ fn end_of_century_warming_is_consistent_with_ar6() {
         (1850, 1900),
     );
     println!("1995-2014   {p50:.2} [{p05:.2}, {p95:.2}]      0.85 [0.67, 0.98]");
+    // The 0.1 K check keeps the median inside the narrower side of
+    // the assessed range (0.13 K above, 0.18 K below). It is a check
+    // of this calibration, not an uncertainty estimate or solver error.
     // tolerance fair/ar6-warming: 0.1
     assert!((p50 - 0.85).abs() < 0.1 && p05 > 0.55 && p95 < 1.1);
 }

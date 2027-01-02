@@ -1,0 +1,332 @@
+{
+	"when": "2027-01-02T01:55:34.446Z",
+	"environment": {
+		"chromium": "153.0.8010.12",
+		"headless": true,
+		"node": "v22.24.0",
+		"cpus": 5,
+		"cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+		"platform": "linux x64",
+		"base": "/world-data-models",
+		"engine": "1.7.0"
+	},
+	"checks": [
+		{
+			"id": "native-atlas",
+			"description": "the default route opens the native atlas bundle alongside knowledge seeded from its pack",
+			"pass": true,
+			"detail": "atlas-native.rl fetched, verified and opened in 188.3 ms with 72 nodes and 232 relationships"
+		},
+		{
+			"id": "a",
+			"description": "knowledge, atlas, workspace (OPFS) and one in-memory scenario fork are open at once across at least 3 workers",
+			"pass": true,
+			"detail": "4 stores ready in workers reference, workspace, scenarios; fork of knowledge has 277 nodes, 669 relationships"
+		},
+		{
+			"id": "a2",
+			"description": "reference stores refuse writes, and the read path refuses a write on any store",
+			"pass": true,
+			"detail": "coordinator: \"page.evaluate: RuntimeError: store \"knowledge\" is read-only reference data\"; engine: \"page.evaluate: RuntimeError: semantic error: AccessMode: Writing in read access \""
+		},
+		{
+			"id": "b",
+			"description": "transfer knowledge → workspace moves rows and the counts match",
+			"pass": true,
+			"detail": "15 rows in both stores; workspace bookmark relate:1; version stamp workspace@1:- → workspace@1:relate:1"
+		},
+		{
+			"id": "b2",
+			"description": "a failed transfer rolls the target back",
+			"pass": true,
+			"detail": "engine error \"page.evaluate: RuntimeError: type error: / by zero\"; 0 partial rows; store still usable"
+		},
+		{
+			"id": "ui",
+			"description": "the Cypher console shows rows, and shows an engine error as a message",
+			"pass": true,
+			"detail": "14 rows rendered; error shown: \"syntax error: parse error: expected RightParen, got \"RETURN\" (RETURN)\"; 64-bit integer shown as 9007199254740993"
+		},
+		{
+			"id": "c",
+			"description": "workspace data survives a page reload",
+			"pass": true,
+			"detail": "15 rows before and after; warm boot 2754.8 ms, OPFS reopen 217.3 ms"
+		},
+		{
+			"id": "d1",
+			"description": "an uncaught worker error is detected; the OPFS store comes back from disk; the UI reports it",
+			"pass": true,
+			"detail": "recovered in 504.9 ms; 15 rows intact; UI: \"workspace opfsworkspaceready Recovered: reopened from disk. 15018.3 MiB–\""
+		},
+		{
+			"id": "d2",
+			"description": "a WebAssembly trap is detected (isWasmTrap); reference stores are opened again",
+			"pass": true,
+			"detail": "recovered in 1403.3 ms; failure \"unreachable\"; knowledge and atlas reopened (epoch 2)"
+		},
+		{
+			"id": "d3",
+			"description": "a hung worker is detected by the call watchdog; its in-memory fork is reported lost",
+			"pass": true,
+			"detail": "detected and replaced in 3439.4 ms (3000 ms of that is the watchdog); UI: \"scenario-1 memoryscenarioslost In-memory fork lost with its worker. Fork again to start over. 277669\""
+		},
+		{
+			"id": "d4",
+			"description": "the engine ends a runaway statement itself and the store stays usable",
+			"pass": true,
+			"detail": "\"page.evaluate: RuntimeError: query timed out after 500ms\" after 515.2 ms; no worker restart; no cross-origin isolation needed"
+		},
+		{
+			"id": "e",
+			"description": "a second tab sees workspace as owned by another tab, can take it over, and gives it back when closed",
+			"pass": true,
+			"detail": "second tab: \"owned by another tab\"; handover 932.1 ms; first tab reclaimed in 207.8 ms; 15 rows throughout"
+		},
+		{
+			"id": "x1",
+			"description": "two OPFS stores open at once in one worker, and both reopen after the worker is replaced",
+			"pass": true,
+			"detail": "10k nodes + 20k relationships in OPFS at 12621 nodes/s, 17564 rels/s; reopened in 664.9 ms after a kill, 444.3 ms after a clean close"
+		},
+		{
+			"id": "x2",
+			"description": "the ontology preview works in a browser worker: get, set, get",
+			"pass": true,
+			"detail": "get → null; set (115751 chars) → ok; get → 119485 chars"
+		},
+		{
+			"id": "x3",
+			"description": "a statement that tries to build a huge value is refused by the engine without inflating the worker",
+			"pass": true,
+			"detail": "refused at the runtime's 64 MiB limit; worker 18.3 → 147.1 MiB (531 MiB at the engine's default 256 MB limit, measured separately)"
+		},
+		{
+			"id": "load",
+			"description": "50000 nodes + 100000 relationships into an in-memory store, through the runtime",
+			"pass": true,
+			"detail": "13180 nodes/s, 19301 rels/s; 187.3 MiB loaded, 227.6 MiB after delete+free, 18.1 MiB after recycling the worker"
+		},
+		{
+			"id": "s4",
+			"description": "knowledge opens read-only from a prebuilt .rl bundle (built by pipeline/build_bundle.py) and answers a query",
+			"pass": true,
+			"detail": "bundle 274432 bytes: fetched, verified and opened in 246.9 ms, against 1624.1 ms to open and seed from the pack; 7 CMIP7 markers returned; 11 constraints present"
+		},
+		{
+			"id": "fallback-atlas",
+			"description": "without the native build report, Stores seeds the atlas sample pack and the coordinator can fork it",
+			"pass": true,
+			"detail": "sample atlas and fork each have 72 nodes and 58 relationships. Forked into scenarios in 889.4 ms"
+		},
+		{
+			"id": "f",
+			"description": "wasm memory per worker, open and seed timings and wasm asset sizes are recorded",
+			"pass": true,
+			"detail": "_app/immutable/assets/relate_bg.wOaSh6HY.wasm: 16.5 MiB raw, 5.5 MiB gzip, 3.7 MiB brotli; whole build 75.5 MiB"
+		}
+	],
+	"timings": {
+		"coldBoot": {
+			"navigationToReadyMs": 3634.3,
+			"engineFetchAndCompileMs": 1201,
+			"workerInitMs": {
+				"reference": 9.1,
+				"workspace": 2.9
+			},
+			"stores": {
+				"knowledge": {
+					"openMs": 30.8,
+					"seedFetchMs": 838.7,
+					"seedLoadMs": 754.6
+				},
+				"atlasNative": {
+					"openMs": 188.3,
+					"seedFetchMs": null,
+					"seedLoadMs": null
+				},
+				"workspace": {
+					"openMs": 288,
+					"seedFetchMs": null,
+					"seedLoadMs": null
+				},
+				"atlas": {
+					"profile": "fallback",
+					"openMs": 0.6,
+					"seedFetchMs": 80.6,
+					"seedLoadMs": 531.9
+				}
+			}
+		},
+		"forkKnowledgeMs": 1636.8,
+		"warmBoot": {
+			"navigationToReadyMs": 2754.8,
+			"engineFetchAndCompileMs": 260.4,
+			"workspaceReopenMs": 217.3
+		},
+		"recoverWorkspaceCrashMs": 504.9,
+		"recoverReferenceTrapMs": 1403.3,
+		"recoverScenariosHangMs": 3439.4,
+		"handoverMs": 932.1,
+		"reclaimAfterTabCloseMs": 207.8,
+		"fallbackNavigationToReadyMs": 3893.7,
+		"forkAtlasMs": 889.4
+	},
+	"memory": {
+		"afterBootAndForkMiB": {
+			"reference": 22.2,
+			"workspace": 18.3,
+			"scenarios": 21.4
+		},
+		"afterRefusedHugeValueMiB": {
+			"before": 18.3,
+			"after": 147.1
+		},
+		"atEndMiB": {
+			"reference": 22.2,
+			"workspace": 60.3,
+			"scenarios": 173.8,
+			"greedy": 147.1,
+			"load": 18.1
+		},
+		"afterFallbackBootAndForkMiB": {
+			"reference": 21.9,
+			"workspace": 18.3,
+			"scenarios": 18.6
+		}
+	},
+	"load": {
+		"opfs": {
+			"nodes": 10000,
+			"relationships": 20000,
+			"batch": 5000,
+			"nodesPerSecond": 12621,
+			"relationshipsPerSecond": 17564,
+			"workerMemoryMiB": 44.6,
+			"reopenAfterKillMs": 664.9,
+			"restartBothStoresMs": 821,
+			"memoryAfterReopenMiB": 35.6,
+			"reopenAfterCleanCloseMs": 444.3
+		},
+		"memory": {
+			"nodes": 50000,
+			"relationships": 100000,
+			"batch": 10000,
+			"nodesPerSecond": 13180,
+			"relationshipsPerSecond": 19301,
+			"nodeLoadMs": 3793.5,
+			"relationshipLoadMs": 5181.2,
+			"wasmMiB": {
+				"emptyStore": 18.3,
+				"afterNodes": 123.1,
+				"afterRelationships": 187.3,
+				"afterDeletingEverything": 227.6,
+				"afterFreeingTheHandle": 227.6,
+				"afterRecyclingTheWorker": 18.1
+			},
+			"queries": {
+				"avgOverAllNodes": {
+					"roundTripMs": 18,
+					"engineMs": 14.2
+				},
+				"groupByBand": {
+					"roundTripMs": 21.6,
+					"engineMs": 19.9
+				},
+				"keyLookup": {
+					"roundTripMs": 0.3,
+					"engineMs": 0
+				},
+				"threeHopExpand": {
+					"roundTripMs": 0.8,
+					"engineMs": 0.4
+				},
+				"return10kRows": {
+					"roundTripMs": 78.1,
+					"engineMs": 37.3
+				}
+			},
+			"forkByDumpAndLoad": {
+				"ms": 18159.2,
+				"rowsPerSecond": 8260,
+				"targetWorkerMiB": 173.8
+			},
+			"deleteEverythingMs": 3474.5,
+			"recycleWorkerMs": 66.8
+		}
+	},
+	"sizes": {
+		"servedWasm": {
+			"_app/immutable/assets/relate_bg.wOaSh6HY.wasm": {
+				"raw": 17328168,
+				"gzip": 5788705,
+				"brotli": 3828687
+			},
+			"_app/immutable/assets/wdm-ebm.CJ7EJAOG.wasm": {
+				"raw": 105365,
+				"gzip": 40443,
+				"brotli": 34014
+			},
+			"_app/immutable/assets/wdm-fair.CASZ8VSi.wasm": {
+				"raw": 268106,
+				"gzip": 107045,
+				"brotli": 90388
+			},
+			"_app/immutable/assets/wdm-inundation.y3CstJC4.wasm": {
+				"raw": 67978,
+				"gzip": 25155,
+				"brotli": 21375
+			}
+		},
+		"javascriptBytes": 3458739,
+		"workerScriptBytes": 49310,
+		"packBytes": 12151929,
+		"buildBytes": 79185283,
+		"spatiallyRelateWasmNotYetServed": {
+			"relate_geo_local_bg.wasm": {
+				"raw": 914973,
+				"gzip": 320071
+			},
+			"relate_geo_raster_bg.wasm": {
+				"raw": 571820,
+				"gzip": 215795
+			},
+			"relate_geo_web_bg.wasm": {
+				"raw": 11601776,
+				"gzip": 4097448
+			}
+		}
+	},
+	"notes": [],
+	"profiles": {
+		"default": "/stores opens coldBoot.stores.atlasNative and seeds knowledge. forkKnowledgeMs runs from the UI click to ready. All measurements use this profile except those listed below.",
+		"bundle": "Fresh /stores?knowledge=bundle profile for bundleRoute, atlasBundle and bundle recovery. packRoute uses knowledge from the default profile.",
+		"fallback": "Separate fresh /stores profile with a 404 for bundles/atlas-native.json. Only coldBoot.stores.atlas, fallbackNavigationToReadyMs, forkAtlasMs (in-page coordinator call) and afterFallbackBootAndForkMiB use this profile."
+	},
+	"bundle": {
+		"bytes": 274432,
+		"gzipBytes": 45145,
+		"packBytes": 218453,
+		"bundleRoute": {
+			"fetchVerifyAndOpenMs": 246.9,
+			"navigationToReadyMs": 2618.1
+		},
+		"packRoute": {
+			"openMs": 30.8,
+			"fetchAndVerifyMs": 838.7,
+			"loadMs": 754.6,
+			"totalMs": 1624.1
+		},
+		"atlasBundle": {
+			"bytes": 53248,
+			"fetchVerifyAndOpenMs": 17.7,
+			"regionQuery": {
+				"region": "Mediterranean",
+				"grp": "Europe-Africa",
+				"surface": "Land-Ocean"
+			}
+		},
+		"recoverFromBundleMs": 335.5,
+		"reopenAfterRecoveryMs": 80.9
+	}
+}

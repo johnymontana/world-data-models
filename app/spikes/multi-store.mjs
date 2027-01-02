@@ -44,12 +44,17 @@ const store = async (page, name) => (await snapshot(page)).stores.find((s) => s.
 const worker = async (page, id) => (await snapshot(page)).workers.find((w) => w.id === id);
 const scalar = async (page, name, cypher) => Object.values((await rt(page, 'query', name, cypher)).rows[0])[0];
 const memoryByWorker = async (page) => Object.fromEntries((await snapshot(page)).workers.map((w) => [w.id, mib(w.wasmBytes)]));
+const storeTimings = ({ openMs, seed }) => ({
+	openMs: round(openMs),
+	seedFetchMs: seed && round(seed.fetchMs),
+	seedLoadMs: seed && round(seed.loadMs)
+});
 
 async function open(context, search = '') {
 	const page = await context.newPage();
 	page.on('pageerror', (err) => results.notes.push(`page error: ${err.message}`));
 	const start = performance.now();
-	await page.goto(url + search);
+	await page.goto(new URL('stores' + search, url).href);
 	await page.getByTestId('boot-status').filter({ hasText: 'Runtime ready.' }).waitFor({ timeout: 60_000 });
 	return { page, bootMs: performance.now() - start };
 }
@@ -113,16 +118,47 @@ results.environment = {
 };
 
 try {
+	// Observe the boot messages before the browser clones them for each worker.
+	await context.addInitScript(() => {
+		const post = Worker.prototype.postMessage;
+		const workers = new WeakSet();
+		const modules = new WeakSet();
+		const boots = { workers: 0, modules: 0 };
+		globalThis.engineBoots = () => boots;
+		Worker.prototype.postMessage = function (message, ...rest) {
+			if (message?.op === 'boot' && message.args?.module instanceof WebAssembly.Module) {
+				if (!workers.has(this)) boots.workers += 1;
+				if (!modules.has(message.args.module)) boots.modules += 1;
+				workers.add(this);
+				modules.add(message.args.module);
+			}
+			return post.call(this, message, ...rest);
+		};
+	});
 	let { page, bootMs } = await open(context);
 	const cold = await snapshot(page);
+	results.profiles = {
+		default: '/stores opens coldBoot.stores.atlasNative and seeds knowledge. forkKnowledgeMs runs from the UI click to ready. All measurements use this profile except those listed below.',
+		bundle: 'Fresh /stores?knowledge=bundle profile for bundleRoute, atlasBundle and bundle recovery. packRoute uses knowledge from the default profile.',
+		fallback: 'Separate fresh /stores profile with a 404 for bundles/atlas-native.json. Only coldBoot.stores.atlas, fallbackNavigationToReadyMs, forkAtlasMs (in-page coordinator call) and afterFallbackBootAndForkMiB use this profile.'
+	};
 	results.timings.coldBoot = {
 		navigationToReadyMs: round(bootMs),
 		engineFetchAndCompileMs: round(cold.engineCompileMs),
 		workerInitMs: Object.fromEntries(cold.workers.map((w) => [w.id, round(w.initMs)])),
-		stores: Object.fromEntries(
-			cold.stores.map((s) => [s.name, { openMs: round(s.openMs), seedFetchMs: s.seed && round(s.seed.fetchMs), seedLoadMs: s.seed && round(s.seed.loadMs) }])
-		)
+		// Keep the original atlas key for the sample pack measured in its own profile below.
+		stores: Object.fromEntries(cold.stores.map((s) => [s.name === 'atlas' ? 'atlasNative' : s.name, storeTimings(s)]))
 	};
+
+	await check('native-atlas', 'the default route opens the native atlas bundle alongside knowledge seeded from its pack', async () => {
+		const atlas = cold.stores.find((s) => s.name === 'atlas');
+		const knowledge = cold.stores.find((s) => s.name === 'knowledge');
+		const built = JSON.parse(readFileSync(join(appDir, 'build', 'bundles', 'atlas-native.json'), 'utf8'));
+		expect(atlas.status === 'ready' && atlas.kind === 'bundle-readonly' && atlas.source.type === 'bundle' && atlas.seed === null, JSON.stringify(atlas));
+		expect(atlas.source.sha256 === built.sha256 && atlas.nodes === built.nodes && atlas.relationships === built.relationships, JSON.stringify(atlas));
+		expect(knowledge.source.type === 'pack' && knowledge.seed?.sha256 === packManifest('knowledge').sha256, JSON.stringify(knowledge));
+		return `${built.bundle} fetched, verified and opened in ${round(atlas.openMs)} ms with ${atlas.nodes} nodes and ${atlas.relationships} relationships`;
+	});
 
 	// (a) four stores, three workers
 	await check('a', 'knowledge, atlas, workspace (OPFS) and one in-memory scenario fork are open at once across at least 3 workers', async () => {
@@ -136,6 +172,8 @@ try {
 		expect(['atlas', 'knowledge', 'scenario-1', 'workspace'].every((n) => names.includes(n)), `ready stores: ${names}`);
 		const workers = new Set(ready.map((s) => s.worker));
 		expect(workers.size >= 3, `workers: ${[...workers]}`);
+		const boots = await page.evaluate(() => globalThis.engineBoots());
+		expect(boots.workers >= workers.size && boots.modules === 1, `expected one shared module: ${JSON.stringify(boots)}`);
 		const kinds = Object.fromEntries(ready.map((s) => [s.name, s.kind]));
 		expect(kinds.workspace === 'opfs' && kinds['scenario-1'] === 'memory' && kinds.knowledge === 'bundle-readonly', JSON.stringify(kinds));
 		const fork = ready.find((s) => s.name === 'scenario-1');
@@ -151,6 +189,21 @@ try {
 		const viaQuery = await rt(page, 'query', 'workspace', 'CREATE (:X)').then(() => 'accepted', (e) => e.message);
 		expect(/read access mode/i.test(viaQuery), `query with a write: ${viaQuery}`);
 		return `coordinator: "${readOnly.split('\n')[0].slice(0, 80)}"; engine: "${viaQuery.split('\n')[0].slice(0, 80)}"`;
+	});
+
+	await check('a3', 'syntax, type and read access failures come back as engine errors', async () => {
+		const failures = await page.evaluate(async () => {
+			const c = globalThis.__wdm.constellation;
+			const errors = [];
+			for (const query of ['RETURN (', "RETURN abs('x')", 'CREATE (:X)']) {
+				errors.push(await c.query('workspace', query).then(() => ({}), (e) => ({ kind: e.kind, message: e.message })));
+			}
+			return errors;
+		});
+		for (const [i, reason] of [/parse error/i, /type mismatch/i, /read access mode/i].entries()) {
+			const { kind, message } = failures[i];
+			expect(kind === 'engine' && reason.test(message), JSON.stringify(failures[i]));
+		}
 	});
 
 	// (b) read here, write there
@@ -276,11 +329,14 @@ try {
 
 	await check('d4', 'the engine ends a runaway statement itself and the store stays usable', async () => {
 		const start = performance.now();
-		const outcome = await rt(page, 'query', 'atlas', 'UNWIND range(1, 2000000000) AS i RETURN sum(i) AS s', undefined, { timeoutMs: 500 }).then(
-			() => 'finished',
-			(e) => e.message
+		const { kind, message: outcome } = await page.evaluate(() =>
+			globalThis.__wdm.constellation.query('atlas', 'UNWIND range(1, 2000000000) AS i RETURN sum(i) AS s', undefined, { timeoutMs: 500 }).then(
+				() => ({ message: 'finished' }),
+				(e) => ({ kind: e.kind, message: e.message })
+			)
 		);
 		const ms = performance.now() - start;
+		expect(kind === 'engine', `a timeout returned ${kind}: ${outcome}`);
 		expect(/timed out/i.test(outcome), outcome);
 		expect((await scalar(page, 'atlas', 'MATCH (r:Region) RETURN count(r) AS n')) === 58, 'atlas unusable after timeout');
 		expect((await worker(page, 'reference')).restarts === 1, 'worker was restarted for a statement timeout');
@@ -546,6 +602,44 @@ try {
 				reopenAfterRecoveryMs: round(again.openMs)
 			};
 			return `bundle ${bundle.length} bytes: fetched, verified and opened in ${round(k.openMs)} ms, against ${results.bundle.packRoute.totalMs} ms to open and seed from the pack; 7 CMIP7 markers returned; ${constraints} constraints present`;
+		} finally {
+			await fresh.close();
+		}
+	});
+
+	await check('fallback-atlas', 'without the native build report, Stores seeds the atlas sample pack and the coordinator can fork it', async () => {
+		const fresh = await browser.newContext();
+		try {
+			let requested = false;
+			await fresh.route('**/bundles/atlas-native.json', (route) => {
+				requested = true;
+				return route.fulfill({ status: 404, body: 'Not found' });
+			});
+			const { page: p, bootMs: ms } = await open(fresh);
+			expect(requested, 'the page did not request the native atlas report');
+			const atlas = await store(p, 'atlas');
+			const built = packManifest('atlas');
+			expect(atlas.status === 'ready' && atlas.kind === 'bundle-readonly' && atlas.source.type === 'pack', JSON.stringify(atlas));
+			expect(atlas.seed?.sha256 === built.sha256 && atlas.placeholder === built.placeholder, JSON.stringify(atlas));
+			expect(atlas.nodes === built.nodes && atlas.relationships === built.relationships, JSON.stringify(atlas));
+			results.timings.fallbackNavigationToReadyMs = round(ms);
+			results.timings.coldBoot.stores.atlas = { profile: 'fallback', ...storeTimings(atlas) };
+
+			// The button always forks knowledge. Time the runtime's atlas fork directly.
+			const { fork, forkMs } = await p.evaluate(async () => {
+				const start = performance.now();
+				const fork = await globalThis.__wdm.constellation.fork('atlas');
+				return { fork, forkMs: performance.now() - start };
+			});
+			expect(fork.status === 'ready' && fork.kind === 'memory' && fork.worker !== atlas.worker && fork.source.from === 'atlas', JSON.stringify(fork));
+			expect(fork.nodes === atlas.nodes && fork.relationships === atlas.relationships && fork.placeholder === atlas.placeholder, JSON.stringify(fork));
+			results.timings.forkAtlasMs = round(forkMs);
+			results.memory.afterFallbackBootAndForkMiB = await memoryByWorker(p);
+			for (const name of [atlas.name, fork.name]) {
+				const group = await scalar(p, name, 'MATCH (:Region {key: "MED"})-[:IN_GROUP]->(g:RegionGroup) RETURN g.name AS grp');
+				expect(group === 'Europe-Africa', `${name}: MED belongs to ${group}`);
+			}
+			return `sample atlas and fork each have ${atlas.nodes} nodes and ${atlas.relationships} relationships. Forked into ${fork.worker} in ${round(forkMs)} ms`;
 		} finally {
 			await fresh.close();
 		}

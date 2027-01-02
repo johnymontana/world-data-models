@@ -39,6 +39,10 @@ test('what is left is the assessed budget minus the emissions of the years since
 });
 
 test('the AR6 budget carried to 2027 is within 7 GtCO2 of the Global Carbon Budget’s own, rounded, figure', () => {
+	// Global Carbon Budget 2026 preprint (10.5194/essd-2026-895), lines 2098–2120.
+	// AR6 budgets in GtCO2 from the start of 2027 at 50% likelihood.
+	// tolerance budget/carried-forward: 0
+	expect(budgets.gcb.ar6).toEqual({ '1.5': 210, '1.7': 560, '2.0': 1060 });
 	// Theirs takes off the CO2 absorbed by cement, about 0.7 GtCO2 in each of six years, and is rounded to 5 GtC.
 	for (const limit of ['1.5', '1.7', '2.0'] as const) {
 		// tolerance budget/carried-forward: 7

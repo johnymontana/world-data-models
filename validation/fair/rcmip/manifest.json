@@ -46,7 +46,7 @@
    "pack_files": [
     "emissions_historical.csv"
    ],
-   "protocol_note": "RCMIP's emissions for this experiment, not the experiment as the protocol specifies it: the other greenhouse gases are at zero emissions here, where the protocol keeps them at pre-industrial concentrations."
+   "protocol_note": "This run uses RCMIP's emission rows only. The model cannot hold the other greenhouse gases at pre-industrial concentrations. The RCMIP template specifies this condition for both CO2 pulses. For the bell curve we infer it from CMIP6 and the zero emissions in RCMIP's file."
   },
   {
    "path": "emissions_esm-pi-CO2pulse.csv",
@@ -87,7 +87,7 @@
    "pack_files": [
     "emissions_historical.csv"
    ],
-   "protocol_note": "RCMIP's emissions for this experiment, not the experiment as the protocol specifies it: the other greenhouse gases are at zero emissions here, where the protocol keeps them at pre-industrial concentrations."
+   "protocol_note": "This run uses RCMIP's emission rows only. The model cannot hold the other greenhouse gases at pre-industrial concentrations. The RCMIP template specifies this condition for both CO2 pulses. For the bell curve we infer it from CMIP6 and the zero emissions in RCMIP's file."
   },
   {
    "path": "emissions_esm-pi-cdr-pulse.csv",
@@ -128,7 +128,7 @@
    "pack_files": [
     "emissions_historical.csv"
    ],
-   "protocol_note": "RCMIP's emissions for this experiment, not the experiment as the protocol specifies it: the other greenhouse gases are at zero emissions here, where the protocol keeps them at pre-industrial concentrations."
+   "protocol_note": "This run uses RCMIP's emission rows only. The model cannot hold the other greenhouse gases at pre-industrial concentrations. The RCMIP template specifies this condition for both CO2 pulses. For the bell curve we infer it from CMIP6 and the zero emissions in RCMIP's file."
   },
   {
    "path": "emissions_esm-rcp85-allGHG.csv",

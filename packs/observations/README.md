@@ -1,7 +1,7 @@
 # Observations pack
 
 Observed indicators of the global climate, one tidy CSV per dataset and
-indicator, for the `/observations` page. Written by
+indicator, for Start and the `/observations` page. Written by
 [`pipeline/observations/mirror.py`](../../pipeline/observations/README.md). Do
 not edit by hand.
 
@@ -27,6 +27,8 @@ source or its file failed a check, such as being out of date. The previous file 
 **Licences.** Each file keeps its publisher's licence, given in the manifest.
 NOAA's Mauna Loa file also carries that of Scripps, whose values it has to April 1974.
 Cite the publishers, not this pack. `licence.spdx` is written as
-[Data licences](../../docs/features/data-licences.md) says. No file here is
-limited to non-commercial use or without terms of use. Such datasets may be added,
-labelled as what they are; those not yet included are under `excluded`.
+[Data licences](../../docs/features/data-licences.md) says. The Berkeley Earth global annual series is **CC BY-NC 4.0**.
+It is for non-commercial use only. Credit [Berkeley Earth](https://www.berkeleyearth.org/)
+and cite the BEST-HR preprint in its entry. NOAAGlobalTemp and NASA GISTEMP
+are US Government works with no licence statement. Keep the requested
+citations in their manifest entries, including the subset and access dates.
