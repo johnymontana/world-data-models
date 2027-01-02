@@ -744,6 +744,12 @@ def main(argv=None) -> int:
         if not args.allow_simd_transcendentals:
             sys.exit(message)
         print("warning: " + message, file=sys.stderr)
+    prefix = "rcmip-" if args.rcmip else ""
+    default_dir = HERE / config["golden_dir"] / f"{prefix}fair-{series}"
+    outdir = pathlib.Path(args.full or args.out or default_dir)
+    index = outdir / "index.json"
+    if index.exists() and json.loads(index.read_text()).get("calibration") != pack.calibration:
+        parser.error(f"{outdir} already holds a different calibration")
     if blas_kernel() != BLAS_KERNEL:
         message = (
             f"SciPy uses the OpenBLAS kernel {blas_kernel()}, and the reference needs "
@@ -754,12 +760,6 @@ def main(argv=None) -> int:
         if not args.allow_other_blas_kernel:
             sys.exit(message)
         print("warning: " + message, file=sys.stderr)
-    prefix = "rcmip-" if args.rcmip else ""
-    default_dir = HERE / config["golden_dir"] / f"{prefix}fair-{series}"
-    outdir = pathlib.Path(args.full or args.out or default_dir)
-    index = outdir / "index.json"
-    if index.exists() and json.loads(index.read_text()).get("calibration") != pack.calibration:
-        parser.error(f"{outdir} already holds a different calibration")
     outdir.mkdir(parents=True, exist_ok=True)
     if args.rcmip:
         write_rcmip(pack, outdir, full=bool(args.full))
