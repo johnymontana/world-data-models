@@ -77,8 +77,9 @@ scenarios start from the rescaled 2022 level.
 licence wording and the date it was read, and says for each file what was taken
 from where, or which datasets its parameters were fitted to. The parameter file
 was fitted to emissions and forcing built from all of these datasets.
-Whether the fitted parameters inherit those terms is open in
-[#195](https://github.com/johnymontana/world-data-models/issues/195).
+[#195](https://github.com/johnymontana/world-data-models/issues/195)
+asks whether the fitted parameters inherit those terms. The owner decision
+is open in [#250](https://github.com/johnymontana/world-data-models/issues/250).
 Pending that decision the file keeps the publisher’s CC BY 4.0 label and
 the manifest identifies the inputs as `fitted`.
 The other datasets (PRIMAP-hist v2.5, CEDS, IGCC 2022 and the rest)

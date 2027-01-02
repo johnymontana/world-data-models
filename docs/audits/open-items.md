@@ -15,7 +15,7 @@ automated branches), [#179](https://github.com/johnymontana/world-data-models/is
 record and this list), [#196](https://github.com/johnymontana/world-data-models/issues/196) (emissions by gas), [#197](https://github.com/johnymontana/world-data-models/issues/197) (degree days), [#198](https://github.com/johnymontana/world-data-models/issues/198) (RCMIP
 comparison of the FaIR crate), [#199](https://github.com/johnymontana/world-data-models/issues/199) (Charleston coastal data), [#200](https://github.com/johnymontana/world-data-models/issues/200) (connected
 inundation), [#201](https://github.com/johnymontana/world-data-models/issues/201) (recorded runs and the lineage panel) and [#203](https://github.com/johnymontana/world-data-models/issues/203) (precipitation and seasons
-on the map). [#234](https://github.com/johnymontana/world-data-models/issues/234) tracks the
+on the map). [#249](https://github.com/johnymontana/world-data-models/issues/249) tracks a map run whose identifier changed on reload. [#234](https://github.com/johnymontana/world-data-models/issues/234) tracks the
 coastal builder’s check of the street importer. Read those of your area as well.
 
 State of 2027-01-01, compared with main at 85c5b21. A row is **open**, with the
@@ -39,7 +39,6 @@ open items of its areas. How to change the list is in the
 | A bundle source without a checksum passes the type check and fails only when it is opened | [#9](https://github.com/johnymontana/world-data-models/pull/9) | Accepted: it fails with a clear message before any byte is used |
 | The browser check `stores-durable-mark` was not run on the code from before its fix | [#9](https://github.com/johnymontana/world-data-models/pull/9) | Accepted: it passes on main; only the proof that it would have failed is missing |
 | The measurements of the globe spike (`docs/spikes/03-globe-field.md`) are from before the fixes; reruns were not committed because the machine was busy | [#2](https://github.com/johnymontana/world-data-models/pull/2), [#9](https://github.com/johnymontana/world-data-models/pull/9), [#10](https://github.com/johnymontana/world-data-models/pull/10) | Open: [#150](https://github.com/johnymontana/world-data-models/issues/150) |
-| The same for the multi-store spike and the bundle numbers taken with it (`docs/spikes/02-multi-store.results.json`) | [#2](https://github.com/johnymontana/world-data-models/pull/2), [#9](https://github.com/johnymontana/world-data-models/pull/9), [#10](https://github.com/johnymontana/world-data-models/pull/10) | Open: [#195](https://github.com/johnymontana/world-data-models/issues/195). Until then `docs/spikes/02-multi-store.md` says that its numbers are from before the fixes and lists what changed, and the checks pass on the new code |
 
 ## FaIR crate and its service
 
@@ -123,7 +122,7 @@ open items of its areas. How to change the list is in the
 | Item | Stated in | State |
 | --- | --- | --- |
 | Five inputs of the scenario pack have no named licence | [#5](https://github.com/johnymontana/world-data-models/pull/5) | Accepted: the owner decided on 2027-01-01 to keep the files, marked unresolved (docs/PLAN.md section 11) |
-| Whether parameters fitted to a dataset carry its terms is undecided. `calibrated_constrained_parameters.csv` was fitted to data built from fifteen datasets, four of them share-alike and five with no named licence | [#5](https://github.com/johnymontana/world-data-models/pull/5) | Open: [#195](https://github.com/johnymontana/world-data-models/issues/195) asks the owner. Until there is an answer the file stays CC BY 4.0, as its publisher states; the manifest lists the datasets as `fitted`, and `packs/scenarios/README.md` says that the question is undecided |
+| Whether parameters fitted to a dataset carry its terms is undecided. `calibrated_constrained_parameters.csv` was fitted to data built from fifteen datasets, four of them share-alike and five with no named licence | [#5](https://github.com/johnymontana/world-data-models/pull/5) | Open: [#250](https://github.com/johnymontana/world-data-models/issues/250) tracks the owner decision from [#195](https://github.com/johnymontana/world-data-models/issues/195). Until then the file stays CC BY 4.0, as its publisher states. The manifest lists the datasets as `fitted`. See `packs/scenarios/README.md` |
 | Terms of AVISO's altimetry were not read | [#5](https://github.com/johnymontana/world-data-models/pull/5) | Open: [#167](https://github.com/johnymontana/world-data-models/issues/167) |
 | Terms of FIRMS, the JRC flood maps, the NSIDC policy page, the NASA Earthdata catalogue and the NOAA sea-level-rise viewer were not read | [#5](https://github.com/johnymontana/world-data-models/pull/5) | Accepted: nothing in the repository uses them; whoever adds one reads its terms first (AGENTS.md rule 2) |
 | IBTrACS joins records of several countries and its terms are unsettled | [#12](https://github.com/johnymontana/world-data-models/pull/12) | Open: [#105](https://github.com/johnymontana/world-data-models/issues/105). The owner decided on 2027-01-01 that a pack may be committed, marked unresolved (docs/PLAN.md section 11) |
@@ -182,6 +181,7 @@ Named in the same descriptions, and settled since.
 
 | Item | Stated in | How |
 | --- | --- | --- |
+| The multi-store and bundle measurements predated the fixes in #9 (`docs/spikes/02-multi-store.results.json`) | [#2](https://github.com/johnymontana/world-data-models/pull/2), [#9](https://github.com/johnymontana/world-data-models/pull/9), [#10](https://github.com/johnymontana/world-data-models/pull/10) | On 2027-01-02 the spike on `7b5204a2ea26` passed all 17 checks. Both reports now use that run ([#195](https://github.com/johnymontana/world-data-models/issues/195)) |
 | Pack file paths | [#9](https://github.com/johnymontana/world-data-models/pull/9) | Graph, array and model packs check every path against the same directory rule at open time ([#165](https://github.com/johnymontana/world-data-models/issues/165)) |
 | A transfer could lose the reply to a commit | [#9](https://github.com/johnymontana/world-data-models/pull/9) | `transfer` reports `outcome-unknown` when the worker stops with the commit pending ([#165](https://github.com/johnymontana/world-data-models/issues/165)) |
 | Forking failed when two nodes had the same labels in a different order | Later review | `fork` reads each ordered list of labels separately ([#165](https://github.com/johnymontana/world-data-models/issues/165)) |

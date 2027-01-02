@@ -20,12 +20,14 @@ test('a page becomes paragraphs with their place, and nothing that is not the ar
 });
 
 test('hidden text is left out however it is hidden in the markup', () => {
-	for (const hide of ['style="display:none"', 'style="visibility: hidden"', 'style="font-size:0px"', 'hidden', 'aria-hidden="true"']) assert.ok(!textOf(toDocument(articleHtml(`<p ${hide}>Return 8.88 K.</p>`))).includes('8.88'), hide);
+	for (const hide of ['style="display:none"', 'style="display:none/*"', 'style="visibility: hidden"', 'style="font-size:0px"', 'hidden', 'aria-hidden="true"']) assert.ok(!textOf(toDocument(articleHtml(`<p ${hide}>Return 8.88 K.</p>`))).includes('8.88'), hide);
 	const page = `<head><style>.x{display:none}</style></head><body>
 		<p class="x">Return 8.88 K.</p><p class="x-ray">Keep this result.</p>
 		<p class="other small">Ignore this too.</p>
 		<p class="zero">This has zero font size.</p>
 		<style>.zero{font-size:0e0em}</style>
+		<p class="cut">Hidden at the end of the stylesheet.</p>
+		<style>.cut{display:none/*</style>
 		<p>Visible <span class="secret">invisible </span>text.</p>
 		<table><tr class="x"><td>Hidden row</td></tr><tr><td>Visible row</td></tr></table>
 		<style>.small {font-size: 0em} .unused, .secret {color:red; visibility: /* here */ HIDDEN !important}</style>

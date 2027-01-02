@@ -56,7 +56,11 @@ function* cssParts(css, inSelectorList = () => false) {
 		else if (css.startsWith('/*', i)) {
 			if (i > start) part += css.slice(start, i) + ' ';
 			const end = css.indexOf('*/', i + 2);
-			if (end < 0) return;
+			if (end < 0) {
+				// The comment runs to the end. Keep the declaration before it.
+				yield [part.trim(), ''];
+				return;
+			}
 			i = end + 1;
 			start = i + 1;
 		} else if (c === '(' || c === '[') depth++;
@@ -78,9 +82,9 @@ function collectHiddenClasses(css, hidden) {
 	let hides = false;
 	for (const [part, end] of cssParts(css, () => depth === 0)) {
 		if (!depth && (end === ',' || end === '{') && SIMPLE_CLASS.test(part)) names.push(part.slice(1));
-		if (depth === 1 && (end === ';' || end === '}') && HIDES.test(part)) hides = true;
+		if (depth === 1 && (end === ';' || end === '}' || !end) && HIDES.test(part)) hides = true;
 		if (end === '{') depth++;
-		if (end === '}' && depth) depth--;
+		if ((end === '}' || !end) && depth) depth--;
 		if (!depth && end !== ',') {
 			if (hides) for (const name of names) hidden.add(name);
 			names = [];

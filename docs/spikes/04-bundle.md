@@ -1,11 +1,14 @@
 # Spike 4: a prebuilt read-only bundle
 
-Status: done, 2026-12-31. A browser-openable `.rl` bundle can be built
-without the Relate CLI, and both reference stores open from one in the tab.
-`atlas` has since also been built natively *with spatially-relate*, on a
-Relate CLI built from source, republished and opened in the browser engine:
-see [Native atlas build](#native-atlas-build). That part was checked in Node,
-not in a browser. The app has used the native bundle since the
+The browser run on **2027-01-02 UTC** used commit `7b5204a2ea26`
+and headless Chromium 153.0.8010.12 on a Linux x64 VM with an
+Intel Xeon Platinum 8573C (5 logical CPUs, quota of 4 CPUs).
+The harness used Node 22.24.0, `@relate/relate-wasm` 1.7.0 and
+the base path `/world-data-models`.
+
+Both reference stores opened from `.rl` files in the tab. The
+[original native atlas checks](#native-atlas-build) ran separately in Node.
+The app has used the native bundle since the
 [warming map](../features/warming-map.md).
 
 - Builder: [`pipeline/build_bundle.py`](../../pipeline/build_bundle.py)
@@ -53,36 +56,46 @@ uv venv .venv && uv pip install --python .venv/bin/python relate-db==1.7.0
 
 ## Result
 
-**It works.** Measured in Chromium by check `s4` unless marked Node:
+Check `s4` ran in a fresh browser context with `?knowledge=bundle`.
+The two Node checks below are earlier probes. The original build test also
+found that building the same pack twice gave the same SHA-256.
 
 | Finding | Evidence |
 | --- | --- |
-| The bundle opens in the browser with `openBundle` | `knowledge` ready with 25 nodes and 23 relationships; the seven CMIP7 marker codes come back in order |
-| A region query returns from a bundle (the plan's exit test) | `atlas.rl`: `MATCH (r:Region {key: "MED"})-[:IN_GROUP]->(g)` returns Mediterranean, Europe-Africa, Land-Ocean |
-| Schema travels with the bundle | 5 uniqueness constraints present after opening, none created in the tab |
+| `knowledge` opens with `openBundle` | Counts match the pack (277 nodes and 669 relationships). The 7 CMIP7 marker codes came back in order. |
+| A region query returns from a bundle (the plan's exit test) | In `atlas.rl`, the query for region `MED` and its group returned Mediterranean, Europe-Africa, Land-Ocean. |
+| Schema travels with the bundle | 11 constraints present after opening `knowledge`, none created in the tab |
 | The handle is read-only by construction | `CREATE` is refused: `WriteOnReadOnlyAccessDatabase` (Node) |
 | The codec matters | A bundle written by a default native open is refused: `parquet snapshot codec is not compiled into this build` (Node) |
-| The build is reproducible | Two builds of the same pack gave the same sha256 |
-| Recovery works | After the worker is killed, `knowledge` is back in 130–319 ms, "reopened from its bundle"; the reopen itself takes 4–26 ms from the HTTP cache |
+| Recovery works | After an injected trap the reference worker recovered in 435.5 ms. Reopening `knowledge` from its bundle took 108.7 ms. |
 
 ### Size and open time against the JSON-seed route
 
-Tiny graphs, in the browser, cold start in a fresh profile:
+Each route had one cold start in Chromium. The pack size is the sum of
+its data files, as recorded in the manifest.
 
-| | Bundle | Pack (JSONL, seeded by `UNWIND`) |
+| `knowledge` | Bundle | Pack (JSONL, seeded by `UNWIND`) |
 | --- | --- | --- |
-| `knowledge` (48 elements), bytes | 40,960 | 4,908 |
-| `knowledge`, gzip -9 | 2,946 | 1,701 |
-| `knowledge`, from fetch to queryable | 38–120 ms | 266–411 ms |
-| `atlas` (130 elements), bytes | 53,248 | 13,753 |
-| `atlas`, gzip -9 | 3,738 | 2,383 |
-| `atlas`, from fetch to queryable | 6–8 ms (second store in the worker) | 22–56 ms (second store in the worker) |
+| Bytes | 274,432 | 218,453 |
+| Bytes with gzip -9 | 45,145 | unmeasured |
+| Time to open, including fetch and verification | 152 ms | 1888.5 ms |
+| Navigation to all stores ready | 2120.9 ms | 4057.1 ms |
 
-A bundle is larger on disk at this size because the file has a fixed layout of
-4 KiB pages; over HTTP with compression the difference is about 1 kB.
+The pack time includes 82.3 ms to open the empty store,
+769 ms to fetch and verify the files and 1037.2 ms to load
+them. The bundle time includes downloading and checking the `.rl` file.
+The page fetches its build report separately. The navigation times include
+the other stores and the engine startup.
 
-A larger graph, 50,000 nodes and 100,000 relationships, **measured in Node, not
-in a browser**:
+The Stores page opened `atlas-native.rl` in 162.3 ms on the first visit.
+Check `s4` opened `atlas.rl` separately in a worker that was already running.
+That 53,248-byte bundle comes from the placeholder pack and took
+28.1 ms to fetch, verify and open. This run did not time seeding
+the atlas pack.
+
+### Earlier comparison in Node
+
+The larger graph had 50,000 nodes and 100,000 relationships.
 
 | | Bundle | Pack |
 | --- | --- | --- |
@@ -92,8 +105,8 @@ in a browser**:
 | Wasm memory afterwards | 141 MiB | 189 MiB |
 | Native build time | 11 s | |
 
-So at a realistic size a bundle opens about six times faster and settles a
-quarter lower in memory, for about 40 % more compressed bytes on the wire.
+In that Node test, opening the bundle took about a sixth of the time and
+used about a quarter less memory, for about 40 % more compressed bytes.
 
 ## What this means for the plan
 
@@ -104,8 +117,8 @@ quarter lower in memory, for about 40 % more compressed bytes on the wire.
 2. **Keep the pack as the source of truth.** A pack is reviewable text; the
    bundle is derived from it and records the pack's sha256 in its report. The
    runtime keeps both routes: `defaultStores` takes an optional bundle, and the
-   app uses it with `?knowledge=bundle`. The default is still the pack until
-   the bundles are built in CI and not by hand.
+   Stores page uses it with `?knowledge=bundle`. By default the page opens
+   `knowledge` from the pack and `atlas` from its native bundle.
 3. **Pin the wheel to the engine version.** The bundle format moves with the
    engine; the report records the version that wrote it.
 4. **Verify the download.** The runtime checks the bundle's sha256 against the
