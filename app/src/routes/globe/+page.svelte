@@ -664,7 +664,7 @@
 			</p>
 			<p>
 				{pack.manifest.dry.rule} {pack.manifest.dry.source.text}.
-				<a href={pack.manifest.dry.source.url}>Read the Atlas caption</a>.
+				<a href={pack.manifest.dry.source.url}>IPCC AR6 WGI, Atlas chapter</a>.
 				December counts with the January and February of the same calendar year, so the four seasons add up to the year.
 			</p>
 			<p>Licence: <a href={pack.manifest.licence_url}><LicenceLabel licence={pack.manifest} /></a> {pack.manifest.attribution}</p>
