@@ -485,6 +485,56 @@ Dense daily or hourly series go through `PlotArea` too. If one is measured to be
 too slow, bring a canvas library in that page's own pull request, with the
 measurement, the same tokens, a description and a table.
 
+## Accessibility
+
+Install `axe-core@4.14.1` globally beside Playwright. It is MPL-2.0
+test tooling. The app ships neither dependency. Run
+`npm run e2e -- accessibility` in `app/` to visit every link in the
+Pages navigation and every experiment in both light and dark themes.
+The runner also requires the simulated colour checks in `npm test`.
+
+For a new page, add a wait for its first result to `ready` in
+`e2e/sizes.mjs`. Size and accessibility checks share this wait.
+
+- Give controls accessible names and keep their keyboard order in reading
+  order. Include a visible focus ring. The test presses Tab until it has
+  left the last control. It checks the selected tab of a tab list and the
+  selected radio in a group. Test arrow-key behaviour in the feature check.
+- Keep the page within 320 CSS pixels. Put a wide table in a labelled,
+  keyboard-scrollable `.scroll` container. With reduced motion requested,
+  wait for user action to start motion. The check watches CSS animation and
+  transition starts, media, running animations, range values and the globe
+  camera. It cannot detect every animation drawn by JavaScript.
+- Use a named chart with a description and a table. When using `ChartFrame`
+  directly, give `sample` a finite input value from the model or pack and
+  the corresponding row and column labels, independent of table generation.
+  The test opens the table and checks a displayed cell at its printed
+  precision. Keep feature-specific comparisons for other views and edits.
+- Give maps a keyboard alternative with the same numbers. Extend the
+  canvas check with a reading verified against the pack, as for the globe.
+- The checker runs WCAG 2.0, 2.1 and 2.2 A and AA tags in axe-core.
+  Any exception needs the rule, element, reason and tracking issue.
+  There are no rule exemptions. Automation covers the initial page and
+  the interactions named above. It cannot judge the quality of a text
+  alternative or replace the screen-reader pass in #158.
+
+Keep series colours in token order. Give each series a visible label and a
+table. Filters can bring colours together that are far apart in the palette.
+Put a new map ramp in `src/lib/globe/ramp.ts` and export it as a `Ramp` so
+the palette check includes it.
+
+`src/lib/styles/tokens.test.ts` checks each adjacent pair of the eight
+series colours in both themes and each adjacent pair of named ramp stops.
+It simulates protanopia, deuteranopia and tritanopia with the severity 1.0
+matrices of the [2009 model](https://doi.org/10.1109/TVCG.2009.113)
+in linear sRGB, clips to the display gamut and compares distances in
+[Oklab](https://bottosson.github.io/posts/oklab/).
+[CSS Color 4](https://www.w3.org/TR/css-color-4/#binsearch) uses 0.02 ΔEOK
+for a just noticeable difference. We require 0.04 for adjacent ramp stops
+and 0.10 for adjacent series, allowing extra separation for thin lines.
+These are project thresholds. A continuous gradient still needs a legend
+and a way to read its values without relying on colour.
+
 ## Tests
 
 - `src/**/*.test.ts`: `npm test` (Vitest, Node, no DOM). The FaIR tests use

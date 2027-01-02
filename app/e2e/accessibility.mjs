@@ -1,0 +1,150 @@
+import { execFileSync } from 'node:child_process';
+import { rejects } from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+import { ready } from './sizes.mjs';
+import { checkKeys } from './lib/access-keys.mjs';
+import { checkCharts } from './lib/access-charts.mjs';
+import { readPack } from './warming-map.mjs';
+
+// NODE_PATH and the global npm prefix need not agree in an npm script.
+function axeScript() {
+	try {
+		return createRequire(import.meta.url).resolve('axe-core/axe.min.js');
+	} catch {
+		return join(execFileSync('npm', ['root', '-g'], { encoding: 'utf8' }).trim(), 'axe-core', 'axe.min.js');
+	}
+}
+const axePath = axeScript();
+
+async function wcag(page) {
+	if (await page.evaluate(() => !globalThis.axe)) await page.addScriptTag({ path: axePath });
+	const violations = await page.evaluate(async () => {
+		if (axe.version !== '4.14.1') throw new Error('Install axe-core@4.14.1 globally');
+		const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
+		const { violations } = await axe.run(document, { runOnly: { type: 'tag', values: tags } });
+		return violations.map((v) => [v.id, v.nodes.length, v.nodes.slice(0, 3).map((n) => [n.target, n.failureSummary])]);
+	});
+	if (violations.length) throw new Error(JSON.stringify(violations));
+}
+
+// Run once before interaction. Watch CSS, media, the controls and the
+// globe camera. Loading the initial static data is allowed.
+function watchMotion() {
+	const starts = [];
+	for (const type of ['animationstart', 'transitionrun', 'play'])
+		document.addEventListener(type, (e) => starts.push(type + ' on ' + e.target.localName), true);
+	globalThis.motionStarts = starts;
+}
+
+async function noMotion(page) {
+	await page.evaluate(async () => {
+		if (!matchMedia('(prefers-reduced-motion: reduce)').matches) throw new Error('Missing reduced motion setting');
+		const state = () => {
+			const map = globalThis.__wdm?.globe?.view?.map;
+			const values = [...document.querySelectorAll('input[type=range], [role=slider]')].map((el) => el.value ?? el.getAttribute('aria-valuenow'));
+			return JSON.stringify([map?.getCenter(), map?.getZoom(), map?.getBearing(), values]);
+		};
+		const initial = state();
+		for (let i = 0; i < 12; i++) {
+			await new Promise((resolve) => requestAnimationFrame(resolve));
+			if (state() !== initial || document.getAnimations().some((a) => a.playState === 'running'))
+				throw new Error('Movement before user interaction');
+		}
+		if (globalThis.motionStarts.length) throw new Error(globalThis.motionStarts.join(', '));
+	});
+}
+
+async function keyboardMap(page, disk, expect) {
+	await page.getByTestId('globe-status').filter({ hasText: 'Field ready.' }).waitFor();
+	await page.getByTestId('region-table').getByRole('row').nth(1).waitFor({ state: 'attached' });
+	await page.getByTestId('mode-level').press('Space');
+	const level = Number(await page.getByTestId('delta').inputValue());
+	const lat = page.getByTestId('lat');
+	await lat.press('Control+a');
+	await page.keyboard.type('40');
+	await page.keyboard.press('Tab');
+	expect(await page.getByTestId('lon').evaluate((el) => document.activeElement === el), 'longitude did not follow latitude');
+	await page.keyboard.press('Control+a');
+	await page.keyboard.type('15');
+	await page.keyboard.press('Enter');
+	const said = await page.getByTestId('announcement').filter({ hasText: 'Mediterranean' }).textContent();
+	// Annual temperature pattern on the pack's 288 × 180 grid, 0–360° longitude.
+	const expected = disk.mean[(40 + 90) * 288 + Math.floor(15 / 1.25)] * level;
+	const text = await page.getByTestId('probe-local').textContent();
+	expect(level > 0 && Math.abs(Number(text.replace('−', '-')) - expected) <= 5.01e-3 &&
+		said.includes(text) && said.includes('local warming'), `${said}, expected ${expected}`);
+	return said;
+}
+
+export default async ({ appDir, base, check, expect, newContext, open, url }) => {
+	const start = await open();
+	const links = start.getByRole('navigation', { name: 'Pages' }).getByRole('link');
+	await links.first().waitFor();
+	const hrefs = await links.evaluateAll((all) => all.map((a) => a.href));
+	await start.close();
+	expect(hrefs.includes(url), 'Missing home link');
+	const experiments = await open('experiments');
+	const questions = experiments.getByTestId('experiments').getByRole('link');
+	await questions.first().waitFor();
+	hrefs.push(...await questions.evaluateAll((all) => all.map((a) => a.href)));
+	await experiments.close();
+	expect(hrefs.every((h) => h.startsWith(url)), 'Unexpected destination in the navigation');
+	const pack = readPack(appDir);
+	for (const colorScheme of ['light', 'dark']) for (const href of hrefs) {
+		const path = new URL(href).pathname.slice(base.length);
+		const name = path + ' ' + colorScheme;
+		const context = await newContext({ colorScheme, reducedMotion: 'reduce' });
+		try {
+			await context.addInitScript(watchMotion);
+			const page = await open(href, { context });
+			await ready(page, path);
+			if (path.startsWith('/experiments/')) {
+				await page.locator('[data-testid=evidence][data-state=ready]').waitFor({ timeout: 90_000 });
+				await page.locator('figure').first().waitFor({ timeout: 120_000 });
+				await page.getByTestId('pack-sources').getByRole('listitem').first().waitFor();
+			}
+			await check('access-motion', name, () => noMotion(page));
+			await check('access-wcag', name, () => wcag(page));
+			await check('access-focus', name, async () => String(await checkKeys(page)));
+			await check('access-charts', name, async () => `${await checkCharts(page)} charts checked`);
+			if (path === '/globe') await check('access-map', name, () => keyboardMap(page, pack, expect));
+			else await check('access-map-coverage', name, async () => {
+				expect(await page.locator('main canvas').count() === 0, 'Add a keyboard and value check for this canvas');
+			});
+			await check('access-width', name, async () => {
+				await page.setViewportSize({ width: 320, height: 700 });
+				const report = await page.evaluate(async () => {
+					await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+					const width = document.documentElement.scrollWidth;
+					const overflow = Array.from(document.querySelectorAll('body *'))
+						.filter((el) => !el.closest('.scroll') && el.getBoundingClientRect().right > 320.5)
+						.map((el) => [el.localName, el.id, el.getAttribute('class'), Math.ceil(el.getBoundingClientRect().right)])
+						.slice(0, 12);
+					return { width, overflow };
+				});
+				expect(report.width <= 320, JSON.stringify(report));
+			});
+			// At the end of an isolated visit, break the live DOM once in
+			// each of three ways. Require the intended failure, not a timeout.
+			if (colorScheme === 'light' && path === '/') await check('access-trap', 'detect a stuck link', async () => {
+				await page.getByRole('navigation', { name: 'Pages' }).getByRole('link').first().evaluate((link) => {
+					link.addEventListener('keydown', (e) => { if (e.key === 'Tab') e.preventDefault(); });
+				});
+				await rejects(checkKeys(page), /Tab could not leave <a>/);
+			});
+			if (colorScheme === 'light' && path === '/globe') await check('access-label', 'detect an unnamed warming slider', async () => {
+				await page.locator('label[for=level]').evaluate((label) => label.remove());
+				await rejects(wcag(page), /"label",\d+,.*#level/);
+			});
+			if (colorScheme === 'light' && path === '/two-layer') await check('access-table', 'detect a missing chart table', async () => {
+				const first = page.locator('figure').first();
+				await first.locator('summary').click();
+				await first.locator('table').evaluate((t) => t.remove());
+				await rejects(checkCharts(page), /missing accessible data table/);
+			});
+		} finally {
+			await context.close();
+		}
+	}
+};

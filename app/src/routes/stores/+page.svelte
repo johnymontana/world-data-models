@@ -352,13 +352,15 @@
 
 	<section aria-labelledby="log-heading">
 		<h2 id="log-heading">Runtime log</h2>
-		<ol class="log" role="log" aria-live="polite" data-testid="log">
-			{#each view.log.toReversed() as entry (entry.at + entry.message)}
-				<li class={entry.level}><time>{time(entry.at)}</time> {entry.message}</li>
-			{:else}
-				<li>Nothing yet.</li>
-			{/each}
-		</ol>
+		<div role="log" aria-labelledby="log-heading" aria-live="polite" data-testid="log">
+			<ol class="log">
+				{#each view.log.toReversed() as entry (entry.at + entry.message)}
+					<li class={entry.level}><time>{time(entry.at)}</time> {entry.message}</li>
+				{:else}
+					<li>Nothing yet.</li>
+				{/each}
+			</ol>
+		</div>
 	</section>
 </main>
 

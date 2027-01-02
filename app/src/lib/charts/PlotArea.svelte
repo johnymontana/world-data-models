@@ -42,6 +42,9 @@
 		(chart as HTMLElement | SVGElement).style.setProperty('--plot-background', 'var(--surface)');
 		chart.setAttribute('role', 'img');
 		chart.setAttribute('aria-label', label);
+		// Plot labels its SVG mark groups (line, area, etc.). A generic
+		// container cannot have an accessible name.
+		for (const group of chart.querySelectorAll('g[aria-label]:not([role])')) group.setAttribute('role', 'group');
 		host.replaceChildren(chart);
 		return () => chart.remove();
 	});
