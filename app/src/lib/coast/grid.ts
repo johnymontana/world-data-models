@@ -118,6 +118,17 @@ function readProjections(csv: string, table: CoastManifest['sea_level']): Projec
 	});
 }
 
+/** The shared service rejects all pending calls when disposed. Silence
+ * after external termination would otherwise outlive a visit to the page. */
+export async function waitForTerrain<T>(answer: Promise<T>) {
+	const deadline = setTimeout(() => inundationService().dispose('The inundation worker stopped responding.'), 60_000);
+	try {
+		return await answer;
+	} finally {
+		clearTimeout(deadline);
+	}
+}
+
 export async function connectCoast(url: string): Promise<CoastGrid> {
 	const pack = await VerifiedPack.open<CoastManifest>(url);
 	const { manifest } = pack;
@@ -170,6 +181,6 @@ export async function connectCoast(url: string): Promise<CoastGrid> {
 	}
 	// Area uses the outer edges of cells, not the place's selection box.
 	const bounds = { firstLatitude: north + 1 / 7200, lastLatitude: south - 1 / 7200, longitudeSpan: nlon / 3600 };
-	const window = await inundationService().connect({ rows: nlat, cols: nlon, elevation, sea, noData, neighbours: 8, bounds });
+	const window = await waitForTerrain(inundationService().connect({ rows: nlat, cols: nlon, elevation, sea, noData, neighbours: 8, bounds }));
 	return { manifest, files: [...files].sort(), identity: { name: manifest.name, sha256: pack.sha256 }, grid, sea: display, window, projections };
 }

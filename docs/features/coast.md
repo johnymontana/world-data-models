@@ -116,14 +116,20 @@ At each of −11,000, 0, 986, 987, 1,563 and 2,799 mm it floods afresh from the
 sea, integrates cell areas with Simpson's rule and finds shortest routes
 with a queue-based Bellman–Ford search. The browser check compares the
 flooded cell count, area, exact set of closed segment keys and all hospital
-rows for the northwest start. Area must agree within a relative 10⁻¹²
+rows for the northwest start, including both changes and junction offsets. Area must agree within a relative 10⁻¹²
 (exactly at zero), route lengths within 10⁻⁷ m. It also checks reversibility,
-keyboard access, a worker crash and termination on leaving.
+keyboard access, a worker crash and termination on leaving. The road and
+map workers have one minute to reply. The check stops them without sending
+an error event and advances the test clock to verify the failure notices.
+A drag keeps one paired calculation running and just the latest request
+waiting, so a slow road search cannot hold a queue of full depth arrays.
 
 The check times the step from 986 to 987 mm in the tab, from input to the
 table update and to drawing the new map. It checks that the connection
 search ran only once and caps the place worker's combined Relate and spatial
-WebAssembly linear memory at 554,000,000 bytes. This excludes JavaScript
+WebAssembly linear memory at 554,000,000 bytes. This uses the same
+`memory.buffer.byteLength` measure as the [multi-store spike](../spikes/02-multi-store.md#memory-per-worker).
+It excludes JavaScript
 heaps, the inundation, map and access workers and the rest of the browser.
 
 ### Finding a result again
@@ -146,4 +152,4 @@ and 491.3 ms to the painted map. Closed directions rose from 1,418 to
 1,459. The peak place worker WebAssembly allocation was 336,789,504 bytes.
 Leaving the page removed the store and terminated its worker. The other
 four levels gave 0, 4, 4,756 and 15,346 closures respectively, in increasing
-order of rise. These are observations of one test run, not time limits.
+order of rise. Timings are observations of one run.

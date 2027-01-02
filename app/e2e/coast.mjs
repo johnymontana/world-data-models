@@ -23,6 +23,8 @@ async function read(page) {
 		const rows = Array.from(document.querySelectorAll('[data-testid=access-table] tbody tr'), (row) => ({
 			key: row.dataset.key,
 			name: row.innerText,
+			offset: text('offset', row),
+			changes: [text('change-in', row), text('change-out', row)],
 			raw: [row.dataset.in, row.dataset.out, row.dataset.baseIn, row.dataset.baseOut],
 			shown: ['inbound', 'outbound', 'base-inbound', 'base-outbound'].map((name) => text(name, row))
 		}));
@@ -33,12 +35,12 @@ async function read(page) {
 	});
 }
 
-function compare(result, expected, reference) {
+function compare(result, expected, reference, visit) {
 	const { start, hospitals, cases: [dry, today] } = reference;
 	const { riseMm, areaM2, closedKeys, floodedCells } = expected;
 	assert.equal(result.riseMm, riseMm);
 	assert.equal(result.start, start.key);
-	assert.equal(result.queueRuns, 1, 'inundation runs');
+	assert.equal(result.queueRuns, visit, 'one inundation search per visit');
 	assert.equal(result.floodedCells, floodedCells);
 	// Simpson quadrature in Node and the series integral in WASM differ
 	// slightly. Require exact agreement on every cell count and on zero area.
@@ -52,12 +54,20 @@ function compare(result, expected, reference) {
 	assert.equal(result.rows.length, hospitals.length);
 	assert.equal(result.dryIn.length, hospitals.length);
 	assert.equal(result.dryOut.length, hospitals.length);
-	hospitals.forEach(({ key, name }, i) => {
+	hospitals.forEach(({ key, name, offset }, i) => {
 		const row = result.rows.find((r) => r.key === key);
 		assert(row?.name.includes(name), `missing or mislabelled hospital ${key}`);
 		distance(result.dryIn[i], dry.inbound[i], `${key} dry inbound`);
 		distance(result.dryOut[i], dry.outbound[i], `${key} dry outbound`);
 		const lengths = [expected.inbound[i], expected.outbound[i], today.inbound[i], today.outbound[i]];
+		assert.equal(row.offset.replaceAll(',', ''), Math.round(offset) + ' m', key);
+		for (const [j, current] of lengths.slice(0, 2).entries()) {
+			const base = lengths[j + 2];
+			const extra = Math.round(current - base);
+			const expectedChange = current === null ? (base === null ? 'Still unreachable' : 'Access lost')
+				: base === null ? 'New access' : !extra ? 'Same distance' : (extra > 0 ? '+' : '') + extra + ' m';
+			assert.equal(row.changes[j].replaceAll(',', ''), expectedChange, key + ' change ' + j);
+		}
 		lengths.forEach((want, j) => {
 			const label = `${riseMm} mm, ${key}, ${['in', 'out', 'today in', 'today out'][j]}`;
 			const raw = row.raw[j];
@@ -109,9 +119,11 @@ export default async ({ appDir, check, open, newContext }) => {
 	// Observe real worker termination independently of the coordinator's bookkeeping.
 	await context.addInitScript((id) => {
 		const live = window.coastWorkers = new Set();
+		window.studyWorkers = new Map();
 		window.Worker = class extends Worker {
 			constructor(url, options) {
 				super(url, options);
+				window.studyWorkers.set(options?.name, this);
 				if (options?.name === `store-host:${id}`) live.add(this);
 			}
 			terminate() {
@@ -122,7 +134,7 @@ export default async ({ appDir, check, open, newContext }) => {
 	}, workerId);
 	const page = await open('coast', { context });
 	const slider = page.getByTestId('rise');
-	async function at(expected) {
+	async function at(expected, visit = 1) {
 		const rise = expected.riseMm;
 		const table = page.locator(`[data-testid=access-table][data-rise="${rise}"]`);
 		const map = page.locator(`canvas[data-testid=coast-map][data-water="${datum + rise}"]`);
@@ -132,7 +144,7 @@ export default async ({ appDir, check, open, newContext }) => {
 			if (await error.isVisible()) throw new Error(await error.innerText());
 		}
 		const result = await read(page);
-		const closed = compare(result, expected, reference);
+		const closed = compare(result, expected, reference, visit);
 		return { result, closed };
 	}
 	const { result: initial } = await at(today);
@@ -277,6 +289,25 @@ export default async ({ appDir, check, open, newContext }) => {
 			const { workers, stores } = runtime.snapshot();
 			return !workers.some((w) => w.id === id) && !stores.some((s) => s.name === store) && window.coastWorkers.size === 0;
 		}, { runtime, id: workerId, store }, { timeout });
+	});
+	await check('coast-silent', 'silent map and road worker termination lead to usable text and an explicit failure', async () => {
+		await page.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: 'Coastal flooding' }).click();
+		// The shared model worker counts searches across both visits.
+		await at(today, 2);
+		// Only skip idle time after a message to a terminated worker.
+		await page.clock.install();
+		await page.evaluate(() => window.studyWorkers.get('coast-map').terminate());
+		await slider.press('ArrowRight');
+		await page.locator('[data-testid=access-table][data-rise="1"]').waitFor({ timeout });
+		await page.waitForFunction(() => !document.querySelector('[data-testid=coast-map]').hasAttribute('data-water'));
+		await page.clock.fastForward(61_000);
+		await page.getByTestId('map-error').waitFor();
+		assert.equal(await page.locator('[data-testid=access-table] tbody tr').count(), reference.hospitals.length);
+		await page.evaluate(() => window.studyWorkers.get('coast-access').terminate());
+		await slider.press('ArrowRight');
+		await page.getByText(/Updating routes and depths/).waitFor();
+		await page.clock.fastForward(61_000);
+		await page.getByTestId('coast-error').filter({ hasText: 'road calculation stopped' }).waitFor();
 	});
 	await runtime.dispose();
 };

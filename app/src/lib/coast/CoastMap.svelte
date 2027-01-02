@@ -29,11 +29,14 @@
 		failed = false;
 		let pending = false;
 		let next: Frame | undefined;
+		let deadline: ReturnType<typeof setTimeout>;
 		const draw = (frame: Frame) => {
 			pending = true;
+			deadline = setTimeout(fail, 60_000);
 			worker.postMessage(frame);
 		};
 		const fail = () => {
+			clearTimeout(deadline);
 			failed = true;
 			drawing = false;
 			worker.terminate();
@@ -41,6 +44,7 @@
 		worker.onerror = fail;
 		worker.onmessageerror = fail;
 		worker.onmessage = ({ data: { bitmap, water } }: MessageEvent<Picture>) => {
+			clearTimeout(deadline);
 			try {
 				if (next) {
 					// Drop a superseded bitmap and draw only the most recent request.
@@ -75,7 +79,10 @@
 			if (pending) next = frame;
 			else draw(frame);
 		});
-		return () => worker.terminate();
+		return () => {
+			clearTimeout(deadline);
+			worker.terminate();
+		};
 	});
 </script>
 
@@ -89,7 +96,7 @@
 			<canvas bind:this={canvas} data-testid="coast-map" style:aspect-ratio="{size.width} / {size.height}"></canvas>
 		</div>
 		{#if drawing}<span class="working">Drawing map…</span>{/if}
-		{#if failed}<p class="error" role="alert">The map could not be drawn. The hospital table and list of closed roads give the results in text.</p>{/if}
+		{#if failed}<p class="error" role="alert" data-testid="map-error">The map could not be drawn. The hospital table and list of closed roads give the results in text.</p>{/if}
 	</div>
 	<div class="key">
 		<Legend ramp={DEPTH} title="Flood depth on land (metres)" />

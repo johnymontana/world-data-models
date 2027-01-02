@@ -66,17 +66,41 @@
 		};
 	});
 
+	// Keep only one pair of road and depth results in flight. A drag can
+	// replace the waiting level many times while those workers are busy.
+	let busy = false;
+	let next: (() => Promise<void>) | undefined;
+	async function refresh() {
+		if (busy) return;
+		busy = true;
+		try {
+			while (next) {
+				const work = next;
+				next = undefined;
+				await work();
+			}
+		} finally {
+			busy = false;
+		}
+	}
 	$effect(() => {
 		if (!handle || !study || rise === undefined || failure) return;
+		const display = handle.display;
+		const input = [study, start, rise] as const;
 		let obsolete = false;
-		handle.display(study, start, rise).then((result) => {
-			if (!obsolete) {
-				page = 0;
-				reading = result;
+		next = async () => {
+			if (obsolete) return;
+			try {
+				const result = await display(...input);
+				if (!obsolete) {
+					page = 0;
+					reading = result;
+				}
+			} catch (error) {
+				if (!obsolete) failure = String(error);
 			}
-		}, (error) => {
-			if (!obsolete) failure = String(error);
-		});
+		};
+		void refresh();
 		return () => { obsolete = true; };
 	});
 
@@ -173,6 +197,7 @@
 						<div>Closed directions<strong data-testid="closed-count">{reading.access.closed.length.toLocaleString('en')}</strong></div>
 						<div>Hospitals reachable<strong>{reading.access.inbound.filter((d) => d !== null).length} of {site.hospitals.length}</strong></div>
 					</div>
+					<p class="hint">Flooded area excludes {grid.window.missingLandCells.toLocaleString('en')} non-sea cells with unknown elevation.</p>
 					{#if pending}<p role="status">Updating routes and depths. Showing the previous result.</p>{/if}
 					<CoastMap grid={grid.grid} sea={grid.sea} roads={site.roads} depth={reading.depth}
 						water={reading.water} start={site.starts[reading.start]!} hospitals={site.hospitals}
@@ -215,14 +240,14 @@
 								<tr data-key={hospital.key} data-in={inbound ?? 'unreachable'} data-out={outbound ?? 'unreachable'}
 									data-base-in={baseIn ?? 'unreachable'} data-base-out={baseOut ?? 'unreachable'}>
 									<th scope="row">{i + 1}. {hospital.name}
-										<span class="hint">Junction {distance(hospital.offset)} away</span>
+										<span class="hint">Junction <span data-testid="offset">{distance(hospital.offset)}</span> away</span>
 									</th>
 									<td class="num" data-testid="base-inbound">{distance(baseIn)}</td>
 									<td class="num selected" data-testid="inbound">{distance(inbound)}</td>
-									<td class="num">{change(inbound, baseIn)}</td>
+									<td class="num" data-testid="change-in">{change(inbound, baseIn)}</td>
 									<td class="num" data-testid="base-outbound">{distance(baseOut)}</td>
 									<td class="num selected" data-testid="outbound">{distance(outbound)}</td>
-									<td class="num">{change(outbound, baseOut)}</td>
+									<td class="num" data-testid="change-out">{change(outbound, baseOut)}</td>
 								</tr>
 							{/each}
 						</tbody>

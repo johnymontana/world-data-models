@@ -3,7 +3,7 @@ import { asset } from '$app/paths';
 import spatialUrl from '@johnymontana/spatially-relate/spatial.wasm?url';
 import type { LicenceEntry } from '../packs/licence';
 import { sharedConstellation } from '../runtime/shared';
-import { connectCoast, depthMetres, waterMm, type CoastGrid } from './grid';
+import { connectCoast, depthMetres, waitForTerrain, waterMm, type CoastGrid } from './grid';
 import type { Access, Endpoints, Hospital, Junction, NetworkInput, Segment } from './network';
 
 interface Report {
@@ -53,17 +53,23 @@ export function openStudy(failed: (detail: string) => void) {
 		if (data.error) call?.reject(new Error(data.error));
 		else call?.resolve(data);
 	};
-	worker.onerror = () => {
+	function roadFailure() {
+		worker.terminate();
 		const error = new Error('The road calculation stopped.');
 		for (const call of waiting.splice(0)) call.reject(error);
 		failed(error.message);
-	};
+	}
+	worker.onerror = roadFailure;
+	worker.onmessageerror = roadFailure;
 	function ask<T>(message: NetworkInput | { start: number; water: number }) {
+		// Terminating a Worker need not send any message or error to its client.
+		let deadline: ReturnType<typeof setTimeout>;
 		return new Promise<T>((resolve, reject) => {
 			assertLive();
 			worker.postMessage(message);
 			waiting.push({ resolve: (value) => resolve(value as T), reject });
-		});
+			deadline = setTimeout(roadFailure, 60_000);
+		}).finally(() => clearTimeout(deadline));
 	}
 
 	async function open() {
@@ -143,7 +149,7 @@ export function openStudy(failed: (detail: string) => void) {
 		const { grid, options } = study;
 		const water = waterMm(grid.manifest, riseMm);
 		const [flood, access] = await Promise.all([
-			grid.window.flood(water, { depth: true }), ask<Access>({ water, start })
+			waitForTerrain(grid.window.flood(water, { depth: true })), ask<Access>({ water, start })
 		]);
 		assertLive();
 		if (!flood.depth) throw new Error('The inundation model returned no depths.');

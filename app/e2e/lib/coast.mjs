@@ -132,7 +132,12 @@ function endpoints(junctions, places, [west, south, east, north], dry) {
 	const outside = junctions.filter((p) => p.lon < west || p.lon > east || p.lat < south || p.lat > north);
 	const reachable = distances(dry.forward, outside.map((p) => p.key));
 	const options = junctions.filter((p) => reachable.has(p.key));
-	const hospitals = places.map(({ key, name, lon, lat }) => ({ key, name, door: nearest(options, lon, lat).key }));
+	const hospitals = places.map(({ key, name, lon, lat }) => {
+		const door = nearest(options, lon, lat);
+		const x = (lon - door.lon) * Math.cos(lat * radians);
+		const y = lat - door.lat;
+		return { key, name, door: door.key, offset: 111195 * Math.sqrt(x * x + y * y) };
+	});
 	// A single exterior origin, chosen only once, able to reach all doors dry.
 	let candidates = outside;
 	for (const { door } of hospitals) {

@@ -19,7 +19,7 @@ missing. The format and its rules are in
 | Experiments | 3 | sensitivity against aerosol cooling, the carbon budget, the warming aerosols hide: see [experiments.md](experiments.md) |
 | Datasets | 3 | the FaIR scenario pack, the warming pattern, the region sample |
 
-That is 277 entries and 669 relationships. The pack is 218,453 bytes.
+That is 277 entries and 669 relationships. The pack is 218,461 bytes.
 
 ## How numbers were checked
 
