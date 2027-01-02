@@ -121,7 +121,8 @@ Each page is a directory in `app/src/routes/`, and its check is in `app/e2e/`. F
 
 | Address | Shows | Models and packs | Check | Document |
 | --- | --- | --- | --- | --- |
-| `/` | Stores: the databases in the tab, with a query console | knowledge and atlas packs | `stores.mjs` | none |
+| `/` | Start with questions, climate indicators and links to all pages | `packs/observations`, experiment entries | `start.mjs` | [pages](architecture/app-foundation.md#pages) |
+| `/stores` | Stores: the databases in the tab, with a query console | knowledge and atlas packs | `stores.mjs` | none |
 | `/observations` | Observed indicators and dataset spread | `packs/observations` | `observations.mjs` | [observations](features/observations.md) |
 | `/fair` | Ensemble warming for an emissions scenario | FaIR, `packs/ar6-warming` | `fair.mjs`, `fair-explorer.mjs` | [fair-explorer](features/fair-explorer.md) |
 | `/globe` | Change in temperature or precipitation by place, for the year or a season, with model spread and the error of the scaling | FaIR run, `app/static/packs/patterns`, `atlas-native.rl`, `app/static/basemap` | `warming-map.mjs` | [warming-map](features/warming-map.md) |

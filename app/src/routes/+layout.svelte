@@ -1,19 +1,15 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { collectPages, pageAt, type PageMeta } from '../lib/shell/pages';
+	import { pageAt } from '../lib/shell/pages';
+	import { href, pages } from './pages';
 	import '../lib/styles/app.css';
 
 	let { children } = $props();
 
-	// Each route's own `page.meta.ts`. Do not list pages here.
-	const pages = collectPages(import.meta.glob<{ meta: PageMeta }>('./**/page.meta.ts', { eager: true }));
 	const current = $derived(pageAt(pages, page.route.id));
 	// A page below a listed one, such as /experiments/[id], names itself through the `title` and `description` its `load` returns.
 	const title = $derived(page.data.title ?? current?.title);
 	const description = $derived(page.data.description ?? current?.description);
-	// Routes found at build time are real, but not literals the type checker knows.
-	const href = (route: string) => resolve(route as '/');
 </script>
 
 <svelte:head>
