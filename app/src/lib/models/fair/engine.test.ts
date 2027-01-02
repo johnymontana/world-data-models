@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
+import { nonCo2Species } from '../../budget/budget';
 import { sha256Hex, VerifiedPack } from '../../packs/verified';
 import { FairEngine, type ScenarioManifest } from './engine';
 import { bandAt, periodSummary, valueAt } from './read';
@@ -47,12 +48,13 @@ test('member series equal the Python FaIR golden files within 1e-10', async () =
 	const temperature = goldenArray('temperature');
 	const forcing = goldenArray('forcing_sum');
 	const concentration = goldenArray('concentration');
+	const gases = ['concentration:CO2', 'concentration:CH4', 'concentration:N2O'] as const;
 	const steps = 551;
 	let worst = 0;
 	for (const [si, scenario] of temperature.scenarios.entries()) {
 		for (const [mi, member] of temperature.members.entries()) {
 			const at = si * temperature.members.length + mi;
-			const ids = ['warming', 'forcing', 'concentration:CH4'] as const;
+			const ids = ['warming', 'forcing', ...gases] as const;
 			const run = await engine.run({ scenario, members: { start: member, count: 1 }, baseline: null, outputs: [...ids], memberSeries: [...ids] });
 			const close = (got: number, want: number) => {
 				if (got !== want) worst = Math.max(worst, Math.abs(got - want) / Math.max(Math.abs(got), Math.abs(want)));
@@ -60,8 +62,7 @@ test('member series equal the Python FaIR golden files within 1e-10', async () =
 			for (let t = 0; t < steps; t += 1) {
 				close(run.series.warming!.members![t]!, temperature.data[(at * steps + t) * 3]!);
 				close(run.series.forcing!.members![t]!, forcing.data[at * steps + t]!);
-				// CO2, CH4, N2O
-				close(run.series['concentration:CH4']!.members![t]!, concentration.data[(at * steps + t) * 3 + 1]!);
+				for (const [i, id] of gases.entries()) close(run.series[id]!.members![t]!, concentration.data[(at * steps + t) * 3 + i]!);
 			}
 		}
 	}
@@ -106,6 +107,49 @@ test('a sum of species is added up member by member', async () => {
 	const run = await engine.run({ scenario: 'ssp245', outputs: [...ids], memberSeries: [...ids], members: { start: 0, count: 5 } });
 	const [ch4, n2o, sum] = ids.map((id) => run.series[id]!.members!);
 	sum!.forEach((v, i) => expect(v).toBe(ch4![i]! + n2o![i]!));
+});
+
+test.each([
+	'airborneEmissions:Sulfur',
+	'airborneFraction:Sulfur',
+	'concentration:Sulfur',
+	'speciesForcing:Sulfur',
+	'concentration:Ozone',
+	'speciesForcing:CO2 FFI',
+	'speciesForcing:Equivalent effective stratospheric chlorine',
+	'airborneEmissions:Equivalent effective stratospheric chlorine',
+	'airborneFraction:Solar'
+] as const)('refuses an undefined output %s before the first chunk', async (id) => {
+	const checkpoint = vi.fn(async () => {});
+	await expect(engine.run({ scenario: 'ssp245', outputs: [id] }, checkpoint)).rejects.toThrow(id);
+	expect(checkpoint).not.toHaveBeenCalled();
+});
+
+test('names the unsupported term in a forcing sum requested through memberSeries', async () => {
+	await expect(engine.run({ scenario: 'ssp245', memberSeries: ['speciesForcing:CO2+Sulfur'] })).rejects.toThrow('speciesForcing:Sulfur');
+});
+
+test('returns airborne CO2 and the calculated concentration of stratospheric chlorine', async () => {
+	const ids = ['airborneEmissions:CO2', 'airborneFraction:CO2', 'concentration:Equivalent effective stratospheric chlorine'] as const;
+	const run = await engine.run({ scenario: 'ssp245', outputs: [...ids], members: { start: 0, count: 1 } });
+	for (const id of ids) expect(valueAt(run, id, 2020)).toBeGreaterThan(0);
+});
+
+test('CO2, aerosol and non-CO2 forcing sums used by the pages agree with their parts', async () => {
+	const radiation = 'speciesForcing:Aerosol-radiation interactions';
+	const cloud = 'speciesForcing:Aerosol-cloud interactions';
+	const aerosols = 'speciesForcing:Aerosol-radiation interactions+Aerosol-cloud interactions';
+	const other = `speciesForcing:${nonCo2Species(engine.info().species).join('+')}` as const;
+	const run = await engine.run({
+		scenario: 'ssp245',
+		members: { start: 0, count: 1 },
+		outputs: ['forcing', 'speciesForcing:CO2', 'speciesForcing:Solar+Volcanic', radiation, cloud, aerosols, other]
+	});
+	const co2 = valueAt(run, 'speciesForcing:CO2', 2020);
+	expect(co2).toBeGreaterThan(0);
+	expect(valueAt(run, aerosols, 2020)).toBeLessThan(0);
+	expect(valueAt(run, aerosols, 2020)).toBe(valueAt(run, radiation, 2020) + valueAt(run, cloud, 2020));
+	expect(co2 + valueAt(run, other, 2020) + valueAt(run, 'speciesForcing:Solar+Volcanic', 2020)).toBeCloseTo(valueAt(run, 'forcing', 2020), 10);
 });
 
 test('emissions edits change the run from their first year on, and leave the base scenario alone', async () => {
