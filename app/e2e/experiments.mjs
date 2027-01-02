@@ -552,22 +552,203 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		return text;
 	});
 
+	// ---- changing trend ----
+	const TRENDS = 'is-warming-accelerating';
+	await check('experiments-trends', 'both fits use all complete years in each record, with a movable break and intervals for the change', async () => {
+		const page = pages[TRENDS];
+		await page.getByTestId('rates').waitFor();
+		const table = page.locator('figure').getByText('Data table', { exact: true });
+		await table.click();
+		await page.locator('figure tbody tr').first().waitFor();
+		const results = [];
+		for (const id of ['temperature-igcc', 'temperature-hadcrut5']) {
+			await page.getByTestId('dataset').selectOption(id);
+			const annual = [...series(appDir, id)].filter(([year]) => year >= 1970);
+			for (const year of [2000, 2015, 1980]) {
+				await slide(page, 'break', year);
+				const fit = await page.evaluate(() => globalThis.__wdm.trends.shown());
+				const rows = await page.locator('figure tbody tr').evaluateAll((rs) => rs.map((r) => Array.from(r.cells, (c) => c.textContent)));
+				expect(rows.length === annual.length, `${id} chart length`);
+				// Check the normal equations on the live data, including any complete years
+				// added since the separate fixed statsmodels comparison in trend.test.ts.
+				for (const [line, split] of [[fit.single, false], [fit.split, true]]) {
+					const sums = [0, 0, 0];
+					annual.forEach(([y, value], i) => {
+						const t = (y - 1970) / 10;
+						const h = split ? Math.max(y - year, 0) / 10 : 0;
+						const v = line.intercept.value + line.slope.value * t + fit.change.value * h;
+						expect(line.fitted[i] === v, `${id} fitted line at ${y}`);
+						const residual = value - v;
+						sums[0] += residual;
+						sums[1] += residual * t;
+						sums[2] += residual * h;
+						expect(Number(rows[i][0]) === y, `${id} year ${y}`);
+						equal(number(rows[i][1]), value, 4, `${id} temperature ${y}`);
+						equal(number(rows[i][split ? 3 : 2]), v, 4, `${id} fit ${y}`);
+					});
+					// Rounding in at most a few hundred annual terms.
+					sums.forEach((s) => near(s, 0, 1e-10, `${id} ${year} residual moment`));
+				}
+				const cells = (await page.getByTestId('rates').locator('td').allTextContents()).map(number);
+				const estimates = [fit.single.slope, fit.before, fit.after, fit.change];
+				estimates.flatMap((e) => [e.value, e.se, e.low, e.high]).forEach((v, i) => equal(cells[i], v, 4, `${id} rate cell ${i}`));
+				const includes = fit.change.low <= 0 && fit.change.high >= 0;
+				expect((await page.getByTestId('verdict').innerText()).includes(includes ? 'includes zero' : 'excludes zero'), `${id} ${year} interval`);
+				results.push(`${id} ${year} ${fit.change.value.toFixed(4)}`);
+			}
+		}
+		await table.click();
+		return results.join(', ');
+	});
+
+
+	// ---- net zero and scenario plausibility ----
+	const NET_ZERO = 'what-happens-after-net-zero';
+	const PLAUSIBILITY = 'how-plausible-are-high-scenarios';
+	const scenarioYears = range(2022, 2100);
+	const triplet = (values) => [5, 50, 95].map((p) => percentile(values, p));
+	const directPaths = new Map();
+	// Run each unedited scenario once for both checks. Sum year starts in order,
+	// half weight at each end, to compare even the unrounded numbers exactly.
+	function directPath(id) {
+		if (directPaths.has(id)) return directPaths.get(id);
+		const { out, co2 } = fair(id);
+		expect(out.members === 841, `${id} has ${out.members} members`);
+		const period = (at, first, end) => {
+			let sum = at(first) / 2;
+			for (let y = first + 1; y < end; y += 1) sum += at(y);
+			return (sum + at(end) / 2) / (end - first);
+		};
+		const annual = [];
+		const late = range(0, out.members - 1).map((m) => {
+			const raw = (year) => out.temperature[(m * out.timebounds + year - 1750) * out.layers];
+			const base = period(raw, 1850, 1901);
+			const anomaly = (year) => raw(year) - base;
+			if (id === 'ssp119' || id === 'ssp534-over') annual.push(scenarioYears.map((y) => (anomaly(y) + anomaly(y + 1)) / 2));
+			return period(anomaly, 2081, 2101);
+		});
+		const path = { annual, warming: triplet(late), emissions: scenarioYears.map(co2) };
+		directPaths.set(id, path);
+		return path;
+	}
+
+	await check('experiments-net-zero', 'annual means, peaks, years above two levels and change from sustained net zero against 841 members', async () => {
+		const page = pages[NET_ZERO];
+		const table = page.getByTestId('net-zero');
+		await table.waitFor({ timeout: 120_000 });
+		const result = [];
+		for (const level of ['1.5', '2.0']) {
+			if (level === '2.0') await page.getByTestId('limit').selectOption(level);
+			await table.getByText(`Years above ${level} °C`, { exact: true }).waitFor();
+			const shown = await page.evaluate(() => globalThis.__wdm.netZero.shown().map(({ id, count, peak, duration, change, warming, low, high }) =>
+				({ id, count, peak, duration, change, bands: [low, warming, high].map((b) => Array.from(b)) })));
+			for (const id of ['ssp119', 'ssp534-over']) {
+				const { annual, emissions } = directPath(id);
+				const zero = emissions.findIndex((_, i) => emissions.slice(i).every((v) => v <= 0));
+				const path = shown.find((p) => p.id === id);
+				const cells = await table.locator(`[data-path="${id}"] td`).allTextContents();
+				expect(path.count === 841 && zero >= 0 && number(cells[0]) === scenarioYears[zero], `${id} members or net-zero year`);
+				if (level === '1.5') scenarioYears.forEach((year, i) => {
+					const bands = triplet(annual.map((row) => row[i]));
+					expect(bands.every((v, b) => path.bands[b][i] === v), `${id} annual mean in ${year}`);
+				});
+				const metrics = {
+					peak: triplet(annual.map((row) => Math.max(...row))),
+					duration: triplet(annual.map((row) => row.filter((v) => v > Number(level)).length)),
+					change: triplet(annual.map((row) => row.at(-1) - row[zero]))
+				};
+				Object.entries(metrics).forEach(([key, values], i) => {
+					const what = `${id} ${level} °C ${key}`;
+					expect(values.every((v, j) => path[key][j] === v), `${what} before rounding`);
+					const cell = cells[i + 1].replaceAll('−', '-').match(/-?\d+(?:\.\d+)?/g).map(Number);
+					[1, 0, 2].forEach((j, k) => equal(cell[k], values[j], key === 'duration' ? 0 : 2, what));
+				});
+				result.push(`${id} peaks at ${metrics.peak[1].toFixed(2)} °C, ${metrics.duration[1]} years above ${level} °C`);
+			}
+		}
+		return result.join('; ');
+	});
+
+	await check('experiments-plausibility', 'recorded and scenario CO₂ against the packs, 2081–2100 warming against FaIR and the stress test against the CMIP7 link', async () => {
+		const page = pages[PLAUSIBILITY];
+		const table = page.getByTestId('warming');
+		await table.waitFor({ timeout: 120_000 });
+		const pack = (path) => readFileSync(join(appDir, '..', 'packs', path), 'utf8');
+		const csv = (path) => pack(path).trim().split(/\r?\n/).slice(1).map((line) => line.split(','));
+		const manifest = JSON.parse(pack('scenarios/manifest.json'));
+		const ids = manifest.model.scenarios;
+		const labels = ids.map((id) => manifest.files.find((f) => f.path === `emissions_${id}.csv`).title.split(' emissions')[0]);
+		const record = new Map(csv('emissions-history/global.csv').filter(([year, , , status]) => year >= 2022 && status === 'estimate')
+			.map(([year, fossil, land]) => [Number(year), Number(fossil) + Number(land)]));
+		const last = Math.max(...record.keys());
+		const paths = await page.evaluate(() => globalThis.__wdm.plausibility.shown().paths.map(({ id, low, median, high, y }) => ({ id, warming: [low, median, high], y })));
+		expect(ids.length === 8 && paths.map((p) => p.id).join() === ids.join(), 'the eight scenario paths');
+		for (const { id, warming, y } of paths) {
+			const direct = directPath(id);
+			const input = csv(`scenarios/emissions_${id}.csv`);
+			scenarioYears.forEach((year, i) => {
+				const [midyear, fossil, land] = input[i];
+				expect(Number(midyear) === year + 0.5 && y[i] === Number(fossil) + Number(land) && y[i] === direct.emissions[i], `${id} ${year} CO₂`);
+			});
+			expect(warming.every((v, i) => v === direct.warming[i]), `${id} warming before rounding`);
+			const cells = await table.locator(`[data-path="${id}"] td`).allTextContents();
+			[direct.emissions[last - 2022], direct.emissions.at(-1), ...direct.warming].forEach((v, i) => equal(number(cells[i]), v, i < 2 ? 3 : 2, `${id} column ${i}`));
+		}
+		const figure = page.locator('figure');
+		const toggle = figure.getByText('Data table', { exact: true });
+		await toggle.click();
+		await figure.locator('tbody tr').first().waitFor();
+		expect((await figure.locator('thead th').allTextContents()).slice(1).join() === ['Recorded CO₂', ...labels].join(), 'CO₂ chart labels');
+		expect(await figure.locator('tbody tr').count() === record.size, 'initial comparison should cover only the overlap');
+		await page.getByTestId('whole').check();
+		await figure.getByRole('rowheader', { name: '2100', exact: true }).waitFor();
+		const rows = await figure.locator('tbody tr').evaluateAll((rs) => rs.map((r) => Array.from(r.cells, (c) => c.textContent)));
+		await toggle.click();
+		expect(rows.length === scenarioYears.length, 'expected annual emissions from 2022 through 2100');
+		scenarioYears.forEach((year, i) => {
+			const [label, recorded, ...cells] = rows[i];
+			expect(Number(label) === year && cells.length === 8, `CO₂ row ${year}`);
+			if (record.has(year)) equal(number(recorded), record.get(year), 3, `recorded ${year}`);
+			else expect(recorded === '–', `a projection shown as recorded in ${year}`);
+			ids.forEach((id, j) => equal(number(cells[j]), directPath(id).emissions[i], 3, `${id} ${year}`));
+		});
+		expect(/SSP5-8\.5 as a stress test/.test(await page.locator('main').innerText()), 'SSP5-8.5 framing');
+		const claim = new URL(await page.getByRole('link', { name: 'CMIP7 scenario design claim' }).evaluate((a) => a.href));
+		expect(claim.pathname.endsWith('/knowledge') && claim.searchParams.get('id') === 'cmip7-high-emissions-implausible', claim.href);
+		return `${record.size} recorded totals, ${ids.length} scenarios over ${rows.length} years and three warming percentiles per path`;
+	});
+
+
 	// ---- data ----
 	const scenarioFiles = new Map(JSON.parse(readFileSync(join(appDir, '..', 'packs', 'scenarios', 'manifest.json'), 'utf8')).files.map((f) => [f.path, f.title]));
 	for (const e of experiments) {
-		await check(`experiments-sources-${slug(e)}`, 'every file of the scenarios pack that the page fetches is listed under Data, with its licence', async () => {
+		await check(`experiments-sources-${slug(e)}`, 'the scenario files or trend records fetched are listed under Data, with their licences', async () => {
 			// A profile of its own, so that nothing comes from a cache.
 			const context = await newContext();
 			const read = new Set();
+			const observations = new Set();
 			context.on('request', (request) => {
 				const file = /\/model-packs\/scenarios\/([^?]+)/.exec(request.url())?.[1];
 				if (file && file !== 'manifest.json') read.add(file);
+				const data = /\/model-packs\/observations\/(data\/[^?]+)/.exec(request.url())?.[1];
+				if (data) observations.add(data);
 			});
 			const page = await open(`experiments/${slug(e)}`, { context });
 			await page.locator('figure').first().waitFor({ timeout: 120_000 });
 			const rows = page.getByTestId('pack-sources').getByRole('listitem');
 			await rows.first().waitFor();
 			const listed = await rows.allTextContents();
+			if (slug(e) === TRENDS) {
+				expect(read.size === 0, 'trends should load no scenario files');
+				const { files } = JSON.parse(readFileSync(join(appDir, '..', 'packs', 'observations', 'manifest.json'), 'utf8'));
+				const inputs = files.filter((f) => ['temperature-igcc', 'temperature-hadcrut5'].includes(f.id));
+				expect(inputs.length === 2 && observations.size === 2, 'expected two records');
+				for (const { path, title, citation } of inputs) {
+					expect(observations.has(path) && listed.some((row) => row.includes(title) && row.includes(citation) && row.includes('Licence of')), path);
+				}
+				await context.close();
+				return [...observations].sort().join(', ');
+			}
 			expect(read.has('species_configs_properties.csv') && read.size >= 5, `the page's requests were not seen: ${[...read]}`);
 			for (const file of read) expect(listed.some((row) => row.includes(scenarioFiles.get(file))), `${file} is read and not listed`);
 			expect(listed.some((row) => /species definitions/.test(row) && /Apache-2\.0/.test(row) && /CC BY-SA 4\.0/.test(row)), 'the licence of the species table');

@@ -114,6 +114,7 @@ and quotes briefly, which it does not redistribute.
 | `app/static/packs/cities` | sources | `Public domain (https://www.naturalearthdata.com/about/terms-of-use/)` | open | Public domain |
 | `app/static/packs/knowledge` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
 | `app/static/packs/knowledge` | sources | `Apache-2.0` | open | Apache-2.0 |
+| `app/static/packs/knowledge` | sources | `BSD-3-Clause` | open | BSD 3-Clause |
 | `app/static/packs/knowledge` | sources | `CC-BY-3.0` | open | CC BY 3.0 |
 | `app/static/packs/knowledge` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
 | `app/static/packs/knowledge` | sources | `CC-BY-NC-4.0` | non-commercial | CC BY-NC 4.0 · non-commercial use only |

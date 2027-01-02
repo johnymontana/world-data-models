@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "type": "Model",
+  "id": "broken-stick-trend",
+  "name": "Continuous broken-line temperature trend",
+  "family": "statistical-models",
+  "summary": "A trend fitted to observed annual global temperatures since 1970, with a slope that can change once at a chosen year. The experiment checks the fits against statsmodels. Changing the year can change the conclusion. The fit cannot tell what caused the change.",
+  "structure": "Ordinary least squares on a constant, time and time since the break (zero before the break). Newey–West standard errors allow for correlation between neighbouring years.",
+  "takes": [
+    "gmst"
+  ],
+  "described_in": [
+    "newey-west-1987-covariance",
+    "statsmodels-0-14-6"
+  ]
+}

@@ -10,6 +10,9 @@ Each is a teaching comparison with simple models, not an assessment.
 | How sensitive is the climate? | the two-layer model under FaIR's median forcing, for 399 pairs of sensitivity and aerosol strength | the temperature datasets of `packs/observations` |
 | How much carbon is left? | FaIR for five scenarios | the budgets of `packs/ar6-budgets` |
 | How much warming do aerosols hide? | FaIR with sulphur cut on two schedules, and with CO2 stopped | the same scenario unchanged |
+| Is warming accelerating? | a straight line and a continuous line with a break | annual IGCC and HadCRUT5 temperatures |
+| What happens after net zero? | FaIR for SSP1-1.9 and SSP5-3.4-OS | peak warming, years above a level and the change after net zero |
+| How plausible are high scenarios? | FaIR for all eight SSPs in the pack | recorded emissions from 2022 and 2081–2100 warming |
 
 ## Adding one
 
@@ -99,3 +102,45 @@ applies in full from the schedule's year. "CO2 still emitted" is the scenario le
 the same scenario with no CO2 from 2027. Every difference is taken member by member
 and then summarised. At a factor of 1 the model is still run with edited emissions,
 and the difference is exactly zero in every year.
+
+## Changes in the warming rate
+
+Use complete years from 1970 in the verified observations pack. HadCRUT5
+contributes to the IGCC mean. Each keeps its own baseline. Fit a straight line
+by ordinary least squares, then allow one change of slope, keeping both
+segments joined at the chosen year. Leave at least ten years on each side.
+The last coefficient in the [fit](../../validation/trends/README.md) measures
+the change in °C per decade.
+
+The interval around this difference uses lag-one Newey–West standard errors.
+It is an approximate 95% interval for a year chosen in advance. The calculation
+ignores longer dependence, observational uncertainty and the effect of trying
+many breaks. The raw records include El Niño, volcanic and solar effects. The
+linked study removes them. This comparison cannot attribute a change to a cause.
+
+## Warming after net zero
+
+Compare `ssp119` and `ssp534-over` over 2022–2100. Average the two ends of each
+year relative to the member's own 1850–1900 mean. For each member find the
+maximum, count all years strictly above 1.5 or 2 °C and subtract warming in the
+first sustained net-zero year from warming in 2100. Report the 5th, 50th and
+95th percentiles of each result. A year qualifies as sustained net zero if the
+sum of fossil and industrial CO₂ and net land-use CO₂ is zero or negative then
+and through 2100.
+
+Single-year counts differ from long-term warming thresholds. Other emissions
+keep changing and both paths go on to net removals. The difference includes
+those effects. Neither sea-level commitment nor ice loss is modelled.
+
+## High-emission scenarios
+
+Compare annual totals of the same two CO₂ components in all eight SSPs with
+the estimates in `packs/emissions-history/global.csv`. Start in 2022 because
+the scenarios share a re-harmonised history through 2021. Exclude projections
+from the record. For each path average FaIR warming over 2081–2100 within
+each member, then take the 5th, 50th and 95th percentiles.
+
+SSP5-8.5 serves as a stress test. Judging plausibility involves future policy
+and technology costs. Neither a few matching years nor the spread of warming
+within a scenario gives its probability. The CMIP7 design claim explains the
+designers' judgement.

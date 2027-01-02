@@ -5,7 +5,7 @@
 	"description": "Claims, sources, concepts, models, scenarios, datasets, open questions and the experiments that address them, built from knowledge/entries/ by pipeline/knowledge/build.mjs. Statements are in the project's own words; each claim names its source and the place in it. The graph is a first set of entries and not yet a full account of the field.",
 	"placeholder": false,
 	"placeholder_entries": [],
-	"built": "2027-01-01",
+	"built": "2027-01-02",
 	"licence": "CC-BY-4.0",
 	"sources": [
 		{
@@ -322,6 +322,14 @@
 			"retrieved": "2027-01-01"
 		},
 		{
+			"name": "A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix",
+			"url": "https://doi.org/10.2307/1913610",
+			"doi": "10.2307/1913610",
+			"licence": "unknown",
+			"attribution": "W. K. Newey, K. D. West (1987). A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix. Econometrica. https://doi.org/10.2307/1913610",
+			"retrieved": "2027-01-02"
+		},
+		{
 			"name": "Reduced Complexity Model Intercomparison Project Phase 1: introduction and evaluation of global-mean temperature response",
 			"url": "https://gmd.copernicus.org/articles/13/5175/2020/",
 			"doi": "10.5194/gmd-13-5175-2020",
@@ -383,6 +391,15 @@
 			"retrieved": "2027-01-01"
 		},
 		{
+			"name": "statsmodels",
+			"url": "https://pypi.org/project/statsmodels/0.14.6/",
+			"licence": "BSD-3-Clause",
+			"licence_url": "https://github.com/statsmodels/statsmodels/blob/v0.14.6/LICENSE.txt",
+			"attribution": "statsmodels developers (2025). statsmodels. Version 0.14.6. https://pypi.org/project/statsmodels/0.14.6/",
+			"revision": "0.14.6",
+			"retrieved": "2027-01-02"
+		},
+		{
 			"name": "Thermohaline Convection with Two Stable Regimes of Flow",
 			"url": "https://tellusjournal.org/articles/10.3402/tellusa.v13i2.9491",
 			"doi": "10.1111/j.2153-3490.1961.tb00079.x",
@@ -436,10 +453,10 @@
 			"retrieved": "2027-01-01"
 		}
 	],
-	"nodes": 277,
-	"relationships": 669,
-	"bytes": 218453,
-	"sha256": "2b203d56b0b1c7ac5489ce2e1e27e15b3ca147c68049b4f3dc73ff088efdf063",
+	"nodes": 284,
+	"relationships": 700,
+	"bytes": 224034,
+	"sha256": "08f3910491a345f6ff5df1be508cce1060bfe012ef25b4e2b9de0a275aff5d01",
 	"parts": [
 		{
 			"id": "n:Source",
@@ -447,9 +464,9 @@
 			"label": "Source",
 			"key": "key",
 			"file": "nodes.Source.jsonl",
-			"count": 48,
-			"bytes": 37704,
-			"sha256": "e3c639796f5d3348dd6a68606374e616da9eeaacce5185b279c05e71d7b444f2"
+			"count": 50,
+			"bytes": 38554,
+			"sha256": "af2aeae254a0dca944fe4ac6e8902f1f6ac09e7a13576290919971e671f668f4"
 		},
 		{
 			"id": "n:Claim",
@@ -487,9 +504,9 @@
 			"label": "ModelFamily",
 			"key": "key",
 			"file": "nodes.ModelFamily.jsonl",
-			"count": 7,
-			"bytes": 1799,
-			"sha256": "a5f709debfd64f9d3334808e33a65ce265983996fa0fd4d13158db659ec6c772"
+			"count": 8,
+			"bytes": 2032,
+			"sha256": "d80142c2630a5fac85895ca0bcf5e2e3f8553db3babad3370d0f30be6068a7e5"
 		},
 		{
 			"id": "n:Model",
@@ -497,9 +514,9 @@
 			"label": "Model",
 			"key": "key",
 			"file": "nodes.Model.jsonl",
-			"count": 14,
-			"bytes": 10187,
-			"sha256": "5c286d0532c5e676fcc31f488e1589af6660cd1a80ba6145962334d0e3c5d233"
+			"count": 15,
+			"bytes": 10752,
+			"sha256": "e188bbc7748e0fe644874bd9754937d26170026a58b520984653488c0b704d66"
 		},
 		{
 			"id": "n:ScenarioSet",
@@ -547,9 +564,9 @@
 			"label": "Experiment",
 			"key": "key",
 			"file": "nodes.Experiment.jsonl",
-			"count": 3,
-			"bytes": 2784,
-			"sha256": "e6071547ad0a22427a02987eb22f4684e3ba164ae363b106f1761454f00ac3b9"
+			"count": 6,
+			"bytes": 4344,
+			"sha256": "2ca543c95973caff5fc314d66d7ea04a0e7abafdfb83ed3ddfc7155ca367970a"
 		},
 		{
 			"id": "r:Claim-ABOUT-Concept",
@@ -690,9 +707,9 @@
 			"from": "Experiment",
 			"to": "OpenQuestion",
 			"file": "rels.Experiment.ADDRESSES.OpenQuestion.jsonl",
-			"count": 3,
-			"bytes": 270,
-			"sha256": "fdee931815feb4de8910ece130cea2dafdf673ab83762d656eac784da9dc14e3"
+			"count": 6,
+			"bytes": 536,
+			"sha256": "c42c6d46827a9ba9b413de035475676ca160f405db477a9c52db6b90bb8a53ab"
 		},
 		{
 			"id": "r:Experiment-SHOWS-Claim",
@@ -701,9 +718,9 @@
 			"from": "Experiment",
 			"to": "Claim",
 			"file": "rels.Experiment.SHOWS.Claim.jsonl",
-			"count": 29,
-			"bytes": 2403,
-			"sha256": "52aa3cad06ccbd5c183c6bb3698831f35b4a667f243c33ae2b81fe8ef51d5a47"
+			"count": 37,
+			"bytes": 3126,
+			"sha256": "cfa830c0811c0eccffa9b0badfede8facd96e93aa621210ce164f981932e7170"
 		},
 		{
 			"id": "r:Experiment-USES-Dataset",
@@ -712,9 +729,9 @@
 			"from": "Experiment",
 			"to": "Dataset",
 			"file": "rels.Experiment.USES.Dataset.jsonl",
-			"count": 3,
-			"bytes": 243,
-			"sha256": "08783a023d55756cbf1e552a3c556de467ede0b7d38c9ad51e62eedc214a1011"
+			"count": 5,
+			"bytes": 408,
+			"sha256": "03405b35e94d8c28a992b958bea3acfefe67d700dc9be8dafeeadbf09f220867"
 		},
 		{
 			"id": "r:Experiment-USES-Model",
@@ -723,9 +740,9 @@
 			"from": "Experiment",
 			"to": "Model",
 			"file": "rels.Experiment.USES.Model.jsonl",
-			"count": 4,
-			"bytes": 273,
-			"sha256": "702bb79b7c07aae22c9cff9bb58fa42cacc61e92113b4144ecfab553b0eb3573"
+			"count": 7,
+			"bytes": 483,
+			"sha256": "da907f858df5d5cf794ac267bf1c6d936fd7d71da77aa825dd8f5b8f43cd2fc4"
 		},
 		{
 			"id": "r:Experiment-USES-Scenario",
@@ -734,9 +751,9 @@
 			"from": "Experiment",
 			"to": "Scenario",
 			"file": "rels.Experiment.USES.Scenario.jsonl",
-			"count": 9,
-			"bytes": 602,
-			"sha256": "a75cca03b24b9a819aa0870b7f2f03a977c7faa46317bf761f3ca2ac479248d6"
+			"count": 19,
+			"bytes": 1322,
+			"sha256": "8722b2b76fbe70cd236a9591e19664a154e3388ceda93ceb108a7cdba7072e64"
 		},
 		{
 			"id": "r:Model-COMPUTES-Variable",
@@ -756,9 +773,9 @@
 			"from": "Model",
 			"to": "Source",
 			"file": "rels.Model.DESCRIBED_IN.Source.jsonl",
-			"count": 21,
-			"bytes": 1201,
-			"sha256": "a859e50f67cc5c3fdef01b3684d6dd0b5fb785df78733cfa79dd0b130a649f03"
+			"count": 23,
+			"bytes": 1327,
+			"sha256": "4d7cdc872e90a82019b5b084ebba6ee9eb18db9533c71c5b46776f0eeb055570"
 		},
 		{
 			"id": "r:Model-IN_FAMILY-ModelFamily",
@@ -767,9 +784,9 @@
 			"from": "Model",
 			"to": "ModelFamily",
 			"file": "rels.Model.IN_FAMILY.ModelFamily.jsonl",
-			"count": 14,
-			"bytes": 788,
-			"sha256": "e48d908eb24e4bc2c8dd00f777c7d04d9c23842d461dcc90bf667031812661a9"
+			"count": 15,
+			"bytes": 847,
+			"sha256": "0327fdf10ef3b88c5841107f20a1972cfc8f67879b7e4c69ec1d91df9587d1c7"
 		},
 		{
 			"id": "r:Model-TAKES-Variable",
@@ -778,9 +795,9 @@
 			"from": "Model",
 			"to": "Variable",
 			"file": "rels.Model.TAKES.Variable.jsonl",
-			"count": 4,
-			"bytes": 157,
-			"sha256": "dc30b9611bc6ea905dac389843dac6f7f088ca069b326011f0d814c83012968d"
+			"count": 5,
+			"bytes": 202,
+			"sha256": "35acafd8daac484b3153a0cb74687b982586eaa375f119596415c7819285dce9"
 		},
 		{
 			"id": "r:ModelFamily-DESCRIBED_IN-Source",
@@ -789,9 +806,9 @@
 			"from": "ModelFamily",
 			"to": "Source",
 			"file": "rels.ModelFamily.DESCRIBED_IN.Source.jsonl",
-			"count": 9,
-			"bytes": 624,
-			"sha256": "f9c6d4f36e6f4f9f7f524169e3d7b0acdf0e56bb2336b2c3cdfbcb76ed30d906"
+			"count": 10,
+			"bytes": 683,
+			"sha256": "fac5eaced2e7ea5f10677439269ed59b7375003530302c5335a4b514be742349"
 		},
 		{
 			"id": "r:OpenQuestion-ABOUT-Concept",

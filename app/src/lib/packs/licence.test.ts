@@ -94,6 +94,7 @@ const between = (text: string, name: string) => {
 describe('describeLicence', () => {
 	test.each([
 		['CC-BY-4.0', ['open'], 'CC BY 4.0'],
+		['BSD-3-Clause', ['open'], 'BSD 3-Clause'],
 		['CC BY 4.0', ['open'], 'CC BY 4.0'],
 		['CC-BY-3.0-IGO', ['open'], 'CC BY 3.0 IGO'],
 		['CC0 1.0', ['open'], 'CC0 1.0'],
