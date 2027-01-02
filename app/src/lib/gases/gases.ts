@@ -1,12 +1,27 @@
 // National emissions by gas, from packs/emissions-by-gas (PRIMAP-hist).
 // Non-commercial and share-alike: show its licence label wherever its numbers are.
 
+import { fixed } from '../charts/data';
 import { VerifiedPack } from '../packs/verified';
 import type { LicenceEntry } from '../packs/licence';
 
 /** The parts that add up to the total. The dataset gives the fluorinated gases one sum in CO2 equivalents. */
 export const GASES = ['co2', 'ch4', 'n2o', 'fgases'] as const;
 export type Gas = (typeof GASES)[number];
+
+/** Keep a positive amount or share distinct from zero at the column's precision. */
+export function gasFormat(digits: number): (value: number) => string {
+	const format = fixed(digits);
+	const half = 0.5 / 10 ** digits;
+	const below = `<${half.toFixed(digits + 1)}`;
+	return (value) => {
+		if (value === 0) return '0';
+		if (value > 0 && value < half) return below;
+		// At the boundary, toFixed can round down because of binary representation.
+		if (value === half) return format(2 * half);
+		return format(value);
+	};
+}
 
 export interface GasYear {
 	year: number;

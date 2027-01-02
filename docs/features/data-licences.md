@@ -14,7 +14,7 @@ This page is the detail behind rule 2 of [AGENTS.md](../../AGENTS.md).
 | US Government work with no licence statement | yes for the named series NOAAGlobalTemp and NASA GISTEMP, with the requested citations. Ask about any other. | yes | US Government work, no licence statement |
 | NOAA GML greenhouse gas records | yes with the requested citations, subject to the [disclaimer](https://gml.noaa.gov/about/disclaimer.html) and the Scripps terms below | yes | US Government work, public domain. Add CC BY 4.0 for Mauna Loa. |
 | No named licence found, and nothing found that forbids redistribution | only by decision of the owner: so far inputs of the scenario pack, the CMIP7 marker emissions (#40) and the IBTrACS storm tracks (#105) | yes | unresolved |
-| Cited numbers from a copyrighted report with no open licence (IPCC AR6, in `packs/ar6-budgets`) | the numbers only, each with its report and table; no text, table layout or figure | – | the publisher's terms, no open licence |
+| Cited numbers from a copyrighted report with no open licence (IPCC AR6, in `packs/ar6-budgets` and `packs/emissions-by-gas`) | the numbers only, each with its report and table; no text, table layout or figure | – | the publisher's terms, no open licence |
 | Redistribution allowed only inside a larger product, on the publisher's conditions (HydroSHEDS) | only by decision of the owner: so far HydroSHEDS inside the atlas (#106), not as a dataset of its own | only if its terms allow that use | the publisher's terms, with their conditions |
 | Redistribution not allowed (GADM, WorldClim) | **never** | only if its terms allow that use | the publisher's terms |
 | Paid | **never** | **never** | |
