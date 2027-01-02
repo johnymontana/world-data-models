@@ -1,9 +1,8 @@
 // The warming map against its pack, the session's run and the atlas.
 //
-// Three things are recomputed here without the app's code: the pack's layers,
-// decoded from the files on disk; the regional means, from the region outlines
-// and those layers; and the colour every pixel of the globe should have. That is
-// done for temperature and for precipitation.
+// Decode the pack's layers from disk without the app's code. From those layers
+// and the region outlines, check the regional means, the legend's area shares
+// and the colour every pixel should have for temperature and precipitation.
 // Headless Chromium draws with a software rasteriser, so nothing here says
 // how fast the map is.
 
@@ -76,6 +75,27 @@ const cellOf = (lon, lat) => {
 	const j = Math.min(Math.floor(lat + 90), GRID.nlat - 1);
 	return j * GRID.nlon + i;
 };
+
+/** For equal steps in latitude and longitude, spherical cell area is proportional to the cosine of the centre latitude. */
+function legendShares({ mean, agree }) {
+	let dry = 0;
+	let wet = 0;
+	let hatched = 0;
+	for (let j = 0; j < GRID.nlat; j++) {
+		const area = Math.cos((GRID.lat0 + j * GRID.dlat) * Math.PI / 180);
+		for (let i = 0; i < GRID.nlon; i++) {
+			const k = j * GRID.nlon + i;
+			if (Number.isNaN(mean[k])) dry += area;
+			else {
+				wet += area;
+				if (agree[k] < 8) hatched += area;
+			}
+		}
+	}
+	// The pack rounds shares to four decimals before the page displays whole percentages.
+	const percent = (share) => `${(100 * Number(share.toFixed(4))).toFixed(0)}%`;
+	return { dry: percent(dry / (dry + wet)), hatched: percent(hatched / wet) };
+}
 
 /** Area on the WGS 84 ellipsoid between the equator and a parallel, up to a constant factor (Snyder 1987, eq. 3-12). */
 function areaTo(lat) {
@@ -518,11 +538,18 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		return `warmest ${want[0].key} ${average(want[0].values).toFixed(2)} °C, least ${want.at(-1).key} ${average(want.at(-1).values).toFixed(2)} °C at 3 °C`;
 	});
 
-	await check('map-tables', 'the table is the map in words for every variable and season: the same numbers as the pack, in order, with the dry regions last', async () => {
+	await check('map-tables', 'for every variable and season the legend gives the area shares from the grid and the table gives the pack’s numbers in order, dry regions last', async () => {
 		const seen = [];
 		for (const [variable, season] of FIELDS) {
 			await choose(page, variable, season);
-			const { regions } = disk.field(variable, season);
+			const field = disk.field(variable, season);
+			const { regions } = field;
+			const { dry, hatched } = legendShares(field);
+			const notes = (await page.getByTestId('legend').locator('p:visible').allInnerTexts()).map((s) => s.trim());
+			const area = variable === 'pr' ? 'area with a value' : 'globe';
+			expect(notes.some((n) => n.startsWith('Hatched:') && n.includes(`(${hatched} of the ${area})`)), `${variable} ${season}: expected ${hatched} hatched, saw ${notes}`);
+			const gap = notes.find((n) => n.startsWith('No colour:'));
+			expect(variable === 'pr' ? gap?.includes(`(${dry} of the globe)`) : !gap, `${variable} ${season}: expected ${dry} dry, saw ${notes}`);
 			const caption = await page.locator('[data-testid=region-table] caption').textContent();
 			expect(caption.includes(SEASON_TEXT[season]) && caption.includes(variable === 'pr' ? 'precipitation, % of 1995–2014' : 'warming'), caption);
 			const value = (r) => scaled(variable, average(disk.models.map((m) => r.means[m])), 3);
@@ -537,7 +564,7 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 				expected.forEach((v, c) => near(number(rows[k].cells[c]), v, ROUNDING[variable], `${variable} ${season}, ${region.key}, column ${c}`));
 			});
 			expect(rows.slice(wet.length).every((r) => r.cells[0] === '–' && r.cells[1] === 'too dry'), `${variable} ${season}: a dry region has a number`);
-			seen.push(`${variable} ${season}: ${wet[0].key} ${value(wet[0]).toFixed(1)}`);
+			seen.push(`${variable} ${season}: ${wet[0].key} ${value(wet[0]).toFixed(1)}, ${hatched} hatched, ${dry} dry`);
 		}
 		await choose(page, 'pr', 'jja');
 		const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('csv').click()]);
@@ -556,6 +583,22 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		}
 		await choose(page, 'tas', 'annual');
 		return seen.join(', ');
+	});
+
+	await check('map-dry-region', 'ARP is too dry for a precipitation percentage over the whole year and in June–August', async () => {
+		await fieldReady(page);
+		const panel = page.locator('[data-testid=region][data-key=ARP][data-selected=true]');
+		try {
+			await choose(page, 'pr', 'annual');
+			await page.locator('[data-testid=region-table] tr[data-key=ARP] button').click();
+			const annual = await panel.getByTestId('region-dry').innerText();
+			expect(/too dry.*whole year/i.test(annual) && !/season/i.test(annual), `ARP annual: ${annual}`);
+			await choose(page, 'pr', 'jja');
+			const jja = await panel.getByTestId('region-dry').innerText();
+			expect(/too dry.*this season/i.test(jja), `ARP June–August: ${jja}`);
+		} finally {
+			await choose(page, 'tas', 'annual');
+		}
 	});
 
 	await check('map-scaling-error', 'the page says that precipitation scales less well than temperature, and gives the pack’s error for each variable and season', async () => {

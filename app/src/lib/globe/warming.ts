@@ -12,7 +12,7 @@ export interface Spread {
 	max: number;
 }
 
-/** Plain mean: every model counts once. */
+/** Every model counts once. Average the unlimited patterns before applying the −100% floor to the scaled mean. */
 export const mean = (values: ArrayLike<number>): number => Array.from(values).reduce((a, b) => a + b, 0) / values.length;
 
 /** Pattern x global warming, but never below `floor`: rain cannot fall by more than 100%. */
