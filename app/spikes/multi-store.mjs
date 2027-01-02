@@ -44,6 +44,11 @@ const store = async (page, name) => (await snapshot(page)).stores.find((s) => s.
 const worker = async (page, id) => (await snapshot(page)).workers.find((w) => w.id === id);
 const scalar = async (page, name, cypher) => Object.values((await rt(page, 'query', name, cypher)).rows[0])[0];
 const memoryByWorker = async (page) => Object.fromEntries((await snapshot(page)).workers.map((w) => [w.id, mib(w.wasmBytes)]));
+const storeTimings = ({ openMs, seed }) => ({
+	openMs: round(openMs),
+	seedFetchMs: seed && round(seed.fetchMs),
+	seedLoadMs: seed && round(seed.loadMs)
+});
 
 async function open(context, search = '') {
 	const page = await context.newPage();
@@ -115,14 +120,28 @@ results.environment = {
 try {
 	let { page, bootMs } = await open(context);
 	const cold = await snapshot(page);
+	results.profiles = {
+		default: '/stores opens coldBoot.stores.atlasNative and seeds knowledge. forkKnowledgeMs runs from the UI click to ready. All measurements use this profile except those listed below.',
+		bundle: 'Fresh /stores?knowledge=bundle profile for bundleRoute, atlasBundle and bundle recovery. packRoute uses knowledge from the default profile.',
+		fallback: 'Separate fresh /stores profile with a 404 for bundles/atlas-native.json. Only coldBoot.stores.atlas, fallbackNavigationToReadyMs, forkAtlasMs (in-page coordinator call) and afterFallbackBootAndForkMiB use this profile.'
+	};
 	results.timings.coldBoot = {
 		navigationToReadyMs: round(bootMs),
 		engineFetchAndCompileMs: round(cold.engineCompileMs),
 		workerInitMs: Object.fromEntries(cold.workers.map((w) => [w.id, round(w.initMs)])),
-		stores: Object.fromEntries(
-			cold.stores.map((s) => [s.name, { openMs: round(s.openMs), seedFetchMs: s.seed && round(s.seed.fetchMs), seedLoadMs: s.seed && round(s.seed.loadMs) }])
-		)
+		// Keep the original atlas key for the sample pack measured in its own profile below.
+		stores: Object.fromEntries(cold.stores.map((s) => [s.name === 'atlas' ? 'atlasNative' : s.name, storeTimings(s)]))
 	};
+
+	await check('native-atlas', 'the default route opens the native atlas bundle alongside knowledge seeded from its pack', async () => {
+		const atlas = cold.stores.find((s) => s.name === 'atlas');
+		const knowledge = cold.stores.find((s) => s.name === 'knowledge');
+		const built = JSON.parse(readFileSync(join(appDir, 'build', 'bundles', 'atlas-native.json'), 'utf8'));
+		expect(atlas.status === 'ready' && atlas.kind === 'bundle-readonly' && atlas.source.type === 'bundle' && atlas.seed === null, JSON.stringify(atlas));
+		expect(atlas.source.sha256 === built.sha256 && atlas.nodes === built.nodes && atlas.relationships === built.relationships, JSON.stringify(atlas));
+		expect(knowledge.source.type === 'pack' && knowledge.seed?.sha256 === packManifest('knowledge').sha256, JSON.stringify(knowledge));
+		return `${built.bundle} fetched, verified and opened in ${round(atlas.openMs)} ms with ${atlas.nodes} nodes and ${atlas.relationships} relationships`;
+	});
 
 	// (a) four stores, three workers
 	await check('a', 'knowledge, atlas, workspace (OPFS) and one in-memory scenario fork are open at once across at least 3 workers', async () => {
@@ -546,6 +565,44 @@ try {
 				reopenAfterRecoveryMs: round(again.openMs)
 			};
 			return `bundle ${bundle.length} bytes: fetched, verified and opened in ${round(k.openMs)} ms, against ${results.bundle.packRoute.totalMs} ms to open and seed from the pack; 7 CMIP7 markers returned; ${constraints} constraints present`;
+		} finally {
+			await fresh.close();
+		}
+	});
+
+	await check('fallback-atlas', 'without the native build report, Stores seeds the atlas sample pack and the coordinator can fork it', async () => {
+		const fresh = await browser.newContext();
+		try {
+			let requested = false;
+			await fresh.route('**/bundles/atlas-native.json', (route) => {
+				requested = true;
+				return route.fulfill({ status: 404, body: 'Not found' });
+			});
+			const { page: p, bootMs: ms } = await open(fresh);
+			expect(requested, 'the page did not request the native atlas report');
+			const atlas = await store(p, 'atlas');
+			const built = packManifest('atlas');
+			expect(atlas.status === 'ready' && atlas.kind === 'bundle-readonly' && atlas.source.type === 'pack', JSON.stringify(atlas));
+			expect(atlas.seed?.sha256 === built.sha256 && atlas.placeholder === built.placeholder, JSON.stringify(atlas));
+			expect(atlas.nodes === built.nodes && atlas.relationships === built.relationships, JSON.stringify(atlas));
+			results.timings.fallbackNavigationToReadyMs = round(ms);
+			results.timings.coldBoot.stores.atlas = { profile: 'fallback', ...storeTimings(atlas) };
+
+			// The button always forks knowledge. Time the runtime's atlas fork directly.
+			const { fork, forkMs } = await p.evaluate(async () => {
+				const start = performance.now();
+				const fork = await globalThis.__wdm.constellation.fork('atlas');
+				return { fork, forkMs: performance.now() - start };
+			});
+			expect(fork.status === 'ready' && fork.kind === 'memory' && fork.worker !== atlas.worker && fork.source.from === 'atlas', JSON.stringify(fork));
+			expect(fork.nodes === atlas.nodes && fork.relationships === atlas.relationships && fork.placeholder === atlas.placeholder, JSON.stringify(fork));
+			results.timings.forkAtlasMs = round(forkMs);
+			results.memory.afterFallbackBootAndForkMiB = await memoryByWorker(p);
+			for (const name of [atlas.name, fork.name]) {
+				const group = await scalar(p, name, 'MATCH (:Region {key: "MED"})-[:IN_GROUP]->(g:RegionGroup) RETURN g.name AS grp');
+				expect(group === 'Europe-Africa', `${name}: MED belongs to ${group}`);
+			}
+			return `sample atlas and fork each have ${atlas.nodes} nodes and ${atlas.relationships} relationships. Forked into ${fork.worker} in ${round(forkMs)} ms`;
 		} finally {
 			await fresh.close();
 		}
