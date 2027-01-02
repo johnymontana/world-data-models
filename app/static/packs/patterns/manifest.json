@@ -278,7 +278,7 @@
 		"threshold_mm_per_day": 0.25,
 		"rule": "No percentage, in any layer, where the 1995-2014 precipitation of any of the 10 models is under 0.25 mm/day in that season. The same for a region's mean.",
 		"source": {
-			"text": "IPCC AR6 WGI, Atlas, Figure Atlas.20 (page 1988), which masks seasonally dry regions, under 0.25 mm/day, on its maps of rainfall trends in percent",
+			"text": "IPCC AR6 WGI, Figure Atlas.20 (page 1988) masks areas below 0.25 mm/day for observed summer and winter rainfall trends in Australia and New Zealand (1960–2019). Applying this limit globally to modelled precipitation for the whole year and all four seasons is our choice",
 			"url": "https://doi.org/10.1017/9781009157896.021"
 		}
 	},

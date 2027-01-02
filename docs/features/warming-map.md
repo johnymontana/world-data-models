@@ -80,8 +80,9 @@ equal, and CanESM5 passes 1.5 °C a year later here. The
   stress test. The map assumes the pattern does not depend on the level of
   warming or the pathway.
 - Real precipitation need not change in proportion to warming. Where scaling would
-  take away more than all of it, the page shows −100%. The standard deviation is
-  that of the unlimited values.
+  take away more than all of it, the page shows −100%. Both the mean and the
+  standard deviation use the unlimited values. The −100% floor applies to the
+  mean only after averaging, and to each model when shown separately.
 - No natural variability in the map; some of each run's own variability remains
   in its pattern, because there is one member per model.
 - Aerosols and land use shift regional patterns.
@@ -137,11 +138,14 @@ spread and agreement come first and the single models after that.
 
 *Dry places.* A percentage of hardly any rain means nothing. A cell has none, in any
 layer, where the 1995–2014 mean of any of the ten models is under 0.25 mm/day in
-that season. The limit is the IPCC's: the AR6 Atlas masks "regions of seasonally dry
-conditions (<0.25 mm day–1)" on its maps of rainfall trends in percent (Figure
-Atlas.20, page 1988). It was chosen before any map was drawn. That it must hold in
-every model, and not in their mean, is this project's choice: each percentage is of
-one model's own rain. These cells show the grey background, and the probe says why.
+the chosen season or over the year for the annual map. [IPCC AR6 WGI Figure
+Atlas.20](https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Atlas.pdf)
+(page 1988) masks seasonally dry regions below this threshold for observed
+summer and winter rainfall trends in Australia and New Zealand in 1960–2019.
+Before drawing this map we chose to apply that limit worldwide to simulated
+rainfall, for the year and all four seasons. We check each model separately
+because each percentage uses that model's own rainfall as its denominator.
+These cells show the grey background, and the probe says why.
 
 *Agreement.* For temperature, models agree in a cell if at least 80% of them (8 of 10) have a
 pattern within 25% of the multi-model mean there. Elsewhere the map is hatched:
@@ -215,6 +219,11 @@ manifest, which has the citations. The model columns are named
 `…_pattern_scaled_degC` or `…_pattern_scaled_percent` for the same reason. A region too dry
 for a percentage has empty cells. The button waits for the region names
 and the run's id, and there is no table or file without a global warming.
+
+For precipitation the CSV mean uses the unlimited changes and is limited
+to −100% after averaging. Each model column is limited separately. If a
+model would lose more than all its rainfall, averaging the displayed model
+columns can therefore give a different answer from the mean column.
 
 ## Behaviour worth knowing
 

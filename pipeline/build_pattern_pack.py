@@ -161,11 +161,12 @@ STEP = 0.001
 CHANGE_STEP, WET_STEP, PERCENT_STEP = 0.0002, 0.002, 0.01
 WITHIN, SHARE = 0.25, 0.8
 
-# mm/day. Chosen before any map was drawn, from the IPCC: the Atlas masks "regions of seasonally dry
-# conditions (<0.25 mm day-1)" where it shows rainfall trends in percent.
+# Figure Atlas.20 masks observed summer and winter rainfall trends below 0.25 mm/day
+# in Australia and New Zealand. We chose to use its limit worldwide for each model,
+# both for annual means and for every season, before drawing the map.
 DRY = 0.25
 DRY_SOURCE = {
-    "text": "IPCC AR6 WGI, Atlas, Figure Atlas.20 (page 1988), which masks seasonally dry regions, under 0.25 mm/day, on its maps of rainfall trends in percent",
+    "text": "IPCC AR6 WGI, Figure Atlas.20 (page 1988) masks areas below 0.25 mm/day for observed summer and winter rainfall trends in Australia and New Zealand (1960–2019). Applying this limit globally to modelled precipitation for the whole year and all four seasons is our choice",
     "url": "https://doi.org/10.1017/9781009157896.021",
 }
 

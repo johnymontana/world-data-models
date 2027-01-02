@@ -7,6 +7,7 @@
 	let {
 		region,
 		quantity,
+		annual,
 		patterns,
 		models,
 		cells,
@@ -19,6 +20,8 @@
 	}: {
 		region: Region;
 		quantity: Quantity;
+		/** The field that finished loading, even when the next one has been requested. */
+		annual: boolean;
 		/** Mean pattern over the region, one per model. NaN if the region is too dry for a percentage. */
 		patterns: number[];
 		models: string[];
@@ -60,7 +63,7 @@
 <section aria-labelledby="region-heading" data-testid="region" data-key={region.key} data-selected={selected}>
 	<h2 id="region-heading">{region.name} <span class="hint">{region.key}, {region.surface.toLowerCase()}</span></h2>
 	{#if dry}
-		<p data-testid="region-dry">Too dry here in this season for a percentage.</p>
+		<p data-testid="region-dry">Too dry here {annual ? 'over the whole year' : 'in this season'} for a percentage.</p>
 	{:else}
 		<p>
 			<strong><span data-testid="region-value">{change(valueOf(region.key))}</span>{quantity.suffix}</strong>
