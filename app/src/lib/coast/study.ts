@@ -1,7 +1,9 @@
 // The grid, read-only graph and routing snapshot live only for this visit.
 import { asset } from '$app/paths';
 import spatialUrl from '@johnymontana/spatially-relate/spatial.wasm?url';
+import { packFacts } from '../lineage/pack-facts';
 import type { LicenceEntry } from '../packs/licence';
+import { pageReader } from '../packs/usage';
 import { sharedConstellation } from '../runtime/shared';
 import { connectCoast, depthMetres, waitForTerrain, waterMm, type CoastGrid } from './grid';
 import type { Access, Endpoints, Hospital, Junction, NetworkInput, Segment } from './network';
@@ -32,6 +34,7 @@ let previous = Promise.resolve();
 
 export function openStudy(failed: (detail: string) => void) {
 	const runtime = sharedConstellation();
+	const credit = pageReader();
 	let disposed = false;
 	let registered = false;
 	let peakBytes = 0;
@@ -94,12 +97,15 @@ export function openStudy(failed: (detail: string) => void) {
 		}
 		if (runtime.has(STORE)) throw new Error('The place is already open.');
 		registered = true;
+		const opened = { url: urls.bundle, sha256: report.sha256, manifest: report.build };
 		const info = await runtime.addStore({
 			name: STORE, worker: WORKER, kind: 'bundle-readonly', preview: 'ontology',
-			source: { type: 'bundle', url: asset('bundles/coast-charleston.rl'), sha256: report.sha256, placeholder: false }
+			source: { type: 'bundle', url: asset('bundles/coast-charleston.rl'), sha256: report.sha256, placeholder: false, report: opened }
 		});
 		assertLive();
 		if (info.status !== 'ready') throw new Error(info.detail);
+		// The streets are share-alike. The page's licence section must name them too.
+		credit(packFacts(opened.manifest, opened));
 		const query = async <T>(statement: string): Promise<T[]> => {
 			assertLive();
 			return (await runtime.query(STORE, statement)).rows as T[];
