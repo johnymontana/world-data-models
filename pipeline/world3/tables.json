@@ -1,0 +1,462 @@
+[
+  {
+    "name": "m1_table",
+    "sector": "population",
+    "label": "Mortality at ages 0–14",
+    "unit": "1/year",
+    "description": "Life expectancy (years) sets the annual death rate for people aged 0–14.",
+    "locator": "src/World3/population/pop4/tables.jl :m1",
+    "x": [20, 30, 40, 50, 60, 70, 80],
+    "y": [0.0567, 0.0366, 0.0243, 0.0155, 0.0082, 0.0023, 0.001]
+  },
+  {
+    "name": "m2_table",
+    "sector": "population",
+    "label": "Mortality at ages 15–44",
+    "unit": "1/year",
+    "description": "Life expectancy (years) sets the annual death rate for people aged 15–44.",
+    "locator": "src/World3/population/pop4/tables.jl :m2",
+    "x": [20, 30, 40, 50, 60, 70, 80],
+    "y": [0.0266, 0.0171, 0.011, 0.0065, 0.004, 0.0016, 0.0008]
+  },
+  {
+    "name": "m3_table",
+    "sector": "population",
+    "label": "Mortality at ages 45–64",
+    "unit": "1/year",
+    "description": "Life expectancy (years) sets the annual death rate for people aged 45–64.",
+    "locator": "src/World3/population/pop4/tables.jl :m3",
+    "x": [20, 30, 40, 50, 60, 70, 80],
+    "y": [0.0562, 0.0373, 0.0252, 0.0171, 0.0118, 0.0083, 0.006]
+  },
+  {
+    "name": "m4_table",
+    "sector": "population",
+    "label": "Mortality at ages 65 and over",
+    "unit": "1/year",
+    "description": "Life expectancy (years) sets the annual death rate for people aged 65 and over.",
+    "locator": "src/World3/population/pop4/tables.jl :m4",
+    "x": [20, 30, 40, 50, 60, 70, 80],
+    "y": [0.13, 0.11, 0.09, 0.07, 0.06, 0.05, 0.04]
+  },
+  {
+    "name": "lmf_table",
+    "sector": "population",
+    "label": "Effect of food on life expectancy",
+    "unit": "1",
+    "description": "Food per person relative to subsistence needs sets the life expectancy multiplier.",
+    "locator": "src/World3/population/common_pop/tables.jl :lmf",
+    "x": [0, 1, 2, 3, 4, 5],
+    "y": [0, 1, 1.2, 1.3, 1.35, 1.4]
+  },
+  {
+    "name": "hsapc_table",
+    "sector": "population",
+    "label": "Health services per person",
+    "unit": "$/person/year",
+    "description": "Service output ($/person/year) sets the annual allocation to health services per person.",
+    "locator": "src/World3/population/common_pop/tables.jl :hsapc",
+    "x": [0, 250, 500, 750, 1000, 1250, 1500, 1750, 2000],
+    "y": [0, 20, 50, 95, 140, 175, 200, 220, 230]
+  },
+  {
+    "name": "lmhs1_table",
+    "sector": "population",
+    "label": "Effect on life expectancy before health services improve",
+    "unit": "1",
+    "description": "Effective health services ($/person/year) determine the life expectancy multiplier.",
+    "locator": "src/World3/population/common_pop/tables.jl :lmhs1",
+    "x": [0, 20, 40, 60, 80, 100],
+    "y": [1, 1.1, 1.4, 1.6, 1.7, 1.8]
+  },
+  {
+    "name": "lmhs2_table",
+    "sector": "population",
+    "label": "Effect on life expectancy after health services improve",
+    "unit": "1",
+    "description": "Effective health services ($/person/year) determine the life expectancy multiplier.",
+    "locator": "src/World3/population/common_pop/tables.jl :lmhs2",
+    "x": [0, 20, 40, 60, 80, 100],
+    "y": [1, 1.4, 1.6, 1.8, 1.95, 2]
+  },
+  {
+    "name": "fpu_table",
+    "sector": "population",
+    "label": "Urban share of population",
+    "unit": "1",
+    "description": "Total population (people) determines the fraction living in urban areas.",
+    "locator": "src/World3/population/common_pop/tables.jl :fpu",
+    "x": [0, 2000000000, 4000000000, 6000000000, 8000000000, 10000000000, 12000000000, 14000000000, 16000000000],
+    "y": [0, 0.2, 0.4, 0.5, 0.58, 0.65, 0.72, 0.78, 0.8]
+  },
+  {
+    "name": "cmi_table",
+    "sector": "population",
+    "label": "Effect of industrialization on crowding",
+    "unit": "1",
+    "description": "Industrial output ($/person/year) determines how crowding affects life expectancy.",
+    "locator": "src/World3/population/common_pop/tables.jl :cmi",
+    "x": [0, 200, 400, 600, 800, 1000, 1200, 1400, 1600],
+    "y": [0.5, 0.05, -0.1, -0.08, -0.02, 0.05, 0.1, 0.15, 0.2]
+  },
+  {
+    "name": "lmp_table",
+    "sector": "population",
+    "label": "Effect of pollution on life expectancy",
+    "unit": "1",
+    "description": "Persistent pollution relative to its 1970 level sets the life expectancy multiplier.",
+    "locator": "src/World3/population/common_pop/tables.jl :lmp",
+    "x": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
+    "y": [1, 0.99, 0.97, 0.95, 0.9, 0.85, 0.75, 0.65, 0.55, 0.4, 0.2]
+  },
+  {
+    "name": "fm_table",
+    "sector": "population",
+    "label": "Fecundity multiplier",
+    "unit": "1",
+    "description": "Life expectancy (years) sets the multiplier for maximum fertility.",
+    "locator": "src/World3/population/common_pop/tables.jl :fm",
+    "x": [0, 10, 20, 30, 40, 50, 60, 70, 80],
+    "y": [0, 0.2, 0.4, 0.6, 0.8, 0.9, 1, 1.05, 1.1]
+  },
+  {
+    "name": "cmple_table",
+    "sector": "population",
+    "label": "Compensation for expected mortality",
+    "unit": "1",
+    "description": "Perceived life expectancy (years) sets the multiplier for desired family size.",
+    "locator": "src/World3/population/common_pop/tables.jl :cmple",
+    "x": [0, 10, 20, 30, 40, 50, 60, 70, 80],
+    "y": [3, 2.1, 1.6, 1.4, 1.3, 1.2, 1.1, 1.05, 1]
+  },
+  {
+    "name": "sfsn_table",
+    "sector": "population",
+    "label": "Family size norm",
+    "unit": "1",
+    "description": "Delayed industrial output ($/person/year) sets the multiplier for desired family size.",
+    "locator": "src/World3/population/common_pop/tables.jl :sfsn",
+    "x": [0, 200, 400, 600, 800],
+    "y": [1.25, 1, 0.9, 0.8, 0.75]
+  },
+  {
+    "name": "frsn_table",
+    "sector": "population",
+    "label": "Response to the family size norm",
+    "unit": "1",
+    "description": "The fractional change in income from its recent average determines the family size multiplier.",
+    "locator": "src/World3/population/common_pop/tables.jl :frsn",
+    "x": [-0.2, -0.1, 0, 0.1, 0.2],
+    "y": [0.5, 0.6, 0.7, 0.85, 1]
+  },
+  {
+    "name": "fce_table",
+    "sector": "population",
+    "label": "Effectiveness of fertility control",
+    "unit": "1",
+    "description": "Available facilities ($/person/year) determine how effectively families can control fertility.",
+    "locator": "src/World3/population/common_pop/tables.jl :fce",
+    "x": [0, 0.5, 1, 1.5, 2, 2.5, 3],
+    "y": [0.75, 0.85, 0.9, 0.95, 0.98, 0.99, 1]
+  },
+  {
+    "name": "fsafc_table",
+    "sector": "population",
+    "label": "Services for fertility control",
+    "unit": "1",
+    "description": "The ratio of maximum to desired fertility minus one sets the share of services for fertility control.",
+    "locator": "src/World3/population/common_pop/tables.jl :fsafc",
+    "x": [0, 2, 4, 6, 8, 10],
+    "y": [0, 0.005, 0.015, 0.025, 0.03, 0.035]
+  },
+  {
+    "name": "fioacv_table",
+    "sector": "capital",
+    "label": "Variable consumption share",
+    "unit": "1",
+    "description": "Industrial output per person relative to the desired level sets the share consumed.",
+    "locator": "src/World3/capital/tables.jl :fioacv",
+    "x": [0, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.6, 1.8, 2],
+    "y": [0.3, 0.32, 0.34, 0.36, 0.38, 0.43, 0.73, 0.77, 0.81, 0.82, 0.83]
+  },
+  {
+    "name": "isopc1_table",
+    "sector": "capital",
+    "label": "Indicated service output before the policy change",
+    "unit": "$/person/year",
+    "description": "Industrial output ($/person/year) sets the target level of service output per person.",
+    "locator": "src/World3/capital/tables.jl :isopc1",
+    "x": [0, 200, 400, 600, 800, 1000, 1200, 1400, 1600],
+    "y": [40, 300, 640, 1000, 1220, 1450, 1650, 1800, 2000]
+  },
+  {
+    "name": "isopc2_table",
+    "sector": "capital",
+    "label": "Indicated service output after the policy change",
+    "unit": "$/person/year",
+    "description": "Industrial output ($/person/year) sets the target level of service output per person.",
+    "locator": "src/World3/capital/tables.jl :isopc2",
+    "x": [0, 200, 400, 600, 800, 1000, 1200, 1400, 1600],
+    "y": [40, 300, 640, 1000, 1220, 1450, 1650, 1800, 2000]
+  },
+  {
+    "name": "fioas1_table",
+    "sector": "capital",
+    "label": "Investment in services before the policy change",
+    "unit": "1",
+    "description": "Service output per person relative to its target sets the share of industrial output invested in services.",
+    "locator": "src/World3/capital/tables.jl :fioas1",
+    "x": [0, 0.5, 1, 1.5, 2],
+    "y": [0.3, 0.2, 0.1, 0.05, 0]
+  },
+  {
+    "name": "fioas2_table",
+    "sector": "capital",
+    "label": "Investment in services after the policy change",
+    "unit": "1",
+    "description": "Service output per person relative to its target sets the share of industrial output invested in services.",
+    "locator": "src/World3/capital/tables.jl :fioas2",
+    "x": [0, 0.5, 1, 1.5, 2],
+    "y": [0.3, 0.2, 0.1, 0.05, 0]
+  },
+  {
+    "name": "jpicu_table",
+    "sector": "capital",
+    "label": "Industrial jobs per thousand dollars",
+    "unit": "jobs/(1000 $)",
+    "description": "Industrial output ($/person/year) sets the number of jobs per $1,000 of industrial capital.",
+    "locator": "src/World3/capital/tables.jl :jpicu",
+    "x": [50, 200, 350, 500, 650, 800],
+    "y": [0.37, 0.18, 0.12, 0.09, 0.07, 0.06]
+  },
+  {
+    "name": "jpscu_table",
+    "sector": "capital",
+    "label": "Service jobs per thousand dollars",
+    "unit": "jobs/(1000 $)",
+    "description": "Service output ($/person/year) sets the number of jobs per $1,000 of service capital.",
+    "locator": "src/World3/capital/tables.jl :jpscu",
+    "x": [50, 200, 350, 500, 650, 800],
+    "y": [1.1, 0.6, 0.35, 0.2, 0.15, 0.15]
+  },
+  {
+    "name": "jph_table",
+    "sector": "capital",
+    "label": "Farm jobs per hectare",
+    "unit": "jobs/ha",
+    "description": "Farm inputs ($/ha/year) determine the number of jobs per hectare of arable land.",
+    "locator": "src/World3/capital/tables.jl :jph",
+    "x": [2, 6, 10, 14, 18, 22, 26, 30],
+    "y": [2, 0.5, 0.4, 0.3, 0.27, 0.24, 0.2, 0.2]
+  },
+  {
+    "name": "cuf_table",
+    "sector": "capital",
+    "label": "Capital utilization",
+    "unit": "1",
+    "description": "The delayed ratio of jobs to workers sets the fraction of capital in use.",
+    "locator": "src/World3/capital/tables.jl :cuf",
+    "x": [1, 3, 5, 7, 9, 11],
+    "y": [1, 0.9, 0.7, 0.3, 0.1, 0.1]
+  },
+  {
+    "name": "ifpc1_table",
+    "sector": "agriculture",
+    "label": "Indicated food per person before the policy change",
+    "unit": "kg/person/year",
+    "description": "Industrial output ($/person/year) sets the target food supply per person.",
+    "locator": "src/World3/agriculture/tables.jl :ifpc1",
+    "x": [0, 200, 400, 600, 800, 1000, 1200, 1400, 1600],
+    "y": [230, 480, 690, 850, 970, 1070, 1150, 1210, 1250]
+  },
+  {
+    "name": "ifpc2_table",
+    "sector": "agriculture",
+    "label": "Indicated food per person after the policy change",
+    "unit": "kg/person/year",
+    "description": "Industrial output ($/person/year) sets the target food supply per person.",
+    "locator": "src/World3/agriculture/tables.jl :ifpc2",
+    "x": [0, 200, 400, 600, 800, 1000, 1200, 1400, 1600],
+    "y": [230, 480, 690, 850, 970, 1070, 1150, 1210, 1250]
+  },
+  {
+    "name": "fioaa1_table",
+    "sector": "agriculture",
+    "label": "Investment in agriculture before the policy change",
+    "unit": "1",
+    "description": "Food per person relative to its target sets the share of industrial output invested in agriculture.",
+    "locator": "src/World3/agriculture/tables.jl :fioaa1",
+    "x": [0, 0.5, 1, 1.5, 2, 2.5],
+    "y": [0.4, 0.2, 0.1, 0.025, 0, 0]
+  },
+  {
+    "name": "fioaa2_table",
+    "sector": "agriculture",
+    "label": "Investment in agriculture after the policy change",
+    "unit": "1",
+    "description": "Food per person relative to its target sets the share of industrial output invested in agriculture.",
+    "locator": "src/World3/agriculture/tables.jl :fioaa2",
+    "x": [0, 0.5, 1, 1.5, 2, 2.5],
+    "y": [0.4, 0.2, 0.1, 0.025, 0, 0]
+  },
+  {
+    "name": "dcph_table",
+    "sector": "agriculture",
+    "label": "Land development cost",
+    "unit": "$/ha",
+    "description": "The fraction of potentially arable land still available sets the cost of developing one hectare.",
+    "locator": "src/World3/agriculture/tables.jl :dcph",
+    "x": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
+    "y": [100000, 7400, 5200, 3500, 2400, 1500, 750, 300, 150, 75, 50]
+  },
+  {
+    "name": "lymc_table",
+    "sector": "agriculture",
+    "label": "Effect of capital on yield",
+    "unit": "1",
+    "description": "Agricultural inputs ($/ha/year) set the yield multiplier from capital.",
+    "locator": "src/World3/agriculture/tables.jl :lymc",
+    "x": [0, 40, 80, 120, 160, 200, 240, 280, 320, 360, 400, 440, 480, 520, 560, 600, 640, 680, 720, 760, 800, 840, 880, 920, 960, 1000],
+    "y": [1, 3, 3.8, 4.4, 4.9, 5.4, 5.7, 6, 6.3, 6.6, 6.9, 7.2, 7.4, 7.6, 7.8, 8, 8.2, 8.4, 8.6, 8.8, 9, 9.2, 9.4, 9.6, 9.8, 10]
+  },
+  {
+    "name": "lymap1_table",
+    "sector": "agriculture",
+    "label": "Effect of air pollution on yield before the policy change",
+    "unit": "1",
+    "description": "Industrial output relative to its 1970 level sets the yield multiplier from air pollution.",
+    "locator": "src/World3/agriculture/tables.jl :lymap1",
+    "x": [0, 10, 20, 30],
+    "y": [1, 1, 0.7, 0.4]
+  },
+  {
+    "name": "lymap2_table",
+    "sector": "agriculture",
+    "label": "Effect of air pollution on yield after the policy change",
+    "unit": "1",
+    "description": "Industrial output relative to its 1970 level sets the yield multiplier from air pollution.",
+    "locator": "src/World3/agriculture/tables.jl :lymap2",
+    "x": [0, 10, 20, 30],
+    "y": [1, 1, 0.7, 0.4]
+  },
+  {
+    "name": "fiald_table",
+    "sector": "agriculture",
+    "label": "Investment in land development",
+    "unit": "1",
+    "description": "The marginal productivity of developing land relative to that of farm inputs sets the share invested in new land.",
+    "locator": "src/World3/agriculture/tables.jl :fiald",
+    "x": [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2],
+    "y": [0, 0.05, 0.15, 0.3, 0.5, 0.7, 0.85, 0.95, 1]
+  },
+  {
+    "name": "mlymc_table",
+    "sector": "agriculture",
+    "label": "Marginal effect of capital on yield",
+    "unit": "ha/$",
+    "description": "Agricultural inputs ($/ha/year) set the marginal yield multiplier used to value further investment.",
+    "locator": "src/World3/agriculture/tables.jl :mlymc",
+    "x": [0, 40, 80, 120, 160, 200, 240, 280, 320, 360, 400, 440, 480, 520, 560, 600],
+    "y": [0.075, 0.03, 0.015, 0.011, 0.009, 0.008, 0.007, 0.006, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005]
+  },
+  {
+    "name": "llmy1_table",
+    "sector": "agriculture",
+    "label": "Effect of yield on land life before the policy change",
+    "unit": "1",
+    "description": "Yield relative to inherent fertility sets the multiplier for the productive life of land.",
+    "locator": "src/World3/agriculture/tables.jl :llmy1",
+    "x": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "y": [1.2, 1, 0.63, 0.36, 0.16, 0.055, 0.04, 0.025, 0.015, 0.01]
+  },
+  {
+    "name": "llmy2_table",
+    "sector": "agriculture",
+    "label": "Effect of yield on land life after the policy change",
+    "unit": "1",
+    "description": "Yield relative to inherent fertility sets the multiplier for the productive life of land.",
+    "locator": "src/World3/agriculture/tables.jl :llmy2",
+    "x": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "y": [1.2, 1, 0.63, 0.36, 0.16, 0.055, 0.04, 0.025, 0.015, 0.01]
+  },
+  {
+    "name": "uilpc_table",
+    "sector": "agriculture",
+    "label": "Urban and industrial land per person",
+    "unit": "ha/person",
+    "description": "Industrial output ($/person/year) sets the area per person needed for urban and industrial use.",
+    "locator": "src/World3/agriculture/tables.jl :uilpc",
+    "x": [0, 200, 400, 600, 800, 1000, 1200, 1400, 1600],
+    "y": [0.005, 0.008, 0.015, 0.025, 0.04, 0.055, 0.07, 0.08, 0.09]
+  },
+  {
+    "name": "lfdr_table",
+    "sector": "agriculture",
+    "label": "Loss of land fertility",
+    "unit": "1/year",
+    "description": "Persistent pollution relative to its 1970 level sets the fraction of land fertility lost each year.",
+    "locator": "src/World3/agriculture/tables.jl :lfdr",
+    "x": [0, 10, 20, 30],
+    "y": [0, 0.1, 0.3, 0.5]
+  },
+  {
+    "name": "lfrt_table",
+    "sector": "agriculture",
+    "label": "Time to restore land fertility",
+    "unit": "year",
+    "description": "The share of farm inputs spent on land maintenance sets the time needed to restore soil fertility.",
+    "locator": "src/World3/agriculture/tables.jl :lfrt",
+    "x": [0, 0.02, 0.04, 0.06, 0.08, 0.1],
+    "y": [20, 13, 8, 4, 2, 2]
+  },
+  {
+    "name": "falm_table",
+    "sector": "agriculture",
+    "label": "Inputs for land maintenance",
+    "unit": "1",
+    "description": "The perceived ratio of food per person to subsistence needs sets the share of farm inputs used to maintain land.",
+    "locator": "src/World3/agriculture/tables.jl :falm",
+    "x": [0, 1, 2, 3, 4],
+    "y": [0, 0.04, 0.07, 0.09, 0.1]
+  },
+  {
+    "name": "pcrum_table",
+    "sector": "resources",
+    "label": "Resource use per person",
+    "unit": "resource units/person/year",
+    "description": "Industrial output ($/person/year) sets annual resource use per person before the usage factor applies.",
+    "locator": "src/World3/nonrenewable/tables.jl :pcrum",
+    "x": [0, 200, 400, 600, 800, 1000, 1200, 1400, 1600],
+    "y": [0, 0.85, 2.6, 4.4, 5.4, 6.2, 6.8, 7, 7]
+  },
+  {
+    "name": "fcaor1_table",
+    "sector": "resources",
+    "label": "Capital for resource extraction before the policy change",
+    "unit": "1",
+    "description": "The fraction of the initial stock remaining sets the share of capital used to extract resources.",
+    "locator": "src/World3/nonrenewable/tables.jl :fcaor1",
+    "x": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
+    "y": [1, 0.9, 0.7, 0.5, 0.2, 0.1, 0.05, 0.05, 0.05, 0.05, 0.05]
+  },
+  {
+    "name": "fcaor2_table",
+    "sector": "resources",
+    "label": "Capital for resource extraction after the policy change",
+    "unit": "1",
+    "description": "The fraction of the initial stock remaining sets the share of capital used to extract resources.",
+    "locator": "src/World3/nonrenewable/tables.jl :fcaor2",
+    "x": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
+    "y": [1, 0.9, 0.7, 0.5, 0.2, 0.1, 0.05, 0.05, 0.05, 0.05, 0.05]
+  },
+  {
+    "name": "ahlm_table",
+    "sector": "pollution",
+    "label": "Pollution assimilation half-life multiplier",
+    "unit": "1",
+    "description": "Persistent pollution relative to its 1970 level sets the multiplier for the assimilation half-life.",
+    "locator": "src/World3/pollution/tables.jl :ahlm",
+    "x": [1, 251, 501, 751, 1001],
+    "y": [1, 11, 21, 31, 41]
+  }
+]

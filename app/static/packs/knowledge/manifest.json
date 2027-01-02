@@ -356,6 +356,15 @@
 			"retrieved": "2027-01-01"
 		},
 		{
+			"name": "PyWorld3",
+			"url": "https://pypi.org/project/pyworld3/1.1/",
+			"licence": "CECILL-2.1",
+			"licence_url": "https://spdx.org/licenses/CECILL-2.1.html",
+			"attribution": "Charles Vanwynsberghe (2021). PyWorld3. Version 1.1. https://pypi.org/project/pyworld3/1.1/",
+			"revision": "1.1",
+			"retrieved": "2027-01-01"
+		},
+		{
 			"name": "The Scenario Model Intercomparison Project (ScenarioMIP) for CMIP6",
 			"url": "https://gmd.copernicus.org/articles/9/3461/2016/",
 			"doi": "10.5194/gmd-9-3461-2016",
@@ -435,6 +444,15 @@
 			"retrieved": "2027-01-01"
 		},
 		{
+			"name": "WorldDynamics.jl",
+			"url": "https://github.com/worlddynamics/WorldDynamics.jl/tree/7315afe159dc23e2af5482c215669b2572545068",
+			"licence": "MIT",
+			"licence_url": "https://github.com/worlddynamics/WorldDynamics.jl/blob/7315afe159dc23e2af5482c215669b2572545068/LICENSE",
+			"attribution": "Emanuele Natale, Pierluigi Crescenzi, Paulo Bruno Serafim (2022). WorldDynamics.jl. Version 1.0.0. https://github.com/worlddynamics/WorldDynamics.jl/tree/7315afe159dc23e2af5482c215669b2572545068",
+			"revision": "1.0.0",
+			"retrieved": "2027-01-01"
+		},
+		{
 			"name": "Interacting tipping elements increase risk of climate domino effects under global warming",
 			"url": "https://esd.copernicus.org/articles/12/601/2021/",
 			"doi": "10.5194/esd-12-601-2021",
@@ -453,10 +471,10 @@
 			"retrieved": "2027-01-01"
 		}
 	],
-	"nodes": 284,
-	"relationships": 700,
-	"bytes": 224571,
-	"sha256": "c65b8ab9008a462ff03ed3b5f040e62cfff6fb87e8c2204fe71d7353e7bc0a5a",
+	"nodes": 286,
+	"relationships": 702,
+	"bytes": 225662,
+	"sha256": "cc5ad4fc3413e8b4420f71dce364756b823a505d33189f1461a4c8bd3cf03f63",
 	"parts": [
 		{
 			"id": "n:Source",
@@ -464,9 +482,9 @@
 			"label": "Source",
 			"key": "key",
 			"file": "nodes.Source.jsonl",
-			"count": 50,
-			"bytes": 38554,
-			"sha256": "af2aeae254a0dca944fe4ac6e8902f1f6ac09e7a13576290919971e671f668f4"
+			"count": 52,
+			"bytes": 39412,
+			"sha256": "d33b308a750d12eee6baf60a1a07b68c4fd54a19cc23802401be2b7805933226"
 		},
 		{
 			"id": "n:Claim",
@@ -515,8 +533,8 @@
 			"key": "key",
 			"file": "nodes.Model.jsonl",
 			"count": 15,
-			"bytes": 10857,
-			"sha256": "86f3b771d44b485899afe6076538e06df5104fc22309b5cdd33649001d3a8be8"
+			"bytes": 10998,
+			"sha256": "7d483f2a7b17784024c6d244a88b92876c2c5b369786434495fc7fc9dc54891d"
 		},
 		{
 			"id": "n:ScenarioSet",
@@ -773,9 +791,9 @@
 			"from": "Model",
 			"to": "Source",
 			"file": "rels.Model.DESCRIBED_IN.Source.jsonl",
-			"count": 23,
-			"bytes": 1327,
-			"sha256": "4d7cdc872e90a82019b5b084ebba6ee9eb18db9533c71c5b46776f0eeb055570"
+			"count": 25,
+			"bytes": 1419,
+			"sha256": "e7a2e7183e994b442cce2d1aee2c4f438709ef591428a69eb110981551022b7e"
 		},
 		{
 			"id": "r:Model-IN_FAMILY-ModelFamily",
