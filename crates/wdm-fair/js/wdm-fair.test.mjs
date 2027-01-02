@@ -21,6 +21,7 @@ const wasm = await WebAssembly.compile(
 const pack = (name) => readFileSync(join(repo, "packs/scenarios", name), "utf8");
 const SPECIES = pack("species_configs_properties.csv");
 const CALIBRATION = pack("calibrated_constrained_parameters.csv");
+const MEMBERS = JSON.parse(pack("manifest.json")).model.members;
 const scenarioInput = (name) => ({
   emissions: [pack("emissions_historical.csv"), pack(`emissions_${name}.csv`)],
   forcing: pack("forcing_solar_volcanic.csv"),
@@ -120,6 +121,7 @@ test("results above 2 GiB can be read", async () => {
 
 test("bad arguments throw and leak nothing", async () => {
   const { fair, ensemble, scenario } = await load();
+  assert.equal(ensemble.size, MEMBERS);
   const species = new Array(200000).fill(2);
   const repeat = (call, error) => {
     for (let i = 0; i < 3; i++) assert.throws(call, error);
@@ -128,7 +130,7 @@ test("bad arguments throw and leak nothing", async () => {
     assert.equal(fair.memoryBytes, bytes, String(error));
   };
   repeat(() => ensemble.run(scenario, { reference: "2.1", species }), /reference must be/);
-  repeat(() => ensemble.run(scenario, { members: [841, 1], species }), /out of bounds/);
+  repeat(() => ensemble.run(scenario, { members: [MEMBERS, 1], species }), /out of bounds/);
   repeat(() => ensemble.run(scenario, { species: [...species, "XYZ"] }), /unknown species/);
   repeat(() => scenario.setForcingSeries("solar_erf", new Float64Array(100000)), /one value per timebound/);
   repeat(() => scenario.setForcingSeries("solar_erf", new Float64Array(551).fill(NaN)), /no finite value/);

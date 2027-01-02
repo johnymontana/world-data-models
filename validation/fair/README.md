@@ -6,6 +6,7 @@ holds what is needed to check it against the Python package
 
 | File | What it does |
 | --- | --- |
+| `calibrations/1.4.1.json`, `calibration.py` | Version, recipe, source pins, pack layout, years, scenarios, member count and reference subsets |
 | `fetch_sources.py` | Downloads the upstream inputs (fair-calibrate v1.4.1 and the RCMIP v5.1.0 emissions, both on Zenodo) into `.sources/`, checking pinned SHA-256 hashes |
 | `build_pack.py` | Builds `packs/scenarios/` from them: the inputs both implementations read |
 | `upstreams.py` | The datasets behind fair-calibrate, their licences and which pack file holds their values; `build_pack.py` writes them into the manifest |
@@ -16,6 +17,7 @@ holds what is needed to check it against the Python package
 | `verify_checksums.py` | Checks every file of the pack, of `rcmip/` and of the golden sets against its recorded SHA-256, and that what was made from RCMIP names its licence and source; `test_verify_checksums.py` tests it |
 | `golden/fair-2.2/`, `golden/fair-2.3/` | Committed reference outputs for a subset of the ensemble (1.9 MB) |
 | `golden/rcmip-fair-2.2/`, `golden/rcmip-fair-2.3/` | The same for the RCMIP experiments (1.1 MB; their inputs in `rcmip/` are 0.8 MB) |
+| `compare_calibrations.py` | Historical comparison for #39. It stops until both calibration packs exist. |
 | `requirements-fair-*.txt` | The exact package versions the committed outputs were made with |
 
 The Rust tests read the pack and the golden files and need no Python:
@@ -247,35 +249,49 @@ Python 3.13 and [`uv`](https://docs.astral.sh/uv/) (or `python -m venv` and
 
 ```sh
 # 1. one environment per FaIR version
-uv venv --python 3.13 .venv-2.2.5
+uv venv --python 3.13.18 .venv-2.2.5
 uv pip install --python .venv-2.2.5/bin/python -r validation/fair/requirements-fair-2.2.5.txt
-uv venv --python 3.13 .venv-2.3.0
+uv venv --python 3.13.18 .venv-2.3.0
 uv pip install --python .venv-2.3.0/bin/python -r validation/fair/requirements-fair-2.3.0.txt
 
 # 2. upstream inputs: about 52 MB in a dozen requests to zenodo.org, 48 MB of it
 #    the RCMIP emissions
-.venv-2.2.5/bin/python validation/fair/fetch_sources.py
+.venv-2.2.5/bin/python validation/fair/fetch_sources.py --calibration 1.4.1
 
 # 3. the scenario pack (use the 2.2.5 environment: see below)
-.venv-2.2.5/bin/python validation/fair/build_pack.py
+.venv-2.2.5/bin/python validation/fair/build_pack.py --calibration 1.4.1
 
 #    the RCMIP inputs, and a check of them against FaIR's own RCMIP reader
 .venv-2.3.0/bin/python validation/fair/rcmip_inputs.py
 .venv-2.3.0/bin/python validation/fair/rcmip_inputs.py --cross-check
 
 # 4. reference outputs, two sets per FaIR version
-.venv-2.2.5/bin/python validation/fair/make_golden.py
-.venv-2.2.5/bin/python validation/fair/make_golden.py --rcmip
-.venv-2.3.0/bin/python validation/fair/make_golden.py
-.venv-2.3.0/bin/python validation/fair/make_golden.py --rcmip
+.venv-2.2.5/bin/python validation/fair/make_golden.py --calibration 1.4.1
+.venv-2.2.5/bin/python validation/fair/make_golden.py --rcmip --calibration 1.4.1
+.venv-2.3.0/bin/python validation/fair/make_golden.py --calibration 1.4.1
+.venv-2.3.0/bin/python validation/fair/make_golden.py --rcmip --calibration 1.4.1
 
-# 5. compare
+# 5. compare the new outputs with the checkout and exercise the port
+git diff --exit-code -- packs/scenarios validation/fair/golden validation/fair/rcmip
+python3 validation/fair/verify_checksums.py
+python3 validation/fair/test_verify_checksums.py
+python3 validation/fair/test_calibration.py
+.venv-2.2.5/bin/python validation/fair/test_build_pack.py
+.venv-2.2.5/bin/python validation/fair/test_golden_calibration.py
+.venv-2.3.0/bin/python validation/fair/test_golden_calibration.py
+.venv-2.3.0/bin/python validation/fair/test_compare_calibrations.py
 cargo test -p wdm-fair --release
+cargo build -p wdm-fair --release --locked --target wasm32-unknown-unknown
+node crates/wdm-fair/js/bench.mjs --check
+node validation/check.mjs
 ```
 
 Steps 2 and 3 reproduce `packs/scenarios/` and `rcmip/` byte for byte (the hashes
-are in their `manifest.json`); steps 4 reproduce `golden/` byte for byte on the
-machine class described below.
+are in their `manifest.json`); step 4 reproduces `golden/` byte for byte on the
+machine class described below. The indexes record the exact Python version.
+Use 3.13.18 for a byte comparison. The pack test uses offline fixtures
+reconstructed from the existing data. Only a run of steps 2 and 3 checks
+the actual source files and all of the manifest against a fresh download.
 
 `fetch_sources.py` does not download the 3.8 GB `fair_calibrate.zip`: it reads
 the archive's directory and then only the four members it needs, with HTTP
@@ -286,6 +302,81 @@ package. Use FaIR 2.2.5 for this step. FaIR 2.3.0 changed one cell (the
 molecular weight of HFC-23, from 78.014 to 70.014, which is the correct
 value); the pack keeps the table the calibration was made with, and both
 reference versions are run on the same pack.
+
+## Adding a calibration
+
+All three commands in steps 2–4 default to `--calibration 1.4.1`. A release
+name selects a description in `calibrations/`. An unknown name is an error.
+The original release keeps `.sources/`, `packs/scenarios/` and `golden/`.
+Give each new release a separate pack and golden directory. Its source
+cache is `.sources/<version>/`.
+
+1. Read the release record and its projection script. Check the terms,
+   citations and lineage of each upstream dataset before adding any data.
+   Record the hashes of all inputs and the default species table. Review
+   `upstreams.py` against the actual inputs, including credit for any values
+   passed through from earlier sources.
+2. Add the description. Specify the exact forcing and emissions recipe,
+   years, member positions and calibration constraints. Only the harmonised
+   SSP recipe is implemented. A new recipe needs its own checks and model
+   equations before it can be selected. The existing RCMIP experiments
+   take fills and credits from the original pack.
+3. Use the release name in steps 2–4, omitting the RCMIP commands for a new
+   release. Check the hashes, model dimensions and per-file terms. Repeat in
+   a clean directory and compare every file. Include the description and
+   reference hashes in `validation.json`. Add tests for the new inputs,
+   including all species, energy balance and the complete ensemble in
+   native Rust and WebAssembly. Keep the existing tolerances. Measure the
+   run time on an otherwise idle machine, state the machine and report the
+   sizes of the pack and golden sets.
+
+### Pending comparison in #39
+
+The app uses v1.4.1 for the SSPs. No v1.6.1 inputs or results are included.
+The latter needs the original record and the licences of the underlying
+datasets, the historical emissions and the recipe for land use and irrigation.
+Its record names Python FaIR 2.2.4. Check that version against the release’s
+own run before selecting reference versions and testing the port.
+
+The comparison code uses the same Python FaIR 2.3.0 for both posteriors so
+that changing the solver does not confound the comparison. This requires
+validation of the second recipe with 2.3.0. The code requires a separate
+pack with a single `historical` run for v1.6.1. It stops before writing a
+report if that release is unavailable. Once both recipes are validated, run
+
+```sh
+.venv-2.3.0/bin/python validation/fair/compare_calibrations.py
+.venv-2.3.0/bin/python validation/fair/compare_calibrations.py --check
+```
+
+The report uses all members of each posterior. Its 2003–2022 window includes
+one year beyond the shared v1.4.1 emissions file. Each SSP supplies its own
+2022 input. The other window, aerosol forcing in 1995–2014 and heat gain
+from 1750 to the end of 2021 use only the shared history. The report also
+gives equilibrium climate sensitivity and transient climate response.
+The test compares temperature and ocean heat calculations with the committed
+reference and checks that a stale report fails verification.
+
+### Adding a Python FaIR release
+
+Keep the original environments. Install the new version in a separate one,
+freeze the versions of its dependencies and read its release notes. For
+example, after setting `version` to the version under test, run
+
+```sh
+uv venv --python 3.13.18 .venv-candidate
+uv pip install --python .venv-candidate/bin/python "fair==$version" pandas xarray scipy
+uv pip freeze --python .venv-candidate/bin/python > "validation/fair/requirements-fair-$version.txt"
+.venv-candidate/bin/python validation/fair/make_golden.py --calibration 1.4.1 --out validation/fair/full-candidate-subset
+.venv-candidate/bin/python validation/fair/make_golden.py --calibration 1.4.1 --full validation/fair/full-candidate
+```
+
+For a new minor series, first add its reference subset and the appropriate
+solver mode and comparisons. For a patch release, keep the old subset until
+the differences have been checked. Repeat the full-ensemble checks above,
+including the RCMIP runs, with the candidate environment and directory.
+Record changed assumptions, update the validation record and run step 5.
+Replacing the app’s calibration needs a separate decision.
 
 ## How the reference is run
 

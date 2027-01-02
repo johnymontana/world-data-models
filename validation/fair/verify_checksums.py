@@ -4,7 +4,7 @@
 The tests check values for a few members and scenarios only, so a damaged value
 elsewhere in the pack would pass them. This checks every byte:
 
-* ``packs/scenarios``: each file has the size and SHA-256 its ``manifest.json``
+* Each calibration pack: each file has the size and SHA-256 its ``manifest.json``
   gives, no listed file is missing and no data file is unlisted;
 * ``validation/fair/rcmip``: the same, and each file names its licence,
   attribution, source address, version and DOI, and repeats the credits of the
@@ -20,17 +20,14 @@ repository root.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import pathlib
 import sys
 
+from calibration import DEFAULT_CALIBRATION, load_calibration, model_calibration, sha256
+
 #: Files of the pack that describe it and are not in the manifest.
 NOT_LISTED = {"manifest.json", "README.md"}
-
-
-def sha256(path: pathlib.Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def compare(directory: pathlib.Path, recorded: dict[str, str], where: str) -> list[str]:
@@ -128,17 +125,65 @@ def check_golden(golden: pathlib.Path, pack: pathlib.Path, rcmip: pathlib.Path) 
     return problems
 
 
+def check_manifest(pack: pathlib.Path, config: dict) -> list[str]:
+    manifest = json.loads((pack / "manifest.json").read_text())
+    problems = check_pack(pack)
+    model = manifest["model"]
+    if manifest["pack"] != config["pack"] or model["calibration"] != model_calibration(config):
+        problems.append(f"{pack}: pack or calibration differs from description")
+    for key in ("members", "start_year", "end_year"):
+        if model[key] != config[key]:
+            problems.append(f"{pack}: {key} differs from description")
+    if model["timestep_years"] != 1 or model["history_end_year"] != config["harmonised_year"] - 0.5:
+        problems.append(f"{pack}: timestep_years or history_end_year differs from description")
+    if model["scenarios"] != list(config["scenarios"]):
+        problems.append(f"{pack}: scenarios differ from description")
+    for entry in manifest["files"]:
+        sources = entry.get("source", [])
+        if isinstance(sources, dict):
+            sources = [sources]
+        if not (entry.get("attribution") and entry.get("licence", {}).get("spdx") and sources
+                and all(s.get("url") and (s.get("version") or s.get("doi")) for s in sources)):
+            problems.append(f"{pack / entry['path']}: licence, attribution or source missing in manifest.json")
+    return problems
+
+
 def check(root: pathlib.Path) -> tuple[list[str], int]:
-    """Problems found, and the number of golden sets looked at."""
-    pack = root / "packs" / "scenarios"
-    rcmip = root / "validation" / "fair" / "rcmip"
-    problems = check_pack(pack) + check_rcmip(rcmip, pack)
-    sets = sorted((root / "validation" / "fair" / "golden").glob("*/index.json"))
-    if not sets:
-        problems.append("no golden sets found")
-    for index in sets:
-        problems += check_golden(index.parent, pack, rcmip)
-    return problems, len(sets)
+    """Verify every named release against its own pack and its own golden sets."""
+    fair = root / "validation" / "fair"
+    directory = fair / "calibrations"
+    versions = {p.stem for p in directory.glob("*.json")} | {DEFAULT_CALIBRATION}
+    problems = []
+    count = 0
+    packs, outputs = set(), set()
+    for version in sorted(versions):
+        config = load_calibration(version, directory)
+        pack = root / "packs" / config["pack"]
+        golden = fair / config["golden_dir"]
+        if pack in packs or golden in outputs:
+            problems.append(f"{version}: calibrations must have separate packs and golden directories")
+        packs.add(pack)
+        outputs.add(golden)
+        problems += check_manifest(pack, config)
+        rcmip = fair / "rcmip"
+        expected = {f"fair-{series}" for series in config["golden"]["members"]}
+        if version == DEFAULT_CALIBRATION:
+            problems += check_rcmip(rcmip, pack)
+            expected |= {f"rcmip-{name}" for name in expected}
+        sets = sorted(golden.glob("*/index.json"))
+        for missing in sorted(expected - {p.parent.name for p in sets}):
+            problems.append(f"{golden / missing}: missing golden set")
+        for path in sets:
+            index = json.loads(path.read_text())
+            prefix = "rcmip-" if index.get("inputs") == "rcmip" else ""
+            series = ".".join(index["reference"]["fair"].split(".")[:2])
+            if (path.parent.name != f"{prefix}fair-{series}" or path.parent.name not in expected
+                    or index["calibration"] != f"fair-calibrate v{version}"
+                    or index["n_members_total"] != config["members"]):
+                problems.append(f"{path}: wrong golden set for calibration {version}")
+            problems += check_golden(path.parent, pack, rcmip)
+        count += len(sets)
+    return problems, count
 
 
 def main() -> int:
@@ -149,7 +194,7 @@ def main() -> int:
     if problems:
         print(f"{len(problems)} problem(s)")
         return 1
-    print(f"the scenario pack, the RCMIP inputs and {sets} golden sets match their checksums")
+    print(f"all calibration packs, the RCMIP inputs and {sets} golden sets match their checksums")
     return 0
 
 

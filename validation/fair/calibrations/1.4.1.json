@@ -1,0 +1,181 @@
+{
+  "version": "1.4.1",
+  "recipe": "harmonised-ssp",
+  "record": "10566813",
+  "archive": "fair_calibrate.zip",
+  "attribution": "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10566813",
+  "sources": {
+    "posterior": {
+      "name": "calibrated_constrained_parameters.csv",
+      "sha256": "76e2b9156ed26aa2730aa7023f1e40025a3637fe479df18e822120eff001848c"
+    },
+    "ch4": {
+      "name": "CH4_lifetime.csv",
+      "sha256": "32e517971f03cd325b3042b5c933f4d3fde9f0d56699b0da5bf928331d1a4848"
+    },
+    "landuse": {
+      "name": "landuse_scale_factor.csv",
+      "sha256": "b730032c575e7ad4a6c274c38216fa58c289bab284a6eab62bd7f646284a3c3c"
+    },
+    "lapsi": {
+      "name": "lapsi_scale_factor.csv",
+      "sha256": "7dbc6a521375c93265d1c2c2cbf01decc38d27fcf5c9186b40931453086c720d"
+    },
+    "emissions": {
+      "name": "ssps_harmonized_1750-2499.nc",
+      "member": "output/fair-2.1.3/v1.4/all-2022/emissions/ssps_harmonized_1750-2499.nc",
+      "sha256": "f86832d0a9ae0331312b4d3d1cee85e0278fb3146b72a3275c58cb149bb617c3"
+    },
+    "solar": {
+      "name": "solar_erf_timebounds.csv",
+      "member": "data/forcing/solar_erf_timebounds.csv",
+      "sha256": "129e6d00d505eea4559e54f16f4b3fc19ceaad715ac4308108829ac5ad1cb5b4"
+    },
+    "volcanic": {
+      "name": "volcanic_ERF_1750-2101_timebounds.csv",
+      "member": "data/forcing/volcanic_ERF_1750-2101_timebounds.csv",
+      "sha256": "a051cea4531b1fd4a662e3dd17ef022f97a54cac8ba5d8e48599ec19b8b82f91"
+    },
+    "projection": {
+      "name": "05_constrained-ssp-projections.py",
+      "member": "input/fair-2.1.3/v1.4/all-2022/constraining/05_constrained-ssp-projections.py",
+      "sha256": "441d9e705e9e7369500d7b3a7ab026e3de66b52e180fccb01b3e87b07cbcfeb2"
+    }
+  },
+  "rcmip": {
+    "record": "4589756",
+    "name": "rcmip-emissions-annual-means-v5-1-0.csv",
+    "sha256": "2af9f90c42f9baa813199a902cdd83513fff157a0f96e1d1e6c48b58ffb8b0c1"
+  },
+  "pack": "scenarios",
+  "pack_files": {
+    "posterior": "calibrated_constrained_parameters.csv",
+    "history": "emissions_historical.csv",
+    "scenario": "emissions_{scenario}.csv",
+    "forcing": "forcing_solar_volcanic.csv",
+    "species": "species_configs_properties.csv"
+  },
+  "pack_description": "Inputs for the FaIR reduced-complexity climate model: the fair-calibrate v1.4.1 constrained ensemble and the eight SSP emissions scenarios it is run with.",
+  "pack_fair_version": "2.2.5",
+  "default_species": {
+    "path": "defaults/data/ar6/species_configs_properties.csv",
+    "sha256": "1373c79bc7ee901a8c30341769c890a61022a8a3e35fbf717a4153f3fca4da3c"
+  },
+  "calibrated_with": "2.1.3",
+  "constraint_set": "all-2022",
+  "members": 841,
+  "start_year": 1750,
+  "end_year": 2300,
+  "harmonised_year": 2022,
+  "solar_trend_end_year": 2020,
+  "scenarios": {
+    "ssp119": "SSP1-1.9",
+    "ssp126": "SSP1-2.6",
+    "ssp245": "SSP2-4.5",
+    "ssp370": "SSP3-7.0",
+    "ssp434": "SSP4-3.4",
+    "ssp460": "SSP4-6.0",
+    "ssp534-over": "SSP5-3.4-overshoot",
+    "ssp585": "SSP5-8.5"
+  },
+  "removed_species": [
+    "Halon-1202",
+    "NOx aviation",
+    "Contrails"
+  ],
+  "baseline_emissions": {
+    "CH4": "38.246272",
+    "N2O": "0.92661989",
+    "NOx": "19.41683292",
+    "Sulfur": "2.293964929",
+    "CO": "348.4549732",
+    "VOC": "60.62284009",
+    "BC": "2.096765609",
+    "OC": "15.44571911",
+    "NH3": "6.656462698",
+    "CCl4": "0.02129917",
+    "CHCl3": "202.7251231",
+    "CH2Cl2": "211.0095537",
+    "CH3Cl": "4544.519056",
+    "CH3Br": "111.4920237",
+    "Halon-1211": "0.008146006",
+    "SO2F2": "0.000010554155",
+    "CF4": "0"
+  },
+  "volcanic_efficacy": "0.6",
+  "golden_dir": "golden",
+  "golden": {
+    "scenarios": [
+      "ssp119",
+      "ssp245",
+      "ssp585"
+    ],
+    "members": {
+      "2.3": [
+        0,
+        168,
+        336,
+        504,
+        672,
+        840
+      ],
+      "2.2": [
+        0,
+        420,
+        840
+      ]
+    },
+    "rcmip_members": [
+      0,
+      420,
+      840
+    ],
+    "stochastic_members": [
+      420,
+      421
+    ],
+    "stochastic_scenario": "ssp245",
+    "ebm_scenario": "ssp245",
+    "ebm_stride": 4,
+    "snapshot_years": [
+      1751,
+      1800,
+      1850,
+      1900,
+      1950,
+      1980,
+      2000,
+      2020,
+      2050,
+      2100,
+      2200,
+      2300
+    ],
+    "rcmip_snapshot_years": [
+      1766,
+      1851,
+      1861,
+      1900,
+      1950,
+      2000,
+      2049,
+      2100,
+      2200,
+      2300
+    ],
+    "warming_periods": [
+      [
+        2021,
+        2040
+      ],
+      [
+        2041,
+        2060
+      ],
+      [
+        2081,
+        2100
+      ]
+    ]
+  }
+}
