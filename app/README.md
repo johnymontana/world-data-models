@@ -25,6 +25,33 @@ Building a feature? Read
 [the contracts](../docs/architecture/app-foundation.md) first: what to import
 and what to leave alone.
 
+## Page and site sizes
+
+Run `npm run e2e -- sizes` to see the byte counts that CI prints on each
+pull request. The check adds the sizes of every file in `app/build/`,
+including hidden files. The [GitHub Pages limit](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+for a published site is 1 GB, checked on 2027-01-02. We allow up to
+1,000,000,000 bytes on disk.
+
+The browser check reads the **Pages** navigation and visits each link in
+its own fresh Chromium profile. It starts listening before navigation,
+including the initial HTML and requests from workers. After the heading
+and the page’s initial results appear, it waits for all requests to finish
+and for half a second without another request. A new page is included
+automatically. If it loads data after rendering its heading, add a check
+for that first result in `ready` in [sizes.mjs](e2e/sizes.mjs).
+
+For each HTTP response Playwright reports the response headers and
+encoded body in bytes. Repeat transfers count separately. These totals
+describe the production build served by Vite preview. Compression on
+GitHub Pages can differ. Downloads after a click are outside this check.
+
+[Plan sections 7 and 11](../docs/PLAN.md) set the first-screen budget.
+Start at `/` must transfer less than 5,000,000 bytes and must never
+request the graph engine. There are no exceptions. Other pages report
+sizes for comparison. The Stores measurement also checks that a file
+fetched by its worker contributes to the total.
+
 ## Run
 
 Needs Node 22.17 or newer, and Rust with the WebAssembly target
