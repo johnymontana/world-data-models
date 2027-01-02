@@ -46,7 +46,7 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 	};
 	/** Wait for the page to show the climate that a direct run with these settings gives. */
 	const showsClimate = async (want, what) => {
-		await page.waitForFunction((mean) => Math.abs((globalThis.__wdm.energyBalance.climate()?.globalMean ?? NaN) - mean) < 1e-9, want.globalMean, { timeout: 20_000 }).catch(async () => {
+		await page.waitForFunction((mean) => Math.abs((globalThis.__wdm?.energyBalance?.climate()?.globalMean ?? NaN) - mean) < 1e-9, want.globalMean, { timeout: 20_000 }).catch(async () => {
 			throw new Error(`${what}: page ${await page.evaluate(() => globalThis.__wdm.energyBalance.climate()?.globalMean)}, direct run ${want.globalMean}`);
 		});
 		await settle();
@@ -279,7 +279,7 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 	const years = Array.from({ length: 301 }, (_, i) => i);
 	/** Compare every number on the page with a direct run. */
 	const showsRun = async (want, forcing, index, feedback, what) => {
-		await layers.waitForFunction((v) => Math.abs((globalThis.__wdm.twoLayer.shown()?.run.surface[v.index] ?? NaN) - v.surface) < 1e-9, { index, surface: want.surface[index] }, { timeout: 60_000 }).catch(() => {
+		await layers.waitForFunction((v) => Math.abs((globalThis.__wdm?.twoLayer?.shown()?.run.surface[v.index] ?? NaN) - v.surface) < 1e-9, { index, surface: want.surface[index] }, { timeout: 60_000 }).catch(() => {
 			throw new Error(`${what}: the page never showed the direct run`);
 		});
 		equals(await shown(layers, 'ecs'), want.ecs, `${what}, ECS`);
