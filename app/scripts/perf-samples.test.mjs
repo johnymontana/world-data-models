@@ -1,6 +1,23 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { requests, storeBytes, summary, workerRuns } from './perf-samples.mjs';
+import { EventEmitter } from 'node:events';
+import { boundedVisit, requests, storeBytes, summary, workerRuns } from './perf-samples.mjs';
+
+test('a stalled worker, page error or crash terminates the measurement and closes the page', async () => {
+	for (const event of [null, 'pageerror', 'crash']) {
+		const page = new EventEmitter();
+		let closed = 0;
+		page.close = async () => { closed++; };
+		const task = () => {
+			if (event) page.emit(event, new Error('test failure'));
+			return new Promise(() => {});
+		};
+		await assert.rejects(boundedVisit(page, 'fair', task, 5), /fair: (Timed out|test failure|Chromium page crashed)/);
+		assert.equal(closed, 1);
+		assert.equal(page.listenerCount('pageerror'), 0);
+		assert.equal(page.listenerCount('crash'), 0);
+	}
+});
 
 test('reports spread and the same upper middle as the explorer and module', () => {
 	assert.deepEqual(summary([5, 1, 2, 4], 4), { samples: 4, min: 1, median: 4, max: 5 });

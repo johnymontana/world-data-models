@@ -25,6 +25,7 @@
 		const debug = gl?.getExtension('WEBGL_debug_renderer_info');
 		const renderer = gl && debug ? String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) ?? '') : '';
 		const center = map.getCenter();
+		const size = [innerWidth, innerHeight, devicePixelRatio];
 		active = new AbortController();
 		const { signal } = active;
 		result = null;
@@ -36,6 +37,8 @@
 			// before requesting the next timestamp.
 			await tick();
 			const time = await new Promise<number>((resolve) => requestAnimationFrame(resolve));
+			if (size[0] !== innerWidth || size[1] !== innerHeight || size[2] !== devicePixelRatio)
+				throw new Error('The window size or pixel density changed. Keep the same orientation and zoom throughout.');
 			if (signal.aborted || document.hidden || !canvas.isConnected)
 				throw new Error('Measurement interrupted. Keep the map visible and untouched for the whole run.');
 			if (!ready || !gl || gl.isContextLost()) throw new Error('The map became unavailable.');

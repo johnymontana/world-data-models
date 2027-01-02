@@ -3,8 +3,16 @@ export async function timeEdits() {
 	const input = document.querySelector('[data-testid=scale-ch4]');
 	const status = document.querySelector('[data-testid=run-status]');
 	const until = (want) =>
-		new Promise((resolve) => {
-			const look = () => status.dataset.status === want && (observer.disconnect(), resolve());
+		new Promise((resolve, reject) => {
+			const look = () => {
+				if (status.dataset.status === 'failed') {
+					observer.disconnect();
+					reject(new Error('The FaIR edit failed before reaching ' + want));
+				} else if (status.dataset.status === want) {
+					observer.disconnect();
+					resolve();
+				}
+			};
 			const observer = new MutationObserver(look);
 			observer.observe(status, { attributes: true });
 			look();

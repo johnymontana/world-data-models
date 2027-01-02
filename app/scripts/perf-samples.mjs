@@ -1,3 +1,22 @@
+// Unlike locator operations, Playwright's page.evaluate has no timeout.
+// Close the fresh profile even if a page never resolves the measured call.
+export async function boundedVisit(page, path, task, timeout = 600_000) {
+	const failure = Promise.withResolvers();
+	const error = (cause) => failure.reject(new Error(`${path}: ${cause.message}`, { cause }));
+	const crash = () => error(new Error('Chromium page crashed'));
+	const timer = setTimeout(() => error(new Error('Timed out measuring this page')), timeout);
+	page.on('pageerror', error);
+	page.on('crash', crash);
+	try {
+		return await Promise.race([task(page), failure.promise]);
+	} finally {
+		clearTimeout(timer);
+		page.off('pageerror', error);
+		page.off('crash', crash);
+		await page.close();
+	}
+}
+
 // The four SSP2-4.5 requests in docs/architecture/app-foundation.md.
 // No narrow member range, and no coalescing or concurrent calls.
 export const requests = {

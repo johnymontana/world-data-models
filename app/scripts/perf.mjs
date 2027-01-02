@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { appDir, buildApp, expect, loadPlaywright, serveApp } from '../e2e/lib/harness.mjs';
 import { timeEdits } from '../e2e/lib/fair-edits.mjs';
 import { load, loadStatus, machine } from '../../crates/wdm-fair/js/bench-report.mjs';
-import { requests, storeBytes, summary, workerRuns } from './perf-samples.mjs';
+import { boundedVisit, requests, storeBytes, summary, workerRuns } from './perf-samples.mjs';
 
 async function measureFair(page) {
 	await page.locator('[data-testid=run-status][data-status=ready]').waitFor({ timeout: 120_000 });
@@ -56,17 +56,11 @@ try {
 	// Keep the real screen density and use a fresh profile for each reading.
 	async function visit(path, measure) {
 		const page = await browser.newPage({ viewport: null });
-		const errors = [];
-		page.on('pageerror', (e) => errors.push(e.message));
-		try {
+		return boundedVisit(page, path, async () => {
 			await page.goto(server.url + path, { timeout: 120_000 });
 			await page.bringToFront();
-			const result = await measure(page);
-			expect(!errors.length, errors.join('\n'));
-			return result;
-		} finally {
-			await page.close();
-		}
+			return measure(page);
+		});
 	}
 
 	const host = machine(join(appDir, '..'));
