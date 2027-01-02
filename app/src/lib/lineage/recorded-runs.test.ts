@@ -25,6 +25,7 @@ import { parseGlobal } from '../budget/packs';
 import { describeSensitivityRun, FORCING, sensitivityInputs, sensitivityRecord } from '../experiments/how-sensitive-is-the-climate/describe';
 import { AEROSOL, annualMeans, BASELINE, judge, LATE, readRecord, stops, type Responses } from '../experiments/how-sensitive-is-the-climate/fit';
 import { parseObservations, type ObservationsManifest } from '../observations/pack';
+import { INDICATORS } from '../observations/indicators';
 import { inputLines } from './inputs';
 import { differenceOf, RUN_MODELS, soleModel } from './models';
 
@@ -240,6 +241,7 @@ test('one sensitivity record repeats FaIR, both forcings at every sensitivity an
 		expect(inputs.factors).toEqual(stops(AEROSOL));
 		expect(inputs.baseline).toEqual(BASELINE);
 		expect(inputs.late).toEqual(LATE);
+		expect(inputs.alignment).toEqual(INDICATORS.find((i) => i.id === 'temperature')!.alignment);
 		expect(forcing.output).toBe('forcing');
 		expect(forcing.aerosols).toBe('speciesForcing:Aerosol-radiation interactions+Aerosol-cloud interactions');
 		const again = await fairAgain(

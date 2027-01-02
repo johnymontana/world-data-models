@@ -674,7 +674,18 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 					const [edit] = records[i + 2].inputs.edits;
 					expect(edit.species === 'Sulfur' && edit.from === 2027 && edit.values.join() === values.join(), 'wrong sulphur schedule');
 				}
-				return 'four records on both visits, two more after twenty slider values';
+				// Let the unchanged schedules settle this time. They send identical edits.
+				await page.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: 'Experiments' }).click();
+				await page.getByTestId('experiments').getByRole('link', { name: experiments.find((e) => slug(e) === experiment).name }).click();
+				await panelIds(page, count);
+				await slide(page, 'left', 100);
+				await page.waitForFunction(() => globalThis.__wdm.aerosols.shown().fast.factor === 1 &&
+					document.querySelectorAll('[data-stored=true] [data-testid=lineage] [data-testid=run-id]').length === 4, null, { timeout: 120_000 });
+				const same = await page.getByTestId('lineage').getByTestId('run-id').allTextContents();
+				expect(same[0] === first[0] && same[1] === first[1] && same[2] === same[3], 'identical sulphur edits should share one record');
+				const [unchanged] = await visitRuns(page, [same[0], same[1], same[2], ...end.slice(2), ...first.slice(2)], experiment);
+				expect(unchanged.inputs.edits.length === 0, 'baseline has edits');
+				return 'four records on both visits, two more after twenty slider values and one for identical edits';
 			} finally {
 				await context.close();
 			}
