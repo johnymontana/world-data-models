@@ -605,13 +605,13 @@
             },
             {
               "file": "crates/wdm-fair/js/bench.mjs",
-              "command": "node crates/wdm-fair/js/bench.mjs --full validation/fair/full-2.3.0",
+              "command": "node crates/wdm-fair/js/bench.mjs --check --full validation/fair/full-2.3.0",
               "counts": [
                 2
               ]
             }
           ],
-          "by_hand": "The reference output is 300 MB per FaIR version, 120 MB for the RCMIP experiments, and not committed. validation/fair/README.md says how to make it, for 2.2.5 too."
+          "by_hand": "The reference output is 300 MB per FaIR version, 120 MB for the RCMIP experiments, and not committed. The weekly validation.yml workflow builds the dumps for 2.3.0 and 2.2.5. See validation/fair/README.md to run the same checks locally."
         }
       ]
     }

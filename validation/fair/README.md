@@ -70,21 +70,33 @@ for bit** on all of the above (maximum error 0), apart from ECS and TCR
 
 ### Running the full-ensemble comparison
 
-The full reference is 300 MB per FaIR version and is not committed.
+[Full FaIR validation](../../.github/workflows/validation.yml) runs weekly
+and on request. It runs both sets of experiments for each Python version
+and compares both the native and WebAssembly builds with each dump. The
+[limits below](#other-platforms-and-webassembly) apply. The full WebAssembly
+comparison for 2.2.5 reports the size of the errors without a pass limit.
+A separate job fetches the pinned Zenodo inputs and compares a fresh scenario
+pack with every committed file. A download failure leaves the calculations
+with the committed inputs independent.
+
+For local checks use the environments in [the rebuild instructions](#recreating-everything-from-scratch).
+The full reference is 300 MB per FaIR version and is not committed. Use an
+absolute path for the native test because Cargo runs it from the crate directory.
 
 ```sh
 # about 10 minutes per version on four cores; add --no-stochastic-summary to halve it
 .venv-2.3.0/bin/python validation/fair/make_golden.py --full validation/fair/full-2.3.0
 .venv-2.2.5/bin/python validation/fair/make_golden.py --full validation/fair/full-2.2.5
 
-WDM_FAIR_FULL_REFERENCE=validation/fair/full-2.3.0 \
+WDM_FAIR_FULL_REFERENCE="$PWD/validation/fair/full-2.3.0" \
   cargo test -p wdm-fair --release --test ensemble -- --ignored --nocapture
-WDM_FAIR_FULL_REFERENCE=validation/fair/full-2.2.5 \
+WDM_FAIR_FULL_REFERENCE="$PWD/validation/fair/full-2.2.5" \
   cargo test -p wdm-fair --release --test ensemble -- --ignored --nocapture
 
 # the WebAssembly build against the same dump
 cargo build -p wdm-fair --release --target wasm32-unknown-unknown
-node crates/wdm-fair/js/bench.mjs --full validation/fair/full-2.3.0
+node crates/wdm-fair/js/bench.mjs --check --full validation/fair/full-2.3.0
+node crates/wdm-fair/js/bench.mjs --check --full validation/fair/full-2.2.5
 ```
 
 With `--rcmip` before `--full`, `make_golden.py` runs the RCMIP experiments
