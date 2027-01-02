@@ -606,7 +606,7 @@
             {
               "value": 1e-10,
               "measure": "Native FaIR 2.2 and 2.3 runs use relative error for every value. The WebAssembly script checks FaIR 2.3 against the largest magnitude in each array and also checks every value individually except for total forcing and the energy imbalance.",
-              "why": "As above. Run it on Linux with glibc, where the reference was made."
+              "why": "As above. Run it on Linux with glibc and a processor with AVX-512, as the reference was."
             }
           ],
           "golden": [

@@ -58,7 +58,8 @@ use crate::Error;
 ///
 /// With either choice a native build on a platform whose C library is glibc
 /// reproduces the Python package bit for bit, provided NumPy used the C
-/// library's `exp` and `log` too (see `validation/fair/README.md`). Where
+/// library's `exp` and `log` too and SciPy used OpenBLAS's `SkylakeX` kernel
+/// (see `validation/fair/README.md`). Where
 /// `exp`, `expm1` and `log` round differently, as in WebAssembly, `V2_3`
 /// results change in the last few bits (parts in 10¹⁴ of each series'
 /// range), while `V2_2` results change by parts in 10⁹ to 10⁶, because of

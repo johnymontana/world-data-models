@@ -41,8 +41,9 @@ checks that the switch worked and stops if it did not.
 
 OpenBLAS chooses its kernel by processor too, and ``scipy.linalg.expm`` takes its
 last bits from it. The committed reference and the Rust port follow the kernel
-``SkylakeX``. With ``Haswell``, temperatures move by up to 4e-14 of their range,
-and ocean heat by a part in 1e9 where it crosses zero. So the script asks for
+``SkylakeX``. With ``Haswell``, fair 2.3.0 differs by up to 1.3e-13 of a series'
+range. Next to a zero crossing that is a part in 1e9 of ocean heat and 3.5e-6 of
+the energy imbalance (README.md says how this was measured). So the script asks for
 ``SkylakeX`` and stops if SciPy did not load it. It needs a processor with AVX-512.
 """
 
@@ -717,9 +718,11 @@ def main(argv=None) -> int:
     parser.add_argument(
         "--allow-other-blas-kernel",
         action="store_true",
-        help=f"run even if SciPy does not use the kernel {BLAS_KERNEL} (not for goldens)",
+        help=f"with --full or --out, run even if SciPy does not use the kernel {BLAS_KERNEL}",
     )
     args = parser.parse_args(argv)
+    if args.allow_other_blas_kernel and not (args.full or args.out):
+        parser.error("--allow-other-blas-kernel would change the committed files: add --full or --out")
     series = ".".join(fair.__version__.split(".")[:2])
     try:
         config = load_calibration(args.calibration)

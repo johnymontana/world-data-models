@@ -65,7 +65,8 @@ where the other side has a number counts as an infinite error.
 | `ensemble.rs` AR6 check | all 841 members × 5 scenarios | warming in 2081–2100 against the IPCC AR6 assessed ranges (a loose sanity check, not a tolerance) |
 | `ensemble.rs` full ensemble (ignored by default) | all 841 members × 8 scenarios × 551 timebounds, or × 5 RCMIP experiments | the deterministic outputs and, for the scenarios, the warming percentiles |
 
-On Linux with glibc the port reproduces both versions of the reference **bit
+On Linux with glibc the port reproduces both versions of the reference, made
+with OpenBLAS's `SkylakeX` kernel ([why](#reproducibility-of-the-reference-itself)), **bit
 for bit** on all of the above (maximum error 0), apart from ECS and TCR
 (4e-15, computed by a different eigenvalue method), the noise covariance
 (5e-16) and the edited N2O case below (relative error 1.27e-15
@@ -92,6 +93,9 @@ pack with every committed file. A download failure leaves the calculations
 with the committed inputs independent.
 
 For local checks use the environments in [the rebuild instructions](#recreating-everything-from-scratch).
+Making a reference needs x86-64 Linux and a processor with AVX-512
+([why](#reproducibility-of-the-reference-itself)). `--allow-other-blas-kernel`
+runs without AVX-512, and the comparison below can then fail in the last bits.
 The full reference is 300 MB per FaIR version and is not committed. Use an
 absolute path for the native test because Cargo runs it from the crate directory.
 
@@ -441,10 +445,11 @@ reference's own last bits depend on how it is run. Three things matter.
    processor, and its kernels differ in the last bits. Measured on GitHub's
    runners on 2 January 2027, with FaIR 2.3.0 and all 841 members of eight
    scenarios: with the kernel `SkylakeX` the port equals the reference to the
-   last bit, on Intel and on AMD. With `Haswell` the largest differences are
-   8.7e-11 in temperature and 1.4e-9 in ocean heat content, which fails the
-   limit of 1e-10. That value is 1.2e17 J, next to a zero crossing. Relative to
-   the series range the difference is 8.5e-14. `make_golden.py` therefore asks
+   last bit, on Intel and on AMD. With `Haswell` two outputs fail the limit of
+   1e-10, at values next to a zero crossing: the top-of-atmosphere imbalance,
+   by up to 3.5e-6 (at 8.2e-9 W m⁻²), and ocean heat content, by up to 1.4e-9
+   (at 1.2e17 J). Temperature differs by up to 8.7e-11. Relative to the series
+   range no output differs by more than 1.3e-13. `make_golden.py` therefore asks
    for `SkylakeX` and stops if SciPy did not load it, which needs a processor
    with AVX-512. Some GitHub runners have none: then the weekly run says so
    and fails, and its failed job has to be run again.

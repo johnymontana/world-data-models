@@ -155,7 +155,7 @@ fn end_of_century_warming_is_consistent_with_ar6() {
 ///
 /// The tolerance is 1e-10 on the relative error of every value, with no
 /// allowance for a different math library: run it where the reference was
-/// made (Linux with glibc). Make the dump with `make_golden.py --full DIR` (see
+/// made (Linux with glibc, a processor with AVX-512). Make the dump with `make_golden.py --full DIR` (see
 /// `validation/fair/README.md`; with `--rcmip` for the RCMIP experiments) and run
 ///
 /// ```text

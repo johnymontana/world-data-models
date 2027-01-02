@@ -299,7 +299,8 @@ test directory or browser feature is also covered when CI runs the suite.
 | `node --test pipeline/watch/test/*.test.mjs` | `watch-tests.yml` | Offline tests, independent of the scheduled watch |
 | `python3 -m unittest discover -s pipeline/observations`, `python3 pipeline/observations/mirror.py --check` | `observations.yml` | Offline self-test on matching pull requests when enabled. Run these locally while the workflow is disabled. |
 | `validation/fair/fetch_sources.py`, `validation/fair/build_pack.py` | `validation.yml` | Weekly and on demand. Verify the pinned upstream inputs and rebuild the scenario pack with FaIR 2.2.5. Compare the bytes with the checkout. |
-| `validation/fair/test_golden_calibration.py`, `validation/fair/test_compare_calibrations.py` | `validation.yml` | Rebuild the committed reference files with each FaIR version and compare their bytes. The second runs with FaIR 2.3.0 only. Needs a processor with AVX-512. |
+| `validation/fair/test_golden_calibration.py` | `validation.yml` | Rebuild the committed reference files with each FaIR version and compare their bytes. Needs a processor with AVX-512. |
+| `validation/fair/test_compare_calibrations.py` | `validation.yml` | Test the comparison of two calibrations, with FaIR 2.3.0. |
 | `validation/fair/make_golden.py --full DIR`, also with `--rcmip` | `validation.yml` | Python FaIR 2.2.5 and 2.3.0, separately for the eight scenarios and five RCMIP experiments. |
 | `WDM_FAIR_FULL_REFERENCE=DIR cargo test -p wdm-fair --release --test ensemble -- --ignored --nocapture` | `validation.yml` | Native release build against each full dump. Use an absolute directory. |
 | `node crates/wdm-fair/js/bench.mjs --check --full DIR` | `validation.yml` | The [FaIR limits](../validation/fair/README.md#other-platforms-and-webassembly) apply unchanged. The full 2.2 comparison reports errors without a verdict. The committed members are checked in both modes. |

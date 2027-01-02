@@ -104,6 +104,11 @@ class GoldenCalibration(unittest.TestCase):
             golden.main(["--out", str(out)])
         self.assertFalse(out.exists())
 
+    def test_another_kernel_cannot_replace_the_committed_files(self):
+        with contextlib.redirect_stderr(io.StringIO()) as error, self.assertRaises(SystemExit):
+            golden.main(["--allow-other-blas-kernel"])
+        self.assertIn("add --full or --out", error.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

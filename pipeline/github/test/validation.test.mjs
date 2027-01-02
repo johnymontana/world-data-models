@@ -31,6 +31,8 @@ test('both Python versions produce both dumps for the opt-in native test and Web
   assert.match(ensemble, /^          python -m pip install -r "validation\/fair\/requirements-fair-\$FAIR.txt"$/m);
   assert.match(ensemble, /^          python validation\/fair\/make_golden.py --full "\$RUNNER_TEMP\/ssp"$/m);
   assert.match(ensemble, /^          python validation\/fair\/make_golden.py --rcmip --full "\$RUNNER_TEMP\/rcmip"$/m);
+  assert.match(ensemble, /^          python validation\/fair\/test_golden_calibration.py$/m);
+  assert.match(ensemble, /^          if \[ "\$FAIR" = 2\.3\.0 \]; then python validation\/fair\/test_compare_calibrations.py; fi$/m);
   const loop = /for inputs in ssp rcmip\s+do\n([\s\S]+?)\n +done/.exec(ensemble)[1];
   assert.deepEqual(loop.split('\n').map((s) => s.trim()), [
     'export WDM_FAIR_FULL_REFERENCE="$RUNNER_TEMP/$inputs"',
