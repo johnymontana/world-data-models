@@ -338,8 +338,17 @@ relationships works out to about 560 MiB before headroom.
 1. **Keep the shared compiled module.** Replacing an idle worker took
    66.8–88.9 ms. The cold fetch and compile took 1,201.0–1,259.4 ms.
 2. **Set `expressionMemoryLimit` on every handle.** The runtime defaults to
-   64 MiB. Consider 16 MiB for any handle a typed-in query can reach, or give
-   the console its own worker. One refused query added 128.8 MiB here.
+   64 MiB. The shared app coordinator now uses 16 MiB for all handles, including
+   the console and [explainer](../features/explainer.md). On 2027-01-02, x3
+   took a worker from 18.3 to 50.9 MiB before refusal, with the next read
+   successful (Chromium 153 headless, Relate Wasm 1.7.0, Linux x64, Xeon
+   Platinum 8573C with a four-CPU quota, concurrent browser work).
+   The original spike measured a 128.8 MiB increase at the higher limit.
+   At 16 MiB, the 150,000-element fork hit the cap both at the old page size
+   and at 10,000 rows with `SKIP`. A sorted page can retain earlier rows.
+   Forks now resume after the last internal id on a held source. Each page
+   orders at most 10,000 results. Source ids serve only for this read.
+   The target still links records by their shared keys.
 3. **Keep three failure signals.** The envelope's `error` for a failed
    statement, the engine's statement timeout (30 s) for a runaway one, and the
    call watchdog (60 s) only for a dead or hung worker. The statement timeout

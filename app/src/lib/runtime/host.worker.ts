@@ -295,7 +295,7 @@ const handlers: { [K in OpName]: (args: Ops[K]['args']) => Ops[K]['result'] | Pr
 			db.setStatementTimeout(timeouts.get(store));
 		}
 	},
-	export({ store, cypher, params, chunkSize }) {
+	export({ store, cypher, params, chunkSize, withCursor }) {
 		const db = handle(store);
 		const paramsJson = encodeParams(params);
 		const execute = (text: string) => {
@@ -307,7 +307,8 @@ const handlers: { [K in OpName]: (args: Ops[K]['args']) => Ops[K]['result'] | Pr
 		const rows = carriedRows(cypher, execute, (message) => new HostError('engine', message));
 		const chunks: string[] = [];
 		for (let i = 0; i < rows.length; i += chunkSize) chunks.push(`[${rows.slice(i, i + chunkSize).join(',')}]`);
-		return { rows: rows.length, chunks };
+		const cursor = withCursor && rows.length ? JSON.parse(rows.at(-1)!).cursor : undefined;
+		return { rows: rows.length, chunks, cursor };
 	},
 	write,
 	begin({ store }) {

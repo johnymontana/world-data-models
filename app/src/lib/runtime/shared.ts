@@ -6,7 +6,7 @@
 import { pageReader } from '../packs/usage';
 import { packFacts } from '../lineage/pack-facts';
 import { asset } from '$app/paths';
-import { Constellation, defaultStores } from './constellation';
+import { Constellation, defaultStores, INTERACTIVE_EXPRESSION_BYTES } from './constellation';
 import { storeOpener } from './opener';
 import { engineWasmUrl, spawnStoreHost } from './spawn';
 import type { StoreInfo, StoreSpec } from './types';
@@ -28,7 +28,10 @@ let open: ReturnType<typeof storeOpener> | undefined;
 
 /** The coordinator, with no stores open until `openStore` is called. */
 export function sharedConstellation(): Constellation {
-	constellation ??= new Constellation({ spawn: spawnStoreHost, wasmUrl: engineWasmUrl, stores: [], memoryBudgetBytes: MEMORY_BUDGET });
+	constellation ??= new Constellation({
+		spawn: spawnStoreHost, wasmUrl: engineWasmUrl, stores: [], memoryBudgetBytes: MEMORY_BUDGET,
+		engineOptions: { expressionMemoryLimit: INTERACTIVE_EXPRESSION_BYTES }
+	});
 	return constellation;
 }
 

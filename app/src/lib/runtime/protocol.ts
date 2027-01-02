@@ -105,7 +105,10 @@ export interface Ops {
 	 * A read whose rows are to be written to another store: JSON text in chunks,
 	 * exactly as the engine wrote it. Refuses values whose type JSON would lose.
 	 */
-	export: { args: { store: string; cypher: string; params?: Params; chunkSize: number }; result: { rows: number; chunks: string[] } };
+	export: {
+		args: { store: string; cypher: string; params?: Params; chunkSize: number; withCursor?: boolean };
+		result: { rows: number; chunks: string[]; cursor?: number };
+	};
 	/**
 	 * Run statements; with `tx` they are one transaction and the reply carries its
 	 * bookmark. Without it a transaction must be open.
