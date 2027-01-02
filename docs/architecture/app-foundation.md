@@ -268,15 +268,19 @@ await library().delete();                       // the store and its files
   cannot disappear halfway through the read. A page can keep its previous list
   visible during a long import. When the promise resolves it gets the committed
   list, even if the import failed.
-- `referenceEntries()` downloads the shared graph as entries (153 KB). Call it
-  only on a page that imports; `import` calls it by itself.
+- `referenceEntries()` downloads the shared graph as entries. On 2027-01-02,
+  [the file](../features/knowledge-format.md#the-local-library) held 277 entries
+  in 159,749 bytes (35,745 with gzip), plus a 29,680-byte manifest. Call it
+  only on a page that imports. `import` calls it by itself.
 - Show `label` with every local entry. Never pass a provider's key: only the
   named provenance fields are kept, but text inside an entry is stored as it is.
 - All Cypher that writes the store stays in `library/library.ts`. The knowledge
   page lists its entries beside those of the shared graph, with the same
   statements for both, in `knowledge/queries.ts`. They only read.
 - A page that stays open while the library changes hands follows its status with
-  `watchLibrary` from `knowledge/library-state.ts`.
+  `watchLibrary` from `knowledge/library-state.ts`. This also listens for an
+  import in another tab in case there was no library yet. Call `stop()` when
+  leaving the page.
 
 ## Packs: `src/lib/packs/verified`
 
@@ -343,6 +347,12 @@ the pointer and a data table; reference series, each on its own x, are in all
 of them. Stacked bars keep the order of `x`. Give a thing the same `colour` in
 every chart (`seriesColour(n)`), and use `REFERENCE` for assessed or observed
 values.
+
+Both charts include zero on the vertical axis and draw a line there by
+default. For a line or plume far from zero, such as CO₂ concentration, use
+`zero={false}` to omit the line and let the data set the axis range. That
+range can still include zero. Keep the default for stacked areas and bars.
+
 For a chart of another kind, draw a `PlotArea` inside a `ChartFrame`: they bring
 the caption, legend, description, table and resizing (`lib/fair-explorer/RangeChart.svelte`
 is an example).

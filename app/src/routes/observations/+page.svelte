@@ -27,22 +27,27 @@
 	});
 
 	const shown = $derived.by(() => {
-		const datasets = data?.datasets ?? [];
-		return INDICATORS.map((indicator) => ({ indicator, datasets: align(datasets.filter((d) => d.info.indicator === indicator.id), indicator.alignment) })).filter(
-			(s) => s.datasets.length > 0
-		);
+		if (!data) return [];
+		const all = data.datasets;
+		return INDICATORS.flatMap((indicator) => {
+			const available = all.filter((d) => d.info.indicator === indicator.id);
+			if (!available.length) return [];
+			const datasets = align(available, indicator.alignment);
+			const unaligned = available.filter((d) => !datasets.some((a) => a.info.id === d.info.id));
+			return [{ indicator, datasets, unaligned, headline: headlineDatasets(indicator, datasets) }];
+		});
 	});
-	const of = (id: string) => shown.find((s) => s.indicator.id === id)?.datasets ?? [];
+	const temperature = $derived(shown.find((s) => s.indicator.id === 'temperature'));
+	const co2 = $derived(shown.find((s) => s.indicator.id === 'co2'));
+	const canCompare = $derived(temperature?.headline.length || co2?.headline.length);
 	const absent = $derived(data ? INDICATORS.filter((i) => !shown.some((s) => s.indicator === i)) : []);
 
 	const two = fixed(2);
 	/** The mean of the newest ten years, over the datasets in the headline. */
 	const decade = $derived.by(() => {
-		const temperature = shown.find((s) => s.indicator.id === 'temperature');
-		const datasets = temperature ? headlineDatasets(temperature.indicator, temperature.datasets) : [];
-		if (datasets.length === 0) return null;
+		const datasets = temperature?.headline ?? [];
 		const years = latestDecade(datasets);
-		return { years, mean: spread(datasets, (d) => periodMean(d.rows, years)) };
+		return years && { years, mean: spread(datasets, (d) => periodMean(d.rows, years)) };
 	});
 
 	/** The assessed concentration in the newest year against 1750. */
@@ -70,18 +75,18 @@
 		<nav aria-label="Indicators">
 			<ul>
 				{#each shown as { indicator } (indicator.id)}<li><a href="#{indicator.id}">{indicator.title}</a></li>{/each}
-				<li><a href="#model">Model and observations</a></li>
+				{#if canCompare}<li><a href="#model">Model and observations</a></li>{/if}
 				<li><a href="#left-out">Left out</a></li>
 			</ul>
 		</nav>
 
-		{#each shown as { indicator, datasets } (indicator.id)}
-			<IndicatorSection {indicator} {datasets}>
+		{#each shown as { indicator, datasets, headline, unaligned } (indicator.id)}
+			<IndicatorSection {indicator} {datasets} {headline} {unaligned}>
 				{#if indicator.id === 'temperature'}
 					{#if decade?.mean}
 						<p>
-							Mean of {span(decade.years)}: <strong><span data-testid="decade">{two(decade.mean.mean)}</span> °C</strong>, datasets
-							<span data-testid="decade-low">{two(decade.mean.low)}</span> to <span data-testid="decade-high">{two(decade.mean.high)}</span> °C.
+							Mean of {span(decade.years)}: <strong><span data-testid="decade">{two(decade.mean.mean)}</span> °C</strong>{#if decade.mean.datasets.length > 1}, datasets
+								<span data-testid="decade-low">{two(decade.mean.low)}</span> to <span data-testid="decade-high">{two(decade.mean.high)}</span> °C{/if}.
 						</p>
 					{/if}
 					{#if data.humanInduced}
@@ -106,8 +111,8 @@
 			</IndicatorSection>
 		{/each}
 
-		{#if of('temperature').length > 0 && of('co2').length > 0}
-			<ModelCheck temperature={of('temperature')} co2={of('co2')} />
+		{#if canCompare}
+			<ModelCheck {temperature} {co2} />
 		{/if}
 
 		<section id="left-out" aria-labelledby="left-out-title">
@@ -129,5 +134,8 @@
 		gap: var(--space-1) var(--space-4);
 		padding: 0;
 		list-style: none;
+	}
+	#left-out li {
+		overflow-wrap: anywhere;
 	}
 </style>

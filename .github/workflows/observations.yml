@@ -49,9 +49,36 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: Read the open proposal at the branch tip
+        id: prior
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          lease=$(git ls-remote --heads origin "refs/heads/$BRANCH" | cut -f1)
+          proposal=$(gh pr list --head "$BRANCH" --base main --state open \
+            --json number,headRefOid,isCrossRepository \
+            --jq '.[] | select(.isCrossRepository == false) | [.number, .headRefOid] | @tsv')
+          open=""
+          if [ -n "$proposal" ]; then
+            read -r open sha <<< "$proposal"
+            [[ "$open" =~ ^[0-9]+$ && "$lease" =~ ^[0-9a-f]{40}$ && "$sha" == "$lease" ]] || exit 1
+            git fetch --no-tags --depth=1 origin "$lease"
+            mkdir "$RUNNER_TEMP/previous"
+            git archive "$lease:packs/observations" | tar -x -C "$RUNNER_TEMP/previous"
+          fi
+          echo "lease=$lease" >> "$GITHUB_OUTPUT"
+          echo "open=$open" >> "$GITHUB_OUTPUT"
       - name: Fetch, convert and check
         id: mirror
-        run: python3 pipeline/observations/mirror.py --github-output --summary "$RUNNER_TEMP/summary.md"
+        env:
+          OPEN_PR: ${{ steps.prior.outputs.open }}
+        run: |
+          previous=()
+          if [ -n "$OPEN_PR" ]; then
+            previous=(--previous-pack "$RUNNER_TEMP/previous")
+          fi
+          python3 pipeline/observations/mirror.py --github-output --summary "$RUNNER_TEMP/summary.md" "${previous[@]}"
       - name: Verify the pack
         run: python3 pipeline/observations/mirror.py --check
       - name: Show the result
@@ -64,13 +91,16 @@ jobs:
         if: steps.mirror.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          lease: ${{ steps.prior.outputs.lease }}
+          open: ${{ steps.prior.outputs.open }}
         run: |
           set -euo pipefail
-          lease=""
-          if git fetch --depth 1 origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"; then
-            lease=$(git rev-parse "refs/remotes/origin/$BRANCH")
+          current=$(gh pr list --head "$BRANCH" --base main --state open \
+            --json number,isCrossRepository --jq '.[] | select(.isCrossRepository == false) | .number')
+          if [ "$current" != "$open" ]; then
+            echo "The open refresh proposal changed during this run."
+            exit 1
           fi
-          open=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')
           git add packs/observations
           if [ -n "$open" ] && [ -n "$lease" ] && git diff --cached --quiet "$lease" -- packs/observations/data; then
             echo "Pull request #$open already has this data."
