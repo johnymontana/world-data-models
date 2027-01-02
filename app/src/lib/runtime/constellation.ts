@@ -36,9 +36,13 @@ import type {
 } from './types';
 
 const MIB = 1024 * 1024;
+/** Handle limit for user and model queries, from the multi-store spike. */
+export const INTERACTIVE_EXPRESSION_BYTES = 16 * MIB;
 const LONG_CALL_MS = 10 * 60_000;
 const SEED_BATCH = 5_000;
-const COPY_PAGE = 50_000;
+// With the interactive limit, the old 50,000-row page exceeded the cap
+// in the multi-store spike. Keep the full graph, read in smaller pages.
+const COPY_PAGE = 10_000;
 const MAX_CRASHES_PER_MINUTE = 3;
 
 interface WorkerSlot {
@@ -95,6 +99,10 @@ export class Constellation {
 	}
 
 	// ---- observation ---------------------------------------------------------
+
+	get expressionMemoryLimit(): number | undefined {
+		return this.engineOptions.expressionMemoryLimit;
+	}
 
 	snapshot(): ConstellationState {
 		return {
@@ -754,7 +762,8 @@ export class Constellation {
 			// DISTINCT keeps label order, but the pattern matches any order.
 			await this.copyPart(
 				from,
-				`MATCH (n${pattern}) WHERE labels(n) = $labels RETURN properties(n) AS p ORDER BY n.key, id(n) SKIP $skip LIMIT $limit`,
+				`MATCH (n${pattern}) WHERE labels(n) = $labels AND id(n) > $after ` +
+					'RETURN id(n) AS cursor, properties(n) AS p ORDER BY id(n) LIMIT $limit',
 				to,
 				`UNWIND $rows AS row CREATE (n${pattern}) SET n = row.p`,
 				{ labels }
@@ -770,8 +779,8 @@ export class Constellation {
 			// A node with several labels matches all of them; copy its relationships under the first only.
 			await this.copyPart(
 				from,
-				`MATCH (a:${la})-[r:${t}]->(b:${lb}) WHERE labels(a)[0] = $la AND labels(b)[0] = $lb ` +
-					'RETURN a.key AS a, b.key AS b, properties(r) AS p ORDER BY a.key, b.key, id(r) SKIP $skip LIMIT $limit',
+				`MATCH (a:${la})-[r:${t}]->(b:${lb}) WHERE labels(a)[0] = $la AND labels(b)[0] = $lb AND id(r) > $after ` +
+					'RETURN id(r) AS cursor, a.key AS a, b.key AS b, properties(r) AS p ORDER BY id(r) LIMIT $limit',
 				to,
 				`UNWIND $rows AS row MATCH (a:${la} {key: row.a}) MATCH (b:${lb} {key: row.b}) CREATE (a)-[r:${t}]->(b) SET r = row.p`,
 				{ la: a, lb: b }
@@ -787,19 +796,24 @@ export class Constellation {
 		}
 	}
 
-	// Pages are large because the engine has no cursor: each SKIP/LIMIT page costs
-	// about one full scan. The target is not `ready` yet, and nobody else can see it.
+	// ORDER BY with SKIP retains the skipped rows too, exceeding the interactive
+	// limit on later pages. The source is held against writes, so its internal
+	// ids are stable for this copy, including on parallel edges and unkeyed nodes.
 	private async copyPart(from: string, read: string, to: string, write: string, params: Params = {}): Promise<void> {
-		for (let skip = 0; ; skip += COPY_PAGE) {
-			const { rows, chunks } = await this.export(from, read, { ...params, skip, limit: COPY_PAGE }, SEED_BATCH);
+		let after = -1;
+		for (;;) {
+			const { rows, chunks, cursor } = await this.export(from, read, { ...params, after, limit: COPY_PAGE }, SEED_BATCH, true);
 			for (const rowsJson of chunks) await this.callWrite(to, { cypher: write, rowsJson });
 			if (rows < COPY_PAGE) return;
+			if (cursor === undefined || !Number.isSafeInteger(cursor) || cursor <= after)
+				throw new RuntimeError('engine', 'The fork did not advance to a new record.');
+			after = cursor;
 		}
 	}
 
 	/** Read rows to write elsewhere. Up to two statements: the read, and a check of its types. */
-	private export(store: string, cypher: string, params: Params | undefined, chunkSize: number) {
-		return this.call(store, 'export', { store, cypher, params, chunkSize }, this.callTimeoutMs + this.statementTimeoutMs);
+	private export(store: string, cypher: string, params: Params | undefined, chunkSize: number, withCursor = false) {
+		return this.call(store, 'export', { store, cypher, params, chunkSize, withCursor }, this.callTimeoutMs + this.statementTimeoutMs);
 	}
 
 	private async callWrite(store: string, statement: Statement): Promise<void> {
