@@ -16,8 +16,10 @@ function section(text, heading) {
 }
 
 function checkCoverage(instructions, readme) {
-  const blocks = [...section(instructions, 'Checks').matchAll(/^```(?:sh|bash)?\n([\s\S]*?)^```$/gm)];
+  const blocks = [...section(instructions, 'Checks').matchAll(/^```[^\n]*\n([\s\S]*?)^```$/gm)];
   assert.ok(blocks.length, 'no checks block in AGENTS.md');
+  const fences = section(instructions, 'Checks').match(/^\s*(?:```|~~~).*$/gm) ?? [];
+  assert.equal(fences.length, 2 * blocks.length, 'unexpected checks block in AGENTS.md');
   const commands = blocks.flatMap(([, code]) => code.replace(/\\\n\s*/g, ' ').split('\n'))
     .map((line) => line.replace(/(^|\s)#.*/, '').trim()).filter(Boolean);
   assert.ok(commands.length, 'empty checks block in AGENTS.md');
@@ -42,6 +44,11 @@ test('a new command or option needs its own entry', () => {
     assert.notEqual(changed, guide);
     assert.throws(() => checkCoverage(changed, inventory), /list "npm/);
   }
+});
+
+test('a check in a second shell block is covered too', () => {
+  const added = guide.replace('## Checks\n', '## Checks\n\n```shell\nnpm run extra\n```\n');
+  assert.throws(() => checkCoverage(added, inventory), /list "npm run extra"/);
 });
 
 test('an absent workflow or an unexplained manual check fails', () => {
