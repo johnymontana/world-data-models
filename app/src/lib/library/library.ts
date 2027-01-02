@@ -139,7 +139,7 @@ const WRITE_RELATIONSHIPS = (from: string, type: string, to: string) =>
 	`UNWIND $rows AS row MATCH (a:${from} {key: row.a}) MATCH (b:${to} {key: row.b}) CREATE (a)-[r:${type}]->(b) SET r = row.p`;
 const SET_STATUS = 'UNWIND $rows AS row MATCH (c:Claim {key: row.key}) SET c.status = row.status';
 
-interface Stored {
+export interface Stored {
 	source_id: string;
 	entry: Entry;
 }
@@ -164,23 +164,31 @@ export class Library {
 	 *
 	 * Only the fields of `Provenance` are kept from `provenance` and `each`.
 	 */
-	import(entries: Entry[], provenance: Provenance, { each }: { each?: EachEntry } = {}): Promise<ImportReport> {
+	import(entries: Entry[], provenance: Provenance, { each, preview }: { each?: EachEntry; preview?: Stored[] } = {}): Promise<ImportReport> {
 		return this.alone(async () => {
 			const reference = await this.host.reference();
+			const planFor = (stored: Stored[]) => {
+				// A handoff may have changed which entries a replacement would delete.
+				// Check inside the same queue as the write, including after setup.
+				if (preview && JSON.stringify(preview) !== JSON.stringify(stored)) {
+					throw new ImportRefused([problem('changed', provenance.source_id, 'The library changed. Review the new contents before importing again.')]);
+				}
+				return this.plan(entries, provenance, each, reference, stored);
+			};
 			let info = await this.ready();
 			if (!info) {
 				// Before there is a store: a refused import must not leave an empty one.
-				this.plan(entries, provenance, each, reference, []);
+				planFor([]);
 				info = this.usable(await this.opened(true));
 			}
 			// From reading the store to queueing the write nothing is waited for, so
 			// neither a handover to another tab nor its return fits in between.
-			let plan = this.plan(entries, provenance, each, reference, await this.stored());
+			let plan = planFor(await this.stored());
 			const { epoch } = info;
 			if (this.prepared !== epoch) {
 				for (const statement of SCHEMA) await this.host.runtime.execute(LIBRARY_STORE, statement);
 				this.prepared = epoch;
-				plan = this.plan(entries, provenance, each, reference, await this.stored());
+				plan = planFor(await this.stored());
 			}
 			await this.host.runtime.transaction(LIBRARY_STORE, plan.statements);
 			announceImport();
@@ -201,6 +209,11 @@ export class Library {
 				return { imports: [], exists: true, available: false, reason: err.message };
 			}
 		});
+	}
+
+	/** Entries and their import groups together, for previewing a replacement. */
+	snapshot(): Promise<Stored[]> {
+		return this.alone(async () => (await this.ready()) ? this.stored() : []);
 	}
 
 	/** Every entry in the source format, in order of id; with `source_id`, those of one import. `formatEntry` gives the file of each. */

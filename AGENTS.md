@@ -101,7 +101,10 @@ npm run spike:inundation      # time and memory, 16 million cells
    [docs/features/adding-a-model.md](docs/features/adding-a-model.md).
 4. **The app loads everything from its own origin** at run time, except data
    sources listed as live-readable in [docs/spikes/05-live-data.md](docs/spikes/05-live-data.md),
-   within each service's terms.
+   within each service's terms. For the owner's browser import decision
+   ([PLAN §11](docs/PLAN.md#11-decisions), 2027-01-01), these include DOI
+   lookup at Crossref, DataCite and OpenAlex on request, then OpenAI or
+   Anthropic (both if chosen) after the user confirms the source.
    No analytics, no font or script CDNs.
 5. **All Relate work runs in workers** through the runtime in
    `app/src/lib/runtime/`. Stores cooperate through shared keys and the

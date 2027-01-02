@@ -1,4 +1,4 @@
-// The library module for a browser check. No page imports anything yet, so the
+// The library module for a browser check. The
 // module is bundled here and mounted on a page that opens no store. It starts
 // the store host of the build.
 

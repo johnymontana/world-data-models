@@ -21,6 +21,11 @@ library beside them. An open page notices the first import in another tab and
 shows the entries when that tab releases the library. See
 [docs/features/knowledge-page.md](../docs/features/knowledge-page.md).
 
+**Import a paper** at `/import` looks up a DOI on request and shows the source
+before contacting a model provider. Supply your own key for one import. Choose
+claims and keep them in this browser. See
+[how the checks work](../docs/features/paper-intake.md#browser-import).
+
 Building a feature? Read
 [the contracts](../docs/architecture/app-foundation.md) first: what to import
 and what to leave alone.
@@ -111,6 +116,7 @@ src/lib/degree-days/ yearly heating and cooling degree days, and the list of cit
 src/lib/session/     the current scenario and its run; the registry of runs
 src/lib/lineage/     where a number comes from: recorder, trace and the panel beside each result
 src/lib/library/     what the user imported in this browser: the `library` store
+src/lib/import/      worker for ../intake/core, preview and messages
 src/lib/charts/      PlumeChart and SeriesChart, over Observable Plot
 src/lib/experiments/ one directory per experiment, found by its entry in ../knowledge/; their shared parts
 src/lib/shell/       page metadata for the navigation

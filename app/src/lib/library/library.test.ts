@@ -130,6 +130,19 @@ describe('importing', () => {
 		expect((await library.list()).imports).toMatchObject([{ source_id: 'paper', title: null, entries: 1 }]);
 	});
 
+	it('does not replace entries added or edited after the preview, even with identical ids', async () => {
+		const { library } = setup();
+		const empty = await library.snapshot();
+		await library.import(first(), provenance('mine'), { preview: empty });
+		const preview = await library.snapshot();
+		expect(preview.map((row) => row.source_id)).toEqual(['mine', 'mine', 'mine']);
+		expect(await refusal(library.import(first(), provenance('mine'), { preview: empty }))).toMatchObject([{ rule: 'changed' }]);
+		const changed = first().map((e) => e.type === 'Source' ? { ...e, title: 'Updated title' } : e);
+		await library.import(changed, provenance('mine'), { preview });
+		expect(await refusal(library.import(first(), provenance('mine'), { preview }))).toMatchObject([{ rule: 'changed' }]);
+		expect(await library.entries()).toEqual(changed);
+	});
+
 	it('replaces the entries of a paper imported again, and keeps what other imports link to', async () => {
 		const { library, rows } = setup();
 		await library.import([...first(), concept('dropped')], provenance('mine'));
