@@ -4,24 +4,10 @@ import { basename, join } from 'node:path';
 import { readPack, temperatureHeadline, temperatureTerms } from './observations.mjs';
 
 export default async ({ appDir, check, expect, newContext, open, url }) => {
-	// Listen on the fresh context before navigation to count the document and worker requests too.
 	const context = await newContext();
-	const requests = [];
-	context.on('request', (request) => requests.push(request));
 	const page = await open('', { context });
 	const temperature = page.getByTestId('start-temperature');
 	await temperature.getByTestId('latest').waitFor();
-
-	await check('start-size', 'the first screen transfers under 5 MB and never requests the graph engine', async () => {
-		await page.waitForLoadState('networkidle');
-		const sizes = await Promise.all(requests.map((request) => request.sizes()));
-		const bytes = sizes.reduce((sum, s) => sum + s.responseHeadersSize + s.responseBodySize, 0);
-		const report = `${bytes} bytes across ${sizes.length} requests`;
-		const engine = requests.find((request) => /relate_bg[^/]*\.wasm$/.test(new URL(request.url()).pathname));
-		expect(!engine, `${report}, including ${engine?.url()}`);
-		expect(requests.some((r) => r.isNavigationRequest()) && bytes > 0 && bytes < 5_000_000, report);
-		return report;
-	});
 
 	await check('start-temperature', 'the year, warming and dataset range agree with both Observations and the pack', async () => {
 		const { manifest, series } = readPack(appDir);

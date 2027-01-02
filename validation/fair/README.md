@@ -102,10 +102,11 @@ observed emissions. As a second set of inputs, the emissions that RCMIP publishe
 five experiments of its protocol v5.1.0 (Nicholls et al. 2020,
 <https://doi.org/10.5194/gmd-13-5175-2020>) are run. Two of them follow the
 protocol's setup, apart from the inputs listed under
-[What is done to the numbers](#what-is-done-to-the-numbers); for the three idealised ones it is **not the experiment as the protocol
-specifies it**, as the [table](#which-experiments) says. They reach states that the scenarios
-do not: runs that start in 1765 or 1850 and not in 1750, a year that removes 100 Gt
-of carbon, gases and aerosols that stop altogether, and a CMIP5 history.
+[What is done to the numbers](#what-is-done-to-the-numbers). The three
+idealised runs use [the emission rows only](#which-experiments). The five
+runs cover cases outside the pack, including starts in 1765 or 1850, a year
+that removes 100 Gt of carbon, gases and aerosols that stop altogether, and a
+CMIP5 history.
 
 **This tests the port, not the climate.** The calibration was made for the emissions
 in the pack, and [the pack's README](../../packs/scenarios/README.md) says that
@@ -122,10 +123,18 @@ of Python FaIR 2.3.0 and 2.2.5 (package versions in the requirements files, Pyth
 to the reference to the last bit. So are the committed members, and the forcing and
 concentration of all 61 species at the snapshot years.
 
-A few of those values are NaN on both sides. In three experiments one or two members
-pass 21.6 K, where the methane lifetime of Thornhill et al. (2021), linear in
-temperature, falls below zero; methane has no value from then on. The crate returns the same NaN
-and reports the year in `nonphysical_from`, which `rcmip.rs` checks.
+Each full RCMIP dump has NaN in the same places as the native build.
+
+* **CO2 airborne fraction** is undefined while cumulative CO2 emissions are
+  zero. This accounts for 21,025 values across all 841 members. It covers
+  the first 11 years of each pulse run and the first year of the bell curve,
+  RCP8.5 and SSP3-7.0-lowNTCF.
+* **Methane concentration** accounts for 271 values. In three experiments
+  one or two members warm by more than 21.6 K. The methane lifetime of
+  Thornhill et al. (2021), linear in temperature, falls below zero and
+  methane has no value from then on. The crate reports the first such
+  year in `nonphysical_from`. The test in `rcmip.rs` checks that year
+  for the bell curve and `esm-pi-CO2pulse`.
 
 The WebAssembly build, compared with the same full dumps under Node 22:
 
@@ -138,33 +147,40 @@ The WebAssembly build, compared with the same full dumps under Node 22:
 | top-of-atmosphere imbalance | 4.4e-10 | 5.0e-14 | 5.1e-5 | 9.9e-10 |
 | CO2 airborne fraction | 3.1e-15 | 9.1e-16 | 3.0e-8 | 8.0e-9 |
 
-FaIR 2.3 mode, the default, is within the allowance described under
-[Other platforms](#other-platforms-and-webassembly). FaIR 2.2 mode is not, for
-temperature taken value by value over all members: 7.0e-5 where the allowance is 5e-5,
-at a temperature below 0.001 K (the pulse runs pass through zero). The allowance is
-unchanged. The committed members, which CI checks, are far inside it (1.4e-9).
+The full WebAssembly run in FaIR 2.3 mode, the default, passes the limits
+under [Other platforms](#other-platforms-and-webassembly). In FaIR 2.2 mode
+`bench.mjs` reports the full run without applying a limit. The largest
+value-by-value relative temperature error (7.0e-5) occurs in
+`esm-ssp370-lowNTCF-gidden-allGHG`, member 280, in 1859. The surface
+temperature anomaly is then −7.3e-7 K. Relative to the largest magnitude in each
+temperature array, the largest error over all five runs is 1.9e-9. For the
+committed members, CI checks temperature value by value against 5e-5.
+Their largest relative temperature error is 1.4e-9.
 
 ### Which experiments
 
-`wdm-fair` takes emissions of every gas, in yearly steps. It has no mode that
-prescribes a concentration, so most of the protocol is out of reach. It is listed
-here. Names are those of the protocol's
-[submission template](https://zenodo.org/records/4589756); its emissions file has
-one set of rows for each group, under the name without `esm-` and `-allGHG`.
+`wdm-fair` takes yearly emissions of every gas. It cannot prescribe
+concentrations, so most of the protocol is out of reach. The table uses the
+names in the [submission template](https://zenodo.org/records/4589756).
+In the emissions file the six idealised scenarios keep `esm-`, as in
+`esm-pi-CO2pulse`. The histories are `historical` and `historical-cmip5`.
+RCP and SSP rows omit `esm-` and `-allGHG`, as in `rcp85`.
 
-"Emissions only" marks the idealised experiments in which CO2 is given as emissions and
-every other greenhouse gas is meant to stay at its pre-industrial concentration. The
-template says so for `esm-piControl`, and that the two pulse runs are identical to it
-apart from CO2. It does not say so for the bell curves, but
-[CMIP6](https://github.com/WCRP-CMIP/CMIP6_CVs) starts them from `esm-piControl`, and
-RCMIP's file has the same zeros for them. The model cannot hold those concentrations. What is run is the
-rows of the emissions file, zeros included, in Python FaIR and here alike. That is a
-valid comparison of the two implementations, but its results are not those of the
-protocol's experiment: in `esm-pi-CO2pulse`, member 420, methane falls from 729 ppb in
-1850 to 514 ppb in 1900, and the temperature has changed by 0.037 K in 1859, before the
-pulse. The experiments with the same mix and real histories (`esm-hist`, `esm-ssp585` and
-so on) are listed as not possible, because running their emission rows alone is the
-`-allGHG` experiment.
+The template holds greenhouse gases other than CO2 at pre-industrial
+concentrations in `esm-piControl`. Both pulses follow that control apart
+from CO2. For the bell curves we infer the same condition. The template
+does not specify it. Section 4.2 of the
+[Phase 1 paper](https://doi.org/10.5194/gmd-13-5175-2020) covers only
+experiments with prescribed CO2 concentrations.
+[CMIP6](https://github.com/WCRP-CMIP/CMIP6_CVs) starts the bell curves from
+`esm-piControl`, and RCMIP gives the same zero emissions for the other gases.
+
+"Emissions only" means that both implementations use the emission rows,
+zeros included, and let concentrations change. In `esm-pi-CO2pulse`, member
+420, methane falls from 729 ppb in 1850 to 514 ppb in 1900. Temperature has
+already changed by 0.037 K in 1859, before the pulse. For experiments with
+real histories (`esm-hist`, `esm-ssp585` and so on), running their emission
+rows alone gives the `-allGHG` experiment.
 
 Of the template's 92 experiments, 2 are run, 3 are run as emissions only, 16 are possible
 but not run, 3 are possible as emissions only but not run, and 68 are not possible.
@@ -175,7 +191,7 @@ but not run, 3 are possible as emissions only but not run, and 68 are not possib
 | `esm-pi-CO2pulse` | **run, emissions only** | Idealised: 100 Gt of carbon added in 1860. Other gases as above. 1850–2101 |
 | `esm-pi-cdr-pulse` | **run, emissions only** | Idealised: 100 Gt of carbon removed in 1860. Other gases as above. 1850–2101 |
 | `esm-rcp85-allGHG` | **run** | History and future of CMIP5. 1765–2300 |
-| `esm-ssp370-lowNTCF-gidden-allGHG` | **run** | History and future of CMIP6, with low methane and aerosols. The only one for which RCMIP gives all 51 species. 1750–2300 |
+| `esm-ssp370-lowNTCF-gidden-allGHG` | **run** | History and future of CMIP6, with low methane and aerosols. The only one of the five runs for which RCMIP gives all 51 species. 1750–2300 |
 | `esm-bell-750PgC`, `esm-bell-2000PgC` | emissions only, not run | The same curve in another size |
 | `esm-piControl` | emissions only, not run | The pulse runs without the pulse |
 | `esm-piControl-allGHG` | possible, not run | Every gas at constant pre-industrial emissions, which each group diagnoses for its own model; RCMIP's file gives only the zero perturbation |
@@ -214,12 +230,10 @@ and units:
   others): in the idealised runs that of
   1750, kept constant; in `esm-rcp85-allGHG` the history and ssp585. RCMIP's
   Halon-1202 is left out, because the calibration has no such species.
-* **Zeros mean zeros.** In the idealised runs RCMIP gives zero for everything but
-  CO2, as a perturbation of a pre-industrial state in which the other greenhouse gases keep
-  their concentrations. FaIR reads zero as no emissions at all, natural ones included, so methane,
-  nitrous oxide, CH3Cl and others fall below their 1750 level. The RCPs have the
-  same in 1765. The values are passed on as published, which is why the three idealised
-  runs are not the protocol's experiments.
+* **Zeros mean zeros.** In the idealised runs RCMIP gives zero for everything
+  but CO2. FaIR reads zero as no emissions at all, natural ones included, so
+  methane, nitrous oxide, CH3Cl and others fall below their 1750 levels. The
+  RCPs have the same zeros in 1765.
 * **NOx from burning.** RCMIP v5.1.0 gives it as NO and not as NO2, according to the
   documentation of `fill_from_rcmip`; fair-calibrate corrects that. It is left as published.
 * **Natural forcing.** Solar and volcanic forcing are the pack's for the years of the
@@ -344,20 +358,27 @@ FaIR 2.2 column is the cancellation described in point 1 and is no worse
 than the reference's disagreement with itself. This is why the port follows
 FaIR 2.3 by default.
 
-For that reason the tests make one allowance, and only on a platform whose
-`exp` fails the probe: total forcing, the energy imbalance and the stochastic
-forcing are held to 1e-10 relative to the series range instead of element by
-element, and FaIR 2.2 mode is held to 5e-5.
+On platforms whose `exp` fails the probe, the Rust tests of the committed
+members check total forcing, the energy imbalance and stochastic forcing
+relative to the series range. The limit is 1e-10 in FaIR 2.3 mode and 5e-5
+in FaIR 2.2 mode.
 
 `crates/wdm-fair/js/bench.mjs --check` compares the WebAssembly build with
-the deterministic golden runs, those of the RCMIP experiments included. FaIR 2.3 mode is held to 1e-10 value by value,
-the energy imbalance included, and so are the forcing and concentration of
-all 61 species at the snapshot years, with one exception: the concentration of
-CH2Cl2, which ends at −1.6e-5 ppt, what is left of a cancellation, is held to
-1e-10 of its own range. FaIR 2.2 mode gets the allowance above: 5e-5, with
-total forcing and the energy imbalance relative to the series range. The
-stochastic golden runs are not compared, because the module's interface does
-not take noise from outside.
+the committed deterministic runs, including RCMIP. In FaIR 2.3 mode it
+checks each value against 1e-10, including the energy imbalance and the
+forcing and concentration of all 61 species at the snapshot years. The one
+exception is CH2Cl2 concentration, which ends at −1.6e-5 ppt after
+cancellation. The script checks it against 1e-10 of its own range. In FaIR
+2.2 mode the limit is 5e-5 value by value, with total forcing and the energy
+imbalance relative to the series range. The stochastic golden runs are not
+compared, because the module's interface does not take noise from outside.
+
+With `--full DIR`, the script also compares all 841 members in the supplied
+dump. For FaIR 2.3 it checks each array against 1e-10 relative to its
+largest magnitude. It also checks each value against 1e-10 except for total
+forcing and the energy imbalance. For FaIR 2.2 it reports the full results
+without applying a limit. In that case only the committed members determine
+whether `--check` passes.
 
 ## Golden file format
 

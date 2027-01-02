@@ -41,7 +41,9 @@ because anyone could have produced them:
 
 ## What is watched
 
-Each check below was run against the live source on 2027-01-01.
+The live run on 2027-01-01 covered the checks below except the three Relate
+packages. Their dry runs use local npm and PyPI responses in
+[`relate.test.mjs`](../../pipeline/watch/test/relate.test.mjs).
 
 ### Sources the app uses
 
@@ -49,6 +51,9 @@ Each check below was run against the live source on 2027-01-01.
 | --- | --- | --- |
 | FaIR calibration (fair-calibrate) | Newest version of the Zenodo series | 1.4.1 |
 | FaIR climate model (Python package fair) | PyPI release feed | 2.3.0 |
+| Relate browser engine (`@relate/relate-wasm`) | Highest final x.y.z version on npm | 1.7.0 |
+| Relate wheel (`relate-db`) | PyPI release feed | 1.7.0 |
+| `@johnymontana/spatially-relate` | Highest final x.y.z version on npm | 0.6.0 |
 | FaIR calibration paper (corrections, retraction) | Crossref notices on the DOI | as published |
 | FaIR model description paper (corrections, retraction) | Crossref notices on the DOI | as published |
 | RCMIP protocol (SSP emissions) | Newest version of the Zenodo series | v5.1.0 |
@@ -60,6 +65,13 @@ Each check below was run against the live source on 2027-01-01.
 | CMIP7 ScenarioMIP scenario data (IIASA release) | Newest version of the Zenodo series | v0.1 |
 | CMIP7 ScenarioMIP greenhouse gas concentrations | Newest version of the Zenodo series | 1.1.0 |
 | CMIP7 ScenarioMIP design paper (corrections, retraction) | Crossref notices on the DOI | as published |
+
+The browser engine and the wheel can appear on their registries at different
+times. Each gets its own notice. Follow the [Relate upgrade
+steps](../architecture/relate-upgrade.md) to change them together and check
+compatibility with spatially-relate. The watch list dates come from the
+[Relate release record](../research/03-relate-engine.md) and, for
+spatially-relate, the [date its version was observed](../research/02-spatially-relate-audit.md).
 
 Every `manifest.json` outside `pipeline/` is also read on each run. Any source
 there with a DOI or a Zenodo record is watched without an entry. On 2027-01-01
@@ -175,6 +187,7 @@ looks for something it already knows, and fails without it:
 | Editions and volumes at Crossref or DataCite, yearly pages | The baseline edition, or one of its volumes, is not found |
 | IPCC registrations | The newest report known today is not in the list, or an IPCC entry has no date |
 | Python package | The newest release listed is older than the baseline |
+| npm package | The registry answers for another package or omits the baseline version |
 | Repository tags | The baseline tag is not listed |
 | Zenodo series | The newest record belongs to another series |
 | Notices on a DOI | The answer is about another DOI. If the registry renamed the field that holds notices, this would not notice |
