@@ -31,5 +31,5 @@ export function library(): Library {
 	}));
 }
 
-export { ImportRefused, type EachEntry, type ImportList, type ImportRecord, type ImportReport, type Library, type SharedLink } from './library';
+export { ImportRefused, type EachEntry, type ImportList, type ImportRecord, type ImportReport, type Library, type SharedLink, type Stored } from './library';
 export type { Reference } from './reference';

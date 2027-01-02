@@ -37,7 +37,8 @@ export default defineConfig({
 	optimizeDeps: { exclude: ['@relate/relate-wasm', '@johnymontana/spatially-relate'] },
 	// Imported from the repository root: the model crates' JavaScript wrappers from ../crates; from
 	// ../knowledge the shared core, which the knowledge page and the library use, and the experiments' entries.
-	server: { fs: { allow: ['../crates', '../knowledge'] } },
+	// The paper import worker uses the same intake as the offline host.
+	server: { fs: { allow: ['../crates', '../knowledge', '../intake'] } },
 	preview: { port: 4173, strictPort: true },
 	test: { include: ['src/**/*.test.ts'], environment: 'node' }
 });
