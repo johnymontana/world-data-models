@@ -1,6 +1,7 @@
 // The observations page against its pack. The expected numbers are worked out
 // here from the CSV files and a direct run of the model, apart from the app's code.
 
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { instantiate } from '../../crates/wdm-fair/js/wdm-fair.mjs';
@@ -61,6 +62,8 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 	const section = (id) => page.getByTestId(`indicator-${id}`);
 	const text = (id, test) => section(id).getByTestId(test).textContent();
 	const same = (got, want, what) => expect(got === want, `${what}: page ${got}, pack ${want}`);
+	const title = (id) => manifest.files.find((f) => f.id === id).title;
+	const modelReady = (p) => p.locator('[data-testid=model-status][data-status=ready]').waitFor({ timeout: 60_000 });
 	await section('temperature').waitFor({ timeout: 30_000 });
 
 	await check('observations-temperature', 'warming in the newest year and over ten years equals a separate calculation from the pack', async () => {
@@ -248,8 +251,8 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		expect(Math.abs(Number(cells[2]) - temperature(series)[0].get(2000)) < 1e-5 && Math.abs(Number(cells[7]) - raw.get(2000)) < 1e-5, cells.join());
 	});
 
-	await check('observations-model', 'the FaIR numbers beside the observations equal a direct run of the module, and the page says it was calibrated to them', async () => {
-		await page.locator('[data-testid=model-status][data-status=ready]').waitFor({ timeout: 60_000 });
+	await check('observations-model', 'the numbers and CO₂ years outside the range agree with a direct FaIR run, and the page explains the calibration', async () => {
+		await modelReady(page);
 		const pack = (name) => readFileSync(join(appDir, '..', 'packs', 'scenarios', name), 'utf8');
 		const ensemble = (await instantiate(readFileSync(join(appDir, 'src', 'lib', 'models', 'wasm', 'wdm-fair.wasm')))).createEnsemble(
 			pack('species_configs_properties.csv'),
@@ -274,18 +277,55 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		same(await shown('observed-decade-high'), fixed(Math.max(...observed), 2), 'observed high');
 		same(await shown('inside'), String(observed.filter((v) => v >= percentile(warming, 5) && v <= percentile(warming, 95)).length), 'datasets inside the range');
 		same(await page.getByTestId('observed-decade').textContent(), await text('temperature', 'decade'), 'observed decade');
-		const gases = ['co2-noaa-global', 'co2-igcc'].map((n) => series[n]);
-		const end = newestShared(gases);
-		const co2 = mean(decades(gases, end));
+		const noaa = series['co2-noaa-global'];
+		const end = last(noaa);
+		const co2 = over(noaa, end - 9, end);
 		const ppm = members((m) => period(carbon, m, end - 9, end));
-		same(await page.getByTestId('observed-co2').textContent(), fixed(co2, 1), 'observed CO2');
+		expect((await shown('model-co2')).includes(`${end - 9}–${end}`), 'CO2 comparison does not cover the last ten complete NOAA years');
+		same(await shown('observed-co2'), fixed(co2, 1), 'observed CO2');
 		for (const p of [5, 50, 95]) same(await shown(`model-co2-p${p}`), fixed(percentile(ppm, p), 1), `CO2 p${p}`);
+		const inside = (v, values) => v >= percentile(values, 5) && v <= percentile(values, 95);
+		same(await shown('co2-position'), inside(co2, ppm) ? 'inside' : 'outside', 'NOAA decade in the FaIR range');
+		const outside = [];
+		for (const [year, value] of noaa) {
+			if (year <= 2022) continue;
+			const annual = members((m) => period(carbon, m, year, year));
+			if (!inside(value, annual)) outside.push(year);
+		}
+		same(await shown('co2-outside-years'), outside.join(', ') || 'none', 'complete NOAA years outside the FaIR range after 2022');
+		const chart = page.locator('#model').getByRole('img', { name: /CO₂ concentration/ });
+		const label = await chart.getAttribute('aria-label');
+		for (const id of ['co2-noaa-global', 'co2-igcc']) expect(label.includes(title(id)), `${id} missing from ${label}`);
 		const note = await page.getByTestId('calibration-note').textContent();
 		expect(/not independent evidence/.test(note) && /observed warming/.test(note), note);
 		const emissions = await shown('emissions-note');
 		expect(/N₂O and most other gases/.test(emissions) && /observed in 2019/.test(emissions), emissions);
 		expect((await page.locator('#model svg[role=img]').count()) === 2, 'expected two model charts');
-		return `model ${fixed(percentile(warming, 50), 2)} °C (${fixed(percentile(warming, 5), 2)} to ${fixed(percentile(warming, 95), 2)}), CO2 ${fixed(percentile(ppm, 50), 1)} ppm (${fixed(percentile(ppm, 5), 1)} to ${fixed(percentile(ppm, 95), 1)}) against ${fixed(co2, 1)}`;
+		return `model ${fixed(percentile(warming, 50), 2)} °C (${fixed(percentile(warming, 5), 2)} to ${fixed(percentile(warming, 95), 2)}), CO2 ${fixed(percentile(ppm, 50), 1)} ppm (${fixed(percentile(ppm, 5), 1)} to ${fixed(percentile(ppm, 95), 1)}) against ${fixed(co2, 1)}, outside years ${outside.join(', ') || 'none'}`;
+	});
+
+	await check('observations-co2-headline', 'only complete years of the headline series count, even when the two global means differ', async () => {
+		// The two real decade means round to the same tenth. Give the headline a
+		// distinct decade below the range and one later, unfinished year.
+		const body = [
+			'year,value,lower,upper,unit,baseline,status,months',
+			...Array.from({ length: 10 }, (_, i) => `${2014 + i},${300 + i},,,ppm,,complete,12`),
+			'2024,310,,,ppm,,partial,3'
+		].join('\n');
+		const changed = structuredClone(manifest);
+		const file = changed.files.find((f) => f.id === 'co2-noaa-global');
+		Object.assign(file, {
+			title: 'Synthetic global mean', first: 2014, last: 2024, lastComplete: 2023, rows: 11,
+			bytes: Buffer.byteLength(body), sha256: createHash('sha256').update(body).digest('hex')
+		});
+		const context = await newContext();
+		await context.route('**/model-packs/observations/manifest.json', (route) => route.fulfill({ json: changed }));
+		await context.route(`**/model-packs/observations/${file.path}`, (route) => route.fulfill({ contentType: 'text/csv', body }));
+		const other = await open('observations', { context });
+		await modelReady(other);
+		same(await other.getByTestId('observed-co2').textContent(), '304.5', 'synthetic 2014–2023 mean');
+		same(await other.getByTestId('co2-position').textContent(), 'outside', 'synthetic decade below the range');
+		same(await other.getByTestId('co2-outside-years').textContent(), '2023', 'only complete years after 2022');
 	});
 
 	await check('observations-tampered', 'a file that does not match its checksum is refused, with a message and no numbers', async () => {
@@ -301,15 +341,65 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		expect((await bad.getByTestId('headline').count()) === 0, 'numbers are shown anyway');
 	});
 
-	await check('observations-stale', 'a dataset that could not be refreshed is marked', async () => {
+	const withManifest = async (change) => {
 		const context = await newContext();
 		await context.route('**/model-packs/observations/manifest.json', async (route) => {
 			const response = await route.fetch();
 			const changed = await response.json();
-			changed.files.find((f) => f.id === 'glaciers-wgms').check = { state: 'stale', date: '2030-01-07', error: 'unreachable' };
+			change(changed);
 			await route.fulfill({ response, json: changed });
 		});
-		const other = await open('observations', { context });
+		return open('observations', { context });
+	};
+
+	for (const missing of ['temperature-igcc', 'co2-noaa-global']) {
+		await check(`observations-missing-${missing}`, `without ${missing} the page explains the gap and keeps the other indicators`, async () => {
+			const other = await withManifest((changed) => {
+				changed.files = changed.files.filter((f) => f.id !== missing);
+			});
+			await modelReady(other);
+			for (const id of Object.keys(CHANGES)) {
+				const indicator = other.getByTestId(`indicator-${id}`);
+				await indicator.getByRole('img').waitFor();
+				if (id === 'co2' && missing === 'co2-noaa-global') continue;
+				expect(await indicator.getByTestId('latest').isVisible(), `no ${id} headline without ${missing}`);
+			}
+			if (missing === 'temperature-igcc') {
+				const t = other.getByTestId('indicator-temperature');
+				const note = await t.getByTestId('unaligned').innerText();
+				expect(note.includes(missing), note);
+				const chart = await t.getByRole('img').getAttribute('aria-label');
+				const model = await other.locator('#model').getByRole('img', { name: /Global warming/ }).getAttribute('aria-label');
+				for (const id of ['temperature-era5', 'temperature-jma']) {
+					expect(note.includes(title(id)), note);
+					expect(!chart.includes(title(id)) && !model.includes(title(id)), `${id} drawn without its anchor`);
+				}
+				const had = series['temperature-hadcrut5'];
+				const offset = over(had, 1850, 1900);
+				const decade = fixed(over(had, last(had) - 9, last(had)) - offset, 2);
+				expect(chart.includes(title('temperature-hadcrut5')) && model.includes(title('temperature-hadcrut5')), 'HadCRUT5 missing');
+				same(await t.getByTestId('latest').textContent(), fixed(had.get(last(had)) - offset, 2), 'HadCRUT5 alone');
+				same(await t.getByTestId('decade').textContent(), decade, 'HadCRUT5 decade');
+				same(await other.getByTestId('observed-decade').textContent(), decade, 'HadCRUT5 beside FaIR');
+			} else {
+				const c = other.getByTestId('indicator-co2');
+				const note = await c.getByTestId('missing-headline').innerText();
+				expect(note.includes(missing), note);
+				expect((await c.getByTestId('headline').count()) === 0, 'a replacement headline was chosen');
+				expect((await other.getByTestId('observed-co2').count()) === 0, 'a replacement CO2 mean was chosen');
+				expect((await other.getByTestId('co2-outside-years').count()) === 0, 'annual comparisons shown without NOAA');
+				const chart = await c.getByRole('img').getAttribute('aria-label');
+				for (const id of ['co2-igcc', 'co2-noaa-mauna-loa', 'co2-scripps-mauna-loa']) expect(chart.includes(title(id)), `${id} missing`);
+				const model = await other.locator('#model').getByRole('img', { name: /CO₂ concentration/ }).getAttribute('aria-label');
+				expect(model.includes(title('co2-igcc')) && !model.includes(title(missing)), model);
+			}
+		});
+	}
+
+	await check('observations-stale', 'a dataset that could not be refreshed is marked', async () => {
+		const other = await withManifest((changed) => {
+			changed.files.find((f) => f.id === 'glaciers-wgms').check = { state: 'stale', date: '2030-01-07', error: 'unreachable' };
+		});
 		const note = other.getByTestId('indicator-glaciers').getByText('Not refreshed');
 		await note.waitFor({ timeout: 30_000 });
 		const others = manifest.files.filter((f) => f.id !== 'glaciers-wgms' && f.check.state === 'stale' && series[f.id]).length;
