@@ -383,7 +383,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const waiting = await recorded(second, 'observations');
 		expect(waiting !== id, 'the second tab read the store of the first');
 		await owner.close();
-		await second.waitForFunction((i) => globalThis.__wdm.observations.recorded()?.id === i, id, { timeout: 30_000 });
+		await second.waitForFunction((i) => globalThis.__wdm?.observations?.recorded()?.id === i, id, { timeout: 30_000 });
 		const runs = await runsOf(second, 'observations');
 		expect(runs.length === 1 && runs[0].id === id && runs[0].stored, JSON.stringify(runs.map((r) => [r.id, r.stored])));
 		await own.close();
@@ -394,7 +394,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		const p = await open('two-layer', { context: own });
 		await recorded(p, 'twoLayer');
 		await p.getByTestId('scenario-fair').check();
-		await p.waitForFunction(() => globalThis.__wdm.twoLayer.recorded()?.scenario, null, { timeout: 90_000 });
+		await p.waitForFunction(() => globalThis.__wdm?.twoLayer?.recorded()?.scenario, null, { timeout: 90_000 });
 		// Both runs so far are two-layer runs. Add a FaIR run that the model filter must remove.
 		await p.getByRole('navigation').getByRole('link', { name: 'Observations', exact: true }).click();
 		const observed = await recorded(p, 'observations');
