@@ -105,7 +105,7 @@ const AR6_2081_2100: [(&str, f64, f64, f64); 5] = [
 #[test]
 fn end_of_century_warming_is_consistent_with_ar6() {
     let ensemble = load_ensemble();
-    assert_eq!(ensemble.len(), 841);
+    assert_eq!(ensemble.len(), common::pack_members());
     println!("warming 2081-2100 relative to 1850-1900, K: median [5%, 95%]");
     println!("scenario    this ensemble          AR6 assessed");
     for (scenario, best, low, high) in AR6_2081_2100 {

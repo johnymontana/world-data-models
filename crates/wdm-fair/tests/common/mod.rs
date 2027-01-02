@@ -174,6 +174,14 @@ pub fn pack_text(name: &str) -> String {
     read(&repo().join("packs/scenarios").join(name))
 }
 
+/// The member count declared by the pack, independent of the parsed CSV.
+pub fn pack_members() -> usize {
+    let manifest = Json::parse(&pack_text("manifest.json"));
+    let members = manifest.get("model").unwrap().get("members").unwrap().num();
+    assert!(members > 0.0 && members == (members as usize) as f64);
+    members as usize
+}
+
 /// The calibrated ensemble from the scenario pack.
 pub fn load_ensemble() -> Ensemble {
     let pack = repo().join("packs/scenarios");
@@ -264,6 +272,12 @@ pub struct Golden {
 impl Golden {
     pub fn load(dir: &Path) -> Golden {
         let index = Json::parse(&read(&dir.join("index.json")));
+        assert_eq!(
+            index.get("n_members_total").unwrap().num(),
+            pack_members() as f64,
+            "reference and pack disagree on member count: {}",
+            dir.display()
+        );
         let mut files: BTreeMap<String, Vec<u8>> = BTreeMap::new();
         let mut arrays = Vec::new();
         for entry in index.get("arrays").unwrap().array() {

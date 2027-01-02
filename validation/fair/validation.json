@@ -2,6 +2,7 @@
   "format": 1,
   "family": "fair",
   "golden": {
+    "validation/fair/calibrations/1.4.1.json": "e0ed1440f6c3d3242b0f8a1d4dcd1d82157e6cb394eb44da4bc6499ae59b1017",
     "validation/fair/golden/fair-2.2/deterministic.bin": "13c8e6aa5e37fffc5fb4a3b630bda5e9515a326733ec0a8c665bbef9431403bc",
     "validation/fair/golden/fair-2.2/ebm.bin": "c18cb031f23578e5bd588cb0599b4f16fd3833f7ef3354227325be4db27abd84",
     "validation/fair/golden/fair-2.2/index.json": "334900bcb495d55e1ce4644961c00481a4cc787168a421fbba3f9f5c9a578b94",
@@ -29,16 +30,17 @@
   },
   "rebuild": {
     "commands": [
-      "uv venv --python 3.13 .venv-2.2.5",
+      "uv venv --python 3.13.18 .venv-2.2.5",
       "uv pip install --python .venv-2.2.5/bin/python -r validation/fair/requirements-fair-2.2.5.txt",
-      "uv venv --python 3.13 .venv-2.3.0",
+      "uv venv --python 3.13.18 .venv-2.3.0",
       "uv pip install --python .venv-2.3.0/bin/python -r validation/fair/requirements-fair-2.3.0.txt",
-      ".venv-2.2.5/bin/python validation/fair/fetch_sources.py",
+      ".venv-2.2.5/bin/python validation/fair/fetch_sources.py --calibration 1.4.1",
+      ".venv-2.2.5/bin/python validation/fair/build_pack.py --calibration 1.4.1",
       ".venv-2.3.0/bin/python validation/fair/rcmip_inputs.py",
-      ".venv-2.2.5/bin/python validation/fair/make_golden.py",
-      ".venv-2.2.5/bin/python validation/fair/make_golden.py --rcmip",
-      ".venv-2.3.0/bin/python validation/fair/make_golden.py",
-      ".venv-2.3.0/bin/python validation/fair/make_golden.py --rcmip"
+      ".venv-2.2.5/bin/python validation/fair/make_golden.py --calibration 1.4.1",
+      ".venv-2.2.5/bin/python validation/fair/make_golden.py --rcmip --calibration 1.4.1",
+      ".venv-2.3.0/bin/python validation/fair/make_golden.py --calibration 1.4.1",
+      ".venv-2.3.0/bin/python validation/fair/make_golden.py --rcmip --calibration 1.4.1"
     ],
     "script": "validation/fair/make_golden.py"
   },
@@ -85,6 +87,7 @@
             }
           ],
           "golden": [
+            "validation/fair/calibrations/1.4.1.json",
             "validation/fair/golden/fair-2.3/deterministic.bin",
             "validation/fair/golden/fair-2.3/index.json",
             "validation/fair/golden/fair-2.3/libm.bin"
@@ -133,6 +136,7 @@
             }
           ],
           "golden": [
+            "validation/fair/calibrations/1.4.1.json",
             "validation/fair/golden/fair-2.2/deterministic.bin",
             "validation/fair/golden/fair-2.2/index.json",
             "validation/fair/golden/fair-2.2/libm.bin"
@@ -177,6 +181,7 @@
             }
           ],
           "golden": [
+            "validation/fair/calibrations/1.4.1.json",
             "validation/fair/golden/fair-2.3/snapshots.bin",
             "validation/fair/golden/fair-2.3/index.json"
           ],
@@ -212,6 +217,7 @@
             }
           ],
           "golden": [
+            "validation/fair/calibrations/1.4.1.json",
             "validation/fair/golden/fair-2.3/ebm.bin",
             "validation/fair/golden/fair-2.3/index.json"
           ],
@@ -246,6 +252,7 @@
             }
           ],
           "golden": [
+            "validation/fair/calibrations/1.4.1.json",
             "validation/fair/golden/fair-2.2/ebm.bin",
             "validation/fair/golden/fair-2.2/index.json"
           ],
@@ -280,6 +287,7 @@
             }
           ],
           "golden": [
+            "validation/fair/calibrations/1.4.1.json",
             "validation/fair/golden/fair-2.3/stochastic.bin",
             "validation/fair/golden/fair-2.3/index.json",
             "validation/fair/golden/fair-2.3/libm.bin"
@@ -320,6 +328,7 @@
             }
           ],
           "golden": [
+            "validation/fair/calibrations/1.4.1.json",
             "validation/fair/golden/fair-2.2/stochastic.bin",
             "validation/fair/golden/fair-2.2/index.json",
             "validation/fair/golden/fair-2.2/libm.bin"
@@ -357,6 +366,7 @@
             }
           ],
           "golden": [
+            "validation/fair/calibrations/1.4.1.json",
             "validation/fair/golden/rcmip-fair-2.3/deterministic.bin",
             "validation/fair/golden/rcmip-fair-2.3/index.json",
             "validation/fair/golden/rcmip-fair-2.3/libm.bin",
@@ -401,6 +411,7 @@
             }
           ],
           "golden": [
+            "validation/fair/calibrations/1.4.1.json",
             "validation/fair/golden/rcmip-fair-2.2/deterministic.bin",
             "validation/fair/golden/rcmip-fair-2.2/index.json",
             "validation/fair/golden/rcmip-fair-2.2/libm.bin",
@@ -443,6 +454,7 @@
             }
           ],
           "golden": [
+            "validation/fair/calibrations/1.4.1.json",
             "validation/fair/golden/rcmip-fair-2.3/snapshots.bin",
             "validation/fair/golden/rcmip-fair-2.3/index.json",
             "validation/fair/rcmip/emissions_esm-bell-1000PgC.csv",
@@ -484,6 +496,7 @@
             }
           ],
           "golden": [
+            "validation/fair/calibrations/1.4.1.json",
             "validation/fair/rcmip/emissions_esm-bell-1000PgC.csv",
             "validation/fair/rcmip/emissions_esm-pi-CO2pulse.csv",
             "validation/fair/rcmip/manifest.json"
@@ -597,6 +610,7 @@
             }
           ],
           "golden": [
+            "validation/fair/calibrations/1.4.1.json",
             "validation/fair/golden/fair-2.3/index.json"
           ],
           "tests": [
