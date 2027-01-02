@@ -7,10 +7,11 @@
 	import { describeTwoLayerRun, ebmModule, ebmService, forcingOf, LATE_CENTURY, PREINDUSTRIAL, yearsMean, type SimpleForcing, type TwoLayerRun } from '../../lib/models/ebm';
 	import { bandAt, fairService, isAbort, periodSummary, type FairRun } from '../../lib/models/fair';
 	import { percentilesOf } from '../../lib/models/percentiles';
-	import { runRegistry, session } from '../../lib/session';
+	import TimeScrubber from '../../lib/session/TimeScrubber.svelte';
+	import { clampYear, runRegistry, session } from '../../lib/session';
 	import { TWO_LAYER_DEFAULTS } from '../../../../crates/wdm-ebm/js/wdm-ebm.mjs';
 
-	const { current } = session();
+	const { current, year } = session();
 	const ebm = ebmService();
 	const runs = recorder();
 	const { recording } = runs;
@@ -37,7 +38,6 @@
 	let level = $state(DOUBLING);
 	/** The year in the detail table: years since the start, and a calendar year with FaIR's forcing. */
 	let yearSince = $state(100);
-	let calendarYear = $state(2100);
 
 	let fair = $state.raw<FairRun | null>(null);
 	let fairError = $state('');
@@ -104,12 +104,8 @@
 	/** The results on screen are not yet those of the chosen forcing. */
 	const waiting = $derived(!shown || shown.scenario !== scenario || (scenario === 'fair' && shown.fair !== fair));
 	// Follows the run on screen and not the radio button, so that it always fits the charts.
-	const inspect = $derived(shown?.fair ? calendarYear : yearSince);
-	function setInspect(year: number) {
-		if (shown?.fair) calendarYear = year;
-		else yearSince = year;
-	}
 	const domain = $derived<[number, number]>(shown?.fair ? [1850, 2300] : [0, YEARS]);
+	const inspect = $derived(shown?.fair ? clampYear($year, ...domain) : yearSince);
 	const at = $derived.by(() => {
 		if (!shown) return null;
 		const { run, years, forcing, feedback } = shown;
@@ -261,9 +257,11 @@
 
 					<h2>One year in detail, and what is still to come</h2>
 					<!-- Made anew when the range changes: a browser clamps a value to the old range for good. -->
-					{#key domain[0]}
-						<Slider label="Year" bind:value={() => inspect, setInspect} min={domain[0]} max={domain[1]} step={1} show={(v) => `${v}`} testid="inspect" />
-					{/key}
+					{#if shown.fair}
+						<TimeScrubber first={domain[0]} last={domain[1]} testid="inspect" />
+					{:else}
+						<Slider label="Year" bind:value={yearSince} min={domain[0]} max={domain[1]} step={1} show={(v) => `${v}`} testid="inspect" />
+					{/if}
 					<div class="scroll">
 						<table data-testid="detail">
 							<caption class="visually-hidden">The model in year {at.year}</caption>

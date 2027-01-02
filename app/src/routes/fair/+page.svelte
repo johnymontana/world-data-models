@@ -11,10 +11,12 @@
 	import { memberDifference, periodPercentiles } from '../../lib/fair-explorer/statistics';
 	import WarmingView from '../../lib/fair-explorer/WarmingView.svelte';
 	import { LineagePanel } from '../../lib/lineage';
-	import { fairService, periodSummary, type FairRun } from '../../lib/models/fair';
-	import { runRegistry, session } from '../../lib/session';
+	import { fairService, periodSummary, valueAt, type FairRun } from '../../lib/models/fair';
+	import { clampYear, runRegistry, session } from '../../lib/session';
+	import TimeScrubber from '../../lib/session/TimeScrubber.svelte';
 
 	const lab = explorer();
+	const { year } = session();
 	const registry = runRegistry();
 	const { revision } = registry;
 
@@ -34,6 +36,13 @@
 	const run = $derived(shown?.run ?? null);
 	const warming = $derived(run && periodSummary(run, 'warming', 2081, 2100));
 	const number = (value: number) => value.toFixed(2).replace('-', '−');
+
+	const marked = $derived(clampYear($year, 1850, horizon));
+	const valueText = $derived(
+		run && view === 'warming'
+			? `Start of ${marked}, ${number(valueAt(run, 'warming', marked))} °C median warming above 1850–1900`
+			: `Year ${marked}`
+	);
 
 	/** What the edits do to each member's warming, against the scenario without them. */
 	const change = $derived.by(() => {
@@ -150,6 +159,8 @@
 					{/if}
 				</div>
 			{/if}
+
+			<TimeScrubber first={1850} last={horizon} disabled={!run} {valueText} />
 
 			<div role="tablist" aria-label="Views" tabindex="-1" onkeydown={moveTab}>
 				{#each VIEWS as { id, label } (id)}

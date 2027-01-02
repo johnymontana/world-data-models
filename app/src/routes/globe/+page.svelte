@@ -17,7 +17,8 @@
 	import { LineagePanel, recorder } from '../../lib/lineage';
 	import LicenceLabel from '../../lib/packs/LicenceLabel.svelte';
 	import { sharedConstellation } from '../../lib/runtime/shared';
-	import { describeFairRun, runRegistry, session } from '../../lib/session';
+	import TimeScrubber from '../../lib/session/TimeScrubber.svelte';
+	import { clampYear, describeFairRun, runRegistry, session } from '../../lib/session';
 
 	const FIRST_YEAR = 1850;
 	const LAST_YEAR = 2100;
@@ -28,9 +29,8 @@
 		[5, '5th percentile'],
 		[95, '95th percentile']
 	] as const;
-	const YEARS_PER_SECOND = 12;
 
-	const { current } = session();
+	const { current, year: requestedYear, place } = session();
 	const registry = runRegistry();
 	const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
@@ -55,10 +55,9 @@
 
 	// What the visitor chose.
 	let mode = $state<'run' | 'level'>('run');
-	let year = $state(2050);
+	const year = $derived(clampYear($requestedYear, FIRST_YEAR, LAST_YEAR));
 	let percentile = $state<number>(50);
 	let level = $state(2);
-	let playing = $state(false);
 	let variable = $state<Variable>('tas');
 	let season = $state<Season>('annual');
 	/** `mean`, `sd` or a model's name. */
@@ -67,9 +66,12 @@
 	let outlines = $state(true);
 	let rawCells = $state(false);
 
-	let point = $state.raw<{ lon: number; lat: number } | null>(null);
-	let pinned = $state(false);
-	let selected = $state<string | null>(null);
+	// Hover is transient. Only a deliberate choice follows the visitor.
+	let pointer = $state.raw<{ lon: number; lat: number } | null>(null);
+	const pinned = $derived($place?.kind === 'point');
+	const point = $derived($place?.kind === 'point' ? $place : pointer);
+	const pointRegion = $derived(point && regions.find((r) => contains(r.shape, wrapLongitude(point!.lon), point!.lat)));
+	const selected = $derived($place?.kind === 'region' ? $place.key : pinned ? pointRegion?.key ?? null : null);
 	let typedLat = $state<number | null>(null);
 	let typedLon = $state<number | null>(null);
 	let announcement = $state('');
@@ -165,7 +167,6 @@
 		const { grid } = pack;
 		const { i, j } = cellAt(grid, point.lon, point.lat);
 		const k = j * grid.nlon + i;
-		const lon = wrapLongitude(point.lon);
 		const each = layers?.map((layer) => layer[k]!);
 		const here = (model >= 0 ? layers?.[model]?.[k] : pattern.mean[k]) ?? NaN;
 		return {
@@ -178,14 +179,20 @@
 			sd: pattern.sd[k]! * Math.abs(globalWarming),
 			spread: each && spreadAt(each, globalWarming, quantity.floor),
 			agree: pattern.agree[k]!,
-			region: regions.find((r) => contains(r.shape, lon, point!.lat))
+			region: pointRegion
 		};
 	});
 
 	function pin(at: { lon: number; lat: number }) {
-		point = at;
-		pinned = true;
-		selected = probe?.region?.key ?? null;
+		const lon = wrapLongitude(at.lon);
+		pointer = null;
+		session().setPlace({ kind: 'point', lon, lat: at.lat, name: latitude(at.lat) + ', ' + longitude(lon) });
+	}
+
+	function selectRegion(key: string | null) {
+		const choice = regions.find((r) => r.key === key);
+		pointer = null;
+		session().setPlace(choice ? { kind: 'region', key: choice.key, name: choice.name } : null);
 	}
 
 	async function readTyped(event: SubmitEvent) {
@@ -250,22 +257,6 @@
 		setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
 	}
 
-	// ---- playing the years ---------------------------------------------------
-
-	$effect(() => {
-		if (!playing) return;
-		let at = untrack(() => (year >= LAST_YEAR ? FIRST_YEAR : year));
-		let last = performance.now();
-		let frame = requestAnimationFrame(function next(now) {
-			at += (YEARS_PER_SECOND * (now - last)) / 1000;
-			last = now;
-			year = Math.min(Math.floor(at), LAST_YEAR);
-			if (year >= LAST_YEAR) playing = false;
-			else frame = requestAnimationFrame(next);
-		});
-		return () => cancelAnimationFrame(frame);
-	});
-
 	// ---- the run's id --------------------------------------------------------
 
 	$effect(() => {
@@ -294,7 +285,7 @@
 		try {
 			view = new MapView(container, {
 				hover: (at) => {
-					if (!pinned) point = at;
+					if (!pinned) pointer = at;
 				},
 				click: pin,
 				drawing: (ok) => (drawing = ok)
@@ -303,6 +294,11 @@
 			mapError = message(err);
 		}
 		const started = view;
+		if ($place?.kind === 'point') {
+			typedLon = $place.lon;
+			typedLat = $place.lat;
+			started?.map.jumpTo({ center: [typedLon, typedLat] });
+		}
 		loadBasemap(asset('basemap/manifest.json')).then(
 			(basemap) => started?.setBasemap(basemap),
 			(err: unknown) => (basemapError = message(err))
@@ -356,27 +352,13 @@
 	<fieldset class="controls">
 		<legend>Global warming from</legend>
 		<label><input type="radio" bind:group={mode} value="run" data-testid="mode-run" /> the current FaIR run</label>
-		<label><input type="radio" bind:group={mode} value="level" onchange={() => (playing = false)} data-testid="mode-level" /> a fixed warming level</label>
+		<label><input type="radio" bind:group={mode} value="level" data-testid="mode-level" /> a fixed warming level</label>
 	</fieldset>
 
 	<div class="controls">
 		{#if mode === 'run'}
-			<div class="field grow">
-				<label for="year">Year</label>
-				<input
-					id="year"
-					type="range"
-					min={FIRST_YEAR}
-					max={LAST_YEAR}
-					step="1"
-					bind:value={year}
-					disabled={!run || playing}
-					aria-valuetext="{year}, {signed(globalWarming)} °C global warming"
-					data-testid="year"
-				/>
-			</div>
-			<output for="year" aria-live="off" data-testid="year-value">{year}</output>
-			<button type="button" onclick={() => (playing = !playing)} disabled={!run} data-testid="play">{playing ? 'Pause' : 'Play'}</button>
+			<TimeScrubber first={FIRST_YEAR} last={LAST_YEAR} disabled={!run}
+				valueText="{year}, {signed(globalWarming)} °C global warming" />
 			<label class="field">
 				Percentile of the ensemble
 				<select bind:value={percentile} data-testid="percentile">
@@ -502,7 +484,7 @@
 					<p>
 						<strong>{latitude(probe.lat)}, {longitude(probe.lon)}</strong>
 						{#if pinned}
-							(pinned) <button type="button" onclick={() => { pinned = false; point = null; selected = null; }} data-testid="unpin">Unpin</button>
+							(pinned) <button type="button" onclick={() => selectRegion(null)} data-testid="unpin">Unpin</button>
 						{/if}
 					</p>
 					<dl>
@@ -564,7 +546,7 @@
 					selected={region.key === selected}
 					{valueOf}
 					{isDry}
-					onselect={(key) => (selected = key)}
+					onselect={selectRegion}
 				/>
 			{:else if regions.length}
 				<p class="hint">Point at a region, or choose one in the table, to see its mean change, the spread of models and its neighbours.</p>
@@ -583,7 +565,7 @@
 			caption="{quantity.variable === 'pr' ? 'Change in total precipitation, % of 1995–2014,' : 'Area-weighted mean local warming'} in the 58 IPCC AR6 reference regions, {during}, at {signed(globalWarming)} °C of global warming {baseline} ({basis})"
 			{selected}
 			{waiting}
-			onselect={(key) => (selected = key)}
+			onselect={selectRegion}
 			ondownload={download}
 		/>
 	{/if}

@@ -8,7 +8,7 @@ import { RunRegistry } from './run-registry';
 let current: Session | undefined;
 let registry: RunRegistry | undefined;
 
-/** The current emissions path and its latest run. */
+/** The selected year and place, the current emissions path and its latest run. */
 export function session(): Session {
 	return (current ??= new Session((request, control) => fairService().run(request, control)));
 }
@@ -22,3 +22,4 @@ export { describeFairRun } from '../models/fair/describe';
 export { DEFAULT_PATH, type Session, type SessionRunOptions, type SessionState } from './current';
 export type { NewRun, Pin, RecordedRun, RunFilter, RunKinds, RunList, RunRegistry, RunSummary, UsedPack } from './run-registry';
 export type { Readable } from './store';
+export { clampYear, placeProblem, yearProblem, type Place } from './selection';

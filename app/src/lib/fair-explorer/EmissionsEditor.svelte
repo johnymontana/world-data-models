@@ -1,10 +1,12 @@
 <!-- The pathway's controls. They write to the explorer; the run follows. -->
 <script lang="ts">
 	import { PlumeChart, fixed } from '../charts';
+	import { session } from '../session';
 	import { explorer } from './explorer.svelte';
 	import PathwayDrag from './PathwayDrag.svelte';
 	import { carbonFacts, CO2_LIMITS, DECADES, isEdited, LAST_KEPT_YEAR, MOST_REMOVED, pathwayProblem, PHASED_IN_BY, preset, setDecade, valueIn, type CarbonSector, type Emissions, type Pathway, type ScaledSector } from './pathway';
 
+	const { year: sharedYear } = session();
 	const lab = explorer();
 	const p = $derived(lab.pathway);
 	const base = $derived(lab.base);
@@ -163,6 +165,7 @@
 				{#if p[key] !== 1}
 					<div data-testid="path-{key}">
 						<PlumeChart
+							markerYear={$sharedYear}
 							title="{name} emissions"
 							unit="{unit} per year"
 							x={edited.years}
