@@ -38,7 +38,15 @@ const LABELS: Record<string, [label: string, unit: string]> = {
 	points: ['Values on each way', ''],
 	forcing: ['Forcing', ''],
 	sketch: ['CO₂ made from your sketch', ''],
-	turnover: ['Made from the stock of equipment', '']
+	turnover: ['Made from the stock of equipment', ''],
+	place: ['Study area', ''],
+	neighbours: ['Neighbours per cell', ''],
+	datum: ['Vertical datum', ''],
+	gaugePeriod: ['Gauge baseline years', ''],
+	riseMm: ['Change from the gauge baseline', 'mm'],
+	waterMm: ['Water height in the vertical datum', 'mm'],
+	projectionYear: ['AR6 projection year', ''],
+	quantile: ['Assessed quantile', '']
 };
 
 /** Shortest text that is still clearly the number; the JSON has every digit. */

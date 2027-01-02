@@ -37,7 +37,7 @@ headline functions as `/observations`. It must stay below 5 MB on a fresh
 visit without requesting the graph engine. See `e2e/start.mjs`.
 
 Order in use: Start 0, Observations 5, FaIR 10, Warming map 20, Experiments 30, Carbon budget
-and Energy balance 40, Kaya 41, Stock turnover 42, Two-layer 50, Degree days 60,
+and Energy balance 40, Kaya 41, Stock turnover 42, Two-layer 50, Coastal flooding 55, Degree days 60,
 Knowledge 70, Runs 80, Stores 90. Each page has one `<main>` and one
 `<h1>`. Pages are never rendered on a server (`ssr = false`), and stay within
 one document, so module state outlives a page: undo what you subscribe to.
@@ -240,6 +240,7 @@ the first opener decides for the tab, and the standard `atlas` has neither.
 | `knowledge`, `atlas` | read-only reference data, in memory | `reference` | always |
 | `workspace` | durable, one owner per browser | `workspace` | from its first opening |
 | `library` | durable, one owner per browser | `workspace` | from the first import until it is deleted |
+| `coast-charleston` | read-only street bundle | `place-charleston` | while visiting `/coast` |
 
 `library` is not among `defaultStores`, which the Stores page opens. If nothing
 was imported, `openStore('library')` gives the status `absent`, creates nothing
@@ -256,6 +257,43 @@ name, and rejects if another tab owns it; `removeStore` keeps the files. In a
 `StoreSpec`, `create: 'never'` opens a durable store only if it has files, and
 `create: 'now'` makes it only if this tab gets the name at once, so a tab that
 waited for a store does not bring it back after its owner deleted it.
+
+### Routing in a place worker
+
+Give the study its own host. Register it with `sharedConstellation().addStore`
+when the page needs it. Use a read-only street bundle, the SHA-256 from its
+build report and the `ontology` preview. In `src/lib/coast/study.ts` the
+Charleston bundle contains real data, so `placeholder` is false. Vite resolves
+the imported URL under the site's base path. Only the worker loads the spatial code.
+
+```ts
+import spatialUrl from '@johnymontana/spatially-relate/spatial.wasm?url';
+import { sharedConstellation } from '../runtime/shared';
+
+const runtime = sharedConstellation();
+const info = await runtime.addStore({
+	name, worker, kind: 'bundle-readonly', preview: 'ontology',
+	source: { type: 'bundle', url, sha256: report.sha256, placeholder: false }
+});
+if (info.status !== 'ready') throw new Error(info.detail);
+const [there, back] = await runtime.routeDistances(name, [[a, b], [b, a]], spatialUrl);
+```
+
+Here `a` and `b` are junction keys. The result gives shortest car distances
+in metres, in request order, with `null` for an unreachable destination.
+An unknown key rejects the call. The host queues routing with its other
+operations. At the first call it uses `openSpatial({ db, ontology: false, … })`
+to borrow the open handle without writing an ontology, then keeps a router
+snapshot for that handle. A writable store is refused. After worker recovery
+the next route request builds a fresh snapshot.
+
+On leaving, await `runtime.removeStore(name)`, which frees the router before
+the handle. Then await `runtime.releaseWorker(worker)` to terminate the empty
+host and return its linear memory. It leaves a host with other stores alone.
+Wait for cleanup before using the same names on a new visit, even if the
+previous opening was interrupted. See [the study lifecycle](../../app/src/lib/coast/study.ts).
+`WorkerInfo.wasmBytes` includes both Relate and spatial linear memory.
+JavaScript objects and memory in other workers are outside that figure.
 
 ## Library: `src/lib/library`
 

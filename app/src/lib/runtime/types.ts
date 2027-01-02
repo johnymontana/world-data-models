@@ -55,7 +55,7 @@ export type WorkerStatus = 'starting' | 'ready' | 'restarting' | 'failed';
 export interface WorkerInfo {
 	id: string;
 	status: WorkerStatus;
-	/** Size of the wasm linear memory: one figure for every store in the worker. */
+	/** Combined Relate and spatial linear memory, shared by all stores in this worker. */
 	wasmBytes: number;
 	restarts: number;
 	initMs: number | null;
