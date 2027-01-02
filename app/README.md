@@ -10,9 +10,10 @@ less than 5 MB and checks that no Relate engine is requested.
 the query console. All addresses here are relative to the site's base
 path. For example, the deployed address is `/world-data-models/stores`.
 
-**Experiments** lists open questions of climate
-science, each with a page of its own (`/experiments/<id>`) that runs the models,
-shows the claims of the knowledge graph behind it and says what is left out: see
+**Experiments** covers sensitivity, carbon budgets, aerosol cooling, changes in
+warming rate, net zero and scenario plausibility. Each page
+(`/experiments/<id>`) runs its models, shows the claims of the knowledge
+graph behind it and says what is left out. See
 [how they work and how to add one](../docs/features/experiments.md).
 
 **Runs** at `/runs` lists the model runs saved in this browser, including

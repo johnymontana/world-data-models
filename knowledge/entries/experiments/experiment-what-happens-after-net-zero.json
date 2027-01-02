@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "type": "Experiment",
+  "id": "experiment-what-happens-after-net-zero",
+  "name": "What happens after net zero?",
+  "summary": "Compare two paths to net-zero CO₂. Find how high warming peaks, how long it stays above a level and how far it changes after emissions reach net zero.",
+  "addresses": "what-happens-after-net-zero",
+  "uses_models": [
+    "fair"
+  ],
+  "uses_scenarios": [
+    "ssp119",
+    "ssp534-over"
+  ],
+  "uses_datasets": [
+    "fair-scenarios-pack"
+  ],
+  "shows": [
+    "ar6-net-zero-co2-needed",
+    "ar6-overshoot-reversal",
+    "ar6-zero-emissions-commitment"
+  ],
+  "leaves_out": [
+    "Sea level, ice loss and damage that can last after temperatures fall.",
+    "Warming after 2100 and natural swings from one year to the next.",
+    "Whether the world could remove as much CO₂ as these paths assume."
+  ]
+}
