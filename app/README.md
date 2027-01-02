@@ -82,7 +82,17 @@ npm run preview    # serve build/ at http://localhost:4173
 npm run check      # type check
 npm test           # unit tests (Vitest, under Node)
 npm run e2e        # browser checks in Chromium: builds, serves, asserts
+npm run perf       # manual measurements in a visible Chromium window
 ```
+
+Both browser commands use Playwright installed globally. Install it and its
+browser once with `npm install --global playwright@1.63.0` and
+`playwright install chromium`. On a minimal Linux system use
+`playwright install --with-deps chromium` for system libraries too.
+For the [hardware measurements](../docs/performance.md) start from a clean
+checkout with `npm ci`, leave the window visible and untouched and keep the
+printed report file in this directory. On a phone use `/globe?perf`.
+For the reporting tests run `node --test scripts/perf-samples.test.mjs`.
 
 `dev`, `build` and `test` first run `npm run assets`, which builds the model
 crates (`npm run wasm`, into `src/lib/models/wasm/`), copies the model input
