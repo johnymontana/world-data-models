@@ -50,6 +50,7 @@ export async function loadTrace(id: string): Promise<Trace | null> {
 		// A crate this build no longer has.
 	}
 	const trace = traceRun(run, entries, packs, build, problem);
-	for (const { facts } of trace.packs) if (facts) add(facts);
+	// The panel warns about a newer manifest. Its paths cannot describe the old run.
+	for (const { facts, changed } of trace.packs) if (facts && !changed) add(facts);
 	return trace;
 }

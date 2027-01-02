@@ -31,8 +31,6 @@ async function ready(page, path) {
 	if (path === '/degree-days') await page.locator('[data-testid=city]:enabled').waitFor(wait);
 	if (path === '/kaya') {
 		await page.getByTestId('share').waitFor(wait);
-		await page.getByTestId('gases').locator('summary').press('Enter');
-		await page.getByTestId('gas-table').waitFor(wait);
 	}
 	if (path === '/observations') await page.locator('[data-testid=model-status][data-status=ready]').waitFor(wait);
 	if (path === '/fair') {
@@ -144,6 +142,15 @@ export default async ({ appDir, base, check, expect, newContext, open, url }) =>
 					return 'No pack requested';
 				}
 				const section = await openSection(page, expect);
+				if (path === '/kaya') {
+					// Keep the disclosure open as another data set arrives.
+					expect(await section.locator('[data-pack=emissions-by-gas]').count() === 0, 'gas terms before opening the panel');
+					await page.getByTestId('gases').locator('summary').press('Enter');
+					await page.getByTestId('gas-table').waitFor(wait);
+					await section.locator('[data-pack=emissions-by-gas]').waitFor();
+					const history = await section.locator('[data-file="countries.csv"]').innerText();
+					expect(history.includes('CC BY 3.0 IGO') && history.includes('CC BY 4.0'), 'missing population or GDP terms');
+				}
 				const names = await verify(section, requests, expect);
 				expect(names.length > 0, 'no manifest checked');
 				if (path === '/fair') {
@@ -158,6 +165,13 @@ export default async ({ appDir, base, check, expect, newContext, open, url }) =>
 					const next = await openSection(page, expect);
 					expect((await verify(next, cached, expect)).includes('scenarios'), 'no cached scenario checked');
 					expect((await next.locator('[data-pack=ar6-warming]').count()) === 0, 'AR6 warming stayed after leaving FaIR');
+				}
+				if (path === '/globe') {
+					const cached = new Map([...requests].filter(([key]) => key.startsWith(base + '/model-packs/scenarios/')));
+					await nav.getByRole('link', { name: 'FaIR', exact: true }).click();
+					await ready(page, '/fair');
+					const next = await openSection(page, expect);
+					expect((await verify(next, cached, expect)).includes('scenarios'), 'no scenario after leaving the map');
 				}
 				if (path === '/carbon-budget') {
 					const text = await section.locator('[data-pack=ar6-budgets]').innerText();
@@ -190,6 +204,24 @@ export default async ({ appDir, base, check, expect, newContext, open, url }) =>
 			expect(names.includes('knowledge') && names.includes('atlas'), `found ${names}`);
 			expect((await section.locator('[data-pack=atlas-native]').count()) === 0, 'the unavailable atlas is listed');
 			return names.join(', ');
+		} finally {
+			await context.close();
+		}
+	});
+
+	await check('licences-stores-incomplete', 'a knowledge report without its pack falls back to the verified files', async () => {
+		const context = await newContext();
+		try {
+			const requests = watch(context);
+			const report = JSON.parse(readFileSync(join(appDir, 'static/bundles/knowledge.json'), 'utf8'));
+			delete report.pack;
+			await context.route('**/bundles/knowledge.json', (route) => route.fulfill({ json: report }));
+			const page = await open('stores?knowledge=bundle', { context });
+			await ready(page, '/stores');
+			expect(requests.delete(base + '/bundles/knowledge.json'), 'did not request the incomplete report');
+			expect(!requests.has(base + '/bundles/knowledge.rl'), 'read the bundle without its terms');
+			expect(requests.has(base + '/packs/knowledge/manifest.json'), 'no pack fallback');
+			expect((await verify(await openSection(page, expect), requests, expect)).includes('knowledge'), 'no knowledge licence');
 		} finally {
 			await context.close();
 		}

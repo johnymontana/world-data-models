@@ -2,6 +2,7 @@
 
 import type { Feature, MultiLineString, Position } from 'geojson';
 import { asset } from '$app/paths';
+import { bundleCredits } from '../runtime/pack';
 import type { StoreSpec } from '../runtime';
 import { openStore, sharedConstellation } from '../runtime/shared';
 import { parseMultiPolygon, type MultiPolygon } from './geometry';
@@ -24,8 +25,9 @@ export async function atlasSpec(): Promise<StoreSpec> {
 	const url = asset('bundles/atlas-native.json');
 	const response = await fetch(url);
 	if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-	const { sha256, build } = (await response.json()) as { sha256: string; build: { placeholder: boolean } };
-	return { name: 'atlas', kind: 'bundle-readonly', worker: 'reference', source: { type: 'bundle', url: asset('bundles/atlas-native.rl'), sha256, placeholder: build.placeholder, report: { url, sha256, manifest: build } } };
+	const { sha256, build } = (await response.json()) as { sha256: string; build?: unknown };
+	const manifest = bundleCredits(build, 'atlas-native');
+	return { name: 'atlas', kind: 'bundle-readonly', worker: 'reference', source: { type: 'bundle', url: asset('bundles/atlas-native.rl'), sha256, placeholder: manifest.placeholder === true, report: { url, sha256, manifest } } };
 }
 
 const REGIONS = `MATCH (r:Region)

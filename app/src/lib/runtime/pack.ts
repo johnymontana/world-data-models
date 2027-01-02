@@ -103,6 +103,15 @@ function statesLicence(entry: unknown): boolean {
 	return typeof entry === 'object' && entry !== null && !!licenceString(entry as LicenceEntry)?.trim();
 }
 
+/** Reports for shipped bundles keep the pack's sources and terms, without its files. */
+export function bundleCredits(value: unknown, name: string) {
+	const pack = value as Partial<PackManifest> | undefined;
+	if (pack?.name !== name || !statesLicence(pack) || !Array.isArray(pack.sources) || !pack.sources.length || !pack.sources.every(statesLicence)) {
+		throw new Error(`the report does not state the licence and sources for ${name}`);
+	}
+	return pack;
+}
+
 export function checkManifest(value: unknown): PackManifest {
 	const m = value as Partial<PackManifest> | null;
 	if (!m || m.format !== PACK_FORMAT || !Array.isArray(m.parts) || typeof m.name !== 'string') {

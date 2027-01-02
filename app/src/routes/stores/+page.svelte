@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { asset } from '$app/paths';
+	import { bundleCredits } from '../../lib/runtime/pack';
 	import { atlasSpec } from '../../lib/globe/regions';
 	import { defaultStores, type Constellation, type ConstellationState, type QueryResult, type StoreInfo } from '../../lib/runtime';
 	import { MEMORY_BUDGET, openStore, sharedConstellation, type StandingStore } from '../../lib/runtime/shared';
@@ -61,11 +62,14 @@
 			const url = asset('bundles/knowledge.json');
 			const response = await fetch(url);
 			if (!response.ok) throw new Error(`HTTP ${response.status}`);
-			const report = (await response.json()) as { sha256?: unknown; pack?: { placeholder?: boolean } };
+			const report = (await response.json()) as { sha256?: unknown; pack?: unknown };
 			if (typeof report.sha256 !== 'string') throw new Error('it states no checksum');
+			const pack = bundleCredits(report.pack, 'knowledge');
 			return {
-				url: asset('bundles/knowledge.rl'), sha256: report.sha256, placeholder: report.pack?.placeholder === true,
-				report: { url, sha256: report.sha256, manifest: report.pack }
+				url: asset('bundles/knowledge.rl'),
+				sha256: report.sha256,
+				placeholder: pack.placeholder === true,
+				report: { url, sha256: report.sha256, manifest: pack }
 			};
 		} catch (err) {
 			notice = `The bundle's build report could not be read (${err instanceof Error ? err.message : String(err)}). Opening knowledge from its pack instead.`;

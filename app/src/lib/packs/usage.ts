@@ -20,7 +20,8 @@ export function pageReader(path = globalThis.location?.pathname) {
 	return (facts: PackFacts) => {
 		if (!path || !facts.name) return;
 		pages.update((all) => {
-			const packs = all.get(path) ?? new Map<string, PackFacts>();
+			// A mounted disclosure derives this Map by identity.
+			const packs = new Map(all.get(path));
 			const key = facts.name + ':' + facts.sha256;
 			const previous = packs.get(key);
 			if (previous) {

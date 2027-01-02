@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { describeLicence, licenceString } from '../packs/licence';
-import { checkManifest } from './pack';
+import { bundleCredits, checkManifest } from './pack';
 
 const pack = { format: 1, name: 'test', nodes: 0, relationships: 0, parts: [] };
 const source = { name: 'sample', url: 'https://x.test', licence: 'CC-BY-4.0' };
@@ -30,4 +30,13 @@ test.each([null, '', ' ', {}, { spdx: 42 }, { spdx: '' }])('a graph pack rejects
 	const reason = 'does not state its licence and sources';
 	expect(() => checkManifest({ ...pack, licence, sources: [source] })).toThrow(reason);
 	expect(() => checkManifest({ ...pack, licence: 'CC0-1.0', sources: [source, { ...source, licence }] })).toThrow(reason);
+});
+
+test('a bundle needs the terms of that pack before it can replace the pack', () => {
+	const credits = { name: 'knowledge', licence: 'CC-BY-4.0', sources: [source] };
+	for (const missing of [undefined, null, {}, { ...credits, licence: '' }, { ...credits, sources: [] }, { ...credits, sources: [{}] }]) {
+		expect(() => bundleCredits(missing, 'knowledge')).toThrow('licence');
+	}
+	expect(() => bundleCredits(credits, 'atlas-native')).toThrow('atlas-native');
+	expect(bundleCredits(credits, 'knowledge')).toEqual(credits);
 });
