@@ -144,8 +144,8 @@ interface Stored {
 }
 
 export class Library {
-	/** Writes of this tab wait for each other; the store's owner is the only tab that writes. */
-	private writing: Promise<unknown> = Promise.resolve();
+	/** Writes and import lists in this tab wait for each other. Only the store's owner writes. */
+	private queue: Promise<unknown> = Promise.resolve();
 	/** The opening of the store whose constraints are there. */
 	private prepared = -1;
 
@@ -187,15 +187,18 @@ export class Library {
 	}
 
 	/** The imports, one per work that was read. Does not reject because another tab owns the library. */
-	async list(): Promise<ImportList> {
-		try {
-			if (!(await this.ready())) return { imports: [], exists: false, available: true, reason: '' };
-			const { rows } = await this.host.runtime.query(LIBRARY_STORE, IMPORTS);
-			return { imports: rows as unknown as ImportRecord[], exists: true, available: true, reason: '' };
-		} catch (err) {
-			if (!(err instanceof RuntimeError) || err.kind === 'engine') throw err;
-			return { imports: [], exists: true, available: false, reason: err.message };
-		}
+	list(): Promise<ImportList> {
+		// A deletion must not fit between finding the store and reading it.
+		return this.alone(async () => {
+			try {
+				if (!(await this.ready())) return { imports: [], exists: false, available: true, reason: '' };
+				const { rows } = await this.host.runtime.query(LIBRARY_STORE, IMPORTS);
+				return { imports: rows as unknown as ImportRecord[], exists: true, available: true, reason: '' };
+			} catch (err) {
+				if (!(err instanceof RuntimeError) || err.kind === 'engine') throw err;
+				return { imports: [], exists: true, available: false, reason: err.message };
+			}
+		});
 	}
 
 	/** Every entry in the source format, in order of id; with `source_id`, those of one import. `formatEntry` gives the file of each. */
@@ -265,8 +268,8 @@ export class Library {
 	// ---- internals -----------------------------------------------------------
 
 	private alone<T>(task: () => Promise<T>): Promise<T> {
-		const next = this.writing.then(task);
-		this.writing = next.catch(() => {});
+		const next = this.queue.then(task);
+		this.queue = next.catch(() => {});
 		return next;
 	}
 
@@ -309,6 +312,8 @@ export class Library {
 		const today = this.host.today?.() ?? new Date().toISOString().slice(0, 10);
 		const broken = validateEntries(entries.map((entry) => ({ entry })), { reference: reference.entries, retired: reference.retired, today, local: { source: source_id, library, replaces } });
 		if (broken.length > 0) throw new ImportRefused(broken);
+		const unsupported = entries.flatMap(quantityProblems);
+		if (unsupported.length > 0) throw new ImportRefused(unsupported);
 		// `parseEntry` refuses a longer text, so the library could not be read again.
 		const long = entries.filter((entry) => formatEntry(entry).length > MAX_ENTRY_BYTES);
 		if (long.length > 0) throw new ImportRefused(long.map((entry) => problem('size', entry.id, `is larger than ${MAX_ENTRY_BYTES} bytes`)));
@@ -342,6 +347,19 @@ export class Library {
 }
 
 const problem = (rule: string, id: string, message: string, field = ''): Problem => ({ rule, id, path: '', field, message });
+
+/** Only these three quantities become numeric properties. Other ranges stay in the JSON text. */
+function quantityProblems(entry: Entry): Problem[] {
+	if (entry.type !== 'Claim' || !entry.quantity) return [];
+	const { value, ranges } = entry.quantity;
+	const fields = { value, 'ranges[0].low': ranges?.[0]?.low, 'ranges[0].high': ranges?.[0]?.high };
+	return Object.entries(fields).flatMap(([field, number]) => {
+		// JSON.stringify writes 1e21 and above with an exponent. Below that,
+		// even -(2 ** 63) is written as -9223372036854776000, outside i64.
+		if (number === undefined || Math.abs(number) < 2 ** 63 || Math.abs(number) >= 1e21) return [];
+		return [problem('integer-range', entry.id, 'is too large to store as a whole number. Try another unit.', `quantity.${field}`)];
+	});
+}
 
 /** Links from `entries` to any of `ids`, as problems. */
 const linksInto = (entries: Entry[], ids: Set<string>, why: string): Problem[] =>

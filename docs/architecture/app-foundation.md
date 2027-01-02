@@ -220,8 +220,12 @@ the first opener decides for the tab, and the standard `atlas` has neither.
 
 `library` is not among `defaultStores`, which the Stores page opens. If nothing
 was imported, `openStore('library')` gives the status `absent`, creates nothing
-and loads no engine. An import that starts meanwhile waits for that look and then
-creates the store; call `openStore` again to get it.
+and loads no engine. A look checks for files before asking for the lock, so
+another tab can still make its first import. The owner checks again under the
+lock in case a deletion finished in between. If a waiting tab discovers that
+the previous owner deleted the store, it gives up the name. An explicit
+import that arrives in that tab during the release waits for it to finish
+before creating a new library. Waiting alone never re-creates a library.
 
 On the coordinator: `transaction(store, statements)` writes several statements or
 none. `deleteStore(store)` closes a durable store, removes its files and frees its
@@ -251,6 +255,10 @@ await library().delete();                       // the store and its files
   rule, the entry and the field. Importing a work again replaces its entries.
 - If another tab owns the library, `list` has `available: false` and a `reason`,
   and everything else rejects with that reason. `takeOver()` asks for it.
+- In one tab, `list` waits behind imports, removals and deletions so the store
+  cannot disappear halfway through the read. A page can keep its previous list
+  visible during a long import. When the promise resolves it gets the committed
+  list, even if the import failed.
 - `referenceEntries()` downloads the shared graph as entries (153 KB). Call it
   only on a page that imports; `import` calls it by itself.
 - Show `label` with every local entry. Never pass a provider's key: only the
@@ -362,18 +370,21 @@ sessions of their own then press less at the same load average. A longer limit
 is for a slow machine, never for a wrong answer: do not raise the global limit,
 loosen a comparison or add retries.
 
-**How a browser check waits.** For a state the page shows, never for a length of
-time: `locator.waitFor`, or `page.waitForFunction` on a title, a text or an
-attribute that only the awaited state has. What was already true before the
-action proves nothing. Clicking the link of the page already open is the trap:
+**How tests wait.** In both a unit test and a browser check, first wait for the
+state that proves the action has taken effect. Then wait a fixed time only to
+show that nothing more happens. For example, after a read fails, check that
+there is no second read. Timers can also pace input, sample a state partway
+through an interaction or stop a worker during a write. Those times define
+the action under test. Never use elapsed time as evidence that a result is ready.
+
+In a unit test, `vi.waitFor` gives up after 1 s unless given a `timeout`.
+In a browser check, use `locator.waitFor` or `page.waitForFunction` on a title,
+text or attribute that only the awaited state has. What was already true before
+the action proves nothing. Clicking the link of the page already open is the trap:
 SvelteKit still navigates, but waits for a frame first, and only then takes the
 focus away, with nothing on the page to tell when. Go to another page and wait
 for its title, which changes after the focus is dropped, before pressing a key
 that moves it. There are no retries here either.
-
-The same holds for a unit test that waits: for a state (`vi.waitFor`, which
-gives up after 1 s unless given a `timeout`), and only then a fixed time if it
-must show that nothing more happens.
 
 ## Measured
 
