@@ -208,7 +208,7 @@ const fieldReady = (page) => page.getByTestId('globe-status').filter({ hasText: 
 async function settled(page) {
 	await fieldReady(page);
 	await page.locator('[data-testid=run-id]').waitFor({ state: 'attached', timeout: 90_000 });
-	await page.waitForFunction(() => globalThis.__wdm.globe.regions().length === 58);
+	await page.waitForFunction(() => globalThis.__wdm?.globe?.regions().length === 58);
 	await page.locator('[data-testid=show] option[value=GFDL-ESM4]:not([disabled])').waitFor({ state: 'attached' });
 }
 
@@ -1027,7 +1027,7 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		await context.route('**/basemap/*.geojson', () => {});
 		const p = await open('globe', { context });
 		await fieldReady(p);
-		await p.waitForFunction(() => globalThis.__wdm.globe.view.layer?.uploads > 0, null, { timeout: 30_000 });
+		await p.waitForFunction(() => globalThis.__wdm?.globe?.view.layer?.uploads > 0, null, { timeout: 30_000 });
 		await context.unrouteAll({ behavior: 'ignoreErrors' });
 	});
 
@@ -1153,7 +1153,7 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		const p = await open('globe', { context });
 		const status = p.getByTestId('globe-status').filter({ hasText: 'No field is drawn: there is no run' });
 		await status.waitFor({ timeout: 60_000 });
-		await p.waitForFunction(() => globalThis.__wdm.globe.regions().length === 58, null, { timeout: 90_000 });
+		await p.waitForFunction(() => globalThis.__wdm?.globe?.regions().length === 58, null, { timeout: 90_000 });
 		expect((await p.getByTestId('region-table').count()) === 0 && (await p.getByTestId('csv').count()) === 0, 'a table or a download without numbers');
 		await readAt(p, 40, 15);
 		await p.locator('[data-testid=region][data-key=MED]').waitFor();
@@ -1161,7 +1161,7 @@ export default async ({ appDir, base, check, expect, newContext, open }) => {
 		// No number is not the same as too dry: that is a property of the pack, and temperature has no dry region.
 		const beside = async (variable) => {
 			await p.getByTestId('variable').selectOption(variable);
-			await p.waitForFunction((v) => globalThis.__wdm.globe.shown().entry.variable === v, variable);
+			await p.waitForFunction((v) => globalThis.__wdm?.globe?.shown().entry.variable === v, variable);
 			const items = p.locator('[data-testid=region][data-key=MED] [data-testid=neighbours] li');
 			await items.first().waitFor();
 			const shownAs = await items.evaluateAll((all) => all.map((li) => [li.querySelector('button').dataset.key, li.querySelector('.num').textContent.trim()]));
