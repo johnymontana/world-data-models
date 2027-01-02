@@ -38,11 +38,19 @@ AVX-512 ``exp`` differs from the C library in about one call in ten. With the
 kernels on, fair 2.2.5 differs from itself by up to 5e-8 in CO2 concentration
 (fair 2.3.0, which uses ``expm1`` there, is stable to 1e-12). The script
 checks that the switch worked and stops if it did not.
+
+OpenBLAS chooses its kernel by processor too, and ``scipy.linalg.expm`` takes its
+last bits from it. The committed reference and the Rust port follow the kernel
+``SkylakeX``. With ``Haswell``, fair 2.3.0 differs by up to 1.3e-13 of a series'
+range. Next to a zero crossing that is a part in 1e9 of ocean heat and 3.5e-6 of
+the energy imbalance (README.md says how this was measured). So the script asks for
+``SkylakeX`` and stops if SciPy did not load it. It needs a processor with AVX-512.
 """
 
 from __future__ import annotations
 
 import argparse
+import ctypes
 import json
 import math
 import os
@@ -54,6 +62,19 @@ import warnings
 
 # Must happen before NumPy is imported; see the module docstring.
 os.environ.setdefault("NPY_DISABLE_CPU_FEATURES", "X86_V4 AVX512_ICL AVX512_SPR")
+BLAS_KERNEL = "SkylakeX"
+
+
+def has_avx512() -> bool:
+    """Whether Linux reports AVX-512. Forcing the kernel without it crashes Python."""
+    try:
+        return " avx512f " in pathlib.Path("/proc/cpuinfo").read_text()
+    except OSError:
+        return False
+
+
+if has_avx512():
+    os.environ["OPENBLAS_CORETYPE"] = BLAS_KERNEL
 
 import numpy as np
 import pandas as pd
@@ -109,6 +130,20 @@ def transcendentals_match_libm() -> bool:
         np.array_equal(vector(x), np.array([scalar(v) for v in x]))
         for vector, scalar, x in checks
     )
+
+
+def blas_kernel() -> str:
+    """The kernel in use by the OpenBLAS that came with SciPy, or "unknown"."""
+    try:
+        maps = pathlib.Path("/proc/self/maps").read_text().splitlines()
+    except OSError:
+        return "unknown"
+    libraries = {line.split(maxsplit=5)[5] for line in maps if "scipy.libs/libscipy_openblas" in line}
+    for path in libraries:
+        corename = ctypes.CDLL(path).scipy_openblas_get_corename
+        corename.restype = ctypes.c_char_p
+        return corename().decode()
+    return "unknown"
 
 
 def read_exact_csv(path: pathlib.Path, index_col=0) -> pd.DataFrame:
@@ -680,7 +715,14 @@ def main(argv=None) -> int:
         action="store_true",
         help="run even if NumPy's exp/log differ from the C library (not for goldens)",
     )
+    parser.add_argument(
+        "--allow-other-blas-kernel",
+        action="store_true",
+        help=f"with --full or --out, run even if SciPy does not use the kernel {BLAS_KERNEL}",
+    )
     args = parser.parse_args(argv)
+    if args.allow_other_blas_kernel and not (args.full or args.out):
+        parser.error("--allow-other-blas-kernel would change the committed files: add --full or --out")
     series = ".".join(fair.__version__.split(".")[:2])
     try:
         config = load_calibration(args.calibration)
@@ -711,6 +753,16 @@ def main(argv=None) -> int:
     index = outdir / "index.json"
     if index.exists() and json.loads(index.read_text()).get("calibration") != pack.calibration:
         parser.error(f"{outdir} already holds a different calibration")
+    if blas_kernel() != BLAS_KERNEL:
+        message = (
+            f"SciPy uses the OpenBLAS kernel {blas_kernel()}, and the reference needs "
+            f"{BLAS_KERNEL} (see the module docstring). Run this on x86-64 Linux with a "
+            "processor that has AVX-512. On GitHub, run the failed job again: not every "
+            "runner has one."
+        )
+        if not args.allow_other_blas_kernel:
+            sys.exit(message)
+        print("warning: " + message, file=sys.stderr)
     outdir.mkdir(parents=True, exist_ok=True)
     if args.rcmip:
         write_rcmip(pack, outdir, full=bool(args.full))

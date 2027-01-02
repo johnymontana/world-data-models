@@ -14,6 +14,7 @@ import shutil
 import tempfile
 import unittest
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import make_golden as golden  # sets the NumPy CPU features before import
 import numpy as np
@@ -92,6 +93,21 @@ class GoldenCalibration(unittest.TestCase):
         self.assertEqual(summary["2003-2022"]["rel_1995_2014_p05_p50_p95"], [8.0] * 3)
         with self.assertRaisesRegex(ValueError, "full period"):
             golden.warming_summary(run, [[2003, 2023]])
+
+    def test_refuses_another_blas_kernel_before_writing(self):
+        out = self.root / "other-kernel"
+        with (
+            patch.object(golden, "transcendentals_match_libm", return_value=True),
+            patch.object(golden, "blas_kernel", return_value="Haswell"),
+            self.assertRaisesRegex(SystemExit, "kernel Haswell, and the reference needs SkylakeX"),
+        ):
+            golden.main(["--out", str(out)])
+        self.assertFalse(out.exists())
+
+    def test_another_kernel_cannot_replace_the_committed_files(self):
+        with contextlib.redirect_stderr(io.StringIO()) as error, self.assertRaises(SystemExit):
+            golden.main(["--allow-other-blas-kernel"])
+        self.assertIn("add --full or --out", error.getvalue())
 
 
 if __name__ == "__main__":

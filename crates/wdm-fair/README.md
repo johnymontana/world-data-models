@@ -28,7 +28,8 @@ the `model` module).
 Tested against Python `fair` 2.2.5 and 2.3.0 with the fair-calibrate v1.4.1
 ensemble (841 members) and eight SSP scenarios, 1750–2300. On Linux with
 glibc every deterministic output of every member, scenario and year is
-identical to the reference to the last bit, for both versions; the tests
+identical to the reference to the last bit, for both versions, if the reference
+was made with OpenBLAS's `SkylakeX` kernel; the tests
 assert a relative error below 1e-10. `Reference::V2_3` is the default, because
 FaIR 2.2's gas cycle amplifies last-bit differences in `exp` (see
 `validation/fair/README.md`, which also has the WebAssembly numbers and

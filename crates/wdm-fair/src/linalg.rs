@@ -13,7 +13,7 @@
 /// Each element is accumulated with fused multiply-adds in order of the
 /// summation index, `acc = fma(a[i][k], b[k][j], acc)`, starting from zero.
 /// That is what the BLAS behind the Python reference does (OpenBLAS `dgemm`
-/// on a CPU with FMA), and matching it makes [`expm`] agree with
+/// with its `SkylakeX` kernel), and matching it makes [`expm`] agree with
 /// `scipy.linalg.expm` bit for bit on that platform. A fused multiply-add
 /// rounds once instead of twice, so it is also slightly more accurate.
 pub fn matmul(a: &[f64], b: &[f64], n: usize, out: &mut [f64]) {
