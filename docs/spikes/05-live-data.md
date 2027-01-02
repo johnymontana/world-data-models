@@ -89,3 +89,22 @@ in all. The full response and the earlier short ones are in
   a page that uses the API has to handle both. Its historical weather API,
   `archive-api`, was not probed.
 - One small request per source. It does not test throughput or sustained use.
+
+## Browser paper import
+
+The [import decision](../PLAN.md#11-decisions) allows the following
+live requests. The evidence is in [the intake tests of 2027-01-01](../features/paper-intake.md#what-was-tried-and-what-was-not).
+Those tests used a real browser and no provider credentials.
+
+| When | HTTPS host | What the browser could read |
+| --- | --- | --- |
+| On DOI lookup | `api.crossref.org` | One registry record |
+| On DOI lookup if needed | `api.datacite.org` | One registry record |
+| On DOI lookup | `api.openalex.org` | One registry record |
+| After confirmation, if chosen | `api.anthropic.com` | A 401 response and support for the request headers |
+| After confirmation, if chosen | `api.openai.com` | A 401 response and support for the request headers |
+
+This does not establish that an account can call a particular model. Requests
+go directly to the selected service. The importer declines redirects, never
+fetches a publisher's page and only saves entries in the visitor's library.
+The provider's terms apply to any supplied text and to retention.

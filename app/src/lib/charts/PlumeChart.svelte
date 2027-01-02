@@ -14,6 +14,7 @@ optionally series and assessed ranges to compare with.
 		{ label: '17–83%', low: bandAt(run, 'warming', 17), high: bandAt(run, 'warming', 83) }
 	]}
 	domain={[1850, 2100]}
+	markerYear={2050}
 	ranges={[{ label: 'AR6 assessed', from: 2081, to: 2100, low: 2.1, mid: 2.7, high: 3.5 }]}
 />
 ```
@@ -23,6 +24,9 @@ optionally series and assessed ranges to compare with.
 	import { describePlume, fixed, plumeReadouts, plumeRows, plumeTable, referencePoints, type Band, type Domain, type LegendItem, type PlumeReadout, type ReferenceRange, type ReferenceSeries } from './data';
 	import { REFERENCE, seriesColour } from './palette';
 	import PlotArea from './PlotArea.svelte';
+	import { yearMarker } from './year';
+	import { yearRule } from './year-rule.svelte';
+	import YearReadout from './YearReadout.svelte';
 
 	interface Props {
 		title: string;
@@ -38,6 +42,8 @@ optionally series and assessed ranges to compare with.
 		ranges?: ReferenceRange[];
 		/** The part of `x` to show. Default: all. */
 		domain?: Domain;
+		/** Mark this year on an annual axis and give its values beside the chart. */
+		markerYear?: number;
 		xLabel?: string;
 		medianLabel?: string;
 		/** Default: the first series colour. */
@@ -58,6 +64,7 @@ optionally series and assessed ranges to compare with.
 		series = [],
 		ranges = [],
 		domain,
+		markerYear,
 		xLabel = 'Year',
 		medianLabel = 'Median',
 		colour = seriesColour(1),
@@ -72,6 +79,7 @@ optionally series and assessed ranges to compare with.
 	const SEEN = [OPACITY[0]!, 1 - (1 - OPACITY[0]!) * (1 - OPACITY[1]!)];
 
 	const rows = $derived(plumeRows(x, median, bands, domain));
+	const marker = $derived(yearMarker(rows, markerYear, medianLabel));
 	const references = $derived(referencePoints(series, domain));
 	const text = $derived(description ?? describePlume(rows, bands, references, unit, format));
 	const rangeLabel = (r: ReferenceRange) =>
@@ -93,9 +101,19 @@ optionally series and assessed ranges to compare with.
 		].join('\n')
 	});
 	const tips = $derived(plumeReadouts(rows, references).map(tip).filter((t) => t.y !== undefined));
+	const marked = $derived(marker !== undefined);
+	function sample() {
+		for (const line of [{ label: medianLabel, x, y: median }, ...series]) {
+			for (let i = 0; i < line.x.length; i++) {
+				const row = line.x[i]!;
+				if (domain && (row < domain[0] || row > domain[1])) continue;
+				if (Number.isFinite(line.y[i])) return { row, column: line.label, value: line.y[i]! };
+			}
+		}
+	}
 </script>
 
-<ChartFrame {title} {legend} description={text} table={() => plumeTable(rows, bands, references, xLabel, medianLabel, format)}>
+<ChartFrame {title} {legend} {sample} description={text} table={() => plumeTable(rows, bands, references, xLabel, medianLabel, format)}>
 	<PlotArea
 		label="{title}. {text}"
 		{height}
@@ -112,9 +130,11 @@ optionally series and assessed ranges to compare with.
 				]),
 				...references.map((s) => Plot.lineY(s.points, { x: 'x', y: 'y', stroke: s.colour ?? REFERENCE, strokeWidth: 2, strokeDasharray: s.colour ? undefined : '5 4' })),
 				Plot.lineY(rows, { x: 'x', y: 'median', stroke: colour, strokeWidth: 2 }),
+				marked ? yearRule(() => marker?.year) : null,
 				Plot.ruleX(tips, Plot.pointerX({ x: 'x', stroke: 'var(--border-control)' })),
 				Plot.tip(tips, Plot.pointerX({ x: 'x', y: 'y', title: 'title' }))
 			]
 		})}
 	/>
+	{#if marker}<YearReadout {marker} {unit} {format} />{/if}
 </ChartFrame>

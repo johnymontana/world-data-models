@@ -1,5 +1,6 @@
 <!-- The FaIR explorer. Its parts are in lib/fair-explorer. -->
 <script lang="ts">
+	import DomainWarning from '../../lib/models/fair/DomainWarning.svelte';
 	import { onMount } from 'svelte';
 	import CompareView from '../../lib/fair-explorer/CompareView.svelte';
 	import ConcentrationView from '../../lib/fair-explorer/ConcentrationView.svelte';
@@ -11,10 +12,12 @@
 	import { memberDifference, periodPercentiles } from '../../lib/fair-explorer/statistics';
 	import WarmingView from '../../lib/fair-explorer/WarmingView.svelte';
 	import { LineagePanel } from '../../lib/lineage';
-	import { fairService, periodSummary, type FairRun } from '../../lib/models/fair';
-	import { runRegistry, session } from '../../lib/session';
+	import { fairService, periodSummary, valueAt, type FairRun } from '../../lib/models/fair';
+	import { clampYear, runRegistry, session } from '../../lib/session';
+	import TimeScrubber from '../../lib/session/TimeScrubber.svelte';
 
 	const lab = explorer();
+	const { year } = session();
 	const registry = runRegistry();
 	const { revision } = registry;
 
@@ -34,6 +37,13 @@
 	const run = $derived(shown?.run ?? null);
 	const warming = $derived(run && periodSummary(run, 'warming', 2081, 2100));
 	const number = (value: number) => value.toFixed(2).replace('-', '−');
+
+	const marked = $derived(clampYear($year, 1850, horizon));
+	const valueText = $derived(
+		run && view === 'warming'
+			? `Start of ${marked}, ${number(valueAt(run, 'warming', marked))} °C median warming above 1850–1900`
+			: `Year ${marked}`
+	);
 
 	/** What the edits do to each member's warming, against the scenario without them. */
 	const change = $derived.by(() => {
@@ -134,6 +144,7 @@
 		<div class="results">
 			{#if run && shown && warming}
 				<div class={{ stale: lab.stale }}>
+					<DomainWarning {run} />
 					<p class="headline" data-testid="headline" data-scenario={run.inputs.scenario} data-edited={run.inputs.edits.length > 0}>
 						Median warming <strong><span data-testid="p50">{number(warming(50))}</span> °C</strong>
 						in 2081–2100 under {lab.label(shown.pathway)}; 5–95% range
@@ -150,6 +161,8 @@
 					{/if}
 				</div>
 			{/if}
+
+			<TimeScrubber first={1850} last={horizon} disabled={!run} {valueText} />
 
 			<div role="tablist" aria-label="Views" tabindex="-1" onkeydown={moveTab}>
 				{#each VIEWS as { id, label } (id)}
@@ -172,10 +185,15 @@
 	{#if run}
 		<p class="hint">
 			Emulated by {run.model.description}, with the scenarios' emissions adjusted to observations up to 2022. Emissions and calibration: Smith (2024),
-			<a href="https://doi.org/10.5281/zenodo.10566813">doi:10.5281/zenodo.10566813</a>; the calibration is CC BY 4.0, the emissions CC BY-SA 4.0. The model knows only global means: no regions, no weather, no
+			<a href="https://doi.org/10.5281/zenodo.10566813">doi:10.5281/zenodo.10566813</a>. See Data and licences for the terms of the calibration and emissions files. The model knows only global means: no regions, no weather, no
 			tipping elements.
 		</p>
 	{/if}
+	<p class="hint">
+		For mitigation pathways assessed by IPCC Working Group III, see the
+		<a href="https://doi.org/10.5281/zenodo.7197970">AR6 Scenarios Database</a>.
+		Those pathways are separate from the scenarios you can run here.
+	</p>
 	{#if lab.recordError}
 		<p class="error" role="alert">The run could not be recorded: {lab.recordError}</p>
 	{:else if lab.recorded && lab.recorded.run === run}

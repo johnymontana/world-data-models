@@ -12,6 +12,8 @@ it has read already. Words for this page alone go between the tags.
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
+	import LicenceLabel from '../packs/LicenceLabel.svelte';
+	import type { LicenceEntry } from '../packs/licence';
 	import { openPackFacts } from './load';
 	import { narrow, packFacts, type PackFacts, type PackPart } from './pack-facts';
 	import PackTrail from './PackTrail.svelte';
@@ -32,10 +34,18 @@ it has read already. Words for this page alone go between the tags.
 		recording?: Recording | undefined;
 		/** For numbers taken or worked out from packs without a run. */
 		packs?: PackRef[];
+		/** A live response already held by the page. Cached models can have different receipt times. */
+		live?: {
+			service: { name: string; documentation: string; licence: LicenceEntry };
+			place: string;
+			from: string;
+			to: string;
+			models: { name: string; received: Date }[];
+		};
 		children?: Snippet;
 		testid?: string;
 	}
-	let { of, recording, packs = [], children, testid = 'lineage' }: Props = $props();
+	let { of, recording, packs = [], live, children, testid = 'lineage' }: Props = $props();
 
 	let open = $state(false);
 	let read = $state.raw<ReadonlyMap<string, PackFacts | Error>>(new Map());
@@ -62,6 +72,18 @@ it has read already. Words for this page alone go between the tags.
 <details bind:open data-testid={testid}>
 	<summary>Where does this come from?<span class="visually-hidden">{' '}({of})</span></summary>
 	<div>
+		{#if live}
+			<p>
+				<a href={live.service.documentation}>{live.service.name} documentation</a>
+				<LicenceLabel licence={live.service.licence} source={live.service.name} />
+			</p>
+			<p>{live.place}. Daily data from {live.from} to {live.to} (UTC).</p>
+			<ul>
+				{#each live.models as model (model.name)}
+					<li>{model.name}, received <time datetime={model.received.toISOString()}>{model.received.toISOString().replace('T', ' ').replace('Z', ' UTC')}</time></li>
+				{/each}
+			</ul>
+		{/if}
 		{@render children?.()}
 		{#each shown as { url, facts, error } (url)}
 			{#if facts}

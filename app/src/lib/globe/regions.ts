@@ -2,6 +2,7 @@
 
 import type { Feature, MultiLineString, Position } from 'geojson';
 import { asset } from '$app/paths';
+import { bundleCredits } from '../runtime/pack';
 import type { StoreSpec } from '../runtime';
 import { openStore, sharedConstellation } from '../runtime/shared';
 import { parseMultiPolygon, type MultiPolygon } from './geometry';
@@ -24,8 +25,9 @@ export async function atlasSpec(): Promise<StoreSpec> {
 	const url = asset('bundles/atlas-native.json');
 	const response = await fetch(url);
 	if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-	const { sha256, build } = (await response.json()) as { sha256: string; build: { placeholder: boolean } };
-	return { name: 'atlas', kind: 'bundle-readonly', worker: 'reference', source: { type: 'bundle', url: asset('bundles/atlas-native.rl'), sha256, placeholder: build.placeholder } };
+	const { sha256, build } = (await response.json()) as { sha256: string; build?: unknown };
+	const manifest = bundleCredits(build, 'atlas-native');
+	return { name: 'atlas', kind: 'bundle-readonly', worker: 'reference', source: { type: 'bundle', url: asset('bundles/atlas-native.rl'), sha256, placeholder: manifest.placeholder === true, report: { url, sha256, manifest } } };
 }
 
 const REGIONS = `MATCH (r:Region)
@@ -50,8 +52,13 @@ export async function neighboursOf(key: string): Promise<{ key: string; name: st
 	return rows.map((r) => ({ key: r.key as string, name: readable(r.name as string) }));
 }
 
-/** The source spells names without spaces: `N.Eastern-Africa`, `West&Central-Europe`. */
-const readable = (name: string) => name.replaceAll('-', ' ').replace(/\.(?=\S)/g, '. ').replace('&', ' & ');
+/** In the atlas a dot ends an initial in N.Pacific-Ocean but separates words in Equatorial.Pacific-Ocean. */
+export function readable(name: string): string {
+	return name
+		.replaceAll('-', ' ')
+		.replace(/([A-Za-z]+)\.(?=\S)/g, (_, word: string) => word + (word.length === 1 ? '. ' : ' '))
+		.replace('&', ' & ');
+}
 
 /**
  * A shape's outline as lines, without the edges that only close it along the

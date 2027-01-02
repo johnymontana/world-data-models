@@ -2,6 +2,7 @@
 	import { asset } from '$app/paths';
 	import { onMount, tick } from 'svelte';
 	import { fixed } from '../../lib/charts';
+	import LicenceLabel from '../../lib/packs/LicenceLabel.svelte';
 	import IndicatorSection from '../../lib/observations/IndicatorSection.svelte';
 	import { comparisonTemperatures, headlineDatasets, INDICATORS, type Indicator } from '../../lib/observations/indicators';
 	import ModelCheck from '../../lib/observations/ModelCheck.svelte';
@@ -102,7 +103,7 @@
 							{#each data.humanInduced.rows as r (r.definition)}
 								For {span(r)} ({r.definition}): <strong>{two(r.value)} °C</strong>, likely range {fixed(1)(r.lower)} to {fixed(1)(r.upper)} °C.{' '}
 							{/each}
-							Source: <a href={info.homepage}>{info.publisher}</a>, {info.version}, <a href={info.licence.url}>{info.licence.name}</a>. {info.citation}
+							Source: <a href={info.homepage}>{info.publisher}</a>, {info.version}, <a href={info.licence.url}>{info.licence.name}</a>. <LicenceLabel licence={info} source={info.title} /> {info.citation}
 						</p>
 					{/if}
 				{:else}

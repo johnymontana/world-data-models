@@ -2,11 +2,13 @@
 <script lang="ts">
 	import { PlumeChart, fixed, type ReferenceRange, type ReferenceSeries } from '../charts';
 	import { bandAt, fairService, isAbort, periodSummary } from '../models/fair';
+	import { session } from '../session';
 	import { explorer, LAST_RUN_YEAR, median, memberWarming, message, PERIODS } from './explorer.svelte';
 	import { isEdited } from './pathway';
 	import RangeChart, { type RangeRow } from './RangeChart.svelte';
 	import { crossings, midpoint, WINDOW } from './statistics';
 
+	const { year: sharedYear } = session();
 	let { horizon }: { horizon: number } = $props();
 
 	const lab = explorer();
@@ -68,6 +70,7 @@
 
 {#if run && shown}
 	<PlumeChart
+		markerYear={$sharedYear}
 		title="Global surface warming, {lab.label(shown.pathway)}"
 		unit="°C above 1850–1900"
 		x={run.years}

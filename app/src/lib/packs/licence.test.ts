@@ -94,11 +94,13 @@ const between = (text: string, name: string) => {
 describe('describeLicence', () => {
 	test.each([
 		['CC-BY-4.0', ['open'], 'CC BY 4.0'],
+		['BSD-3-Clause', ['open'], 'BSD 3-Clause'],
 		['CC BY 4.0', ['open'], 'CC BY 4.0'],
 		['CC-BY-3.0-IGO', ['open'], 'CC BY 3.0 IGO'],
 		['CC0 1.0', ['open'], 'CC0 1.0'],
 		['Public domain (https://www.naturalearthdata.com/about/terms-of-use/)', ['open'], 'Public domain'],
 		['CC-BY-SA-4.0', ['share-alike'], 'CC BY-SA 4.0 · share-alike'],
+		['CECILL-2.1', ['share-alike'], 'CeCILL 2.1 · share-alike'],
 		['ODbL-1.0', ['share-alike'], 'ODbL 1.0 · share-alike'],
 		['Apache-2.0 AND CC-BY-SA-4.0', ['share-alike'], 'Apache-2.0 and CC BY-SA 4.0 · share-alike'],
 		['CC-BY-NC-4.0', ['non-commercial'], 'CC BY-NC 4.0 · non-commercial use only'],
@@ -186,7 +188,7 @@ describe('licences in the repository', () => {
 		expect(misspelt).toEqual([]);
 	});
 
-	test('graph and array packs write licences as plain strings, which is all their loaders read', () => {
+	test('committed graph and array packs still write licences as plain strings', () => {
 		for (const { path, manifest } of PACKS) {
 			if (manifest.parts) expect(() => checkManifest(manifest), path).not.toThrow();
 			if (!manifest.parts && manifest.kind !== 'array') continue;

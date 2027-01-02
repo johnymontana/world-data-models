@@ -14,7 +14,7 @@
    "spread": {
     "value": 5.3,
     "source": "held-2021",
-    "note": "Our calculation: the standard deviation of each country's Weibull fit in Table 1, averaged over the 31 countries."
+    "note": "We averaged the standard deviations of the 31 national Weibull fits in Table 1. The shape parameter was limited to 2–6. Of 31 fits, 19 reached a limit (2 at 2 and 17 at 6), so the limits affect the spread."
    },
    "stock": {
     "value": 1150,

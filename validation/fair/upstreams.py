@@ -17,6 +17,17 @@ from __future__ import annotations
 
 RETRIEVED = "2027-01-01"
 
+# Only these release and record pairs have had their lineage checked against
+# the projection script and the terms below. A compatible file layout alone
+# does not imply that its upstream datasets, attribution or licences match.
+REVIEWED_SSP = {("1.4.1", "10566813", "4589756")}
+
+
+def require_reviewed_sources(config: dict) -> None:
+    release = (config["version"], config["record"], config["rcmip"]["record"])
+    if release not in REVIEWED_SSP:
+        raise ValueError("no reviewed upstream terms for these calibration and RCMIP records")
+
 
 def _datacite(doi: str) -> str:
     return f"https://api.datacite.org/dois/{doi}"

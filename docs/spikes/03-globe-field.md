@@ -179,6 +179,11 @@ colour on both sides of each meridian and around each pole.
 
 ### Frame times: software-rendered lower bounds
 
+The current map's [hardware measurements](../performance.md) are pending.
+Open `/globe?perf` to measure 600 intervals each for slider motion, rotation
+and both together. The panel withholds frame timings on a software renderer.
+The older measurements below describe the spike.
+
 **These are not the frame rates a user will see.** They were measured on a CPU
 rasteriser with 4 cores and show what the page costs when the graphics card is
 missing. They cannot show 60 frames per second and do not show that it is out

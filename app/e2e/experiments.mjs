@@ -2,6 +2,7 @@
 // Node, the packs and the entries of the knowledge graph. The measure of fit, the
 // medians and the differences are written out here again, apart from the app's code.
 
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { instantiate as instantiateEbm } from '../../crates/wdm-ebm/js/wdm-ebm.mjs';
@@ -552,22 +553,343 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		return text;
 	});
 
+	// ---- records, in a fresh workspace for each experiment ----
+	const read = (path) => readFileSync(join(appDir, '..', path));
+	const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
+	const sorted = (items) => [...items].sort().join();
+	function checkModule(model, crate) {
+		const version = /^version\s*=\s*"([^"]+)"/m.exec(read(`crates/${crate}/Cargo.toml`)) ?? /\[workspace\.package\][^[]*?^version\s*=\s*"([^"]+)"/ms.exec(read('Cargo.toml'));
+		expect(model.crate === crate && model.version === version[1], `expected ${crate} ${version[1]}, got ${model.crate} ${model.version}`);
+		expect(model.sha256 === sha(read(`app/src/lib/models/wasm/${crate}.wasm`)), `${crate} module checksum`);
+	}
+	function checkRecord(run, experiment) {
+		const fit = experiment === SENSITIVITY;
+		checkModule(run.model, fit ? 'wdm-ebm' : 'wdm-fair');
+		expect(sorted(run.packs.map((p) => p.name)) === (fit ? 'observations,scenarios' : 'scenarios'), `unexpected packs for ${run.id}`);
+		for (const pack of run.packs) {
+			const manifest = read(`packs/${pack.name}/manifest.json`);
+			expect(pack.sha256 === sha(manifest), `${pack.name} checksum`);
+			if (fit) {
+				const paths = pack.name === 'observations'
+					? ['igcc', 'hadcrut5', 'era5', 'jma'].map((name) => `data/temperature-${name}.csv`)
+					: JSON.parse(manifest).files.filter((f) => !f.scenario || f.scenario === 'ssp245').map((f) => f.path);
+				expect(sorted(pack.files) === sorted(paths), `${pack.name} files: ${pack.files}`);
+			}
+		}
+		if (fit) {
+			const { forcing, sensitivities, factors } = run.inputs;
+			checkModule(forcing.model, 'wdm-fair');
+			expect(forcing.output === 'forcing' && forcing.aerosols === `speciesForcing:${AEROSOL_SPECIES.join('+')}` && forcing.percentile === 50, 'wrong forcing pair');
+			expect(sensitivities.length === 19 && factors.length === 21, 'incomplete grid');
+		}
+	}
+	async function panelIds(page, count) {
+		await page.waitForFunction((n) => document.querySelectorAll('[data-stored=true] [data-testid=lineage] [data-testid=run-id]').length === n, count, { timeout: 120_000 });
+		const panels = page.getByTestId('lineage');
+		const ids = await panels.getByTestId('run-id').allTextContents();
+		expect(new Set(ids).size === count, `expected ${count} distinct records, got ${ids}`);
+		const links = await panels.locator('a[href*="runs#"]').evaluateAll((anchors) => anchors.map((a) => a.hash.slice(1)));
+		expect(links.join() === ids.join(), `links ${links} instead of ${ids}`);
+		return ids;
+	}
+	async function visitRuns(page, ids, experiment) {
+		const panel = page.getByTestId('lineage').first();
+		await panel.locator('summary').first().click();
+		await panel.locator('[data-testid=trace][data-state=ready]').waitFor({ timeout: 90_000 });
+		await panel.getByRole('link', { name: 'Open it in the list of runs' }).click();
+		await page.locator(`[data-testid=opened][data-run="${ids[0]}"]`).waitFor();
+		const rows = page.getByTestId('runs').locator('tbody tr');
+		await rows.first().waitFor();
+		const listed = await rows.evaluateAll((items) => items.map((row) => row.dataset.stored === 'true' ? row.dataset.run : 'waiting'));
+		expect(sorted(listed) === sorted(ids), `expected ${ids}, found ${listed}`);
+		const { available, runs } = await page.evaluate(() => globalThis.__wdm.runs.list());
+		expect(available && sorted(runs.map((r) => r.id)) === sorted(ids), 'the registry disagrees with the list');
+		for (const run of runs) checkRecord(run, experiment);
+		return ids.map((id) => runs.find((r) => r.id === id));
+	}
+	for (const [experiment, count] of [[CARBON, 5], [AEROSOLS, 4], [SENSITIVITY, 1]]) {
+		await check(`experiments-records-${experiment}`, 'the panels lead to the runs with the build’s module versions and checksums, and a second visit adds none', async () => {
+			const context = await newContext();
+			try {
+				const page = await open(`experiments/${experiment}`, { context });
+				const first = await panelIds(page, count);
+				const best = experiment === SENSITIVITY && await page.evaluate(() => globalThis.__wdm.sensitivity.results().best.error);
+				const initial = await visitRuns(page, first, experiment);
+				if (experiment === CARBON) expect(initial.map((r) => r.scenario.id).join() === PATHS.join(), 'wrong carbon pathways');
+				else expect(initial.every((r) => r.scenario.id === 'ssp245'), 'wrong scenario');
+				if (experiment === SENSITIVITY) expect(initial[0].summary.find((s) => s.name === 'RMS error of the best pair').value === best, 'the best fit differs');
+
+				await page.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: 'Experiments' }).click();
+				await page.getByTestId('experiments').getByRole('link', { name: experiments.find((e) => slug(e) === experiment).name }).click();
+				const second = await panelIds(page, count);
+				expect(first.join() === second.join(), `changed ids: ${first} to ${second}`);
+				if (experiment === SENSITIVITY) {
+					await slide(page, 'ecs', 5);
+					await page.waitForFunction(() => globalThis.__wdm.sensitivity.chosen().ecs === 5);
+					await visitRuns(page, first, experiment);
+					return 'one record for both forcings and all 399 pairs';
+				}
+				if (experiment === CARBON) {
+					const budget = page.getByTestId('lineage-budget');
+					await budget.locator('summary').first().click();
+					for (const name of ['ar6-budgets', 'emissions-history', 'scenarios']) {
+						const hash = await budget.locator(`[data-pack="${name}"]`).getByTestId('pack-hash').textContent();
+						expect(hash === sha(read(`packs/${name}/manifest.json`)), `wrong ${name} checksum`);
+					}
+					await page.getByTestId('same-others').check();
+					await page.locator('[data-testid=status][data-state=ready][data-same=true]').waitFor({ state: 'attached', timeout: 120_000 });
+					const switched = await panelIds(page, count);
+					const records = await visitRuns(page, [...switched, ...first], experiment);
+					for (const [index, id] of PATHS.entries()) {
+						const { scenario, inputs } = records[index];
+						expect(scenario.id === 'ssp245' && inputs.edits.length === 2, `${id} base and edits`);
+						for (const species of ['CO2 FFI', 'CO2 AFOLU']) {
+							const edit = inputs.edits.find((e) => e.species === species);
+							expect(edit.from === 2022 && edit.values.length === 278 && edit.values.every((v, i) => v === co2[id](species, 2022 + i)), `${id} ${species} edit`);
+						}
+					}
+					return 'five pathways, then five runs with the other emissions of SSP2-4.5';
+				}
+				// Interrupt a completed result while it waits to be recorded, then drag
+				// through the remaining values. Only the two settled sulphur cuts change.
+				await slide(page, 'left', 100);
+				await page.waitForFunction(() => globalThis.__wdm.aerosols.shown().fast.factor === 1 && document.querySelectorAll('[data-testid=not-recorded]').length === 4, null, { timeout: 120_000 });
+				await page.getByTestId('left').evaluate(async (el) => {
+					for (let left = 95; left >= 5; left -= 5) {
+						el.value = String(left);
+						el.dispatchEvent(new Event('input', { bubbles: true }));
+						await new Promise((resolve) => requestAnimationFrame(resolve));
+					}
+				});
+				await page.waitForFunction(() => globalThis.__wdm.aerosols.shown().fast.factor === 0.05, null, { timeout: 120_000 });
+				const end = await panelIds(page, count);
+				expect(end[0] === first[0] && end[1] === first[1], 'the baseline or the no-CO₂ run changed');
+				const edited = await page.evaluate(() => {
+					const { fast, slow } = globalThis.__wdm.aerosols.shown().runs;
+					return [fast, slow].map((r) => r.inputs.edits[0].values);
+				});
+				const records = await visitRuns(page, [...end, ...first.slice(2)], experiment);
+				expect(records[0].inputs.edits.length === 0 && records[1].inputs.edits.length === 2, 'wrong baseline pair');
+				for (const [i, values] of edited.entries()) {
+					const [edit] = records[i + 2].inputs.edits;
+					expect(edit.species === 'Sulfur' && edit.from === 2027 && edit.values.join() === values.join(), 'wrong sulphur schedule');
+				}
+				// Let the unchanged schedules settle this time. They send identical edits.
+				await page.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: 'Experiments' }).click();
+				await page.getByTestId('experiments').getByRole('link', { name: experiments.find((e) => slug(e) === experiment).name }).click();
+				await panelIds(page, count);
+				await slide(page, 'left', 100);
+				await page.waitForFunction(() => globalThis.__wdm.aerosols.shown().fast.factor === 1 &&
+					document.querySelectorAll('[data-stored=true] [data-testid=lineage] [data-testid=run-id]').length === 4, null, { timeout: 120_000 });
+				const same = await page.getByTestId('lineage').getByTestId('run-id').allTextContents();
+				expect(same[0] === first[0] && same[1] === first[1] && same[2] === same[3], 'identical sulphur edits should share one record');
+				const [unchanged] = await visitRuns(page, [same[0], same[1], same[2], ...end.slice(2), ...first.slice(2)], experiment);
+				expect(unchanged.inputs.edits.length === 0, 'baseline has edits');
+				return 'four records on both visits, two more after twenty slider values and one for identical edits';
+			} finally {
+				await context.close();
+			}
+		});
+	}
+
+
+	// ---- changing trend ----
+	const TRENDS = 'is-warming-accelerating';
+	await check('experiments-trends', 'both fits use all complete years in each record, with a movable break and intervals for the change', async () => {
+		const page = pages[TRENDS];
+		await page.getByTestId('rates').waitFor();
+		const table = page.locator('figure').getByText('Data table', { exact: true });
+		await table.click();
+		await page.locator('figure tbody tr').first().waitFor();
+		const results = [];
+		for (const id of ['temperature-igcc', 'temperature-hadcrut5']) {
+			await page.getByTestId('dataset').selectOption(id);
+			const annual = [...series(appDir, id)].filter(([year]) => year >= 1970);
+			for (const year of [2000, 2015, 1980]) {
+				await slide(page, 'break', year);
+				const fit = await page.evaluate(() => globalThis.__wdm.trends.shown());
+				const rows = await page.locator('figure tbody tr').evaluateAll((rs) => rs.map((r) => Array.from(r.cells, (c) => c.textContent)));
+				expect(rows.length === annual.length, `${id} chart length`);
+				// Check the normal equations on the live data, including any complete years
+				// added since the separate fixed statsmodels comparison in trend.test.ts.
+				for (const [line, split] of [[fit.single, false], [fit.split, true]]) {
+					const sums = [0, 0, 0];
+					annual.forEach(([y, value], i) => {
+						const t = (y - 1970) / 10;
+						const h = split ? Math.max(y - year, 0) / 10 : 0;
+						const v = line.intercept.value + line.slope.value * t + fit.change.value * h;
+						expect(line.fitted[i] === v, `${id} fitted line at ${y}`);
+						const residual = value - v;
+						sums[0] += residual;
+						sums[1] += residual * t;
+						sums[2] += residual * h;
+						expect(Number(rows[i][0]) === y, `${id} year ${y}`);
+						equal(number(rows[i][1]), value, 4, `${id} temperature ${y}`);
+						equal(number(rows[i][split ? 3 : 2]), v, 4, `${id} fit ${y}`);
+					});
+					// Rounding in at most a few hundred annual terms.
+					sums.forEach((s) => near(s, 0, 1e-10, `${id} ${year} residual moment`));
+				}
+				const cells = (await page.getByTestId('rates').locator('td').allTextContents()).map(number);
+				const estimates = [fit.single.slope, fit.before, fit.after, fit.change];
+				estimates.flatMap((e) => [e.value, e.se, e.low, e.high]).forEach((v, i) => equal(cells[i], v, 4, `${id} rate cell ${i}`));
+				const includes = fit.change.low <= 0 && fit.change.high >= 0;
+				expect((await page.getByTestId('verdict').innerText()).includes(includes ? 'includes zero' : 'excludes zero'), `${id} ${year} interval`);
+				results.push(`${id} ${year} ${fit.change.value.toFixed(4)}`);
+			}
+		}
+		await table.click();
+		return results.join(', ');
+	});
+
+
+	// ---- net zero and scenario plausibility ----
+	const NET_ZERO = 'what-happens-after-net-zero';
+	const PLAUSIBILITY = 'how-plausible-are-high-scenarios';
+	const scenarioYears = range(2022, 2100);
+	const triplet = (values) => [5, 50, 95].map((p) => percentile(values, p));
+	const directPaths = new Map();
+	// Run each unedited scenario once for both checks. Sum year starts in order,
+	// half weight at each end, to compare even the unrounded numbers exactly.
+	function directPath(id) {
+		if (directPaths.has(id)) return directPaths.get(id);
+		const { out, co2 } = fair(id);
+		expect(out.members === 841, `${id} has ${out.members} members`);
+		const period = (at, first, end) => {
+			let sum = at(first) / 2;
+			for (let y = first + 1; y < end; y += 1) sum += at(y);
+			return (sum + at(end) / 2) / (end - first);
+		};
+		const annual = [];
+		const late = range(0, out.members - 1).map((m) => {
+			const raw = (year) => out.temperature[(m * out.timebounds + year - 1750) * out.layers];
+			const base = period(raw, 1850, 1901);
+			const anomaly = (year) => raw(year) - base;
+			if (id === 'ssp119' || id === 'ssp534-over') annual.push(scenarioYears.map((y) => (anomaly(y) + anomaly(y + 1)) / 2));
+			return period(anomaly, 2081, 2101);
+		});
+		const path = { annual, warming: triplet(late), emissions: scenarioYears.map(co2) };
+		directPaths.set(id, path);
+		return path;
+	}
+
+	await check('experiments-net-zero', 'annual means, peaks, years above two levels and change from sustained net zero against 841 members', async () => {
+		const page = pages[NET_ZERO];
+		const table = page.getByTestId('net-zero');
+		await table.waitFor({ timeout: 120_000 });
+		const result = [];
+		for (const level of ['1.5', '2.0']) {
+			if (level === '2.0') await page.getByTestId('limit').selectOption(level);
+			await table.getByText(`Years above ${level} °C`, { exact: true }).waitFor();
+			const shown = await page.evaluate(() => globalThis.__wdm.netZero.shown().map(({ id, count, peak, duration, change, warming, low, high }) =>
+				({ id, count, peak, duration, change, bands: [low, warming, high].map((b) => Array.from(b)) })));
+			for (const id of ['ssp119', 'ssp534-over']) {
+				const { annual, emissions } = directPath(id);
+				const zero = emissions.findIndex((_, i) => emissions.slice(i).every((v) => v <= 0));
+				const path = shown.find((p) => p.id === id);
+				const cells = await table.locator(`[data-path="${id}"] td`).allTextContents();
+				expect(path.count === 841 && zero >= 0 && number(cells[0]) === scenarioYears[zero], `${id} members or net-zero year`);
+				if (level === '1.5') scenarioYears.forEach((year, i) => {
+					const bands = triplet(annual.map((row) => row[i]));
+					expect(bands.every((v, b) => path.bands[b][i] === v), `${id} annual mean in ${year}`);
+				});
+				const metrics = {
+					peak: triplet(annual.map((row) => Math.max(...row))),
+					duration: triplet(annual.map((row) => row.filter((v) => v > Number(level)).length)),
+					change: triplet(annual.map((row) => row.at(-1) - row[zero]))
+				};
+				Object.entries(metrics).forEach(([key, values], i) => {
+					const what = `${id} ${level} °C ${key}`;
+					expect(values.every((v, j) => path[key][j] === v), `${what} before rounding`);
+					const cell = cells[i + 1].replaceAll('−', '-').match(/-?\d+(?:\.\d+)?/g).map(Number);
+					[1, 0, 2].forEach((j, k) => equal(cell[k], values[j], key === 'duration' ? 0 : 2, what));
+				});
+				result.push(`${id} peaks at ${metrics.peak[1].toFixed(2)} °C, ${metrics.duration[1]} years above ${level} °C`);
+			}
+		}
+		return result.join('; ');
+	});
+
+	await check('experiments-plausibility', 'recorded and scenario CO₂ against the packs, 2081–2100 warming against FaIR and the stress test against the CMIP7 link', async () => {
+		const page = pages[PLAUSIBILITY];
+		const table = page.getByTestId('warming');
+		await table.waitFor({ timeout: 120_000 });
+		const pack = (path) => readFileSync(join(appDir, '..', 'packs', path), 'utf8');
+		const csv = (path) => pack(path).trim().split(/\r?\n/).slice(1).map((line) => line.split(','));
+		const manifest = JSON.parse(pack('scenarios/manifest.json'));
+		const ids = manifest.model.scenarios;
+		const labels = ids.map((id) => manifest.files.find((f) => f.path === `emissions_${id}.csv`).title.split(' emissions')[0]);
+		const record = new Map(csv('emissions-history/global.csv').filter(([year, , , status]) => year >= 2022 && status === 'estimate')
+			.map(([year, fossil, land]) => [Number(year), Number(fossil) + Number(land)]));
+		const last = Math.max(...record.keys());
+		const paths = await page.evaluate(() => globalThis.__wdm.plausibility.shown().paths.map(({ id, low, median, high, y }) => ({ id, warming: [low, median, high], y })));
+		expect(ids.length === 8 && paths.map((p) => p.id).join() === ids.join(), 'the eight scenario paths');
+		for (const { id, warming, y } of paths) {
+			const direct = directPath(id);
+			const input = csv(`scenarios/emissions_${id}.csv`);
+			scenarioYears.forEach((year, i) => {
+				const [midyear, fossil, land] = input[i];
+				expect(Number(midyear) === year + 0.5 && y[i] === Number(fossil) + Number(land) && y[i] === direct.emissions[i], `${id} ${year} CO₂`);
+			});
+			expect(warming.every((v, i) => v === direct.warming[i]), `${id} warming before rounding`);
+			const cells = await table.locator(`[data-path="${id}"] td`).allTextContents();
+			[direct.emissions[last - 2022], direct.emissions.at(-1), ...direct.warming].forEach((v, i) => equal(number(cells[i]), v, i < 2 ? 3 : 2, `${id} column ${i}`));
+		}
+		const figure = page.locator('figure');
+		const toggle = figure.getByText('Data table', { exact: true });
+		await toggle.click();
+		await figure.locator('tbody tr').first().waitFor();
+		expect((await figure.locator('thead th').allTextContents()).slice(1).join() === ['Recorded CO₂', ...labels].join(), 'CO₂ chart labels');
+		expect(await figure.locator('tbody tr').count() === record.size, 'initial comparison should cover only the overlap');
+		await page.getByTestId('whole').check();
+		await figure.getByRole('rowheader', { name: '2100', exact: true }).waitFor();
+		const rows = await figure.locator('tbody tr').evaluateAll((rs) => rs.map((r) => Array.from(r.cells, (c) => c.textContent)));
+		await toggle.click();
+		expect(rows.length === scenarioYears.length, 'expected annual emissions from 2022 through 2100');
+		scenarioYears.forEach((year, i) => {
+			const [label, recorded, ...cells] = rows[i];
+			expect(Number(label) === year && cells.length === 8, `CO₂ row ${year}`);
+			if (record.has(year)) equal(number(recorded), record.get(year), 3, `recorded ${year}`);
+			else expect(recorded === '–', `a projection shown as recorded in ${year}`);
+			ids.forEach((id, j) => equal(number(cells[j]), directPath(id).emissions[i], 3, `${id} ${year}`));
+		});
+		expect(/SSP5-8\.5 as a stress test/.test(await page.locator('main').innerText()), 'SSP5-8.5 framing');
+		const claim = new URL(await page.getByRole('link', { name: 'CMIP7 scenario design claim' }).evaluate((a) => a.href));
+		expect(claim.pathname.endsWith('/knowledge') && claim.searchParams.get('id') === 'cmip7-high-emissions-implausible', claim.href);
+		return `${record.size} recorded totals, ${ids.length} scenarios over ${rows.length} years and three warming percentiles per path`;
+	});
+
+
 	// ---- data ----
 	const scenarioFiles = new Map(JSON.parse(readFileSync(join(appDir, '..', 'packs', 'scenarios', 'manifest.json'), 'utf8')).files.map((f) => [f.path, f.title]));
 	for (const e of experiments) {
-		await check(`experiments-sources-${slug(e)}`, 'every file of the scenarios pack that the page fetches is listed under Data, with its licence', async () => {
+		await check(`experiments-sources-${slug(e)}`, 'the scenario files or trend records fetched are listed under Data, with their licences', async () => {
 			// A profile of its own, so that nothing comes from a cache.
 			const context = await newContext();
 			const read = new Set();
+			const observations = new Set();
 			context.on('request', (request) => {
 				const file = /\/model-packs\/scenarios\/([^?]+)/.exec(request.url())?.[1];
 				if (file && file !== 'manifest.json') read.add(file);
+				const data = /\/model-packs\/observations\/(data\/[^?]+)/.exec(request.url())?.[1];
+				if (data) observations.add(data);
 			});
 			const page = await open(`experiments/${slug(e)}`, { context });
 			await page.locator('figure').first().waitFor({ timeout: 120_000 });
 			const rows = page.getByTestId('pack-sources').getByRole('listitem');
 			await rows.first().waitFor();
 			const listed = await rows.allTextContents();
+			if (slug(e) === TRENDS) {
+				expect(read.size === 0, 'trends should load no scenario files');
+				const { files } = JSON.parse(readFileSync(join(appDir, '..', 'packs', 'observations', 'manifest.json'), 'utf8'));
+				const inputs = files.filter((f) => ['temperature-igcc', 'temperature-hadcrut5'].includes(f.id));
+				expect(inputs.length === 2 && observations.size === 2, 'expected two records');
+				for (const { path, title, citation } of inputs) {
+					expect(observations.has(path) && listed.some((row) => row.includes(title) && row.includes(citation) && row.includes('Licence of')), path);
+				}
+				await context.close();
+				return [...observations].sort().join(', ');
+			}
 			expect(read.has('species_configs_properties.csv') && read.size >= 5, `the page's requests were not seen: ${[...read]}`);
 			for (const file of read) expect(listed.some((row) => row.includes(scenarioFiles.get(file))), `${file} is read and not listed`);
 			expect(listed.some((row) => /species definitions/.test(row) && /Apache-2\.0/.test(row) && /CC BY-SA 4\.0/.test(row)), 'the licence of the species table');

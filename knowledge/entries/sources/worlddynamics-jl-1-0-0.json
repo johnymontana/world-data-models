@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "worlddynamics-jl-1-0-0",
+  "kind": "software",
+  "title": "WorldDynamics.jl",
+  "authors": [
+    "Emanuele Natale",
+    "Pierluigi Crescenzi",
+    "Paulo Bruno Serafim"
+  ],
+  "year": 2022,
+  "url": "https://github.com/worlddynamics/WorldDynamics.jl/tree/7315afe159dc23e2af5482c215669b2572545068",
+  "version": "1.0.0",
+  "peer_reviewed": "unknown",
+  "licence": "MIT",
+  "licence_url": "https://github.com/worlddynamics/WorldDynamics.jl/blob/7315afe159dc23e2af5482c215669b2572545068/LICENSE",
+  "open_access": "open",
+  "as_of": "2027-01-01"
+}

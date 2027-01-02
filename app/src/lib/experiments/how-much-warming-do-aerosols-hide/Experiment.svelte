@@ -1,12 +1,15 @@
 <!-- Cutting sulphur quickly or slowly, against the CO2 still to come in the same scenario. -->
 <script lang="ts">
+	import DomainWarning from '../../models/fair/DomainWarning.svelte';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { latest } from '../../budget/latest';
 	import { fixed, PlumeChart, SeriesChart, seriesColour, type Domain } from '../../charts';
 	import Slider from '../../energy-balance/Slider.svelte';
 	import { bandAt, fairService, type EmissionsEdit, type EmissionsTable, type FairRun } from '../../models/fair';
+	import { describeFairRun, type NewRun } from '../../session';
 	import type { ExperimentProps } from '../catalogue';
+	import ExperimentRun from '../ExperimentRun.svelte';
 	import { fairFiles } from '../fair-files';
 	import { expose } from '../handle';
 	import Kind from '../Kind.svelte';
@@ -36,6 +39,7 @@
 	interface Unedited {
 		table: EmissionsTable;
 		run: FairRun;
+		without: Pick<FairRun, 'inputs' | 'domain'> & { record: NewRun };
 		/** Warming by the CO2 that the scenario still emits from 2027. */
 		co2: Extra;
 	}
@@ -63,7 +67,7 @@
 			found = (async () => {
 				const table = await fairService().emissions({ scenario: id, species: [SULPHUR, ...CO2] });
 				const [own, without] = await Promise.all([run(id, []), run(id, noMoreCo2(table))]);
-				return { table, run: own, co2: difference(own, without) };
+				return { table, run: own, without: { inputs: without.inputs, domain: without.domain, record: describeFairRun(without) }, co2: difference(own, without) };
 			})();
 			unedited.set(id, found);
 			found.catch(() => unedited.delete(id));
@@ -143,6 +147,9 @@
 	<p class="status" role="status" data-testid="status" data-state={failed ? 'failed' : waiting ? 'running' : 'ready'}>{#if waiting && !failed}Running the model…{/if}</p>
 	{#if shown && facts && columns}
 		<div class={{ stale: waiting }}>
+			<DomainWarning run={shown.runs.fast} label="the fast sulphur cut" />
+			<DomainWarning run={shown.runs.slow} label="the slow sulphur cut" />
+			<DomainWarning run={shown.unedited.without} label="the comparison without further CO₂" />
 			<p class="headline" data-testid="headline">
 				{#if facts.none}
 					With all its sulphur left, {label} is unchanged: no extra warming in any year.
@@ -225,6 +232,13 @@
 				The scenario cuts sulphur itself as time goes on, so what a further cut adds can shrink again. A cut starts after {FIRST_CUT_YEAR - 1}, grows in a straight line and is then a fixed share
 				of the scenario’s own emissions.
 			</p>
+			{#if !waiting}
+				<h2>Runs behind the differences</h2>
+				<ExperimentRun label="{label}, unchanged" run={describeFairRun(shown.unedited.run)} slider />
+				<ExperimentRun label="No CO₂ emissions from {FIRST_CUT_YEAR}" run={shown.unedited.without.record} slider />
+				<ExperimentRun label="Sulphur to {percent(shown.fast.factor)} by {shown.fast.by}" run={describeFairRun(shown.runs.fast)} slider />
+				<ExperimentRun label="Sulphur to {percent(shown.slow.factor)} by {shown.slow.by}" run={describeFairRun(shown.runs.slow)} slider />
+			{/if}
 		</div>
 	{/if}
 	<p>

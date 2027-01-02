@@ -27,6 +27,9 @@
 <ChartFrame
 	{title}
 	description={text}
+	sample={() => {
+		for (let i = 0; i < y.length; i++) if (Number.isFinite(y[i])) return { row: i, column: yLabel, value: y[i]! };
+	}}
 	legend={[
 		{ label: `Selected member (dot), ${count}`, colour: seriesColour(1), mark: 'area' },
 		...(count < points.length ? [{ label: `Left out (cross), ${points.length - count}`, colour: REFERENCE, mark: 'area' as const }] : [])

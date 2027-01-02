@@ -96,7 +96,7 @@ request.
 This is the contract of the store. `app/src/lib/library/` implements it, and a
 page uses it through `library()`
 ([app-foundation.md](../architecture/app-foundation.md#library-srcliblibrary)).
-No page imports anything yet. [The knowledge page](knowledge-page.md) shows what
+[Import a paper](paper-intake.md#browser-import) writes to it. [The knowledge page](knowledge-page.md) shows what
 is in the store.
 
 A user's import in the browser goes into a store of its own:
@@ -208,7 +208,7 @@ was there each time; with the worker only terminated, Chromium let it finish and
 all of it was there.
 
 **The key for the model provider** is not part of the library and must never be
-written to any store. Where it is kept is for the import page to specify.
+written to any store. The import worker holds it only for that import.
 
 **Before keeping an import**, show the user `compareEntries(before, [...before,
 ...local])` with `before` the shared graph and the library together (without what

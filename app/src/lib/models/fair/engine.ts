@@ -121,7 +121,8 @@ export class FairEngine {
 		};
 	}
 
-	async run(request: FairRequest, checkpoint: Checkpoint = async () => {}): Promise<FairRun> {
+	async run(request: FairRequest, checkpoint: Checkpoint = async () => {}, sliceSize = CHUNK): Promise<FairRun> {
+		if (!Number.isSafeInteger(sliceSize) || sliceSize < 1) throw new Error('slice size must be a positive whole number');
 		const began = performance.now();
 		const inputs = this.inputs(request);
 		const percentiles = request.percentiles ?? [5, 17, 50, 83, 95];
@@ -155,14 +156,16 @@ export class FairEngine {
 		};
 		const ecs = new Float64Array(count);
 		const tcr = new Float64Array(count);
+		// Keep this state local to the request. Other runs can start at any checkpoint.
+		const from = new Float64Array(count);
 		let modelMs = 0;
 
 		const scenario = inputs.edits.length > 0 ? this.edited(base, inputs) : base;
 		try {
-			for (let done = 0; done < count; done += CHUNK) {
+			for (let done = 0; done < count; done += sliceSize) {
 				await checkpoint();
 				const mark = performance.now();
-				const part = this.ensemble.run(scenario, { ...options, members: [start + done, Math.min(CHUNK, count - done)] });
+				const part = this.ensemble.run(scenario, { ...options, members: [start + done, Math.min(sliceSize, count - done)] });
 				try {
 					// Views into module memory: read them before anything else runs there.
 					for (const output of outputs) {
@@ -178,6 +181,7 @@ export class FairEngine {
 					}
 					ecs.set(part.ecs, done);
 					tcr.set(part.tcr, done);
+					from.set(part.nonphysicalFrom, done);
 				} finally {
 					part.free();
 				}
@@ -209,10 +213,12 @@ export class FairEngine {
 			if (request.memberSeries?.includes(id)) result.members = data;
 			series[id] = result;
 		}
+		const domain = domainOf(from, !!request.memberSeries?.length);
 		const end = performance.now();
 
 		return {
 			scenario: info,
+			domain,
 			inputs,
 			model: this.model,
 			packs: this.packs(),
@@ -308,4 +314,21 @@ export class FairEngine {
 	private packs(): PackIdentity[] {
 		return [{ name: this.pack.manifest.pack, sha256: this.pack.sha256 }];
 	}
+}
+
+/** Keep the module's infinity sentinel out of run records and page data. */
+function domainOf(from: Float64Array, includeMembers: boolean): FairRun['domain'] {
+	const changes: FairRun['domain']['changes'] = [];
+	const memberYears = includeMembers ? Array.from(from, (year) => year === Infinity ? null : year) : undefined;
+	// The copy made from the module is ours to sort once the original order is saved.
+	let count = 0;
+	for (const year of from.sort()) {
+		if (year === Infinity) continue;
+		if (!Number.isInteger(year)) throw new Error('invalid first year outside the FaIR model range');
+		count += 1;
+		const previous = changes.at(-1);
+		if (previous?.year === year) previous.count = count;
+		else changes.push({ year, count });
+	}
+	return { count, firstYear: changes[0]?.year ?? null, changes, ...(memberYears && { memberYears }) };
 }

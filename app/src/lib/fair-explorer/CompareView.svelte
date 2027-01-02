@@ -1,13 +1,15 @@
 <!-- Pinned runs, side by side and as differences taken member by member. -->
 <script lang="ts">
+	import DomainWarning from '../models/fair/DomainWarning.svelte';
 	import { fixed, PlumeChart, seriesColour, SeriesChart } from '../charts';
 	import { bandAt, fairService, isAbort, type FairInputs, type FairRun } from '../models/fair';
-	import { runRegistry, type RecordedRun } from '../session';
+	import { runRegistry, session, type RecordedRun } from '../session';
 	import { explorer, memberWarming, message, PERIODS, sameInputs } from './explorer.svelte';
 	import type { Pathway } from './pathway';
 	import { bands, memberDifference, memberPeriodMeans, periodPercentiles } from './statistics';
 	import { percentilesOf } from '../models/percentiles';
 
+	const { year: sharedYear } = session();
 	let { horizon }: { horizon: number } = $props();
 
 	const lab = explorer();
@@ -131,6 +133,7 @@
 					{const empty = $derived(failure === undefined && i < MOST ? '…' : '–')}
 					<tr data-pin={pin.id} data-stored={pin.stored}>
 						<th scope="row">
+							{#if row}<DomainWarning run={row.run} label={pin.pin!.label} />{/if}
 							{i + 1}. {pin.pin!.label}
 							{#if !pin.stored}<span class="hint">(not stored yet)</span>{/if}
 							{#if row && moved(row)}<span class="hint">(recorded as {number(row.stored!)}: the model or its data has changed since)</span>{/if}
@@ -155,6 +158,7 @@
 
 {#if rows.length > 0}
 	<SeriesChart
+		markerYear={$sharedYear}
 		title="Median warming of the pinned runs"
 		unit="°C above 1850–1900"
 		x={rows[0]!.run.years}
@@ -190,6 +194,7 @@
 	</p>
 	{#each differences as { row, plume } (row.pin.id)}
 		<PlumeChart
+			markerYear={$sharedYear}
 			title="{row.label}, minus {baseline.label}"
 			unit="°C"
 			x={row.run.years}

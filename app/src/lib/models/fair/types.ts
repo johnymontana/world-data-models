@@ -97,7 +97,19 @@ export interface ModelIdentity {
 	description: string;
 }
 
+/** The module flags the first year each member leaves the model's physical range. */
+export interface FairDomain {
+	count: number;
+	firstYear: number | null;
+	/** Cumulative counts in ascending year order, only when the count changes. */
+	changes: { year: number; count: number }[];
+	/** In the order of the requested members. Null means in range throughout. */
+	memberYears?: (number | null)[];
+}
+
 export interface FairRun {
+	/** Check this before interpreting results, including percentile bands. */
+	domain: FairDomain;
 	scenario: ScenarioInfo;
 	inputs: FairInputs;
 	model: ModelIdentity;

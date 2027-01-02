@@ -1,6 +1,27 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { contains, parseMultiPolygon, wrapLongitude } from './geometry';
-import { outline } from './regions';
+import { outline, readable } from './regions';
+
+test('only initials keep their full stops in the atlas region names', () => {
+	const data = readFileSync(join(import.meta.dirname, '../../../static/packs/atlas/nodes.Region.jsonl'), 'utf8');
+	const names = new Map<string, string>();
+	for (const row of data.trim().split('\n')) {
+		const { key, name } = JSON.parse(row) as { key: string; name: string };
+		const shown = readable(name);
+		expect(shown).not.toMatch(/[a-z]\.|\.\S|-|\S&|&\S/);
+		expect(shown.match(/\b[A-Z]\./g)).toEqual(name.match(/\b[A-Z]\./g));
+		names.set(key, shown);
+	}
+	expect(names.size).toBe(58);
+	expect(names.get('EPO')).toBe('Equatorial Pacific Ocean');
+	expect(names.get('EAO')).toBe('Equatorial Atlantic Ocean');
+	expect(names.get('EIO')).toBe('Equatorial Indian Ocean');
+	expect(names.get('NPO')).toBe('N. Pacific Ocean');
+	expect(names.get('NWN')).toBe('N. W. North America');
+	expect(names.get('WCE')).toBe('West & Central Europe');
+});
 
 test('WKT polygons are read with their holes, and points are found in them', () => {
 	const shape = parseMultiPolygon('POLYGON((0 0, 10 0, 10 10, 0 10, 0 0), (4 4, 6 4, 6 6, 4 6, 4 4))');

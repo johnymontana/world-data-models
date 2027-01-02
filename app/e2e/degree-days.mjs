@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const SERVICE = 'https://climate-api.open-meteo.com';
+export const SERVICE = 'https://climate-api.open-meteo.com';
 export const liveOrigins = [SERVICE];
 
 const MODELS = { MRI_AGCM3_2_S: 'MRI-AGCM3-2-S', HiRAM_SIT_HR: 'HiRAM-SIT-HR', FGOALS_f3_H: 'FGOALS-f3-H', EC_Earth3P_HR: 'EC-Earth3P-HR', CMCC_CM2_VHR4: 'CMCC-CM2-VHR4', NICAM16_8S: 'NICAM16-8S', MPI_ESM1_2_XR: 'MPI-ESM1-2-XR' };
@@ -17,7 +17,7 @@ const DAY = 86_400_000;
 const PERIODS = [[1995, 2014], [2030, 2049]];
 
 /** A made-up answer to a request: a seasonal cycle, a trend and noise, in tenths of a degree, different for each model and place. */
-function answer(url) {
+export function answer(url) {
 	const q = new URL(url).searchParams;
 	const models = q.get('models').split(',');
 	const time = [];
@@ -168,6 +168,8 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		}));
 		await choose(page);
 		await page.getByTestId('base').fill('18');
+		const received = '2027-01-02T00:01:02.345Z';
+		await page.clock.setFixedTime(new Date(received));
 		await get(page);
 		await state(page, 'ready');
 		const expected = new URLSearchParams({
@@ -178,6 +180,21 @@ export default async ({ appDir, check, expect, open, newContext }) => {
 		compared = 0;
 		await showsAnswers(page, [{ url: requests[0], body: JSON.parse(raw) }], 18, FIRST);
 		expect(compared === 4 * 6 + 3 * 6 + 2 * 55 * 4, `${compared} numbers compared`);
+		// Edits to the unsent form must not relabel the displayed response.
+		await page.getByTestId('latitude').fill('12');
+		await page.getByTestId('model-NICAM16_8S').check();
+		const panel = page.getByTestId('lineage');
+		await panel.locator('summary').press('Enter');
+		await panel.locator('time').first().waitFor();
+		const text = await panel.innerText();
+		const series = JSON.parse(raw).daily.time;
+		expect(await panel.getByRole('link', { name: 'Open-Meteo documentation' }).getAttribute('href') === 'https://open-meteo.com/en/docs/climate-api', text);
+		for (const expected of [charleston.name, '32.79° north', '-79.99° east', series[0], series.at(-1), 'CC BY 4.0 · read from a service for non-commercial use only',
+			'This tab sums', '18 °C', '1995–2014', '2030–2049', 'validation/degree-days/', 'xclim']) expect(text.includes(expected), `missing ${expected}: ${text}`);
+		const replies = await panel.locator('li').evaluateAll((rows) => rows.map((row) => [row.innerText, row.querySelector('time').dateTime]));
+		expect(replies.length === FIRST.length, text);
+		for (const [i, id] of FIRST.entries()) expect(replies[i][0].startsWith(MODELS[id]) && replies[i][1] === received, text);
+		expect(requests.length === 1 && !(await panel.getByTestId('run-id').count()), 'opening the live source requested data or displayed a run');
 		await page.close();
 		return `${compared} numbers`;
 	});

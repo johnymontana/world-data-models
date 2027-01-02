@@ -2,10 +2,12 @@
 <script lang="ts">
 	import { fixed, SeriesChart } from '../charts';
 	import { bandAt, valueAt } from '../models/fair';
+	import { clampYear, session } from '../session';
 	import { companion, explorer } from './explorer.svelte';
 	import { COMPONENTS, FORCING_OUTPUTS, forcingOf, GROUPS, SUM_OF_PARTS } from './forcing';
 	import RangeChart, { type RangeRow } from './RangeChart.svelte';
 
+	const { year: sharedYear } = session();
 	let { horizon }: { horizon: number } = $props();
 
 	const lab = explorer();
@@ -13,8 +15,7 @@
 	const run = $derived(result.run);
 	const number = fixed(2);
 
-	let wanted = $state(2050);
-	const year = $derived(Math.min(wanted, horizon));
+	const year = $derived(clampYear($sharedYear, 1850, horizon));
 
 	const bars = $derived<RangeRow[]>(
 		run
@@ -50,6 +51,7 @@
 {#if run}
 	<div class={{ stale: result.stale }} data-testid="forcing" data-stale={result.stale}>
 		<SeriesChart
+			markerYear={$sharedYear}
 			title="Forcing by cause, median of each, {lab.scenarioLabel(run.inputs.scenario)}{run.inputs.edits.length > 0 ? ' with edits' : ''}"
 			unit="W m⁻² above 1750"
 			mode="stacked-area"
@@ -57,10 +59,6 @@
 			series={GROUPS.map((g) => ({ label: g.label, colour: g.colour, values: bandAt(run, forcingOf(g), 50) }))}
 			domain={[1850, horizon]}
 		/>
-		<label class="field year">
-			<span>Year: <output data-testid="forcing-year">{year}</output></span>
-			<input type="range" min="1850" max={horizon} step="1" value={year} oninput={(e) => (wanted = e.currentTarget.valueAsNumber)} aria-label="Year for the forcing bars" data-testid="year" />
-		</label>
 		<RangeChart title="Forcing by cause at the start of {year}" unit="W m⁻² above 1750" rows={bars} />
 		<p data-testid="forcing-sum">
 			The medians of the parts add up to {number(sumOfMedians)} W m⁻²; the median of the total is {number(bars.at(-1)!.mid)} W m⁻². They need not be equal: the middle
@@ -79,8 +77,5 @@
 <style>
 	.stale {
 		opacity: 0.55;
-	}
-	.year {
-		max-width: 30rem;
 	}
 </style>

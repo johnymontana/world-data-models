@@ -11,13 +11,14 @@
 </script>
 
 <p>{facts.description}</p>
-{#if facts.licence}<p>Licence of the pack: <LicenceLabel licence={facts.licence} source={facts.name} /></p>{/if}
+{#if facts.licence}<p data-pack-licence>Licence of the pack: <LicenceLabel licence={facts.licence} source={facts.name} /></p>{/if}
+{#if facts.attribution}<p>{facts.attribution}</p>{/if}
 {#if files.length > 0}
 	<ul>
 		{#each files as file (file.path)}
 			<li data-file={file.path}>
 				{file.title || file.path}{file.version ? `, ${file.version}` : ''}
-				{#if file.licence}<LicenceLabel licence={file.licence} source={file.title || file.path} />{/if}
+				{#if file.licence}<span data-file-licence><LicenceLabel licence={file.licence} source={file.title || file.path} /></span>{/if}
 				<br />File <code>{file.path}</code>, SHA-256 <code>{file.sha256}</code>
 				{#each file.sources as source (source.url || source.doi)}<br />Source: <SourceLine {source} />{/each}
 				{#if file.attribution}<br />{file.attribution}{/if}

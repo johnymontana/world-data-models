@@ -1,7 +1,7 @@
 // One run as a file that can be read without this app: the record itself, and
 // where its model and its data come from.
 
-import { describeLicence, type LicenceEntry } from '../packs/licence';
+import { licenceLabel, type LicenceEntry } from '../packs/licence';
 import { upstreamKeys, type SourceFact } from './pack-facts';
 import type { Trace } from './trace';
 
@@ -11,7 +11,7 @@ import type { Trace } from './trace';
  * manifest states none.
  */
 const terms = (entry: LicenceEntry | null) =>
-	entry ? { licence: entry.licence, licence_status: entry.licence_status, service_terms: entry.service_terms, licence_label: describeLicence(entry).label } : { licence: null };
+	entry ? { licence: entry.licence, licence_status: entry.licence_status, service_terms: entry.service_terms, licence_label: licenceLabel(entry) } : { licence: null };
 
 const source = ({ name, version, doi, url, licence, attribution }: SourceFact) => ({ name, version, doi, url, ...terms(licence), attribution });
 
@@ -31,6 +31,9 @@ export function exportRun({ run, model, packs }: Trace): string {
 					/** The run's own; if `changed`, the rest describes a later manifest. */
 					sha256,
 					changed,
+					title: facts?.title,
+					version: facts?.version,
+					attribution: facts?.attribution,
 					...terms(facts?.licence ?? null),
 					files: facts?.files.map((f) => ({ path: f.path, sha256: f.sha256, title: f.title, ...terms(f.licence), attribution: f.attribution, sources: f.sources.map(source), upstream: f.upstream })) ?? null,
 					sources: facts?.sources.map(source) ?? null,

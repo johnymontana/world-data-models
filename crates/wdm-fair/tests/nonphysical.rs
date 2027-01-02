@@ -67,6 +67,7 @@ fn runs_out_of_domain_match_python_and_are_flagged() {
     for (species, value, python_t2100, k) in [
         ("CO2 FFI", -100.0, -2.8241289612589906, 0),
         ("CH4", -400.0, 1.8891225545219554, 1),
+        ("N2O", -100.0, 0.2620080683758212, 2),
         // the forcing of a halogenated gas is linear and stays defined
         ("SF6", -100.0, 3.0196177773193686, 2),
         ("SF6", -1e5, -78.71954247985461, 2),
@@ -78,6 +79,9 @@ fn runs_out_of_domain_match_python_and_are_flagged() {
         errors.compare("temperature", species, &[t2100], &[python_t2100]);
         let year = first_negative(&out, 0, k);
         assert!(year > 2030.0 && year.is_finite(), "{species}: {year}");
+        if species == "N2O" {
+            assert_eq!(year, 2058.0, "first negative N2O in Python FaIR 2.3.0");
+        }
         assert_eq!(out.nonphysical_from, [year], "{species} {value}");
     }
     // Negative sulfur: the logarithm of the aerosol–cloud forcing is
@@ -171,6 +175,7 @@ fn ending_halogenated_emissions_is_within_the_domain() {
 #[test]
 fn the_pack_is_within_the_domain() {
     let ensemble = load_ensemble();
+    let members = common::pack_members();
     for name in SCENARIOS {
         let scenario = load_scenario(&ensemble, name);
         for noise in [Noise::Off, Noise::Seeded] {
@@ -182,7 +187,7 @@ fn the_pack_is_within_the_domain() {
                 ..RunOptions::default()
             };
             let out = ensemble.run(&scenario, &options).unwrap();
-            assert_eq!(out.nonphysical_from, vec![f64::INFINITY; 841], "{name}");
+            assert_eq!(out.nonphysical_from, vec![f64::INFINITY; members], "{name}");
         }
     }
 }

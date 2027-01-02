@@ -1,3 +1,5 @@
+{"a":"broken-stick-trend","b":"newey-west-1987-covariance","p":{}}
+{"a":"broken-stick-trend","b":"statsmodels-0-14-6","p":{}}
 {"a":"budyko-ebm","b":"budyko-1969-solar-radiation","p":{}}
 {"a":"connected-inundation","b":"barnes-2014-priority-flood","p":{}}
 {"a":"connected-inundation","b":"poulter-halpin-2008-coastal-flooding","p":{}}
@@ -18,4 +20,6 @@
 {"a":"tipping-network","b":"wunderling-2021-tipping-network","p":{}}
 {"a":"two-layer-ebm","b":"geoffroy-2013-two-layer","p":{}}
 {"a":"world3","b":"herrington-2021-limits-to-growth","p":{}}
+{"a":"world3","b":"pyworld3-1-1","p":{}}
+{"a":"world3","b":"worlddynamics-jl-1-0-0","p":{}}
 {"a":"zero-dimensional-ebm","b":"ipcc-ar6-wg1","p":{}}

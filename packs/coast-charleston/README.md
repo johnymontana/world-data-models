@@ -3,8 +3,8 @@
 Ground height, sea cells and sea-level projections for the first coastal study
 area ([plan, Phase 1](../../docs/PLAN.md)). The street network that goes with it is
 `app/static/bundles/coast-charleston.rl`. The place and its box are an entry of
-[`pipeline/places.json`](../../pipeline/places.json). Nothing here is a flood
-model, and no page uses it yet.
+[`pipeline/places.json`](../../pipeline/places.json). [Coastal flooding](../../docs/features/coast.md)
+at `/coast` uses this pack and bundle to calculate flooded land and road access.
 
 | File | Contents |
 | --- | --- |

@@ -328,18 +328,37 @@ used 187.3 MiB after loading and 227.4–227.6 MiB after freeing the handle.
 The estimate for this graph gives 193.8 MiB before headroom and
 242.2 MiB with it.
 
-The measurements support keeping the budgets unchanged. The coordinator
-currently warns at 1 GiB per worker. The proposed budgets above are
-advisory. The plan's study area of about 157,000 nodes and 304,000
+The first two budgets are implemented in #149. The pool and place limits
+remain proposals for #127 and #65. Other workers warn only, at 1 GiB by
+default. The plan's study area of about 157,000 nodes and 304,000
 relationships works out to about 560 MiB before headroom.
+
+Each worker uses the smallest explicit budget on its stores. Crossing the
+budget reserves every store queue together. Earlier reads, writes and
+transfers finish before replacement. Later ones wait, including the first
+operation on a newly added store. The coordinator holds the Web Locks
+while it closes durable stores and reopens them in the new worker. The
+new epoch invalidates earlier version stamps. A memory restart does not
+count toward the crash limit. A writable memory store, including a fork,
+prevents automatic replacement. If a worker is over budget again after
+reopening, the coordinator warns and leaves it alone while it stays over.
 
 ### Other changes the measurements support
 
 1. **Keep the shared compiled module.** Replacing an idle worker took
    66.8–88.9 ms. The cold fetch and compile took 1,201.0–1,259.4 ms.
 2. **Set `expressionMemoryLimit` on every handle.** The runtime defaults to
-   64 MiB. Consider 16 MiB for any handle a typed-in query can reach, or give
-   the console its own worker. One refused query added 128.8 MiB here.
+   64 MiB. The shared app coordinator now uses 16 MiB for all handles, including
+   the console and [explainer](../features/explainer.md). On 2027-01-02, x3
+   took a worker from 18.3 to 50.9 MiB before refusal, with the next read
+   successful (Chromium 153 headless, Relate Wasm 1.7.0, Linux x64, Xeon
+   Platinum 8573C with a four-CPU quota, concurrent browser work).
+   The original spike measured a 128.8 MiB increase at the higher limit.
+   At 16 MiB, the 150,000-element fork hit the cap both at the old page size
+   and at 10,000 rows with `SKIP`. A sorted page can retain earlier rows.
+   Forks now resume after the last internal id on a held source. Each page
+   orders at most 10,000 results. Source ids serve only for this read.
+   The target still links records by their shared keys.
 3. **Keep three failure signals.** The envelope's `error` for a failed
    statement, the engine's statement timeout (30 s) for a runaway one, and the
    call watchdog (60 s) only for a dead or hung worker. The statement timeout
@@ -358,13 +377,104 @@ relationships works out to about 560 MiB before headroom.
 8. **Version stamps need an epoch.** An in-memory store restarts its bookmarks
    when it is seeded again, so `version()` pairs the bookmark with a reopen
    counter and callers compare for equality.
-9. **Checkpoint when idle.** A tab that closes does not call `free()`, so the
+9. **Checkpoint after large writes.** A tab that closes does not call `free()`, so the
    next open replays the log. At 30,000 elements the open took
    664.9–686.0 ms after killing the worker and 422.4–444.3 ms after a clean close.
-   Research/03 records that `CALL db.checkpoint()` works.
+   The worker now issues `CALL db.checkpoint()` after a durable commit
+   that creates or deletes at least 10,000 nodes and relationships in
+   total. Changes only to properties do not count. The call has its own
+   transaction. A checkpoint failure warns without failing the write.
 10. **Hold the store lock on the page.** Ownership then survives a worker being
     replaced. The handover is a request over a `BroadcastChannel` followed by a
     queued lock request, with no lock stealing.
+
+## Worker replacement measurements for #149
+
+The issue quotes 0.13–0.42 s from the earlier spike. The timing table
+in this revision records 0.884–1.403 s for recovery of the reference
+worker after a trap. The automatic memory test also includes reopening
+a second copy of knowledge. These workloads and machine loads differ.
+
+On 2 January 2027 the Stores browser check opened both reference stores,
+then a second copy of knowledge in the same worker. The copy set a test
+budget 12 MiB above the initial worker size. The test ran the x3 query,
+which the engine refused, and compared the restored counts and the meter.
+The measured interval starts once earlier work finishes and ends when the
+worker has been replaced and its stores have reopened.
+
+| Expression limit | Peak to recovered memory | Replacement and reopen |
+| --- | --- | ---: |
+| 64 MiB, before #160 | 151.2 to 23.6 MiB | 1.9201 s |
+| 16 MiB, with #160 | 55.3 to 23.6 MiB | 2.9739 s |
+
+Both ran with other browser checks on the Linux container described below.
+These are single measurements under load. The check asserts the memory drop
+and the time and reason shown in the interface. It sets no timing threshold.
+
+### Durable writes and store estimates
+
+On 2027-01-02 I ran a separate local probe on the runtime of `976db0c8b661` in
+headless Chromium 153.0.8010.12, Node 22.24.0 and `@relate/relate-wasm` 1.7.0.
+The Linux x64 container reported an Intel Xeon Platinum 8573C, 5 logical CPUs,
+a 4-CPU quota and 16 GiB. Two other browser suites were running. Vite served
+the runtime modules locally. These timings include contention. They do not
+predict an idle machine.
+
+To repeat the comparison, use a fresh coordinator and a single OPFS store in
+a fresh worker for each sample. Set the expression limit to 16 MiB. Use the
+`x1` rows above, including the uniqueness constraint, in one transaction
+after creating the constraint. Split the transaction into statements of at
+most 5,000 rows each. Read Wasm linear memory just after commit. In one of
+each pair, send `CALL db.checkpoint()` in its own worker call after commit.
+Terminate the worker without closing the store in both cases
+(`restartWorker` at that revision). Record the handle's `openMs` after
+recovery, excluding worker startup. Check counts and the last cell's name
+and value. Run three pairs per size, reversing order in the middle pair.
+
+The public `execute` method at that revision wraps even one statement in an
+explicit transaction. A pilot found that the engine refuses the checkpoint
+inside it. The probe added only a worker operation in the Vite transform
+calling `run(writable(store), 'CALL db.checkpoint()', null)` outside a
+transaction.
+
+All eighteen stores reopened with the right counts and sampled values.
+All nine checkpoint responses reported success. The estimate includes
+25% headroom. Differences use unrounded measurements and estimates.
+All six readings after commit were identical at each size.
+
+| Nodes + relationships | Measured after commit, MiB | Estimate, MiB | Estimate minus measured, MiB | Reopened without / with checkpoint, MiB |
+| --- | ---: | ---: | ---: | ---: |
+| 1,000 + 2,000 | 24.13 | 26.89 | +2.77 | 21.00 / 19.69 |
+| 3,334 + 6,666 | 34.81 | 37.15 | +2.34 | 29.06 / 22.81 |
+| 10,000 + 20,000 | 72.75 | 66.45 | −6.30 | 58.56 / 34.56 |
+
+The estimate can be low while loading a large transaction, even with headroom.
+After a restart it exceeded the measured memory at all three sizes.
+Checkpointing did not shrink the existing worker.
+
+| Elements | Median checkpoint round trip, ms | Median open after a kill without / with checkpoint, ms |
+| ---: | ---: | ---: |
+| 3,000 | 197.7 | 419.1 / 127.4 |
+| 10,000 | 253.0 | 535.2 / 349.0 |
+| 30,000 | 375.1 | 697.4 / 649.0 |
+
+The runtime checkpoints a durable commit at 10,000 nodes and relationships
+created or deleted. On reopen, the saving grew from 1.31 MiB at 3,000
+elements to 6.25 MiB at 10,000 and 24 MiB at 30,000. Even the smallest
+checkpoint cost about 0.2 s at the median. The threshold keeps that work
+off small writes. The measurements do not establish a fastest threshold.
+One 30,000-element pair took 145 ms longer to open after checkpointing.
+
+In a separate empty OPFS store in the same probe the `x3` statement was
+refused with the engine's 16 MB single-value error at a limit of
+16,777,216 bytes. Wasm memory grew from 18.25 to 50.94 MiB. The next
+`RETURN 1 AS n` succeeded.
+
+A second probe ran the changed runtime itself through Vite with no probe transform in
+a separate Chromium context. The probe inspected OPFS before terminating the worker
+after each commit. The checkpoint files were absent at 9,999 elements and
+present at 10,000 and 30,000. All three stores reopened with their counts
+and sampled values unchanged.
 
 ## Not covered
 

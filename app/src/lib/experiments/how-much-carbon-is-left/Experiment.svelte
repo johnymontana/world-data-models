@@ -1,12 +1,16 @@
 <!-- Warming against cumulative CO2 for five scenarios, beside the assessed carbon budgets. -->
 <script lang="ts">
+	import DomainWarning from '../../models/fair/DomainWarning.svelte';
 	import { onMount } from 'svelte';
 	import { asset, resolve } from '$app/paths';
 	import { emittedBetween } from '../../budget/budget';
 	import { latest } from '../../budget/latest';
 	import { LIMITS, loadBudgetData, type BudgetData, type Limit } from '../../budget/packs';
 	import { fixed, REFERENCE, seriesColour } from '../../charts';
-	import { bandAt, fairService, type EmissionsTable } from '../../models/fair';
+	import { LineagePanel } from '../../lineage';
+	import { bandAt, fairService, type EmissionsTable, type FairRun } from '../../models/fair';
+	import { describeFairRun, type NewRun } from '../../session';
+	import ExperimentRun from '../ExperimentRun.svelte';
 	import { fairFiles } from '../fair-files';
 	import { expose } from '../handle';
 	import Kind from '../Kind.svelte';
@@ -25,20 +29,25 @@
 	let limit = $state<Limit>('1.5');
 	let whole = $state(false);
 	/** With whose other gases they were run is part of the result, so that text and lines always agree. */
-	let shown = $state.raw<{ sameOthers: boolean; paths: Path[] } | null>(null);
+	type Result = Path & Pick<FairRun, 'domain' | 'inputs'> & { run: NewRun };
+	interface Shown {
+		sameOthers: boolean;
+		paths: Result[];
+	}
+	let shown = $state.raw<Shown | null>(null);
 
 	const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
-	const runs = latest<{ sameOthers: boolean; paths: Path[] }>(0, { done: (result) => ((shown = result), (runFailed = '')), failed: (err) => (runFailed = message(err)) });
+	const runs = latest<Shown>(0, { done: (result) => ((shown = result), (runFailed = '')), failed: (err) => (runFailed = message(err)) });
 
 	async function load(same: boolean, signal: AbortSignal) {
 		const fair = fairService();
 		const paths = await Promise.all(
-			SCENARIOS.map(async (id): Promise<Path> => {
+			SCENARIOS.map(async (id): Promise<Result> => {
 				const table: EmissionsTable = await fair.emissions({ scenario: id, species: [FFI, AFOLU] });
 				const request = same ? { scenario: SAME_OTHERS, edits: co2Edits(table) } : { scenario: id };
 				const run = await fair.run({ ...request, percentiles: [50] }, { supersede: `experiment-carbon-${id}`, signal });
 				const first = START - run.years[0]!;
-				return { id, label: labels.get(id) ?? id, emitted: cumulativeCo2(table), warming: bandAt(run, 'warming', 50).slice(first, first + END - START + 1) };
+				return { id, domain: run.domain, inputs: run.inputs, label: labels.get(id) ?? id, emitted: cumulativeCo2(table), warming: bandAt(run, 'warming', 50).slice(first, first + END - START + 1), run: describeFairRun(run) };
 			})
 		);
 		return { sameOthers: same, paths };
@@ -102,6 +111,9 @@
 	</p>
 	{#if shown && lines && data}
 		<div class={{ stale: shown.sameOthers !== sameOthers }}>
+			{#each shown.paths as path (path.id)}
+				<DomainWarning run={path} label={path.label} />
+			{/each}
 			<CarbonChart paths={shown.paths} budgets={bars} {limit} {whole} tcre={data.budgets.tcre.best} />
 			<Kind of={{ emulated: `the lines, FaIR’s median${shown.sameOthers ? ', with SSP2-4.5’s other emissions' : ''}`, assessed: 'the budgets and the TCRE', illustrative: 'the pathways from 2022 on: scenarios, not forecasts' }} />
 			<p class="hint">
@@ -141,6 +153,15 @@
 				between pathways, because the other emissions differ, because this model is not the IPCC’s whole assessment, and because its median has its own warming by {COUNT_FROM}.
 				{#if shown.sameOthers}With the same other emissions everywhere the low pathways are steep: the warming that SSP2-4.5’s other emissions bring is divided by less CO₂.{/if}
 			</p>
+			{#if shown.sameOthers === sameOthers}
+				<h2>Runs behind the lines</h2>
+				{#if shown.sameOthers}
+					<p>Each run starts with SSP2-4.5. Its edits replace fossil and land-use CO₂ with the annual emissions of the pathway named below.</p>
+				{/if}
+				{#each shown.paths as path (path.id)}
+					<ExperimentRun label={shown.sameOthers ? `CO₂ of ${path.label}` : path.label} run={path.run} />
+				{/each}
+			{/if}
 		</div>
 	{/if}
 
@@ -181,6 +202,17 @@
 			</table>
 		</div>
 		<Kind of={{ assessed: 'every number in this table' }} />
+		<LineagePanel
+			of="the budgets and emissions"
+			testid="lineage-budget"
+			packs={[
+				{ url: asset('model-packs/ar6-budgets/manifest.json'), files: ['budgets.json'] },
+				{ url: asset('model-packs/emissions-history/manifest.json'), files: ['global.csv'] },
+				{ url: asset('model-packs/scenarios/manifest.json'), files: SCENARIOS.map((id) => `emissions_${id}.csv`).concat('emissions_historical.csv') }
+			]}
+		>
+			<p>The lines accumulate each pathway’s CO₂. The bars use the assessed budgets and the record of emissions since {COUNT_FROM}.</p>
+		</LineagePanel>
 		<p><a href={resolve('/carbon-budget')}>The carbon budget page</a> spends these budgets year by year, and lets you draw a path to net zero.</p>
 	{/if}
 	<PackSources files={{ 'ar6-budgets': ['budgets.json'], 'emissions-history': ['global.csv'], scenarios: fairFiles(SCENARIOS) }} />

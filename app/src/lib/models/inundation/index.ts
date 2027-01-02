@@ -24,6 +24,10 @@ export function inundationService(): InundationService {
 	));
 }
 
+/** The module the service gave to the worker, for the run registry. */
+export const inundationModule = () => modelModule('wdm-inundation');
+
+export { describeInundationRun } from './describe';
 export { InundationError } from '../../../../../crates/wdm-inundation/js/wdm-inundation.mjs';
 export type { GridBounds, InundationErrorCode } from '../../../../../crates/wdm-inundation/js/wdm-inundation.mjs';
 export type { ConnectRequest, FloodReply } from './protocol';

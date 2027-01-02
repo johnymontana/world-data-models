@@ -35,8 +35,8 @@ export const PRECIPITATION_CHANGE = [
 	'#003c30'
 ] as const;
 
-/** For a quantity that starts at zero, such as a spread: ColorBrewer's 9-class Purples. */
-export const SPREAD = ['#fcfbfd', '#efedf5', '#dadaeb', '#bcbddc', '#9e9ac8', '#807dba', '#6a51a3', '#54278f', '#3f007d'] as const;
+/** ColorBrewer's 9-class Purples with a darker second stop so that neighbours stay apart under simulated colour blindness. */
+export const SPREAD = ['#fcfbfd', '#eceaf2', '#dadaeb', '#bcbddc', '#9e9ac8', '#807dba', '#6a51a3', '#54278f', '#3f007d'] as const;
 
 export interface Ramp {
 	stops: readonly string[];

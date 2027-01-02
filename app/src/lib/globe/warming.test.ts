@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
+import { packFacts } from '../lineage/pack-facts';
 import { PRECIPITATION_RAMP, rampColour, rampPosition, SPREAD_RAMP, WARMING_RAMP } from './ramp';
-import { csv, latitude, longitude, scale, signed, size, spreadAt, step } from './warming';
+import { csv, latitude, longitude, scale, scenarioCredits, signed, size, spreadAt, step } from './warming';
 
 test('the spread is taken over local warming, so it also holds when the globe cools', () => {
 	expect(spreadAt([1, 3], 2)).toEqual({ sd: 2, min: 2, max: 6 });
@@ -21,6 +22,20 @@ test('numbers are written with a sign and without floating-point noise', () => {
 
 test('CSV cells with commas or quotes are quoted', () => {
 	expect(csv(['a', 'b'], [['x, "y"', 1.5]])).toBe('a,b\r\n"x, ""y""",1.5\r\n');
+});
+
+test('run downloads keep each input’s terms and citation even for an unfamiliar licence', () => {
+	const files = [
+		{ path: 'a', source: { url: 'https://example.org/a' }, attribution: 'A', licence: { spdx: 'CC-BY-SA-4.0' }, licence_status: 'unresolved' },
+		{ path: 'b', source: { url: 'https://example.org/b' }, attribution: 'B', licence: 'Something new' }
+	];
+	const pack = packFacts({ files }, { sha256: 'hash', url: 'https://example.org/manifest.json' });
+	expect(scenarioCredits(pack)).toEqual([
+		'hash', 'a: https://example.org/a | b: https://example.org/b',
+		'a: CC BY-SA 4.0 · share-alike, some inputs have no named licence | b: Something new · not recognised, check its terms',
+		'a: A | b: B'
+	]);
+	expect(scenarioCredits(null)).toEqual(['', '', '', '']);
 });
 
 test('a ramp position is where the ramp has that value', () => {

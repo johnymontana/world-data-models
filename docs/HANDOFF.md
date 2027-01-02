@@ -120,6 +120,7 @@ Each page is a directory in `app/src/routes/`, and its check is in `app/e2e/`. F
 | `/stores` | Stores: the databases in the tab, with a query console | knowledge pack, `atlas-native.rl` | `stores.mjs` | none |
 | `/observations` | Observed indicators and dataset spread, with seven temperature series, beside a FaIR run | `packs/observations`, FaIR | `observations.mjs` | [observations](features/observations.md) |
 | `/fair` | Ensemble warming for an emissions scenario | FaIR, `packs/ar6-warming` | `fair.mjs`, `fair-explorer.mjs` | [fair-explorer](features/fair-explorer.md) |
+| `/coast` | Flood depths and road access to hospitals in Charleston | Connected inundation, the `coast-charleston` pack and street bundle | `coast.mjs` | [coast](features/coast.md) |
 | `/globe` | Change in temperature or precipitation by place, for the year or a season, with model spread and the error of the scaling | FaIR run, `app/static/packs/patterns`, `atlas-native.rl`, `app/static/basemap` | `warming-map.mjs` | [warming-map](features/warming-map.md) |
 | `/experiments` | Sensitivity, carbon budget and aerosols as open questions | FaIR, two-layer, `packs/observations`, `packs/ar6-budgets`, `packs/emissions-history` | `experiments.mjs` | [experiments](features/experiments.md) |
 | `/carbon-budget` | CO2 left for a limit | TypeScript, FaIR, `packs/ar6-budgets`, `packs/emissions-history` | `carbon-budget.mjs` | [carbon-budget](features/carbon-budget.md) |
@@ -132,7 +133,7 @@ Each page is a directory in `app/src/routes/`, and its check is in `app/e2e/`. F
 
 `shell.mjs` checks every page in the navigation, `charts.mjs` the shared charts, `library.mjs` the local
 library and `inundation.mjs` the inundation model in its worker. `/knowledge` reads the local library,
-but no page imports into it yet (#57). No page uses the inundation model or the coastal data yet (#36).
+but no page imports into it yet (#57).
 
 Pages that run a model record the run the visitor settles on. The panel "Where does this come from?"
 (`app/src/lib/lineage/`) shows its inputs, its module and its data. `/experiments` and `/degree-days`
@@ -292,7 +293,9 @@ account that may write to the repository, or a token.
 | `npm run check`, `npm test`, `npm run build` | `npm ci`; Rust for the last two | CI / Web app |
 | `npm run e2e` | as the build, and Playwright; 12 to 19 minutes on GitHub's runner | CI / Browser checks |
 
-No workflow runs `npm run spike:multi-store` (#146) or `npm run spike:inundation`. Workflows also run
+The CI job Seed packs and stores runs `npm run spike:multi-store` in a separate checkout.
+Run `npm run spike:inundation` by hand. [The checks table](../app/README.md#where-checks-run)
+lists the workflows and the manual checks. Workflows also run
 the checks below, which AGENTS.md does not list. Run them from the root:
 
 ```sh
@@ -728,7 +731,7 @@ holds the atlas's checksum.
 | A pull request opened by a workflow starts no checks by itself. `pipeline/github/start-checks.mjs` starts them | `docs/architecture/automation.md` |
 | Workflows can open pull requests only if the owner has allowed it in the settings. Whether it is on could not be read | #60 |
 | Two tabs share durable stores through locks, and a page must not make its own coordinator. Read this before touching `app/src/lib/runtime/` | `docs/architecture/app-foundation.md`, "Stores" |
-| `npm run spike:multi-store` overwrites the committed `docs/spikes/02-multi-store.results.json`. Restore it unless you mean to update the write-up too. Whether it passes on today's main is not known | `docs/spikes/02-multi-store.md`, #146 |
+| `npm run spike:multi-store` overwrites the committed `docs/spikes/02-multi-store.results.json`. Restore it unless you mean to update the write-up too. CI discards its measurements | `docs/spikes/02-multi-store.md`, #146 |
 | Rust is not pinned and Clippy fails on warnings, so a new stable release can break CI, and an older one on your machine can fail where CI passes: 1.97.1 did on 2027-01-02, CI used 1.101.0. Compare `rustc --version` first | `.github/workflows/ci.yml` |
 | On macOS an arrow key on a closed list opens it instead of changing its value, so four browser checks fail there and pass on Linux: `map-keyboard-fields`, `turnover-access` and two named `experiments-accessible-...`. Do not change the page for them | Measured with a bare page on 2027-01-02; written only here |
 | A private WebKit window cannot keep the `workspace` and `library` stores, so runs are not saved there. With an ordinary profile they are | Measured with Playwright's WebKit on 2027-01-02; written only here |

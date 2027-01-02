@@ -4,8 +4,8 @@ Given a DOI, the intake proposes entries for the knowledge graph: the source and
 a few statements of what it says, each with its place in the source. It also
 writes a report. It is written once, in `intake/core/`, for two hosts: an
 unattended workflow that opens a pull request, and a page of the app that fills
-the user's own library with the user's own key. Neither host is built yet. The
-first user of the code is the command `pipeline/intake/intake.mjs`; how to run it
+the user's own library with the user's own key. The page is at `/import`.
+The workflow is tracked in #55. The command is `pipeline/intake/intake.mjs`. How to run it
 is in [../../intake/README.md](../../intake/README.md).
 
 The intake writes nothing. It returns a result, and the host does with it what
@@ -89,7 +89,7 @@ its user agreed to.
 | `host.readUrl` | `pipeline/intake/lib/host.mjs`: robots.txt, crawl delay, size and time limits, redirects checked one by one | Left out: publishers rarely allow a page to read them. The user gives the text through `text`, or the abstract is used |
 | `host.pdfToText` | `pdftotext`, if installed. It gets only `PATH` and a locale, no key | Left out, or a library the app ships |
 | `provider` | `createProvider({provider, key, fetch})`, or two of them in `crossProvider(extracting, checking)` | The same with `browser: true` and a `signal` to stop |
-| `known`, `retired` | All entries and retired ids | `referenceEntries()` supplies the shared entries and retired ids. Add `library().entries()` to the known entries. Both functions are in `app/src/lib/library/` |
+| `known`, `retired` | All entries and retired ids | `referenceEntries()` supplies the shared entries and retired ids. Add the entries of `library().snapshot()` to the known entries and use the import groups for replacements. Both functions are in `app/src/lib/library/` |
 | `local` | Left out | `{library, replaces?}`; `result.provenance` and `result.entries` then go to `toLibraryRows` |
 | `confirm` | Left out | A person sees the source and its doubts before anything is read or paid for |
 
@@ -217,3 +217,56 @@ Other limits:
   is named in the report, methods first.
 - Datasets, programs and ideas for scenarios or parameters are only listed in the
   report. Nothing outside the knowledge entries is proposed.
+
+## Browser import
+
+At `/import`, choose which provider extracts and which checks. One provider
+can do both. Use a key with a spending limit. There is no server holding it.
+After submission the page clears the password fields as it sends the input
+to a single-use module worker. It asks the browser not to save them. Leave
+the page, stop, or reach a result and the worker is terminated. A reload
+requires entering the key again.
+
+1. Look up a DOI. The worker runs the shared `runIntake` with the verified
+   shared graph, retired ids and a snapshot of the local import groups.
+   It reads a supplied HTML, XML or plain-text file locally to check the
+   version. Without supplied text it uses the registry abstract if there is
+   one. It never downloads a publisher's page or reads figures or supplements.
+2. Review the registry description, review status and doubts. The worker
+   contacts a model provider only after confirmation. The extractor can see
+   paper text, subject names and existing claims, including local ones. The
+   checking provider sees claims and passages. Service terms, charges and
+   retention policies apply. Stop interrupts the request. It cannot cancel
+   charges for work already done.
+3. Compare the preview with the paper and the existing graph. Each claim
+   has a location, evidence label, snippet and check result. A snippet can
+   appear here even if the licence excludes it from the stored entry.
+   Deselection recomputes the comparison in a separate worker without keys.
+4. Keep the source with the selected claims, or discard everything. A second
+   import of the same work explicitly replaces the old one. A change of
+   version or identifier can prevent replacement, even after model calls.
+   The library rejects a stale preview, checks the retained entries again
+   through `toLibraryRows` and commits them in one transaction. The shared
+   graph is read-only. Read the new entries on the Knowledge page.
+
+The browser check answers every [declared host](../spikes/05-live-data.md#browser-paper-import)
+with fixtures using the shared runner's `liveOrigins` support. It compares the
+stored entries with Node on the same inputs, checks marker confinement and
+storage, and stops a request in flight. These checks use no provider account.
+A real-key trial belongs to the owner in #62.
+
+### Page-thread measurement
+
+On 2027-01-02, a production build under `/world-data-models` in headless
+Chromium 153.0.8010.12 on Linux x86-64, Xeon Platinum 8573C (five visible
+CPUs, four-CPU quota, 16 GiB), Node 22.24.0, processed a synthetic
+120,000-character HTML file with stubbed Anthropic extraction and OpenAI
+checking. There were 279 renderer main-thread tasks, the longest 49.291 ms.
+The warming-map browser suite was running concurrently. This measures the
+whole page including the test's interactions, rendering and worker startup.
+
+To repeat, run `BASE_PATH=/world-data-models npm run e2e -- import` in
+`app/`. The trace uses Chromium's `RunTask` events on the thread with the
+start mark, from just before lookup until the preview heading receives
+focus. It includes source confirmation and excludes saving. No trace is
+stored. All intake stages run in the worker.

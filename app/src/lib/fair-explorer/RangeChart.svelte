@@ -39,7 +39,16 @@
 	const tips = $derived(rows.map((r) => ({ ...r, title: `${r.label}\n${format(r.mid)} (${format(r.low)} to ${format(r.high)}) ${unit}` })));
 </script>
 
-<ChartFrame {title} {legend} description={text} table={() => ({ columns: ['', `${midLabel} or best estimate`, rangeLabel], rows: rows.map((r) => [r.label, format(r.mid), `${format(r.low)} to ${format(r.high)}`]) })}>
+<ChartFrame
+	{title}
+	{legend}
+	description={text}
+	sample={() => {
+		const point = rows.find((r) => Number.isFinite(r.mid));
+		return point && { row: point.label, column: `${midLabel} or best estimate`, value: point.mid };
+	}}
+	table={() => ({ columns: ['', `${midLabel} or best estimate`, rangeLabel], rows: rows.map((r) => [r.label, format(r.mid), `${format(r.low)} to ${format(r.high)}`]) })}
+>
 	<PlotArea
 		label="{title}. {text}"
 		height={rows.length * 26 + 50}

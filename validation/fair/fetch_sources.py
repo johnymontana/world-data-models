@@ -17,18 +17,19 @@ some of the datasets it was compiled from state CC BY-SA 4.0; see
 v5.1.0 (https://doi.org/10.5281/zenodo.4589756, CC BY-SA 4.0), fetched whole.
 
 Each file is checked against a pinned SHA-256. Files that are already present
-with the right hash are not fetched again, so the script is cheap to rerun and
-makes at most thirteen requests.
+with the right hash are not fetched again.
 
 Usage::
 
-    python fetch_sources.py [SOURCES_DIR]
+    python fetch_sources.py [--calibration VERSION] [SOURCES_DIR]
 
-``SOURCES_DIR`` defaults to ``validation/fair/.sources`` (git-ignored).
+``SOURCES_DIR`` defaults to ``validation/fair/.sources`` for v1.4.1 and to a
+versioned directory under it for each later release.
 """
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import pathlib
 import struct
@@ -37,59 +38,15 @@ import time
 import urllib.request
 import zlib
 
-RECORD = "10566813"
-BASE = f"https://zenodo.org/api/records/{RECORD}/files"
-ZIP_URL = f"{BASE}/fair_calibrate.zip/content"
+from calibration import DEFAULT_CALIBRATION, load_calibration, sha256, sources_dir
+
 USER_AGENT = "wdm-fair-validation/0.1"
 
-#: Files published directly on the record: name -> sha256.
-RECORD_FILES = {
-    "calibrated_constrained_parameters.csv": (
-        "76e2b9156ed26aa2730aa7023f1e40025a3637fe479df18e822120eff001848c"
-    ),
-    "CH4_lifetime.csv": (
-        "32e517971f03cd325b3042b5c933f4d3fde9f0d56699b0da5bf928331d1a4848"
-    ),
-    "landuse_scale_factor.csv": (
-        "b730032c575e7ad4a6c274c38216fa58c289bab284a6eab62bd7f646284a3c3c"
-    ),
-    "lapsi_scale_factor.csv": (
-        "7dbc6a521375c93265d1c2c2cbf01decc38d27fcf5c9186b40931453086c720d"
-    ),
-}
-
-#: Members of fair_calibrate.zip: path in the archive -> (local name, sha256).
-ZIP_MEMBERS = {
-    "output/fair-2.1.3/v1.4/all-2022/emissions/ssps_harmonized_1750-2499.nc": (
-        "ssps_harmonized_1750-2499.nc",
-        "f86832d0a9ae0331312b4d3d1cee85e0278fb3146b72a3275c58cb149bb617c3",
-    ),
-    "data/forcing/solar_erf_timebounds.csv": (
-        "solar_erf_timebounds.csv",
-        "129e6d00d505eea4559e54f16f4b3fc19ceaad715ac4308108829ac5ad1cb5b4",
-    ),
-    "data/forcing/volcanic_ERF_1750-2101_timebounds.csv": (
-        "volcanic_ERF_1750-2101_timebounds.csv",
-        "a051cea4531b1fd4a662e3dd17ef022f97a54cac8ba5d8e48599ec19b8b82f91",
-    ),
-    # Not an input: the upstream recipe that build_pack.py and make_golden.py
-    # follow, kept beside the data for reference.
-    "input/fair-2.1.3/v1.4/all-2022/constraining/05_constrained-ssp-projections.py": (
-        "05_constrained-ssp-projections.py",
-        "441d9e705e9e7369500d7b3a7ab026e3de66b52e180fccb01b3e87b07cbcfeb2",
-    ),
-}
-
-RCMIP_RECORD = "4589756"
-RCMIP_EMISSIONS = "rcmip-emissions-annual-means-v5-1-0.csv"
-#: Files of the RCMIP protocol record: name -> sha256.
-RCMIP_FILES = {
-    RCMIP_EMISSIONS: "2af9f90c42f9baa813199a902cdd83513fff157a0f96e1d1e6c48b58ffb8b0c1",
-}
-
-
-def sha256(path: pathlib.Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+# rcmip_inputs.py builds an independent comparison for the default SSP pack.
+_rcmip = load_calibration()["rcmip"]
+RCMIP_RECORD = _rcmip["record"]
+RCMIP_EMISSIONS = _rcmip["name"]
+RCMIP_FILES = {RCMIP_EMISSIONS: _rcmip["sha256"]}
 
 
 def http_get(url: str, byte_range: tuple[int, int] | None = None) -> bytes:
@@ -173,43 +130,50 @@ def zip_extract(url: str, member: dict) -> bytes:
     return data
 
 
-def main() -> int:
-    here = pathlib.Path(__file__).resolve().parent
-    dest = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else here / ".sources"
+def fetch(config: dict, dest: pathlib.Path) -> None:
     dest.mkdir(parents=True, exist_ok=True)
 
-    def have(name: str, digest: str) -> bool:
-        path = dest / name
-        return path.exists() and sha256(path) == digest
+    def url(record: str, name: str) -> str:
+        return f"https://zenodo.org/api/records/{record}/files/{name}/content"
 
-    whole = [(BASE, name, digest) for name, digest in RECORD_FILES.items()]
-    rcmip = f"https://zenodo.org/api/records/{RCMIP_RECORD}/files"
-    whole += [(rcmip, name, digest) for name, digest in RCMIP_FILES.items()]
-    for base, name, digest in whole:
-        if have(name, digest):
-            print(f"ok       {name}")
-            continue
-        (dest / name).write_bytes(http_get(f"{base}/{name}/content"))
-        if sha256(dest / name) != digest:
+    def save(source: dict, data: bytes) -> None:
+        name = source["name"]
+        if hashlib.sha256(data).hexdigest() != source["sha256"]:
             raise RuntimeError(f"SHA-256 mismatch for {name}")
+        (dest / name).write_bytes(data)
         print(f"fetched  {name}")
 
-    missing = {
-        member: (name, digest)
-        for member, (name, digest) in ZIP_MEMBERS.items()
-        if not have(name, digest)
-    }
-    for member, (name, _digest) in ZIP_MEMBERS.items():
-        if member not in missing:
+    archived = []
+    for source in [*config["sources"].values(), config["rcmip"]]:
+        name = source["name"]
+        path = dest / name
+        if path.is_file() and sha256(path) == source["sha256"]:
             print(f"ok       {name}")
-    if missing:
-        table = {m["name"]: m for m in zip_central_directory(ZIP_URL)}
-        for member, (name, digest) in missing.items():
-            (dest / name).write_bytes(zip_extract(ZIP_URL, table[member]))
-            if sha256(dest / name) != digest:
-                raise RuntimeError(f"SHA-256 mismatch for {name}")
-            print(f"fetched  {name}  (from fair_calibrate.zip)")
+        elif "member" in source:
+            archived.append(source)
+        else:
+            save(source, http_get(url(source.get("record", config["record"]), name)))
+    if archived:
+        archive = url(config["record"], config["archive"])
+        table = {m["name"]: m for m in zip_central_directory(archive)}
+        for source in archived:
+            save(source, zip_extract(archive, table[source["member"]]))
     print(f"sources are in {dest}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Fetch pinned FaIR calibration inputs")
+    parser.add_argument(
+        "--calibration", default=DEFAULT_CALIBRATION,
+        help=f"fair-calibrate version (default: {DEFAULT_CALIBRATION})",
+    )
+    parser.add_argument("sources", nargs="?", type=pathlib.Path)
+    args = parser.parse_args()
+    try:
+        config = load_calibration(args.calibration)
+    except ValueError as exc:
+        parser.error(str(exc))
+    fetch(config, args.sources or sources_dir(config))
     return 0
 
 

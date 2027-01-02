@@ -282,8 +282,8 @@ workflow (#55), and offering entries back to the project (#59).
   tiles, so the app depends on no tile service.
 - **Field layer:** a custom layer that holds pattern textures and computes
   baseline plus pattern times warming in the shader. Dragging a scenario slider
-  redraws the globe without touching the CPU. `@carbonplan/zarr-layer` already
-  draws Zarr pyramids on the MapLibre globe and is the starting point.
+  updates the field without recomputing every cell on the CPU. The warming
+  map uses its own MapLibre layer in `app/src/lib/globe/field-layer.ts`.
 - **Cartography for climate:** equal-area projections for global views;
   diverging colour ramps centred on zero for anomalies and sequential ramps for
   totals, using perceptually uniform, colour-blind-safe palettes; hatching
@@ -317,7 +317,7 @@ or badly chunked for maps:
 | Pack | Holds | Estimated size |
 | --- | --- | --- |
 | `indicators` | Observed temperature from five datasets, greenhouse gases, ocean heat, sea level, sea ice; refreshed weekly | under 3 MB |
-| `scenarios` | Scenario emissions and forcing, the FaIR calibration, a subset of assessed scenarios | 20–40 MB |
+| `scenarios` | Scenario emissions and forcing, the FaIR calibration | 20–40 MB |
 | `emissions-energy` | National emissions and energy series | 10–25 MB |
 | `warming-levels` | Model-ensemble median, range and sign agreement by warming level and season, about six variables at 1° | 30–60 MB |
 | `climatology` | Observed monthly fields and 30-year normals | 80–120 MB |
@@ -326,6 +326,11 @@ or badly chunked for maps:
 | `exposure` | Population on H3 cells, cities, power plants, basins | 30–120 MB |
 | `hazards` | Flood depths, storm tracks, sea-level quantiles, climate classes | 100–200 MB |
 | `knowledge`, `atlas` | The two Relate bundles | to be measured |
+
+The explorer links to the [AR6 Scenarios Database](https://doi.org/10.5281/zenodo.7197970).
+Its terms restrict redistribution of substantial parts of the data. The owner
+dropped the planned subset on 1 January 2027 (#49). No pathway from that
+database goes into the pack.
 
 The sizes are estimates. Packs load lazily. The first screen at `/` stays
 under 5 MB. It loads indicators and the questions. The basemap and

@@ -1,14 +1,14 @@
 #!/usr/bin/env python
-"""Build ``packs/scenarios`` from the upstream sources.
+"""Build a scenario pack from the upstream sources.
 
 The pack is what the app ships and what both the Rust port and the Python
 reference run read, so the two are always fed byte-identical inputs. Run
 ``fetch_sources.py`` first.
 
-What is written:
+What is written for the default release:
 
 ``calibrated_constrained_parameters.csv``
-    The 841-member constrained posterior, copied verbatim from Zenodo.
+    The constrained posterior, copied verbatim from Zenodo.
 
 ``species_configs_properties.csv``
     FaIR's default species table (from the installed ``fair`` package) with the
@@ -23,7 +23,7 @@ What is written:
     Annual emissions on FaIR's timepoints (mid-year). The eight SSPs share one
     history to 2021 because fair-calibrate harmonises them to observed
     emissions; each scenario file holds 2022 onwards. Only species that take
-    emissions are kept and the series stop at ``END_YEAR``.
+    emissions are kept and the series stop at the last timebound.
 
 ``forcing_solar_volcanic.csv``
     Solar and volcanic effective radiative forcing on FaIR's timebounds, plus
@@ -38,24 +38,34 @@ What is written:
 
 Usage::
 
-    python build_pack.py [SOURCES_DIR] [PACK_DIR]
+    python build_pack.py [--calibration VERSION] [SOURCES_DIR] [PACK_DIR]
 """
 
 from __future__ import annotations
 
+import argparse
 import csv
-import hashlib
 import importlib.metadata
 import importlib.resources
 import json
 import pathlib
 import shutil
 import sys
+import tempfile
 
 import numpy as np
 import pandas as pd
 import xarray as xr
 
+from calibration import (
+    DEFAULT_CALIBRATION,
+    HERE,
+    load_calibration,
+    model_calibration,
+    pack_paths,
+    sha256,
+    sources_dir,
+)
 from upstreams import (
     FORCING,
     HISTORY,
@@ -64,63 +74,9 @@ from upstreams import (
     SPECIES_TABLE,
     UPSTREAMS,
     provenance,
+    require_reviewed_sources,
 )
 
-START_YEAR = 1750
-END_YEAR = 2300  # last timebound kept; emissions run to END_YEAR - 0.5
-SOLAR_TREND_END_YEAR = 2020  # the ramp is linspace(0, 1) over 1750..2020
-
-SCENARIOS = [
-    "ssp119",
-    "ssp126",
-    "ssp245",
-    "ssp370",
-    "ssp434",
-    "ssp460",
-    "ssp534-over",
-    "ssp585",
-]
-SCENARIO_TITLES = {
-    "ssp119": "SSP1-1.9",
-    "ssp126": "SSP1-2.6",
-    "ssp245": "SSP2-4.5",
-    "ssp370": "SSP3-7.0",
-    "ssp434": "SSP4-3.4",
-    "ssp460": "SSP4-6.0",
-    "ssp534-over": "SSP5-3.4-overshoot",
-    "ssp585": "SSP5-8.5",
-}
-
-#: Species that fair-calibrate v1.4.1 removes from FaIR's default list.
-REMOVED_SPECIES = ["Halon-1202", "NOx aviation", "Contrails"]
-
-#: 1750 baseline emissions hard-coded in the upstream projection script.
-BASELINE_EMISSIONS = {
-    "CH4": "38.246272",
-    "N2O": "0.92661989",
-    "NOx": "19.41683292",
-    "Sulfur": "2.293964929",
-    "CO": "348.4549732",
-    "VOC": "60.62284009",
-    "BC": "2.096765609",
-    "OC": "15.44571911",
-    "NH3": "6.656462698",
-    "CCl4": "0.02129917",
-    "CHCl3": "202.7251231",
-    "CH2Cl2": "211.0095537",
-    "CH3Cl": "4544.519056",
-    "CH3Br": "111.4920237",
-    "Halon-1211": "0.008146006",
-    "SO2F2": "0.000010554155",
-    "CF4": "0",
-}
-
-ZENODO_DOI = "10.5281/zenodo.10566813"
-ZENODO_URL = "https://zenodo.org/records/10566813"
-ZENODO_ATTRIBUTION = (
-    "Smith, C. (2024). FaIR calibration data (v1.4.1) [Data set]. Zenodo. "
-    "https://doi.org/10.5281/zenodo.10566813"
-)
 BURNING_ATTRIBUTION = (
     "Biomass burning before 1997: van Marle et al. (2017), "
     "https://doi.org/10.5194/gmd-10-3329-2017, data "
@@ -151,34 +107,26 @@ APACHE = {
 }
 
 
-def sha256(path: pathlib.Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def exact(text: str) -> float:
-    """Parse a decimal string; pandas and Python must agree on every bit."""
-    return float(text)
-
-
-def build_species_table(sources: pathlib.Path, dest: pathlib.Path) -> dict:
-    default = importlib.resources.files("fair") / (
-        "defaults/data/ar6/species_configs_properties.csv"
-    )
+def build_species_table(config: dict, inputs: dict, dest: pathlib.Path) -> dict:
+    default = importlib.resources.files("fair") / config["default_species"]["path"]
+    removed_species = config["removed_species"]
     with importlib.resources.as_file(default) as path:
         upstream_sha = sha256(path)
+        if upstream_sha != config["default_species"]["sha256"]:
+            raise RuntimeError("SHA-256 mismatch for the installed FaIR species table")
         with open(path, newline="") as handle:
             rows = list(csv.reader(handle))
     header, body = rows[0], rows[1:]
     col = {name: i for i, name in enumerate(header)}
-    table = {row[0]: row for row in body if row[0] not in REMOVED_SPECIES}
-    if len(table) != len(body) - len(REMOVED_SPECIES):
+    table = {row[0]: row for row in body if row[0] not in removed_species}
+    if len(table) != len(body) - len(removed_species):
         raise RuntimeError("species to remove not found in the default table")
 
     def put(specie: str, column: str, value: str) -> None:
         float(value)  # must be numeric
         table[specie][col[column]] = value
 
-    ch4 = pd.read_csv(sources / "CH4_lifetime.csv", index_col=0, dtype=str)
+    ch4 = pd.read_csv(inputs["ch4"], index_col=0, dtype=str)
     ch4 = ch4.loc["historical_best"]
     for box in range(4):
         put("CH4", f"unperturbed_lifetime{box}", ch4["base"])
@@ -190,18 +138,18 @@ def build_species_table(sources: pathlib.Path, dest: pathlib.Path) -> dict:
     put("Equivalent effective stratospheric chlorine", sensitivity, ch4["HC"])
     put("CH4", "lifetime_temperature_sensitivity", ch4["temp"])
 
-    landuse = pd.read_csv(sources / "landuse_scale_factor.csv", index_col=0, dtype=str)
+    landuse = pd.read_csv(inputs["landuse"], index_col=0, dtype=str)
     put(
         "CO2 AFOLU",
         "land_use_cumulative_emissions_to_forcing",
         landuse.loc["historical_best", "CO2_AFOLU"],
     )
-    lapsi = pd.read_csv(sources / "lapsi_scale_factor.csv", index_col=0, dtype=str)
+    lapsi = pd.read_csv(inputs["lapsi"], index_col=0, dtype=str)
     put("BC", "lapsi_radiative_efficiency", lapsi.loc["historical_best", "BC"])
 
-    for specie, value in BASELINE_EMISSIONS.items():
+    for specie, value in config["baseline_emissions"].items():
         put(specie, "baseline_emissions", value)
-    put("Volcanic", "forcing_efficacy", "0.6")
+    put("Volcanic", "forcing_efficacy", config["volcanic_efficacy"])
 
     with open(dest, "w", newline="") as handle:
         writer = csv.writer(handle, lineterminator="\n")
@@ -225,15 +173,58 @@ def write_series(path: pathlib.Path, index_name, index, columns, values) -> None
             writer.writerow([repr(float(label)), *(repr(float(v)) for v in row)])
 
 
-def main() -> int:
-    here = pathlib.Path(__file__).resolve().parent
-    sources = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else here / ".sources"
-    pack = (
-        pathlib.Path(sys.argv[2])
-        if len(sys.argv) > 2
-        else here.parents[1] / "packs" / "scenarios"
-    )
-    pack.mkdir(parents=True, exist_ok=True)
+def build(config: dict, sources: pathlib.Path, pack: pathlib.Path) -> None:
+    """Stage a whole pack so an invalid input cannot leave a partial rebuild."""
+    manifest = pack / "manifest.json"
+    if manifest.exists():
+        previous = json.loads(manifest.read_text())
+        if (previous.get("pack") != config["pack"]
+                or previous.get("model", {}).get("calibration") != model_calibration(config)):
+            raise RuntimeError(f"refusing to overwrite another calibration in {pack}")
+    require_reviewed_sources(config)
+    if pack.exists():
+        allowed = set(pack_paths(config)) | {"manifest.json", "README.md"}
+        for path in pack.iterdir():
+            if path.name not in allowed or not path.is_file() or path.is_symlink():
+                raise RuntimeError(f"unlisted or unexpected path in output pack: {path.name}")
+    pack.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=pack.parent) as tmp:
+        staged = pathlib.Path(tmp)
+        _build(config, sources, staged)
+        pack.mkdir(exist_ok=True)
+        for path in staged.iterdir():
+            if path.name != manifest.name:
+                path.replace(pack / path.name)
+        (staged / manifest.name).replace(manifest)
+    print(f"wrote pack to {pack}")
+
+
+def _build(config: dict, sources: pathlib.Path, pack: pathlib.Path) -> None:
+    version = config["version"]
+    start, end = config["start_year"], config["end_year"]
+    harmonised = config["harmonised_year"]
+    ramp_end = config["solar_trend_end_year"]
+    scenarios = list(config["scenarios"])
+    names = config["pack_files"]
+    zenodo = f"https://zenodo.org/records/{config['record']}"
+    doi = f"10.5281/zenodo.{config['record']}"
+    archive = config["archive"]
+    attribution = config["attribution"]
+    pinned = config["sources"]
+
+    # A user may supply a cache directly. Check it again before writing a pack.
+    if importlib.metadata.version("fair") != config["pack_fair_version"]:
+        raise RuntimeError(f"build v{version} with fair=={config['pack_fair_version']}")
+    inputs = {}
+    for role, source in pinned.items():
+        path = sources / source["name"]
+        if sha256(path) != source["sha256"]:
+            raise RuntimeError(f"SHA-256 mismatch for {path.name}")
+        inputs[role] = path
+    members = len(pd.read_csv(inputs["posterior"], index_col=0))
+    if members != config["members"]:
+        raise RuntimeError(f"unexpected posterior size: {members} members")
+
     files = []
 
     def record(name: str, **meta) -> None:
@@ -243,65 +234,68 @@ def main() -> int:
         )
 
     # 1. calibration, verbatim -------------------------------------------------
-    name = "calibrated_constrained_parameters.csv"
-    shutil.copyfile(sources / name, pack / name)
-    members = len(pd.read_csv(pack / name, index_col=0))
+    name = names["posterior"]
+    shutil.copyfile(inputs["posterior"], pack / name)
     record(
         name,
-        title="FaIR constrained posterior, fair-calibrate v1.4.1 (841 members)",
+        title=f"FaIR constrained posterior, fair-calibrate v{version} ({members} members)",
         description=(
             "One row per ensemble member: energy balance, carbon cycle, aerosol, "
-            "ozone and forcing-scale parameters, the 1750 CO2 concentration and "
-            "the seed for internal variability. Calibrated with FaIR 2.1.3 and "
-            "constrained to observations up to 2022. Unmodified copy."
+            f"ozone and forcing-scale parameters, the {start} CO2 concentration and "
+            "the seed for internal variability. Calibrated with FaIR "
+            f"{config['calibrated_with']} and "
+            f"constrained to observations up to {config['observations_through']}. Unmodified copy."
         ),
         source={
-            "url": f"{ZENODO_URL}/files/{name}",
-            "doi": ZENODO_DOI,
-            "version": "1.4.1",
-            "upstream_sha256": sha256(sources / name),
+            "url": f"{zenodo}/files/{inputs['posterior'].name}",
+            "doi": doi,
+            "version": version,
+            "upstream_sha256": pinned["posterior"]["sha256"],
         },
         licence=CC_BY,
         **provenance(POSTERIOR, "posterior"),
-        attribution=ZENODO_ATTRIBUTION,
+        attribution=attribution,
         modified=False,
     )
 
     # 2. species table ---------------------------------------------------------
-    name = "species_configs_properties.csv"
-    info = build_species_table(sources, pack / name)
+    name = names["species"]
+    info = build_species_table(config, inputs, pack / name)
+    removed = config["removed_species"]
+    removed_names = removed[0]
+    if len(removed) > 1:
+        removed_names = ", ".join(removed[:-1]) + " and " + removed[-1]
     species = info["species"]
     record(
         name,
-        title="FaIR species definitions and default parameters for calibration v1.4.1",
+        title=f"FaIR species definitions and default parameters for calibration v{version}",
         description=(
             "FaIR's default species table with the calibration-wide values of "
-            "fair-calibrate v1.4.1 applied (methane lifetime and chemical "
-            "sensitivities, land-use and snow-albedo scale factors, 1750 baseline "
-            "emissions, volcanic efficacy 0.6) and Halon-1202, NOx aviation and "
-            "Contrails removed, following the upstream script "
-            "05_constrained-ssp-projections.py. Built by "
+            f"fair-calibrate v{version} applied (methane lifetime and chemical "
+            f"sensitivities, land-use and snow-albedo scale factors, {start} baseline "
+            f"emissions, volcanic efficacy {config['volcanic_efficacy']}) and "
+            f"{removed_names} removed, following the upstream script "
+            f"{inputs['projection'].name}. Built by "
             "validation/fair/build_pack.py."
         ),
         source=[
             {
                 "url": "https://github.com/OMS-NetZero/FAIR/blob/v"
                 + info["fair_version"]
-                + "/src/fair/defaults/data/ar6/species_configs_properties.csv",
+                + "/src/fair/" + config["default_species"]["path"],
                 "version": "fair " + info["fair_version"],
                 "upstream_sha256": info["upstream_sha256"],
                 "licence": APACHE,
             },
             {
-                "url": ZENODO_URL,
-                "doi": ZENODO_DOI,
-                "version": "1.4.1",
+                "url": zenodo,
+                "doi": doi,
+                "version": version,
                 "files": [
-                    "CH4_lifetime.csv",
-                    "landuse_scale_factor.csv",
-                    "lapsi_scale_factor.csv",
-                    "fair_calibrate.zip: input/fair-2.1.3/v1.4/all-2022/"
-                    "constraining/05_constrained-ssp-projections.py",
+                    inputs["ch4"].name,
+                    inputs["landuse"].name,
+                    inputs["lapsi"].name,
+                    f"{archive}: {pinned['projection']['member']}",
                 ],
                 "licence": CC_BY,
             },
@@ -314,7 +308,7 @@ def main() -> int:
         attribution=(
             "FaIR default species configuration: Smith, C. et al., FaIR "
             "(https://github.com/OMS-NetZero/FAIR), Apache-2.0. Calibrated values: "
-            + ZENODO_ATTRIBUTION
+            + attribution
             + " " + BURNING_ATTRIBUTION
             + " " + CONCENTRATION_ATTRIBUTION
         ),
@@ -322,15 +316,15 @@ def main() -> int:
     )
 
     # 3. emissions -------------------------------------------------------------
-    da = xr.load_dataarray(sources / "ssps_harmonized_1750-2499.nc", engine="h5netcdf")
+    da = xr.load_dataarray(inputs["emissions"], engine="h5netcdf")
     da = da.loc[dict(config="unspecified")]
     if list(da.specie.values) != species:
         raise RuntimeError("species order of the emissions file and table differ")
-    n_timepoints = END_YEAR - START_YEAR
+    n_timepoints = end - start
     timepoints = da.timepoints.values[:n_timepoints]
-    if timepoints[0] != START_YEAR + 0.5 or timepoints[-1] != END_YEAR - 0.5:
+    if not np.array_equal(timepoints, np.arange(start, end) + 0.5):
         raise RuntimeError("unexpected time axis in the emissions file")
-    values = da.sel(scenario=SCENARIOS).values[:n_timepoints]  # time, scenario, specie
+    values = da.sel(scenario=scenarios).values[:n_timepoints]  # time, scenario, specie
     emitted = [i for i in range(len(species)) if not np.all(np.isnan(values[..., i]))]
     emitted_names = [species[i] for i in emitted]
     values = values[..., emitted]
@@ -338,23 +332,24 @@ def main() -> int:
         raise RuntimeError("missing emissions for an emitted species")
     differs = np.any(values != values[:, 0:1, :], axis=(1, 2))
     split = int(np.argmax(differs))  # first timepoint where scenarios diverge
+    if split != harmonised - start:
+        raise RuntimeError("unexpected first year of diverging emissions")
     emissions_source = {
-        "url": f"{ZENODO_URL}/files/fair_calibrate.zip",
-        "doi": ZENODO_DOI,
-        "version": "1.4.1",
-        "file_in_archive": "output/fair-2.1.3/v1.4/all-2022/emissions/"
-        "ssps_harmonized_1750-2499.nc",
-        "upstream_sha256": sha256(sources / "ssps_harmonized_1750-2499.nc"),
+        "url": f"{zenodo}/files/{archive}",
+        "doi": doi,
+        "version": version,
+        "file_in_archive": pinned["emissions"]["member"],
+        "upstream_sha256": pinned["emissions"]["sha256"],
     }
     emissions_attribution = (
-        ZENODO_ATTRIBUTION
+        attribution
         + " Historical emissions there are compiled from the Global Carbon "
         "Project, PRIMAP-hist, GFED and CEDS; the scenarios are the CMIP6 SSPs "
         "of the RCMIP protocol v5.1.0 (Nicholls et al. 2020, "
         "https://doi.org/10.5194/gmd-13-5175-2020, data "
-        "https://doi.org/10.5281/zenodo.4589756), harmonised to 2022."
+        f"https://doi.org/10.5281/zenodo.{config['rcmip']['record']}), harmonised to {harmonised}."
     )
-    name = "emissions_historical.csv"
+    name = names["history"]
     write_series(pack / name, "year", timepoints[:split], emitted_names, values[:split, 0])
     record(
         name,
@@ -375,15 +370,15 @@ def main() -> int:
         modified=True,
         modification="Subset: one scenario's history, species with emissions only.",
     )
-    for i, scenario in enumerate(SCENARIOS):
-        name = f"emissions_{scenario}.csv"
+    for i, scenario in enumerate(scenarios):
+        name = names["scenario"].format(scenario=scenario)
         write_series(pack / name, "year", timepoints[split:], emitted_names, values[split:, i])
         record(
             name,
-            title=f"{SCENARIO_TITLES[scenario]} emissions, harmonised to 2022",
+            title=f"{config['scenarios'][scenario]} emissions, harmonised to {harmonised}",
             description=(
                 f"Annual emissions on FaIR timepoints {timepoints[split]}.."
-                f"{timepoints[-1]}; continues emissions_historical.csv. Same "
+                f"{timepoints[-1]}; continues {names['history']}. Same "
                 "species and units."
             ),
             scenario=scenario,
@@ -399,19 +394,18 @@ def main() -> int:
         )
 
     # 4. solar and volcanic forcing --------------------------------------------
-    solar = pd.read_csv(sources / "solar_erf_timebounds.csv", index_col="year")
-    volcanic = pd.read_csv(
-        sources / "volcanic_ERF_1750-2101_timebounds.csv", index_col="timebounds"
-    )
-    timebounds = np.arange(START_YEAR, END_YEAR + 1)
-    solar_erf = solar["erf"].loc[START_YEAR:END_YEAR].values
+    solar = pd.read_csv(inputs["solar"], index_col="year")
+    volcanic = pd.read_csv(inputs["volcanic"], index_col="timebounds")
+    timebounds = np.arange(start, end + 1)
+    solar_erf = solar["erf"].loc[timebounds].values
     volcanic_erf = np.zeros(len(timebounds))
-    last = min(int(volcanic.index.max()), END_YEAR)
-    volcanic_erf[: last - START_YEAR + 1] = volcanic["erf"].loc[START_YEAR:last].values
+    volcanic_end = int(volcanic.index.max())
+    last = min(volcanic_end, end)
+    volcanic_erf[: last - start + 1] = volcanic["erf"].loc[np.arange(start, last + 1)].values
     trend = np.ones(len(timebounds))
-    ramp = SOLAR_TREND_END_YEAR - START_YEAR + 1
+    ramp = ramp_end - start + 1
     trend[:ramp] = np.linspace(0, 1, ramp)
-    name = "forcing_solar_volcanic.csv"
+    name = names["forcing"]
     write_series(
         pack / name,
         "year",
@@ -423,54 +417,46 @@ def main() -> int:
         name,
         title="Solar and volcanic effective radiative forcing",
         description=(
-            f"W m-2 on FaIR timebounds {START_YEAR}..{END_YEAR}. Volcanic forcing "
-            "is zero after the end of the source series (2101). "
-            "solar_trend_shape is the ramp from 0 in 1750 to 1 in "
-            f"{SOLAR_TREND_END_YEAR} (1 afterwards) used by the calibration: "
+            f"W m-2 on FaIR timebounds {start}..{end}. Volcanic forcing "
+            f"is zero after the end of the source series ({volcanic_end}). "
+            f"solar_trend_shape is the ramp from 0 in {start} to 1 in "
+            f"{ramp_end} (1 afterwards) used by the calibration: "
             "solar forcing of a member is solar_erf * fscale_solar_amplitude + "
             "solar_trend_shape * fscale_solar_trend, and volcanic forcing is "
             "volcanic_erf * fscale_Volcanic."
         ),
         source={
-            "url": f"{ZENODO_URL}/files/fair_calibrate.zip",
-            "doi": ZENODO_DOI,
-            "version": "1.4.1",
+            "url": f"{zenodo}/files/{archive}",
+            "doi": doi,
+            "version": version,
             "files_in_archive": {
-                "data/forcing/solar_erf_timebounds.csv": sha256(
-                    sources / "solar_erf_timebounds.csv"
-                ),
-                "data/forcing/volcanic_ERF_1750-2101_timebounds.csv": sha256(
-                    sources / "volcanic_ERF_1750-2101_timebounds.csv"
-                ),
+                pinned[role]["member"]: pinned[role]["sha256"]
+                for role in ("solar", "volcanic")
             },
         },
         licence=CC_BY_SA,
         **provenance(FORCING, "forcing"),
-        attribution=ZENODO_ATTRIBUTION + " " + SOLAR_ATTRIBUTION,
+        attribution=attribution + " " + SOLAR_ATTRIBUTION,
         modified=True,
         modification=(
             "Two series joined on one time axis, trimmed to "
-            f"{START_YEAR}..{END_YEAR}, volcanic zero-filled after 2101, ramp added."
+            f"{start}..{end}, volcanic zero-filled after {volcanic_end}, ramp added."
         ),
     )
 
     manifest = {
-        "pack": "scenarios",
+        "pack": config["pack"],
         "format": 1,
-        "description": (
-            "Inputs for the FaIR reduced-complexity climate model: the "
-            "fair-calibrate v1.4.1 constrained ensemble and the eight SSP "
-            "emissions scenarios it is run with."
-        ),
+        "description": config["pack_description"],
         "model": {
             "name": "FaIR",
-            "calibration": "fair-calibrate v1.4.1 (all-2022 constraint set)",
+            "calibration": model_calibration(config),
             "members": members,
             "species": species,
             "emitted_species": emitted_names,
-            "scenarios": SCENARIOS,
-            "start_year": START_YEAR,
-            "end_year": END_YEAR,
+            "scenarios": scenarios,
+            "start_year": start,
+            "end_year": end,
             "history_end_year": float(timepoints[split - 1]),
             "timestep_years": 1,
         },
@@ -480,7 +466,25 @@ def main() -> int:
     }
     (pack / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     total = sum(f["bytes"] for f in files) + (pack / "manifest.json").stat().st_size
-    print(f"wrote {len(files) + 1} files, {total / 1e6:.2f} MB, to {pack}")
+    print(f"{len(files) + 1} files, {total / 1e6:.2f} MB")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Build a FaIR scenario pack")
+    parser.add_argument(
+        "--calibration", default=DEFAULT_CALIBRATION,
+        help=f"fair-calibrate version (default: {DEFAULT_CALIBRATION})",
+    )
+    parser.add_argument("sources", nargs="?", type=pathlib.Path)
+    parser.add_argument("pack", nargs="?", type=pathlib.Path)
+    args = parser.parse_args()
+    try:
+        config = load_calibration(args.calibration)
+    except ValueError as exc:
+        parser.error(str(exc))
+    sources = args.sources or sources_dir(config)
+    pack = args.pack or HERE.parents[1] / "packs" / config["pack"]
+    build(config, sources, pack)
     return 0
 
 

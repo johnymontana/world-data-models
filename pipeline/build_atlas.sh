@@ -32,13 +32,16 @@
 #     location, install them with XDG_CONFIG_HOME set and pass the same
 #     directory here as SPATIAL_CONFIG_HOME. From a spatially-relate checkout:
 #
-#         cargo build --release --locked -p geo-import -p geo-enrich
+#         cargo build --release --locked --target-dir target -p geo-import -p geo-enrich
 #         for name in geo-import geo-enrich; do
 #           mkdir -p "dist/$name"
 #           cp "extensions/$name/package/extension.json" "target/release/$name" "dist/$name/"
 #           XDG_CONFIG_HOME=/path/to/config relate extension install "$name" --from "./dist/$name"
 #         done
 #
+#     The builder rebuilds from the clean checkout in a fresh target directory. It checks
+#     both installed executables against the resulting binaries and refuses to
+#     record a commit if the checkout changed during the build.
 #   - The source data: a checkout of https://github.com/IPCC-WG1/Atlas
 #     (CC BY 4.0). ATLAS_REPO names it; otherwise it is cloned (depth 1) into
 #     the work directory.
@@ -75,16 +78,7 @@ for name in geo-import geo-enrich; do
 	grep -q "^$name " <<<"$installed" || { echo "build_atlas: the $name extension is not installed (see the prerequisites in this script)" >&2; exit 2; }
 done
 
-
-# A version number does not name the code: record the commit, once it is sure
-# that the installed extensions are the ones built there.
-spatial="${SPATIAL_REPO:?build_atlas: set SPATIAL_REPO to the spatially-relate checkout the extensions were built from}"
-for name in geo-import geo-enrich; do
-	cmp -s "$spatial/target/release/$name" "${XDG_CONFIG_HOME:-$HOME/.config}/relate/extensions/$name/$name" ||
-		{ echo "build_atlas: the installed $name is not the one built in $spatial" >&2; exit 2; }
-done
-[ -z "$(git -C "$spatial" status --porcelain --untracked-files=no)" ] || { echo "build_atlas: $spatial has uncommitted changes" >&2; exit 2; }
-spatial_commit="$(git -C "$spatial" rev-parse HEAD)"
+spatial_commit="$(python3 "$here/spatial_commit.py")"
 
 if [ -n "${WORK:-}" ]; then work="$WORK"; mkdir -p "$work"; else work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT; fi
 work="$(cd "$work" && pwd)"

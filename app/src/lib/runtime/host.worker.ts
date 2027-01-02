@@ -7,6 +7,7 @@
 import { initSync, RelateDb } from '@relate/relate-wasm';
 import { parseEnvelope } from '@relate/relate-wasm/envelope.js';
 import { isWasmTrap } from '@relate/relate-wasm/trap.js';
+import type { Router } from '@johnymontana/spatially-relate';
 import { fetchVerified, sha256Hex, VerifiedPack } from '../packs/verified';
 import { carriedRows } from './carry';
 import { checkManifest, constraintStatement, identityText, loadOrder, loadStatement, type PackManifest } from './pack';
@@ -36,6 +37,8 @@ const scope = self as unknown as {
 };
 
 const stores = new Map<string, RelateDb>();
+/** Snapshots belong to a particular read-only handle. */
+const routers = new Map<string, Router>();
 /** Each store's standing statement bound, restored after a per-query override. */
 const timeouts = new Map<string, number>();
 /** Stores holding reference data: only their seeding writes. */
@@ -46,12 +49,13 @@ const transactions = new Set<string>();
 const bundles = new Map<string, { bytes: Uint8Array; fetchMs: number }>();
 /** The download each store waits for now. One that its store was closed on is not kept. */
 const downloads = new Map<string, object>();
-const packs = new Map<string, { manifest: PackManifest; texts: Map<string, string>; fetchMs: number }>();
+const packs = new Map<string, { manifest: PackManifest; url: string; sha256: string; texts: Map<string, string>; fetchMs: number }>();
 let memory: WebAssembly.Memory | null = null;
+let spatialMemory: WebAssembly.Memory | null = null;
 /** Set by the first trap: nothing in this instance can be trusted afterwards. */
 let trapped: string | null = null;
 
-const wasmBytes = () => memory?.buffer.byteLength ?? 0;
+const wasmBytes = () => (memory?.buffer.byteLength ?? 0) + (spatialMemory?.buffer.byteLength ?? 0);
 const now = () => performance.now();
 
 function handle(store: string): RelateDb {
@@ -125,7 +129,7 @@ async function fetchSource({ store, source, timeoutMs }: Ops['fetch']['args']): 
 	}
 	const texts = new Map<string, string>();
 	for (const { file } of manifest.parts) texts.set(file, await within(timeoutMs, file, pack.text(file)));
-	keep(() => packs.set(store, { manifest, texts, fetchMs: now() - start }));
+	keep(() => packs.set(store, { manifest, url: pack.url, sha256: pack.sha256, texts, fetchMs: now() - start }));
 	return { placeholder: manifest.placeholder === true };
 }
 
@@ -187,6 +191,7 @@ function seed({ store, batch }: Ops['seed']['args']): SeedReport {
 		throw err;
 	}
 	return {
+		opened: { url: pack.url, sha256: pack.sha256, manifest },
 		pack: manifest.name,
 		sha256: manifest.sha256,
 		parts: manifest.parts.length,
@@ -218,6 +223,32 @@ function write({ store, statements, tx, bigint }: Ops['write']['args']): WriteRe
 		throw err;
 	}
 	return { columns: last.columns, rows: last.rows, elapsedMs, stats, bookmark: tx ? (db.commit() ?? null) : null };
+}
+
+/** Use the same worker queue as Cypher. Only the host owns the borrowed db. */
+async function routeDistances({ store, pairs, spatialWasmUrl, fetchTimeoutMs }: Ops['routeDistances']['args']): Promise<Ops['routeDistances']['result']> {
+	const db = handle(store);
+	if (!references.has(store)) throw new HostError('host', 'A routing snapshot requires a read-only store.');
+	let router = routers.get(store);
+	if (!router) {
+		const { openSpatial } = await import('@johnymontana/spatially-relate');
+		// The bridge and openSpatial share one WASM instance. Keep its memory
+		// in the worker budget even after freeing the last snapshot.
+		if (!spatialMemory) {
+			const { default: init } = await import('@johnymontana/spatially-relate/bridge');
+			const response = await fetch(spatialWasmUrl, { mode: 'same-origin', redirect: 'error', signal: AbortSignal.timeout(fetchTimeoutMs) });
+			spatialMemory = (await init({ module_or_path: response })).memory;
+		}
+		const spatial = await openSpatial({ db, ontology: false, spatialWasm: spatialWasmUrl });
+		router = await spatial.router({ profile: 'car', weight: 'distance', 'any-component': true });
+		routers.set(store, router);
+	}
+	return pairs.map((pair) => {
+		const path = router.waypoints(pair);
+		if (path.ok) return path.lengthM;
+		if (path.reason === 'unreachable') return null;
+		throw new HostError('host', `Could not route between junctions: ${path.reason}`);
+	});
 }
 
 // (module (func (export "t") unreachable)): a real WebAssembly.RuntimeError for
@@ -253,6 +284,7 @@ const handlers: { [K in OpName]: (args: Ops[K]['args']) => Ops[K]['result'] | Pr
 	fetch: fetchSource,
 	open,
 	seed,
+	routeDistances,
 	query({ store, cypher, params, readOnly, bigint, timeoutMs }) {
 		const db = handle(store);
 		if (!timeoutMs) return result(run(db, cypher, encodeParams(params), readOnly, bigint));
@@ -263,7 +295,7 @@ const handlers: { [K in OpName]: (args: Ops[K]['args']) => Ops[K]['result'] | Pr
 			db.setStatementTimeout(timeouts.get(store));
 		}
 	},
-	export({ store, cypher, params, chunkSize }) {
+	export({ store, cypher, params, chunkSize, withCursor }) {
 		const db = handle(store);
 		const paramsJson = encodeParams(params);
 		const execute = (text: string) => {
@@ -275,7 +307,8 @@ const handlers: { [K in OpName]: (args: Ops[K]['args']) => Ops[K]['result'] | Pr
 		const rows = carriedRows(cypher, execute, (message) => new HostError('engine', message));
 		const chunks: string[] = [];
 		for (let i = 0; i < rows.length; i += chunkSize) chunks.push(`[${rows.slice(i, i + chunkSize).join(',')}]`);
-		return { rows: rows.length, chunks };
+		const cursor = withCursor && rows.length ? JSON.parse(rows.at(-1)!).cursor : undefined;
+		return { rows: rows.length, chunks, cursor };
 	},
 	write,
 	begin({ store }) {
@@ -293,11 +326,17 @@ const handlers: { [K in OpName]: (args: Ops[K]['args']) => Ops[K]['result'] | Pr
 		transactions.delete(store);
 		return null;
 	},
+	checkpoint({ store }) {
+		const { rows } = run(writable(store), 'CALL db.checkpoint()', null);
+		if (rows[0]?.success !== true) throw new HostError('engine', 'checkpoint was not confirmed');
+		return null;
+	},
 	close({ store }) {
 		// `free()` checkpoints an OPFS store and releases its file handles. A store
 		// whose opening failed may have no handle; closing it is then a no-op.
+		routers.get(store)?.free();
 		stores.get(store)?.free();
-		for (const kept of [stores, timeouts, references, transactions, downloads, bundles, packs]) kept.delete(store);
+		for (const kept of [routers, stores, timeouts, references, transactions, downloads, bundles, packs]) kept.delete(store);
 		return null;
 	},
 	stats({ store }) {

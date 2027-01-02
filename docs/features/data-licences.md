@@ -27,6 +27,20 @@ The label goes in three places: the manifest, the interface wherever the data is
 shown, and the docs. The [README](../../README.md#licences) warns anyone who
 wants to use the packs or run the site commercially.
 
+## AR6 scenario pathways
+
+The [AR6 Scenarios Database, version 1.1](https://doi.org/10.5281/zenodo.7197970)
+record allows scientific research and science communication, with restrictions
+on redistributing substantial parts of the database. Access to the files is
+restricted. This is the record summary read on 1 January 2027
+([#49](https://github.com/johnymontana/world-data-models/issues/49)).
+The full legal terms were not reviewed.
+
+The owner dropped the planned subset on that date. The explorer links to
+the database and ships none of its files. The emissions inputs in
+`packs/scenarios` and the report figure data in `packs/ar6-warming`
+have separate sources and terms.
+
 ## Writing it in a manifest
 
 Every manifest gives a licence for what the pack holds, and one for each source.
@@ -37,11 +51,11 @@ Use [SPDX identifiers](https://spdx.org/licenses/), as
 "licence": { "spdx": "CC-BY-NC-4.0", "url": "https://creativecommons.org/licenses/by-nc/4.0/" }
 ```
 
-**Graph packs and array packs** (`app/static/packs/`) write a plain string,
-`"licence": "CC-BY-NC-4.0"`, with the address in `licence_url`: their loaders
-read nothing else, and the worker refuses a graph pack whose own licence is an
-object. In other packs both forms mean the same. The spelling "CC BY 4.0" in older
-manifests is understood; write the identifier in new ones.
+The committed graph and array packs in `app/static/packs/` use a plain
+string, for example `"licence": "CC-BY-NC-4.0"`, with the address in
+`licence_url`. The loaders accept this form and an object with an `spdx`
+string. Both go through `licenceString`. New manifests should use the
+identifier even where older ones spell it "CC BY 4.0".
 
 One licence on the manifest covers everything in the pack. Without it, every file
 needs its own. Every entry under `sources` or `upstreams` needs one too. A file's
@@ -67,8 +81,14 @@ non-commercial use. Both statements are true, so both are recorded.
 `licence_status` and `service_terms` take only the values shown. Any other value is
 an error, because it would hide a restriction.
 
-If sources disagree, use the stricter reading and say so in `licence_note`. Do
-not write a licence nobody has read. A share-alike or non-commercial input sets
+If sources disagree, use the stricter reading and say so in `licence_note`.
+For the existing CMIP6 pattern pack, the modelling centres have since
+relaxed the terms. The pack uses the later terms where the current controlled
+vocabulary and the dataset DOI record agree. Its source entries preserve
+both the older file text and the current licence. This is the working
+assumption in [#177](https://github.com/johnymontana/world-data-models/issues/177)
+pending the owner’s decision.
+Do not write a licence nobody has read. A share-alike or non-commercial input sets
 the licence of anything adapted from it, so look one level up from the file you
 downloaded.
 
@@ -81,6 +101,18 @@ The classes, strictest first for a reuser: `non-commercial`, `restricted` (the
 publisher's own terms, or no adapted versions), `unresolved`, `share-alike`,
 `no-statement`, `open`. A string it does not know is an error, and a test fails:
 read the terms, then add it.
+
+The Data and licences section follows the packs each page opens in this
+tab, including data from a shared worker. The terms for the knowledge
+pack and those of the sources it cites appear separately. Unknown terms
+stay visible with the warning “not recognised, check its terms”.
+
+CSV files carry the source, licence and credit in columns. Observations
+include source URLs and the citation for each series. The warming map
+includes the pattern pack's attribution and, for a model run, the credits
+for its scenario inputs. The gas table includes the PRIMAP citation and
+its restrictions. Exported run records include terms for the files and
+their upstream sources when the relevant manifests are available.
 
 ## What is in the repository
 
@@ -114,10 +146,13 @@ and quotes briefly, which it does not redistribute.
 | `app/static/packs/cities` | sources | `Public domain (https://www.naturalearthdata.com/about/terms-of-use/)` | open | Public domain |
 | `app/static/packs/knowledge` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
 | `app/static/packs/knowledge` | sources | `Apache-2.0` | open | Apache-2.0 |
+| `app/static/packs/knowledge` | sources | `BSD-3-Clause` | open | BSD 3-Clause |
 | `app/static/packs/knowledge` | sources | `CC-BY-3.0` | open | CC BY 3.0 |
 | `app/static/packs/knowledge` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
 | `app/static/packs/knowledge` | sources | `CC-BY-NC-4.0` | non-commercial | CC BY-NC 4.0 · non-commercial use only |
 | `app/static/packs/knowledge` | sources | `CC-BY-NC-ND-4.0` | non-commercial, restricted | CC BY-NC-ND 4.0 · non-commercial use only, no adapted versions |
+| `app/static/packs/knowledge` | sources | `CECILL-2.1` | share-alike | CeCILL 2.1 · share-alike |
+| `app/static/packs/knowledge` | sources | `MIT` | open | MIT |
 | `app/static/packs/knowledge` | sources | `arXiv non-exclusive distribution licence` | restricted | arXiv distribution licence · no open licence |
 | `app/static/packs/knowledge` | sources | `publisher terms (accepted manuscript: CC-BY)` | restricted | Publisher’s terms, accepted manuscript CC BY · no open licence |
 | `app/static/packs/knowledge` | sources | `publisher terms` | restricted | Publisher’s terms · no open licence |
@@ -125,6 +160,9 @@ and quotes briefly, which it does not redistribute.
 | `app/static/packs/patterns` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
 | `app/static/packs/patterns` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
 | `app/static/packs/patterns` | sources | `CC0-1.0` | open | CC0 1.0 |
+| `app/static/packs/systems-world3` | contents | `MIT` | open | MIT |
+| `app/static/packs/systems-world3` | sources | `CECILL-2.1` | share-alike | CeCILL 2.1 · share-alike |
+| `app/static/packs/systems-world3` | sources | `MIT` | open | MIT |
 | `packs/ar6-budgets` | contents | `LicenseRef-IPCC AND CC-BY-4.0` | restricted | IPCC terms and CC BY 4.0 · no open licence |
 | `packs/ar6-budgets` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
 | `packs/ar6-budgets` | sources | `LicenseRef-IPCC` | restricted | IPCC terms · no open licence |
@@ -176,7 +214,9 @@ CC BY 4.0.
 The table lists packs, not the bundles in `app/static/bundles/`; their build reports
 give the licences. One has other data than the packs: `coast-charleston.rl` is
 `ODbL-1.0 AND CDLA-Permissive-2.0 AND CC-BY-4.0`. Its streets come from OpenStreetMap,
-so it is share-alike, and a page that shows it credits "© OpenStreetMap contributors".
+so it is share-alike. [Coastal flooding](coast.md) at `/coast` credits
+© OpenStreetMap contributors and Overture Maps Foundation on the map.
+The hospitals are under CDLA Permissive 2.0 and the ground heights under CC BY 4.0.
 
 Two committed data files are limited to non-commercial use.
 `packs/observations/data/temperature-berkeley.csv` is CC BY-NC 4.0.
@@ -195,6 +235,11 @@ Outside the packs, `validation/fair/rcmip` and `validation/fair/golden/rcmip-fai
 are share-alike too: CC BY-SA 4.0, adapted from the RCMIP protocol v5.1.0
 (doi:10.5281/zenodo.4589756), with 13 species in four of the five files from
 `packs/scenarios`, whose credits their manifest repeats. They are test data that the app does not serve.
+
+The World3 graph transcribes the equations and tables in WorldDynamics.jl
+under MIT. Its manifest includes the notice. The CeCILL 2.1 entry applies
+to PyWorld3, the offline reference. The repository contains numerical
+outputs of that software. It contains neither its code nor its table file.
 
 ### Live sources
 

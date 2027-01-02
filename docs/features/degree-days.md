@@ -21,6 +21,13 @@ visitor is on another page. If all the answers are already in memory, the page s
 nothing. With no model selected, it asks for at least one. Changing the base temperature computes
 again from the answer in memory.
 
+“Where does this come from?” identifies the service, its documentation and
+terms, the requested coordinates, the daily period and each model's receipt
+time in UTC. Models added from the cache can have different receipt times.
+The panel uses the answer on screen, even if the form has changed. Opening
+it sends no request. The tab sums live temperatures without running a climate
+model, so the calculation has no entry in [Runs](runs.md).
+
 `HDD = Σ max(0, base − T)` and `CDD = Σ max(0, T − base)` over the daily means of a calendar year,
 in °C days, with days in UTC. The base starts at 18 °C and is the same for both. A year with a missing day
 is left out, never filled, and a period with such a year has no mean.

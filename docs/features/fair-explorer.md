@@ -48,6 +48,11 @@ They are in `pathway.ts` and stated on the page.
 
 ## Beside AR6
 
+The explorer links to the [AR6 Scenarios Database](https://doi.org/10.5281/zenodo.7197970)
+for the mitigation pathways assessed by Working Group III. Its
+[redistribution terms](data-licences.md#ar6-scenario-pathways) are why
+those pathways are outside this pack.
+
 `packs/ar6-warming` holds CC BY 4.0 data behind Figures SPM.4b and SPM.8a. The
 2081–2100 values equal Table SPM.1. The two earlier periods are **not** AR6's
 assessed values: they are 20-year means of annual data, and the page marks them
@@ -112,6 +117,9 @@ On the loaded machine most of the time was the run in the worker (580 to
 1020 ms in a separate series of 12 edits), and the longest tasks on the page's
 own thread were 58 to 128 ms. `npm run e2e -- fair-explorer` prints the number
 for yours.
+
+The laptop row in [the performance table](../performance.md) is awaiting
+the owner's measurement. `npm run perf` uses the same 20 CH₄ edits.
 
 ## Left out
 
