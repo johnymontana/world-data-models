@@ -49,7 +49,7 @@ async function open(context, search = '') {
 	const page = await context.newPage();
 	page.on('pageerror', (err) => results.notes.push(`page error: ${err.message}`));
 	const start = performance.now();
-	await page.goto(url + search);
+	await page.goto(new URL('stores' + search, url).href);
 	await page.getByTestId('boot-status').filter({ hasText: 'Runtime ready.' }).waitFor({ timeout: 60_000 });
 	return { page, bootMs: performance.now() - start };
 }

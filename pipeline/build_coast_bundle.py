@@ -23,6 +23,7 @@ What it does
      that a street is not cut at every driveway.
   2. Imports both with `overture-to-graph`: (:Junction)-[:SEGMENT]->(:Junction), the
      network spatially-relate's router reads, and (:Place), here also (:Hospital).
+     Removes pieces under construction and any junctions they leave isolated.
   3. Gives every SEGMENT the ground under it, from the pack:
        sampleCells  the cells of the pack's grid that the street runs through, in order of
                     travel, each as row * nlon + column
@@ -37,7 +38,9 @@ Overture keeps only its latest releases in the bucket. To rebuild an older one, 
 --cache directory of an earlier build: the extract in it is checked against the pinned
 content hash in pipeline/coast_inputs.json. Extracts are kept by what selects them
 (pipeline/coast_extract.py): another box, street class or hospital is cut anew, and its
-hashes have to be added with --pin.
+hashes have to be added with --pin. For Charleston use the reviewed extract without
+hospital contact columns (packs/coast-charleston/README.md, issue #199). The old
+places file has a different hash.
 """
 
 from __future__ import annotations
@@ -78,7 +81,8 @@ def extract(place: dict, directory: Path) -> dict[str, str]:
     files = {name: directory / f"{name}.parquet" for name in ("segment", "connector", "place")}
     if not all(path.exists() for path in files.values()):
         directory.mkdir(parents=True, exist_ok=True)
-        db.execute("INSTALL httpfs; LOAD httpfs")
+        # Leave a refusal or rate limit to the caller. Do not repeat the request.
+        db.execute("INSTALL httpfs; LOAD httpfs; SET http_retries = 0")
         # No key: the bucket is public, and keys in the environment would be sent to it.
         db.execute("CREATE SECRET overture (TYPE s3, PROVIDER config, REGION 'us-west-2', KEY_ID '', SECRET '')")
         remote = lambda theme, kind: f"read_parquet('s3://overturemaps-us-west-2/release/{RELEASE}/theme={theme}/type={kind}/*.parquet')"  # noqa: E731
@@ -99,7 +103,14 @@ def extract(place: dict, directory: Path) -> dict[str, str]:
         rows = {
             "segment": "SELECT kept.* REPLACE (cuts.connectors AS connectors) FROM kept JOIN cuts USING (id)",
             "connector": f"SELECT * FROM {remote('transportation', 'connector')} WHERE {near} AND id IN (SELECT c.connector_id FROM (SELECT unnest(connectors) AS c FROM cuts))",
-            "place": f"SELECT * FROM {remote('places', 'place')} WHERE {touches} AND id IN ({ids})",
+            # Write only the fields the bundle keeps. Even a nested source or a new
+            # contact column in the upstream schema must not enter the archive.
+            "place": f"""SELECT id, geometry, {{'primary': names."primary"}} AS names,
+                [{{'freeform': addresses[1].freeform, 'locality': addresses[1].locality,
+                  'region': addresses[1].region, 'postcode': addresses[1].postcode,
+                  'country': addresses[1].country}}] AS addresses,
+                [{{'dataset': sources[1].dataset}}] AS sources
+                FROM {remote('places', 'place')} WHERE {touches} AND id IN ({ids})""",
         }
         for name, select in rows.items():
             part = files[name].with_suffix(".part")
@@ -304,12 +315,26 @@ def build(place: dict, pack: Path, out: Path, cache: Path, work: Path, pin: bool
     table = duckdb.execute(f"SELECT id, connectors, road_flags, access_restrictions, geometry::VARCHAR AS line FROM read_parquet('{directory / 'segment.parquet'}')")
     names = [d[0] for d in table.description]
     segments = {row[0]: dict(zip(names, row)) for row in table.fetchall()}
-    arcs = store.query("MATCH (a:Junction)-[s:SEGMENT]->() RETURN a.key AS junction, s.key AS key, s.geom AS geom, s.lengthM AS lengthM ORDER BY key")
-    sampled = heights(grid, arcs, segments)
+    arcs = store.query("""MATCH (a:Junction)-[s:SEGMENT]->()
+        RETURN a.key AS junction, s.key AS key, s.geom AS geom, s.lengthM AS lengthM,
+               s.roadFlags AS flags ORDER BY key""")
     # The importer makes no arc of a street that may be used only on a condition, such as a private road.
     dropped = [segments[key] for key in segments.keys() - {arc["key"].rsplit("/", 2)[0] for arc in arcs}]
     if not all(segment["access_restrictions"] for segment in dropped):
         raise SystemExit("a street without access restrictions was not imported")
+
+    # The importer cuts a street into directed pieces. Keep the unaffected
+    # pieces even if a different part of their source street is being built.
+    usable = [arc for arc in arcs if "is_under_construction" not in (arc["flags"] or [])]
+    construction = len(arcs) - len(usable)
+    isolated = 0
+    if construction:
+        store.query("MATCH ()-[s:SEGMENT]->() WHERE 'is_under_construction' IN s.roadFlags DELETE s")
+        orphan = "MATCH (j:Junction) WHERE NOT (j)-[:SEGMENT]-()"
+        isolated = store.query(f"{orphan} RETURN count(j) AS n")[0]["n"]
+        if isolated:
+            store.query(f"{orphan} DELETE j")
+    sampled = heights(grid, usable, segments)
     for first in range(0, len(sampled), 5000):
         rows = work / "rows.json"
         rows.write_text(json.dumps(sampled[first : first + 5000]), "utf-8")
@@ -325,6 +350,8 @@ def build(place: dict, pack: Path, out: Path, cache: Path, work: Path, pin: bool
     store.query("MATCH (n) WHERE any(l IN labels(n) WHERE l ENDS WITH 'ImportRun') DETACH DELETE n")
 
     counts = store.counts()
+    if counts["relationship_types"].get("SEGMENT", 0) != len(sampled):
+        raise SystemExit("the store and the sampled streets differ in size")
     file = work / out.name
     store.call("clone", "--to-snapshot-format", "json", str(store.path), str(file))
     if Store(binary, file).counts() != counts:
@@ -395,6 +422,8 @@ def build(place: dict, pack: Path, out: Path, cache: Path, work: Path, pin: bool
             "streets": {
                 "in_extract": len(segments),
                 "restricted_and_not_imported": len(dropped),
+                "directed_pieces_under_construction_removed": construction,
+                "isolated_junctions_removed": isolated,
                 "note": "The importer leaves out streets whose access depends on a condition, here private roads. They have no arcs and so no heights.",
             },
             "heights": {

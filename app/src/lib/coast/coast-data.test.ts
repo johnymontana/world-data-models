@@ -139,6 +139,8 @@ test('the bundle opens in the engine, its heights are the pack\'s, and two hospi
 	const rows = (statement: string) => JSON.parse(db.execute(statement, '{}') as string).rows;
 	expect(rows('MATCH (n) RETURN count(n) AS n')[0].n).toBe(report.nodes);
 	expect(rows('MATCH ()-[r]->() RETURN count(r) AS n')[0].n).toBe(report.relationships);
+	expect(rows("MATCH ()-[s:SEGMENT]->() WHERE 'is_under_construction' IN s.roadFlags RETURN count(s) AS n")[0].n).toBe(0);
+	expect(rows('MATCH (j:Junction) WHERE NOT (j)-[:SEGMENT]-() RETURN count(j) AS n')[0].n).toBe(0);
 	expect(rows('MATCH ()-[s:SEGMENT]->() WHERE s.sampleCm IS NULL AND s.unsampled IS NULL RETURN count(s) AS n')[0].n).toBe(0);
 
 	const elevation = await grid('elevation');
@@ -163,5 +165,6 @@ test('the bundle opens in the engine, its heights are the pack\'s, and two hospi
 	// Across the Cooper River: 10 km in a straight line.
 	expect(route.lengthM).toBeGreaterThan(10_000);
 	expect(route.lengthM).toBeLessThan(20_000);
-	// It takes 5 to 7 s at a load average of 16 to 19 on 4 cores, and 46 to 102 s at 24 to 31. Never timed on an idle machine.
+	// It takes 5 to 7 s at a load average of 16 to 19 on 4 cores, and 46 to 102 s at 24 to 31.
+	// On otherwise idle Linux with 5 logical CPUs and a 4-CPU quota, 11.56 s at a one-minute load of 1.26 to 1.28.
 }, 360_000);
