@@ -36,6 +36,10 @@ jobs:
           node-version: 22
       - name: Test the script that starts the checks of automated branches
         run: node --test pipeline/github/test/*.test.mjs
+      - name: Compare the Relate pins and test the version check
+        run: |
+          node pipeline/check_engine_version.mjs
+          node --test pipeline/check_engine_version.test.mjs
       - name: Check the audit records, their status lists and the open items
         run: |
           node docs/audits/check.mjs

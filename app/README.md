@@ -185,6 +185,10 @@ uv venv .venv && uv pip install --python .venv/bin/python relate-db==1.7.0
 
 Open `/stores?knowledge=bundle` in a fresh tab to use it.
 
+Before changing the Relate version, follow the
+[engine upgrade checks](../docs/architecture/relate-upgrade.md). They include
+reopening an old workspace with the new build.
+
 ## Spike: four stores in one tab
 
 ```sh
