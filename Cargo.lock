@@ -13,3 +13,7 @@ version = "0.1.0"
 [[package]]
 name = "wdm-inundation"
 version = "0.1.0"
+
+[[package]]
+name = "wdm-sd"
+version = "0.1.0"

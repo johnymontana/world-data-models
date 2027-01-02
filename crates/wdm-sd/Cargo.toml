@@ -1,0 +1,10 @@
+[package]
+name = "wdm-sd"
+description = "Fixed-step system dynamics from a compiled graph, natively and in WebAssembly"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]

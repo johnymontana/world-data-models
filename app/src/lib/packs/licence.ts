@@ -49,6 +49,7 @@ const KNOWN = new Map<string, Known>([
 	['CC0-1.0', open('CC0 1.0')],
 	['OGL-UK-3.0', open('Open Government Licence 3.0 (UK)')],
 	['CDLA-Permissive-2.0', open('CDLA Permissive 2.0')],
+	['CECILL-2.1', shareAlike('CeCILL 2.1')],
 	['ODbL-1.0', shareAlike('ODbL 1.0')],
 	['Public domain', open('Public domain')],
 	['LicenseRef-US-public-domain', open('US Government work, public domain')],

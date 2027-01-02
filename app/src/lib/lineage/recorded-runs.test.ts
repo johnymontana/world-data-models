@@ -10,6 +10,10 @@ import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { instantiate, TWO_LAYER_DEFAULTS, type Ebm, type LatitudeParams, type StartName, type SweepRequest, type TwoLayerParams } from '../../../../crates/wdm-ebm/js/wdm-ebm.mjs';
 import { describePassageRun, describeSweepRun, describeTwoLayerRun, forcingOf, type PassageStart, type SimpleForcing } from '../models/ebm/describe';
 import { passage } from '../models/ebm/passage';
+import { instantiate as instantiateSd } from '../../../../crates/wdm-sd/js/wdm-sd.mjs';
+import { compile } from '../models/sd/compiler';
+import { describeWorld3Run } from '../models/sd/describe';
+import { packDirectory, readGraph } from '../models/sd/testing';
 import { describeFairRun } from '../models/fair/describe';
 import { FairEngine, type ScenarioManifest } from '../models/fair/engine';
 import { bandAt } from '../models/fair/read';
@@ -168,6 +172,34 @@ test('the run of a sketched path is repeated from its record, peaks of warming i
 	expect(described.summary.find((s) => s.name === 'peak warming 2027-2100 p50')!.value).toBeCloseTo((peaks[5]! + peaks[6]!) / 2, 12);
 
 	await checkAgain('describeSketchRun', described, async (stored) => describeSketchRun(await fairAgain(stored, asked), (stored.inputs as { sketch: typeof sketch }).sketch, within, emissions));
+});
+
+test('a World3 policy run is repeated from its saved levers and names the graph pack', async () => {
+	const graph = readGraph();
+	const bytes = wasm('wdm-sd');
+	const sd = await instantiateSd(bytes);
+	const pack = { name: 'systems-world3', sha256: await sha256Hex(readFileSync(join(packDirectory, 'manifest.json'))) };
+	const modules = JSON.parse(readFileSync(join(app, 'src/lib/models/wasm/index.json'), 'utf8'));
+	const module = modules.find((m: { crate: string }) => m.crate === 'wdm-sd');
+	const { program, names } = compile(graph, { pyear: 2000, nruf2: 0.5 });
+	const values = sd.run(program);
+	const record = describeWorld3Run(module, pack, graph, { names, values });
+	expect(record.model).toMatchObject({ sha256: await sha256Hex(bytes), name: 'world3' });
+	expect(record.packs).toEqual([pack]);
+	expect(record.summary).toHaveLength(5);
+	const factor = (i: number) => values[i * names.length + names.indexOf('nruf')];
+	expect(factor(200)).toBe(1);
+	expect(factor(201)).toBe(0.5);
+	await checkAgain('describeWorld3Run', record, (stored) => {
+		const { levers } = stored.inputs as { levers: Record<string, number> };
+		expect(Object.keys(levers)).toHaveLength(7);
+		expect(levers).toMatchObject({ pyear: 2000, nruf2: 0.5, nri: 1e12 });
+		const graph = readGraph();
+		const compiled = compile(graph, levers);
+		const replay = sd.run(compiled.program);
+		expect(Buffer.from(values.buffer).equals(Buffer.from(replay.buffer))).toBe(true);
+		return describeWorld3Run(module, pack, graph, { names: compiled.names, values: replay });
+	});
 });
 
 test('the numbers in the words about the latitude model are the module’s defaults', () => {

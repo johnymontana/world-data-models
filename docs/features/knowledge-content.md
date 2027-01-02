@@ -10,7 +10,7 @@ missing. The format and its rules are in
 | Kind | Entries | Covers |
 | --- | --- | --- |
 | Claims | 121 | 62 assessed by the IPCC, 26 from syntheses, 19 from single studies, 8 observations, 6 model results |
-| Sources | 48 | 2 assessment reports, 38 journal articles, 3 preprints, 4 datasets, 1 piece of software |
+| Sources | 50 | 2 assessment reports, 38 journal articles, 3 preprints, 4 datasets, 3 software packages |
 | Concepts | 41 | sensitivity, carbon budgets, forcing and feedback, variability, tipping, extremes, costs |
 | Scenarios | 15 in 2 sets | the 8 SSP scenarios in the FaIR pack, the 7 CMIP7 scenarios |
 | Open questions | 15 | the 15 of the [science briefing](../research/01-climate-science-briefing.md), section 10 |
@@ -19,7 +19,7 @@ missing. The format and its rules are in
 | Experiments | 3 | sensitivity against aerosol cooling, the carbon budget, the warming aerosols hide: see [experiments.md](experiments.md) |
 | Datasets | 3 | the FaIR scenario pack, the warming pattern, the region sample |
 
-That is 277 entries and 669 relationships. The pack is 218,453 bytes.
+That is 279 entries and 671 relationships. The pack is 219,544 bytes.
 
 ## How numbers were checked
 
@@ -81,6 +81,8 @@ claims, and the yearly updates are never linked as replacements:
   app's own port against Python FaIR, described in
   [validation/fair](../../validation/fair/README.md). For connected
   inundation it is [validation/inundation](../../validation/inundation/README.md).
+  For World3 (1974), WorldDynamics.jl documents the equations and tables.
+  PyWorld3 1.1 supplies the [two reference runs](../../validation/world3/README.md).
   For the others it is what their papers report, not a test of any code in this
   repository.
 - **Connected inundation** is the project's own implementation, and no page runs
@@ -105,9 +107,9 @@ claims, and the yearly updates are never linked as replacements:
   Modeling Earth Systems, Environment, Computers & Geosciences and the
   International Journal of Geographical Information Science). It is not a
   statement about the articles.
-- The World3 entry rests on an abstract about it, not on the book, so it does not
-  say what the model was calibrated to. The two-layer model rests on an abstract
-  as well.
+- The World3 entry leaves calibration targets unspecified. Its software sources
+  identify the 1974 version. Only the abstract of the separate comparison with
+  observations was read. The two-layer model also relies on an abstract.
 - No check against observations is recorded for the zero-dimensional model, the
   tipping network and the Stommel model, nor one of the app's own warming pattern
   against other models. Their entries say so.

@@ -109,6 +109,8 @@ and quotes briefly, which it does not redistribute.
 | `app/static/packs/knowledge` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
 | `app/static/packs/knowledge` | sources | `CC-BY-NC-4.0` | non-commercial | CC BY-NC 4.0 · non-commercial use only |
 | `app/static/packs/knowledge` | sources | `CC-BY-NC-ND-4.0` | non-commercial, restricted | CC BY-NC-ND 4.0 · non-commercial use only, no adapted versions |
+| `app/static/packs/knowledge` | sources | `CECILL-2.1` | share-alike | CeCILL 2.1 · share-alike |
+| `app/static/packs/knowledge` | sources | `MIT` | open | MIT |
 | `app/static/packs/knowledge` | sources | `arXiv non-exclusive distribution licence` | restricted | arXiv distribution licence · no open licence |
 | `app/static/packs/knowledge` | sources | `publisher terms (accepted manuscript: CC-BY)` | restricted | Publisher’s terms, accepted manuscript CC BY · no open licence |
 | `app/static/packs/knowledge` | sources | `publisher terms` | restricted | Publisher’s terms · no open licence |
@@ -116,6 +118,9 @@ and quotes briefly, which it does not redistribute.
 | `app/static/packs/patterns` | contents | `CC-BY-4.0` | open | CC BY 4.0 |
 | `app/static/packs/patterns` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
 | `app/static/packs/patterns` | sources | `CC0-1.0` | open | CC0 1.0 |
+| `app/static/packs/systems-world3` | contents | `MIT` | open | MIT |
+| `app/static/packs/systems-world3` | sources | `CECILL-2.1` | share-alike | CeCILL 2.1 · share-alike |
+| `app/static/packs/systems-world3` | sources | `MIT` | open | MIT |
 | `packs/ar6-budgets` | contents | `LicenseRef-IPCC AND CC-BY-4.0` | restricted | IPCC terms and CC BY 4.0 · no open licence |
 | `packs/ar6-budgets` | sources | `CC-BY-4.0` | open | CC BY 4.0 |
 | `packs/ar6-budgets` | sources | `LicenseRef-IPCC` | restricted | IPCC terms · no open licence |
@@ -178,6 +183,11 @@ Outside the packs, `validation/fair/rcmip` and `validation/fair/golden/rcmip-fai
 are share-alike too: CC BY-SA 4.0, adapted from the RCMIP protocol v5.1.0
 (doi:10.5281/zenodo.4589756), with 13 species in four of the five files from
 `packs/scenarios`, whose credits their manifest repeats. They are test data that the app does not serve.
+
+The World3 graph transcribes the equations and tables in WorldDynamics.jl
+under MIT. Its manifest includes the notice. The CeCILL 2.1 entry applies
+to PyWorld3, the offline reference. The repository contains numerical
+outputs of that software. It contains neither its code nor its table file.
 
 ### Live sources
 

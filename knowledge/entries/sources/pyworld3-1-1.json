@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "type": "Source",
+  "id": "pyworld3-1-1",
+  "kind": "software",
+  "title": "PyWorld3",
+  "authors": [
+    "Charles Vanwynsberghe"
+  ],
+  "year": 2021,
+  "url": "https://pypi.org/project/pyworld3/1.1/",
+  "version": "1.1",
+  "peer_reviewed": "unknown",
+  "licence": "CECILL-2.1",
+  "licence_url": "https://spdx.org/licenses/CECILL-2.1.html",
+  "open_access": "open",
+  "as_of": "2027-01-01"
+}

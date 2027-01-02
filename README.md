@@ -16,6 +16,7 @@ pattern drawn on a globe.
 - [The app](app/README.md): how to run, build and test it
 - [App foundation](docs/architecture/app-foundation.md): the contracts feature branches follow
 - [The FaIR model crate](crates/wdm-fair/README.md) and [how it is validated](validation/fair/README.md)
+- [World3 (1974)](docs/features/world3.md), its [graph interpreter](crates/wdm-sd/README.md) and [validation against PyWorld3](validation/world3/README.md)
 - [The connected-inundation crate](crates/wdm-inundation/README.md): which land a still sea reaches, and [how it is validated](validation/inundation/README.md)
 - [Validation](validation/README.md): the record each model has, and [how to add a model](docs/features/adding-a-model.md)
 - Spikes: [multi-store runtime](docs/spikes/02-multi-store.md), [a field on the globe](docs/spikes/03-globe-field.md), [prebuilt bundles](docs/spikes/04-bundle.md), [live data](docs/spikes/05-live-data.md)

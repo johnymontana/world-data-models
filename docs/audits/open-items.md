@@ -143,7 +143,6 @@ open items of its areas. How to change the list is in the
 | The paper that defines the IPCC regions has no entry, because the text rule takes "data: definition" in its title for a link | [#10](https://github.com/johnymontana/world-data-models/pull/10) | Accepted: the atlas manifest credits the paper; the rule guards against links in imported text |
 | Linking a third model to global temperature means changing `pipeline/knowledge/check-bundle.mjs`, which expects exactly two | [#10](https://github.com/johnymontana/world-data-models/pull/10) | Accepted: the check is meant to notice such a change |
 | Two pull requests that add entries conflict in the generated manifest | [#3](https://github.com/johnymontana/world-data-models/pull/3) | Open: [#54](https://github.com/johnymontana/world-data-models/issues/54) |
-| World3 is a placeholder entry; its equation count and time step were dropped for want of a source | [#3](https://github.com/johnymontana/world-data-models/pull/3) | Open: [#37](https://github.com/johnymontana/world-data-models/issues/37) |
 
 ## Source watch
 
@@ -184,6 +183,7 @@ Named in the same descriptions, and settled since.
 
 | Item | Stated in | How |
 | --- | --- | --- |
+| World3 placeholder and missing source | [#3](https://github.com/johnymontana/world-data-models/pull/3) | [#37](https://github.com/johnymontana/world-data-models/issues/37) identifies the 1974 model, its half-year reference step and the [graph inventory](../../app/static/packs/systems-world3/README.md) |
 | Pack file paths | [#9](https://github.com/johnymontana/world-data-models/pull/9) | Graph, array and model packs check every path against the same directory rule at open time ([#165](https://github.com/johnymontana/world-data-models/issues/165)) |
 | A transfer could lose the reply to a commit | [#9](https://github.com/johnymontana/world-data-models/pull/9) | `transfer` reports `outcome-unknown` when the worker stops with the commit pending ([#165](https://github.com/johnymontana/world-data-models/issues/165)) |
 | Forking failed when two nodes had the same labels in a different order | Later review | `fork` reads each ordered list of labels separately ([#165](https://github.com/johnymontana/world-data-models/issues/165)) |

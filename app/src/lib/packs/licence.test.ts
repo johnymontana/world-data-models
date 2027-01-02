@@ -99,6 +99,7 @@ describe('describeLicence', () => {
 		['CC0 1.0', ['open'], 'CC0 1.0'],
 		['Public domain (https://www.naturalearthdata.com/about/terms-of-use/)', ['open'], 'Public domain'],
 		['CC-BY-SA-4.0', ['share-alike'], 'CC BY-SA 4.0 · share-alike'],
+		['CECILL-2.1', ['share-alike'], 'CeCILL 2.1 · share-alike'],
 		['ODbL-1.0', ['share-alike'], 'ODbL 1.0 · share-alike'],
 		['Apache-2.0 AND CC-BY-SA-4.0', ['share-alike'], 'Apache-2.0 and CC BY-SA 4.0 · share-alike'],
 		['CC-BY-NC-4.0', ['non-commercial'], 'CC BY-NC 4.0 · non-commercial use only'],

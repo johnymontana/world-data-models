@@ -1,14 +1,14 @@
 {
 	"bundle": "knowledge.rl",
-	"bytes": 274432,
-	"sha256": "44a48b7f99e4bdfaaee648d6f152c9d93e283418ab1361d5ad1d1b24d6b6e90c",
-	"nodes": 277,
-	"relationships": 669,
+	"bytes": 278528,
+	"sha256": "0afd60a5ce1990863537cdc0b5588bcb2a9ce9d2839fef77b1be7c79070758cc",
+	"nodes": 279,
+	"relationships": 671,
 	"snapshot_format": "json",
 	"engine": "1.7.0",
 	"pack": {
 		"name": "knowledge",
-		"sha256": "2b203d56b0b1c7ac5489ce2e1e27e15b3ca147c68049b4f3dc73ff088efdf063",
+		"sha256": "7d5bf9567b2fc0b450ab56008496ffef33d4ded97f7365cb886de5ca7660da60",
 		"built": "2027-01-01",
 		"licence": "CC-BY-4.0",
 		"sources": [
@@ -352,6 +352,15 @@
 				"retrieved": "2027-01-01"
 			},
 			{
+				"name": "PyWorld3",
+				"url": "https://pypi.org/project/pyworld3/1.1/",
+				"licence": "CECILL-2.1",
+				"licence_url": "https://spdx.org/licenses/CECILL-2.1.html",
+				"attribution": "Charles Vanwynsberghe (2021). PyWorld3. Version 1.1. https://pypi.org/project/pyworld3/1.1/",
+				"revision": "1.1",
+				"retrieved": "2027-01-01"
+			},
+			{
 				"name": "The Scenario Model Intercomparison Project (ScenarioMIP) for CMIP6",
 				"url": "https://gmd.copernicus.org/articles/9/3461/2016/",
 				"doi": "10.5194/gmd-9-3461-2016",
@@ -419,6 +428,15 @@
 				"doi": "10.1152/japplphysiol.00738.2021",
 				"licence": "publisher terms",
 				"attribution": "Daniel J. Vecellio, S. Tony Wolf, Rachel M. Cottle, W. Larry Kenney (2022). Evaluating the 35°C wet-bulb temperature adaptability threshold for young, healthy subjects (PSU HEAT Project). Journal of Applied Physiology. https://doi.org/10.1152/japplphysiol.00738.2021",
+				"retrieved": "2027-01-01"
+			},
+			{
+				"name": "WorldDynamics.jl",
+				"url": "https://github.com/worlddynamics/WorldDynamics.jl/tree/7315afe159dc23e2af5482c215669b2572545068",
+				"licence": "MIT",
+				"licence_url": "https://github.com/worlddynamics/WorldDynamics.jl/blob/7315afe159dc23e2af5482c215669b2572545068/LICENSE",
+				"attribution": "Emanuele Natale, Pierluigi Crescenzi, Paulo Bruno Serafim (2022). WorldDynamics.jl. Version 1.0.0. https://github.com/worlddynamics/WorldDynamics.jl/tree/7315afe159dc23e2af5482c215669b2572545068",
+				"revision": "1.0.0",
 				"retrieved": "2027-01-01"
 			},
 			{
