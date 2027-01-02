@@ -145,7 +145,7 @@ export default async ({ appDir, check, expect, newContext, open }) => {
 		await verify(page, 'initial budget', false);
 		for (const scenario of ['ssp245', 'ssp126']) {
 			await page.getByTestId('scenario').selectOption(scenario);
-			await page.waitForFunction((id) => globalThis.__wdm.carbonBudget.recorded()?.scenario.id === id, scenario, { timeout });
+			await page.waitForFunction((id) => globalThis.__wdm?.carbonBudget?.recorded()?.scenario.id === id, scenario, { timeout });
 			await ready.waitFor({ timeout });
 			await verify(page, `budget ${scenario}`, scenario === 'ssp245');
 		}
