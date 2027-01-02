@@ -30,9 +30,10 @@ places relate live in several [Relate](https://relatedb.ai/) graph databases
 inside the tab. The spatial graphs are built with
 [spatially-relate](https://github.com/johnymontana/spatially-relate).
 
-- **Real models.** FaIR, the emissions-driven model class that IPCC AR6 used to
-  assess scenarios, runs all 841 members of its calibrated ensemble in about a
-  quarter of a second (217 to 280 ms in Chromium on an Apple Silicon Mac).
+- **Real models.** FaIR, in a newer version than the one IPCC AR6 used beside
+  MAGICC to assess scenarios, runs all 841 members of its calibrated ensemble in
+  about a quarter of a second (217 to 280 ms in Chromium on an Apple Silicon Mac,
+  2027-01-02).
 - **Uncertainty is always visible.** Ranges, ensembles and disagreement between
   datasets are part of the charts and maps.
 - **Every number has a source.** Data packs carry a licence and a SHA-256 for
@@ -56,7 +57,7 @@ Everything here is on `main` and on the [published site](https://johnymontana.gi
   <tr>
     <td valign="top">
       <a href="https://johnymontana.github.io/world-data-models/observations"><img src="docs/images/observations.webp" alt="Global surface temperature since 1850 in seven records"></a><br>
-      <b>Check what has been observed.</b> Temperature, greenhouse gases, sea level, ice and ocean heat, with the spread between datasets.
+      <b>Check what has been observed.</b> Temperature, greenhouse gases, sea level, ice and ocean heat, with the spread between datasets. <i>The chart includes Berkeley Earth data, CC BY-NC 4.0: non-commercial use only.</i>
     </td>
     <td valign="top">
       <a href="https://johnymontana.github.io/world-data-models/experiments/how-much-warming-do-aerosols-hide"><img src="docs/images/experiment-aerosols.webp" alt="An experiment: warming added by cutting sulphur quickly or slowly, beside the warming from CO2 still to be emitted"></a><br>
@@ -112,7 +113,7 @@ also run FaIR and the two-layer model, for example. Each model is checked agains
 | --- | --- | --- |
 | [FaIR](crates/wdm-fair/README.md) | Rust | Python FaIR 2.2.5 and 2.3.0, AR6's assessed warming ([how](validation/fair/README.md)) |
 | [Energy balance and two-layer](docs/features/energy-balance.md) | Rust | climlab, SciPy, closed-form solutions ([how](validation/ebm/README.md)) |
-| [Pattern scaling](docs/features/warming-map.md) | WebGL shader | the CMIP6 models it is built from, which is not an independent test, and the IPCC Atlas |
+| [Pattern scaling](docs/features/warming-map.md) | WebGL shader | the CMIP6 models it is built from, which is not an independent test. Only the years of crossing warming levels are checked against the IPCC Atlas, for eight of the ten ([record](validation/pattern-scaling/validation.json)) |
 | [Carbon budget and Kaya](docs/features/carbon-budget.md) | TypeScript | AR6, the Global Carbon Budget |
 | [Stock turnover](docs/features/stock-turnover.md) | TypeScript | SciPy, closed-form solutions ([how](validation/turnover/README.md)) |
 | [Degree days](docs/features/degree-days.md) | TypeScript | xclim ([how](validation/degree-days/README.md)) |
@@ -120,7 +121,7 @@ also run FaIR and the two-layer model, for example. Each model is checked agains
 
 ### How Relate and spatially-relate are used
 
-<p align="center"><img src="docs/images/graph-stores.nifdi.svg" alt="At build time Relate and spatially-relate extensions turn entries, regions, patterns and streets into graph bundles and region means. At run time a coordinator opens a read-only reference worker, a durable workspace worker and in-memory scenario forks." width="100%"></p>
+<p align="center"><img src="docs/images/graph-stores.nifdi.svg" alt="At build time Relate and spatially-relate extensions turn entries, regions, patterns and streets into graph packs, bundles and region means. At run time a coordinator opens a read-only reference worker, a durable workspace worker and in-memory scenario forks." width="100%"></p>
 
 **[Relate](https://relatedb.ai/)** is an embedded openCypher graph database. Its
 WebAssembly build runs in workers, and each store has one job:
@@ -148,8 +149,8 @@ ORDER BY claims DESC LIMIT 6
 spatial work at build time, as native Relate extensions: it imports the region
 polygons, finds shared borders, averages every climate pattern over every region,
 and turns streets into a routable network for Charleston, South Carolina. No page
-runs it in the browser yet. Its WebAssembly package is used only in tests, which
-route over the Charleston streets; the first page to build on that network is in
+runs it in the browser yet. Its WebAssembly package is used only in tests, a spike and
+build checks, which route over the Charleston streets; the first page to build on that network is in
 review ([#264](https://github.com/johnymontana/world-data-models/pull/264)).
 
 ## Status
@@ -161,7 +162,7 @@ As of 2027-01-02. The world scale works; places, systems and spatial physics are
 | --- | --- |
 | **Works now** | All 14 pages, the graph runtime, recorded runs, the source watch and observation refresh (built, first runs pending) |
 | **In draft pull requests** | Charleston flooding and hospital access, three more experiments, paper import in the browser, a shared year and place, data sources on every page, World3's engine, accessibility checks and [more](https://github.com/johnymontana/world-data-models/pulls) |
-| **Still to build in Phase 1** | Heat stress, World3's page, CMIP7 scenarios, shareable links, saved views, a detailed world map, offline use |
+| **Still to build in Phase 1** | Heat stress, World3's page, CMIP7 scenarios, shareable links, saved views, a detailed world map. Alongside it: offline use |
 | **Later phases** | [Any city or coast](https://github.com/johnymontana/world-data-models/milestones), economics and tipping networks, spatial physics on the GPU |
 
 **Good to know before you try it**
@@ -216,7 +217,8 @@ building and testing, and [AGENTS.md](AGENTS.md) has every check and the rules f
 
 Code is licensed under [Apache-2.0](LICENSE). Data and text written for this
 project, including the docs and the knowledge pack, are licensed under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Screenshots keep the
+terms of the data they show.
 
 **Third-party data keeps its own licence, and not all of it is open.** Some is
 share-alike (most of `packs/scenarios`, and the streets in
