@@ -12,13 +12,15 @@
 //   t.open(path, { context })      a page at a path of the app, such as 'globe'
 //   t.newContext(options)          a fresh browser profile (own OPFS and cache)
 //   t.browser, t.url, t.base, t.appDir
-// Each file gets its own profile. After a file's checks the runner adds one of
-// its own: no page threw, and nothing was requested from another origin.
+// Each file gets its own profile. The runner fails the file on a page error,
+// a request to an undeclared external origin or an unhandled request to
+// a declared live origin.
 //
 // A page that reads a live source needs that source's origin. Its check file names
 // it, `export const liveOrigins = ['https://api.example.org']`, and answers every
-// request to it with a route of its own. Nothing ever reaches the source: a request
-// the file did not answer is stopped here, and fails the file.
+// request to it with a route of its own. The runner stops unhandled requests to
+// that source. A route can still reach the service with continue() or fetch().
+// Always answer from a fixture or simulate a failure.
 
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';

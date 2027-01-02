@@ -123,6 +123,17 @@ describe('the reader', () => {
 		expect(fetch).toHaveBeenCalledTimes(1);
 	});
 
+	test('a page opened during a request learns when all its models are in memory', async () => {
+		const reader = new OpenMeteoReader({ fetch: serving() });
+		const pending = reader.daily(TWO);
+		const seen: { revision: number; missing: string[] }[] = [];
+		const stop = reader.revision.subscribe((revision) => seen.push({ revision, missing: reader.missing(TWO) }));
+		await pending;
+		await reader.daily(TWO); // Reusing the answer leaves the revision alone.
+		stop();
+		expect(seen).toEqual([{ revision: 0, missing: TWO.models }, { revision: 1, missing: [] }]);
+	});
+
 	test('sends coordinates rounded to two decimals, and nothing that names the page', async () => {
 		const fetch = vi.fn(async (url: string | URL | Request, _init?: RequestInit) => new Response(answerTo(String(url))));
 		await new OpenMeteoReader({ fetch }).daily({ ...TWO, latitude: 32.776566, longitude: -0.001 });
